@@ -13,24 +13,16 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
         Ok(DetachedCsharp {
             lowered,
             runtime: Self::runtime(module),
-            setups: Self::setups(module),
-            methods: Self::methods(module),
+            setups: DetachedCsharp::setups(module),
+            methods: DetachedCsharp::methods(module),
             types: dyckr::detached_csharp::types(module),
-            test_context: Self::test_context(module),
+            test_context: DetachedCsharp::test_context(module),
         })
     }
 
 
 
 
-    fn test_context(module: &Module) -> String {
-        module
-            .types
-            .iter()
-            .find_map(polyglot_unit)
-            .map(|unit| dyckr::csharp::test_context(&unit))
-            .unwrap_or_default()
-    }
 
     fn page_socket_runtime(path: &std::path::Path) -> String {
         let module_id = dyckr::module_id::module_id(path);
@@ -50,7 +42,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
             &module.environment,
             &dyckr::detached_csharp::registry(module),
             dyckr::detached_csharp_consts::CONFIGURATIONS_CALL,
-            &Self::entities(module),
+            &DetachedCsharp::entities(module),
             &dyckr::detached_csharp::policies(module),
         ))
     }
@@ -58,68 +50,16 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
 
 
 
-    fn entities(module: &Module) -> String {
-        module.types.iter().filter_map(Self::entity_line).collect()
-    }
-
-    fn entity_line(type_declaration: &Type) -> Option<String> {
-        let entity = type_declaration.entity.as_ref()?;
-        let mapping = dyckr::csharp::entity_mapping(type_declaration, entity);
-        Some(dyckr::detached_csharp::named_line("entity", &type_declaration.name, &mapping))
-    }
 
 
 
 
 
 
-    fn setups(module: &Module) -> String {
-        let lines: String = module
-            .types
-            .iter()
-            .filter(|type_declaration| type_declaration.configuration)
-            .map(dyckr::csharp::configuration_line)
-            .collect();
-        let storage = dyckr::detached_csharp::storage(module);
-        format!(
-            "static class BehaviorSetups {{\n    \
-             [System.Runtime.CompilerServices.ModuleInitializer]\n    \
-             internal static void Register() {{ Behaviors.Configurations = Configure;{storage} }}\n    \
-             static BehaviorAdapters Configure(System.Type configuration, BehaviorExecution execution) {{\n{lines}return null;\n    }}\n}}\n"
-        )
-    }
 
 
-    fn methods(module: &Module) -> Vec<PlannedMethod> {
-        module
-            .types
-            .iter()
-            .flat_map(|type_declaration| {
-                type_declaration
-                    .methods
-                    .iter()
-                    .filter(|method| !method.metadata.is_empty())
-                    .map(move |method| Self::planned_method(module, type_declaration, method))
-            })
-            .collect()
-    }
 
-    fn planned_method(module: &Module, type_declaration: &Type, method: &Method) -> PlannedMethod {
-        PlannedMethod {
-            owner: type_declaration.name.clone(),
-            name: method.name.clone(),
-            line: dyckr::detached_csharp::line(module, method.signature.start),
-            parameters: method
-                .parameters
-                .iter()
-                .map(|parameter| parameter.name.clone())
-                .collect(),
-            metadata: method.metadata.clone(),
-            declared: method.declared,
-            asynchronous: method.asynchronous,
-            mapped_argument: dyckr::detached_csharp::mapped_argument(method),
-        }
-    }
+
 
 
 
