@@ -21,7 +21,7 @@ impl DetachedCsharp {
             runtime: Self::runtime(module),
             setups: Self::setups(module),
             methods: Self::methods(module),
-            types: Self::types(module),
+            types: yckr_core::detached_csharp::types(module),
             test_context: Self::test_context(module),
         })
     }
@@ -60,7 +60,7 @@ impl DetachedCsharp {
 
     pub(crate) fn page_socket_runtime(path: &std::path::Path) -> String {
         let module_id = yckr_core::module_id::module_id(path);
-        Self::configured(&csharp::runtime(
+        yckr_core::detached_csharp::configured(&csharp::runtime(
             &module_id,
             yckr_core::detached_csharp_consts::TAC,
             yckr_core::detached_csharp_consts::NO_REGISTRY,
@@ -71,38 +71,14 @@ impl DetachedCsharp {
     }
 
     fn runtime(module: &Module) -> String {
-        Self::configured(&csharp::runtime(
+        yckr_core::detached_csharp::configured(&csharp::runtime(
             &module.module_id,
             &module.environment,
-            &Self::registry(module),
+            &yckr_core::detached_csharp::registry(module),
             yckr_core::detached_csharp_consts::CONFIGURATIONS_CALL,
             &Self::entities(module),
-            &Self::policies(module),
+            &yckr_core::detached_csharp::policies(module),
         ))
-    }
-
-    fn configured(runtime: &str) -> String {
-        runtime.replacen(
-            yckr_core::detached_csharp_consts::CONFIGURE,
-            &format!(
-                "{}{}",
-                yckr_core::detached_csharp_consts::CONFIGURATIONS_FIELD,
-                yckr_core::detached_csharp_consts::CONFIGURE
-            ),
-            1,
-        )
-    }
-
-    fn policies(module: &Module) -> String {
-        module.types.iter().map(Self::policy_line).collect()
-    }
-
-    fn policy_line(type_declaration: &Type) -> String {
-        Self::named_line(
-            "type",
-            &type_declaration.name,
-            &Value::Object(type_declaration.policies.clone()),
-        )
     }
 
     fn entities(module: &Module) -> String {
@@ -112,49 +88,11 @@ impl DetachedCsharp {
     fn entity_line(type_declaration: &Type) -> Option<String> {
         let entity = type_declaration.entity.as_ref()?;
         let mapping = csharp::entity_mapping(type_declaration, entity);
-        Some(Self::named_line("entity", &type_declaration.name, &mapping))
-    }
-
-    fn registry(module: &Module) -> String {
-        let registrations: Map<String, Value> = module
-            .types
-            .iter()
-            .map(|type_declaration| {
-                (
-                    type_declaration.name.clone(),
-                    serde_json::json!({"cache": type_declaration.cache, "methods": Self::registered(type_declaration)}),
-                )
-            })
-            .collect();
-        SortedJson::text(&Value::Object(registrations))
-    }
-
-    fn named_line(parameter: &str, name: &str, value: &Value) -> String {
-        format!(
-            "if ({parameter}.Name == {}) return BehaviorJSON.Parse({});\n",
-            Self::quote(name),
-            Self::quote(&SortedJson::text(value))
-        )
-    }
-
-    fn quote(value: &str) -> String {
-        Value::String(value.to_owned()).to_string()
-    }
-
-    fn registered(type_declaration: &Type) -> Map<String, Value> {
-        type_declaration
-            .methods
-            .iter()
-            .filter(|method| Self::invoked(method))
-            .map(|method| (method.name.clone(), Value::Object(method.metadata.clone())))
-            .collect()
-    }
-
-    fn invoked(method: &Method) -> bool {
-        let written = yckr_core::detached_csharp_consts::WRITTEN_BODIES
-            .iter()
-            .any(|key| method.metadata.contains_key(*key));
-        [method.metadata.is_empty(), written] == [false, false]
+        Some(yckr_core::detached_csharp::named_line(
+            "entity",
+            &type_declaration.name,
+            &mapping,
+        ))
     }
 
     fn setups(module: &Module) -> String {
@@ -164,21 +102,13 @@ impl DetachedCsharp {
             .filter(|type_declaration| type_declaration.configuration)
             .map(csharp::configuration_line)
             .collect();
-        let storage = Self::storage(module);
+        let storage = yckr_core::detached_csharp::storage(module);
         format!(
             "static class BehaviorSetups {{\n    \
              [System.Runtime.CompilerServices.ModuleInitializer]\n    \
              internal static void Register() {{ Behaviors.Configurations = Configure;{storage} }}\n    \
              static BehaviorAdapters Configure(System.Type configuration, BehaviorExecution execution) {{\n{lines}return null;\n    }}\n}}\n"
         )
-    }
-
-    fn storage(module: &Module) -> &'static str {
-        let tac = module.environment == yckr_core::detached_csharp_consts::TAC;
-        [
-            yckr_core::detached_csharp_consts::NO_STORAGE,
-            yckr_core::detached_csharp_consts::PAGE_STORAGE,
-        ][usize::from(tac)]
     }
 
     fn methods(module: &Module) -> Vec<PlannedMethod> {
@@ -199,7 +129,7 @@ impl DetachedCsharp {
         PlannedMethod {
             owner: type_declaration.name.clone(),
             name: method.name.clone(),
-            line: Self::line(module, method.signature.start),
+            line: yckr_core::detached_csharp::line(module, method.signature.start),
             parameters: method
                 .parameters
                 .iter()
@@ -208,42 +138,7 @@ impl DetachedCsharp {
             metadata: method.metadata.clone(),
             declared: method.declared,
             asynchronous: method.asynchronous,
-            mapped_argument: Self::mapped_argument(method),
+            mapped_argument: yckr_core::detached_csharp::mapped_argument(method),
         }
-    }
-
-    fn mapped_argument(method: &Method) -> Option<usize> {
-        let policy = method.metadata.get("mapping")?;
-        yckr_core::mapper::plan(policy)
-            .ok()
-            .map(|(argument, _)| argument)
-    }
-
-    fn types(module: &Module) -> Vec<PlannedType> {
-        module
-            .types
-            .iter()
-            .map(|type_declaration| PlannedType {
-                name: type_declaration.name.clone(),
-                line: Self::line(module, type_declaration.keyword.start),
-                declared: type_declaration.declared,
-                takes_context: Self::takes_context(type_declaration),
-            })
-            .collect()
-    }
-
-    fn takes_context(type_declaration: &Type) -> bool {
-        type_declaration.constructor.as_ref().is_some_and(|fields| {
-            fields
-                .iter()
-                .any(|field| field == yckr_core::detached_csharp_consts::CONTEXT)
-        })
-    }
-
-    fn line(module: &Module, offset: usize) -> usize {
-        module
-            .source
-            .get(..offset)
-            .map_or(0, |before| before.matches('\n').count())
     }
 }
