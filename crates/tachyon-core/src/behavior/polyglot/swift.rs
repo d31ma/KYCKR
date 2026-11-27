@@ -1,4 +1,4 @@
-use super::super::call_style::CallStyle;
+use dyckr::call_style::CallStyle;
 use dyckr::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
