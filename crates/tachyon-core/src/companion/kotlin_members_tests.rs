@@ -10,7 +10,7 @@ struct Fixtures;
 impl Fixtures {
     const PATH: &'static str = "client/services/PanelService.kt";
 
-    fn kotlin(source: &str) -> Vec<super::KotlinMember> {
+    fn kotlin(source: &str) -> Vec<yckr_core::kotlin_member::KotlinMember> {
         KotlinMembers::read(Path::new(Self::PATH), source).expect("public Kotlin metadata")
     }
 }
