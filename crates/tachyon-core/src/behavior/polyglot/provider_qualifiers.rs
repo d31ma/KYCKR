@@ -1,5 +1,5 @@
 use crate::Failure;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::path::Path;
 
 pub(crate) struct ProviderQualifiers;
@@ -7,9 +7,6 @@ pub(crate) struct ProviderQualifiers;
 impl ProviderQualifiers {
     pub(crate) fn read(path: &Path, source: &str, class: &str) -> Result<Value, Failure> {
         let prepared = super::prepare(path, source, "tac")?;
-        Ok(Self::prepared(prepared.as_ref(), class))
-    }
-    fn prepared(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Value {
-        dyckr::provider_qualifiers::prepared(prepared, class)
+        Ok(dyckr::provider_qualifiers::ProviderQualifiers::read(prepared.as_ref(), class))
     }
 }

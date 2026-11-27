@@ -249,7 +249,7 @@ fn module_failure(path: &Path, source: &str, message: String) -> Failure {
     input.failure(0, message)
 }
 
-fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepared>, Failure> {
+pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepared>, Failure> {
     let language = path
         .extension()
         .and_then(|value| value.to_str())
