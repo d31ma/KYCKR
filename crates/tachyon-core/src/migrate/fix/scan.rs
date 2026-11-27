@@ -6,7 +6,7 @@ pub(super) struct SourceText<'a> {
 
 impl<'a> SourceText<'a> {
     pub(super) fn read(extension: &str, source: &'a str) -> Option<Self> {
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let readable = mask.error.is_none();
         readable.then_some(Self {
             source,

@@ -4,7 +4,7 @@ use super::{PageProgram, PageServices};
 use crate::Failure;
 use crate::native::fsharp_service_needs::FsharpServiceNeeds;
 use crate::native::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::collections::BTreeSet;
 
 pub(super) struct DotnetPageProgram;

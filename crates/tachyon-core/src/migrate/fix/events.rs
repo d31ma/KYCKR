@@ -92,7 +92,7 @@ impl<'a> EventConversion<'a> {
 
     fn listener_options(&self, marker: &MarkerLine) -> Option<(Map<String, Value>, Vec<String>)> {
         let (open, close) = marker.arguments?;
-        let parsed = crate::behavior::literal::parse(&self.text.source[open..close]).ok()?;
+        let parsed = dyckr::behavior_literal::parse(&self.text.source[open..close]).ok()?;
         let Value::Object(options) = parsed else {
             return None;
         };

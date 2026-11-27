@@ -21,7 +21,7 @@ impl DartDelegateBases {
     const EXTENSION: &'static str = "dart";
 
     pub(super) fn late(snapshot_root: &Path, source: &str) -> String {
-        let mask = crate::lexical::code_mask(Self::EXTENSION, source);
+        let mask = dyckr::lexical::code_mask(Self::EXTENSION, source);
         let bases = Self {
             code: String::from_utf8_lossy(&super::masked_code(source, &mask.code)).into_owned(),
             services: Self::services(snapshot_root),

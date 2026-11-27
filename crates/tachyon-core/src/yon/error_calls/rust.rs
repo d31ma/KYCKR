@@ -13,7 +13,7 @@ impl RustErrors {
             .strip_prefix("Result<")
             .or_else(|| compact.strip_prefix("std::result::Result<"))?
             .strip_suffix('>')?;
-        crate::go_source::split_top_level(inside, b',')
+        dyckr::go_source::split_top_level(inside, b',')
             .get(1)
             .map(|value| (*value).to_owned())
     }

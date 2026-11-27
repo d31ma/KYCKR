@@ -21,7 +21,7 @@ impl<'a> FsharpHelperOwnership<'a> {
     const LIMIT: &'static str = "An F# Tac Delegate needs an owner: a caller-owned `new` call outside its own class, or a primary constructor parameter or [<Needs>] property of the class that needs it, which makes a new Delegate for that class. A Delegate has an ordinary primary constructor, its [<Needs>] properties name other Delegates or the one page service it takes on (ADR 0112), and it takes no NeedsAll, Lifetime, OnStart, OnStop or OnEvent.";
 
     pub(super) fn read(path: &'a Path, source: &'a str) -> Result<Self, Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = dyckr::source_mask::masked_source(path, source)?;
         let classes = Self::classes(&code);
         Ok(Self {
             path,

@@ -10,7 +10,7 @@ impl LuaResources {
     const MESSAGE: &'static str = "Lua classes do not support {} yet (ADR 0085): it is a resource, like DataSource, RedisTemplate, gateway clients and relay. Write the class that needs it in another Yon language";
 
     pub(super) fn refuse(plan: &Plan, source: &Path, contents: &str) -> Result<(), String> {
-        let code = crate::annotation_layout::masked_source(source, contents)
+        let code = dyckr::source_mask::masked_source(source, contents)
             .map_err(|failure| failure.to_string())?;
         Self::named_type(plan)
             .or_else(|| Self::relay(&code))

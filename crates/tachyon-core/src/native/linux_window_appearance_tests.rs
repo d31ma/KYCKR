@@ -65,7 +65,7 @@ impl AppearanceService {
         std::fs::write(&source, Self::SERVICE).expect("service source");
         let input = super::registry::NativeCompanionInput {
             snapshot_root: root.to_path_buf(),
-            language: crate::project::NativeCompanion::Rust,
+            language: dyckr::native_companion::NativeCompanion::Rust,
             source,
             service: String::from("appearance"),
             class: String::from("AppearanceService"),

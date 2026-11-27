@@ -158,7 +158,7 @@ impl RustCompanion {
         (application_id, yon_origin): (&str, &str),
     ) -> Result<Option<PathBuf>, Failure> {
         let Some(authored) =
-            super::registry::source(companions, crate::project::NativeCompanion::Rust)?
+            super::registry::source(companions, dyckr::native_companion::NativeCompanion::Rust)?
         else {
             return Ok(None);
         };
@@ -428,7 +428,7 @@ fn web_companion_inputs(
     for (service, class, source) in services {
         companions.push(super::registry::NativeCompanionInput {
             snapshot_root: snapshot_root.to_path_buf(),
-            language: crate::project::NativeCompanion::Rust,
+            language: dyckr::native_companion::NativeCompanion::Rust,
             source: source.clone(),
             service: service.clone(),
             class: class.clone(),

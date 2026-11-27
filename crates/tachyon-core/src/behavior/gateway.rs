@@ -285,7 +285,7 @@ pub(crate) fn target_failure(path: &str, at: usize, message: &str) -> Failure {
 
 fn target(input: &Input<'_>, marker: &Marker) -> Result<Map<String, Value>, Failure> {
     let at = marker.span.start;
-    let value = super::literal::parse(&marker.arguments)
+    let value = dyckr::behavior_literal::parse(&marker.arguments)
         .map_err(|_| input.failure(at, "Gateway configuration must be a strict JSON object"))?;
     let Some(object) = value.as_object() else {
         return Err(input.failure(at, "Gateway configuration must be a JSON object"));

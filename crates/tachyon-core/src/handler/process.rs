@@ -831,7 +831,7 @@ impl HandlerSupervisor {
         let path = Path::new(source.relative_path());
         let framed = [
             crate::lua_source::LuaSource::is_lua(path),
-            crate::tac_cpp::CppSource::is_cpp(path),
+            dyckr::cpp_source::CppSource::is_cpp(path),
         ]
         .contains(&true);
         [direct_protocol, source.gateways().is_some(), framed] == [true, true, true]

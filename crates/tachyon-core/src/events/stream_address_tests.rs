@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{EventModule, extract};
 use crate::Failure;
 use std::path::Path;
@@ -191,7 +192,7 @@ fn http_requests_of_a_named_origin_client_carry_the_origin_in_their_path() {
         let path = root
             .path()
             .join(format!("client/remotes/ChatClient.{extension}"));
-        let lowered = crate::behavior::HttpClientSource::rewrite(&path, &source)
+        let lowered = dyckr::http_client_source::HttpClientSource::rewrite(&path, &source)
             .unwrap_or_else(|failure| panic!("{extension}: {failure}"))
             .expect("lowered");
         assert!(

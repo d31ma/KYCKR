@@ -531,7 +531,7 @@ impl HandlerSource {
         }
         let go = GoHandler::is_go(relative_source);
         let annotation_entry = !middleware && crate::convention::is_yon_language(relative_source);
-        let assembled = if annotation_entry && !crate::tac_cpp::CppSource::is_cpp(relative_source) {
+        let assembled = if annotation_entry && !dyckr::cpp_source::CppSource::is_cpp(relative_source) {
             crate::annotation_modules::assemble(
                 source_root.path(),
                 relative_source,
@@ -927,7 +927,7 @@ fn lower_annotated_source(
         crate::fsharp_source::FsharpYon::lower(relative_source, contents, Some(models_root))?
     } else if crate::lua_source::LuaSource::is_lua(relative_source) {
         crate::lua_source::LuaYon::lower(relative_source, contents, Some(models_root))?
-    } else if crate::tac_cpp::CppSource::is_cpp(relative_source) {
+    } else if dyckr::cpp_source::CppSource::is_cpp(relative_source) {
         Some(crate::yon_cpp::CppYon::lower(
             relative_source,
             contents,
@@ -2306,7 +2306,7 @@ fn declares_top_level_dart_main(line: &str) -> bool {
 }
 
 fn dart_code_without_comments_or_strings(source: &str) -> String {
-    let masked = crate::lexical::code_mask("dart", source);
+    let masked = dyckr::lexical::code_mask("dart", source);
     let mut code = String::with_capacity(source.len());
     for (at, value) in source.char_indices() {
         if masked.code.get(at) == Some(&false) {

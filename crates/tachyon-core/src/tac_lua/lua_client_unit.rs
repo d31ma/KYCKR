@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{LuaConverterProviders, LuaHelperFields, LuaWebServices};
 use crate::Failure;
 use crate::behavior::LuaBehaviorPlan;
@@ -72,7 +73,7 @@ impl LuaClientUnit {
     fn roles(view: &LuaView) -> Result<crate::behavior::ServiceRoles, Failure> {
         let mapped = |failure: Failure| view.failure(&failure);
         let clients =
-            crate::behavior::HttpClientSource::rewrite(view.path(), view.text()).map_err(mapped)?;
+            dyckr::http_client_source::HttpClientSource::rewrite(view.path(), view.text()).map_err(mapped)?;
         crate::behavior::ServiceRoles::read(view.path(), clients.as_deref().unwrap_or(view.text()))
             .map_err(mapped)
     }

@@ -1,7 +1,8 @@
 use super::prepared::Prepared;
 use super::{Field, Module, Type};
 use crate::Failure;
-use crate::behavior::HttpClientSource;
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::collections::BTreeSet;
 use std::path::Path;
 

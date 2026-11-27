@@ -53,10 +53,10 @@ impl<'a> Tokens<'a> {
         let masked = input.masked_code()?;
         let mut prepared = input.source.as_bytes().to_vec();
         if matches!(input.extension, "js" | "ts") {
-            super::super::mask_regex_literals(input.source, &mut prepared);
+            dyckr::source_mask::mask_regex_literals(input.source, &mut prepared);
         }
         let prepared = String::from_utf8(prepared).unwrap_or_default();
-        let lexical = crate::lexical::code_mask(input.extension, &prepared);
+        let lexical = dyckr::lexical::code_mask(input.extension, &prepared);
         let mut reader = TokenReader {
             source: input.source,
             extension: input.extension,
@@ -422,7 +422,7 @@ impl<'a> TokenReader<'a, '_> {
             let start = self.at;
             if !self.code[start] {
                 if self.extension == "go"
-                    && crate::lexical::go_annotation_comment(self.source, start)
+                    && dyckr::lexical::go_annotation_comment(self.source, start)
                     && self.code.get(start + 3) == Some(&true)
                 {
                     self.at += 3;

@@ -53,7 +53,7 @@ impl FilePickerPermissionCheck {
         .expect("normal manifest grant");
         let input = super::registry::NativeCompanionInput {
             snapshot_root: self.root.clone(),
-            language: crate::project::NativeCompanion::Swift,
+            language: dyckr::native_companion::NativeCompanion::Swift,
             source,
             service: String::from("import"),
             class: String::from("ImportService"),

@@ -31,7 +31,7 @@ impl CsharpHelperGraph {
 
     fn parsed(path: &Path, source: &str) -> Result<Self, Failure> {
         CsharpTacHelpers::source(path, source)?;
-        let mask = crate::lexical::code_mask(Self::LANGUAGE, source);
+        let mask = dyckr::lexical::code_mask(Self::LANGUAGE, source);
         let mut input = Input {
             path,
             source,

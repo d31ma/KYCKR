@@ -79,7 +79,7 @@ impl PythonBrowserApis {
     }
 
     fn first_use(source: &str) -> Option<Range<usize>> {
-        let code = crate::lexical::code_mask(Self::EXTENSION, source).code;
+        let code = dyckr::lexical::code_mask(Self::EXTENSION, source).code;
         WebApiClients::client_type_names()
             .filter(|name| !Self::is_client(name))
             .flat_map(|name| {

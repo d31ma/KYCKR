@@ -204,7 +204,7 @@ mod tests {
 
     use super::FsharpService;
     use crate::native::registry::NativeCompanionInput;
-    use crate::project::NativeCompanion;
+    use dyckr::native_companion::NativeCompanion;
 
     const SERVICE: &str = "[<Service>]\ntype SignalService() =\n    [<Needs>]\n    member val Publisher : ApplicationEventPublisher = Unchecked.defaultof<ApplicationEventPublisher> with get, set\n\n    member this.Send(size: int) : unit =\n        this.Publisher.PublishEvent(size)\n";
 

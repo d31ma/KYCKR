@@ -71,7 +71,7 @@ impl WorkerRoot {
     }
 
     fn annotates_needs(path: &Path, source: &str) -> bool {
-        let code = crate::annotation_layout::masked_source(path, source).unwrap_or_default();
+        let code = dyckr::source_mask::masked_source(path, source).unwrap_or_default();
         let found = PythonAnnotated::markers(&code, &code, |written| {
             Self::NEEDS.contains(&written.replace('_', "").to_ascii_lowercase().as_str())
         });
@@ -90,7 +90,7 @@ impl WorkerRoot {
     }
 
     fn rename(path: &Path, source: &str) -> Result<String, Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = dyckr::source_mask::masked_source(path, source)?;
         Self::refuse_taken(path, &code)?;
         Ok(Self::replaced(source, &code))
     }

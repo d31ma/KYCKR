@@ -25,7 +25,7 @@ impl BuiltRole {
         builds: fn(&str, usize) -> bool,
     ) -> Option<MigrationFinding> {
         let extension = Path::new(relative).extension()?.to_str()?;
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let built = source
             .match_indices(self.suffix)
             .filter(|(at, _)| mask.code.get(*at) == Some(&true))

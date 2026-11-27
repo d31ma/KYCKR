@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};

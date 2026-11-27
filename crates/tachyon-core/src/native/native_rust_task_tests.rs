@@ -3,7 +3,7 @@
 use super::native_page_graph_tests::NativePageGraphCheck;
 use super::registry::NativeCompanionInput;
 use super::windows_host_tests::WindowsHostTests;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};

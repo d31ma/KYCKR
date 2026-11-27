@@ -62,7 +62,7 @@ impl ModuleCode {
 
     pub(super) fn read(bytes: &[u8]) -> Self {
         let text = String::from_utf8_lossy(bytes).into_owned();
-        let masked = crate::annotation_layout::masked_source(Path::new(Self::PATH), &text);
+        let masked = dyckr::source_mask::masked_source(Path::new(Self::PATH), &text);
         let code = masked.unwrap_or_else(|_| " ".repeat(text.len()));
         Self { text, code }
     }

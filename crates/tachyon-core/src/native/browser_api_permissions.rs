@@ -197,7 +197,7 @@ impl BrowserApiPermissions {
     }
 
     fn missing(api: &str, target: NativeTarget) -> Failure {
-        let platform = super::compiler::native_target_directory(target);
+        let platform = dyckr::native_companion::native_target_directory(target);
         config_failure(&format!(
             "The {platform} app asks the user before it uses {api}, so it needs a reason. tac.browserApis grants \"{api}\": add tac.application.permissions.{api} to client/manifest.json, such as \"Shows stores near you\"."
         ))
@@ -239,7 +239,7 @@ mod tests {
                 error.contains("tac.application.permissions.geolocation"),
                 "{error}"
             );
-            let platform = super::super::compiler::native_target_directory(target);
+            let platform = dyckr::native_companion::native_target_directory(target);
             assert!(error.contains(&format!("The {platform} app")), "{error}");
         }
         for target in [NativeTarget::Windows, NativeTarget::Linux] {

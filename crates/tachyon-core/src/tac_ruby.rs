@@ -10,7 +10,7 @@ pub(crate) use needed_services::NeededServices;
 pub(crate) use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use dyckr::failure::diagnostic;
 use crate::ruby_source::RubyMembers;
 use dyckr::sorted_json::SortedJson;
@@ -170,7 +170,7 @@ impl RubyWebServices {
                 crate::behavior::lower(&identity, text, "tac")
             })?
             .unwrap_or_else(|| evented.to_owned());
-        let code = crate::annotation_layout::masked_source(&identity, &roles.source)?;
+        let code = dyckr::source_mask::masked_source(&identity, &roles.source)?;
         let members = RubyMembers::read(&code).without_needed(&roles.source);
         let mut metadata = Self::metadata(&members, events.as_ref(), &roles.required);
         metadata["streams"] = events

@@ -146,7 +146,7 @@ impl SocketMarker {
         code_name: &str,
     ) -> String {
         if extension == "rb" {
-            crate::ruby_source::Yard::parameter_type(documentation, code_name)
+            dyckr::yard::Yard::parameter_type(documentation, code_name)
         } else {
             written_type
         }

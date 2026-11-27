@@ -110,7 +110,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use crate::native::registry::{self, NativeCompanionInput};
-    use crate::project::NativeCompanion;
+    use dyckr::native_companion::NativeCompanion;
     use std::path::Path;
 
     struct FsharpPageCheck;

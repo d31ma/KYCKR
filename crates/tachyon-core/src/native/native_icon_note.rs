@@ -16,7 +16,7 @@ impl NativeIconNote {
         target: NativeTarget,
         web_bundle: &Path,
     ) -> Option<String> {
-        let platform = super::compiler::native_target_directory(target);
+        let platform = dyckr::native_companion::native_target_directory(target);
         Self::chosen(application, target).map_or_else(
             || Some(Self::unnamed(platform, target)),
             |source| Self::missing(platform, source, web_bundle),
@@ -88,7 +88,7 @@ mod tests {
         let bundle = tempfile::tempdir().expect("bundle");
         for target in IconNoteTests::TARGETS {
             let note = NativeIconNote::note(&svg, target, bundle.path()).expect("note");
-            let platform = crate::native::native_target_directory(target);
+            let platform = dyckr::native_companion::native_target_directory(target);
             assert!(
                 note.contains(&format!("the {platform} app has no icon")),
                 "{note}"

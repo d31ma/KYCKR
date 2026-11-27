@@ -28,7 +28,7 @@ impl JavaModelSchema {
     }
 
     pub(crate) fn blanked(path: &Path, source: &str) -> Result<String, Failure> {
-        let masked = crate::annotation_layout::masked_source(path, source)?;
+        let masked = dyckr::source_mask::masked_source(path, source)?;
         Ok(Self::blank_source(&masked, source))
     }
 

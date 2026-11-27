@@ -1,7 +1,7 @@
 use super::{PageProgram, PageServices};
 use crate::Failure;
 use crate::native::registry::{self, NativeCompanionInput};
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use rust_page_owner::RustPageOwner;
 use std::path::{Path, PathBuf};
 

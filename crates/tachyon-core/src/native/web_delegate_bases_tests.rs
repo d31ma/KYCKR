@@ -1,6 +1,6 @@
 use super::registry::NativeCompanionInput;
 use super::web_delegate_bases::WebDelegateBases;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 
 struct WebDelegateFixture;
 

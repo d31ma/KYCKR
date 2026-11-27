@@ -2,7 +2,7 @@
 
 use super::registry::NativeCompanionInput;
 use super::windows::WindowsHostGenerator;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};

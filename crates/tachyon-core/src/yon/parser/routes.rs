@@ -484,7 +484,7 @@ impl RouteMarker {
 
     pub(super) fn documentation_before(input: &Input<'_>, declaration: &Declaration) -> String {
         match input.extension {
-            "rb" => crate::ruby_source::Yard::comments_before(input.source, declaration.start),
+            "rb" => dyckr::yard::Yard::comments_before(input.source, declaration.start),
             "js" | "php" => Self::doc_comment_before(input, declaration),
             _ => String::new(),
         }

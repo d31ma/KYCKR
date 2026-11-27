@@ -53,7 +53,7 @@ impl RustImports {
     }
 
     pub(super) fn take(&mut self, path: &Path, source: &str) -> Result<String, Failure> {
-        let masked = crate::annotation_layout::masked_source(path, source)?;
+        let masked = dyckr::source_mask::masked_source(path, source)?;
         let ranges = Self::ranges(&masked);
         let mut body = source.as_bytes().to_vec();
         ranges

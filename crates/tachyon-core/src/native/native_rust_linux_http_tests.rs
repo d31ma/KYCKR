@@ -5,7 +5,7 @@ use super::native_page_graph_tests::NativePageGraphCheck;
 #[cfg(target_os = "linux")]
 use super::registry::NativeCompanionInput;
 #[cfg(target_os = "linux")]
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 #[cfg(target_os = "linux")]
 use std::path::{Path, PathBuf};
 

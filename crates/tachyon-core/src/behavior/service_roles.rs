@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{Input, Marker};
 use crate::Failure;
 use std::path::Path;
@@ -16,7 +17,7 @@ impl ServiceRoles {
     ];
 
     pub(crate) fn read(path: &Path, source: &str) -> Result<Self, Failure> {
-        crate::tac_cpp::CppSource::either(
+        dyckr::cpp_source::CppSource::either(
             path,
             source,
             crate::tac_cpp::CppRoles::service_roles,
@@ -66,7 +67,7 @@ impl ServiceRoles {
             .extension()
             .and_then(|extension| extension.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let input = Input {
             path,
             source,

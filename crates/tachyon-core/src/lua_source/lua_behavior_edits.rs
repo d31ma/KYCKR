@@ -47,7 +47,7 @@ impl<'p> LuaBehaviorEdits<'p> {
     }
 
     fn wrapped(&self, path: &Path, authored: &str) -> Result<String, String> {
-        let masked = crate::annotation_layout::masked_source(path, authored)
+        let masked = dyckr::source_mask::masked_source(path, authored)
             .map_err(|failure| failure.to_string())?;
         Ok(Self::applied(authored, self.edits(&masked)?))
     }

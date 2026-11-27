@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::{NativeBuildOptions, NativeBuildResult, NativeCompiler, native_target_directory};
+use super::{NativeBuildOptions, NativeBuildResult, NativeCompiler};
 use std::fs;
 use std::path::Path;
 use tachyon_contracts::NativeTarget;
@@ -66,7 +66,7 @@ impl NativeReproducibleBuildTests {
     fn artifact_manifest(output: &Path, target: NativeTarget) -> Vec<u8> {
         fs::read(
             output
-                .join(native_target_directory(target))
+                .join(dyckr::native_companion::native_target_directory(target))
                 .join("artifact-manifest.json"),
         )
         .expect("artifact manifest")

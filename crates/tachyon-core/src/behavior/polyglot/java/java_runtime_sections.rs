@@ -1,7 +1,8 @@
 use super::super::{Module, Prepared, module_failure, prepare};
 use super::java_runtime_section::JavaRuntimeSection;
 use crate::Failure;
-use crate::behavior::HttpClientSource;
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 
 #[derive(Clone, Default)]

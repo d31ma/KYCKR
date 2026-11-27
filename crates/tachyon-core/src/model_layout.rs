@@ -247,7 +247,7 @@ impl<'a> ModelFile<'a> {
             crate::behavior::ModelSchema::plain(self.path, self.source)?
         };
         let source = projection.as_deref().unwrap_or(self.source);
-        let code = crate::annotation_layout::masked_source(self.path, source)?;
+        let code = dyckr::source_mask::masked_source(self.path, source)?;
         let script_schema =
             projection.is_some() && matches!(language, Language::JavaScript | Language::TypeScript);
         let code = if script_schema {
@@ -291,7 +291,7 @@ impl<'a> ModelFile<'a> {
     }
 
     fn check_go_package(&self) -> Result<(), Failure> {
-        let code = crate::annotation_layout::masked_source(self.path, self.source)?;
+        let code = dyckr::source_mask::masked_source(self.path, self.source)?;
         let start = self.source.len() - dyckr::without_bom::without_bom(self.source).len();
         let Some(at) = go::other_package(Piece::new(start, &code[start..])) else {
             return Ok(());
@@ -311,7 +311,7 @@ impl<'a> ModelFile<'a> {
     }
 
     fn check_statements(&self) -> Result<(), Failure> {
-        let code = crate::annotation_layout::masked_source(self.path, self.source)?;
+        let code = dyckr::source_mask::masked_source(self.path, self.source)?;
         let code = code.replace(';', "\n");
         let mut depth = 0_usize;
         let mut offset = 0;
@@ -371,7 +371,7 @@ pub(crate) fn validate(path: &Path, source: &str) -> Result<(), Failure> {
     let Some(model) = ModelFile::find(path, source) else {
         return Ok(());
     };
-    if crate::tac_cpp::CppSource::is_cpp(path) {
+    if dyckr::cpp_source::CppSource::is_cpp(path) {
         return crate::tac_cpp::CppModel::check(path, source);
     }
     let language = model.check_language()?;

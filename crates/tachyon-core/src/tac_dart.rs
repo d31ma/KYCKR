@@ -1,6 +1,8 @@
+use crate::behavior::HttpClientSourceExt;
 use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
-use crate::events::{EventModule, EventStream};
+use crate::events::{EventStream};
+use dyckr::event_module::EventModule;
 use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use dart_delegate_bases::DartDelegateBases;
@@ -187,7 +189,7 @@ pub(crate) fn prepare(
         Some(events) => events.source.as_str(),
         None => assembled.as_str(),
     };
-    let rewritten = crate::behavior::HttpClientSource::rewrite(relative, events_source)?;
+    let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(relative, events_source)?;
     let events_source = crate::behavior::ServiceRoles::without_roles(
         relative,
         rewritten.as_deref().unwrap_or(events_source),
@@ -551,7 +553,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
     );
 
     fn read(source: &str, class: &str, models: &[String]) -> Result<Self, String> {
-        let mask = crate::lexical::code_mask("dart", source);
+        let mask = dyckr::lexical::code_mask("dart", source);
         if let Some(error) = mask.error {
             return Err(error.to_owned());
         }

@@ -1,4 +1,5 @@
-use crate::{Failure, events::EventModule};
+use crate::Failure;
+use dyckr::event_module::EventModule;
 use std::path::{Path, PathBuf};
 
 pub(super) struct RustServicePlan {
@@ -50,7 +51,7 @@ impl RustServicePlan {
     pub(super) fn prepared_events(&self) -> Result<super::events::Prepared, Failure> {
         let events = self.events.clone().map(Self::without_lifecycle);
         let mut prepared = super::events::prepare(
-            crate::project::NativeCompanion::Rust,
+            dyckr::native_companion::NativeCompanion::Rust,
             &self.source,
             events.as_ref(),
             &self.path,

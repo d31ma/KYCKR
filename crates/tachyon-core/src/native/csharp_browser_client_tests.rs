@@ -1,6 +1,6 @@
 use super::csharp_browser_factory::CsharpBrowserFactory;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 
 struct CsharpClientFixture;

@@ -912,7 +912,7 @@ impl AnnotationRules {
     }
 
     pub(crate) fn check_lua_shadow(path: &Path, source: &str) -> Result<(), Failure> {
-        Self::check_as(path, source, crate::lua_source::LuaSource::EXTENSION)
+        Self::check_as(path, source, dyckr::lua_syntax::EXTENSION)
     }
 
     fn check_direct(path: &Path, source: &str) -> Result<(), Failure> {
@@ -926,7 +926,7 @@ impl AnnotationRules {
                 Self::check_as(
                     view.path(),
                     view.text(),
-                    crate::lua_source::LuaSource::EXTENSION,
+                    dyckr::lua_syntax::EXTENSION,
                 )
                 .map_err(|failure| view.failure(&failure))
             },

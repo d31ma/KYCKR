@@ -20,7 +20,7 @@ pub(super) fn unit(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure>
             ),
         ));
     }
-    let (reference, options) = super::literal::reference_and_options(&marker.arguments);
+    let (reference, options) = dyckr::behavior_literal::reference_and_options(&marker.arguments);
     let Some(configuration) = dyckr::identifier::class_reference(extension, reference) else {
         return Err(input.failure(
             marker.span.start,
@@ -53,7 +53,7 @@ fn test_options(
     marker: &Marker,
     options: &str,
 ) -> Result<Map<String, Value>, Failure> {
-    let parsed = super::literal::parse(options).ok();
+    let parsed = dyckr::behavior_literal::parse(options).ok();
     let Some(Value::Object(object)) = parsed else {
         return Err(input.failure(
             marker.span.start,
@@ -71,7 +71,7 @@ pub(super) fn properties(
     marker: &Marker,
     environment: &str,
 ) -> Result<Value, Failure> {
-    let value: Value = super::literal::parse(&marker.arguments).map_err(|_| {
+    let value: Value = dyckr::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "TestSettings takes one literal object of properties",

@@ -39,7 +39,7 @@ impl UnprovidedFilePicker {
         let Ok(source) = std::fs::read_to_string(path) else {
             return Ok(());
         };
-        let code = crate::lexical::code_mask(extension, &source).code;
+        let code = dyckr::lexical::code_mask(extension, &source).code;
         let relative = path
             .strip_prefix(snapshot_root)
             .unwrap_or(path)

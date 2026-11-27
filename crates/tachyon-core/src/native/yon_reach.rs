@@ -17,7 +17,7 @@ impl YonReach {
             .map(WebAppManifest::into_tac)
             .and_then(|tac| tac.yon)
             .is_some();
-        let platform = super::compiler::native_target_directory(target);
+        let platform = dyckr::native_companion::native_target_directory(target);
         let remotes = Self::has_remotes(project.snapshot_root());
         Self::verdict([declared, remotes, Self::has_yon_routes(project)], platform)
     }

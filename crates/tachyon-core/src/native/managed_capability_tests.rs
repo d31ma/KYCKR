@@ -2,7 +2,7 @@
 
 use super::managed_native_capabilities::ManagedNativeCapabilities;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 use std::process::Command;
 

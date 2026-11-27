@@ -1,6 +1,7 @@
-use super::model_files::{ModelFolder, ModelParser};
-use super::{Model, ModelField, ModelTable, Shape};
+use dyckr::route_types::model_files::{ModelFolder, ModelParser};
+use dyckr::route_types::{Model, ModelField, ModelTable, Shape};
 use dyckr::ascii_name::AsciiName;
+use dyckr::declarations::Declarations;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,7 +18,7 @@ impl Converters {
         match extension {
             "dart" => DartConverters::text(files),
             "rb" => RubyConverters::text(files),
-            "lua" => crate::lua_source::LuaModels::converters(&Self::records(files, extension)),
+            "lua" => dyckr::lua_models::LuaModels::converters(&Self::records(files, extension)),
             _ => String::new(),
         }
     }
@@ -26,7 +27,7 @@ impl Converters {
         RustConverters::text(source)
     }
 
-    fn records(files: &[(String, String)], extension: &str) -> Vec<(String, super::Record)> {
+    fn records(files: &[(String, String)], extension: &str) -> Vec<(String, dyckr::route_types::Record)> {
         Self::models(files, extension)
             .into_iter()
             .filter_map(Self::record_entry)
@@ -40,7 +41,7 @@ impl Converters {
             .collect()
     }
 
-    fn record_entry((name, model): (String, Model)) -> Option<(String, super::Record)> {
+    fn record_entry((name, model): (String, Model)) -> Option<(String, dyckr::route_types::Record)> {
         match model {
             Model::Record(record) => Some((name, record)),
             Model::Alias(_) => None,
@@ -61,11 +62,11 @@ impl Converters {
 
     fn tac_text_of(extension: &str, files: Vec<(String, String)>, root: &Path) -> String {
         match extension {
-            "rs" => super::RustTacModels::of(&files).text(),
+            "rs" => dyckr::route_types::RustTacModels::of(&files).text(),
             "cs" => Self::csharp_text(&files, root),
             "swift" => SwiftCodable::text(&files),
             "dart" => DartConverters::tac_text(files),
-            "lua" => crate::lua_source::LuaModels::converters(&Self::records(&files, extension)),
+            "lua" => dyckr::lua_models::LuaModels::converters(&Self::records(&files, extension)),
             _ => String::new(),
         }
     }
@@ -76,21 +77,21 @@ impl Converters {
     }
 
     pub(crate) fn require_rust_program(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
-        events: Option<&crate::events::EventModule>,
+        events: Option<&dyckr::event_module::EventModule>,
     ) -> Result<(), crate::Failure> {
         Self::rust_program(language, root, unit, events)
     }
 
     fn rust_program(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
-        events: Option<&crate::events::EventModule>,
+        events: Option<&dyckr::event_module::EventModule>,
     ) -> Result<(), crate::Failure> {
-        if language != crate::project::NativeCompanion::Rust {
+        if language != dyckr::native_companion::NativeCompanion::Rust {
             return Ok(());
         }
         Self::require_rust_events(root, unit.0, events)?;
@@ -98,7 +99,7 @@ impl Converters {
     }
 
     pub(crate) fn require_rust_selected_owner(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
         excluded: &[String],
@@ -107,12 +108,12 @@ impl Converters {
     }
 
     fn rust_selected_owner(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
         excluded: &[String],
     ) -> Result<(), crate::Failure> {
-        if language != crate::project::NativeCompanion::Rust {
+        if language != dyckr::native_companion::NativeCompanion::Rust {
             return Ok(());
         }
         Self::require_rust_owner(root, unit.1, unit.0, excluded)
@@ -141,7 +142,7 @@ impl Converters {
                 dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
             ))
         })?;
-        super::RustTacModels::of(&files).require(kinds, path)
+        dyckr::route_types::RustTacModels::of(&files).require(kinds, path)
     }
 
     pub(crate) fn require_rust_mappings(
@@ -156,7 +157,7 @@ impl Converters {
     pub(crate) fn require_rust_events(
         root: &Path,
         path: &Path,
-        module: Option<&crate::events::EventModule>,
+        module: Option<&dyckr::event_module::EventModule>,
     ) -> Result<(), crate::Failure> {
         let kinds = module
             .into_iter()
@@ -230,7 +231,7 @@ impl TacCSharpContext {
     }
 
     fn web_events(output: &mut String, own: &[String]) {
-        for name in super::WebEventModels::names_except(own) {
+        for name in dyckr::route_types::WebEventModels::names_except(own) {
             let _ = writeln!(
                 output,
                 "[System.Text.Json.Serialization.JsonSerializable(typeof({name}))]"
@@ -280,36 +281,6 @@ impl SwiftCodable {
     }
 }
 
-pub(super) struct Declarations;
-
-impl Declarations {
-    pub(super) fn variants(source: &str, name: &str) -> Option<Vec<String>> {
-        Self::enum_variants(source, name)
-    }
-
-    fn enum_variants(source: &str, name: &str) -> Option<Vec<String>> {
-        let header = format!("enum {name}");
-        let at = source.find(&header)?;
-        let open = at + source[at..].find('{')?;
-        let close = open + source[open..].find('}')?;
-        source[open + 1..close]
-            .split([',', ';'])
-            .map(|part| part.split('=').next().unwrap_or("").trim())
-            .filter(|variant| !variant.is_empty())
-            .map(Self::variant)
-            .collect()
-    }
-
-    fn variant(text: &str) -> Option<String> {
-        text.bytes()
-            .all(Self::is_word_byte)
-            .then(|| text.to_owned())
-    }
-
-    fn is_word_byte(byte: u8) -> bool {
-        [byte.is_ascii_alphanumeric(), byte == b'_'].contains(&true)
-    }
-}
 
 struct RustConverters;
 
@@ -461,7 +432,7 @@ impl DartConverters {
             .map(move |(name, model)| (source, name, model))
     }
 
-    fn record_of(model: &Model) -> Option<&super::Record> {
+    fn record_of(model: &Model) -> Option<&dyckr::route_types::Record> {
         match model {
             Model::Record(record) => Some(record),
             Model::Alias(_) => None,
@@ -583,7 +554,7 @@ impl DartConverters {
         let own = Self::declared_names(&files);
         files.push((
             String::from(Self::SHARED_LIBRARY),
-            super::WebEventSources::dart(&own),
+            dyckr::route_types::WebEventSources::dart(&own),
         ));
         format!("{}{}", Self::text(&files), Self::event_names(&files))
     }

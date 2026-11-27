@@ -377,7 +377,7 @@ pub(crate) fn gateway(
             let runtime = crate::behavior::gateway_unit_runtime("go", stripped).unwrap_or_default();
             format!(
                 "{}container\npackage main\n{providers}{}{runtime}",
-                crate::go_source::GoFile::MARKER,
+                dyckr::go_source::GoFile::MARKER,
                 go_gateway_handler(target, &calls)
             )
         }
@@ -587,7 +587,7 @@ fn go_gateway_case(generated: &mut String, call: &GatewayCall) {
     for index in 0..call.arity {
         arguments.push(format!("arguments[{index}]"));
     }
-    let exported_name = crate::go_source::upper_first(&call.method);
+    let exported_name = dyckr::go_source::upper_first(&call.method);
     let returns_only_a_value = call.result_type.replace(' ', "") == "BehaviorValue";
     let results = if returns_only_a_value {
         "result"

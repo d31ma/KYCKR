@@ -5,7 +5,7 @@ use super::go_web_build::GoWebBuild;
 use super::host::{native_io, native_tool_failure};
 use crate::Failure;
 use crate::companion::go::{GoTable, masked_code};
-use crate::go_source::GoFile;
+use dyckr::go_source::GoFile;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -344,7 +344,7 @@ impl GoServices {
         source: &str,
     ) -> Result<(), Failure> {
         let code = masked_code(source, path)?;
-        for declared in crate::go_source::types(&code) {
+        for declared in dyckr::go_source::types(&code) {
             let second = (path, declared.start);
             names
                 .get(&declared.name)

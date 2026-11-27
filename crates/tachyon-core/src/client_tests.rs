@@ -152,11 +152,11 @@ pub fn run_with(
     if extension == "dart" {
         return run_dart(project, relative, &source, &portable);
     }
-    if extension == crate::fsharp_source::FsharpSource::EXTENSION {
+    if extension == dyckr::fsharp_syntax::EXTENSION {
         let printed = fsharp_unit::FsharpUnit::run(project, relative, &source, &portable)?;
         return checked(&printed, &portable);
     }
-    if extension == crate::lua_source::LuaSource::EXTENSION {
+    if extension == dyckr::lua_syntax::EXTENSION {
         let program = crate::tac_lua::LuaClientUnit::program(project, relative, &source)?;
         return run_lua(&program, &portable);
     }
@@ -293,7 +293,7 @@ fn lower_unit(
     };
     let lowered = lowered.map_err(|failure| {
         if extension == "go" {
-            return crate::go_source::GoFile::locate(&failure, assembled);
+            return dyckr::go_source::GoFile::locate(&failure, assembled);
         }
         failure
     })?;
@@ -343,7 +343,7 @@ fn rust_typed_answers(project: &Path, lowered: &str, portable: &str) -> Result<S
 }
 
 fn event_resources(
-    events: Option<&crate::events::EventModule>,
+    events: Option<&dyckr::event_module::EventModule>,
 ) -> BTreeMap<String, BTreeSet<String>> {
     let mut resources = BTreeMap::new();
     let Some(events) = events else {
@@ -397,8 +397,8 @@ fn unit_name(source: &str, portable: &str) -> Result<String, Failure> {
 
 fn go_unit_name(source: &str, portable: &str) -> Result<String, Failure> {
     let code = crate::companion::go::masked_code(source, portable)?;
-    for declared in crate::go_source::types(&code) {
-        if declared.kind == crate::go_source::GoTypeKind::Struct {
+    for declared in dyckr::go_source::types(&code) {
+        if declared.kind == dyckr::go_source::GoTypeKind::Struct {
             return Ok(declared.name);
         }
     }
@@ -470,7 +470,7 @@ fn run_lua(program: &str, portable: &str) -> Result<TestReport, Failure> {
 }
 
 fn go_unit_files(lowered: &str, name: &str, models: &ModelSources) -> Vec<(PathBuf, String)> {
-    let mut parts = crate::go_source::GoFile::split(lowered);
+    let mut parts = dyckr::go_source::GoFile::split(lowered);
     let entry = parts.remove(0);
     let mut files = vec![
         (PathBuf::from("go.mod"), crate::native::go_module_file()),

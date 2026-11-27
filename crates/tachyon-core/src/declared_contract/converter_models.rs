@@ -1,7 +1,8 @@
 use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
 use super::contract_member::ContractMember;
-use crate::behavior::HttpClientSource;
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::ops::Range;
@@ -46,7 +47,7 @@ impl<'a> ConverterModels<'a> {
             .unwrap_or("");
         let form = ContractForm::of(extension)
             .ok_or_else(|| "Unsupported converter contract".to_owned())?;
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = dyckr::lexical::code_mask(form.language, source);
         let rewrite = Self {
             form,
             source,
@@ -94,7 +95,7 @@ impl<'a> ConverterModels<'a> {
         models: &'a Map<String, Value>,
         realm: &'a str,
     ) -> Result<Option<String>, String> {
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = dyckr::lexical::code_mask(form.language, source);
         let rewrite = Self {
             form,
             source,
@@ -111,7 +112,7 @@ impl<'a> ConverterModels<'a> {
         models: &'a Map<String, Value>,
         realm: &'a str,
     ) -> Result<Option<String>, String> {
-        let mask = crate::lexical::code_mask("fs", source);
+        let mask = dyckr::lexical::code_mask("fs", source);
         let code = HttpClientSource::masked(source, &mask.code);
         let has_converter = code
             .lines()
@@ -342,7 +343,7 @@ impl<'a> ConverterModels<'a> {
         if written.is_empty() {
             return Ok(Map::new());
         }
-        crate::behavior::literal::parse(written)
+        dyckr::behavior_literal::parse(written)
             .ok()
             .and_then(|value| value.as_object().cloned())
             .ok_or_else(Self::broken_options)

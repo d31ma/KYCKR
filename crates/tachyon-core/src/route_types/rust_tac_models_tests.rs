@@ -58,7 +58,7 @@ impl RustTacModelsTests {
         Converters::require_rust_owner(root.path(), source, Path::new(Self::SERVICE_PATH), excluded)
     }
 
-    fn event_module(source: &str) -> crate::events::EventModule {
+    fn event_module(source: &str) -> dyckr::event_module::EventModule {
         crate::events::extract(Path::new(Self::SERVICE_PATH), source, "tac")
             .unwrap_or_else(|failure| panic!("events: {failure}"))
             .unwrap_or_else(|| panic!("The fixture has no declared events"))

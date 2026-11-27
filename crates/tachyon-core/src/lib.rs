@@ -19,11 +19,9 @@ mod file_picker_page_tests;
 mod fsharp_source;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
-mod go_source;
 mod groovy_home;
 mod handler;
 mod hot_update;
-mod lexical;
 mod lua_source;
 pub mod method_coverage;
 mod migrate;
@@ -79,7 +77,6 @@ pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
-    native_target_directory,
 };
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,

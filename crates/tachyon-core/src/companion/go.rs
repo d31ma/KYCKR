@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::go_source::{self, GoField, GoMethod, GoTypeKind};
+use dyckr::go_source::{self, GoField, GoMethod, GoTypeKind};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -90,7 +90,7 @@ impl GoTypes {
 }
 
 pub(crate) fn masked_code(source: &str, source_path: &str) -> Result<String, Failure> {
-    crate::annotation_layout::masked_source(Path::new(source_path), source)
+    dyckr::source_mask::masked_source(Path::new(source_path), source)
 }
 
 pub(crate) fn without_markers(source: &str, source_path: &str) -> Result<String, Failure> {

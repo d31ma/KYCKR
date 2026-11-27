@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use crate::template::ServiceDefinition;
 use std::io::Read as _;
 use std::path::Path;

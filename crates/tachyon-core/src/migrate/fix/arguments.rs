@@ -119,7 +119,7 @@ impl<'a> ArgumentConversion<'a> {
 
     fn arguments(&self, marker: &MarkerLine) -> Option<Map<String, Value>> {
         let (start, end) = marker.arguments?;
-        let parsed = crate::behavior::literal::parse(&self.text.source[start..end]).ok()?;
+        let parsed = dyckr::behavior_literal::parse(&self.text.source[start..end]).ok()?;
         parsed.as_object().cloned()
     }
 

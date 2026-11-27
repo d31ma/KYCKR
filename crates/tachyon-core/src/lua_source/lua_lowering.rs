@@ -1,5 +1,5 @@
 use super::{LuaEvents, LuaModels};
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use crate::route_types::TypeText;
 use crate::yon::built_in_error::BuiltInError;
 use crate::yon::built_in_errors::BuiltInErrors;

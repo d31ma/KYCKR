@@ -239,7 +239,7 @@ impl TargetFloor {
     }
 
     fn member(self) -> String {
-        let key = super::compiler::native_target_directory(self.target);
+        let key = dyckr::native_companion::native_target_directory(self.target);
         format!("tac.application.minimumSystem.{key}")
     }
 

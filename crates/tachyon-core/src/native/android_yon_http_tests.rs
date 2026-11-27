@@ -2,7 +2,7 @@
 
 use super::managed_capability_tests::ManagedCapabilityCheck;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 

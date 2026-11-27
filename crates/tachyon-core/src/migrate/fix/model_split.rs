@@ -26,7 +26,7 @@ impl<'a> ModelSplit<'a> {
         let blocks = OneModelCheck::applies(path)
             .then(|| ModelBlocks::read(path, source).ok())
             .flatten()?;
-        let code = crate::annotation_layout::masked_source(path, source).ok()?;
+        let code = dyckr::source_mask::masked_source(path, source).ok()?;
         let split = Self {
             relative,
             source,

@@ -2,8 +2,11 @@ use super::{
     LuaBehaviorEdits, LuaInput, LuaLowering, LuaResources, LuaSockets, LuaTestUnit, LuaView,
 };
 use crate::Failure;
-use crate::behavior::{HttpClientSource, LuaBehaviorPlan};
-use crate::events::EventModule;
+use crate::behavior::{LuaBehaviorPlan};
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
+use dyckr::event_module::EventModule;
+use crate::events::EventModuleExt;
 use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
@@ -149,7 +152,7 @@ impl LuaYon {
         Ok(Lowered {
             source: program,
             routes: Self::patterned(&parsed.plan),
-            topics: events.map(EventModule::topic_use).unwrap_or_default(),
+            topics: events.map(|m| m.topic_use()).unwrap_or_default(),
         })
     }
 

@@ -99,7 +99,7 @@ impl KotlinTypeModels {
         name: &str,
         model: &Model,
     ) -> Result<(), Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = dyckr::source_mask::masked_source(path, source)?;
         let enumeration = super::kotlin_model_readers::KotlinModelReaders::enum_names(&code)
             .iter()
             .any(|declared| declared == name);

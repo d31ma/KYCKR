@@ -3,7 +3,9 @@ use super::{
     FsharpYon,
 };
 use crate::Failure;
-use crate::behavior::{DetachedCsharp, HttpClientSource, ServiceRoles, TestAssert};
+use crate::behavior::{DetachedCsharp,ServiceRoles, TestAssert};
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use crate::yon::Lowered;
 use std::fmt::Write as _;
 use std::path::Path;

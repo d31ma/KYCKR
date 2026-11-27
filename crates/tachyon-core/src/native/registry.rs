@@ -3,7 +3,7 @@ use super::csharp_stream_clients::CsharpStreamClients;
 use crate::Failure;
 use crate::annotation_layout::NativeWebApis;
 use crate::annotation_modules::PageParts;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

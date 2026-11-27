@@ -1,4 +1,4 @@
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::fmt::Write;
 use std::path::Path;
 

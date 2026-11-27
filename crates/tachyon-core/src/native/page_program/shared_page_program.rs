@@ -1,7 +1,7 @@
 use super::super::registry::{self, CompiledService, NativeCompanionInput};
 use super::{PageProgram, PageServices};
 use crate::Failure;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use kept_declarations::KeptDeclarations;
 use page_declarations::PageDeclarations;
 use shared_page::SharedPage;

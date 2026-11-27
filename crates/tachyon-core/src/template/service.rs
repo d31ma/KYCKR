@@ -4,7 +4,7 @@ use crate::Failure;
 use dyckr::content_digest::hex_digest;
 use dyckr::failure::{diagnostic, source_span};
 use crate::fsharp_source::FsharpConstructorProps;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use crate::tac_web::WebLanguage;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -571,9 +571,9 @@ fn add_service_file(
         "py" => Some(&mut definition.python),
         "rb" => Some(&mut definition.ruby),
         "java" => Some(&mut definition.java),
-        crate::lua_source::LuaSource::EXTENSION => Some(&mut definition.lua),
+        dyckr::lua_syntax::EXTENSION => Some(&mut definition.lua),
         "hpp" => Some(&mut definition.cpp),
-        crate::fsharp_source::FsharpSource::EXTENSION => Some(&mut definition.fsharp),
+        dyckr::fsharp_syntax::EXTENSION => Some(&mut definition.fsharp),
         _ => None,
     };
     if let Some(file) = source_file {
@@ -793,7 +793,7 @@ fn inspect_script(
     let source = read_service_source(path, relative, diagnostics)?;
     let is_dart = extension == "dart";
     let mask_language = if is_dart { "dart" } else { "js" };
-    let mask = crate::lexical::code_mask(mask_language, &source);
+    let mask = dyckr::lexical::code_mask(mask_language, &source);
     let code = &mask.code;
     if is_dart && !declares_dart_class(&source, code, class) {
         diagnostics.push(service_diagnostic(

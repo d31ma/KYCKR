@@ -84,7 +84,7 @@ impl RustGraph {
         let has_setters = rust_struct_fields(body)
             .iter()
             .any(|member| !collaborators.holds(member.declared_type.as_deref()));
-        let masked = crate::annotation_layout::masked_source(std::path::Path::new(path), source)?;
+        let masked = dyckr::source_mask::masked_source(std::path::Path::new(path), source)?;
         let mutates = blocks(&masked, "impl")
             .iter()
             .filter(|(header, _)| header.trim() == name)

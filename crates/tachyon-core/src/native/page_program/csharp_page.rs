@@ -3,7 +3,7 @@ use super::shared_page::SharedPage;
 use crate::Failure;
 use crate::annotation_modules::PageParts;
 use crate::native::registry::{self, NativeCompanionInput};
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
 
 #[derive(Default)]

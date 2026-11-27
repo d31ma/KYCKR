@@ -115,7 +115,7 @@ pub(super) fn stage_swift_companion(
     yon_origin: Option<&str>,
 ) -> Result<Option<PathBuf>, Failure> {
     let Some(authored) =
-        super::registry::source(companions, crate::project::NativeCompanion::Swift)?
+        super::registry::source(companions, dyckr::native_companion::NativeCompanion::Swift)?
     else {
         return Ok(None);
     };

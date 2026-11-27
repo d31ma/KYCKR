@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::go_source::GoTypeKind;
+use dyckr::go_source::GoTypeKind;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::ops::Range;
@@ -98,7 +98,7 @@ impl GoNeeds {
     }
 
     fn body(code: &str, class: &str) -> Range<usize> {
-        crate::go_source::types(code)
+        dyckr::go_source::types(code)
             .into_iter()
             .find(|declared| {
                 [declared.name == class, declared.kind == GoTypeKind::Struct] == [true, true]

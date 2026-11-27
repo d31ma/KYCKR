@@ -51,7 +51,7 @@ pub(crate) fn required_fields(
     let input = Input {
         path,
         source,
-        code: crate::annotation_layout::masked_source(path, source)?,
+        code: dyckr::source_mask::masked_source(path, source)?,
         extension: dyckr::groovy_source::GroovySource::syntax(
             path.extension()
                 .and_then(|value| value.to_str())
@@ -96,7 +96,7 @@ pub(crate) fn prepare_with_manual(
             None,
         )));
     }
-    let code = crate::annotation_layout::masked_source(path, source)?;
+    let code = dyckr::source_mask::masked_source(path, source)?;
     let input = Input {
         path,
         source,

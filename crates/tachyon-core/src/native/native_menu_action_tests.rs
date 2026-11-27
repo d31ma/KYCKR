@@ -3,7 +3,7 @@
 use super::native_menu_action_check::NativeMenuActionCheck;
 use super::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 

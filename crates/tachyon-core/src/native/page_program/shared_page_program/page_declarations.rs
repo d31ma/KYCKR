@@ -11,7 +11,7 @@ pub(super) struct PageDeclarations {
 
 impl PageDeclarations {
     pub(super) fn of(identity: &Path, source: &str) -> Result<Vec<String>, Failure> {
-        let masked = crate::annotation_layout::masked_source(identity, source)?;
+        let masked = dyckr::source_mask::masked_source(identity, source)?;
         let declarations = source
             .split_inclusive('\n')
             .zip(masked.split_inclusive('\n'))

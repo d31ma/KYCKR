@@ -1,7 +1,7 @@
 use super::shared_page_program::SharedPageProgram;
 use super::{PageProgram, PageServices};
 use crate::Failure;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 
 pub(super) struct KotlinPageProgram;
 
@@ -16,7 +16,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::super::super::registry::{self, NativeCompanionInput};
-    use crate::project::NativeCompanion;
+    use dyckr::native_companion::NativeCompanion;
     use std::path::Path;
 
     struct KotlinPageCheck;

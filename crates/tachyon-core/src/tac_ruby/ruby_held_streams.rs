@@ -1,6 +1,7 @@
 use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
-use crate::events::{EventModule, EventStream, EventType};
+use crate::events::{EventStream, EventType};
+use dyckr::event_module::EventModule;
 use dyckr::failure::{diagnostic, source_span};
 use crate::ruby_source::RubyNeeds;
 use std::collections::BTreeMap;

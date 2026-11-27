@@ -37,7 +37,7 @@ pub(super) fn mapping(
     marker: &Marker,
     signature: &ConvertSignature<'_>,
 ) -> Result<Value, Failure> {
-    let written = super::literal::parse(&marker.arguments).ok();
+    let written = dyckr::behavior_literal::parse(&marker.arguments).ok();
     signature.check_signature(input, marker, written.as_ref())?;
     let object = ConvertSignature::options(input, marker, written)?;
     signature.resolve_models(input, marker, object)

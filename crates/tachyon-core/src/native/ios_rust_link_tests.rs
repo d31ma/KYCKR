@@ -2,7 +2,7 @@
 
 #[cfg(target_os = "macos")]
 use super::ios_destination::IosDestination;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
 
 struct IosRustLinkCheck;

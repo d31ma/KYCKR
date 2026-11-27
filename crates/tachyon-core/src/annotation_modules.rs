@@ -1722,12 +1722,12 @@ fn compose_go(path: &Path, entry: &str, modules: &[Module]) -> Result<String, Fa
     let mut program = entry.to_owned();
     for module in modules {
         let code = masked_source(path, &module.source)?;
-        let types = crate::go_source::types(&code);
+        let types = dyckr::go_source::types(&code);
         let name = types
             .first()
             .map_or("role", |declared| declared.name.as_str());
         let portable = module.path.to_string_lossy().replace('\\', "/");
-        program.push_str(&crate::go_source::GoFile::role_separator(name, &portable));
+        program.push_str(&dyckr::go_source::GoFile::role_separator(name, &portable));
         program.push_str(&module.source);
     }
     Ok(program)

@@ -1,6 +1,6 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use crate::route_types::ModelTable;
 use std::path::Path;
 

@@ -25,7 +25,7 @@ impl HelperSources {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let input = Input {
             path,
             source,
@@ -278,8 +278,8 @@ impl HelperSources {
     }
 
     fn helper_go_implementations(input: &Input<'_>, name: &str) -> Vec<Range<usize>> {
-        let methods = crate::go_source::methods(&input.code);
-        crate::go_source::methods_of(&methods, name)
+        let methods = dyckr::go_source::methods(&input.code);
+        dyckr::go_source::methods_of(&methods, name)
             .into_iter()
             .map(|method| Self::helper_go_marker_start(input, method.start)..method.body.end)
             .collect()

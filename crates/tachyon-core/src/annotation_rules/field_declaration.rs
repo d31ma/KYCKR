@@ -327,7 +327,7 @@ impl FieldDeclaration {
 
     fn core_length(inner: &str, annotated: bool) -> usize {
         if annotated {
-            return crate::go_source::split_top_level(inner, b',')[0].len();
+            return dyckr::go_source::split_top_level(inner, b',')[0].len();
         }
         inner.len()
     }
@@ -337,7 +337,7 @@ impl FieldDeclaration {
     }
 
     fn without_nulls(text: &str, nulls: &[&str]) -> String {
-        let members = crate::go_source::split_top_level(text, b'|');
+        let members = dyckr::go_source::split_top_level(text, b'|');
         let kept = members
             .iter()
             .map(|member| member.trim())

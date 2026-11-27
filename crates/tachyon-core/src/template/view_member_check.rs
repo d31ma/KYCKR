@@ -114,7 +114,7 @@ impl ViewMemberCheck {
         );
         let help = format!(
             "A Go service reaches the view with only the first letter of each exported name lowered: {} is {suggestion}. Write {instance}.{suggestion}.",
-            crate::go_source::upper_first(suggestion)
+            dyckr::go_source::upper_first(suggestion)
         );
         Some(diagnostic(
             Self::CODE,

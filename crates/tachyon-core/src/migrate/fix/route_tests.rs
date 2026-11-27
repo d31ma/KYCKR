@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::visibility_off::VisibilityOff;
 use super::{FileMove, MigrationFix, MigrationFixPlan};
 use crate::HandlerSource;
@@ -382,7 +383,7 @@ fn old_clients_and_web_calls_become_http_clients() {
             "{text}"
         );
         let rewritten =
-            crate::behavior::HttpClientSource::rewrite(Path::new(client.relative), client.expected);
+            dyckr::http_client_source::HttpClientSource::rewrite(Path::new(client.relative), client.expected);
         assert!(
             matches!(rewritten, Ok(Some(_))),
             "{}: {rewritten:?}",

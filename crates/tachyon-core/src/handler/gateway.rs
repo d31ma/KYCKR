@@ -257,7 +257,7 @@ fn missing_method_message(path: &Path, class: &str, method: &str) -> String {
     if extension_of(path) != "go" {
         return format!("Gateway target {class}.{method} is not a concrete instance method");
     }
-    let exported_name = crate::go_source::upper_first(method);
+    let exported_name = dyckr::go_source::upper_first(method);
     format!(
         "Gateway target {class}.{method} needs the exported Go method {exported_name} on {class}; other languages call a Go method by its name with an upper-case first letter"
     )

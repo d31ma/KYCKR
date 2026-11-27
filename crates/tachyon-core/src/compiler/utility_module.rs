@@ -5,7 +5,7 @@ pub(crate) struct UtilityModule;
 
 impl UtilityModule {
     pub(crate) fn needs_module(path: &Path, source: &str) -> Result<bool, Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = dyckr::source_mask::masked_source(path, source)?;
         Ok(Self::module_meta(&code))
     }
 
@@ -51,7 +51,7 @@ impl UtilityModule {
 
     fn export_utility(path: &Path, source: &str) -> Result<Vec<u8>, Failure> {
         crate::annotation_layout::UtilityLayout::check(path, source)?;
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = dyckr::source_mask::masked_source(path, source)?;
         let name = path
             .file_stem()
             .and_then(|name| name.to_str())

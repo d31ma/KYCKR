@@ -35,7 +35,6 @@ pub(crate) use written_gateway::WrittenGateway;
 #[cfg(test)]
 mod extensions_tests;
 mod jsdoc_signature;
-pub(crate) mod literal;
 mod mapper;
 mod model_mapping;
 mod mutations;
@@ -52,7 +51,8 @@ pub(crate) use dyckr::reconnect_policy::ReconnectPolicy;
 pub(crate) use dyckr::remote_origin::RemoteOrigin;
 pub(crate) use dyckr::stream_event_name::StreamEventName;
 pub(crate) use dyckr::stream_query::StreamQuery;
-pub(crate) use http_client::HttpClientSource;
+pub(crate) use dyckr::http_client_source::HttpClientSource;
+pub(crate) use http_client::HttpClientSourceExt;
 pub(crate) use queries::derives_name as is_derived_query;
 pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 mod call_style;
@@ -310,7 +310,7 @@ fn test_source_markers<'a>(
         .and_then(|value| value.to_str())
         .unwrap_or("");
     BehaviorsImport::refuse(path, source)?;
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     let extension = dyckr::groovy_source::GroovySource::syntax(extension);
     let input = Input {
         path,
@@ -359,7 +359,7 @@ pub(crate) fn lower_with_resources(
     environment: &str,
     resources: &BTreeMap<String, BTreeSet<String>>,
 ) -> Result<Option<String>, Failure> {
-    let rewritten = http_client::HttpClientSource::lowering_source(path, source, environment)?;
+    let rewritten = dyckr::http_client_source::HttpClientSource::lowering_source(path, source, environment)?;
     let text = rewritten.as_deref().unwrap_or(source);
     let lowered = lower_source(path, text, environment, resources)?;
     Ok(lowered.or(rewritten))
@@ -391,7 +391,7 @@ pub(crate) fn detached_csharp(
     let Some(lowered) = lower(path, source, environment)? else {
         return Ok(None);
     };
-    let rewritten = http_client::HttpClientSource::rewrite(path, source)?;
+    let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(path, source)?;
     let text = match rewritten {
         Some(text) if environment == "tac" => ServiceRoles::read(path, &text)?.source,
         Some(text) => text,
@@ -426,7 +426,7 @@ fn lower_source(
         return polyglot::lower(path, source, environment);
     }
     BehaviorsImport::refuse(path, source)?;
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     let mut input = Input {
         path,
         source,
@@ -1524,7 +1524,7 @@ fn client_options(input: &Input<'_>, marker: &Marker) -> Result<Map<String, Valu
     if marker.arguments.trim().is_empty() {
         return Ok(Map::new());
     }
-    let value: Value = literal::parse(&marker.arguments).map_err(|_| {
+    let value: Value = dyckr::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "Behavior configuration must be a strict JSON object, never an executable expression",
@@ -1944,7 +1944,7 @@ fn javascript_input<'a>(path: &'a Path, source: &'a str) -> Input<'a> {
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     Input {
         path,
         source,
@@ -2073,7 +2073,7 @@ fn object(
     marker: &Marker,
     keys: &[&str],
 ) -> Result<Map<String, Value>, Failure> {
-    let value: Value = literal::parse(&marker.arguments).map_err(|_| {
+    let value: Value = dyckr::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "Behavior configuration must be a strict JSON object, never an executable expression",
@@ -2151,7 +2151,7 @@ fn cache_config(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
 }
 
 fn entity(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
-    let written = literal::parse(&marker.arguments).ok();
+    let written = dyckr::behavior_literal::parse(&marker.arguments).ok();
     if written
         .as_ref()
         .is_some_and(|value| value.get("id").is_some())

@@ -17,7 +17,7 @@ impl GoTacHelpers {
     }
 
     fn managed_markers(path: &Path, source: &str) -> Result<(), Failure> {
-        let mask = crate::lexical::code_mask(Self::LANGUAGE, source);
+        let mask = dyckr::lexical::code_mask(Self::LANGUAGE, source);
         let input = Input {
             path,
             source,

@@ -1,8 +1,9 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{
     LuaConverterProviders, LuaHeldStreams, LuaHelperFields, LuaRuntimeBuild, LuaRuntimeSources,
 };
 use crate::Failure;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaView};
 use crate::model_sources::ModelSources;
@@ -164,7 +165,7 @@ const transport = (text) => lua.invoke(text)
         let held = LuaHeldStreams::clients(&metadata["streams"], (class, text));
         LuaConverterProviders::hide_named_fields(&mut metadata, &held);
         let held = LuaHeldStreams::table(class, &held);
-        let clients = crate::behavior::HttpClientSource::rewrite(joined.path(), joined.text())
+        let clients = dyckr::http_client_source::HttpClientSource::rewrite(joined.path(), joined.text())
             .map_err(|failure| joined.failure(&failure))?;
         let roles = crate::behavior::ServiceRoles::read(
             joined.path(),
@@ -226,7 +227,7 @@ const transport = (text) => lua.invoke(text)
             crate::behavior::ServiceRoles::read(view.path(), view.text()).map_err(mapped)?;
         let events = Self::events(snapshot_root, relative, view, &roles.source)?;
         let code =
-            crate::annotation_layout::masked_source(view.path(), &roles.source).map_err(mapped)?;
+            dyckr::source_mask::masked_source(view.path(), &roles.source).map_err(mapped)?;
         let members = Self::public_members(RubyMembers::read(&code));
         let mut metadata = RubyWebServices::metadata(&members, events.as_ref(), &roles.required);
         metadata["writable"] = metadata["fields"].clone();

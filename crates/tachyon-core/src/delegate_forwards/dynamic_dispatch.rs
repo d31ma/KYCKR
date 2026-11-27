@@ -31,7 +31,7 @@ impl<'a> DynamicDispatch<'a> {
         let dynamic = Self::LANGUAGES.contains(&language);
         let service_masked = dynamic
             .then(|| {
-                crate::annotation_layout::masked_source(base.service_path, base.service_source).ok()
+                dyckr::source_mask::masked_source(base.service_path, base.service_source).ok()
             })
             .flatten()
             .unwrap_or_default();

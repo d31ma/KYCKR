@@ -1,6 +1,7 @@
 use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
-use crate::events::{EventModule, EventTimer};
+use crate::events::{EventTimer};
+use dyckr::event_module::EventModule;
 use dyckr::failure::diagnostic;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;

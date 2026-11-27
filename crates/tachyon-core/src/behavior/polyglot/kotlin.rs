@@ -345,7 +345,7 @@ fn flag(value: &Value, key: &str) -> bool {
 }
 
 fn visible_code(source: &str) -> String {
-    let mask = crate::lexical::code_mask("kt", source);
+    let mask = dyckr::lexical::code_mask("kt", source);
     let mut code = String::new();
     for (byte, visible) in source.bytes().zip(mask.code) {
         if visible {

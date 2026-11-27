@@ -38,7 +38,7 @@ impl RubyBehaviors {
         let after_name = &rest[name.len()..];
         let parameters = Self::parameter_names(after_name);
         let body = Self::body(&input.code, at, line_end);
-        let comments = crate::ruby_source::Yard::comments_before(input.source, at);
+        let comments = dyckr::yard::Yard::comments_before(input.source, at);
         Ok(EventMethod {
             owner: owner.to_owned(),
             name: name.to_owned(),
@@ -46,12 +46,12 @@ impl RubyBehaviors {
                 .into_iter()
                 .map(|parameter| EventParameter {
                     name: parameter.to_owned(),
-                    type_source: crate::ruby_source::Yard::parameter_type(&comments, parameter),
+                    type_source: dyckr::yard::Yard::parameter_type(&comments, parameter),
                 })
                 .collect(),
             signature: at..line_end,
             body,
-            return_type: crate::ruby_source::Yard::return_type(&comments),
+            return_type: dyckr::yard::Yard::return_type(&comments),
             asynchronous: false,
         })
     }
@@ -109,7 +109,7 @@ impl RubyBehaviors {
         class: &str,
         method: &str,
     ) -> Vec<super::gateway::TargetSignature> {
-        let mask = crate::lexical::code_mask("rb", source);
+        let mask = dyckr::lexical::code_mask("rb", source);
         let code = Self::visible_code(source, &mask.code);
         let Some(start) = Self::class_start(&code, class) else {
             return Vec::new();

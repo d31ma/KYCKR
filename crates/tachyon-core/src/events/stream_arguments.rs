@@ -77,7 +77,7 @@ impl StreamArguments {
     }
 
     fn object(written: &str, text: &str) -> Result<Value, String> {
-        crate::behavior::literal::parse(text)
+        dyckr::behavior_literal::parse(text)
             .ok()
             .filter(Value::is_object)
             .ok_or_else(|| Self::form(written))

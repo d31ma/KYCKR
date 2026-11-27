@@ -2,7 +2,7 @@
 
 use super::registry::NativeCompanionInput;
 use dyckr::node_driver::NodeDriver;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use dyckr::web_event_sources::WebEventSources;
 use std::path::PathBuf;
 use std::process::Command;

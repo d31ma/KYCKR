@@ -815,7 +815,7 @@ fn uses_event_publisher_annotation(relative: &str, source: &str) -> bool {
     let Some(extension) = Path::new(relative).extension().and_then(OsStr::to_str) else {
         return false;
     };
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     for (position, _) in source.match_indices("EventPublisher") {
         let is_code = mask.code.get(position) == Some(&true);
         let text_before = source[..position].trim_end();

@@ -1,7 +1,7 @@
 use super::{Field, Input, Method, Parameter, Type, is_reserved_type_name};
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
-use crate::ruby_source::Yard;
+use dyckr::yard::Yard;
 use std::collections::BTreeSet;
 use std::ops::Range;
 

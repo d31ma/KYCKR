@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{Input, Marker, Type};
 use crate::Failure;
 use std::path::Path;
@@ -17,7 +18,7 @@ impl NativeStorage {
     const BUILT_IN: &'static str = "The built-in browser cache and Store work for JavaScript, TypeScript, Dart and Ruby services and for Go, Rust, C#, Kotlin and Swift WebAssembly services";
 
     pub(crate) fn refuse_builtins(path: &Path, source: &str) -> Result<(), Failure> {
-        let Some(rewritten) = crate::behavior::HttpClientSource::rewrite(path, source)? else {
+        let Some(rewritten) = dyckr::http_client_source::HttpClientSource::rewrite(path, source)? else {
             return Self::refuse_in(path, source);
         };
         let roles = crate::behavior::ServiceRoles::read(path, &rewritten)?;
@@ -29,7 +30,7 @@ impl NativeStorage {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = dyckr::lexical::code_mask(language, source);
         let mut input = Input {
             path,
             source,

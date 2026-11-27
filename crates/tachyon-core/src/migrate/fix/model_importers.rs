@@ -107,7 +107,7 @@ impl<'s, 'a> ModelImporters<'s, 'a> {
     }
 
     fn dart_edits(&self, relative: &str, source: &str) -> Vec<TextEdit> {
-        let code = crate::annotation_layout::masked_source(Path::new(relative), source)
+        let code = dyckr::source_mask::masked_source(Path::new(relative), source)
             .unwrap_or_default();
         let used = ModelText::mentioned(&code, &self.moved);
         source

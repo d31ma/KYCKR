@@ -2,7 +2,7 @@
 
 use super::registry::NativeCompanionInput;
 use dyckr::one_test_per_case;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
 
 pub(super) struct ApplicationLifetimeTests;

@@ -1,6 +1,7 @@
 use super::contract_form::ContractForm;
 use super::contract_role::ContractRole;
-use crate::behavior::HttpClientSource;
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 
 pub(crate) struct MarkerLine {
     pub(crate) name: String,

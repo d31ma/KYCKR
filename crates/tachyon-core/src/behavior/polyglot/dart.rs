@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::super::call_style::CallStyle;
 use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
@@ -421,6 +422,7 @@ fn property_list(unit: &Unit) -> String {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
+    use crate::behavior::HttpClientSourceExt;
     fn emit(fixture: &str) -> Option<String> {
         let found = std::process::Command::new("dart")
             .arg("--version")
@@ -506,7 +508,7 @@ mod tests {
             "@HTTPClient\nabstract interface class GreetingClient {\n  @GetRequest(\"/api/greeting\")\n  Future<Greeting> read();\n}\n",
             "tac",
         ).expect("concrete contract");
-        let rewritten = crate::behavior::HttpClientSource::rewrite(path, &concrete)
+        let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(path, &concrete)
             .expect("HTTP rewrite")
             .expect("rewritten source");
         let lowered = lower_client(&rewritten);

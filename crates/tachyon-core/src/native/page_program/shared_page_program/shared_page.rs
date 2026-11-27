@@ -1,7 +1,7 @@
 use super::super::super::registry::{self, CompiledService, NativeCompanionInput};
 use super::super::PageProgram;
 use crate::Failure;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::collections::BTreeSet;
 use std::path::Path;
 

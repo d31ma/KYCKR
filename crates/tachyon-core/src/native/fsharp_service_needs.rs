@@ -308,7 +308,7 @@ mod tests {
 
     use super::FsharpServiceNeeds;
     use crate::native::registry::NativeCompanionInput;
-    use crate::project::NativeCompanion;
+    use dyckr::native_companion::NativeCompanion;
     use std::path::Path;
 
     struct Page;

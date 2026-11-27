@@ -2,7 +2,7 @@ use super::fsharp_service_needs::FsharpServiceNeeds;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::fsharp_source::FsharpSource;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use dotnet_page_program::DotnetPageProgram;
 use kotlin_page_program::KotlinPageProgram;
 use rust_page_program::RustPageProgram;

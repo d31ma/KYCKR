@@ -1,7 +1,7 @@
 use super::dynamic::SocketCalls;
 use dyckr::plan::{Injection, Plan, Provider, Route, Scope, SocketMethods};
 use super::route_calls::RouteCalls;
-use crate::go_source::GoFile;
+use dyckr::go_source::GoFile;
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -28,7 +28,7 @@ impl GoRouteResult {
         else {
             return Ok(Self::Value);
         };
-        let parts = crate::go_source::split_top_level(inside, b',');
+        let parts = dyckr::go_source::split_top_level(inside, b',');
         let last = parts.last().map_or("", |part| part.trim());
         let returns_error = last == "error" || last.ends_with(" error");
         match parts.len() {
@@ -159,9 +159,9 @@ impl GoContainer {
         controller: &str,
         method: &str,
     ) -> Result<String, String> {
-        let code = crate::annotation_layout::masked_source(Path::new("yon.go"), stripped)
+        let code = dyckr::source_mask::masked_source(Path::new("yon.go"), stripped)
             .map_err(|error| error.to_string())?;
-        for declared in crate::go_source::methods(&code) {
+        for declared in dyckr::go_source::methods(&code) {
             if declared.receiver_type == controller && declared.name == method {
                 return Ok(code[declared.results].to_owned());
             }

@@ -98,7 +98,7 @@ impl NativeUiStylesFixture {
         );
         let input = super::registry::NativeCompanionInput {
             snapshot_root: self.root.path().to_owned(),
-            language: crate::project::NativeCompanion::Swift,
+            language: dyckr::native_companion::NativeCompanion::Swift,
             source,
             service: "liveCounter".to_owned(),
             class: "LiveCounterService".to_owned(),

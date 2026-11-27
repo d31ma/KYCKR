@@ -1,6 +1,6 @@
 use super::android::AndroidHostGenerator;
 use crate::Failure;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;

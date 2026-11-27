@@ -139,7 +139,7 @@ impl<'a> DelegateForwards<'a> {
         source: &str,
         base: &DelegateBase<'_>,
     ) -> Result<Option<String>, Failure> {
-        let masked = crate::annotation_layout::masked_source(path, source).ok();
+        let masked = dyckr::source_mask::masked_source(path, source).ok();
         masked.map_or(Ok(None), |masked| {
             Self::with_masked(path, (source, &masked), base)
         })

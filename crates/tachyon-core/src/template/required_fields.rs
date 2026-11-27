@@ -84,7 +84,7 @@ impl RequiredFields {
         injectable: &BTreeSet<String>,
     ) -> (Vec<String>, Vec<String>) {
         let readers = [Self::written_injected_and_props, Self::cpp_props];
-        let cpp = crate::tac_cpp::CppSource::is_cpp(path);
+        let cpp = dyckr::cpp_source::CppSource::is_cpp(path);
         readers[usize::from(cpp)](path, source, class, injectable)
     }
 
@@ -123,7 +123,7 @@ impl RequiredFields {
     }
 
     fn fields(path: &Path, source: &str, class: &str) -> Vec<DeclaredField> {
-        let Ok(code) = crate::annotation_layout::masked_source(path, source) else {
+        let Ok(code) = dyckr::source_mask::masked_source(path, source) else {
             return Vec::new();
         };
         let extension = path
@@ -178,7 +178,7 @@ impl RequiredFields {
         if !matches!(extension, "swift" | "kt" | "cs") {
             return Vec::new();
         }
-        let Ok(code) = crate::annotation_layout::masked_source(path, source) else {
+        let Ok(code) = dyckr::source_mask::masked_source(path, source) else {
             return Vec::new();
         };
         Self::declared_fields(extension, &code, class)
@@ -198,7 +198,7 @@ impl RequiredFields {
     }
 
     fn marked_types(path: &Path, source: &str, class: &str) -> Vec<String> {
-        let code = crate::annotation_layout::masked_source(path, source).unwrap_or_default();
+        let code = dyckr::source_mask::masked_source(path, source).unwrap_or_default();
         let rust = path.extension().is_some_and(|extension| extension == "rs");
         let body = Self::class_body(&code, class).map_or("", |(_, body)| body);
         Self::pieces(body, rust)

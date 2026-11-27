@@ -3,7 +3,7 @@
 #[cfg(target_os = "macos")]
 use super::registry::NativeCompanionInput;
 #[cfg(target_os = "macos")]
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 
 struct NativeCapabilityCheck;
 

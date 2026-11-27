@@ -14,7 +14,7 @@ impl Schedule {
     const KEYS: [&str; 2] = ["fixedDelaySeconds", "initialDelaySeconds"];
 
     pub(crate) fn declared(relative: &str, source: &str) -> Result<Option<Self>, Failure> {
-        let cpp = crate::tac_cpp::CppSource::is_cpp(std::path::Path::new(relative));
+        let cpp = dyckr::cpp_source::CppSource::is_cpp(std::path::Path::new(relative));
         Self::routed(cpp, relative, source)
     }
 
@@ -44,7 +44,7 @@ impl Schedule {
 
 pub(crate) fn declared(relative: &str, source: &str) -> Result<Option<Schedule>, Failure> {
     let language = relative.rsplit_once('.').map_or("", |(_, value)| value);
-    let mask = crate::lexical::code_mask(language, source);
+    let mask = dyckr::lexical::code_mask(language, source);
     if let Some(error) = mask.error {
         return Err(failure(relative, 0, error));
     }
