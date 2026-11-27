@@ -1,8 +1,9 @@
 use super::inline_model::InlineModel;
 use crate::annotation_layout::InlineModelCheck;
-use crate::model_layout::{ModelBlock, ModelBlocks};
 use crate::route_types::{Model, ModelTable};
 use std::path::Path;
+use yckr_core::model_blocks::ModelBlocks;
+use yckr_core::model_blocks::model_block::ModelBlock;
 use yckr_core::shape::Shape;
 
 pub(super) struct InlineModels<'a> {

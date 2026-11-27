@@ -33,7 +33,7 @@ impl JavaTypeModels {
 
     pub(super) fn without_models(&self, path: &Path, source: &str) -> Result<String, Failure> {
         let names = self.names();
-        let blocks = crate::model_layout::ModelBlocks::read(path, source)?;
+        let blocks = yckr_core::model_blocks::ModelBlocks::read(path, source)?;
         let mut bytes = source.as_bytes().to_vec();
         blocks
             .iter()

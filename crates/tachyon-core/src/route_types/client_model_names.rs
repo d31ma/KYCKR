@@ -1,6 +1,6 @@
-use crate::model_layout::ModelBlocks;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::model_blocks::ModelBlocks;
 
 pub(crate) struct ClientModelNames;
 

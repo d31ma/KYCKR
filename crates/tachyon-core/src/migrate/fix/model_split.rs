@@ -1,9 +1,10 @@
 use super::edits::TextEdit;
 use super::model_text::ModelText;
 use crate::annotation_layout::OneModelCheck;
-use crate::model_layout::{ModelBlock, ModelBlocks};
 use std::ffi::OsStr;
 use std::path::Path;
+use yckr_core::model_blocks::ModelBlocks;
+use yckr_core::model_blocks::model_block::ModelBlock;
 
 pub(super) struct ModelSplit<'a> {
     pub(super) relative: &'a str,

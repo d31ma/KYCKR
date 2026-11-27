@@ -4,7 +4,8 @@ use std::path::{Component, Path};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::piece::Piece;
 
-pub(crate) use model_blocks::{ModelBlock, ModelBlocks};
+pub(crate) use yckr_core::model_blocks::ModelBlocks;
+use yckr_core::model_blocks::model_block::ModelBlock;
 
 mod csharp;
 mod dart;
@@ -14,7 +15,6 @@ mod java;
 pub(crate) use yckr_core::java_model_schema::JavaModelSchema;
 mod java_script_model;
 mod kotlin;
-mod model_blocks;
 mod php;
 mod python;
 mod ruby;
@@ -250,7 +250,7 @@ impl<'a> ModelFile<'a> {
         let script_schema =
             projection.is_some() && matches!(language, Language::JavaScript | Language::TypeScript);
         let code = if script_schema {
-            model_blocks::StringFill::apply(
+            yckr_core::model_blocks::StringFill::apply(
                 self.path
                     .extension()
                     .and_then(|value| value.to_str())

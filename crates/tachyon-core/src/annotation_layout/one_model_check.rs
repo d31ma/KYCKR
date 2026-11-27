@@ -1,10 +1,11 @@
 use super::FileNameCheck;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::model_layout::{ModelBlock, ModelBlocks};
 use std::ffi::OsStr;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::model_blocks::ModelBlocks;
+use yckr_core::model_blocks::model_block::ModelBlock;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

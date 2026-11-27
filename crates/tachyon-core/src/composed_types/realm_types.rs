@@ -189,7 +189,7 @@ impl<'a> RealmTypes<'a> {
 
     fn model_names(&self, path: &Path) -> Vec<String> {
         let source = self.javascript_model_source(path).unwrap_or_default();
-        crate::model_layout::ModelBlocks::names(path, &source).unwrap_or_default()
+        yckr_core::model_blocks::ModelBlocks::names(path, &source).unwrap_or_default()
     }
 
     fn javascript_model_source(&self, path: &Path) -> Option<String> {

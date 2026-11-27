@@ -52,7 +52,7 @@ impl ModelMetadata {
     fn without_types(&self, path: &Path, source: &str) -> Result<String, Failure> {
         let names = self.names()?;
         let mut bytes = source.as_bytes().to_vec();
-        crate::model_layout::ModelBlocks::schema_declarations(path, source)?
+        yckr_core::model_blocks::ModelBlocks::schema_declarations(path, source)?
             .into_iter()
             .filter(|block| names.contains(&block.name))
             .for_each(|block| {
@@ -67,7 +67,7 @@ impl ModelMetadata {
         self.files
             .iter()
             .try_fold(BTreeSet::new(), |mut names, (path, source)| {
-                names.extend(crate::model_layout::ModelBlocks::names(path, source)?);
+                names.extend(yckr_core::model_blocks::ModelBlocks::names(path, source)?);
                 Ok(names)
             })
     }

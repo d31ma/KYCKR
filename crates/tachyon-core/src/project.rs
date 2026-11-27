@@ -3,7 +3,6 @@ mod capture_problem;
 mod capture_vendor;
 mod captured_file;
 mod captured_sources;
-mod companion_kind;
 mod discovered;
 mod entry_metadata;
 mod handler_node;
@@ -21,13 +20,13 @@ mod view_route;
 mod view_source;
 mod worker_schedules;
 
-pub use companion_kind::CompanionKind;
 pub use handler_node::HandlerNode;
 pub use project_discovery::ProjectDiscovery;
 pub use route_graph::RouteGraph;
 pub use route_node::RouteNode;
 pub(crate) use scheduled_worker::ScheduledWorker;
 pub use view_kind::ViewKind;
+pub use yckr_core::companion_kind::CompanionKind;
 pub use yckr_core::native_companion::NativeCompanion;
 
 use crate::handler::{HandlerSource, OwnedSourceRoot};
