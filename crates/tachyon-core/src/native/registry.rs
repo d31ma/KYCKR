@@ -195,7 +195,7 @@ fn compiled_service(
     let (_, native_fields) = native_service(language, item, captured, &identity);
     let native_fields = native_fields
         .iter()
-        .map(|field| crate::companion::lower_first(field))
+        .map(|field| yckr_core::lower_first::lower_first(field))
         .collect::<Vec<_>>();
     roles.required.retain(|name| !native_fields.contains(name));
     let needs_all = !roles.required.is_empty();

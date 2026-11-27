@@ -67,7 +67,7 @@ impl MappingRecord {
     }
 
     fn answer(field: &str, kind: &str) -> Result<String, String> {
-        let wire = crate::companion::lower_first(field);
+        let wire = yckr_core::lower_first::lower_first(field);
         let value = format!("value.Get(\"{wire}\")");
         let read = MappingShape::read(kind, &value, MappingShape::ANSWER_READER)?;
         Ok(format!("{field} = {read}"))
