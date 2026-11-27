@@ -68,7 +68,7 @@ impl ModelSchema {
 
     fn native_projector(extension: &str) -> fn(&Path, &str) -> Result<Option<String>, Failure> {
         match extension {
-            "java" => Self::java_plain,
+            "java" => dyckr::model_schema::java_plain,
             "js" | "ts" => Self::script_plain,
             _ => Self::polyglot_plain,
         }
@@ -83,7 +83,7 @@ impl ModelSchema {
         let input = Input {
             path,
             source,
-            code: super::super::visible_code(source, &mask.code),
+            code: dyckr::visible_code::visible_code(source, &mask.code),
         };
         crate::annotation_layout::SchemaMarkers::contains(path, source)?
             .then(|| Self::script_marked(&input))
@@ -142,20 +142,9 @@ impl ModelSchema {
     ) -> Result<String, Failure> {
         dyckr::model_schema::require_schema(input, markers)?;
         let prepared = super::prepare(input.path, input.source, environment)?;
-        Self::projection(prepared).map_err(|message| input.failure(0, message))
-    }
-
-    fn java_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
-        let plain = dyckr::java_model_schema::JavaModelSchema::blanked(path, source)?;
-        Ok((plain != source).then_some(plain))
+        dyckr::model_schema::projection(prepared).map_err(|message| input.failure(0, message))
     }
 
 
-    fn projection(prepared: Option<Prepared>) -> Result<String, String> {
-        match prepared {
-            Some(dyckr::prepared::Prepared::Annotated(module)) => dyckr::polyglot::render(&module, Vec::new(), ""),
-            Some(dyckr::prepared::Prepared::Erased(source)) => Ok(source),
-            None => Err("Model schema metadata was not consumed".to_owned()),
-        }
-    }
+
 }

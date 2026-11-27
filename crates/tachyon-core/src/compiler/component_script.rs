@@ -48,7 +48,7 @@ impl ComponentScript {
         let metadata = models.metadata();
         let assembled = metadata.assembled(path, source)?;
         let source = assembled.as_str();
-        crate::behavior::StoredState::refuse_sigils(path, source)?;
+        dyckr::stored_state::StoredState::refuse_sigils(path, source)?;
         let events = Self::described_events(snapshot_root, path, source)?;
         let resources = events
             .as_ref()

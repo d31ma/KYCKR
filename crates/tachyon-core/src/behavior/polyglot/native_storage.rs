@@ -32,7 +32,7 @@ impl NativeStorage {
         let markers: Vec<Marker> = super::annotations(&input, language, "tac")?
             .into_iter()
             .filter(|marker| {
-                marker.name != "Schedule" && !crate::behavior::StoredState::marks(&marker.name)
+                marker.name != "Schedule" && !dyckr::stored_state::StoredState::marks(&marker.name)
             })
             .collect();
         if markers.is_empty() {

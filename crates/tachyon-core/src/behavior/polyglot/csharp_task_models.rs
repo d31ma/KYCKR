@@ -27,7 +27,7 @@ impl CsharpTaskModels {
         let roles = crate::behavior::ServiceRoles::read(path, written)?.source;
         let lowered = super::prepare(path, &roles, "tac")?
             .map(|prepared| {
-                Self::lower_prepared(prepared, models)
+                dyckr::csharp_task_models::lower_prepared(prepared, models, &|m| super::csharp::lower(m))
                     .map_err(|message| dyckr::module_failure::module_failure(path, source, message))
             })
             .transpose()?;
@@ -44,15 +44,6 @@ impl CsharpTaskModels {
         dyckr::http_client_source::HttpClientSource::without_clients(path, source)
     }
 
-    fn lower_prepared(prepared: Prepared, models: &ModelTable) -> Result<String, String> {
-        match prepared {
-            dyckr::prepared::Prepared::Erased(erased) => Ok(erased),
-            dyckr::prepared::Prepared::Annotated(mut module) => {
-                dyckr::csharp_task_models::describe(&mut module, models)?;
-                super::csharp::lower(&module)
-            }
-        }
-    }
 
 
 

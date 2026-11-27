@@ -247,7 +247,7 @@ pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Op
     }
     let (schedules, markers): (Vec<_>, Vec<_>) = markers
         .into_iter()
-        .partition(|marker| marker.name == "Schedule" || super::StoredState::marks(&marker.name));
+        .partition(|marker| marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name));
     if markers.is_empty() {
         return Ok(Some(dyckr::prepared::Prepared::Erased(erase(source, &schedules))));
     }
