@@ -4,19 +4,14 @@ use serde_json::{Map, Value};
 use yckr_core::mapper;
 use yckr_core::sorted_json::SortedJson;
 
-pub(crate) struct DetachedCsharp {
-    pub(crate) lowered: String,
-    pub(crate) runtime: String,
-    pub(crate) setups: String,
-    pub(crate) methods: Vec<PlannedMethod>,
-    pub(crate) types: Vec<PlannedType>,
-    pub(crate) test_context: String,
-}
-
-impl DetachedCsharp {
-    pub(super) fn of(module: &Module) -> Result<Self, String> {
+pub(crate) use yckr_core::detached_csharp::DetachedCsharp;
+pub(crate) trait DetachedCsharpExt
+where
+    Self: Sized,
+{
+    fn of(module: &Module) -> Result<DetachedCsharp, String> {
         let lowered = csharp::lower(module)?;
-        Ok(Self {
+        Ok(DetachedCsharp {
             lowered,
             runtime: Self::runtime(module),
             setups: Self::setups(module),
@@ -24,29 +19,6 @@ impl DetachedCsharp {
             types: yckr_core::detached_csharp::types(module),
             test_context: Self::test_context(module),
         })
-    }
-
-    pub(crate) fn with_lowered(self, lowered: String) -> Self {
-        Self { lowered, ..self }
-    }
-
-    pub(crate) fn plain(lowered: String) -> Self {
-        Self {
-            lowered,
-            runtime: String::new(),
-            setups: String::new(),
-            methods: Vec::new(),
-            types: Vec::new(),
-            test_context: String::new(),
-        }
-    }
-
-    pub(crate) fn without_page_storage(self) -> Self {
-        let setups = self.setups.replace(
-            yckr_core::detached_csharp_consts::PAGE_STORAGE,
-            yckr_core::detached_csharp_consts::NO_STORAGE,
-        );
-        Self { setups, ..self }
     }
 
     fn test_context(module: &Module) -> String {
@@ -58,7 +30,7 @@ impl DetachedCsharp {
             .unwrap_or_default()
     }
 
-    pub(crate) fn page_socket_runtime(path: &std::path::Path) -> String {
+    fn page_socket_runtime(path: &std::path::Path) -> String {
         let module_id = yckr_core::module_id::module_id(path);
         yckr_core::detached_csharp::configured(&csharp::runtime(
             &module_id,
@@ -142,3 +114,5 @@ impl DetachedCsharp {
         }
     }
 }
+
+impl DetachedCsharpExt for DetachedCsharp {}

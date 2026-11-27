@@ -27,7 +27,7 @@ mod csharp_test_construction_tests;
 mod dart;
 mod dart_test_construction;
 mod detached_csharp;
-pub(crate) use detached_csharp::DetachedCsharp;
+pub(crate) use detached_csharp::{DetachedCsharp, DetachedCsharpExt};
 mod planned_method;
 pub(crate) use planned_method::{PlannedMethod, PlannedMethodExt};
 pub(crate) use yckr_core::planned_type::PlannedType;
