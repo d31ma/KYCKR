@@ -1,5 +1,5 @@
 use super::build_state::BuildState;
-use super::content_digest::ContentDigest;
+use dyckr::content_digest::ContentDigest;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};

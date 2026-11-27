@@ -157,7 +157,7 @@ impl JavaWasmProgram {
         let patch = TeaVmRuntime::identity();
         let mut parts: Vec<&[u8]> = vec![version, &identity, &patch, release];
         parts.extend(sources.iter().flat_map(Self::source_parts));
-        crate::compiler::hex_digest(Sha256::digest(parts.join(&Self::SEPARATOR)))
+        dyckr::content_digest::hex_digest(Sha256::digest(parts.join(&Self::SEPARATOR)))
     }
 
     fn source_parts((path, text): &(PathBuf, String)) -> [&[u8]; 2] {

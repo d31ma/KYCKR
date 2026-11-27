@@ -28,7 +28,7 @@ fn a_project_with_only_a_cmd_shim_runs_the_native_compiler_of_its_typescript_pac
     TypeScriptProgramFixture::file(&node_modules.join("typescript/package.json"));
     let native = TypeScriptProgramFixture::native_compiler(&node_modules);
 
-    assert_eq!(TypeScriptCompiler::program(project.path()), native);
+    assert_eq!(dyckr::typescript_program::TypeScriptProgram::program(project.path()), native);
 }
 
 #[test]
@@ -40,7 +40,7 @@ fn a_global_npm_shim_on_the_search_path_runs_the_nested_native_compiler() {
     let native = TypeScriptProgramFixture::native_compiler(&package_modules);
     let search_path = std::env::join_paths([prefix.path()]).expect("search path");
 
-    let program = TypeScriptCompiler::windows_program(project.path(), &search_path);
+    let program = dyckr::typescript_program::TypeScriptProgram::windows_program(project.path(), &search_path);
 
     assert_eq!(program, native);
 }
@@ -56,7 +56,7 @@ fn a_native_compiler_earlier_on_the_search_path_is_used_first() {
     let search_path =
         std::env::join_paths([standalone.path(), prefix.path()]).expect("search path");
 
-    let program = TypeScriptCompiler::windows_program(project.path(), &search_path);
+    let program = dyckr::typescript_program::TypeScriptProgram::windows_program(project.path(), &search_path);
 
     assert_eq!(program, first);
 }
@@ -69,7 +69,7 @@ fn a_shim_without_a_native_compiler_is_never_run_as_a_command_script() {
     TypeScriptProgramFixture::file(&bin.join("tsc.cmd"));
     let search_path = std::env::join_paths([bin.as_path()]).expect("search path");
 
-    let program = TypeScriptCompiler::windows_program(project.path(), &search_path);
+    let program = dyckr::typescript_program::TypeScriptProgram::windows_program(project.path(), &search_path);
 
     assert_eq!(program, PathBuf::from("tsc"));
 }

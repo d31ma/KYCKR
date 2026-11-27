@@ -32,14 +32,6 @@ impl PageHead {
         format!("{}{value}{}", &html[..position], &html[position..])
     }
 
-    pub(crate) fn escape(value: &str) -> String {
-        value
-            .replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-            .replace('"', "&quot;")
-    }
-
     fn with_route_metadata(site: &SiteSettings, html: String, route: &str) -> String {
         match site.metadata.for_route(route) {
             Some(declared) => Self::with_declared(&declared, &html),
@@ -55,7 +47,7 @@ impl PageHead {
     fn with_language(lang: Option<&str>, html: String) -> String {
         match lang {
             Some(lang) => {
-                let tag = format!("<html lang=\"{}\">", Self::escape(lang));
+                let tag = format!("<html lang=\"{}\">", dyckr::html_escape::escape(lang));
                 html.replacen("<html lang=\"en\">", &tag, 1)
             }
             None => html,
@@ -116,21 +108,21 @@ impl PageHead {
     fn style_link(source: &str) -> String {
         format!(
             r#"<link rel="stylesheet" href="{}" data-tachyon-runtime>"#,
-            Self::escape(source)
+            dyckr::html_escape::escape(source)
         )
     }
 
     fn blocking_script(source: &str) -> String {
         format!(
             r#"<script src="{}" data-tachyon-runtime></script>"#,
-            Self::escape(source)
+            dyckr::html_escape::escape(source)
         )
     }
 
     fn module_script(source: &str) -> String {
         format!(
             r#"<script type="module" src="{}" data-tachyon-runtime></script>"#,
-            Self::escape(source)
+            dyckr::html_escape::escape(source)
         )
     }
 
@@ -147,7 +139,7 @@ impl PageHead {
     }
 
     fn title_tags(title: &str) -> String {
-        let title = Self::escape(title);
+        let title = dyckr::html_escape::escape(title);
         format!(
             "<title>{title}</title>\
              <meta property=\"og:title\" content=\"{title}\">\
@@ -156,7 +148,7 @@ impl PageHead {
     }
 
     fn description_tags(description: &str) -> String {
-        let description = Self::escape(description);
+        let description = dyckr::html_escape::escape(description);
         format!(
             "<meta name=\"description\" content=\"{description}\">\
              <meta property=\"og:description\" content=\"{description}\">\
@@ -165,7 +157,7 @@ impl PageHead {
     }
 
     fn canonical_tags(canonical: &str) -> String {
-        let canonical = Self::escape(canonical);
+        let canonical = dyckr::html_escape::escape(canonical);
         format!(
             "<link rel=\"canonical\" href=\"{canonical}\">\
              <meta property=\"og:url\" content=\"{canonical}\">"
@@ -173,7 +165,7 @@ impl PageHead {
     }
 
     fn image_tags(image: &str) -> String {
-        let image = Self::escape(image);
+        let image = dyckr::html_escape::escape(image);
         format!(
             "<meta property=\"og:image\" content=\"{image}\">\
              <meta name=\"twitter:card\" content=\"summary_large_image\">"
@@ -181,7 +173,7 @@ impl PageHead {
     }
 
     fn site_name_tags(site: &str) -> String {
-        let site = Self::escape(site);
+        let site = dyckr::html_escape::escape(site);
         format!(
             "<meta property=\"og:site_name\" content=\"{site}\">\
              <meta property=\"og:type\" content=\"website\">"

@@ -1,4 +1,4 @@
-use super::content_digest::ContentDigest;
+use dyckr::content_digest::ContentDigest;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};

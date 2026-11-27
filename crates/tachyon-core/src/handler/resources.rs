@@ -384,7 +384,7 @@ mod tests {
     #[cfg(unix)]
     mod gateway_lifecycle {
         use super::*;
-        use crate::behavior::GatewayLimits;
+        use dyckr::gateway_limits::GatewayLimits;
         use crate::handler::gateway::GatewayCallSetup;
         use crate::handler::{HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
         use std::path::Path;

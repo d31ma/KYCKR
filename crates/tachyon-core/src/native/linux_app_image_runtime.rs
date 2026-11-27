@@ -81,7 +81,7 @@ impl LinuxAppImageRuntime {
 
     fn check_pinned(file: &Path, sha256: &str) -> Result<(), Failure> {
         let bytes = native_io(std::fs::read(file), file)?;
-        let actual = crate::compiler::hex_digest(Sha256::digest(&bytes));
+        let actual = dyckr::content_digest::hex_digest(Sha256::digest(&bytes));
         let matches = actual == sha256;
         matches.then_some(()).ok_or_else(|| {
             let _ = std::fs::remove_file(file);

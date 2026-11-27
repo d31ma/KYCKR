@@ -81,22 +81,18 @@ fn declaration_names_source(path: &Path, source: &str) -> Result<Vec<String>, Fa
 fn top_level_declaration_name<'a>(extension: &str, line: &'a str, python: bool) -> Option<&'a str> {
     let trimmed = line.trim_start();
     if extension == "go" {
-        return Declaration::go_name(trimmed);
+        return dyckr::declaration::Declaration::go_name(trimmed);
     }
     let indented = line.len() != trimmed.len();
     if python && indented {
         return None;
     }
-    if Declaration::is_implementation(trimmed) {
+    if dyckr::declaration::Declaration::is_implementation(trimmed) {
         return None;
     }
-    Declaration::name(trimmed)
+    dyckr::declaration::Declaration::name(trimmed)
 }
 
-pub(crate) fn declares_type(extension: &str, line: &str) -> bool {
-    let line = line.trim_start();
-    !Declaration::is_implementation(line) && Declaration::named(extension, line).is_some()
-}
 
 pub(crate) fn brace_depth_after(text: &str, mut depth: usize) -> usize {
     for byte in text.bytes() {
@@ -701,7 +697,7 @@ impl<'a> Scan<'a> {
             return self.read_role_declaration(text, at);
         }
         if self.behaviour_marked
-            && let Some(name) = Declaration::named(self.input.extension, text)
+            && let Some(name) = dyckr::declaration::Declaration::named(self.input.extension, text)
         {
             self.record_behaviour_type(name);
         }
@@ -709,7 +705,7 @@ impl<'a> Scan<'a> {
     }
 
     fn read_role_declaration(&mut self, text: &str, at: usize) -> Result<(), Failure> {
-        let name = Declaration::named(self.input.extension, text).ok_or_else(|| self.input.failure(at, "A role annotation must precede a class, struct, object, or impl declaration", "Place each role annotation on its own line immediately before its type declaration."))?;
+        let name = dyckr::declaration::Declaration::named(self.input.extension, text).ok_or_else(|| self.input.failure(at, "A role annotation must precede a class, struct, object, or impl declaration", "Place each role annotation on its own line immediately before its type declaration."))?;
         self.record_behaviour_type(name);
         Ok(())
     }
@@ -769,167 +765,11 @@ fn marker_name<'a>(extension: &str, line: &'a str) -> Option<&'a str> {
     let tail = line.strip_prefix(prefix)?;
     let length = tail
         .bytes()
-        .take_while(|byte| is_identifier_byte(*byte) || *byte == b':')
+        .take_while(|byte| dyckr::declaration::is_identifier_byte(*byte) || *byte == b':')
         .count();
     Some(&tail[..length])
 }
 
-fn is_identifier_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
-}
-
-struct Declaration;
-
-impl Declaration {
-    const MAX_NAME: usize = 128;
-    const MODIFIERS: [&'static str; 17] = [
-        "public",
-        "private",
-        "protected",
-        "internal",
-        "final",
-        "open",
-        "abstract",
-        "sealed",
-        "static",
-        "pub(crate)",
-        "pub",
-        "export",
-        "default",
-        "data",
-        "partial",
-        "readonly",
-        "unsafe",
-    ];
-    const KINDS: [&'static str; 7] = [
-        "class",
-        "struct",
-        "object",
-        "record",
-        "interface",
-        "protocol",
-        "trait",
-    ];
-
-    fn named<'a>(extension: &str, line: &'a str) -> Option<&'a str> {
-        if extension == "go" {
-            return Self::go_name(line);
-        }
-        Self::name(line)
-    }
-
-    fn go_name(line: &str) -> Option<&str> {
-        let rest = Self::strip_word(line, "type")?;
-        Self::take_name(rest)
-    }
-
-    fn is_implementation(line: &str) -> bool {
-        line.split_whitespace()
-            .any(|word| word == "impl" || word.starts_with("impl<"))
-    }
-
-    fn name(line: &str) -> Option<&str> {
-        let line = Self::skip_modifiers(line);
-        if let Some(rest) = Self::strip_impl(line) {
-            return Self::implementation_target(rest.trim_start());
-        }
-        let rest = Self::KINDS
-            .into_iter()
-            .find_map(|word| Self::strip_word(line, word))?;
-        Self::take_name(Self::skip_record_kind(rest))
-    }
-
-    fn skip_record_kind(rest: &str) -> &str {
-        let kind = Self::strip_word(rest, "struct").or_else(|| Self::strip_word(rest, "class"));
-        kind.unwrap_or(rest)
-    }
-
-    fn skip_modifiers(mut line: &str) -> &str {
-        while let Some(rest) = Self::MODIFIERS
-            .into_iter()
-            .find_map(|word| Self::strip_word(line, word))
-        {
-            line = rest;
-        }
-        line
-    }
-
-    fn strip_impl(line: &str) -> Option<&str> {
-        let rest = line.strip_prefix("impl")?;
-        if rest.starts_with('<') || rest.starts_with(char::is_whitespace) {
-            return Some(rest);
-        }
-        None
-    }
-
-    fn strip_word<'a>(line: &'a str, word: &str) -> Option<&'a str> {
-        line.strip_prefix(word)
-            .filter(|rest| rest.starts_with(char::is_whitespace))
-            .map(str::trim_start)
-    }
-
-    fn take_name(source: &str) -> Option<&str> {
-        let length = source
-            .bytes()
-            .take_while(|byte| is_identifier_byte(*byte))
-            .count();
-        let valid_end = source
-            .as_bytes()
-            .get(length)
-            .is_none_or(|byte| byte.is_ascii() && *byte != b'$');
-        if length == 0 || length > Self::MAX_NAME || !valid_end {
-            return None;
-        }
-        Some(&source[..length])
-    }
-
-    fn implementation_target(mut source: &str) -> Option<&str> {
-        if source.starts_with('<') {
-            source = Self::skip_generics(source)?.trim_start();
-        }
-        let mut rest = source;
-        let mut last_name = None;
-        while !rest.is_empty() {
-            if rest.starts_with(['{', ';']) || Self::strip_word(rest, "where").is_some() {
-                break;
-            }
-            if rest.starts_with('<') {
-                rest = Self::skip_generics(rest)?.trim_start();
-                continue;
-            }
-            if let Some(after) = Self::strip_word(rest, "for") {
-                last_name = None;
-                rest = after;
-                continue;
-            }
-            if let Some(after) = rest.strip_prefix("::") {
-                rest = after.trim_start();
-                continue;
-            }
-            let name = Self::take_name(rest)?;
-            last_name = Some(name);
-            rest = rest[name.len()..].trim_start();
-        }
-        last_name
-    }
-
-    fn skip_generics(source: &str) -> Option<&str> {
-        let mut depth = 0_usize;
-        for (at, byte) in source.bytes().enumerate() {
-            match byte {
-                b'<' => depth += 1,
-                b'>' => {
-                    depth = depth.checked_sub(1)?;
-                    if depth == 0 {
-                        return Some(&source[at + 1..]);
-                    }
-                }
-                _ => {}
-            }
-        }
-        None
-    }
-}
 
 fn can_start_regex(before: &str) -> bool {
     let before = before.trim_end();
@@ -953,7 +793,7 @@ fn ends_with_keyword(text: &str, keyword: &str) -> bool {
     before_keyword
         .bytes()
         .next_back()
-        .is_none_or(|byte| !is_identifier_byte(byte))
+        .is_none_or(|byte| !dyckr::declaration::is_identifier_byte(byte))
 }
 
 fn regex_end(bytes: &[u8], start: usize) -> Option<usize> {

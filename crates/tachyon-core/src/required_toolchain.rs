@@ -15,7 +15,7 @@ impl RequiredToolchain {
 
     pub(crate) fn typescript() -> Option<PathBuf> {
         let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let program = TypeScriptCompiler::program(&workspace);
+        let program = dyckr::typescript_program::TypeScriptProgram::program(&workspace);
         let found = ProgramProbe::answers(&program.to_string_lossy(), "--version");
         Self::checked("tsc", found).then_some(program)
     }

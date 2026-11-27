@@ -1,4 +1,5 @@
-use super::{Declaration, Failure, Input, Path, Role};
+use super::{Failure, Input, Path, Role};
+use dyckr::declaration::Declaration;
 
 pub(super) mod cohesion;
 pub(super) mod design_check;

@@ -50,7 +50,7 @@ impl YonMember {
         format!(
             "<meta name=\"{}\" content=\"{}\">",
             Self::META_NAME,
-            crate::compiler::html_attribute_escape(origin)
+            dyckr::html_escape::html_attribute_escape(origin)
         )
     }
 
@@ -59,7 +59,7 @@ impl YonMember {
         format!(
             "<meta name=\"{}\" content=\"{}\">",
             Self::ORIGINS_META_NAME,
-            crate::compiler::html_attribute_escape(&written)
+            dyckr::html_escape::html_attribute_escape(&written)
         )
     }
 

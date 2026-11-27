@@ -1,7 +1,7 @@
 use super::ClientViewRenderer;
 use super::required_fields::RequiredFields;
 use crate::Failure;
-use crate::compiler::hex_digest;
+use dyckr::content_digest::hex_digest;
 use dyckr::failure::{diagnostic, source_span};
 use crate::fsharp_source::FsharpConstructorProps;
 use crate::project::NativeCompanion;

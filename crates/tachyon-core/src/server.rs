@@ -541,7 +541,7 @@ mod tests {
         PreviewServerOptions, ProducerTasks, ServerResponse, ServerRuntime, StaticFiles,
         TopicFailure, TopicHub, TopicState, TopicStream, TopicTailer,
     };
-    use crate::compiler::hex_digest;
+    use dyckr::content_digest::hex_digest;
     use dyckr::failure::diagnostic;
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};

@@ -62,7 +62,7 @@ impl GoNativeModule {
                     .chain_update(bytes)
                     .chain_update([0])
             });
-        crate::compiler::hex_digest(hash.finalize())
+        dyckr::content_digest::hex_digest(hash.finalize())
     }
 
     pub(super) fn write(&self, directory: &Path, portable: &str) -> Result<(), Failure> {

@@ -1,6 +1,6 @@
 use super::artifact_provenance::ArtifactProvenance;
 use super::build_stage::BuildStage;
-use super::content_digest::ContentDigest;
+use dyckr::content_digest::ContentDigest;
 use dyckr::portable_path::PortablePath;
 use std::fs;
 use std::io;

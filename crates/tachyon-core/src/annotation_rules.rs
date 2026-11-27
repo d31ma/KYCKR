@@ -2,6 +2,7 @@ use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 use dyckr::realm::{Realm, LANGUAGES, TAC, YON};
+use dyckr::annotation_target::{Target, Arguments};
 
 mod field_case;
 mod field_declaration;
@@ -24,31 +25,6 @@ mod tests;
 #[allow(clippy::expect_used)]
 mod injected_field_tests;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Target {
-    Type,
-    Method,
-    Field,
-    Parameter,
-}
-
-impl Target {
-    pub(crate) const fn word(self) -> &'static str {
-        match self {
-            Self::Type => "class",
-            Self::Method => "method",
-            Self::Field => "field",
-            Self::Parameter => "parameter",
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Arguments {
-    None,
-    Optional,
-    Required,
-}
 
 
 #[allow(clippy::struct_excessive_bools)]

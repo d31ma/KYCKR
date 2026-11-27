@@ -11,8 +11,6 @@ mod component_style_boundary;
 #[cfg(test)]
 mod component_style_boundary_tests;
 mod component_styles;
-mod content_digest;
-mod content_security_policy;
 #[cfg(test)]
 mod csharp_task_model_tests;
 mod css_escape;
@@ -120,7 +118,6 @@ mod site_apps;
 #[cfg(test)]
 mod site_apps_tests;
 mod site_build;
-mod speculation_rules;
 mod split_styles;
 mod style_file;
 mod style_path;
@@ -140,7 +137,6 @@ mod typescript_field_type;
 pub(crate) mod utility_module;
 #[cfg(test)]
 mod utility_module_tests;
-mod view_transition_guard;
 mod web_artifact_manifest;
 mod web_push;
 #[cfg(test)]
@@ -166,19 +162,19 @@ pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
 pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
-pub(crate) use content_digest::ContentDigest;
-pub(crate) use content_security_policy::ContentSecurityPolicy;
+pub(crate) use dyckr::content_digest::ContentDigest;
+pub(crate) use dyckr::content_security_policy::ContentSecurityPolicy;
 pub(crate) use output_path::OutputPath;
 pub(crate) use page_head::PageHead;
 use service_worker::ServiceWorker;
 use site_build::SiteBuild;
-pub(crate) use speculation_rules::SpeculationRules;
+pub(crate) use dyckr::speculation_rules::SpeculationRules;
 use std::io;
 use std::path::{Path, PathBuf};
 pub(crate) use style_path::StylePath;
 use style_sources::StyleSources;
 pub(crate) use typescript_compiler::TypeScriptCompiler;
-pub(crate) use view_transition_guard::ViewTransitionGuard;
+pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WebCompiler;
@@ -674,24 +670,18 @@ impl WebCompiler {
     }
 }
 
-pub(crate) fn hex_digest(bytes: impl AsRef<[u8]>) -> String {
-    ContentDigest::hex(bytes)
-}
 
 pub(crate) fn portable_path(path: &Path) -> String {
     dyckr::portable_path::PortablePath::of(path)
 }
 
-pub(crate) fn html_attribute_escape(value: &str) -> String {
-    PageHead::escape(value)
-}
 
 pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, Failure> {
     OutputPath::resolve(root, path)
 }
 
 pub(crate) fn publish(stage: tempfile::TempDir, destination: &Path) -> io::Result<()> {
-    BuildStage::publish(stage, destination)
+    dyckr::publish::Publish::publish(stage, destination)
 }
 
 #[cfg(test)]
@@ -916,7 +906,7 @@ mod tests {
     }
 
     fn typescript_available() -> bool {
-        let program = TypeScriptCompiler::program(Path::new("/nonexistent"));
+        let program = dyckr::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
         let Ok(output) = std::process::Command::new(program)
             .arg("--version")
             .output()

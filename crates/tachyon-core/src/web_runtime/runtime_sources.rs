@@ -32,7 +32,7 @@ impl RuntimeSources {
         self.files
             .iter()
             .for_each(|file| Self::hash_file(&mut hasher, *file));
-        crate::compiler::hex_digest(hasher.finalize())
+        dyckr::content_digest::hex_digest(hasher.finalize())
     }
 
     pub(crate) fn write_into(&self, folder: &Path) -> Result<(), Failure> {

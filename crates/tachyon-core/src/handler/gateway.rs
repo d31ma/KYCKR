@@ -2,7 +2,8 @@ use super::HandlerSource;
 use super::process::{Drained, HandlerCancellation, HandlerSupervisor, ProcessReaper};
 use super::source::GatewaySnapshot;
 use crate::Failure;
-use crate::behavior::{GatewayDeclaration, GatewayLimits, GatewayTarget, gateway_target_failure};
+use crate::behavior::{GatewayDeclaration, GatewayTarget, gateway_target_failure};
+use dyckr::gateway_limits::GatewayLimits;
 use dyckr::sorted_json::SortedJson;
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
 use serde_json::{Value, json};
@@ -164,7 +165,7 @@ fn is_role_file_path(path: &str) -> bool {
     if segments.len() < 3 || segments[0] != "server" {
         return false;
     }
-    let role_folder = crate::annotation_modules::role_folders()
+    let role_folder = dyckr::role_folders::role_folders()
         .iter()
         .any(|folder| *folder == segments[1] && *folder != "controllers");
     role_folder
@@ -277,7 +278,7 @@ fn discover_unit(
         signatures.push(format!("{method}:{arity}"));
     }
     let identity = format!("{path}\n{}", signatures.join(","));
-    let digest = crate::compiler::hex_digest(Sha256::digest(identity.as_bytes()));
+    let digest = dyckr::content_digest::hex_digest(Sha256::digest(identity.as_bytes()));
     let unit = PathBuf::from(format!(
         "server/gateways/{}/yon.{}",
         &digest[..16],

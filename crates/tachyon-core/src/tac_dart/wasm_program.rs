@@ -130,7 +130,7 @@ impl WasmProgram {
             material.push(0);
             material.extend_from_slice(contents.as_bytes());
         }
-        crate::compiler::hex_digest(material)
+        dyckr::content_digest::hex_digest(material)
     }
 
     fn stage(libraries: &[(String, String)], portable: &str) -> Result<tempfile::TempDir, Failure> {

@@ -24,7 +24,7 @@ impl PageFiles {
     }
 
     fn granted_tags(site: &SiteSettings) -> String {
-        let hosts = PageHead::escape(&site.outgoing_hosts.join(" "));
+        let hosts = dyckr::html_escape::escape(&site.outgoing_hosts.join(" "));
         format!(
             "<meta name=\"tachyon-outgoing-hosts\" content=\"{hosts}\">{}",
             Self::SCRIPT_TAG

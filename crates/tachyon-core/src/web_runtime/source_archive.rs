@@ -85,7 +85,7 @@ impl SourceArchive {
 
     fn verify(&self, archive: &Path, url: &str) -> Result<(), Failure> {
         let bytes = self.step.read_file(archive)?;
-        let actual = crate::compiler::hex_digest(Sha256::digest(&bytes));
+        let actual = dyckr::content_digest::hex_digest(Sha256::digest(&bytes));
         if actual == self.checksum {
             return Ok(());
         }
@@ -175,7 +175,7 @@ mod tests {
         let work = tempfile::tempdir().expect("work");
         let archive = packed_folder(work.path());
         let checksum =
-            crate::compiler::hex_digest(Sha256::digest(std::fs::read(&archive).expect("archive")));
+            dyckr::content_digest::hex_digest(Sha256::digest(std::fs::read(&archive).expect("archive")));
         pinned(&archive, &checksum)
             .unpack_into(work.path(), "unpacked/demo")
             .await
@@ -239,7 +239,7 @@ mod tests {
         }
         let work = tempfile::tempdir().expect("work");
         let bytes = std::fs::read(packed_folder(work.path())).expect("archive");
-        let checksum = crate::compiler::hex_digest(Sha256::digest(&bytes));
+        let checksum = dyckr::content_digest::hex_digest(Sha256::digest(&bytes));
         let (url, requests) = refuse_once_then_serve(bytes).await;
         SourceArchive::pinned(
             WebRuntimeStep::new("Demo"),
@@ -272,7 +272,7 @@ mod tests {
         let work = tempfile::tempdir().expect("work");
         let archive = packed_folder(work.path());
         let checksum =
-            crate::compiler::hex_digest(Sha256::digest(std::fs::read(&archive).expect("archive")));
+            dyckr::content_digest::hex_digest(Sha256::digest(std::fs::read(&archive).expect("archive")));
         let mirror = url::Url::from_file_path(&archive).expect("file url");
         let closed = closed_url().await;
         SourceArchive::pinned(

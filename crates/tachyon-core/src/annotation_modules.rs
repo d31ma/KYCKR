@@ -38,9 +38,6 @@ mod server_test_closure_tests;
 #[cfg(test)]
 mod test_configuration_tests;
 
-pub(crate) fn role_folders() -> [&'static str; 10] {
-    Module::ROLE_FOLDERS
-}
 
 pub(crate) fn assemble(
     snapshot_root: &Path,
@@ -611,18 +608,6 @@ impl Module {
             })
     }
 
-    const ROLE_FOLDERS: [&str; 10] = [
-        "remotes",
-        "clients",
-        "setups",
-        "controllers",
-        "delegates",
-        "helpers",
-        "entities",
-        "converters",
-        "stores",
-        "services",
-    ];
     const MAX_SOURCE: usize = 1024 * 1024;
     const MAX_MODULES: usize = 512;
     const EXTENSIONS: [&str; 15] = [
@@ -911,7 +896,7 @@ fn discover_paths(
     let shared_parent = shared_role_parent(entry_directory, service, routed);
     let shared_directory = open_parent(root, &shared_parent.join("entry"))?;
     let mut discovery = Discovery::new(extension);
-    for folder in Module::ROLE_FOLDERS {
+    for folder in dyckr::role_folders::ROLE_FOLDERS {
         if service && folder == "services" && !native_services {
             continue;
         }
@@ -964,7 +949,7 @@ fn shared_role_parent(entry_directory: &Path, service: bool, routed: bool) -> &P
         return Path::new("server");
     }
     if entry_directory.components().nth(1).is_some_and(|part| {
-        Module::ROLE_FOLDERS
+        dyckr::role_folders::ROLE_FOLDERS
             .iter()
             .any(|folder| part.as_os_str() == *folder)
     }) {

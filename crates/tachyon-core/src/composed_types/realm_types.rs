@@ -61,7 +61,7 @@ impl<'a> RealmTypes<'a> {
 
     fn folders_to_search(&self) -> Vec<PathBuf> {
         let realm = Path::new(self.realm);
-        let mut folders: Vec<PathBuf> = crate::annotation_modules::role_folders()
+        let mut folders: Vec<PathBuf> = dyckr::role_folders::role_folders()
             .into_iter()
             .filter(|folder| self.uses_role_folder(folder))
             .map(|folder| realm.join(folder))

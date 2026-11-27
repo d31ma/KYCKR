@@ -68,7 +68,7 @@ impl RoleFiles {
     }
 
     fn folders() -> Vec<PathBuf> {
-        let names = crate::annotation_modules::role_folders();
+        let names = dyckr::role_folders::role_folders();
         let mut folders: Vec<PathBuf> = Self::REALMS
             .iter()
             .flat_map(|realm| names.iter().map(move |name| Path::new(realm).join(name)))

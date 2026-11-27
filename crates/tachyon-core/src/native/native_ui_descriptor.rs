@@ -91,7 +91,7 @@ impl NativeUiDescriptor {
     }
 
     pub(super) fn sha256(bytes: &[u8]) -> String {
-        crate::compiler::hex_digest(Sha256::digest(bytes))
+        dyckr::content_digest::hex_digest(Sha256::digest(bytes))
     }
 
     fn identity(contract: &NativeUiContract, assets: &[NativeUiAsset]) -> Result<String, Failure> {
