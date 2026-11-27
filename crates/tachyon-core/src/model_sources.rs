@@ -334,7 +334,7 @@ impl FolderReader<'_> {
         crate::annotation_layout::validate(relative, &source)?;
         let source = yckr_core::topics::Topics::blanked(&source);
         let schema = crate::behavior::ModelSchema::plain(relative, &source)?;
-        crate::behavior::ModelSchema::require_realm(relative, &source, schema.is_some())?;
+        yckr_core::model_schema::ModelSchema::require_realm(relative, &source, schema.is_some())?;
         let marked = schema.is_some();
         let plain = schema.unwrap_or_else(|| source.clone());
         let script = ["js", "ts"].contains(&self.extension);

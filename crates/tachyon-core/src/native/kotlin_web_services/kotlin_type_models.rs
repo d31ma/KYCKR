@@ -44,7 +44,7 @@ impl KotlinTypeModels {
         let source = &yckr_core::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let schema = crate::behavior::ModelSchema::plain(path, source)?;
-        crate::behavior::ModelSchema::require_realm(path, source, schema.is_some())?;
+        yckr_core::model_schema::ModelSchema::require_realm(path, source, schema.is_some())?;
         if schema.is_some() {
             return Ok(());
         }

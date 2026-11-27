@@ -29,23 +29,6 @@ impl ModelSchema {
         )
     }
 
-    pub(crate) fn require_realm(path: &Path, source: &str, schema: bool) -> Result<(), Failure> {
-        let unsupported = ![
-            schema,
-            path.starts_with(yckr_core::model_schema::CLIENT_MODELS),
-            !path
-                .extension()
-                .and_then(|extension| extension.to_str())
-                .is_some_and(|extension| {
-                    yckr_core::model_schema::CLIENT_LANGUAGES.contains(&extension)
-                }),
-        ]
-        .contains(&false);
-        unsupported
-            .then(|| yckr_core::model_schema::client_failure(path, source))
-            .map_or(Ok(()), Err)
-    }
-
     fn native_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let extension = path
             .extension()
