@@ -1,9 +1,9 @@
-use super::super::call_style::CallStyle;
 use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
 use super::{Edit, Method, Module, Type, render};
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::call_style::CallStyle;
 use yckr_core::go_source::GoFile;
 use yckr_core::sorted_json::SortedJson;
 

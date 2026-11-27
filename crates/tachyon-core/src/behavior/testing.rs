@@ -157,36 +157,8 @@ pub(super) fn joined<T>(items: impl IntoIterator<Item = T>, spell: impl Fn(T) ->
 }
 
 pub(crate) use yckr_core::behavior_unit::Unit;
-
-pub(super) fn polyglot_unit(ty: &super::polyglot::Type) -> Option<Unit> {
-    let declared = ty.policies.get("test")?.as_object()?;
-    let configuration = declared.get("configuration")?.as_str()?.to_owned();
-    let partition = declared
-        .get("partition")
-        .and_then(Value::as_str)
-        .unwrap_or("test")
-        .to_owned();
-    let profiles = ty
-        .policies
-        .get("activeProfiles")
-        .cloned()
-        .unwrap_or_else(|| Value::Array(Vec::new()));
-    let properties = ty
-        .policies
-        .get("testProperties")
-        .cloned()
-        .unwrap_or_else(|| Value::Object(serde_json::Map::new()));
-    Some(Unit {
-        name: ty.name.clone(),
-        configuration,
-        partition,
-        profiles,
-        properties,
-        cases: string_list(&ty.policies, "cases"),
-        inputs: super::ValueSource::inputs(&ty.policies),
-        mocks: string_list(&ty.policies, "mockBeans"),
-    })
-}
+pub(crate) use yckr_core::polyglot_unit::polyglot_unit;
+pub(crate) use yckr_core::string_list::string_list;
 
 pub(super) fn unit_helper(types: &[super::polyglot::Type], helper: &'static str) -> &'static str {
     let tested = types.iter().any(|ty| ty.policies.contains_key("test"));
@@ -198,17 +170,6 @@ fn helper_when(tested: bool, helper: &'static str) -> &'static str {
         return helper;
     }
     ""
-}
-
-fn string_list(policies: &Map<String, Value>, key: &str) -> Vec<String> {
-    let Some(values) = policies.get(key).and_then(Value::as_array) else {
-        return Vec::new();
-    };
-    values
-        .iter()
-        .filter_map(Value::as_str)
-        .map(str::to_owned)
-        .collect()
 }
 
 pub(super) fn controller_marker(language: &str) -> &'static str {
