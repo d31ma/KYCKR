@@ -1,4 +1,4 @@
-use super::super::mapper::Plan;
+use dyckr::mapper::Plan;
 use super::super::testing::Unit;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
@@ -746,7 +746,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
     if result.is_none() && !returns_any(method) {
         return Err("Kotlin mapping methods must return Any? bounded JSON".to_owned());
     }
-    let (argument, fields) = super::super::mapper::plan(policy)?;
+    let (argument, fields) = dyckr::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

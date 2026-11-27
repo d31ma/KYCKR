@@ -1,6 +1,6 @@
 use crate::behavior::HttpClientSourceExt;
 use super::super::call_style::CallStyle;
-use super::super::mapper;
+use dyckr::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
@@ -342,7 +342,7 @@ fn query_body(method: &Method, query: &Value) -> Result<String, String> {
 }
 
 fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
-    let (argument, _) = mapper::plan(policy)?;
+    let (argument, _) = dyckr::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

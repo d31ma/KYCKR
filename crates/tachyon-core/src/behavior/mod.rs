@@ -37,8 +37,9 @@ pub(crate) use written_gateway::WrittenGateway;
 #[cfg(test)]
 mod extensions_tests;
 mod jsdoc_signature;
-mod mapper;
-mod model_mapping;
+use dyckr::mapper::{mapping, plan};
+#[cfg(test)]
+mod mapper_tests;
 mod mutations;
 mod own_context;
 pub(crate) use dyckr::native_application_lifetime::NativeApplicationLifetime;
@@ -1763,7 +1764,7 @@ fn mapping_method_policy(
             "Convert writes the whole method; declare its signature with an empty body",
         ));
     }
-    let mut signature = mapper::ConvertSignature {
+    let mut signature = dyckr::mapper::ConvertSignature {
         method: format!("{owner}.{}", method.name),
         parameter_types: javascript_parameter_types(input, method),
         return_type: javascript_result_type(input, method),
@@ -1776,7 +1777,7 @@ fn mapping_method_policy(
         *first = parameter;
         signature.return_type = result;
     }
-    Ok(("mapping", mapper::mapping(input, marker, &signature)?))
+    Ok(("mapping", dyckr::mapper::mapping(input, marker, &signature)?))
 }
 
 fn http_exchange_method_policy(

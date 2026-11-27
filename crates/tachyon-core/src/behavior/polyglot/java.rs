@@ -1,4 +1,4 @@
-use super::super::mapper::Plan;
+use dyckr::mapper::Plan;
 use super::super::testing::Unit;
 use super::java_test_construction::JavaTestConstruction;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
@@ -730,7 +730,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
     if result.is_none() && !returns_object(method) {
         return Err("Java mapping methods must return Object bounded JSON".to_owned());
     }
-    let (argument, fields) = super::super::mapper::plan(policy)?;
+    let (argument, fields) = dyckr::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

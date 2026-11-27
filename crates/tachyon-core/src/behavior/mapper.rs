@@ -1,4 +1,4 @@
-use super::model_mapping::ModelMapping;
+use dyckr::model_mapping::ModelMapping;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
 use crate::Failure;

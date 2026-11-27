@@ -1,4 +1,4 @@
-use super::super::mapper;
+use dyckr::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
@@ -384,7 +384,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
             "C# mapping methods require BehaviorJSON or async Task<BehaviorJSON>".to_owned(),
         );
     }
-    let (argument, _) = mapper::plan(policy)?;
+    let (argument, _) = dyckr::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

@@ -1,4 +1,4 @@
-use super::super::mapper;
+use dyckr::mapper;
 use super::super::testing::polyglot_unit;
 use super::{Method, Module, PlannedMethod, PlannedType, Type, csharp};
 use dyckr::sorted_json::SortedJson;
@@ -214,7 +214,7 @@ impl DetachedCsharp {
 
     fn mapped_argument(method: &Method) -> Option<usize> {
         let policy = method.metadata.get("mapping")?;
-        mapper::plan(policy).ok().map(|(argument, _)| argument)
+        dyckr::mapper::plan(policy).ok().map(|(argument, _)| argument)
     }
 
     fn types(module: &Module) -> Vec<PlannedType> {
