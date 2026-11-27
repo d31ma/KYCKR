@@ -2,8 +2,10 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppFile, CppMember, CppMemberKind, CppSource, CppSpelling,
 };
 use crate::Failure;
-use crate::annotation_rules::{AnnotationRules, PlacedMarker};
+use crate::annotation_rules::AnnotationRulesExt;
+use crate::annotation_rules::PlacedMarker;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 use yckr_core::annotation_target::Target;
 use yckr_core::realm::Realm;
 

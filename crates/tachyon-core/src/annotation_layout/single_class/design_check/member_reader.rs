@@ -10,9 +10,10 @@ use super::line_fields::LineFields;
 use super::member_uses::MemberUses;
 use super::method_filter::MethodFilter;
 use super::signature::Signature;
-use crate::annotation_rules::AnnotationRules;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 
 pub(super) struct MemberReader;
 

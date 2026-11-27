@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use yckr_core::behavior_input::Input;
@@ -60,7 +61,7 @@ fn identifier_field(
     if !marker.arguments.trim().is_empty() {
         return Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::no_arguments("Id"),
+            yckr_core::annotation_rule::AnnotationRules::no_arguments("Id"),
         ));
     }
     let field = field_name(input, marker, language)?;
@@ -252,7 +253,7 @@ pub(super) fn schema(input: &Input<'_>, marker: &Marker) -> Result<Value, Failur
     if !marker.arguments.trim().is_empty() {
         return Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::no_arguments("Checked"),
+            yckr_core::annotation_rule::AnnotationRules::no_arguments("Checked"),
         ));
     }
     Ok(json!({"fields":{}}))

@@ -1,6 +1,7 @@
 use super::{Failure, Input, identifier};
-use crate::annotation_rules::AnnotationRules;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::ops::Range;
+use yckr_core::annotation_rule::AnnotationRules;
 use yckr_core::python_parameters::PythonAnnotated;
 
 pub(super) struct Field {
@@ -137,7 +138,8 @@ fn python(
     let code = &input.code[body.clone()];
     let authored = &input.source[body.clone()];
     let every = PythonAnnotated::markers(code, authored, |written| {
-        AnnotationRules::find(written).is_some_and(crate::annotation_rules::Rule::python_annotated)
+        AnnotationRules::find(written)
+            .is_some_and(yckr_core::annotation_rule::Rule::python_annotated)
     });
     let injection = PythonAnnotated::markers(code, authored, |written| {
         matches!(normalized(written).as_str(), "needs" | "named")

@@ -1,6 +1,8 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::Realm;
 use yckr_core::topics::Topics;
@@ -47,7 +49,11 @@ pub(crate) fn check(path: &Path, source: &str, declared: &[String]) -> Result<()
 fn refusal(path: &Path) -> Option<String> {
     let language = path.extension()?.to_str()?;
     let realm = Realm::of(path)?;
-    crate::annotation_rules::AnnotationRules::checked_refusal(Topics::ANNOTATION, language, realm)
+    yckr_core::annotation_rule::AnnotationRules::checked_refusal(
+        Topics::ANNOTATION,
+        language,
+        realm,
+    )
 }
 
 fn refused(path: &Path, source: &str, at: usize, refusal: &str) -> Failure {

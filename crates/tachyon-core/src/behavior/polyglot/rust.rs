@@ -1,6 +1,7 @@
 use super::rust_async_client::RustAsyncClient;
 use super::rust_test_construction::RustTestConstruction;
 use super::{Edit, Method, Module, Type, context_type};
+use crate::annotation_rules::AnnotationRulesExt;
 use serde_json::Value;
 use std::fmt::Write as _;
 use yckr_core::polyglot::{block, render};
@@ -158,7 +159,7 @@ fn constructor(declaration: &Type, tac: bool, output: &mut String) -> Result<(),
     {
         return Err(format!(
             "{} ({})",
-            crate::annotation_rules::AnnotationRules::needs_all_constructor("rs"),
+            yckr_core::annotation_rule::AnnotationRules::needs_all_constructor("rs"),
             declaration.name
         ));
     }

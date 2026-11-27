@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::annotation_rules::AnnotationRulesExt;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 use std::path::Path;
@@ -583,7 +584,7 @@ impl<'a> SourceText<'a> {
         if self.extension == "py" {
             return Err(self.failure(
                 at,
-                crate::annotation_rules::AnnotationRules::python_parameter(written),
+                yckr_core::annotation_rule::AnnotationRules::python_parameter(written),
             ));
         }
         let mut end = prefix.len() + length;

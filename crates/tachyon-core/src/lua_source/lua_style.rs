@@ -1,6 +1,7 @@
 use super::{LuaShadow, LuaView};
 use crate::Failure;
 use crate::KyckrCode;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -12,7 +13,7 @@ impl LuaStyle {
 
     pub(crate) fn check_rules(path: &Path, source: &str) -> Result<(), Failure> {
         LuaView::of(path, source).map_or(Ok(()), |_| {
-            crate::annotation_rules::AnnotationRules::check(path, source)
+            yckr_core::annotation_rule::AnnotationRules::check(path, source)
         })
     }
 

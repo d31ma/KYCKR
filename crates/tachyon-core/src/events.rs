@@ -28,6 +28,7 @@ pub(crate) mod publications;
 mod stream_address_tests;
 mod stream_arguments;
 pub(crate) mod yon;
+use crate::annotation_rules::AnnotationRulesExt;
 pub(crate) use browser_streams::BrowserStreams;
 use built_in_name_clash::BuiltInNameClash;
 pub(crate) use held_streams::HeldStreams;
@@ -388,7 +389,7 @@ fn record_modifier(
         return Err(failure(
             path,
             at,
-            crate::annotation_rules::AnnotationRules::no_arguments("InBackground"),
+            yckr_core::annotation_rule::AnnotationRules::no_arguments("InBackground"),
         ));
     }
     if modifiers.asynchronous {

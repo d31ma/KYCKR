@@ -1,4 +1,5 @@
-use crate::annotation_rules::AnnotationRules;
+use crate::annotation_rules::AnnotationRulesExt;
+use yckr_core::annotation_rule::AnnotationRules;
 
 pub(crate) struct FsharpMarkers;
 

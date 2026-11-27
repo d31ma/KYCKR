@@ -3,6 +3,7 @@ use super::{
     method_owner, method_signature, parameters, reject_python_static, validate_streaming_method,
 };
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::collections::BTreeSet;
 use std::ops::Range;
 use yckr_core::plan::{ParameterSource, Route, RouteParameter};
@@ -1080,7 +1081,7 @@ impl ParameterMarker {
         RouteMarker::require(input.extension != "py", || {
             input.failure(
                 at,
-                crate::annotation_rules::AnnotationRules::python_parameter(written),
+                yckr_core::annotation_rule::AnnotationRules::python_parameter(written),
             )
         })?;
         let (name, end) = Self::marker_arguments(input, at, piece, name_end, written)?;

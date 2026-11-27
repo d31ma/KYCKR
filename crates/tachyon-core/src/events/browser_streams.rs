@@ -1,7 +1,8 @@
 use super::{Marker, failure, language_of, scan};
 use crate::Failure;
-use crate::annotation_rules::AnnotationRules;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 
 pub(crate) struct BrowserStreams;
 

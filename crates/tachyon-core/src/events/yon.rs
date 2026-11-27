@@ -1,4 +1,5 @@
 use super::{EventMethod, EventModule};
+use crate::annotation_rules::AnnotationRulesExt;
 use std::fmt::Write;
 use std::path::Path;
 use yckr_core::plan::{Plan, Scope};
@@ -73,7 +74,7 @@ impl EventLowering {
     }
 
     fn background(events: &EventModule, extension: &str) -> Result<(), String> {
-        let supported = crate::annotation_rules::AnnotationRules::YON_BACKGROUND;
+        let supported = yckr_core::annotation_rule::AnnotationRules::YON_BACKGROUND;
         if !has_async_listener(events) || supported.contains(&extension) {
             return Ok(());
         }

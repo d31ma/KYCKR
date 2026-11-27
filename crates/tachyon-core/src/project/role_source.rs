@@ -2,6 +2,7 @@ use super::CapturedFile;
 use crate::Failure;
 use crate::KyckrCode;
 use std::ffi::OsStr;
+use yckr_core::annotation_rule::AnnotationRules;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::portable_path::PortablePath;
 

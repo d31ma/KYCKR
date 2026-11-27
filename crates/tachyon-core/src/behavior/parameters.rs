@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 use yckr_core::ascii_name::AsciiName;
@@ -177,7 +178,7 @@ pub(super) fn policy(
             if !arguments.is_empty() {
                 return Err(input.failure(
                     marker.span.start,
-                    crate::annotation_rules::AnnotationRules::no_arguments("CacheKey"),
+                    yckr_core::annotation_rule::AnnotationRules::no_arguments("CacheKey"),
                 ));
             }
             Ok(ParameterPolicy::CacheKey(index))

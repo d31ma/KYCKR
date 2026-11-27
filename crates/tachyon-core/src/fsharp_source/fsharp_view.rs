@@ -1,5 +1,6 @@
 use super::{FsharpShadow, FsharpSource};
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::path::{Path, PathBuf};
 use yckr_diagnostics::{Diagnostic, SourceSpan};
 
@@ -141,7 +142,7 @@ impl FsharpView {
     }
 
     fn with_fsharp_attributes(mut text: String) -> String {
-        let rules: Vec<&'static str> = crate::annotation_rules::AnnotationRules::rules()
+        let rules: Vec<&'static str> = yckr_core::annotation_rule::AnnotationRules::rules()
             .map(|rule| rule.name)
             .collect();
         yckr_core::fsharp_view::with_fsharp_attributes(text, &rules)
@@ -178,6 +179,7 @@ impl FsharpView {
 mod tests {
     use super::FsharpView;
     use crate::Failure;
+    use crate::annotation_rules::AnnotationRulesExt;
     use std::path::Path;
     use yckr_core::failure::{diagnostic, source_span};
 
@@ -215,7 +217,7 @@ mod tests {
         let path = Path::new("client/services/ChatService.fs");
         let source =
             "[<RequestRoute(\"/chat\")>]\ntype ChatService() =\n    member this.Run() = ()\n";
-        let message = crate::annotation_rules::AnnotationRules::check(path, source)
+        let message = yckr_core::annotation_rule::AnnotationRules::check(path, source)
             .err()
             .unwrap_or_else(|| panic!("F# Tac has no routes"))
             .to_string();
@@ -234,7 +236,7 @@ mod tests {
     fn a_tac_socket_client_passes_the_check() {
         let path = Path::new("client/remotes/ChatClient.fs");
         let source = "[<HTTPClient(\"/chat\")>]\ntype ChatClient =\n    [<SocketRequest>]\n    abstract Receive: Tick -> unit\n";
-        let checked = crate::annotation_rules::AnnotationRules::check(path, source);
+        let checked = yckr_core::annotation_rule::AnnotationRules::check(path, source);
         assert!(
             checked.is_ok(),
             "{:?}",

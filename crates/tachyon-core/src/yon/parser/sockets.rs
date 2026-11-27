@@ -3,6 +3,7 @@ use super::{
     Annotation, Declaration, Input, ManagedType, declared_type, method_owner, method_signature,
 };
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use yckr_core::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
 use yckr_core::routing::RoutePath;
 
@@ -34,8 +35,12 @@ impl SocketMarker {
     }
 
     fn refuse_unavailable(input: &Input<'_>) -> Result<(), Failure> {
-        crate::annotation_rules::AnnotationRules::unavailable("SocketRoute", input.extension, "yon")
-            .map_or(Ok(()), |refusal| Err(input.failure(0, refusal)))
+        yckr_core::annotation_rule::AnnotationRules::unavailable(
+            "SocketRoute",
+            input.extension,
+            "yon",
+        )
+        .map_or(Ok(()), |refusal| Err(input.failure(0, refusal)))
     }
 
     fn socket_pattern(input: &Input<'_>, declarations: &[Declaration]) -> Result<String, Failure> {

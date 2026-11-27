@@ -1,9 +1,10 @@
 use super::edits::TextEdit;
 use super::field_use::FieldUse;
 use super::scan::SourceText;
-use crate::annotation_rules::AnnotationRules;
+use crate::annotation_rules::AnnotationRulesExt;
 use std::fs;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 
 pub(super) struct FieldRename {
     pub(super) edits: Vec<TextEdit>,

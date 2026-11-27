@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::annotation_rules::AnnotationRulesExt;
 use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 use yckr_core::behavior_input::Input;
@@ -106,7 +107,7 @@ impl ServiceRoles {
                     needs_all = true;
                     roles.required =
                         yckr_core::service_roles::required_names(&input, &marker, &|name| {
-                            crate::annotation_rules::AnnotationRules::no_arguments(name)
+                            yckr_core::annotation_rule::AnnotationRules::no_arguments(name)
                         })?;
                     if keeps_needs_all {
                         continue;
@@ -115,7 +116,7 @@ impl ServiceRoles {
                 "Store" if !marker.arguments.trim().is_empty() => continue,
                 "Client" => {}
                 "Delegate" => {
-                    let refusal = crate::annotation_rules::AnnotationRules::unavailable(
+                    let refusal = yckr_core::annotation_rule::AnnotationRules::unavailable(
                         "Delegate", extension, "tac",
                     );
                     if let Some(message) = refusal {
