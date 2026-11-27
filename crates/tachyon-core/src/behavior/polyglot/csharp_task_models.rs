@@ -28,7 +28,7 @@ impl CsharpTaskModels {
         let lowered = super::prepare(path, &roles, "tac")?
             .map(|prepared| {
                 Self::lower_prepared(prepared, models)
-                    .map_err(|message| super::module_failure(path, source, message))
+                    .map_err(|message| dyckr::module_failure::module_failure(path, source, message))
             })
             .transpose()?;
         lowered.map_or_else(

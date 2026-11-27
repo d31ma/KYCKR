@@ -6,16 +6,13 @@ use std::fmt::Write as _;
 
 #[cfg(test)]
 mod csharp_browser_members_tests;
-mod csharp_task_answer;
 mod csharp_task_members;
 #[cfg(test)]
 mod csharp_task_model_tests;
-mod csharp_task_result;
-mod csharp_task_shape;
 mod fsharp_task_members;
-pub(crate) use csharp_task_answer::CsharpTaskAnswer;
+pub(crate) use dyckr::csharp_task_answer::CsharpTaskAnswer;
 pub(crate) use csharp_task_members::CsharpTaskMembers;
-pub(crate) use csharp_task_result::CsharpTaskResult;
+pub(crate) use dyckr::csharp_task_result::CsharpTaskResult;
 pub(crate) use fsharp_task_members::FsharpTaskMembers;
 mod kotlin_members;
 #[cfg(test)]

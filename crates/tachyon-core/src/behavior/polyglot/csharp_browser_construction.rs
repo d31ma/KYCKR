@@ -21,7 +21,7 @@ impl CsharpBrowserConstruction {
         let rewritten = crate::behavior::ServiceRoles::read(path, &rewritten)?.source;
         let prepared = super::prepare(path, &rewritten, "tac")?;
         Self::prepared(prepared.as_ref(), source, class, path)
-            .map_err(|message| super::module_failure(path, source, message))
+            .map_err(|message| dyckr::module_failure::module_failure(path, source, message))
     }
 
     fn prepared(

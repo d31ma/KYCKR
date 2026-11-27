@@ -239,15 +239,8 @@ fn annotated_case_calls(prepared: Option<&Prepared>) -> Vec<(String, String)> {
         .flat_map(|unit| super::ValueSource::csharp_calls(&unit.cases, &unit.inputs))
         .collect()
 }
+use dyckr::module_failure::module_failure;
 
-fn module_failure(path: &Path, source: &str, message: String) -> Failure {
-    let input = Input {
-        path,
-        source,
-        code: String::new(),
-    };
-    input.failure(0, message)
-}
 
 pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepared>, Failure> {
     let language = path
