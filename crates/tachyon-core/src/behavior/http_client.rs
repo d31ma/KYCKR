@@ -8,32 +8,6 @@ use yckr_core::http_client_source::HttpClientSource;
 use yckr_core::sorted_json::SortedJson;
 
 pub trait HttpClientSourceExt {
-    const TAC: &'static str = "tac";
-    const BROWSER_SCRIPTS: [&'static str; 2] = ["js", "ts"];
-    const CLASS: &'static str = "httpclient";
-    const STREAM: &'static str = "streamrequest";
-    const SOCKET: &'static str = "socketrequest";
-    const CACHE_OPTION_REFUSAL: &'static str = "@HTTPClient no longer takes \"cache\": its IndexedDB fetch cache was removed (ADR 0087). Mark the class @CacheSettings and each read method @Cached, like Spring's @Cacheable. For reads that work offline, add a rule for the path to tac.cache in client/manifest.json";
-    const OTHER_ROLES: [&'static str; 9] = [
-        "service",
-        "store",
-        "delegate",
-        "converter",
-        "setup",
-        "entity",
-        "client",
-        "controller",
-        "requestroute",
-    ];
-
-    fn is_name(name: &str) -> bool {
-        let name = HttpClientSource::normalized(name);
-        name == Self::CLASS
-            || name == Self::STREAM
-            || name == Self::SOCKET
-            || HttpClientSource::request(&name).is_some()
-    }
-
     fn class_path(path: &Path, source: &str, class: &str) -> Result<Option<String>, Failure> {
         Ok(Self::classes_in(path, source)?
             .into_iter()
@@ -65,8 +39,12 @@ pub trait HttpClientSourceExt {
         let browser_script = path
             .extension()
             .and_then(|value| value.to_str())
-            .is_some_and(|value| Self::BROWSER_SCRIPTS.contains(&value));
-        if [environment == Self::TAC, browser_script] == [true, false] {
+            .is_some_and(|value| yckr_core::http_client_source::BROWSER_SCRIPTS.contains(&value));
+        if [
+            environment == yckr_core::http_client_source::TAC,
+            browser_script,
+        ] == [true, false]
+        {
             return super::ServiceRoles::read(path, &rewritten).map(|roles| roles.source);
         }
         Ok(rewritten)
@@ -76,7 +54,10 @@ pub trait HttpClientSourceExt {
         let code = HttpClientSource::code(path, source);
         let input = SourceText::of(path, source, &code);
         let lines = input.marker_lines();
-        if !lines.iter().any(|line| Self::is_name(&line.name)) {
+        if !lines
+            .iter()
+            .any(|line| HttpClientSource::is_name(&line.name))
+        {
             return Ok(None);
         }
         let classes = input.classes(&lines)?;
@@ -84,7 +65,9 @@ pub trait HttpClientSourceExt {
         let mut streaming = Vec::new();
         for line in &lines {
             let normalized = HttpClientSource::normalized(&line.name);
-            if normalized == Self::STREAM || normalized == Self::SOCKET {
+            if normalized == yckr_core::http_client_source::STREAM
+                || normalized == yckr_core::http_client_source::SOCKET
+            {
                 streaming.push(input.stream(line, &classes)?);
                 edits.push((line.span.clone(), String::new()));
             }
@@ -254,7 +237,7 @@ impl<'a> SourceText<'a> {
     fn classes(&self, lines: &[MarkerLine]) -> Result<Vec<ClientClass>, Failure> {
         let mut classes = Vec::new();
         for line in lines {
-            if HttpClientSource::normalized(&line.name) != HttpClientSource::CLASS {
+            if HttpClientSource::normalized(&line.name) != yckr_core::http_client_source::CLASS {
                 continue;
             }
             classes.push(self.class(line, lines)?);
@@ -303,7 +286,7 @@ impl<'a> SourceText<'a> {
                 continue;
             }
             let name = HttpClientSource::normalized(&other.name);
-            if HttpClientSource::OTHER_ROLES.contains(&name.as_str()) {
+            if yckr_core::http_client_source::OTHER_ROLES.contains(&name.as_str()) {
                 return true;
             }
         }
@@ -326,7 +309,10 @@ impl<'a> SourceText<'a> {
             ));
         };
         if object.contains_key("cache") {
-            return Err(self.failure(line.span.start, HttpClientSource::CACHE_OPTION_REFUSAL));
+            return Err(self.failure(
+                line.span.start,
+                yckr_core::http_client_source::CACHE_OPTION_REFUSAL,
+            ));
         }
         let unknown = object
             .keys()
