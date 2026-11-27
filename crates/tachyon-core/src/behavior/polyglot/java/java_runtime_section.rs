@@ -1,39 +1,4 @@
-#[derive(Clone, Default)]
-pub(crate) struct JavaRuntimeSection {
-    entries: Vec<(String, String)>,
-}
-
-impl JavaRuntimeSection {
-    pub(super) fn add(&mut self, label: String, text: String) {
-        self.entries
-            .extend((!text.is_empty()).then_some((label, text)));
-    }
-
-    pub(super) fn labels(&self) -> impl Iterator<Item = &str> {
-        self.entries.iter().map(|(label, _)| label.as_str())
-    }
-
-    pub(super) fn joined(self, other: &Self) -> Option<Self> {
-        other.entries.iter().try_fold(self, Self::with)
-    }
-
-    pub(super) fn text(&self) -> String {
-        self.entries.iter().map(|(_, text)| text.as_str()).collect()
-    }
-
-    fn with(mut self, (label, text): &(String, String)) -> Option<Self> {
-        let same = self
-            .entries
-            .iter()
-            .find(|(known, _)| known == label)
-            .map(|(_, known)| known == text);
-        if let Some(same) = same {
-            return same.then_some(self);
-        }
-        self.entries.push((label.clone(), text.clone()));
-        Some(self)
-    }
-}
+pub(crate) use yckr_core::java_runtime_section::JavaRuntimeSection;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
