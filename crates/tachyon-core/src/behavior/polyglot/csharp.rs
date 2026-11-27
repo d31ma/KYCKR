@@ -7,65 +7,39 @@ use yckr_core::polyglot::{block, declared_fields, render};
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn lower(module: &Module) -> Result<String, String> {
-    let mut edits = Vec::new();
-    let mut registrations = Map::new();
-    let mut configurations = String::new();
-    let mut entities = String::new();
-    let mut policies = String::new();
-    for type_declaration in &module.types {
-        edits.extend(concrete_edit(module, type_declaration));
-        policies.push_str(&yckr_core::csharp::policy_line(type_declaration));
-        if type_declaration.configuration {
-            configurations.push_str(&yckr_core::csharp::configuration_line(type_declaration));
-        }
-        if let Some(entity) = &type_declaration.entity {
-            entities.push_str(&yckr_core::csharp::entity_line(type_declaration, entity));
-        }
-        if let Some(fields) = &type_declaration.constructor {
-            edits.push(yckr_core::csharp::constructor_edit(
-                type_declaration,
-                fields,
-            )?);
-        }
-        if let Some(unit) = polyglot_unit(type_declaration) {
-            edits.push(Edit {
-                range: type_declaration.body.start..type_declaration.body.start,
-                replacement: format!(
-                    "{}{}",
-                    test_members(&unit, &module.environment),
-                    super::typed_test_construction::TypedTestConstruction::members(
-                        module,
-                        type_declaration,
-                        &unit,
-                        "cs",
-                    ),
+    yckr_core::csharp::lower(
+        module,
+        &|module_id, environment, registry, configurations, entities, policies| {
+            runtime(
+                module_id,
+                environment,
+                registry,
+                configurations,
+                entities,
+                policies,
+            )
+        },
+        &|module, type_declaration, unit| {
+            format!(
+                "{}{}",
+                yckr_core::csharp::test_members(
+                    unit,
+                    &module.environment,
+                    &super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs)
                 ),
-            });
-        }
-        let methods =
-            yckr_core::csharp::lower_methods(module, type_declaration, &mut edits, &|t, m, p| {
-                super::csharp_model_exchange::CsharpModelExchange::body(t, m, p)
-            })?;
-        registrations.insert(
-            type_declaration.name.clone(),
-            serde_json::json!({"cache": type_declaration.cache, "methods": methods}),
-        );
-    }
-    let registry = SortedJson::text(&Value::Object(registrations));
-    let mut generated = runtime(
-        &module.module_id,
-        &module.environment,
-        &registry,
-        &configurations,
-        &entities,
-        &policies,
-    );
-    generated.push_str(yckr_core::csharp::CsharpErrorBody::reader(module));
-    generated.push_str(super::super::testing::unit_helper(
-        &module.types,
-        super::super::TestAssert::CSHARP,
-    ));
-    render(module, edits, &generated)
+                super::typed_test_construction::TypedTestConstruction::members(
+                    module,
+                    type_declaration,
+                    unit,
+                    "cs"
+                ),
+            )
+        },
+        &|module| {
+            super::super::testing::unit_helper(&module.types, super::super::TestAssert::CSHARP)
+        },
+        &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p),
+    )
 }
 
 pub(super) fn runtime(
@@ -76,73 +50,20 @@ pub(super) fn runtime(
     entities: &str,
     policies: &str,
 ) -> String {
-    concat!(
-        include_str!("csharp_runtime.cs"),
-        include_str!("csharp_browser_http/BehaviorBrowserHttp.cs"),
-        include_str!("csharp_browser_http/BehaviorBrowserHttpAdapter.cs"),
-        include_str!("csharp_browser_http/BehaviorHttpRevalidation.cs"),
-        include_str!("csharp_browser_http/BehaviorBrowserSocket.cs")
-    )
-    .replace(
-        "__TAC_BEHAVIOR_MODULE__",
-        &yckr_core::csharp::quote(module_id),
-    )
-    .replace(
-        "__TAC_BEHAVIOR_ENVIRONMENT__",
-        &yckr_core::csharp::quote(environment),
-    )
-    .replace(
-        "__TAC_BEHAVIOR_REGISTRY__",
-        &yckr_core::csharp::quote(registry),
-    )
-    .replace("__TAC_BEHAVIOR_CONFIGURATIONS__", configurations)
-    .replace("__TAC_BEHAVIOR_ENTITIES__", entities)
-    .replace("__TAC_BEHAVIOR_TYPES__", policies)
-}
-
-fn test_members(unit: &Unit, environment: &str) -> String {
-    let (report, answer) = if environment == "tac" {
-        ("string", "report.ToString()")
-    } else {
-        (
-            "object",
-            "System.Text.Json.Nodes.JsonNode.Parse(report.ToString())",
-        )
-    };
-    let calls = super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs);
-    let names = yckr_core::csharp::case_names(&calls);
-    let dispatch = joined(&calls, |(name, call)| {
-        format!(
-            "case {}: RunCaseBody(() => {call}); return;",
-            yckr_core::csharp::quote(name)
-        )
-    });
-    let context = yckr_core::csharp::test_context(unit);
-    let cleared_fakes = joined(&unit.mocks, |name| format!("this.{name} = default;\n"));
-    format!(
-        "\npublic BehaviorContext behaviors;\n\
-         public void startBehaviors() {{ stopBehaviors(); this.behaviors = {context}; }}\n\
-         public void stopBehaviors() {{ if (this.behaviors != null) {{ this.behaviors.Dispose(); this.behaviors = null; }} }}\n\
-         static void RunCaseBody(System.Action body) => body();\n\
-         static void RunCaseBody(System.Func<System.Threading.Tasks.Task> body) => body().GetAwaiter().GetResult();\n\
-         void runCase(string name) {{ switch (name) {{ {dispatch} default: return; }} }}\n\
-         public {report} POST() {{\n\
-         var cases = new System.Collections.Generic.List<BehaviorJSON>();\n\
-         foreach (var name in new string[] {{{names}}}) {{\n\
-         {cleared_fakes}\
-         startBehaviors();\n\
-         BehaviorCalls.TakeJson();\n\
-         try {{ runCase(name); cases.Add(BehaviorJSON.Parse(\"{{\\\"name\\\":\" + Quoted(name) + \",\\\"passed\\\":true,\\\"called\\\":\" + BehaviorCalls.TakeJson() + \"}}\")); }}\n\
-         catch (System.Exception error) {{ cases.Add(BehaviorJSON.Parse(\"{{\\\"name\\\":\" + Quoted(name) + \",\\\"passed\\\":false,\\\"error\\\":\" + Quoted(error.Message ?? \"failed\") + \",\\\"called\\\":\" + BehaviorCalls.TakeJson() + \"}}\")); }}\n\
-         finally {{ stopBehaviors(); }}\n\
-         }}\n\
-         var report = BehaviorJSON.Object(new System.Collections.Generic.Dictionary<string, BehaviorJSON> {{\n\
-         [\"unit\"] = BehaviorJSON.From({}), [\"cases\"] = BehaviorJSON.Array(cases.ToArray()),\n\
-         }});\n\
-         return {answer};\n\
-         }}\n\
-         static string Quoted(string value) => BehaviorJSON.Quote(value);\n",
-        yckr_core::csharp::quote(&unit.name),
+    yckr_core::csharp::runtime(
+        module_id,
+        environment,
+        registry,
+        configurations,
+        entities,
+        policies,
+        &[
+            include_str!("csharp_runtime.cs"),
+            include_str!("csharp_browser_http/BehaviorBrowserHttp.cs"),
+            include_str!("csharp_browser_http/BehaviorBrowserHttpAdapter.cs"),
+            include_str!("csharp_browser_http/BehaviorHttpRevalidation.cs"),
+            include_str!("csharp_browser_http/BehaviorBrowserSocket.cs"),
+        ],
     )
 }
 
