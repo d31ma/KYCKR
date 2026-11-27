@@ -8,30 +8,11 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::event_module::EventModule;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::kotlin_member_syntax::{public_declaration, suspended};
 
 pub(crate) struct KotlinMembers;
 
 impl KotlinMembers {
-    const SUSPEND: &'static str = "suspend ";
-
-    pub(crate) fn public_declaration(mut source: &str) -> Option<&str> {
-        loop {
-            match source.split_whitespace().next()? {
-                "private" | "protected" | "internal" => return None,
-                modifier @ ("public" | "lateinit") => {
-                    source = source[modifier.len()..].trim_start();
-                }
-                _ => return Some(source),
-            }
-        }
-    }
-
-    pub(crate) fn suspended(source: &str) -> (bool, &str) {
-        source
-            .strip_prefix(Self::SUSPEND)
-            .map_or((false, source), |rest| (true, rest.trim_start()))
-    }
-
     pub(crate) fn read(path: &Path, source: &str) -> Result<Vec<KotlinMember>, Failure> {
         let events = crate::events::extract(path, source, "tac")?;
         let excluded = Self::excluded(path, source, events.as_ref());

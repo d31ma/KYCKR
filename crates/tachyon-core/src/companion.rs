@@ -637,15 +637,17 @@ fn declaration(
         CompanionLanguage::Swift => {
             name_first(line, source_path, "var", "let", "func", "tac.swift")
         }
-        CompanionLanguage::Kotlin => KotlinMembers::public_declaration(strip_attribute(line))
-            .map_or(Ok(None), |line| {
-                let (asynchronous, line) = KotlinMembers::suspended(line);
-                let found = name_first(line, source_path, "var", "val", "fun", "tac.kt")?;
-                Ok(found.map(|member| Member {
-                    asynchronous,
-                    ..member
-                }))
-            }),
+        CompanionLanguage::Kotlin => yckr_core::kotlin_member_syntax::public_declaration(
+            strip_attribute(line),
+        )
+        .map_or(Ok(None), |line| {
+            let (asynchronous, line) = yckr_core::kotlin_member_syntax::suspended(line);
+            let found = name_first(line, source_path, "var", "val", "fun", "tac.kt")?;
+            Ok(found.map(|member| Member {
+                asynchronous,
+                ..member
+            }))
+        }),
         CompanionLanguage::CSharp | CompanionLanguage::CSharpBrowser => Ok(type_first(line)),
         CompanionLanguage::Rust => Ok(None),
     }
@@ -739,26 +741,6 @@ fn typed_parameter(parameter: &str) -> Option<String> {
     let (names, declared) = ParameterText::without_annotations(parameter).split_once(':')?;
     let kind = declared.split('=').next().unwrap_or_default().trim();
     (!kind.is_empty()).then(|| format!("{}: {kind}", names.trim()))
-}
-
-fn parameter_type(declaration: &str) -> &str {
-    declaration
-        .split_once(':')
-        .map_or(declaration, |(_, kind)| kind.trim())
-}
-
-fn swift_label(declaration: &str) -> String {
-    let names = declaration.split_once(':').map_or("", |(names, _)| names);
-    match names.split_whitespace().next() {
-        Some("_") | None => String::new(),
-        Some(label) => format!("{label}: "),
-    }
-}
-
-fn annotated_type(annotation: &str) -> Option<String> {
-    let after_colon = annotation.strip_prefix(':')?;
-    let before_value = after_colon.split('=').next().unwrap_or_default();
-    Some(before_value.trim().to_owned())
 }
 
 fn type_first(line: &str) -> Option<Member> {
