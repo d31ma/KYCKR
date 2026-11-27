@@ -146,7 +146,7 @@ fn lower_methods(
             prefix.push_str(&dyckr::csharp::pageable_line(method, policy)?);
         }
         let body = &module.source[method.body.clone()];
-        let replacement = method_body(type_declaration, method, &prefix, body)?;
+        let replacement = dyckr::csharp::method_body(type_declaration, method, &prefix, body, &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p))?;
         edits.push(Edit {
             range: method.body.clone(),
             replacement: block(method, &replacement),
@@ -156,33 +156,6 @@ fn lower_methods(
     Ok(methods)
 }
 
-fn method_body(
-    type_declaration: &Type,
-    method: &Method,
-    prefix: &str,
-    body: &str,
-) -> Result<String, String> {
-    if let Some(body) =
-        super::csharp_model_exchange::CsharpModelExchange::body(type_declaration, method, prefix)
-    {
-        return Ok(body);
-    }
-    if dyckr::csharp::is_validation_only(method) {
-        return dyckr::csharp::validation_only_body(method, prefix, body);
-    }
-    if dyckr::csharp::is_declared_exchange(method) {
-        return dyckr::csharp::declared_exchange(type_declaration, method, prefix);
-    }
-    if dyckr::csharp::uses_invocation(method) {
-        return dyckr::csharp::invocation_body(type_declaration, method, prefix, body);
-    }
-    if method.return_type.trim() == "void" {
-        return Err("C# Pageable methods must return a value".to_owned());
-    }
-    Ok(format!(
-        "\n{prefix}return this.behaviors.Paginate(() => {{ {body} }});\n"
-    ))
-}
 
 
 
