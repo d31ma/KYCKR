@@ -14,16 +14,6 @@ pub(crate) struct DetachedCsharp {
 }
 
 impl DetachedCsharp {
-    const CONFIGURE: &'static str = "    private static BehaviorAdapters Configure(";
-    const CONFIGURATIONS_FIELD: &'static str = "    public static System.Func<System.Type, BehaviorExecution, BehaviorAdapters> Configurations;\n";
-    const CONFIGURATIONS_CALL: &'static str = "if (Configurations != null) { var adapters = Configurations(configuration, execution); if (adapters != null) return adapters; }";
-    const WRITTEN_BODIES: [&'static str; 3] = ["gateway", "query", "mapping"];
-    const CONTEXT: &'static str = "behaviors";
-    const TAC: &'static str = "tac";
-    const NO_STORAGE: &'static str = "";
-    const NO_REGISTRY: &'static str = "{}";
-    const PAGE_STORAGE: &'static str = " BehaviorStorage.Host ??= TacWeb.Storage;";
-
     pub(super) fn of(module: &Module) -> Result<Self, String> {
         let lowered = csharp::lower(module)?;
         Ok(Self {
@@ -52,7 +42,10 @@ impl DetachedCsharp {
     }
 
     pub(crate) fn without_page_storage(self) -> Self {
-        let setups = self.setups.replace(Self::PAGE_STORAGE, Self::NO_STORAGE);
+        let setups = self.setups.replace(
+            yckr_core::detached_csharp_consts::PAGE_STORAGE,
+            yckr_core::detached_csharp_consts::NO_STORAGE,
+        );
         Self { setups, ..self }
     }
 
@@ -69,9 +62,9 @@ impl DetachedCsharp {
         let module_id = yckr_core::module_id::module_id(path);
         Self::configured(&csharp::runtime(
             &module_id,
-            Self::TAC,
-            Self::NO_REGISTRY,
-            Self::CONFIGURATIONS_CALL,
+            yckr_core::detached_csharp_consts::TAC,
+            yckr_core::detached_csharp_consts::NO_REGISTRY,
+            yckr_core::detached_csharp_consts::CONFIGURATIONS_CALL,
             "",
             "",
         ))
@@ -82,7 +75,7 @@ impl DetachedCsharp {
             &module.module_id,
             &module.environment,
             &Self::registry(module),
-            Self::CONFIGURATIONS_CALL,
+            yckr_core::detached_csharp_consts::CONFIGURATIONS_CALL,
             &Self::entities(module),
             &Self::policies(module),
         ))
@@ -90,8 +83,12 @@ impl DetachedCsharp {
 
     fn configured(runtime: &str) -> String {
         runtime.replacen(
-            Self::CONFIGURE,
-            &format!("{}{}", Self::CONFIGURATIONS_FIELD, Self::CONFIGURE),
+            yckr_core::detached_csharp_consts::CONFIGURE,
+            &format!(
+                "{}{}",
+                yckr_core::detached_csharp_consts::CONFIGURATIONS_FIELD,
+                yckr_core::detached_csharp_consts::CONFIGURE
+            ),
             1,
         )
     }
@@ -154,7 +151,7 @@ impl DetachedCsharp {
     }
 
     fn invoked(method: &Method) -> bool {
-        let written = Self::WRITTEN_BODIES
+        let written = yckr_core::detached_csharp_consts::WRITTEN_BODIES
             .iter()
             .any(|key| method.metadata.contains_key(*key));
         [method.metadata.is_empty(), written] == [false, false]
@@ -177,8 +174,11 @@ impl DetachedCsharp {
     }
 
     fn storage(module: &Module) -> &'static str {
-        let tac = module.environment == Self::TAC;
-        [Self::NO_STORAGE, Self::PAGE_STORAGE][usize::from(tac)]
+        let tac = module.environment == yckr_core::detached_csharp_consts::TAC;
+        [
+            yckr_core::detached_csharp_consts::NO_STORAGE,
+            yckr_core::detached_csharp_consts::PAGE_STORAGE,
+        ][usize::from(tac)]
     }
 
     fn methods(module: &Module) -> Vec<PlannedMethod> {
@@ -233,10 +233,11 @@ impl DetachedCsharp {
     }
 
     fn takes_context(type_declaration: &Type) -> bool {
-        type_declaration
-            .constructor
-            .as_ref()
-            .is_some_and(|fields| fields.iter().any(|field| field == Self::CONTEXT))
+        type_declaration.constructor.as_ref().is_some_and(|fields| {
+            fields
+                .iter()
+                .any(|field| field == yckr_core::detached_csharp_consts::CONTEXT)
+        })
     }
 
     fn line(module: &Module, offset: usize) -> usize {
