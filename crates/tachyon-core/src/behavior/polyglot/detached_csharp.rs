@@ -4,21 +4,13 @@ use super::{Method, Module, PlannedMethod, PlannedType, Type, csharp};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 
-pub(crate) struct DetachedCsharp {
-    pub(crate) lowered: String,
-    pub(crate) runtime: String,
-    pub(crate) setups: String,
-    pub(crate) methods: Vec<PlannedMethod>,
-    pub(crate) types: Vec<PlannedType>,
-    pub(crate) test_context: String,
-}
-
-impl DetachedCsharp {
+pub(crate) use dyckr::detached_csharp::DetachedCsharp;
+pub(crate) trait DetachedCsharpExt where Self: Sized {
 
 
-    pub(super) fn of(module: &Module) -> Result<Self, String> {
+    fn of(module: &Module) -> Result<DetachedCsharp, String> {
         let lowered = csharp::lower(module)?;
-        Ok(Self {
+        Ok(DetachedCsharp {
             lowered,
             runtime: Self::runtime(module),
             setups: Self::setups(module),
@@ -28,25 +20,8 @@ impl DetachedCsharp {
         })
     }
 
-    pub(crate) fn with_lowered(self, lowered: String) -> Self {
-        Self { lowered, ..self }
-    }
 
-    pub(crate) fn plain(lowered: String) -> Self {
-        Self {
-            lowered,
-            runtime: String::new(),
-            setups: String::new(),
-            methods: Vec::new(),
-            types: Vec::new(),
-            test_context: String::new(),
-        }
-    }
 
-    pub(crate) fn without_page_storage(self) -> Self {
-        let setups = self.setups.replace(dyckr::detached_csharp_consts::PAGE_STORAGE, dyckr::detached_csharp_consts::NO_STORAGE);
-        Self { setups, ..self }
-    }
 
     fn test_context(module: &Module) -> String {
         module
@@ -57,7 +32,7 @@ impl DetachedCsharp {
             .unwrap_or_default()
     }
 
-    pub(crate) fn page_socket_runtime(path: &std::path::Path) -> String {
+    fn page_socket_runtime(path: &std::path::Path) -> String {
         let module_id = dyckr::module_id::module_id(path);
         dyckr::detached_csharp::configured(&csharp::runtime(
             &module_id,
@@ -150,3 +125,5 @@ impl DetachedCsharp {
 
 
 }
+
+impl DetachedCsharpExt for DetachedCsharp {}
