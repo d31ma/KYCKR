@@ -14,7 +14,7 @@ pub(crate) struct JavaPageRuntime {
 impl JavaPageRuntime {
     pub(crate) fn new(first_service: &Path, sections: JavaRuntimeSections) -> Self {
         Self {
-            module_id: super::super::super::module_id(first_service),
+            module_id: dyckr::module_id::module_id(first_service),
             sections,
         }
     }

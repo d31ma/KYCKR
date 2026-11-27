@@ -298,7 +298,7 @@ pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Op
         source: erase(source, &marked_parameters),
         language: language.to_owned(),
         environment: environment.to_owned(),
-        module_id: super::module_id(path),
+        module_id: dyckr::module_id::module_id(path),
         types,
         edits,
     })))

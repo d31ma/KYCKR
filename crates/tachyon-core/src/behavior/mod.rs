@@ -773,20 +773,8 @@ fn javascript_settings_field(
         is_static,
     })
 }
+use dyckr::module_id::module_id;
 
-fn module_id(path: &Path) -> String {
-    let portable = path.to_string_lossy().replace('\\', "/");
-    let normalized = portable
-        .split('/')
-        .filter(|part| !part.is_empty() && *part != ".")
-        .collect::<Vec<_>>()
-        .join("/");
-    let mut encoded = String::with_capacity(64);
-    for byte in Sha256::digest(normalized.as_bytes()) {
-        let _ = write!(encoded, "{byte:02x}");
-    }
-    encoded
-}
 
 fn mask_regular_expressions(code: &mut [u8]) {
     let mut at = 0;
@@ -1524,23 +1512,9 @@ fn class_data_key(marker_name: &str) -> &'static str {
         _ => "table",
     }
 }
+use dyckr::behavior_scope::{object, scope};
 
-fn scope(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
-    let options = object(input, marker, &["value"])?;
-    let scope = options
-        .get("value")
-        .and_then(Value::as_str)
-        .ok_or_else(|| input.failure(marker.span.start, "Lifetime requires a literal value"))?;
-    if !NativeApplicationLifetime::supported(input.path, scope) {
-        return Err(
-            NativeApplicationLifetime::unsupported(input.path, marker.span.start, scope)
-                .unwrap_or_else(|| {
-                    input.failure(marker.span.start, NativeApplicationLifetime::advice(scope))
-                }),
-        );
-    }
-    Ok(Value::String(scope.to_owned()))
-}
+
 
 struct Method {
     name: String,
@@ -2005,35 +1979,7 @@ fn javascript_parameter_names(input: &Input<'_>, method: &Method) -> Value {
     Value::Array(names)
 }
 
-fn object(
-    input: &Input<'_>,
-    marker: &Marker,
-    keys: &[&str],
-) -> Result<Map<String, Value>, Failure> {
-    let value: Value = dyckr::behavior_literal::parse(&marker.arguments).map_err(|_| {
-        input.failure(
-            marker.span.start,
-            "Behavior configuration must be a strict JSON object, never an executable expression",
-        )
-    })?;
-    let object = value.as_object().ok_or_else(|| {
-        input.failure(
-            marker.span.start,
-            "Behavior configuration must be a JSON object",
-        )
-    })?;
-    if object.len() != keys.len() || object.keys().any(|key| !keys.contains(&key.as_str())) {
-        return Err(input.failure(
-            marker.span.start,
-            format!(
-                "{} requires exactly these keys: {}",
-                marker.name,
-                keys.join(", ")
-            ),
-        ));
-    }
-    Ok(object.clone())
-}
+
 
 fn bounded_integer(
     input: &Input<'_>,
@@ -3117,7 +3063,7 @@ mod tests {
         assert_eq!(first, repeated);
         assert_eq!(first, windows);
         assert!(!first.contains("client/products"));
-        let id = super::module_id(Path::new("client/products/tac.js"));
+        let id = dyckr::module_id::module_id(Path::new("client/products/tac.js"));
         assert_eq!(id.len(), 64);
         assert!(id.bytes().all(|byte| byte.is_ascii_hexdigit()));
         assert!(first.contains(&format!("\"tac\", \"{id}\"")));
@@ -3130,8 +3076,8 @@ mod tests {
         let second = lowered("client/second/tac.js", source, "tac");
         assert_ne!(first, second);
         assert_ne!(
-            super::module_id(Path::new("client/first/tac.js")),
-            super::module_id(Path::new("client/second/tac.js"))
+            dyckr::module_id::module_id(Path::new("client/first/tac.js")),
+            dyckr::module_id::module_id(Path::new("client/second/tac.js"))
         );
     }
 
