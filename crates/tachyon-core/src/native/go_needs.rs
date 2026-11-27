@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::ops::Range;

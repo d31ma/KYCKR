@@ -11,6 +11,7 @@ pub(crate) use needed_services::NeededServices;
 pub(crate) use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::ruby_source::RubyMembers;
 use browser_api_fields::BrowserApiFields;
 pub(crate) use ruby_held_streams::RubyHeldStreams;

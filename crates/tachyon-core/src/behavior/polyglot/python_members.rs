@@ -1,5 +1,6 @@
 use super::{Field, Input, Method, Type};
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::model_sources::{ModelMetadata, ModelSources};
 use crate::route_types::TypeText;
 use serde_json::{Value, json};

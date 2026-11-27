@@ -1,4 +1,5 @@
 use super::{FsharpTacHelpers, FsharpView};
+use crate::behavior::ServiceRolesExt;
 use std::path::Path;
 
 struct FsharpTacHelperTests;

@@ -1,5 +1,6 @@
 use super::{registry::NativeCompanionInput, rust_service_plan::RustServicePlan};
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 

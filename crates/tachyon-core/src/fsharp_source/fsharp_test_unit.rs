@@ -4,6 +4,7 @@ use super::{
 };
 use crate::Failure;
 use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
 use crate::behavior::{DetachedCsharp, ServiceRoles, TestAssert};
 use crate::yon::Lowered;
 use std::fmt::Write as _;

@@ -61,7 +61,7 @@ pub(crate) use yckr_core::stream_query::StreamQuery;
 mod resilience;
 mod ruby;
 mod service_roles;
-pub(crate) use service_roles::ServiceRoles;
+pub(crate) use service_roles::{ServiceRoles, ServiceRolesExt};
 mod stored_state;
 pub(crate) use stored_state::StoredState;
 pub(crate) use yckr_core::stored_state::SigilField;

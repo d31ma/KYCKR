@@ -1295,4 +1295,5 @@ type PageClient interface {
     }
 }
 
+use crate::behavior::ServiceRolesExt;
 use yckr_core::native_tool_failure::native_tool_failure;

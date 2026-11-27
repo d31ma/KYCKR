@@ -23,6 +23,7 @@ mod page_parts;
 pub(crate) use page_parts::PageParts;
 mod shared_imports;
 mod test_configuration;
+use crate::behavior::ServiceRolesExt;
 use module_input::ModuleInput;
 use shared_imports::SharedImports;
 

@@ -1,6 +1,7 @@
 use crate::Failure;
 use crate::KyckrCode;
 use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
 use crate::events::EventStream;
 use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;

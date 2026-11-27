@@ -1,5 +1,6 @@
 use super::{PageProgram, PageServices};
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::native::registry::{self, NativeCompanionInput};
 use rust_page_owner::RustPageOwner;
 use std::path::{Path, PathBuf};

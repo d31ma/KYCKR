@@ -1,6 +1,7 @@
 use super::{Input, Marker, Type};
 use crate::Failure;
 use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
 use std::path::Path;
 
 pub(crate) struct NativeStorage;

@@ -155,6 +155,7 @@ pub(crate) use split_styles::SplitStyles;
 pub(crate) use tool_build::ToolBuild;
 pub use yckr_core::build_profile::BuildProfile;
 
+use crate::behavior::ServiceRolesExt;
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
@@ -702,6 +703,7 @@ mod tests {
     use crate::Failure;
     #[cfg(unix)]
     use crate::ProjectDiscovery;
+    use crate::behavior::ServiceRolesExt;
     use std::fs;
     use std::io;
     use std::path::{Path, PathBuf};

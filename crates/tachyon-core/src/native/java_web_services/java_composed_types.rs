@@ -3,6 +3,7 @@ use super::java_preference_constructor::JavaPreferenceConstructor;
 use super::java_type_members::JavaTypeMembers;
 use super::java_type_models::JavaTypeModels;
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 
 pub(super) struct JavaComposedTypes;

@@ -1,6 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
+use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 use yckr_core::native_companion::NativeCompanion;
 use yckr_core::one_test_per_case;

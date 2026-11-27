@@ -5,6 +5,7 @@ use super::java_model_table::JavaModelTable;
 use super::java_value_type::JavaValueType;
 use super::java_web_apis::JavaWebApis;
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 
 pub(super) struct JavaModels {
@@ -142,6 +143,7 @@ impl JavaModels {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::JavaModels;
+    use crate::behavior::ServiceRolesExt;
     use std::path::Path;
 
     struct Fixtures;

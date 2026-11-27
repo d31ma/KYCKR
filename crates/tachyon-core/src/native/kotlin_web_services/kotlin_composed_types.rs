@@ -1,6 +1,7 @@
 use super::kotlin_type_members::KotlinTypeMembers;
 use super::kotlin_type_models::KotlinTypeModels;
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::companion::KotlinMembersExt;
 use std::path::{Path, PathBuf};
 

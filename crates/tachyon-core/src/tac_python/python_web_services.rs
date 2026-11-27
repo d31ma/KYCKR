@@ -7,6 +7,7 @@ use super::python_provider_source::PythonProviderSource;
 use super::runtime_assets::RuntimeAssets;
 use crate::Failure;
 use crate::annotation_modules::Module;
+use crate::behavior::ServiceRolesExt;
 use crate::model_sources::ModelSources;
 use crate::route_types::{ModelTable, WebEventModels, WebEventSources};
 use serde_json::{Map, Value, json};

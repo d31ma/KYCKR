@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use crate::template::ServiceDefinition;
 use std::io::Read as _;
 use std::path::Path;

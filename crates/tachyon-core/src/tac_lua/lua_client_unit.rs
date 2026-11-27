@@ -3,6 +3,7 @@ use crate::Failure;
 use crate::KyckrCode;
 use crate::behavior::HttpClientSourceExt;
 use crate::behavior::LuaBehaviorPlan;
+use crate::behavior::ServiceRolesExt;
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
 use std::path::Path;

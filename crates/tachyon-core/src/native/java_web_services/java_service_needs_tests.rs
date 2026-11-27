@@ -3,6 +3,7 @@
 use super::java_constructor_provider::JavaConstructorProvider;
 use super::java_service::JavaService;
 use super::java_service_needs::JavaServiceNeeds;
+use crate::behavior::ServiceRolesExt;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 

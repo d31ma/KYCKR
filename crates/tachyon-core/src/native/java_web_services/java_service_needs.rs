@@ -5,6 +5,7 @@ use super::java_need_owner::JavaNeedOwner;
 use super::java_service::JavaService;
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};

@@ -1,6 +1,7 @@
 use crate::Failure;
 use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRulesExt;
+use crate::behavior::ServiceRolesExt;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 use std::path::Path;

@@ -272,6 +272,7 @@ fn implicit_members_preserves_coverage_hooks_in_each_supported_language() {
 
 #[test]
 fn implicit_members_preserves_injection_and_native_view_contracts() {
+    use crate::behavior::ServiceRolesExt;
     use crate::companion::owner_table;
     use crate::template::required_fields::RequiredFields;
     use yckr_core::companion_language::CompanionLanguage;

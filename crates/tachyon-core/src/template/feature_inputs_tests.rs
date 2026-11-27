@@ -1,4 +1,5 @@
 use super::{ClientViewRenderer, ComponentRegistry, Scope, ServiceRegistry, TemplateFrontend};
+use crate::behavior::ServiceRolesExt;
 use std::collections::BTreeSet;
 use std::path::Path;
 

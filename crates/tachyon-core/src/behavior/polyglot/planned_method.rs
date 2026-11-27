@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use serde_json::Value;
 pub(crate) use yckr_core::planned_method::PlannedMethod;
 

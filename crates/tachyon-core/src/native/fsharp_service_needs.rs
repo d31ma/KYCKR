@@ -4,6 +4,7 @@ use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::behavior::ServiceRoles;
+use crate::behavior::ServiceRolesExt;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpSource, FsharpView};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

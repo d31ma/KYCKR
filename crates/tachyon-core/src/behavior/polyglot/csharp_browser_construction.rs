@@ -1,6 +1,7 @@
 use super::{Field, Module, Type};
 use crate::Failure;
 use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
 use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::http_client_source::HttpClientSource;

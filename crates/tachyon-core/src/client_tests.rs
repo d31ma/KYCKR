@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use crate::model_sources::ModelSources;
 use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};

@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 use yckr_core::event_module::EventModule;
 

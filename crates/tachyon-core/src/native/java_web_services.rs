@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::behavior::JavaPageRuntime;
+use crate::behavior::ServiceRolesExt;
 use java_browser_runtime::JavaBrowserRuntime;
 use java_class_reader::JavaClassReader;
 use java_delegate_bases::JavaDelegateBases;

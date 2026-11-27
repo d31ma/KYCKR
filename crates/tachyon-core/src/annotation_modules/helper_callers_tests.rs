@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+use crate::behavior::ServiceRolesExt;
 use std::path::Path;
 
 struct HelperCallerFiles;

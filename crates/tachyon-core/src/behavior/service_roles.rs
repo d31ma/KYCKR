@@ -1,21 +1,16 @@
 use crate::Failure;
-use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRulesExt;
 use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 use yckr_core::behavior_input::Input;
 use yckr_core::behavior_marker::Marker;
+pub(crate) use yckr_core::service_roles::ServiceRoles;
 
-pub(crate) struct ServiceRoles {
-    pub(crate) source: String,
-    pub(crate) prototype: bool,
-    pub(crate) application: Option<usize>,
-    pub(crate) required: Vec<String>,
-    explicit_prototype: Option<usize>,
-}
-
-impl ServiceRoles {
-    pub(crate) fn read(path: &Path, source: &str) -> Result<Self, Failure> {
+pub(crate) trait ServiceRolesExt
+where
+    Self: Sized,
+{
+    fn read(path: &Path, source: &str) -> Result<ServiceRoles, Failure> {
         yckr_core::cpp_source::CppSource::either(
             path,
             source,
@@ -28,39 +23,15 @@ impl ServiceRoles {
         )
     }
 
-    pub(crate) fn declared(source: &str, prototype: bool, required: Vec<String>) -> Self {
-        Self {
-            source: source.to_owned(),
-            prototype,
-            application: None,
-            required,
-            explicit_prototype: None,
-        }
-    }
-
-    pub(crate) fn without_roles(path: &Path, source: &str) -> Result<String, Failure> {
+    fn without_roles(path: &Path, source: &str) -> Result<String, Failure> {
         Ok(Self::scan(path, source, true)?.source)
     }
 
-    pub(crate) fn refuse_native_peer_lifetime(path: &Path, source: &str) -> Result<(), Failure> {
+    fn refuse_native_peer_lifetime(path: &Path, source: &str) -> Result<(), Failure> {
         Self::read(path, source)?.require_supported_peer_lifetime(path)
     }
 
-    fn require_supported_peer_lifetime(&self, path: &Path) -> Result<(), Failure> {
-        if let Some(at) = self.explicit_prototype {
-            return Err(Failure::one(yckr_core::failure::diagnostic(
-                KyckrCode::of(1406),
-                "Explicit prototype lifetime on a native Rust dependency is not supported yet.",
-                Some(String::from(
-                    "The current typed native graph shares Arc providers within one owner. Prototype overrides need separate provider instances and lifecycle registration; remove the override only if owner-local sharing is the intended contract.",
-                )),
-                yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
-            )));
-        }
-        Ok(())
-    }
-
-    fn scan(path: &Path, source: &str, keeps_needs_all: bool) -> Result<Self, Failure> {
+    fn scan(path: &Path, source: &str, keeps_needs_all: bool) -> Result<ServiceRoles, Failure> {
         let has_http_client = super::HttpClientSource::rewrite(path, source)?.is_some();
         let extension = path
             .extension()
@@ -72,7 +43,7 @@ impl ServiceRoles {
             source,
             code: String::new(),
         };
-        let mut roles = Self {
+        let mut roles = ServiceRoles {
             source: source.to_owned(),
             prototype: false,
             application: None,
@@ -148,6 +119,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::ServiceRoles;
+    use super::ServiceRolesExt;
     use std::path::Path;
 
     fn read(file: &str, source: &str) -> ServiceRoles {
@@ -352,3 +324,5 @@ mod tests {
         );
     }
 }
+
+impl ServiceRolesExt for ServiceRoles {}

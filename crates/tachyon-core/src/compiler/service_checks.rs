@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::template::{ServiceDefinition, ServiceRegistry};
 use std::fs;
 use std::path::{Path, PathBuf};

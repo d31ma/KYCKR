@@ -2,6 +2,7 @@ use super::python_browser_apis::PythonBrowserApis;
 use super::python_events::PythonEvents;
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use crate::behavior::{PythonMembers, ServiceRoles};
 use crate::model_sources::ModelMetadata;
 use crate::route_types::{ModelTable, TypeText};
