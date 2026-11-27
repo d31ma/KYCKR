@@ -1,7 +1,8 @@
-use super::{Input, Marker};
 use crate::Failure;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 
 pub(super) fn constraint(name: &str) -> bool {
     matches!(name, "Required" | "NotEmpty" | "Length" | "Min" | "Max")

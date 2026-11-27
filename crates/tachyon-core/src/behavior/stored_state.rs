@@ -1,8 +1,9 @@
-use super::{Input, Marker};
 use crate::Failure;
 use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct StoredState;

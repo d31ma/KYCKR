@@ -1,8 +1,9 @@
-use super::{Input, Marker};
 use crate::Failure;
 use crate::KyckrCode;
 use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 
 pub(crate) struct ServiceRoles {
     pub(crate) source: String,

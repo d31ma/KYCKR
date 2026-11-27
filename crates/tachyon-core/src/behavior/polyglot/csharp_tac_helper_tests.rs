@@ -298,7 +298,7 @@ fn csharp_tac_helper_allows_only_actual_interfaces_not_base_classes() {
         .expect("helper source");
     assert!(lowered.contains("class LabelDelegate : LabelContract"));
     let path = Path::new("server/delegates/LabelDelegate.cs");
-    let input = super::super::Input {
+    let input = yckr_core::behavior_input::Input {
         path,
         source: &source,
         code: yckr_core::source_mask::masked_source(path, &source).expect("authored source mask"),

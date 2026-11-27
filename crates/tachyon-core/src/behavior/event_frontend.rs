@@ -1,6 +1,7 @@
-use super::{Input, Registration};
+use super::Registration;
 use crate::Failure;
 use std::path::Path;
+use yckr_core::behavior_input::Input;
 use yckr_core::event_method::{EventMethod, EventParameter};
 
 pub(crate) fn event_target(

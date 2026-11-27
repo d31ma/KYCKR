@@ -1,7 +1,9 @@
-use super::gateway::{GatewayDeclaration, GatewayMethod, policy};
-use super::{Input, Marker};
+use super::gateway::policy;
 use crate::Failure;
 use std::path::Path;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
+use yckr_core::gateway::{GatewayDeclaration, GatewayMethod};
 
 pub(crate) struct WrittenGateway<'a> {
     pub(crate) owner: &'a str,

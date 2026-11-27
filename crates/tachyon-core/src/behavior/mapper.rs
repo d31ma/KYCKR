@@ -1,7 +1,8 @@
 use super::model_mapping::ModelMapping;
-use super::{Input, Marker};
 use crate::Failure;
 use serde_json::{Map, Value};
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 
 struct MappingLimits;
 

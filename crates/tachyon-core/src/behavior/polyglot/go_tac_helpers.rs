@@ -1,6 +1,6 @@
-use super::super::Input;
 use crate::Failure;
 use std::path::Path;
+use yckr_core::behavior_input::Input;
 
 pub(super) struct GoTacHelpers;
 

@@ -1,7 +1,8 @@
 use super::call_style::CallStyle;
-use super::{Input, Marker};
 use crate::Failure;
 use serde_json::{Map, Value};
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 
 pub(super) struct ValueSource;
 

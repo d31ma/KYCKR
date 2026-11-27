@@ -17,8 +17,8 @@ impl RubySyntax {
     pub(super) fn lowered_markers(
         language: &str,
         environment: &str,
-        markers: Vec<super::Marker>,
-    ) -> Vec<super::Marker> {
+        markers: Vec<yckr_core::behavior_marker::Marker>,
+    ) -> Vec<yckr_core::behavior_marker::Marker> {
         if language != "rb" {
             return markers;
         }

@@ -1,7 +1,8 @@
-use super::{Input, Method, Registration};
+use super::{Method, Registration};
 use crate::Failure;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use yckr_core::behavior_input::Input;
 
 pub(super) fn resolve(
     input: &Input<'_>,

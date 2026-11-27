@@ -1,7 +1,7 @@
-use super::Input;
 use crate::Failure;
 use crate::ruby_source::RubyMembers;
 use yckr_core::ascii_name::AsciiName;
+use yckr_core::behavior_input::Input;
 use yckr_core::event_method::{EventMethod, EventParameter};
 
 pub(super) struct RubyBehaviors;
@@ -108,7 +108,7 @@ impl RubyBehaviors {
         source: &str,
         class: &str,
         method: &str,
-    ) -> Vec<super::gateway::TargetSignature> {
+    ) -> Vec<yckr_core::gateway::TargetSignature> {
         let mask = yckr_core::lexical::code_mask("rb", source);
         let code = Self::visible_code(source, &mask.code);
         let Some(start) = Self::class_start(&code, class) else {
@@ -133,7 +133,7 @@ impl RubyBehaviors {
             }
             let after_name = at + "def ".len() + method.len();
             let parameters = Self::parameter_names(&class_code[after_name..]);
-            signatures.push(super::gateway::TargetSignature {
+            signatures.push(yckr_core::gateway::TargetSignature {
                 parameter_types: vec![String::new(); parameters.len()],
                 result_type: String::new(),
                 is_static: false,

@@ -1,8 +1,9 @@
-use super::{Input, Marker};
 use crate::Failure;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 use yckr_core::ascii_name::AsciiName;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ParameterMarkers;

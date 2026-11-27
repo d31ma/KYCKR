@@ -132,7 +132,10 @@ impl ModelSchema {
             .transpose()
     }
 
-    fn script_projection(input: &Input<'_>, markers: &[super::Marker]) -> Result<String, Failure> {
+    fn script_projection(
+        input: &Input<'_>,
+        markers: &[yckr_core::behavior_marker::Marker],
+    ) -> Result<String, Failure> {
         Self::require_schema(input, markers)?;
         let environment = ["yon", "tac"][usize::from(input.path.starts_with("client"))];
         super::super::lower(input.path, input.source, environment)?;
@@ -168,7 +171,7 @@ impl ModelSchema {
 
     fn project(
         input: &Input<'_>,
-        markers: &[super::Marker],
+        markers: &[yckr_core::behavior_marker::Marker],
         environment: &str,
     ) -> Result<String, Failure> {
         Self::require_schema(input, markers)?;
@@ -181,7 +184,10 @@ impl ModelSchema {
         Ok((plain != source).then_some(plain))
     }
 
-    fn require_schema(input: &Input<'_>, markers: &[super::Marker]) -> Result<(), Failure> {
+    fn require_schema(
+        input: &Input<'_>,
+        markers: &[yckr_core::behavior_marker::Marker],
+    ) -> Result<(), Failure> {
         let refused = markers
             .iter()
             .find(|marker| !Self::NAMES.contains(&marker.name.as_str()));

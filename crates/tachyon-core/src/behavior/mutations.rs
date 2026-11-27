@@ -1,7 +1,8 @@
-use super::{Input, Marker};
 use crate::Failure;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 
 pub(super) fn policy(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
     let written = yckr_core::behavior_literal::parse(&marker.arguments).ok();

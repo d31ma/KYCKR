@@ -1,8 +1,10 @@
-use super::{Input, Marker, WrittenField, WrittenMarker, WrittenQuery};
+use super::{WrittenField, WrittenMarker, WrittenQuery};
 use crate::Failure;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::behavior_input::Input;
+use yckr_core::behavior_marker::Marker;
 use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct WrittenPolicies<'a> {
