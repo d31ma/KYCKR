@@ -100,7 +100,7 @@ impl DescribedSource {
         let path = self.path();
         let prepared = prepare(Path::new(&path), &self.native(), "tac")
             .unwrap_or_else(|error| panic!("{}: {error:?}", self.extension));
-        let Some(Prepared::Annotated(module)) = prepared else {
+        let Some(dyckr::prepared::Prepared::Annotated(module)) = prepared else {
             panic!("{}: the service has no registration", self.extension);
         };
         let service = module

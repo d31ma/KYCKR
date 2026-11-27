@@ -39,7 +39,7 @@ impl PythonMembers {
 
     fn receive_checked_arguments_as_json(
         description: &mut Value,
-        prepared: Option<&super::Prepared>,
+        prepared: Option<&dyckr::prepared::Prepared>,
         class: &str,
     ) {
         Self::checked_arguments(prepared, class).iter().fold(
@@ -51,8 +51,8 @@ impl PythonMembers {
         );
     }
 
-    fn checked_arguments(prepared: Option<&super::Prepared>, class: &str) -> Vec<(String, usize)> {
-        let Some(super::Prepared::Annotated(module)) = prepared else {
+    fn checked_arguments(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Vec<(String, usize)> {
+        let Some(dyckr::prepared::Prepared::Annotated(module)) = prepared else {
             return Vec::new();
         };
         module
@@ -86,8 +86,8 @@ impl PythonMembers {
         Ok(super::python_plain(&input, "py").map_or_else(|| source.to_owned(), |(plain, _)| plain))
     }
 
-    fn generated_fields(prepared: Option<&super::Prepared>, class: &str) -> Option<Vec<String>> {
-        let super::Prepared::Annotated(module) = prepared? else {
+    fn generated_fields(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Option<Vec<String>> {
+        let dyckr::prepared::Prepared::Annotated(module) = prepared? else {
             return None;
         };
         module

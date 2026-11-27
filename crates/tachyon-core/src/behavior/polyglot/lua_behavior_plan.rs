@@ -25,7 +25,7 @@ impl LuaBehaviorPlan {
 
     fn of_prepared(prepared: Option<&Prepared>) -> Result<Option<Self>, String> {
         match prepared {
-            Some(Prepared::Annotated(module)) => Self::of(module).map(Some),
+            Some(dyckr::prepared::Prepared::Annotated(module)) => Self::of(module).map(Some),
             _ => Ok(None),
         }
     }

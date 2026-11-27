@@ -46,8 +46,8 @@ impl JavaPageRuntime {
 
     fn prepared(&self, prepared: Prepared) -> Result<String, String> {
         match prepared {
-            Prepared::Erased(erased) => Ok(erased),
-            Prepared::Annotated(module) => super::lower(&module, Some(self)),
+            dyckr::prepared::Prepared::Erased(erased) => Ok(erased),
+            dyckr::prepared::Prepared::Annotated(module) => super::lower(&module, Some(self)),
         }
     }
 }

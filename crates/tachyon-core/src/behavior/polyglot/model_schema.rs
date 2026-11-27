@@ -203,8 +203,8 @@ impl ModelSchema {
 
     fn projection(prepared: Option<Prepared>) -> Result<String, String> {
         match prepared {
-            Some(Prepared::Annotated(module)) => super::render(&module, Vec::new(), ""),
-            Some(Prepared::Erased(source)) => Ok(source),
+            Some(dyckr::prepared::Prepared::Annotated(module)) => super::render(&module, Vec::new(), ""),
+            Some(dyckr::prepared::Prepared::Erased(source)) => Ok(source),
             None => Err("Model schema metadata was not consumed".to_owned()),
         }
     }

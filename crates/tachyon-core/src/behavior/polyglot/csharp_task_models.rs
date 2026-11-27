@@ -1,5 +1,5 @@
 use crate::behavior::HttpClientSourceExt;
-use super::prepared::Prepared;
+use dyckr::prepared::Prepared;
 use super::{Method, Module};
 use crate::Failure;
 use crate::companion::{CsharpTaskAnswer, CsharpTaskResult};
@@ -46,8 +46,8 @@ impl CsharpTaskModels {
 
     fn lower_prepared(prepared: Prepared, models: &ModelTable) -> Result<String, String> {
         match prepared {
-            Prepared::Erased(erased) => Ok(erased),
-            Prepared::Annotated(mut module) => {
+            dyckr::prepared::Prepared::Erased(erased) => Ok(erased),
+            dyckr::prepared::Prepared::Annotated(mut module) => {
                 Self::describe(&mut module, models)?;
                 super::csharp::lower(&module)
             }

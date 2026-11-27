@@ -1,4 +1,4 @@
-use super::prepared::Prepared;
+use dyckr::prepared::Prepared;
 use super::{Field, Module, Type};
 use crate::Failure;
 use dyckr::http_client_source::HttpClientSource;
@@ -39,7 +39,7 @@ impl CsharpBrowserConstruction {
 
     fn module(prepared: Option<&Prepared>) -> Option<&Module> {
         match prepared {
-            Some(Prepared::Annotated(module)) => Some(module),
+            Some(dyckr::prepared::Prepared::Annotated(module)) => Some(module),
             _ => None,
         }
     }

@@ -9,17 +9,7 @@ impl ProviderQualifiers {
         let prepared = super::prepare(path, source, "tac")?;
         Ok(Self::prepared(prepared.as_ref(), class))
     }
-
-    fn prepared(prepared: Option<&super::Prepared>, class: &str) -> Value {
-        let Some(super::Prepared::Annotated(module)) = prepared else {
-            return json!({});
-        };
-        module
-            .types
-            .iter()
-            .find(|ty| ty.name == class)
-            .and_then(|ty| ty.policies.get("qualifiers"))
-            .cloned()
-            .unwrap_or_else(|| json!({}))
+    fn prepared(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Value {
+        dyckr::provider_qualifiers::prepared(prepared, class)
     }
 }

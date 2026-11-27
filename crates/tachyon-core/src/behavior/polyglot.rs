@@ -32,8 +32,7 @@ mod planned_method;
 pub(crate) use planned_method::PlannedMethod;
 mod planned_type;
 pub(crate) use planned_type::PlannedType;
-mod prepared;
-use prepared::Prepared;
+use dyckr::prepared::Prepared;
 mod go;
 mod go_syntax;
 mod go_tac_helpers;
@@ -88,68 +87,8 @@ mod test_clients;
 mod typed_answer;
 pub(crate) use dyckr::swift_platform::SwiftPlatform;
 
-#[derive(Clone, Debug)]
-pub(super) struct Parameter {
-    pub name: String,
-    pub type_source: String,
-}
+pub(crate) use dyckr::behavior_module::{Edit, Field, Method, Module, Parameter, Type};
 
-#[derive(Clone, Debug)]
-pub(super) struct Field {
-    pub name: String,
-    pub type_source: String,
-    pub uninitialized: bool,
-    pub initializer: Option<String>,
-    pub is_static: bool,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct Method {
-    pub name: String,
-    pub parameters: Vec<Parameter>,
-    pub signature: Range<usize>,
-    pub body: Range<usize>,
-    pub return_type: String,
-    pub asynchronous: bool,
-    pub is_static: bool,
-    pub declared: bool,
-    pub metadata: serde_json::Map<String, Value>,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct Type {
-    pub name: String,
-    pub declaration: usize,
-    pub keyword: Range<usize>,
-    pub declared: bool,
-    pub body: Range<usize>,
-    pub fields: Vec<Field>,
-    pub methods: Vec<Method>,
-    pub configuration: bool,
-    pub cache: Option<Value>,
-    pub entity: Option<Value>,
-    pub table: Option<String>,
-    pub constructor: Option<Vec<String>>,
-    pub repository: Option<Value>,
-    pub policies: serde_json::Map<String, Value>,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct Edit {
-    pub range: Range<usize>,
-    pub replacement: String,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct Module {
-    pub source: String,
-    pub language: String,
-    pub environment: String,
-    #[allow(clippy::struct_field_names)]
-    pub module_id: String,
-    pub types: Vec<Type>,
-    pub edits: Vec<Edit>,
-}
 
 pub(super) fn render(
     module: &Module,
@@ -236,8 +175,8 @@ pub(super) fn lower(
         return Ok(None);
     };
     match prepared {
-        Prepared::Erased(erased) => Ok(Some(erased)),
-        Prepared::Annotated(module) => lower_module(&module)
+        dyckr::prepared::Prepared::Erased(erased) => Ok(Some(erased)),
+        dyckr::prepared::Prepared::Annotated(module) => lower_module(&module)
             .map(Some)
             .map_err(|message| module_failure(path, source, message)),
     }
@@ -254,8 +193,8 @@ pub(super) fn unit_tables(
 
 fn annotated_units(prepared: &Prepared) -> Vec<super::UnitTable> {
     match prepared {
-        Prepared::Annotated(module) => module_units(module),
-        Prepared::Erased(_) => Vec::new(),
+        dyckr::prepared::Prepared::Annotated(module) => module_units(module),
+        dyckr::prepared::Prepared::Erased(_) => Vec::new(),
     }
 }
 
@@ -272,7 +211,7 @@ pub(super) fn detached_csharp(
     source: &str,
     environment: &str,
 ) -> Result<Option<DetachedCsharp>, Failure> {
-    let Some(Prepared::Annotated(module)) = prepare(path, source, environment)? else {
+    let Some(dyckr::prepared::Prepared::Annotated(module)) = prepare(path, source, environment)? else {
         return Ok(None);
     };
     DetachedCsharp::of(&module)
@@ -290,7 +229,7 @@ pub(super) fn csharp_case_calls(
 }
 
 fn annotated_case_calls(prepared: Option<&Prepared>) -> Vec<(String, String)> {
-    let Some(Prepared::Annotated(module)) = prepared else {
+    let Some(dyckr::prepared::Prepared::Annotated(module)) = prepared else {
         return Vec::new();
     };
     module
@@ -342,7 +281,7 @@ fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepar
         .into_iter()
         .partition(|marker| marker.name == "Schedule" || super::StoredState::marks(&marker.name));
     if markers.is_empty() {
-        return Ok(Some(Prepared::Erased(erase(source, &schedules))));
+        return Ok(Some(dyckr::prepared::Prepared::Erased(erase(source, &schedules))));
     }
     check_behavior_source(&input, mask.error, environment)?;
     CsharpTacHelpers::captured(&input, language, environment, &markers)?;
@@ -355,7 +294,7 @@ fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepar
         .filter(|marker| marker.parameter)
         .cloned()
         .collect();
-    Ok(Some(Prepared::Annotated(Module {
+    Ok(Some(dyckr::prepared::Prepared::Annotated(Module {
         source: erase(source, &marked_parameters),
         language: language.to_owned(),
         environment: environment.to_owned(),

@@ -70,8 +70,8 @@ impl JavaRuntimeSections {
 
     fn annotated(prepared: Prepared) -> Option<Module> {
         match prepared {
-            Prepared::Annotated(module) => Some(module),
-            Prepared::Erased(_) => None,
+            dyckr::prepared::Prepared::Annotated(module) => Some(module),
+            dyckr::prepared::Prepared::Erased(_) => None,
         }
     }
 }
