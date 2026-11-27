@@ -612,7 +612,7 @@ fn mutable_prefix(tokens: &[&str], name: &str) -> &'static str {
 }
 
 fn mapping_call(method: &Method, policy: &Value) -> Result<String, String> {
-    let (argument, fields) = super::super::mapper::plan(policy)?;
+    let (argument, fields) = yckr_core::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)
@@ -658,7 +658,7 @@ fn mapping_call(method: &Method, policy: &Value) -> Result<String, String> {
     ))
 }
 
-fn typed_fields(fields: &[super::super::mapper::Plan], tac: bool) -> String {
+fn typed_fields(fields: &[yckr_core::mapper::Plan], tac: bool) -> String {
     let entries: Vec<String> = fields.iter().map(|field| typed_entry(field, tac)).collect();
     if tac {
         format!("TacValue::Object(vec![{}])", entries.join(", "))
@@ -671,7 +671,7 @@ fn typed_fields(fields: &[super::super::mapper::Plan], tac: bool) -> String {
     }
 }
 
-fn typed_entry(field: &super::super::mapper::Plan, tac: bool) -> String {
+fn typed_entry(field: &yckr_core::mapper::Plan, tac: bool) -> String {
     let kind = if tac { "TacValue" } else { "Json" };
     let mut value = match &field.source {
         Some(path) => {

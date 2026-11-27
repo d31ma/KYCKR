@@ -156,48 +156,7 @@ pub(super) fn joined<T>(items: impl IntoIterator<Item = T>, spell: impl Fn(T) ->
     text
 }
 
-pub(super) struct Unit {
-    pub name: String,
-    pub configuration: String,
-    pub partition: String,
-    pub profiles: Value,
-    pub properties: Value,
-    pub cases: Vec<String>,
-    pub inputs: Map<String, Value>,
-    pub mocks: Vec<String>,
-}
-
-impl Unit {
-    pub(super) fn flat_settings(&self) -> Vec<(String, String)> {
-        Self::flat_entries(&self.properties)
-    }
-
-    pub(super) fn flat_properties(&self) -> Value {
-        Self::flat_object(&self.properties)
-    }
-
-    pub(super) fn flat_object(properties: &Value) -> Value {
-        let entries = Self::flat_entries(properties)
-            .into_iter()
-            .map(|(name, text)| (name, Value::String(text)))
-            .collect();
-        Value::Object(entries)
-    }
-
-    fn flat_entries(properties: &Value) -> Vec<(String, String)> {
-        properties
-            .as_object()
-            .into_iter()
-            .flat_map(SortedJson::entries)
-            .map(|(path, value)| {
-                let text = value
-                    .as_str()
-                    .map_or_else(|| SortedJson::text(value), str::to_owned);
-                (path.replace('.', "_").to_uppercase(), text)
-            })
-            .collect()
-    }
-}
+pub(crate) use yckr_core::behavior_unit::Unit;
 
 pub(super) fn polyglot_unit(ty: &super::polyglot::Type) -> Option<Unit> {
     let declared = ty.policies.get("test")?.as_object()?;

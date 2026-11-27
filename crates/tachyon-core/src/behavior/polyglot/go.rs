@@ -532,7 +532,7 @@ fn is_generated_exchange(method: &Method) -> bool {
 }
 
 fn mapping_call(method: &Method, policy: &Value) -> Result<String, String> {
-    let (argument, fields) = super::super::mapper::plan(policy)?;
+    let (argument, fields) = yckr_core::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)
@@ -544,7 +544,7 @@ fn mapping_call(method: &Method, policy: &Value) -> Result<String, String> {
     })
 }
 
-fn mapping_fields(fields: &[super::super::mapper::Plan]) -> Result<String, String> {
+fn mapping_fields(fields: &[yckr_core::mapper::Plan]) -> Result<String, String> {
     let mut entries = Vec::new();
     for field in fields {
         let read = match &field.source {

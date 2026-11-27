@@ -1,11 +1,11 @@
 use super::super::call_style::CallStyle;
-use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
 use crate::behavior::HttpClientSourceExt;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
+use yckr_core::mapper;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn lower(module: &Module) -> Result<String, String> {
@@ -342,7 +342,7 @@ fn query_body(method: &Method, query: &Value) -> Result<String, String> {
 }
 
 fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
-    let (argument, _) = mapper::plan(policy)?;
+    let (argument, _) = yckr_core::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

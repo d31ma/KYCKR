@@ -898,14 +898,14 @@ fn method_policy(
             for parameter in &method.parameters {
                 parameter_types.push(parameter.type_source.as_str());
             }
-            let signature = super::mapper::ConvertSignature {
+            let signature = yckr_core::mapper::ConvertSignature {
                 method: format!("{owner}.{}", method.name),
                 parameter_types,
                 return_type: &method.return_type,
             };
             (
                 "mapping",
-                super::mapper::mapping(input, marker, &signature)?,
+                yckr_core::mapper::mapping(input, marker, &signature)?,
             )
         }
         "Gateway" => (

@@ -1,7 +1,7 @@
-use super::super::mapper;
 use super::super::testing::polyglot_unit;
 use super::{Method, Module, PlannedMethod, PlannedType, Type, csharp};
 use serde_json::{Map, Value};
+use yckr_core::mapper;
 use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct DetachedCsharp {
@@ -214,7 +214,9 @@ impl DetachedCsharp {
 
     fn mapped_argument(method: &Method) -> Option<usize> {
         let policy = method.metadata.get("mapping")?;
-        mapper::plan(policy).ok().map(|(argument, _)| argument)
+        yckr_core::mapper::plan(policy)
+            .ok()
+            .map(|(argument, _)| argument)
     }
 
     fn types(module: &Module) -> Vec<PlannedType> {

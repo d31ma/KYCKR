@@ -1,11 +1,11 @@
 use super::super::call_style::CallStyle;
-use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
 use swift_client_answer::SwiftClientAnswer;
+use yckr_core::mapper;
 use yckr_core::sorted_json::SortedJson;
 
 mod swift_client_answer;
@@ -324,7 +324,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
     if policy.get("result").is_none() && method.return_type.trim() != "BehaviorJSON" {
         return Err("Swift mapping methods require throws -> BehaviorJSON".to_owned());
     }
-    let (argument, _) = mapper::plan(policy)?;
+    let (argument, _) = yckr_core::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

@@ -1,9 +1,9 @@
-use super::super::mapper::Plan;
 use super::super::testing::Unit;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
 use kotlin_async_client::KotlinAsyncClient;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::mapper::Plan;
 use yckr_core::sorted_json::SortedJson;
 
 mod kotlin_async_client;
@@ -746,7 +746,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
     if result.is_none() && !returns_any(method) {
         return Err("Kotlin mapping methods must return Any? bounded JSON".to_owned());
     }
-    let (argument, fields) = super::super::mapper::plan(policy)?;
+    let (argument, fields) = yckr_core::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)

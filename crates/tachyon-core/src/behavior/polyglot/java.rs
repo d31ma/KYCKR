@@ -1,4 +1,3 @@
-use super::super::mapper::Plan;
 use super::super::testing::Unit;
 use super::java_test_construction::JavaTestConstruction;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
@@ -7,6 +6,7 @@ pub(crate) use java_runtime_sections::JavaRuntimeSections;
 use java_typed_client::JavaTypedClient;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::mapper::Plan;
 use yckr_core::sorted_json::SortedJson;
 
 mod java_page_runtime;
@@ -730,7 +730,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
     if result.is_none() && !returns_object(method) {
         return Err("Java mapping methods must return Object bounded JSON".to_owned());
     }
-    let (argument, fields) = super::super::mapper::plan(policy)?;
+    let (argument, fields) = yckr_core::mapper::plan(policy)?;
     let value = method
         .parameters
         .get(argument)
