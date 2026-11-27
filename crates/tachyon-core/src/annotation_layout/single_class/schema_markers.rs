@@ -6,18 +6,6 @@ use std::path::Path;
 pub(crate) struct SchemaMarkers;
 
 impl SchemaMarkers {
-    pub(crate) const NAMES: [&'static str; 9] = [
-        "Settings",
-        "Setting",
-        "Checked",
-        "Required",
-        "NotEmpty",
-        "Length",
-        "Min",
-        "Max",
-        "Description",
-    ];
-
     pub(crate) fn contains(path: &Path, source: &str) -> Result<bool, Failure> {
         LuaView::either(path, source, Self::native_contains)
     }
@@ -33,7 +21,7 @@ impl SchemaMarkers {
     fn matches(written: &str) -> bool {
         let name = written.rsplit([':', '.', '\\']).next().unwrap_or(written);
         let name = name.replace('_', "");
-        Self::NAMES
+        yckr_core::schema_marker_names::NAMES
             .iter()
             .any(|known| known.eq_ignore_ascii_case(&name))
     }

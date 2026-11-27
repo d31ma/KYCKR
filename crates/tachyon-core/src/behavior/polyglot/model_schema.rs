@@ -6,7 +6,7 @@ use std::path::Path;
 pub(crate) struct ModelSchema;
 
 impl ModelSchema {
-    const NAMES: [&'static str; 9] = crate::annotation_layout::SchemaMarkers::NAMES;
+    const NAMES: [&'static str; 9] = yckr_core::schema_marker_names::NAMES;
     const CLIENT_LANGUAGES: [&'static str; 13] = [
         "java", "js", "ts", "py", "cs", "fs", "rs", "swift", "kt", "go", "dart", "rb", "lua",
     ];
