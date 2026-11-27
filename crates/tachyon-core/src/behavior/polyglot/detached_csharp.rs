@@ -26,7 +26,7 @@ where
             .types
             .iter()
             .find_map(polyglot_unit)
-            .map(|unit| csharp::test_context(&unit))
+            .map(|unit| yckr_core::csharp::test_context(&unit))
             .unwrap_or_default()
     }
 
@@ -59,7 +59,7 @@ where
 
     fn entity_line(type_declaration: &Type) -> Option<String> {
         let entity = type_declaration.entity.as_ref()?;
-        let mapping = csharp::entity_mapping(type_declaration, entity);
+        let mapping = yckr_core::csharp::entity_mapping(type_declaration, entity);
         Some(yckr_core::detached_csharp::named_line(
             "entity",
             &type_declaration.name,
@@ -72,7 +72,7 @@ where
             .types
             .iter()
             .filter(|type_declaration| type_declaration.configuration)
-            .map(csharp::configuration_line)
+            .map(yckr_core::csharp::configuration_line)
             .collect();
         let storage = yckr_core::detached_csharp::storage(module);
         format!(
