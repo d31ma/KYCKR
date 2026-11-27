@@ -5,7 +5,7 @@ impl StringFill {
     const FILL: u8 = b'_';
 
     pub(crate) fn apply(extension: &str, source: &str, masked: &str) -> String {
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         let original = source.as_bytes();
         let mut bytes = masked.as_bytes().to_vec();
         Self::fill_runs(&mut bytes, original, &mask.code);

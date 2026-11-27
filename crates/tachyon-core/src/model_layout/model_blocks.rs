@@ -44,7 +44,7 @@ impl ModelBlocks {
     }
 
     fn captured(path: &Path, source: &str, classes: bool) -> Result<Vec<ModelBlock>, Failure> {
-        let masked = crate::annotation_layout::masked_source(path, source)?;
+        let masked = yckr_core::source_mask::masked_source(path, source)?;
         let extension = path.extension().and_then(OsStr::to_str).unwrap_or("");
         let code = StringFill::apply(extension, source, &masked);
         let found = Self::found(extension, source, &code, classes);

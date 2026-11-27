@@ -12,7 +12,7 @@ impl<'s> InteropFinder<'s> {
     const QUOTES: [char; 3] = ['"', '\'', '`'];
 
     pub(super) fn new(extension: &str, source: &'s str) -> Self {
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         Self {
             source,
             code: mask.code,

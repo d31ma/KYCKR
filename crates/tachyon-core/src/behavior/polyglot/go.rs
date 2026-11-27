@@ -2,9 +2,9 @@ use super::super::call_style::CallStyle;
 use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
 use super::{Edit, Method, Module, Type, render};
-use crate::go_source::GoFile;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::go_source::GoFile;
 use yckr_core::sorted_json::SortedJson;
 
 struct GoNames;
@@ -395,7 +395,7 @@ fn receiver_name(module: &Module, method: &Method) -> String {
         return String::from(GoNames::RECEIVER);
     }
     let signature = &module.source[method.signature.clone()];
-    crate::go_source::receiver_name(signature)
+    yckr_core::go_source::receiver_name(signature)
 }
 
 fn has_context_field(declaration: &Type) -> bool {
@@ -856,11 +856,11 @@ fn silent_test_cases(
     unit: &super::super::testing::Unit,
 ) -> Result<Vec<String>, String> {
     let code =
-        crate::annotation_layout::masked_source(std::path::Path::new("unit.go"), &module.source)
+        yckr_core::source_mask::masked_source(std::path::Path::new("unit.go"), &module.source)
             .map_err(|_| String::from("Cannot read the Go test unit"))?;
-    let methods = crate::go_source::methods(&code);
+    let methods = yckr_core::go_source::methods(&code);
     let mut silent = Vec::new();
-    for method in crate::go_source::methods_of(&methods, &declaration.name) {
+    for method in yckr_core::go_source::methods_of(&methods, &declaration.name) {
         if !unit.cases.contains(&method.name) {
             continue;
         }

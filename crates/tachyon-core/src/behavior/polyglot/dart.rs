@@ -3,6 +3,7 @@ use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
+use crate::behavior::HttpClientSourceExt;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
 use yckr_core::sorted_json::SortedJson;
@@ -421,6 +422,7 @@ fn property_list(unit: &Unit) -> String {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
+    use crate::behavior::HttpClientSourceExt;
     fn emit(fixture: &str) -> Option<String> {
         let found = std::process::Command::new("dart")
             .arg("--version")
@@ -506,7 +508,7 @@ mod tests {
             "@HTTPClient\nabstract interface class GreetingClient {\n  @GetRequest(\"/api/greeting\")\n  Future<Greeting> read();\n}\n",
             "tac",
         ).expect("concrete contract");
-        let rewritten = crate::behavior::HttpClientSource::rewrite(path, &concrete)
+        let rewritten = yckr_core::http_client_source::HttpClientSource::rewrite(path, &concrete)
             .expect("HTTP rewrite")
             .expect("rewritten source");
         let lowered = lower_client(&rewritten);

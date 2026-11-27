@@ -84,7 +84,7 @@ impl Discovered {
     }
 
     fn rules_in(relative: &Path, text: &str) -> Vec<(String, RouteAccess)> {
-        if crate::tac_cpp::CppSource::is_cpp(relative) {
+        if yckr_core::cpp_source::CppSource::is_cpp(relative) {
             return Self::cpp_rule(relative, text);
         }
         let extension = relative.extension().and_then(OsStr::to_str).unwrap_or("");

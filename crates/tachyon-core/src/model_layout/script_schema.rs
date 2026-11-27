@@ -109,7 +109,7 @@ mod tests {
     #[test]
     fn script_schema_data_fields_preserve_literal_defaults() {
         let source = "export class ProductInput { name: string; enabled = false; limit = 20; label = 'Ready'; }";
-        let masked = crate::annotation_layout::masked_source(Path::new("ProductInput.ts"), source)
+        let masked = yckr_core::source_mask::masked_source(Path::new("ProductInput.ts"), source)
             .expect("mask");
         let code = crate::model_layout::model_blocks::StringFill::apply("ts", source, &masked);
         assert_eq!(
@@ -130,7 +130,7 @@ mod tests {
             "const input = {};",
         ] {
             let masked =
-                crate::annotation_layout::masked_source(Path::new("ProductInput.js"), source)
+                yckr_core::source_mask::masked_source(Path::new("ProductInput.js"), source)
                     .expect("mask");
             let code = crate::model_layout::model_blocks::StringFill::apply("js", source, &masked);
             assert!(

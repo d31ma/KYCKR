@@ -66,7 +66,7 @@ impl RoleSource {
 
     fn is_annotated_language(extension: &str) -> bool {
         yckr_core::realm::LANGUAGES.contains(&extension)
-            || extension == crate::fsharp_source::FsharpSource::EXTENSION
+            || extension == yckr_core::fsharp_syntax::EXTENSION
     }
 
     fn annotated_text(file: &CapturedFile) -> Option<&str> {

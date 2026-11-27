@@ -6,11 +6,11 @@ use super::host::{native_io, native_tool_failure};
 use crate::Failure;
 use crate::KyckrCode;
 use crate::companion::go::{GoTable, masked_code};
-use crate::go_source::GoFile;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::go_source::GoFile;
 
 pub(crate) struct GoServices {
     parts: BTreeMap<String, GoFile>,
@@ -345,7 +345,7 @@ impl GoServices {
         source: &str,
     ) -> Result<(), Failure> {
         let code = masked_code(source, path)?;
-        for declared in crate::go_source::types(&code) {
+        for declared in yckr_core::go_source::types(&code) {
             let second = (path, declared.start);
             names
                 .get(&declared.name)

@@ -1,5 +1,6 @@
-use super::{LuaBody, LuaShadow, LuaStyle, LuaTypes};
+use super::{LuaShadow, LuaStyle, LuaTypes};
 use std::path::Path;
+use yckr_core::lua_body_sanitizer::LuaBodySanitizer;
 
 struct Sources;
 
@@ -44,16 +45,19 @@ fn luacats_types_read_as_yard_types() {
 
 #[test]
 fn lua_bodies_keep_their_words_and_hide_their_text() {
-    let clean = LuaBody::sanitized("x = #items ~= 0 -- note\ny = \"a#b\" .. obj:call()\n");
+    let clean = LuaBodySanitizer::sanitized("x = #items ~= 0 -- note\ny = \"a#b\" .. obj:call()\n");
     assert_eq!(
         clean,
         "x =  items != 0 #      \ny = \"a b\" .. obj.call()\n"
     );
     assert_eq!(
-        LuaBody::translated("    elseif ok then local total = function(a) return a end"),
+        LuaBodySanitizer::translated("    elseif ok then local total = function(a) return a end"),
         "    elsif ok then total = proc do(a) return a end"
     );
-    assert_eq!(LuaBody::translated("  until done"), "  end until done");
+    assert_eq!(
+        LuaBodySanitizer::translated("  until done"),
+        "  end until done"
+    );
 }
 
 #[test]

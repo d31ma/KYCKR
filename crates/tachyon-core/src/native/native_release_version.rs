@@ -69,7 +69,7 @@ impl<'application> NativeReleaseVersion<'application> {
     }
 
     fn require_apple_version(self, target: NativeTarget) -> Result<(), Failure> {
-        let platform = super::compiler::native_target_directory(target);
+        let platform = yckr_core::native_companion::native_target_directory(target);
         let applies = [NativeTarget::Macos, NativeTarget::Ios].contains(&target);
         (!applies || self.numbers().is_some())
             .then_some(())

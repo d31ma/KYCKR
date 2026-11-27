@@ -113,7 +113,7 @@ impl Scan {
             code: String::new(),
             found: Vec::new(),
         };
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         if mask.error.is_some() {
             return scan;
         }

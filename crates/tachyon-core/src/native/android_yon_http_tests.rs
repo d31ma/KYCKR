@@ -2,9 +2,9 @@
 
 use super::managed_capability_tests::ManagedCapabilityCheck;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
+use yckr_core::native_companion::NativeCompanion;
 
 struct KotlinYonHttpCheck;
 

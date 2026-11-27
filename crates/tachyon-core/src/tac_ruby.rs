@@ -11,13 +11,13 @@ pub(crate) use needed_services::NeededServices;
 pub(crate) use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
-use crate::events::EventModule;
 use crate::ruby_source::RubyMembers;
 use browser_api_fields::BrowserApiFields;
 pub(crate) use ruby_held_streams::RubyHeldStreams;
 use ruby_model_readers::RubyModelReaders;
 use runtime_sources::RubyRuntimeSources;
 use std::path::{Path, PathBuf};
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::diagnostic;
 use yckr_core::sorted_json::SortedJson;
 
@@ -171,7 +171,7 @@ impl RubyWebServices {
                 crate::behavior::lower(&identity, text, "tac")
             })?
             .unwrap_or_else(|| evented.to_owned());
-        let code = crate::annotation_layout::masked_source(&identity, &roles.source)?;
+        let code = yckr_core::source_mask::masked_source(&identity, &roles.source)?;
         let members = RubyMembers::read(&code).without_needed(&roles.source);
         let mut metadata = Self::metadata(&members, events.as_ref(), &roles.required);
         metadata["streams"] = events

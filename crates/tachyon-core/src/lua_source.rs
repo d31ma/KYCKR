@@ -1,23 +1,14 @@
 mod lua_behavior_edits;
-mod lua_body;
 mod lua_events;
 mod lua_fields;
 mod lua_input;
-mod lua_lexer;
-mod lua_line;
 mod lua_lowering;
-mod lua_models;
 mod lua_resources;
-mod lua_shadow;
 mod lua_sockets;
 mod lua_style;
 mod lua_test_unit;
-mod lua_types;
 mod lua_view;
 mod lua_yon;
-mod shadow_lines;
-mod shadow_writer;
-mod writer_mode;
 
 #[cfg(test)]
 mod lua_program;
@@ -27,27 +18,27 @@ mod runtime_tests;
 mod tests;
 
 pub(crate) use lua_behavior_edits::LuaBehaviorEdits;
-use lua_body::LuaBody;
 use lua_events::LuaEvents;
 pub(crate) use lua_fields::LuaFields;
 use lua_input::LuaInput;
-pub(crate) use lua_lexer::LuaLexer;
-use lua_line::LuaLine;
 use lua_lowering::LuaLowering;
-pub(crate) use lua_models::LuaModels;
 #[cfg(test)]
 pub(crate) use lua_program::LuaProgram;
 use lua_resources::LuaResources;
-pub(crate) use lua_shadow::LuaShadow;
 use lua_sockets::LuaSockets;
 pub(crate) use lua_style::LuaStyle;
 pub(crate) use lua_test_unit::LuaTestUnit;
-use lua_types::LuaTypes;
 pub(crate) use lua_view::LuaView;
 pub(crate) use lua_yon::LuaYon;
-use shadow_lines::ShadowLines;
-use shadow_writer::ShadowWriter;
-use writer_mode::WriterMode;
+use yckr_core::lua_body_sanitizer::LuaBodySanitizer;
+pub(crate) use yckr_core::lua_lexer::LuaLexer;
+use yckr_core::lua_line::LuaLine;
+pub(crate) use yckr_core::lua_models::LuaModels;
+pub(crate) use yckr_core::lua_shadow::LuaShadow;
+use yckr_core::lua_shadow_writer::ShadowWriter;
+use yckr_core::lua_types::LuaTypes;
+use yckr_core::lua_writer_mode::WriterMode;
+use yckr_core::shadow_lines::ShadowLines;
 
 use std::path::Path;
 
@@ -59,9 +50,9 @@ impl LuaSource {
     const SYNTAX: &'static str = "rb";
 
     pub(crate) fn is_lua(source: &Path) -> bool {
-        source
-            .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case(Self::EXTENSION))
+        source.extension().is_some_and(|extension| {
+            extension.eq_ignore_ascii_case(yckr_core::lua_syntax::EXTENSION)
+        })
     }
 
     pub(crate) fn syntax(extension: &str) -> &str {
@@ -81,8 +72,8 @@ impl LuaSource {
     }
 
     fn syntax_of(extension: &str) -> &str {
-        if extension == Self::EXTENSION {
-            return Self::SYNTAX;
+        if extension == yckr_core::lua_syntax::EXTENSION {
+            return "rb";
         }
         extension
     }

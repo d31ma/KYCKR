@@ -212,7 +212,7 @@ impl ErrorRules {
         documentation: &str,
     ) -> String {
         if input.extension == "rb" {
-            crate::ruby_source::Yard::return_type(documentation)
+            yckr_core::yard::Yard::return_type(documentation)
         } else {
             ReturnType::read(input, start, list.start - 1, list.end + 1, method)
         }
@@ -346,7 +346,7 @@ impl ErrorRules {
     ) -> String {
         match extension {
             "js" => Self::documented_type(documentation, &parameter.0),
-            "rb" => crate::ruby_source::Yard::parameter_type(documentation, &parameter.0),
+            "rb" => yckr_core::yard::Yard::parameter_type(documentation, &parameter.0),
             _ => parameter.1.trim().to_owned(),
         }
     }

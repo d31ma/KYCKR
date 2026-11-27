@@ -1,10 +1,10 @@
 use super::Toolchain;
 use super::known_toolchains::KnownToolchains;
-use crate::project::NativeCompanion;
 use crate::tac_web::WebLanguage;
 use crate::template::{ServiceDefinition, ServiceRegistry};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct ServiceToolchains;
 

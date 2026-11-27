@@ -1,9 +1,10 @@
 use super::context_members::ContextMembers;
 use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use crate::lua_source::LuaView;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct LuaContract<'a> {
     source: &'a str,
@@ -37,7 +38,7 @@ impl<'a> LuaContract<'a> {
     fn contract(&self) -> Option<(ContractDeclaration, bool, bool)> {
         let form = ContractForm::of(Self::SHADOW_LANGUAGE)?;
         let shadow = self.view.text();
-        let mask = crate::lexical::code_mask(Self::SHADOW_LANGUAGE, shadow);
+        let mask = yckr_core::lexical::code_mask(Self::SHADOW_LANGUAGE, shadow);
         let code = HttpClientSource::masked(shadow, &mask.code);
         let declaration = ContractDeclaration::find(form, shadow, &code)
             .into_iter()

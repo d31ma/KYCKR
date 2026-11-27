@@ -1,7 +1,8 @@
 use super::{FieldNeeds, FsharpView};
 use crate::Failure;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::fmt::Write as _;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct FsharpTestConstruction<'a> {
     unit: &'a str,

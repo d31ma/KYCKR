@@ -1,6 +1,7 @@
 use super::prepared::Prepared;
 use super::{Method, Module};
 use crate::Failure;
+use crate::behavior::HttpClientSourceExt;
 use crate::companion::{CsharpTaskAnswer, CsharpTaskResult};
 use crate::route_types::ModelTable;
 use std::path::Path;
@@ -21,7 +22,7 @@ impl CsharpTaskModels {
     }
 
     fn prepared(path: &Path, source: &str, models: &ModelTable) -> Result<Option<String>, Failure> {
-        let rewritten = crate::behavior::HttpClientSource::rewrite(path, source)?;
+        let rewritten = yckr_core::http_client_source::HttpClientSource::rewrite(path, source)?;
         let written = rewritten.as_deref().unwrap_or(source);
         let roles = crate::behavior::ServiceRoles::read(path, written)?.source;
         let lowered = super::prepare(path, &roles, "tac")?
@@ -40,7 +41,7 @@ impl CsharpTaskModels {
         if !clients {
             return Ok(None);
         }
-        crate::behavior::HttpClientSource::without_clients(path, source)
+        yckr_core::http_client_source::HttpClientSource::without_clients(path, source)
     }
 
     fn lower_prepared(prepared: Prepared, models: &ModelTable) -> Result<String, String> {

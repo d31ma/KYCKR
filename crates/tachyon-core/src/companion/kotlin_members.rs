@@ -4,9 +4,9 @@ use super::{
 };
 use crate::Failure;
 use crate::KyckrCode;
-use crate::events::EventModule;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct KotlinMembers;
@@ -38,7 +38,7 @@ impl KotlinMembers {
         let source = events
             .as_ref()
             .map_or(source, |module| module.source.as_str());
-        let masked = crate::annotation_layout::masked_source(path, source)?;
+        let masked = yckr_core::source_mask::masked_source(path, source)?;
         Self::owned(path, &masked, &excluded)
     }
 

@@ -1,9 +1,9 @@
 use super::{Field, Input, Method, Parameter, Type, is_reserved_type_name};
 use crate::Failure;
-use crate::ruby_source::Yard;
 use std::collections::BTreeSet;
 use std::ops::Range;
 use yckr_core::ascii_name::AsciiName;
+use yckr_core::yard::Yard;
 
 pub(super) struct RubySyntax;
 

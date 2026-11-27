@@ -3,7 +3,6 @@ use super::required_fields::RequiredFields;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::fsharp_source::FsharpConstructorProps;
-use crate::project::NativeCompanion;
 use crate::tac_web::WebLanguage;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -12,6 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use yckr_core::content_digest::hex_digest;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::native_companion::NativeCompanion;
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ServiceRegistry {
@@ -572,9 +572,9 @@ fn add_service_file(
         "py" => Some(&mut definition.python),
         "rb" => Some(&mut definition.ruby),
         "java" => Some(&mut definition.java),
-        crate::lua_source::LuaSource::EXTENSION => Some(&mut definition.lua),
+        yckr_core::lua_syntax::EXTENSION => Some(&mut definition.lua),
         "hpp" => Some(&mut definition.cpp),
-        crate::fsharp_source::FsharpSource::EXTENSION => Some(&mut definition.fsharp),
+        yckr_core::fsharp_syntax::EXTENSION => Some(&mut definition.fsharp),
         _ => None,
     };
     if let Some(file) = source_file {
@@ -794,7 +794,7 @@ fn inspect_script(
     let source = read_service_source(path, relative, diagnostics)?;
     let is_dart = extension == "dart";
     let mask_language = if is_dart { "dart" } else { "js" };
-    let mask = crate::lexical::code_mask(mask_language, &source);
+    let mask = yckr_core::lexical::code_mask(mask_language, &source);
     let code = &mask.code;
     if is_dart && !declares_dart_class(&source, code, class) {
         diagnostics.push(service_diagnostic(

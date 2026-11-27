@@ -13,7 +13,7 @@ impl FsharpParameters {
             .extension()
             .is_some_and(|extension| extension == Self::EXTENSION);
         let masked = fsharp
-            .then(|| crate::annotation_layout::masked_source(path, source).ok())
+            .then(|| yckr_core::source_mask::masked_source(path, source).ok())
             .flatten()
             .unwrap_or_default();
         let header = format!("{}{}", Self::TYPE_WORD, DelegateForwards::class_name(path));

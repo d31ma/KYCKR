@@ -4,7 +4,7 @@ use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 
 pub(super) fn policy(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
-    let written = super::literal::parse(&marker.arguments).ok();
+    let written = yckr_core::behavior_literal::parse(&marker.arguments).ok();
     if written
         .as_ref()
         .is_some_and(|value| value.get("arguments").is_some())

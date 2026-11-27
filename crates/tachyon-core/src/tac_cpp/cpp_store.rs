@@ -49,8 +49,8 @@ impl CppStore {
     }
 
     fn setup_option(arguments: &str) -> Option<String> {
-        let (_, options) = crate::behavior::literal::reference_and_options(arguments);
-        let parsed = options.and_then(|options| crate::behavior::literal::parse(options).ok());
+        let (_, options) = yckr_core::behavior_literal::reference_and_options(arguments);
+        let parsed = options.and_then(|options| yckr_core::behavior_literal::parse(options).ok());
         parsed.and_then(|options| options["setup"].as_str().map(str::to_owned))
     }
 

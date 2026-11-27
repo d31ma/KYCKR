@@ -1,15 +1,17 @@
 use crate::Failure;
-use crate::route_types::{ModelTable, RouteTypes, TypeText};
+use crate::behavior::HttpClientSourceExt;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::Path;
 pub(crate) use yckr_core::event_listener::EventListener;
 use yckr_core::event_method::EventMethod;
+use yckr_core::event_module::EventModule;
 pub(crate) use yckr_core::event_resource::EventResource;
 pub(crate) use yckr_core::event_stream::EventStream;
 pub(crate) use yckr_core::event_timer::EventTimer;
 pub(crate) use yckr_core::event_type::{EventType, failure};
+use yckr_core::route_types::{ModelTable, RouteTypes, TypeText};
 use yckr_core::shape::Shape;
 
 #[cfg(test)]
@@ -38,27 +40,27 @@ pub(crate) struct TopicUse {
     pub topics: Vec<String>,
     pub listeners: Vec<(String, String)>,
 }
-#[derive(Clone, Debug)]
-pub(crate) struct EventModule {
-    pub source: String,
-    pub types: Vec<EventType>,
-    pub methods: Vec<EventMethod>,
-    pub topics: Vec<String>,
+pub trait EventModuleExt {
+    fn add_topic_streams(&mut self);
+    fn topic_use(&self) -> TopicUse;
+    fn topic_listeners(&self) -> Vec<(String, String)>;
+    fn describe_models(&mut self, models: &ModelTable) -> Result<(), String>;
+    fn has_listeners(&self) -> bool;
 }
 
-impl EventModule {
-    const MAX_SOURCE_BYTES: usize = 1024 * 1024;
-    const MAX_MARKERS: usize = 512;
-    const MAX_EVENT_NAMES: usize = 128;
+pub(crate) fn first_marker(source: &str, language: &str, names: &[&str]) -> Option<usize> {
+    scan(source, language)
+        .markers
+        .into_iter()
+        .find(|marker| names.contains(&marker.name.as_str()))
+        .map(|marker| marker.span.start)
+}
 
-    pub(crate) fn first_marker(source: &str, language: &str, names: &[&str]) -> Option<usize> {
-        scan(source, language)
-            .markers
-            .into_iter()
-            .find(|marker| names.contains(&marker.name.as_str()))
-            .map(|marker| marker.span.start)
-    }
+const MAX_SOURCE_BYTES: usize = 1024 * 1024;
+const MAX_MARKERS: usize = 512;
+const MAX_EVENT_NAMES: usize = 128;
 
+impl EventModuleExt for yckr_core::event_module::EventModule {
     fn add_topic_streams(&mut self) {
         for event_type in &mut self.types {
             for listener in &event_type.listeners {
@@ -85,14 +87,14 @@ impl EventModule {
         }
     }
 
-    pub(crate) fn topic_use(&self) -> TopicUse {
+    fn topic_use(&self) -> TopicUse {
         TopicUse {
             topics: self.topics.clone(),
             listeners: self.topic_listeners(),
         }
     }
 
-    pub(crate) fn topic_listeners(&self) -> Vec<(String, String)> {
+    fn topic_listeners(&self) -> Vec<(String, String)> {
         let mut found = Vec::new();
         for event_type in &self.types {
             for listener in &event_type.listeners {
@@ -110,7 +112,7 @@ impl EventModule {
         found
     }
 
-    pub(crate) fn describe_models(&mut self, models: &ModelTable) -> Result<(), String> {
+    fn describe_models(&mut self, models: &ModelTable) -> Result<(), String> {
         for event_type in &mut self.types {
             for listener in &mut event_type.listeners {
                 let Some(model) = listener.events.first() else {
@@ -333,7 +335,7 @@ fn strip_field_modifier(declaration: &str) -> Option<&str> {
 }
 
 fn scan(source: &str, language: &str) -> EventScan {
-    let mask = crate::lexical::code_mask(language, source);
+    let mask = yckr_core::lexical::code_mask(language, source);
     let mut code = masked_code(source, &mask.code);
     let mut markers = Vec::new();
     for mut span in trimmed_lines(source) {
@@ -501,7 +503,7 @@ fn reject_retired_annotation(path: &Path, marker: &Marker) -> Result<(), Failure
 }
 
 fn retired_resource_name(arguments: &str) -> String {
-    let parsed = crate::behavior::literal::parse(arguments).ok();
+    let parsed = yckr_core::behavior_literal::parse(arguments).ok();
     let name_value = parsed.as_ref().and_then(|value| value.get("name"));
     let name = name_value.and_then(Value::as_str).unwrap_or("<resource>");
     let current_name = EventResource::new_name(name).unwrap_or(name);
@@ -556,7 +558,7 @@ fn finish(
     if is_tac_script(context.environment, context.language) {
         implicit_publisher_resources(context, output);
     }
-    if distinct_event_names(output).len() > EventModule::MAX_EVENT_NAMES {
+    if distinct_event_names(output).len() > MAX_EVENT_NAMES {
         return Err(failure(
             path,
             0,
@@ -623,8 +625,7 @@ pub(crate) fn extract(
     if markers.is_empty() && !publishes {
         return Ok(None);
     }
-    let is_within_bounds =
-        source.len() <= EventModule::MAX_SOURCE_BYTES && markers.len() <= EventModule::MAX_MARKERS;
+    let is_within_bounds = source.len() <= MAX_SOURCE_BYTES && markers.len() <= MAX_MARKERS;
     let is_known_realm = matches!(environment, "tac" | "yon");
     if !is_within_bounds || !is_known_realm {
         return Err(failure(
@@ -725,7 +726,7 @@ pub(crate) fn relocate(
     source: &str,
     module: &EventModule,
 ) -> Result<EventModule, Failure> {
-    let mask = crate::lexical::code_mask(language_of(path), source);
+    let mask = yckr_core::lexical::code_mask(language_of(path), source);
     let code: String = masked_code(source, &mask.code)
         .into_iter()
         .map(char::from)
@@ -990,8 +991,11 @@ fn stream_request(
             ),
         ));
     }
-    let Some(base) =
-        crate::behavior::HttpClientSource::class_path(path, context.source, &method.owner)?
+    let Some(base) = yckr_core::http_client_source::HttpClientSource::class_path(
+        path,
+        context.source,
+        &method.owner,
+    )?
     else {
         return Err(failure(
             path,
@@ -1117,7 +1121,7 @@ fn listener_object(path: &Path, arguments: &str, at: usize) -> Result<Map<String
 }
 
 fn metadata_object(path: &Path, arguments: &str, at: usize) -> Result<Map<String, Value>, Failure> {
-    let Ok(value) = crate::behavior::literal::parse(arguments) else {
+    let Ok(value) = yckr_core::behavior_literal::parse(arguments) else {
         return Err(failure(
             path,
             at,

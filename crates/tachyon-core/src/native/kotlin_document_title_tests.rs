@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 #[test]
 fn kotlin_document_title_is_owned_factory_input_without_a_page_property() {

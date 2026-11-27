@@ -1,8 +1,9 @@
 use super::super::{Prepared, module_failure, prepare};
 use super::JavaRuntimeSections;
 use crate::Failure;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 #[derive(Clone)]
 pub(crate) struct JavaPageRuntime {

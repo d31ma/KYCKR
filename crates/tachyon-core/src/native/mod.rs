@@ -398,9 +398,7 @@ pub use android_architecture::AndroidArchitecture;
 pub(crate) use android_ndk::AndroidNdk;
 pub(crate) use blob_limits::BlobLimits;
 pub(crate) use browser_api_grants::BrowserApiGrants;
-pub use compiler::{
-    NativeBuildOptions, NativeBuildResult, NativeCompiler, native_target_directory,
-};
+pub use compiler::{NativeBuildOptions, NativeBuildResult, NativeCompiler};
 pub(crate) use config::{TacMember, WebAppManifest};
 pub(crate) use cpp_web_services::CppWebServices;
 pub(crate) use csharp_web_apis::CsharpWebApis;

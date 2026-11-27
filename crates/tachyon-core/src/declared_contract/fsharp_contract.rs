@@ -2,8 +2,9 @@ use super::contract_member::ContractMember;
 use super::contract_role::ContractRole;
 use super::fsharp_declaration::FsharpDeclaration;
 use super::fsharp_held_members::FsharpHeldMembers;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct FsharpContract<'a> {
     lines: Vec<&'a str>,
@@ -41,7 +42,7 @@ impl<'a> FsharpContract<'a> {
     }
 
     fn new(source: &'a str, tac: bool) -> Self {
-        let mask = crate::lexical::code_mask(Self::EXTENSION, source);
+        let mask = yckr_core::lexical::code_mask(Self::EXTENSION, source);
         let masked = HttpClientSource::masked(source, &mask.code);
         Self {
             lines: source.split_inclusive('\n').collect(),

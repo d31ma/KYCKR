@@ -52,7 +52,7 @@ impl FsharpTaskResults {
         (class, listeners): (&str, &[String]),
         models: &ModelTable,
     ) -> Result<Self, Failure> {
-        let source = crate::annotation_layout::masked_source(view.path(), view.text())?;
+        let source = yckr_core::source_mask::masked_source(view.path(), view.text())?;
         let mut results = Self::default();
         Self::class_lines(&source, class)
             .into_iter()

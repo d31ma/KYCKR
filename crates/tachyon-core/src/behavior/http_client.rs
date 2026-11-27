@@ -4,11 +4,10 @@ use serde_json::{Map, Value, json};
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::http_client_source::HttpClientSource;
 use yckr_core::sorted_json::SortedJson;
 
-pub(crate) struct HttpClientSource;
-
-impl HttpClientSource {
+pub trait HttpClientSourceExt {
     const TAC: &'static str = "tac";
     const BROWSER_SCRIPTS: [&'static str; 2] = ["js", "ts"];
     const CLASS: &'static str = "httpclient";
@@ -41,7 +40,7 @@ impl HttpClientSource {
     ];
     const ROLE_SUFFIXES: [&'static str; 4] = ["Client", "Service", "Store", "Delegate"];
 
-    pub(crate) fn is_name(name: &str) -> bool {
+    fn is_name(name: &str) -> bool {
         let name = Self::normalized(name);
         name == Self::CLASS
             || name == Self::STREAM
@@ -49,11 +48,7 @@ impl HttpClientSource {
             || Self::request(&name).is_some()
     }
 
-    pub(crate) fn class_path(
-        path: &Path,
-        source: &str,
-        class: &str,
-    ) -> Result<Option<String>, Failure> {
+    fn class_path(path: &Path, source: &str, class: &str) -> Result<Option<String>, Failure> {
         Ok(Self::classes_in(path, source)?
             .into_iter()
             .find(|client| client.name == class)
@@ -66,7 +61,7 @@ impl HttpClientSource {
         input.classes(&input.marker_lines())
     }
 
-    pub(crate) fn lowering_source(
+    fn lowering_source(
         path: &Path,
         source: &str,
         environment: &str,
@@ -91,7 +86,7 @@ impl HttpClientSource {
         Ok(rewritten)
     }
 
-    pub(crate) fn rewrite(path: &Path, source: &str) -> Result<Option<String>, Failure> {
+    fn rewrite(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let code = Self::code(path, source);
         let input = SourceText::of(path, source, &code);
         let lines = input.marker_lines();
@@ -126,7 +121,7 @@ impl HttpClientSource {
         Ok(Some(Self::apply(source, edits)))
     }
 
-    pub(crate) fn without_clients(path: &Path, source: &str) -> Result<Option<String>, Failure> {
+    fn without_clients(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let edits: Vec<(Range<usize>, String)> = Self::classes_in(path, source)?
             .iter()
             .map(|class| {
@@ -144,7 +139,7 @@ impl HttpClientSource {
     }
 
     fn code(path: &Path, source: &str) -> String {
-        let mask = crate::lexical::code_mask(Self::extension(path), source);
+        let mask = yckr_core::lexical::code_mask(Self::extension(path), source);
         Self::masked(source, &mask.code)
     }
 
@@ -157,7 +152,7 @@ impl HttpClientSource {
         output
     }
 
-    pub(crate) fn masked(source: &str, visible: &[bool]) -> String {
+    fn masked(source: &str, visible: &[bool]) -> String {
         let mut bytes = source.as_bytes().to_vec();
         for (byte, shown) in bytes.iter_mut().zip(visible) {
             if !shown && !matches!(*byte, b'\n' | b'\r') {
@@ -167,7 +162,7 @@ impl HttpClientSource {
         String::from_utf8(bytes).unwrap_or_default()
     }
 
-    pub(crate) fn normalized(name: &str) -> String {
+    fn normalized(name: &str) -> String {
         name.rsplit("::")
             .next()
             .unwrap_or(name)
@@ -219,7 +214,7 @@ impl HttpClientSource {
         }
     }
 
-    pub(crate) fn adapter_name(class: &str) -> String {
+    fn adapter_name(class: &str) -> String {
         let mut stem = class;
         for suffix in Self::ROLE_SUFFIXES {
             if let Some(rest) = class.strip_suffix(suffix)
@@ -234,6 +229,8 @@ impl HttpClientSource {
         format!("{first}{}", characters.as_str())
     }
 }
+
+impl HttpClientSourceExt for yckr_core::http_client_source::HttpClientSource {}
 
 struct MarkerLine {
     name: String,
@@ -535,7 +532,7 @@ impl<'a> SourceText<'a> {
 
     fn owner<'c>(&self, method: usize, classes: &'c [ClientClass]) -> Option<&'c ClientClass> {
         if self.extension == "go" {
-            let receiver = crate::go_source::method_at(self.code, method)?.receiver_type;
+            let receiver = yckr_core::go_source::method_at(self.code, method)?.receiver_type;
             return classes.iter().find(|class| class.name == receiver);
         }
         if self.extension == "rs" {
@@ -888,8 +885,9 @@ impl<'a> SourceText<'a> {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use super::HttpClientSource;
+    use super::HttpClientSourceExt;
     use std::path::Path;
+    use yckr_core::http_client_source::HttpClientSource;
 
     struct Sample;
 

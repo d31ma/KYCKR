@@ -125,7 +125,9 @@ impl ContractRole {
     pub(crate) fn is_call(self, member: &ContractMember, code: &str) -> bool {
         let derived = [
             self.names_entity,
-            crate::behavior::is_derived_query(&crate::go_source::lower_first(&member.name(code))),
+            crate::behavior::is_derived_query(&yckr_core::go_source::lower_first(
+                &member.name(code),
+            )),
         ] == [true, true];
         [
             member.is_marked_with(self.member_markers),

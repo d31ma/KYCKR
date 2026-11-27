@@ -5,7 +5,7 @@ pub(crate) struct ScriptImports;
 
 impl ScriptImports {
     pub(crate) fn read(source: &str) -> Vec<ScriptImport> {
-        let mask = crate::lexical::code_mask("js", source);
+        let mask = yckr_core::lexical::code_mask("js", source);
         let mut imports: Vec<_> = ["import", "from"]
             .into_iter()
             .flat_map(|keyword| Self::matching(source, &mask.code, keyword))

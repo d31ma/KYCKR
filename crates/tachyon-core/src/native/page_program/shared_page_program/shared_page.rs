@@ -1,9 +1,9 @@
 use super::super::super::registry::{self, CompiledService, NativeCompanionInput};
 use super::super::PageProgram;
 use crate::Failure;
-use crate::project::NativeCompanion;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct SharedPage {
     language: NativeCompanion,

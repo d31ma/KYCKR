@@ -1,6 +1,7 @@
 use super::{Input, Marker};
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 
 pub(crate) struct ServiceRoles {
@@ -17,7 +18,7 @@ impl ServiceRoles {
     ];
 
     pub(crate) fn read(path: &Path, source: &str) -> Result<Self, Failure> {
-        crate::tac_cpp::CppSource::either(
+        yckr_core::cpp_source::CppSource::either(
             path,
             source,
             crate::tac_cpp::CppRoles::service_roles,
@@ -67,7 +68,7 @@ impl ServiceRoles {
             .extension()
             .and_then(|extension| extension.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         let input = Input {
             path,
             source,

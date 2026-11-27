@@ -3,9 +3,10 @@ use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
-use crate::events::{EventListener, EventModule, EventType};
+use crate::events::{EventListener, EventType};
 use std::path::Path;
 use yckr_core::event_method::EventMethod;
+use yckr_core::event_module::EventModule;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct JavaEventMembers<'a> {

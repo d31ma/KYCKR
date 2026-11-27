@@ -195,7 +195,7 @@ int main(void) {
     #[cfg(unix)]
     fn companion(
         service: &str,
-        language: crate::project::NativeCompanion,
+        language: yckr_core::native_companion::NativeCompanion,
     ) -> super::super::registry::NativeCompanionInput {
         super::super::registry::NativeCompanionInput {
             snapshot_root: std::path::PathBuf::new(),
@@ -231,7 +231,7 @@ int main(void) {
     #[cfg(unix)]
     #[test]
     fn each_native_call_reaches_the_companion_that_owns_its_service() {
-        use crate::project::NativeCompanion;
+        use yckr_core::native_companion::NativeCompanion;
         let mut web_only = companion("webOnly", NativeCompanion::CSharp);
         web_only.web_assembly = true;
         let mut provider = companion("applicationClock", NativeCompanion::Rust);

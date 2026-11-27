@@ -1,12 +1,13 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::events::{EventModule, EventTimer};
+use crate::events::EventTimer;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMember};
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::diagnostic;
 
 pub(crate) struct ServiceTimers;

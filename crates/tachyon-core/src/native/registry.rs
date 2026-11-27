@@ -3,10 +3,10 @@ use super::csharp_stream_clients::CsharpStreamClients;
 use crate::Failure;
 use crate::annotation_layout::NativeWebApis;
 use crate::annotation_modules::PageParts;
-use crate::project::NativeCompanion;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[derive(Clone, Debug)]
 pub(super) struct NativeCompanionInput {

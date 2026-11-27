@@ -1,6 +1,6 @@
 use super::java_member::JavaMember;
 use super::java_service::JavaService;
-use crate::events::EventModule;
+use yckr_core::event_module::EventModule;
 
 pub(super) struct JavaServiceDraft {
     pub(super) service: JavaService,

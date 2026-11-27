@@ -51,7 +51,7 @@ impl ModelSchema {
     }
 
     fn marker_offset(path: &Path, source: &str) -> Option<usize> {
-        let code = crate::annotation_layout::masked_source(path, source).ok()?;
+        let code = yckr_core::source_mask::masked_source(path, source).ok()?;
         Self::NAMES
             .iter()
             .flat_map(|name| {
@@ -110,7 +110,7 @@ impl ModelSchema {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         let input = Input {
             path,
             source,
@@ -144,7 +144,7 @@ impl ModelSchema {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = yckr_core::lexical::code_mask(language, source);
         let language = yckr_core::groovy_source::GroovySource::syntax(language);
         let input = Input {
             path,

@@ -1,10 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::Duration;
+use yckr_core::native_companion::NativeCompanion;
 use yckr_core::node_driver::NodeDriver;
 use yckr_core::web_event_sources::WebEventSources;
 

@@ -1,9 +1,10 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::events::{EventModule, EventStream, EventType};
+use crate::events::{EventStream, EventType};
 use crate::ruby_source::RubyNeeds;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RubyHeldStreams<'a> {

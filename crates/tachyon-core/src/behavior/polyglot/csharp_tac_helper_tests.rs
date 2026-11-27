@@ -301,7 +301,7 @@ fn csharp_tac_helper_allows_only_actual_interfaces_not_base_classes() {
     let input = super::super::Input {
         path,
         source: &source,
-        code: crate::annotation_layout::masked_source(path, &source).expect("authored source mask"),
+        code: yckr_core::source_mask::masked_source(path, &source).expect("authored source mask"),
     };
     let mut ty = super::declarations(&input, "cs")
         .expect("real source declarations")

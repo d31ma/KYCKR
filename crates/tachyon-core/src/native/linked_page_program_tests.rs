@@ -2,9 +2,9 @@
 
 use super::managed_capability_tests::ManagedCapabilityCheck;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::native_companion::NativeCompanion;
 
 struct LinkedPageCheck;
 

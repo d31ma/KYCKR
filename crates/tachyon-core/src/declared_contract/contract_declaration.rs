@@ -5,9 +5,10 @@ use super::indented_members::IndentedMembers;
 use super::marker_line::MarkerLine;
 use super::member_scanner::MemberScanner;
 use super::repository_base::RepositoryBase;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use serde_json::Value;
 use std::ops::Range;
+use yckr_core::http_client_source::HttpClientSource;
 
 #[derive(Clone, Debug)]
 pub(crate) struct ContractDeclaration {
@@ -126,7 +127,7 @@ impl ContractDeclaration {
     }
 
     fn entity(form: ContractForm, arguments: &str) -> String {
-        let (reference, _) = crate::behavior::literal::reference_and_options(arguments);
+        let (reference, _) = yckr_core::behavior_literal::reference_and_options(arguments);
         yckr_core::identifier::class_reference(form.language, reference)
             .unwrap_or_default()
             .to_owned()

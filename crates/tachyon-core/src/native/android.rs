@@ -46,7 +46,7 @@ impl AndroidHostGenerator {
     fn rust_services(companions: &[super::registry::NativeCompanionInput]) -> Vec<String> {
         companions
             .iter()
-            .filter(|item| item.language == crate::project::NativeCompanion::Rust)
+            .filter(|item| item.language == yckr_core::native_companion::NativeCompanion::Rust)
             .filter(|item| !item.web_assembly)
             .map(|item| item.service.clone())
             .collect()
@@ -195,8 +195,10 @@ fn stage_reaching_companion(
     (package, package_path): (&str, &str),
     reach: &super::android_yon_reach::AndroidYonReach,
 ) -> Result<bool, Failure> {
-    let Some(authored) =
-        super::registry::source(companions, crate::project::NativeCompanion::Kotlin)?
+    let Some(authored) = super::registry::source(
+        companions,
+        yckr_core::native_companion::NativeCompanion::Kotlin,
+    )?
     else {
         return Ok(false);
     };

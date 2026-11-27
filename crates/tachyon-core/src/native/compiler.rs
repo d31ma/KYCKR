@@ -58,15 +58,6 @@ impl Default for NativeBuildOptions {
 }
 
 #[must_use]
-pub const fn native_target_directory(target: NativeTarget) -> &'static str {
-    match target {
-        NativeTarget::Linux => "linux",
-        NativeTarget::Macos => "macos",
-        NativeTarget::Windows => "windows",
-        NativeTarget::Android => "android",
-        NativeTarget::Ios => "ios",
-    }
-}
 
 pub(super) fn artifact_target(
     target: NativeTarget,
@@ -271,7 +262,9 @@ impl NativeCompiler {
         )?;
         let yon_note = super::yon_reach::YonReach::check(project, options.target)?;
 
-        let destination = base_output.join(native_target_directory(options.target));
+        let destination = base_output.join(yckr_core::native_companion::native_target_directory(
+            options.target,
+        ));
         let (temporary_web, web, companions) =
             build_web_bundle(project, options, &base_output, &destination).await?;
         super::native_menu_action_check::NativeMenuActionCheck::validate(
@@ -471,7 +464,7 @@ fn write_host_descriptor(
     }
     let host = serde_json::json!({
         "schemaVersion": 3,
-        "target": native_target_directory(target),
+        "target": yckr_core::native_companion::native_target_directory(target),
         "appName": application.name,
         "appId": application.application_id,
         "version": application.version,
@@ -624,10 +617,10 @@ fn native_companions(
 fn chosen_companion(
     service: &crate::template::ServiceDefinition,
     target: NativeTarget,
-) -> Option<(crate::project::NativeCompanion, PathBuf)> {
+) -> Option<(yckr_core::native_companion::NativeCompanion, PathBuf)> {
     let declared = service.native_companions();
     let languages: Vec<_> = declared.iter().map(|(language, _)| *language).collect();
-    let chosen = crate::project::NativeCompanion::most_specific(&languages, target)?;
+    let chosen = yckr_core::native_companion::NativeCompanion::most_specific(&languages, target)?;
     declared
         .iter()
         .find(|(language, _)| *language == chosen)
@@ -766,10 +759,10 @@ mod tests {
     use super::super::host::NativeHost;
     use super::super::{android, ios, linux, macos, rust, windows};
     use super::{NativeBuildOptions, NativeCompiler, chosen_companion};
-    use crate::project::NativeCompanion;
     use crate::template::ServiceRegistry;
     use std::fs;
     use yckr_contracts::NativeTarget;
+    use yckr_core::native_companion::NativeCompanion;
     use yckr_core::one_test_per_case;
 
     #[test]

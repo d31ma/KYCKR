@@ -71,7 +71,7 @@ impl DartPage {
     }
 
     fn code(source: &str) -> Result<String, String> {
-        let mask = crate::lexical::code_mask("dart", source);
+        let mask = yckr_core::lexical::code_mask("dart", source);
         mask.error.map_or(Ok(()), |error| Err(error.to_owned()))?;
         String::from_utf8(super::masked_code(source, &mask.code))
             .map_err(|_| "the service source is not UTF-8".to_owned())

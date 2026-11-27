@@ -2,7 +2,7 @@
 
 use super::managed_capability_tests::ManagedCapabilityCheck;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 struct KotlinPageGraphCheck;
 

@@ -110,7 +110,7 @@ pub(crate) fn lower(
     let container = containers::lower(extension, plan, events)?;
     let mut runtime = String::new();
     if extension == "go" {
-        runtime.push_str(crate::go_source::GoFile::MARKER);
+        runtime.push_str(yckr_core::go_source::GoFile::MARKER);
         runtime.push_str("events\n");
     }
     runtime.push_str(runtime_source(extension)?);

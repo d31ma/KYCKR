@@ -164,7 +164,7 @@ fn declaration_prefix(prefix: &str, language: &str) -> bool {
 
 fn query_name(language: &str, name: &str) -> String {
     if language == "go" {
-        return crate::go_source::lower_first(name);
+        return yckr_core::go_source::lower_first(name);
     }
     name.to_owned()
 }
@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn python_body_ends_at_real_masked_decorators_not_string_or_comment_text() {
         let source = "class Products:\n    async def findById(self, id):\n        text = \"\"\"\n@not_a_decorator()\n\"\"\"\n# @also_not_a_decorator()\n        return text\n    @Query()\n    async def selected(self, id):\n        pass\n";
-        let visibility = crate::lexical::code_mask("py", source).code;
+        let visibility = yckr_core::lexical::code_mask("py", source).code;
         let code = super::super::visible_code(source, visibility);
         let decorator = source.find("@Query()").unwrap_or_else(|| unreachable!());
         let mut input = super::Input {

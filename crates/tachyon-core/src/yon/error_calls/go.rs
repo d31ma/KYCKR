@@ -1,8 +1,8 @@
 use super::{ErrorCalls, Plan, RouteCalls};
-use crate::go_source::GoFile;
 use crate::yon::GoImports;
 use crate::yon::go_container::{GoContainer, GoRouteResult};
 use std::fmt::Write as _;
+use yckr_core::go_source::GoFile;
 use yckr_core::plan::ErrorMethod;
 
 pub(super) fn functions(plan: &Plan, stripped: &str) -> Result<String, String> {

@@ -1,10 +1,10 @@
 use super::file_picker_sources::FilePickerSources;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use crate::project::NativeCompanion;
 use kotlin_model_readers::KotlinModelReaders;
 use kotlin_wasm_program::KotlinWasmProgram;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[cfg(test)]
 mod kotlin_browser_http_tests;

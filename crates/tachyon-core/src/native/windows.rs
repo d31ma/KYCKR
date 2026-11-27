@@ -381,8 +381,10 @@ fn stage_companion(
     (application_id, yon_origin): (&str, Option<&str>),
     architecture: WindowsArchitecture,
 ) -> Result<Option<PathBuf>, Failure> {
-    let Some(authored) =
-        super::registry::source(companions, crate::project::NativeCompanion::CSharp)?
+    let Some(authored) = super::registry::source(
+        companions,
+        yckr_core::native_companion::NativeCompanion::CSharp,
+    )?
     else {
         return Ok(None);
     };
@@ -425,8 +427,10 @@ pub(crate) async fn web_dotnet(
     profile: crate::BuildProfile,
 ) -> Result<(Vec<(String, Vec<u8>)>, Option<String>), Failure> {
     let companions = web_companion_inputs(snapshot_root, services);
-    let Some(authored) =
-        super::registry::source(&companions, crate::project::NativeCompanion::CSharp)?
+    let Some(authored) = super::registry::source(
+        &companions,
+        yckr_core::native_companion::NativeCompanion::CSharp,
+    )?
     else {
         return Ok((Vec::new(), None));
     };
@@ -469,7 +473,7 @@ fn web_companion_inputs(
     for (service, class, source) in services {
         companions.push(super::registry::NativeCompanionInput {
             snapshot_root: snapshot_root.to_path_buf(),
-            language: crate::project::NativeCompanion::CSharp,
+            language: yckr_core::native_companion::NativeCompanion::CSharp,
             source: source.clone(),
             service: service.clone(),
             class: class.clone(),
@@ -2018,7 +2022,7 @@ mod tests {
         std::fs::write(&source, owned_card_service_source()).expect("companion");
         crate::native::registry::NativeCompanionInput {
             snapshot_root: snapshot_root.to_path_buf(),
-            language: crate::project::NativeCompanion::CSharp,
+            language: yckr_core::native_companion::NativeCompanion::CSharp,
             source,
             service: String::from("ownedCard"),
             class: String::from("OwnedCardService"),
@@ -2157,7 +2161,7 @@ mod tests {
         .expect("companion");
         let companions = [crate::native::registry::NativeCompanionInput {
             snapshot_root: temporary_directory.path().to_path_buf(),
-            language: crate::project::NativeCompanion::CSharp,
+            language: yckr_core::native_companion::NativeCompanion::CSharp,
             source,
             service: String::from("leaky"),
             class: String::from("LeakyService"),

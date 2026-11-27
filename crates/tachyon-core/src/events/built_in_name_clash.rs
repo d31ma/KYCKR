@@ -1,9 +1,9 @@
 use super::{EventModule, EventType};
 use crate::Failure;
 use crate::KyckrCode;
-use crate::route_types::{WebEventModels, WebEventSender};
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::route_types::{WebEventModels, WebEventSender};
 
 pub(crate) struct BuiltInNameClash<'a> {
     path: &'a Path,

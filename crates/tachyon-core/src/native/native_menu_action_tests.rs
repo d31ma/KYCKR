@@ -3,9 +3,9 @@
 use super::native_menu_action_check::NativeMenuActionCheck;
 use super::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct MenuActionFixture;
 

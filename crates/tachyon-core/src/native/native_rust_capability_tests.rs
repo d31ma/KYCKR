@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use crate::project::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 struct RustCapabilityCheck;
 

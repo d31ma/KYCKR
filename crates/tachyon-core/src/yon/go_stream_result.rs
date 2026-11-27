@@ -1,4 +1,4 @@
-use crate::go_source::split_top_level;
+use yckr_core::go_source::split_top_level;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct GoStreamResult {

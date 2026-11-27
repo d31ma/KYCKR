@@ -51,7 +51,7 @@ impl CsharpTacHelpers {
     }
 
     fn source_callers(path: &Path, source: &str) -> Result<(), Failure> {
-        let mask = crate::lexical::code_mask("cs", source);
+        let mask = yckr_core::lexical::code_mask("cs", source);
         let mut input = Input {
             path,
             source,
@@ -92,7 +92,7 @@ impl CsharpTacHelpers {
         if !Self::client_path(path) {
             return Ok(());
         }
-        let mask = crate::lexical::code_mask("cs", source);
+        let mask = yckr_core::lexical::code_mask("cs", source);
         let input = Input {
             path,
             source,

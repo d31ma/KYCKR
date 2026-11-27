@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::project::NativeCompanion;
 use crate::template::ServiceDefinition;
 use std::io::Read as _;
 use std::path::Path;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct NativeApplicationInputs;
 

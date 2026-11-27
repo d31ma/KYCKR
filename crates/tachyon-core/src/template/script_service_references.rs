@@ -18,7 +18,7 @@ impl ScriptServiceReferences {
     ];
 
     pub(super) fn read(path: &Path, source: &str, known: &BTreeSet<String>) -> BTreeSet<String> {
-        crate::annotation_layout::masked_source(path, source)
+        yckr_core::source_mask::masked_source(path, source)
             .map_or_else(|_| known.clone(), |code| Self::references(&code, known))
     }
 

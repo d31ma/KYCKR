@@ -4,9 +4,10 @@ use super::contract_member::ContractMember;
 use super::contract_role::ContractRole;
 use super::go_contract_rewrite::GoContractRewrite;
 use super::rust_contract_rewrite::RustContractRewrite;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct ContractRewrite<'a> {
     pub(crate) form: ContractForm,
@@ -55,7 +56,7 @@ impl<'a> ContractRewrite<'a> {
     }
 
     fn new(form: ContractForm, source: &'a str) -> Self {
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = yckr_core::lexical::code_mask(form.language, source);
         Self {
             form,
             source,

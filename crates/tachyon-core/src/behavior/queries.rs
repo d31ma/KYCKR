@@ -30,7 +30,8 @@ pub(super) fn repository(input: &Input<'_>, marker: &Marker) -> Result<Value, Fa
             format!("Store names its Entity class first, not as a string: write {example}"),
         ));
     }
-    let (reference, options) = super::literal::reference_and_options(&marker.arguments);
+    let (reference, options) =
+        yckr_core::behavior_literal::reference_and_options(&marker.arguments);
     let entity = yckr_core::identifier::class_reference(extension, reference);
     let (Some(entity), Some(options)) = (entity, options) else {
         return Err(input.failure(
@@ -52,7 +53,7 @@ pub(super) fn repository(input: &Input<'_>, marker: &Marker) -> Result<Value, Fa
 }
 
 fn without_setup(options: &str) -> String {
-    super::literal::parse(options)
+    yckr_core::behavior_literal::parse(options)
         .ok()
         .and_then(|value| value.as_object().cloned())
         .map_or_else(
@@ -105,7 +106,7 @@ fn unique_identifiers(fields: &[Value]) -> bool {
 }
 
 pub(super) fn explicit(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
-    let written = super::literal::parse(&marker.arguments).ok();
+    let written = yckr_core::behavior_literal::parse(&marker.arguments).ok();
     if written
         .as_ref()
         .is_some_and(|value| value.get("pageArgument").is_some())

@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use crate::native::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 struct PageFixture;
 

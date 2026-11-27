@@ -26,7 +26,7 @@ impl StoredState {
     }
 
     pub(crate) fn fields(path: &Path, source: &str) -> Result<BTreeMap<String, String>, Failure> {
-        crate::tac_cpp::CppSource::either(
+        yckr_core::cpp_source::CppSource::either(
             path,
             source,
             crate::tac_cpp::CppRoles::stored,
@@ -42,7 +42,7 @@ impl StoredState {
         if !Self::mentioned(source) {
             return Ok(BTreeMap::new());
         }
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = yckr_core::lexical::code_mask(language, source);
         let input = Input {
             path,
             source,
@@ -99,7 +99,7 @@ impl StoredState {
         if !Self::SIGIL_LANGUAGES.contains(&language) || !source.contains('$') {
             return fields;
         }
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = yckr_core::lexical::code_mask(language, source);
         let code = super::visible_code(source, &mask.code);
         let mut depth = 0_usize;
         let mut in_class = false;

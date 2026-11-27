@@ -171,7 +171,7 @@ impl JavaCode {
     }
 
     fn visible(source: &str) -> Vec<u8> {
-        let mask = crate::lexical::code_mask(Self::LANGUAGE, source);
+        let mask = yckr_core::lexical::code_mask(Self::LANGUAGE, source);
         source
             .bytes()
             .zip(mask.code)

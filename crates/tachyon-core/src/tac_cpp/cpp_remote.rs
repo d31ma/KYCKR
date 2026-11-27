@@ -2,6 +2,7 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind, CppParameter, CppStreamRequest,
 };
 use crate::Failure;
+use crate::behavior::HttpClientSourceExt;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -153,8 +154,9 @@ impl<'a> CppRemote<'a> {
     }
 
     pub(crate) fn adapter(class: &CppClass) -> String {
-        Self::option(class, "adapter")
-            .unwrap_or_else(|| crate::behavior::HttpClientSource::adapter_name(&class.name))
+        Self::option(class, "adapter").unwrap_or_else(|| {
+            yckr_core::http_client_source::HttpClientSource::adapter_name(&class.name)
+        })
     }
 
     fn written(

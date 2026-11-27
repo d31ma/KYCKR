@@ -73,7 +73,7 @@ impl RustConstruction {
 
     fn prepared(source: &str, path: &str) -> Result<Self, Failure> {
         Ok(Self {
-            source: crate::annotation_layout::masked_source(std::path::Path::new(path), source)?,
+            source: yckr_core::source_mask::masked_source(std::path::Path::new(path), source)?,
             path: path.to_owned(),
             fields: BTreeMap::new(),
             constructors: BTreeMap::new(),

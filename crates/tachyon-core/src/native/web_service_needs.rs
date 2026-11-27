@@ -1,12 +1,12 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::project::NativeCompanion;
 use crate::tac_ruby::NeededServices;
 use crate::template::required_fields::RequiredFields;
 use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct WebServiceNeeds {
     language: &'static str,
@@ -95,7 +95,7 @@ impl WebServiceNeeds {
     }
 
     fn failure(&self, relative: &str, source: &str, class: &str, service: &str) -> Failure {
-        let code = crate::annotation_layout::masked_source(Path::new(relative), source)
+        let code = yckr_core::source_mask::masked_source(Path::new(relative), source)
             .unwrap_or_else(|_| source.to_owned());
         let declared = RequiredFields::class_body(&code, class).map_or(0, |(at, _)| at);
         let start = code[declared..]

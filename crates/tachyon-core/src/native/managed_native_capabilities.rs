@@ -1,6 +1,6 @@
-use crate::project::NativeCompanion;
 use std::fmt::Write;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct ManagedNativeCapabilities;
 

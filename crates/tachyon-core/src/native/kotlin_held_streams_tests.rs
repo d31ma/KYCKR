@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 struct StreamClientProject;
 

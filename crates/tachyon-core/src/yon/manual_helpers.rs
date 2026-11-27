@@ -27,7 +27,7 @@ impl ManualHelpers {
     pub(crate) fn read(path: &Path, source: &str) -> Result<BTreeSet<String>, Failure> {
         let candidates = super::parser::HelperSources::read(path, source)?;
         Self::limit(path, &candidates)?;
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         let extension = path
             .extension()
             .and_then(|value| value.to_str())
@@ -81,7 +81,7 @@ impl ManualHelpers {
 
     fn go_results(code: &str, extension: &str) -> Vec<std::ops::Range<usize>> {
         if extension == "go" {
-            crate::go_source::GoFunctionResults::read(code)
+            yckr_core::go_source::GoFunctionResults::read(code)
         } else {
             Vec::new()
         }

@@ -97,7 +97,7 @@ impl NativeApplicationCapture {
     }
 
     fn source(service: &RustServicePlan) -> Result<(), Failure> {
-        let masked = crate::annotation_layout::masked_source(&service.path, &service.source)?;
+        let masked = yckr_core::source_mask::masked_source(&service.path, &service.source)?;
         Self::require_independent(service, &masked)
     }
 

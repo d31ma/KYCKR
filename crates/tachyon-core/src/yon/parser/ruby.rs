@@ -1,9 +1,9 @@
 use super::{Input, ManagedType, Signature, identifier, matching};
 use crate::Failure;
-use crate::ruby_source::Yard;
 use std::ops::Range;
 use yckr_core::ascii_name::AsciiName;
 use yckr_core::plan::{Injection, ParameterSource, RouteParameter};
+use yckr_core::yard::Yard;
 
 pub(super) struct RubyMethod;
 

@@ -3,8 +3,8 @@ use super::shared_page::SharedPage;
 use crate::Failure;
 use crate::annotation_modules::PageParts;
 use crate::native::registry::{self, NativeCompanionInput};
-use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[derive(Default)]
 pub(super) struct CsharpPage<'page> {

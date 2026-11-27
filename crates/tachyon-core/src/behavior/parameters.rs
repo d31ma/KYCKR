@@ -188,7 +188,7 @@ pub(super) fn policy(
 }
 
 fn page_defaults(input: &Input<'_>, marker: &Marker, index: usize) -> Result<Value, Failure> {
-    let parsed = super::literal::parse(&marker.arguments).ok();
+    let parsed = yckr_core::behavior_literal::parse(&marker.arguments).ok();
     let Some(Value::Object(mut object)) = parsed else {
         return Err(input.failure(
             marker.span.start,

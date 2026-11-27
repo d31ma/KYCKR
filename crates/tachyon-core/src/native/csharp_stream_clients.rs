@@ -2,9 +2,10 @@ use super::held_service::HeldService;
 use super::registry::NativeCompanionInput;
 use super::swift_streams::SwiftStreams;
 use crate::Failure;
-use crate::events::{EventModule, EventStream, HeldStreams};
-use crate::project::NativeCompanion;
+use crate::events::{EventStream, HeldStreams};
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::native_companion::NativeCompanion;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct CsharpStreamClients;
@@ -127,8 +128,8 @@ mod tests {
 
     use super::super::registry::NativeCompanionInput;
     use super::CsharpStreamClients;
-    use crate::project::NativeCompanion;
     use std::path::{Path, PathBuf};
+    use yckr_core::native_companion::NativeCompanion;
 
     struct Samples;
 

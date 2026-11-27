@@ -6,9 +6,10 @@ use super::repository_base::RepositoryBase;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::annotation_rules::Messages;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct ContractCheck<'a> {
     path: &'a Path,
@@ -54,7 +55,7 @@ impl<'a> ContractCheck<'a> {
     }
 
     fn new(path: &'a Path, source: &'a str, form: ContractForm) -> Self {
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = yckr_core::lexical::code_mask(form.language, source);
         Self {
             path,
             source,

@@ -3,8 +3,9 @@ use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use crate::Failure;
-use crate::events::{EventModule, EventStream, HeldStreams};
+use crate::events::{EventStream, HeldStreams};
 use std::path::Path;
+use yckr_core::event_module::EventModule;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct JavaHeldStreams<'a> {

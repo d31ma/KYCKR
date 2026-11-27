@@ -29,7 +29,7 @@ impl RoleClass {
     }
 
     fn reader(relative: &Path) -> fn(&Path, &str) -> Result<Option<Self>, Failure> {
-        if crate::tac_cpp::CppSource::is_cpp(relative) {
+        if yckr_core::cpp_source::CppSource::is_cpp(relative) {
             return Self::cpp;
         }
         Self::annotated
@@ -65,7 +65,7 @@ impl RoleClass {
             realm: Self::text(relative.iter().next()),
             language: String::from("hpp"),
             type_name: coverage.class,
-            masked: crate::annotation_layout::masked_source(relative, source)?,
+            masked: yckr_core::source_mask::masked_source(relative, source)?,
             methods,
         })
     }
@@ -126,7 +126,7 @@ impl RoleClass {
     }
 
     fn masked(relative: &Path, source: &str, utility: bool) -> Result<String, Failure> {
-        let masked = crate::annotation_layout::masked_source(relative, source)?;
+        let masked = yckr_core::source_mask::masked_source(relative, source)?;
         if utility {
             return Ok(masked.replace(Self::STATIC_WORD, Self::STATIC_BLANK));
         }

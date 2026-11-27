@@ -2,11 +2,11 @@
 
 use super::registry::NativeCompanionInput;
 use super::windows::WindowsHostGenerator;
-use crate::project::NativeCompanion;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+use yckr_core::native_companion::NativeCompanion;
 
 struct NativeTaskFixture;
 

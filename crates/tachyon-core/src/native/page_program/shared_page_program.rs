@@ -1,11 +1,11 @@
 use super::super::registry::{self, CompiledService, NativeCompanionInput};
 use super::{PageProgram, PageServices};
 use crate::Failure;
-use crate::project::NativeCompanion;
 use kept_declarations::KeptDeclarations;
 use page_declarations::PageDeclarations;
 use shared_page::SharedPage;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 mod kept_declarations;
 mod page_declarations;

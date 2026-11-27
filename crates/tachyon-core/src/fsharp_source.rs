@@ -1,21 +1,12 @@
-mod attribute_line;
 mod behavior_body;
-mod block_kind;
-mod field_need;
-mod field_needs;
 mod fsharp_answer;
 mod fsharp_behaviors;
-mod fsharp_body;
 mod fsharp_constructor_props;
 mod fsharp_events;
 mod fsharp_helper_ownership;
-mod fsharp_lexer;
-mod fsharp_lines;
 mod fsharp_mapping_models;
 mod fsharp_markers;
-mod fsharp_parameters;
 mod fsharp_project;
-mod fsharp_shadow;
 mod fsharp_spans;
 mod fsharp_style;
 #[cfg(test)]
@@ -23,64 +14,51 @@ mod fsharp_tac_helper_tests;
 mod fsharp_tac_helpers;
 mod fsharp_test_construction;
 mod fsharp_test_unit;
-mod fsharp_type;
-mod fsharp_value;
 mod fsharp_view;
 mod fsharp_yon;
 mod later_features;
-mod line_kind;
 mod mapping_record;
 mod mapping_shape;
-mod member_header;
-mod member_line;
-mod member_words;
-mod open_block;
-mod record_fields;
-mod shadow_writer;
-mod source_line;
-mod type_form;
-mod type_header;
-mod type_name;
 
-use attribute_line::AttributeLine;
 use behavior_body::BehaviorBody;
-use block_kind::BlockKind;
-use field_need::FieldNeed;
-pub(crate) use field_needs::FieldNeeds;
 pub(crate) use fsharp_answer::FsharpAnswer;
 pub(crate) use fsharp_behaviors::FsharpBehaviors;
-use fsharp_body::FsharpBody;
 pub(crate) use fsharp_constructor_props::FsharpConstructorProps;
 use fsharp_events::FsharpEvents;
 use fsharp_helper_ownership::FsharpHelperOwnership;
-pub(crate) use fsharp_lexer::FsharpLexer;
-pub(crate) use fsharp_lines::FsharpLines;
 pub(crate) use fsharp_mapping_models::FsharpMappingModels;
 pub(crate) use fsharp_markers::FsharpMarkers;
-use fsharp_parameters::FsharpParameters;
 pub(crate) use fsharp_project::FsharpProject;
-pub(crate) use fsharp_shadow::FsharpShadow;
 pub(crate) use fsharp_spans::FsharpSpans;
 pub(crate) use fsharp_style::FsharpStyle;
 pub(crate) use fsharp_tac_helpers::FsharpTacHelpers;
 use fsharp_test_construction::FsharpTestConstruction;
 pub(crate) use fsharp_test_unit::FsharpTestUnit;
-use fsharp_type::FsharpType;
-use fsharp_value::FsharpValue;
 pub(crate) use fsharp_view::FsharpView;
 pub(crate) use fsharp_yon::FsharpYon;
 use later_features::LaterFeatures;
-use line_kind::LineKind;
-use member_header::MemberHeader;
-pub(crate) use member_line::MemberLine;
-use member_words::MemberWords;
-use open_block::OpenBlock;
-use record_fields::RecordFields;
-use shadow_writer::ShadowWriter;
-use source_line::SourceLine;
-use type_form::TypeForm;
-use type_header::TypeHeader;
-use type_name::TypeName;
+use yckr_core::fsharp_attribute_line::AttributeLine;
+use yckr_core::fsharp_block_kind::BlockKind;
+use yckr_core::fsharp_body::FsharpBody;
+use yckr_core::fsharp_field_need::FieldNeed;
+pub(crate) use yckr_core::fsharp_field_needs::FieldNeeds;
+pub(crate) use yckr_core::fsharp_lexer::FsharpLexer;
+use yckr_core::fsharp_line_kind::LineKind;
+pub(crate) use yckr_core::fsharp_lines::FsharpLines;
+use yckr_core::fsharp_member_header::MemberHeader;
+pub(crate) use yckr_core::fsharp_member_line::MemberLine;
+use yckr_core::fsharp_member_words::MemberWords;
+use yckr_core::fsharp_open_block::OpenBlock;
+use yckr_core::fsharp_parameters::FsharpParameters;
+use yckr_core::fsharp_record_fields::RecordFields;
+pub(crate) use yckr_core::fsharp_shadow::FsharpShadow;
+use yckr_core::fsharp_shadow_writer::ShadowWriter;
+use yckr_core::fsharp_source_line::SourceLine;
+use yckr_core::fsharp_type::FsharpType;
+use yckr_core::fsharp_type_form::TypeForm;
+use yckr_core::fsharp_type_header::TypeHeader;
+use yckr_core::fsharp_type_name::TypeName;
+use yckr_core::fsharp_value::FsharpValue;
 
 use std::path::{Path, PathBuf};
 
@@ -88,24 +66,16 @@ pub(crate) struct FsharpSource;
 
 impl FsharpSource {
     pub(crate) const EXTENSION: &'static str = "fs";
-    const SYNTAX: [(&'static str, &'static str); 1] = [(Self::EXTENSION, "cs")];
+    const SYNTAX: [(&'static str, &'static str); 1] = [(yckr_core::fsharp_syntax::EXTENSION, "cs")];
     const GENERATED_PART: &'static str = "\n//__YON_CSHARP__\n";
     const WEB_PART: &'static str = "\n//__TAC_FSHARP__\n";
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
-    const DOTNET_MODELS: [&'static str; 2] = ["cs", Self::EXTENSION];
 
     pub(crate) fn is_fsharp(source: &Path) -> bool {
-        source
-            .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case(Self::EXTENSION))
-    }
-
-    pub(crate) fn model_languages(extension: &str) -> Vec<&str> {
-        if extension == Self::DOTNET_MODELS[0] {
-            return Self::DOTNET_MODELS.to_vec();
-        }
-        vec![extension]
+        source.extension().is_some_and(|extension| {
+            extension.eq_ignore_ascii_case(yckr_core::fsharp_syntax::EXTENSION)
+        })
     }
 
     pub(crate) fn syntax(extension: &str) -> &str {
@@ -199,8 +169,14 @@ mod tests {
 
     #[test]
     fn csharp_reads_the_fsharp_models_of_its_realm_too() {
-        assert_eq!(FsharpSource::model_languages("cs"), ["cs", "fs"]);
-        assert_eq!(FsharpSource::model_languages("kt"), ["kt"]);
+        assert_eq!(
+            yckr_core::dotnet_model_languages::dotnet_model_languages("cs"),
+            ["cs", "fs"]
+        );
+        assert_eq!(
+            yckr_core::dotnet_model_languages::dotnet_model_languages("kt"),
+            ["kt"]
+        );
     }
 
     #[test]

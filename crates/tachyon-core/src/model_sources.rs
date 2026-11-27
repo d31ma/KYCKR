@@ -490,7 +490,7 @@ enum JavaLine {
 }
 
 fn java_lines(source: &str) -> Vec<(&str, JavaLine)> {
-    let masked = crate::annotation_layout::masked_source(Path::new("model.java"), source)
+    let masked = yckr_core::source_mask::masked_source(Path::new("model.java"), source)
         .unwrap_or_else(|_| source.to_owned());
     let mut lines = Vec::new();
     let mut depth = 0_usize;

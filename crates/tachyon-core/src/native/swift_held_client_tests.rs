@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use std::path::Path;
 use std::process::Command;
+use yckr_core::native_companion::NativeCompanion;
 
 struct HeldClientFixture;
 

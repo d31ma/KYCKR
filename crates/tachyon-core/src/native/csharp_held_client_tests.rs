@@ -2,9 +2,9 @@
 
 use super::registry::NativeCompanionInput;
 use super::windows::WindowsHostGenerator;
-use crate::project::NativeCompanion;
 use std::path::Path;
 use std::time::Duration;
+use yckr_core::native_companion::NativeCompanion;
 
 struct HeldClientFixture;
 

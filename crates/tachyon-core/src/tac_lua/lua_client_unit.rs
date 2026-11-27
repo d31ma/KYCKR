@@ -1,6 +1,7 @@
 use super::{LuaConverterProviders, LuaHelperFields, LuaWebServices};
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::HttpClientSourceExt;
 use crate::behavior::LuaBehaviorPlan;
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
@@ -73,7 +74,8 @@ impl LuaClientUnit {
     fn roles(view: &LuaView) -> Result<crate::behavior::ServiceRoles, Failure> {
         let mapped = |failure: Failure| view.failure(&failure);
         let clients =
-            crate::behavior::HttpClientSource::rewrite(view.path(), view.text()).map_err(mapped)?;
+            yckr_core::http_client_source::HttpClientSource::rewrite(view.path(), view.text())
+                .map_err(mapped)?;
         crate::behavior::ServiceRoles::read(view.path(), clients.as_deref().unwrap_or(view.text()))
             .map_err(mapped)
     }

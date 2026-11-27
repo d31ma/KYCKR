@@ -1,3 +1,4 @@
+use crate::events::EventModuleExt;
 pub(crate) mod built_in_error;
 pub(crate) mod built_in_errors;
 mod compiled;
@@ -92,7 +93,7 @@ pub(crate) fn lower_with_routes(
     }
     let topics = event_module
         .as_ref()
-        .map(crate::events::EventModule::topic_use)
+        .map(|m| m.topic_use())
         .unwrap_or_default();
     Ok(Some(Lowered {
         source: lowered,
@@ -152,7 +153,7 @@ fn lower_parsed(
     source: &Path,
     extension: &str,
     parsed: &parser::Parsed,
-    events: Option<&crate::events::EventModule>,
+    events: Option<&yckr_core::event_module::EventModule>,
 ) -> Result<String, String> {
     if let Some(socket) = parsed
         .plan
@@ -186,7 +187,7 @@ fn lower_plan(
     extension: &str,
     stripped: &str,
     plan: &yckr_core::plan::Plan,
-    events: Option<&crate::events::EventModule>,
+    events: Option<&yckr_core::event_module::EventModule>,
 ) -> Result<String, String> {
     if let Some(events) = events {
         return crate::events::yon::lower(source, stripped, plan, events);

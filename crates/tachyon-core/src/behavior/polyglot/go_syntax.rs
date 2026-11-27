@@ -1,9 +1,9 @@
 use super::super::gateway::TargetSignature;
 use super::{Field, Input, Method, Parameter, Type, brace_depth, is_reserved_type_name};
 use crate::Failure;
-use crate::go_source::{self, GoType, GoTypeKind};
 use std::collections::BTreeSet;
 use std::ops::Range;
+use yckr_core::go_source::{self, GoType, GoTypeKind};
 
 pub(super) fn declarations(input: &Input<'_>, skip_runtime: bool) -> Result<Vec<Type>, Failure> {
     let mut result = Vec::new();

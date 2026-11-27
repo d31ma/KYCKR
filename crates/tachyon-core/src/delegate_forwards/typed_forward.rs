@@ -57,7 +57,7 @@ impl<'a> TypedForward<'a> {
         };
         let placed = forward.placed(source, masked);
         let service_masked =
-            crate::annotation_layout::masked_source(base.service_path, base.service_source).ok();
+            yckr_core::source_mask::masked_source(base.service_path, base.service_source).ok();
         placed
             .zip(service_masked)
             .map_or(Ok(None), |((at, indentation), service_masked)| {

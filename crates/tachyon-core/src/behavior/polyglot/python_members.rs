@@ -105,7 +105,7 @@ impl PythonMembers {
     }
 
     fn input<'a>(path: &'a Path, source: &'a str) -> Result<Input<'a>, Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         Ok(Input { path, source, code })
     }
 

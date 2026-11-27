@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 use yckr_core::one_test_per_case;
 
 pub(super) struct ApplicationLifetimeTests;

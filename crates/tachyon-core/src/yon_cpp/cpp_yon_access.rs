@@ -1,4 +1,4 @@
-use crate::tac_cpp::CppAttribute;
+use yckr_core::cpp_attribute::CppAttribute;
 use yckr_core::route_access::RouteAccess;
 
 pub(crate) struct CppYonAccess;

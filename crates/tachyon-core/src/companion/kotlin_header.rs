@@ -15,7 +15,7 @@ impl KotlinHeader {
         source: &str,
         class: &str,
     ) -> Result<(), Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         Self::check_constructor(path, &code, class)
     }
 
@@ -24,7 +24,7 @@ impl KotlinHeader {
         source: &str,
         class: &str,
     ) -> Result<Vec<String>, Failure> {
-        let code = crate::annotation_layout::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         let header = Self::header(&code, class).unwrap_or_default();
         Self::parameter_types(path, Self::primary(header).unwrap_or_default())
     }

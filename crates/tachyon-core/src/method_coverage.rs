@@ -96,7 +96,7 @@ impl PublicMethods {
         if language == "rb" {
             return ruby_methods(source, masked);
         }
-        if language == crate::lua_source::LuaSource::EXTENSION {
+        if language == yckr_core::lua_syntax::EXTENSION {
             return LuaBody::methods(masked);
         }
         let mut found = Vec::new();
@@ -120,7 +120,7 @@ impl PublicMethods {
 
     fn go_empty_method(masked: &str, line: usize) -> bool {
         let start: usize = masked.split_inclusive('\n').take(line).map(str::len).sum();
-        crate::go_source::method_at(masked, start)
+        yckr_core::go_source::method_at(masked, start)
             .is_some_and(|method| masked[method.body].trim().is_empty())
     }
 

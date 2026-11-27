@@ -1,6 +1,7 @@
 use crate::route_types::{ModelTable, TypeText};
-use crate::ruby_source::{RubyMembers, Yard};
+use crate::ruby_source::RubyMembers;
 use serde_json::{Map, Value, json};
+use yckr_core::yard::Yard;
 
 pub(crate) struct RubyModelReaders<'a> {
     models: ModelTable,

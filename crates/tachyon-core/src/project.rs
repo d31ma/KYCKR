@@ -8,7 +8,6 @@ mod discovered;
 mod entry_metadata;
 mod handler_node;
 mod included_folders;
-mod native_companion;
 mod project_discovery;
 mod role_source;
 mod route_graph;
@@ -24,12 +23,12 @@ mod worker_schedules;
 
 pub use companion_kind::CompanionKind;
 pub use handler_node::HandlerNode;
-pub use native_companion::NativeCompanion;
 pub use project_discovery::ProjectDiscovery;
 pub use route_graph::RouteGraph;
 pub use route_node::RouteNode;
 pub(crate) use scheduled_worker::ScheduledWorker;
 pub use view_kind::ViewKind;
+pub use yckr_core::native_companion::NativeCompanion;
 
 use crate::handler::{HandlerSource, OwnedSourceRoot};
 use cap_std::fs::Dir;

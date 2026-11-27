@@ -69,7 +69,7 @@ pub(super) fn options(
     required: &[&str],
     optional: &[&str],
 ) -> Result<Map<String, Value>, Failure> {
-    let value: Value = super::literal::parse(&marker.arguments).map_err(|_| {
+    let value: Value = yckr_core::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "Behavior configuration must be a strict JSON object, never an executable expression",

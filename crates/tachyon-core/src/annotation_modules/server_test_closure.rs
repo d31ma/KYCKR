@@ -132,7 +132,7 @@ impl ServerTestClosure {
     fn marker(line: &str) -> Option<&str> {
         line.trim_start()
             .strip_prefix('@')
-            .map(crate::go_source::GoMarkerName::read)
+            .map(yckr_core::go_marker_name::GoMarkerName::read)
             .and_then(|name| name.rsplit("::").next())
     }
 

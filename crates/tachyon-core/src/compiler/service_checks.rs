@@ -1,8 +1,8 @@
 use crate::Failure;
-use crate::project::NativeCompanion;
 use crate::template::{ServiceDefinition, ServiceRegistry};
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct ServiceChecks;
 
@@ -117,7 +117,7 @@ impl ServiceChecks {
 
     fn located_failure(path: &Path, failure: Failure, lowered_source: &str) -> Failure {
         if path.extension().is_some_and(|extension| extension == "go") {
-            return crate::go_source::GoFile::locate(&failure, lowered_source);
+            return yckr_core::go_source::GoFile::locate(&failure, lowered_source);
         }
         failure
     }

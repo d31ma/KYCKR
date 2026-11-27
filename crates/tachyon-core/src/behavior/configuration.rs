@@ -43,7 +43,7 @@ impl SettingsLimits {
 }
 
 pub(super) fn properties(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
-    let parsed = super::literal::parse(&marker.arguments).ok();
+    let parsed = yckr_core::behavior_literal::parse(&marker.arguments).ok();
     let Some(Value::Object(object)) = parsed else {
         return Err(input.failure(
             marker.span.start,
@@ -723,7 +723,7 @@ fn quoted_placeholder(arguments: &str) -> Option<&str> {
 }
 
 fn literal_descriptor(input: &Input<'_>, marker: &Marker) -> Result<Map<String, Value>, Failure> {
-    let literal: Value = super::literal::parse(&marker.arguments).map_err(|_| {
+    let literal: Value = yckr_core::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "Setting configuration must be a strict JSON object or one quoted placeholder",

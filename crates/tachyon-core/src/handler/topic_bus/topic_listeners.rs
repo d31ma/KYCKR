@@ -1,4 +1,5 @@
 use super::TopicDelivery;
+use crate::events::EventModuleExt;
 use crate::handler::source::HandlerSource;
 use std::collections::{BTreeMap, BTreeSet};
 

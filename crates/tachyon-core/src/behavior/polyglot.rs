@@ -317,7 +317,7 @@ fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepar
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let mask = crate::lexical::code_mask(language, source);
+    let mask = yckr_core::lexical::code_mask(language, source);
     let language = yckr_core::groovy_source::GroovySource::syntax(language);
     let mut input = Input {
         path,
@@ -606,7 +606,7 @@ impl HelperRole {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = yckr_core::lexical::code_mask(language, source);
         let input = Input {
             path,
             source,
@@ -616,7 +616,7 @@ impl HelperRole {
             .into_iter()
             .find(|marker| Self::UNMANAGED.contains(&marker.name.as_str()))
             .map(|marker| marker.span.start);
-        let hook = crate::events::EventModule::first_marker(source, language, &Self::UNMANAGED);
+        let hook = crate::events::first_marker(source, language, &Self::UNMANAGED);
         role.or(hook).map_or(Ok(()), |at| {
             Err(input.failure(at, Self::unmanaged_advice(language)))
         })
@@ -659,7 +659,7 @@ impl HelperRole {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = yckr_core::lexical::code_mask(language, source);
         let language = yckr_core::groovy_source::GroovySource::syntax(language);
         let input = Input {
             path,
@@ -729,7 +729,7 @@ pub(super) fn gateway_policies(path: &Path, source: &str) -> Result<Vec<Value>, 
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let mask = crate::lexical::code_mask(language, source);
+    let mask = yckr_core::lexical::code_mask(language, source);
     let language = yckr_core::groovy_source::GroovySource::syntax(language);
     let input = Input {
         path,
@@ -763,7 +763,7 @@ pub(super) fn target_signatures(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let mask = crate::lexical::code_mask(language, source);
+    let mask = yckr_core::lexical::code_mask(language, source);
     let language = yckr_core::groovy_source::GroovySource::syntax(language);
     let input = Input {
         path,

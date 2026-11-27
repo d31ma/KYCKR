@@ -1,6 +1,7 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::events::{EventModule, EventStream};
+use crate::behavior::HttpClientSourceExt;
+use crate::events::EventStream;
 use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
 use dart_model_shape::DartModelShape;
@@ -11,6 +12,7 @@ use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::diagnostic;
 use yckr_core::sorted_json::SortedJson;
 
@@ -186,7 +188,8 @@ pub(crate) fn prepare(
         Some(events) => events.source.as_str(),
         None => assembled.as_str(),
     };
-    let rewritten = crate::behavior::HttpClientSource::rewrite(relative, events_source)?;
+    let rewritten =
+        yckr_core::http_client_source::HttpClientSource::rewrite(relative, events_source)?;
     let events_source = crate::behavior::ServiceRoles::without_roles(
         relative,
         rewritten.as_deref().unwrap_or(events_source),
@@ -550,7 +553,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
     );
 
     fn read(source: &str, class: &str, models: &[String]) -> Result<Self, String> {
-        let mask = crate::lexical::code_mask("dart", source);
+        let mask = yckr_core::lexical::code_mask("dart", source);
         if let Some(error) = mask.error {
             return Err(error.to_owned());
         }

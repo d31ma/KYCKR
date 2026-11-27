@@ -25,7 +25,7 @@ impl BehaviorsImport {
         if !matches!(extension, "js" | "ts") || !source.contains(Self::SPECIFIER) {
             return Vec::new();
         }
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         let mut positions = Vec::new();
         for (at, _) in source.match_indices(Self::SPECIFIER) {
             if Self::is_import_specifier(source, &mask.code, at) {

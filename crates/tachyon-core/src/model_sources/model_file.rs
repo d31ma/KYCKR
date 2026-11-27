@@ -16,7 +16,7 @@ impl ModelFile {
 
     fn go_program(&self) -> String {
         let position = format!("//line {}:1\n", self.portable);
-        let code = crate::annotation_layout::masked_source(Path::new(&self.portable), &self.source)
+        let code = yckr_core::source_mask::masked_source(Path::new(&self.portable), &self.source)
             .unwrap_or_default();
         if code.split_whitespace().next() == Some("package") {
             return format!("{position}{}", self.plain);

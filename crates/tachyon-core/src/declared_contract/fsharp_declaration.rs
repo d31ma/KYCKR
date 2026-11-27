@@ -1,6 +1,7 @@
 use super::contract_role::ContractRole;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use serde_json::Value;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct FsharpDeclaration {
     pub(crate) role: ContractRole,

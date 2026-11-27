@@ -3,12 +3,15 @@ use super::{
 };
 use crate::Failure;
 use crate::KyckrCode;
-use crate::behavior::{HttpClientSource, LuaBehaviorPlan};
-use crate::events::EventModule;
+use crate::behavior::HttpClientSourceExt;
+use crate::behavior::LuaBehaviorPlan;
+use crate::events::EventModuleExt;
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::http_client_source::HttpClientSource;
 use yckr_core::plan::{Plan, Route};
 
 type Lowering = fn(&LuaInput<'_>) -> Result<Option<Lowered>, Failure>;
@@ -150,7 +153,7 @@ impl LuaYon {
         Ok(Lowered {
             source: program,
             routes: Self::patterned(&parsed.plan),
-            topics: events.map(EventModule::topic_use).unwrap_or_default(),
+            topics: events.map(|m| m.topic_use()).unwrap_or_default(),
         })
     }
 

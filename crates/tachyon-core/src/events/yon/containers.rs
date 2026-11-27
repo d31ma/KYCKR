@@ -1,4 +1,5 @@
 use super::{EventModule, Plan, Write, index, quote};
+use crate::events::EventModuleExt;
 use crate::events::{EventListener, EventType};
 use crate::yon::route_calls::RouteCalls;
 use yckr_core::event_method::EventMethod;

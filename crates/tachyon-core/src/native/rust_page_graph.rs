@@ -11,7 +11,7 @@ pub(super) struct RustPageGraph {
     imports: super::rust_imports::RustImports,
     service_scopes: super::rust_service_scopes::RustServiceScopes,
     utilities: BTreeSet<String>,
-    remotes: Vec<crate::events::EventModule>,
+    remotes: Vec<yckr_core::event_module::EventModule>,
     held: super::rust_held_services::RustHeldServices,
 }
 
@@ -164,7 +164,7 @@ impl RustPageGraph {
         path: &std::path::Path,
         source: &str,
         root: &std::path::Path,
-    ) -> Result<Option<crate::events::EventModule>, Failure> {
+    ) -> Result<Option<yckr_core::event_module::EventModule>, Failure> {
         let mut events = crate::events::extract(path, source, "tac")?;
         events
             .as_mut()
@@ -275,7 +275,7 @@ impl RustPageGraph {
             .wrap(&self.source, &[definitions, tables, held].concat())?;
         let mut imports = BTreeSet::new();
         let models = super::registry::models_source(
-            crate::project::NativeCompanion::Rust,
+            yckr_core::native_companion::NativeCompanion::Rust,
             &inputs[0].snapshot_root,
             &mut imports,
         )?;

@@ -3,10 +3,12 @@ use super::{
     FsharpYon,
 };
 use crate::Failure;
-use crate::behavior::{DetachedCsharp, HttpClientSource, ServiceRoles, TestAssert};
+use crate::behavior::HttpClientSourceExt;
+use crate::behavior::{DetachedCsharp, ServiceRoles, TestAssert};
 use crate::yon::Lowered;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct FsharpTestUnit;
 

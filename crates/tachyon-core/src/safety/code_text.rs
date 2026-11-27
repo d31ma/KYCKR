@@ -23,7 +23,7 @@ impl CodeText {
     }
 
     pub(super) fn of(extension: &str, source: &str) -> String {
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = yckr_core::lexical::code_mask(extension, source);
         Self::masked(source, &mask.code)
     }
 

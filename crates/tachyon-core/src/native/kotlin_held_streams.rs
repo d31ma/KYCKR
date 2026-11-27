@@ -1,7 +1,8 @@
-use crate::events::{EventModule, EventStream, HeldStreams};
-use crate::project::NativeCompanion;
+use crate::events::{EventStream, HeldStreams};
 use crate::template::RequiredFields;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::native_companion::NativeCompanion;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct KotlinHeldStreams;
@@ -47,8 +48,7 @@ impl KotlinHeldStreams {
     }
 
     fn held_types(module: &EventModule, owner: &str, path: &Path) -> Vec<String> {
-        let code =
-            crate::annotation_layout::masked_source(path, &module.source).unwrap_or_default();
+        let code = yckr_core::source_mask::masked_source(path, &module.source).unwrap_or_default();
         let body = RequiredFields::class_body(&code, owner).map_or("", |(_, body)| body);
         let mut depth = 0usize;
         let mut held = Vec::new();

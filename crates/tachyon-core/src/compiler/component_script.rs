@@ -1,8 +1,8 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::events::EventModule;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use yckr_core::event_module::EventModule;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::sorted_json::SortedJson;
 
@@ -126,7 +126,7 @@ impl ComponentScript {
     }
 
     fn uses_retired_decorator(source: &str) -> bool {
-        let mask = crate::lexical::code_mask("js", source);
+        let mask = yckr_core::lexical::code_mask("js", source);
         Self::RETIRED_DECORATORS
             .iter()
             .any(|name| Self::used_in_code(source, name, &mask.code))

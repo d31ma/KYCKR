@@ -103,7 +103,7 @@ impl ValueSource {
     }
 
     fn list(input: &Input<'_>, marker: &Marker) -> Result<Vec<Value>, Failure> {
-        let parsed = super::literal::parse(&marker.arguments).ok();
+        let parsed = yckr_core::behavior_literal::parse(&marker.arguments).ok();
         let Some(Value::Array(values)) = parsed else {
             return Err(input.failure(marker.span.start, Self::NOT_A_LIST));
         };

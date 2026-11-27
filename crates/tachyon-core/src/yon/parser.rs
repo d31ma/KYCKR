@@ -172,7 +172,7 @@ fn parse_with_root(
             None,
         )));
     }
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = yckr_core::lexical::code_mask(extension, source);
     let input = Input {
         path,
         source,
@@ -780,7 +780,7 @@ fn names_a_type(extension: &str, token: &str) -> bool {
 fn declared_type(input: &Input<'_>, declaration: &Declaration) -> Option<(String, usize)> {
     let line = input.code[declaration.start..].lines().next()?;
     if input.extension == "go" {
-        let declared = crate::go_source::type_at(&input.code, declaration.start)?;
+        let declared = yckr_core::go_source::type_at(&input.code, declaration.start)?;
         return Some((declared.name, declaration.start));
     }
     for token in line.split_whitespace() {
@@ -1071,7 +1071,7 @@ fn named_methods(
 
 fn go_http_methods(input: &Input<'_>, owner: &str, names: &[&str]) -> Vec<usize> {
     let mut methods = Vec::new();
-    for method in crate::go_source::methods(&input.code) {
+    for method in yckr_core::go_source::methods(&input.code) {
         if method.receiver_type == owner && names.contains(&method.name.as_str()) {
             methods.push(method.start);
         }
@@ -1276,7 +1276,7 @@ fn go_method_owner<'a>(
     start: usize,
     types: &'a [ManagedType],
 ) -> Result<&'a str, Failure> {
-    let method = crate::go_source::method_at(&input.code, start);
+    let method = yckr_core::go_source::method_at(&input.code, start);
     let owner = method.and_then(|method| {
         types
             .iter()
@@ -1507,7 +1507,7 @@ fn method_body(input: &Input<'_>, start: usize, end: usize) -> Result<Range<usiz
         return python_body(input, start);
     }
     if input.extension == "go" {
-        return crate::go_source::method_at(&input.code, start)
+        return yckr_core::go_source::method_at(&input.code, start)
             .map(|method| method.body)
             .ok_or_else(|| input.failure(start, "Annotated method requires a concrete body"));
     }
@@ -1578,7 +1578,7 @@ fn generator_body(input: &Input<'_>, body: &Range<usize>, _declaration: usize) -
 
 fn add_go_injections(input: &Input<'_>, types: &mut [ManagedType]) -> Result<(), Failure> {
     for managed in types {
-        let fields = crate::go_source::fields(&input.code, managed.body.clone());
+        let fields = yckr_core::go_source::fields(&input.code, managed.body.clone());
         let mut injections = Vec::new();
         for dependency in &managed.provider.dependencies {
             let mut found = Vec::new();

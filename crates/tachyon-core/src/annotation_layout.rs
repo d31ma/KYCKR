@@ -50,7 +50,7 @@ mod error_tests;
 mod renamed_tests;
 
 pub(crate) fn masked_source(path: &Path, source: &str) -> Result<String, Failure> {
-    Input::new(path, source).masked_code()
+    yckr_core::source_mask::masked_source(path, source)
 }
 
 pub(crate) fn declaration_names(path: &Path, source: &str) -> Result<Vec<String>, Failure> {
@@ -134,7 +134,7 @@ pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<()
     let input = Input::new(path, source);
     let code = input.masked_code()?;
     if input.extension == "go" {
-        crate::go_source::validate_markers(path, source, &code)?;
+        yckr_core::go_source::validate_markers(path, source, &code)?;
     }
     if input.extension == "rb" {
         crate::ruby_source::RubyMarkers::validate(path, source, &code)?;
@@ -369,7 +369,7 @@ fn behaviour_types_source(path: &Path, source: &str) -> Result<Vec<String>, Fail
 }
 
 fn primary_role(path: &Path, source: &str) -> Result<bool, Failure> {
-    if crate::tac_cpp::CppSource::is_cpp(path) {
+    if yckr_core::cpp_source::CppSource::is_cpp(path) {
         return crate::tac_cpp::CppRoles::has_role(path, source);
     }
     single_class::validate(path, source)
@@ -599,29 +599,7 @@ impl<'a> Input<'a> {
     }
 
     fn masked_code(&self) -> Result<String, Failure> {
-        if self.source.len() > Self::MAX_CAPTURED_SOURCE {
-            return Err(self.failure(
-                0,
-                "Captured source exceeds 16 MiB",
-                "Split source into bounded modules.",
-            ));
-        }
-        let mut source = self.source.as_bytes().to_vec();
-        if source.starts_with(&[0xef, 0xbb, 0xbf]) {
-            source[..3].fill(b' ');
-        }
-        if matches!(self.extension, "js" | "ts") {
-            mask_regex_literals(self.source, &mut source);
-        }
-        let source = String::from_utf8(source).unwrap_or_default();
-        let mask = crate::lexical::code_mask(self.extension, &source);
-        let mut code = source.into_bytes();
-        for (byte, visible) in code.iter_mut().zip(mask.code) {
-            if !visible && !matches!(*byte, b'\n' | b'\r') {
-                *byte = b' ';
-            }
-        }
-        Ok(String::from_utf8(code).unwrap_or_default())
+        yckr_core::source_mask::masked_source(self.path, self.source)
     }
 }
 
@@ -769,89 +747,6 @@ fn marker_name<'a>(extension: &str, line: &'a str) -> Option<&'a str> {
         .take_while(|byte| yckr_core::declaration::is_identifier_byte(*byte) || *byte == b':')
         .count();
     Some(&tail[..length])
-}
-
-fn can_start_regex(before: &str) -> bool {
-    let before = before.trim_end();
-    if before.is_empty()
-        || before.ends_with(['=', '(', '[', '{', ',', ':', ';', '!', '?', '&', '|'])
-    {
-        return true;
-    }
-    for keyword in ["return", "throw", "yield", "case"] {
-        if ends_with_keyword(before, keyword) {
-            return true;
-        }
-    }
-    false
-}
-
-fn ends_with_keyword(text: &str, keyword: &str) -> bool {
-    let Some(before_keyword) = text.strip_suffix(keyword) else {
-        return false;
-    };
-    before_keyword
-        .bytes()
-        .next_back()
-        .is_none_or(|byte| !yckr_core::declaration::is_identifier_byte(byte))
-}
-
-fn regex_end(bytes: &[u8], start: usize) -> Option<usize> {
-    let mut at = start + 1;
-    let mut in_bracket = false;
-    while at < bytes.len() {
-        match bytes[at] {
-            b'\n' | b'\r' => return None,
-            b'\\' => at += 1,
-            b'[' => in_bracket = true,
-            b']' => in_bracket = false,
-            b'/' if !in_bracket => return Some(at + 1),
-            _ => {}
-        }
-        at += 1;
-    }
-    None
-}
-
-fn mask_regex_literals(source: &str, output: &mut [u8]) {
-    let mut at = 0;
-    while at < output.len() {
-        if matches!(output[at], b'\'' | b'"' | b'`') {
-            at = quoted_end(output, at);
-            continue;
-        }
-        if output.get(at..at + 2) == Some(b"//") {
-            at += source[at..].find('\n').unwrap_or(source.len() - at);
-            continue;
-        }
-        if output.get(at..at + 2) == Some(b"/*") {
-            at = source[at + 2..]
-                .find("*/")
-                .map_or(source.len(), |offset| at + offset + 4);
-            continue;
-        }
-        if output[at] == b'/'
-            && can_start_regex(&source[..at])
-            && let Some(end) = regex_end(source.as_bytes(), at)
-        {
-            output[at..end].fill(b' ');
-            at = end;
-            continue;
-        }
-        at += 1;
-    }
-}
-
-fn quoted_end(bytes: &[u8], start: usize) -> usize {
-    let quote = bytes[start];
-    let mut at = start + 1;
-    while at < bytes.len() {
-        if bytes[at] == quote {
-            return at + 1;
-        }
-        at += if bytes[at] == b'\\' { 2 } else { 1 };
-    }
-    bytes.len()
 }
 
 #[cfg(test)]

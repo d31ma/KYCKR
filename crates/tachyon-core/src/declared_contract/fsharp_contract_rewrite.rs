@@ -2,9 +2,10 @@ use super::contract_rewrite::SourceEdit;
 use super::contract_role::ContractRole;
 use super::fsharp_class_type::FsharpClassType;
 use super::fsharp_contract::FsharpContract;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct FsharpContractRewrite<'a> {
     source: &'a str,
@@ -26,7 +27,7 @@ impl<'a> FsharpContractRewrite<'a> {
     }
 
     fn new(source: &'a str) -> Self {
-        let mask = crate::lexical::code_mask(Self::EXTENSION, source);
+        let mask = yckr_core::lexical::code_mask(Self::EXTENSION, source);
         let lines = source
             .split_inclusive('\n')
             .scan(0, |offset, line| {

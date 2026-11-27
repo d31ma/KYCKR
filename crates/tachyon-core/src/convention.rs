@@ -31,7 +31,7 @@ impl YonConvention {
     }
 
     fn executable_source(source: &Path, contents: &str) -> Result<String, &'static str> {
-        let mask = crate::lexical::code_mask(&Self::extension(source), contents);
+        let mask = yckr_core::lexical::code_mask(&Self::extension(source), contents);
         Self::check_mask(mask.error)?;
         Ok(Self::blank_non_code(contents, mask.code))
     }

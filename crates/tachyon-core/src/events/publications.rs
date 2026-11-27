@@ -1,4 +1,4 @@
-use crate::route_types::TypeText;
+use yckr_core::route_types::TypeText;
 use yckr_core::shape::Shape;
 
 pub(crate) struct Publications<'a> {
@@ -21,7 +21,7 @@ impl Publications<'_> {
         let publications = Publications {
             language,
             source,
-            code: crate::lexical::code_mask(language, source).code,
+            code: yckr_core::lexical::code_mask(language, source).code,
         };
         publications.rewrite()
     }
@@ -30,7 +30,7 @@ impl Publications<'_> {
         let publications = Publications {
             language,
             source,
-            code: crate::lexical::code_mask(language, source).code,
+            code: yckr_core::lexical::code_mask(language, source).code,
         };
         let calls = publications.calls();
         calls
@@ -43,7 +43,7 @@ impl Publications<'_> {
         let publications = Publications {
             language,
             source,
-            code: crate::lexical::code_mask(language, source).code,
+            code: yckr_core::lexical::code_mask(language, source).code,
         };
         for call in Self::CALLS {
             for (position, _) in source.match_indices(call) {

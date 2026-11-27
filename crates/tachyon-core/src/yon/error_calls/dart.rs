@@ -43,7 +43,7 @@ pub(super) fn functions(plan: &Plan, stripped: &str) -> String {
 
 fn parents(source: &str) -> BTreeMap<String, String> {
     let mut parents = BTreeMap::new();
-    let mask = crate::lexical::code_mask("dart", source);
+    let mask = yckr_core::lexical::code_mask("dart", source);
     let mut code = source.as_bytes().to_vec();
     for (byte, visible) in code.iter_mut().zip(mask.code) {
         if !visible {

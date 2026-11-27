@@ -19,10 +19,10 @@ impl RustLocalPaths {
         models: &str,
         utilities: &BTreeSet<String>,
     ) -> Result<Self, Failure> {
-        let masked = crate::annotation_layout::masked_source(path, source)?;
+        let masked = yckr_core::source_mask::masked_source(path, source)?;
         let mut names = crate::companion::RustGraph::type_names(&masked);
         names.extend(utilities.iter().cloned());
-        let models = crate::annotation_layout::masked_source(path, models)?;
+        let models = yckr_core::source_mask::masked_source(path, models)?;
         let models = crate::companion::RustGraph::declares_module(&models, "models");
         Ok(Self {
             names,
@@ -33,7 +33,7 @@ impl RustLocalPaths {
     }
 
     pub(super) fn source(&self, source: &str) -> Result<String, Failure> {
-        let masked = crate::annotation_layout::masked_source(&self.path, source)?;
+        let masked = yckr_core::source_mask::masked_source(&self.path, source)?;
         let mut rewritten = source.to_owned();
         self.references(&masked).into_iter().rev().for_each(|at| {
             let prefix = self.prefix(&masked, at);

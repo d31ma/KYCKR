@@ -2,8 +2,8 @@
 
 use super::registry::{NativeCompanionInput, source};
 use crate::annotation_layout::NativeWebApis;
-use crate::project::NativeCompanion;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 struct Services;
 

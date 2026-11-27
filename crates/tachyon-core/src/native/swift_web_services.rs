@@ -1,8 +1,8 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
 use swift_wasm_program::SwiftWasmProgram;
+use yckr_core::native_companion::NativeCompanion;
 
 mod swift_wasm_program;
 

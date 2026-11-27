@@ -1,9 +1,10 @@
 use super::prepared::Prepared;
 use super::{Field, Module, Type};
 use crate::Failure;
-use crate::behavior::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
 
 pub(crate) struct CsharpBrowserConstruction;
 
