@@ -82,7 +82,7 @@ impl KotlinTypeModels {
             .iter()
             .try_for_each(|(name, model)| {
                 Self::require_concrete(path, source, name, model)?;
-                let types = crate::companion::KotlinHeader::primary_types(path, source, name)?;
+                let types = dyckr::kotlin_header::KotlinHeader::primary_types(path, source, name)?;
                 Self::require_primary_fields(path, model, types.len())?;
                 types.iter().try_for_each(|kind| {
                     values
