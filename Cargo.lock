@@ -2322,6 +2322,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "yckr-contracts",
+ "yckr-core",
  "yckr-diagnostics",
 ]
 

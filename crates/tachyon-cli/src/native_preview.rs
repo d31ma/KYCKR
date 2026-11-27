@@ -42,8 +42,9 @@ impl NativePreview {
             host: self.host,
             port: self.port,
             allow_non_loopback: self.allow_non_loopback,
-            output: PathBuf::from(Self::PAGE_OUTPUT)
-                .join(tachyon_core::native_target_directory(self.target)),
+            output: PathBuf::from(Self::PAGE_OUTPUT).join(
+                yckr_core::native_companion::native_target_directory(self.target),
+            ),
             policy: ServingPolicy {
                 watch: true,
                 build: true,
