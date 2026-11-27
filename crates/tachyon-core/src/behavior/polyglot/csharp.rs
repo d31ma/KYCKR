@@ -104,7 +104,7 @@ pub(super) fn runtime(
 
 
 fn constructor_edit(type_declaration: &Type, fields: &[String]) -> Result<Edit, String> {
-    let parameters = constructor_parameters(type_declaration, fields)?;
+    let parameters = dyckr::csharp::constructor_parameters(type_declaration, fields)?;
     let mut assignments = Vec::new();
     for name in fields {
         assignments.push(format!("this.{name} = {name};"));
@@ -122,22 +122,6 @@ fn constructor_edit(type_declaration: &Type, fields: &[String]) -> Result<Edit, 
     })
 }
 
-fn constructor_parameters(type_declaration: &Type, fields: &[String]) -> Result<String, String> {
-    let mut parameters = Vec::new();
-    for name in fields {
-        let Some(field) = type_declaration
-            .fields
-            .iter()
-            .find(|field| field.name == *name)
-        else {
-            return Err(format!(
-                "Required constructor field '{name}' has no explicit C# type"
-            ));
-        };
-        parameters.push(format!("{} {name}", field.type_source));
-    }
-    Ok(parameters.join(", "))
-}
 
 fn lower_methods(
     module: &Module,
@@ -150,7 +134,7 @@ fn lower_methods(
         if method.metadata.is_empty() {
             continue;
         }
-        if let Some(replacement) = written_body(method)? {
+        if let Some(replacement) = dyckr::csharp::written_body(method)? {
             edits.push(Edit {
                 range: method.body.clone(),
                 replacement: block(method, &replacement),
@@ -184,13 +168,13 @@ fn method_body(
         return Ok(body);
     }
     if dyckr::csharp::is_validation_only(method) {
-        return validation_only_body(method, prefix, body);
+        return dyckr::csharp::validation_only_body(method, prefix, body);
     }
     if dyckr::csharp::is_declared_exchange(method) {
-        return declared_exchange(type_declaration, method, prefix);
+        return dyckr::csharp::declared_exchange(type_declaration, method, prefix);
     }
     if dyckr::csharp::uses_invocation(method) {
-        return invocation_body(type_declaration, method, prefix, body);
+        return dyckr::csharp::invocation_body(type_declaration, method, prefix, body);
     }
     if method.return_type.trim() == "void" {
         return Err("C# Pageable methods must return a value".to_owned());
@@ -203,48 +187,11 @@ fn method_body(
 
 
 
-fn validation_only_body(method: &Method, prefix: &str, body: &str) -> Result<String, String> {
-    if !dyckr::csharp::returns_json_or_task_json(method) {
-        return Err("C# Check methods require BehaviorJSON or async Task<BehaviorJSON>".to_owned());
-    }
-    Ok(format!("\n{prefix}{body}\n"))
-}
-
-fn invocation_body(
-    type_declaration: &Type,
-    method: &Method,
-    prefix: &str,
-    body: &str,
-) -> Result<String, String> {
-    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
-        return Err("C# asynchronous behavior methods require async Task<BehaviorJSON>".to_owned());
-    }
-    let arguments = dyckr::csharp::json_arguments(method);
-    Ok(format!(
-        "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, async () => {{ {body} }});\n",
-        dyckr::csharp::quote(&type_declaration.name),
-        dyckr::csharp::quote(&method.name)
-    ))
-}
 
 
 
 
-fn declared_exchange(
-    type_declaration: &Type,
-    method: &Method,
-    prefix: &str,
-) -> Result<String, String> {
-    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
-        return Err("C# declared WebCall methods require async Task<BehaviorJSON>".to_owned());
-    }
-    let arguments = dyckr::csharp::json_arguments(method);
-    Ok(format!(
-        "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, () => System.Threading.Tasks.Task.FromResult(BehaviorJSON.Parse(\"null\")));\n",
-        dyckr::csharp::quote(&type_declaration.name),
-        dyckr::csharp::quote(&method.name)
-    ))
-}
+
 
 fn public_members(type_declaration: &Type) -> impl Iterator<Item = Edit> + '_ {
     type_declaration
@@ -257,73 +204,9 @@ fn public_members(type_declaration: &Type) -> impl Iterator<Item = Edit> + '_ {
         })
 }
 
-fn written_body(method: &Method) -> Result<Option<String>, String> {
-    if let Some(policy) = method.metadata.get("gateway") {
-        return Ok(Some(gateway_body(method, policy)));
-    }
-    if let Some(query) = method.metadata.get("query") {
-        return query_body(method, query).map(Some);
-    }
-    if let Some(policy) = method.metadata.get("mapping") {
-        return mapping_body(method, policy).map(Some);
-    }
-    Ok(None)
-}
 
-fn gateway_body(method: &Method, policy: &Value) -> String {
-    let key = policy["key"].as_str().unwrap_or_default();
-    let mut names = Vec::new();
-    for parameter in &method.parameters {
-        names.push(parameter.name.as_str());
-    }
-    format!(
-        "\nreturn Behaviors.GatewayResult(YonGateway.Call({}, Behaviors.GatewayArguments(new BehaviorJSON[] {{ {} }})));\n",
-        dyckr::csharp::quote(key),
-        names.join(", ")
-    )
-}
 
-fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
-    let result = policy.get("result").and_then(Value::as_str);
-    if result.is_none() && !dyckr::csharp::returns_json_or_task_json(method) {
-        return Err(
-            "C# mapping methods require BehaviorJSON or async Task<BehaviorJSON>".to_owned(),
-        );
-    }
-    let (argument, _) = dyckr::mapper::plan(policy)?;
-    let value = method
-        .parameters
-        .get(argument)
-        .ok_or("Convert reads an argument the method does not declare")?;
-    let plan = dyckr::csharp::quote(&SortedJson::text(policy));
-    let Some(result) = result else {
-        return Ok(format!(
-            "\nreturn BehaviorContext.MapValue(BehaviorJSON.Parse({plan}), BehaviorJSON.From({}));\n",
-            value.name
-        ));
-    };
-    if policy["realm"] == "tac" {
-        return Ok(format!(
-            "\nreturn TacModels.Read<{result}>(Tac.ParseValue(BehaviorContext.MapValue(BehaviorJSON.Parse({plan}), BehaviorJSON.Parse(Tac.EncodeValue(TacModels.Plain({})))).ToString()));\n",
-            value.name
-        ));
-    }
-    Ok(format!(
-        "\nreturn System.Text.Json.JsonSerializer.Deserialize<{result}>(BehaviorContext.MapValue(BehaviorJSON.Parse({plan}), BehaviorJSON.Parse(System.Text.Json.JsonSerializer.Serialize({}))).ToString(), YonModels.Options)!;\n",
-        value.name
-    ))
-}
 
-fn query_body(method: &Method, query: &Value) -> Result<String, String> {
-    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
-        return Err("C# query methods require async Task<BehaviorJSON>".to_owned());
-    }
-    let arguments = dyckr::csharp::json_arguments(method);
-    Ok(format!(
-        "\nreturn await this.behaviors.Query(BehaviorJSON.Parse({}), new BehaviorJSON[] {{ {arguments} }});\n",
-        dyckr::csharp::quote(&SortedJson::text(query))
-    ))
-}
 
 
 
