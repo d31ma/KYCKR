@@ -11,14 +11,14 @@ impl ModelSchema {
     pub(crate) fn plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::lua_source::LuaView::of(path, source).map_or_else(
             || Self::other_plain(path, source),
-            |view| dyckr::model_schema::ModelSchema::lua_plain(&view, source, &|p, s| Self::native_plain(p, s)),
+            |view| dyckr::model_schema::ModelSchema::lua_plain(&view, source, &|p, s| dyckr::model_schema::ModelSchema::native_plain(p, s, Self::script_plain, Self::polyglot_plain)),
         )
     }
 
     fn other_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::fsharp_source::FsharpView::of(path, source).map_or_else(
-            || Self::native_plain(path, source),
-            |view| dyckr::model_schema::ModelSchema::fsharp_plain(&view, source, &|p, s| Self::native_plain(p, s)),
+            || dyckr::model_schema::ModelSchema::native_plain(path, source, Self::script_plain, Self::polyglot_plain),
+            |view| dyckr::model_schema::ModelSchema::fsharp_plain(&view, source, &|p, s| dyckr::model_schema::ModelSchema::native_plain(p, s, Self::script_plain, Self::polyglot_plain)),
         )
     }
 
@@ -27,22 +27,7 @@ impl ModelSchema {
 
 
 
-    fn native_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
-        let extension = path
-            .extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or("");
-        let project = Self::native_projector(extension);
-        project(path, source)
-    }
 
-    fn native_projector(extension: &str) -> fn(&Path, &str) -> Result<Option<String>, Failure> {
-        match extension {
-            "java" => dyckr::model_schema::java_plain,
-            "js" | "ts" => Self::script_plain,
-            _ => Self::polyglot_plain,
-        }
-    }
 
     fn script_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let extension = path
@@ -56,27 +41,12 @@ impl ModelSchema {
             code: dyckr::visible_code::visible_code(source, &mask.code),
         };
         crate::annotation_layout::SchemaMarkers::contains(path, source)?
-            .then(|| Self::script_marked(&input))
+            .then(|| dyckr::model_schema::ModelSchema::script_marked(&input, &|i| super::super::markers(i), &|p, s, e| super::super::lower(p, s, e)))
             .transpose()?
             .map_or(Ok(None), Ok)
     }
 
-    fn script_marked(input: &Input<'_>) -> Result<Option<String>, Failure> {
-        let markers = super::super::markers(input)?;
-        let schema = markers
-            .iter()
-            .any(|marker| Self::NAMES.contains(&marker.name.as_str()));
-        schema
-            .then(|| Self::script_projection(input, &markers))
-            .transpose()
-    }
 
-    fn script_projection(input: &Input<'_>, markers: &[dyckr::behavior_marker::Marker]) -> Result<String, Failure> {
-        dyckr::model_schema::require_schema(input, markers)?;
-        let environment = ["yon", "tac"][usize::from(input.path.starts_with("client"))];
-        super::super::lower(input.path, input.source, environment)?;
-        Ok(dyckr::polyglot::erase(input.source, markers))
-    }
 
     fn polyglot_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let language = path
