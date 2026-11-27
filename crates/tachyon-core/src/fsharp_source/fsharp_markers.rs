@@ -56,8 +56,7 @@ impl FsharpMarkers {
     }
 
     fn is_tachyon(item: &str) -> bool {
-        let name = item.split(['(', ' ']).next().unwrap_or(item);
-        AnnotationRules::find(name).is_some()
+        AnnotationRules::find(yckr_core::fsharp_markers::is_tachyon_name(item)).is_some()
     }
 }
 
