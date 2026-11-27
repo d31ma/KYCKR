@@ -1,10 +1,11 @@
 use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
-use super::{Edit, Method, Module, Type, render};
+use super::{Edit, Method, Module, Type};
 use serde_json::Value;
 use std::fmt::Write as _;
 use yckr_core::call_style::CallStyle;
 use yckr_core::go_source::GoFile;
+use yckr_core::polyglot::render;
 use yckr_core::sorted_json::SortedJson;
 
 struct GoNames;

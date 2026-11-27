@@ -1,8 +1,9 @@
 use super::rust_async_client::RustAsyncClient;
 use super::rust_test_construction::RustTestConstruction;
-use super::{Edit, Method, Module, Type, block, context_type, render};
+use super::{Edit, Method, Module, Type, context_type};
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::polyglot::{block, render};
 use yckr_core::sorted_json::SortedJson;
 
 struct RustNames;

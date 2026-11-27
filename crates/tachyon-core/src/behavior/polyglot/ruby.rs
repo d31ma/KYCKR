@@ -1,8 +1,9 @@
 use super::super::testing::{Unit, polyglot_unit};
 use super::typed_answer::TypedAnswer;
-use super::{Edit, Method, Module, Type, render};
+use super::{Edit, Method, Module, Type};
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
+use yckr_core::polyglot::render;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct RubyLowering;

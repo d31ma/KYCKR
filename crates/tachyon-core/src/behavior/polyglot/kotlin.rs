@@ -1,9 +1,11 @@
 use super::super::testing::Unit;
-use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
+use super::{Edit, Method, Module, Type};
 use kotlin_async_client::KotlinAsyncClient;
 use serde_json::Value;
 use std::fmt::Write as _;
 use yckr_core::mapper::Plan;
+use yckr_core::polyglot::concrete_edit;
+use yckr_core::polyglot::{block, declared_fields, render};
 use yckr_core::sorted_json::SortedJson;
 
 mod kotlin_async_client;

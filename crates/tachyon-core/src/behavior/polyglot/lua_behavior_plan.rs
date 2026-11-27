@@ -1,7 +1,8 @@
 use super::ruby::RubyLowering;
-use super::{LuaBehaviorMethod, Method, Module, Prepared, render};
+use super::{LuaBehaviorMethod, Method, Module, Prepared};
 use crate::Failure;
 use std::path::Path;
+use yckr_core::polyglot::render;
 use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct LuaBehaviorPlan {

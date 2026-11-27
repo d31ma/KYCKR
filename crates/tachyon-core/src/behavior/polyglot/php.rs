@@ -1,7 +1,9 @@
 use super::super::testing::{Unit, polyglot_unit};
-use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
+use super::{Edit, Method, Module, Type};
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
+use yckr_core::polyglot::concrete_edit;
+use yckr_core::polyglot::{block, declared_fields, render};
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn lower(module: &Module) -> Result<String, String> {
