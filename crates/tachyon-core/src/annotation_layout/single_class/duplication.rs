@@ -3,7 +3,7 @@
 use super::super::Input;
 use super::Tokens;
 use super::rule_switch::RuleSwitch;
-use crate::migrate::MigrationFinding;
+use dyckr::migration::MigrationFinding;
 use code_reader::CodeReader;
 use duplicate_report::DuplicateReport;
 pub(super) use duplication_scope::DuplicationScope;

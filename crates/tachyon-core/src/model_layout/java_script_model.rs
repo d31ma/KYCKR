@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use dyckr::piece::Piece;
 
 pub(super) struct JavaScriptModel;
 

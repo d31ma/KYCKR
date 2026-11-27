@@ -38,7 +38,7 @@ impl JavaTypeModels {
             .iter()
             .filter(|block| names.contains(&block.name))
             .for_each(|block| {
-                crate::model_layout::JavaModelSchema::blank_bytes(
+                dyckr::java_model_schema::JavaModelSchema::blank_bytes(
                     &mut bytes[block.start..block.end],
                 );
             });
@@ -81,7 +81,7 @@ impl JavaTypeModels {
     fn read_file(path: &Path, source: &str) -> Result<Vec<JavaModel>, Failure> {
         let source = &dyckr::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
-        let plain = crate::model_layout::JavaModelSchema::blanked(path, source)?;
+        let plain = dyckr::java_model_schema::JavaModelSchema::blanked(path, source)?;
         let compiled = JavaEnclosure::model_source(&plain);
         Ok(JavaModelReader::models(&compiled))
     }

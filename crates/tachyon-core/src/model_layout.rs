@@ -1,6 +1,6 @@
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use piece::Piece;
+use dyckr::piece::Piece;
 use std::path::{Component, Path};
 
 pub(crate) use model_blocks::{ModelBlock, ModelBlocks};
@@ -10,13 +10,11 @@ mod dart;
 mod go;
 mod groovy_model;
 mod java;
-mod java_model_schema;
-pub(crate) use java_model_schema::JavaModelSchema;
+pub(crate) use dyckr::java_model_schema::JavaModelSchema;
 mod java_script_model;
 mod kotlin;
 mod model_blocks;
 mod php;
-mod piece;
 mod python;
 mod ruby;
 mod rust;

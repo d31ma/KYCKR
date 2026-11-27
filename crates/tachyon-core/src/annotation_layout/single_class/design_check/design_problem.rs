@@ -1,6 +1,6 @@
 use super::design_rule::DesignRule;
 use dyckr::failure::{diagnostic, source_span};
-use crate::migrate::{MigrationFinding, MigrationStatus};
+use dyckr::migration::{MigrationFinding, MigrationStatus};
 use tachyon_diagnostics::Diagnostic;
 
 pub(super) struct DesignProblem {

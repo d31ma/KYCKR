@@ -1,5 +1,5 @@
 use super::{DiagnosticEntry, EventStream, ProducerTasks};
-use crate::hot_update::SourceAction;
+use dyckr::hot_update::SourceAction;
 use crate::tool_restart::ToolUpdate;
 use crate::{BuildResult, Failure};
 use axum::body::Body;

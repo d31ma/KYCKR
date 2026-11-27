@@ -1,6 +1,6 @@
 use super::TopicFolder;
 use crate::Failure;
-use crate::migrate::{MigrationFinding, MigrationStatus};
+use dyckr::migration::{MigrationFinding, MigrationStatus};
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::{Dir, DirEntry};
 use std::path::Path;

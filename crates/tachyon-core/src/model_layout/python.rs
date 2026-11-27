@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use dyckr::piece::Piece;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ClassKind {

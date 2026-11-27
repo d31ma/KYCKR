@@ -1,5 +1,5 @@
 use super::JavaModelSchema;
-use super::piece::Piece;
+use dyckr::piece::Piece;
 
 struct JavaModel;
 

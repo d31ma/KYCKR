@@ -2,7 +2,7 @@
 
 use super::super::{Failure, Input};
 use super::Tokens;
-use crate::migrate::{MigrationFinding, MigrationStatus};
+use dyckr::migration::{MigrationFinding, MigrationStatus};
 use body::BodyScan;
 use braced::BracedMembers;
 use ended::EndedMembers;

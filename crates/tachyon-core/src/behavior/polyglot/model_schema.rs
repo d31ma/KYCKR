@@ -176,7 +176,7 @@ impl ModelSchema {
     }
 
     fn java_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
-        let plain = crate::model_layout::JavaModelSchema::blanked(path, source)?;
+        let plain = dyckr::java_model_schema::JavaModelSchema::blanked(path, source)?;
         Ok((plain != source).then_some(plain))
     }
 

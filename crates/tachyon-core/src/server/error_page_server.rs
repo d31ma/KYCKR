@@ -2,7 +2,7 @@ use super::{
     DevServerOptions, ErrorPage, ErrorPageWait, HostGuard, HotUpdateHub, ProducerTasks,
     ServerListener, WatchWait,
 };
-use crate::hot_update::{SourceChanges, SourceWatcher};
+use dyckr::hot_update::{SourceChanges, SourceWatcher};
 use crate::tool_restart::ToolUpdate;
 use crate::{Failure, ToolRestart};
 use axum::Router;

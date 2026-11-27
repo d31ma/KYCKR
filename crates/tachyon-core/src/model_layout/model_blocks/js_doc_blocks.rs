@@ -1,4 +1,4 @@
-use super::super::piece::Piece;
+use dyckr::piece::Piece;
 use super::model_block::ModelBlock;
 
 pub(super) struct JsDocBlocks;

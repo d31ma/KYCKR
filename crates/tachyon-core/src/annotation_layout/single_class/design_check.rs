@@ -1,5 +1,5 @@
 use super::duplication::{ProjectFiles, ProjectSource};
-use crate::migrate::MigrationFinding;
+use dyckr::migration::MigrationFinding;
 use class_file::ClassFile;
 use constant_rule::ConstantRule;
 use dependency_graph::DependencyGraph;

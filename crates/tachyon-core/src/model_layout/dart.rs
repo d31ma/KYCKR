@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use dyckr::piece::Piece;
 use dyckr::ascii_name::AsciiName;
 
 struct DartModel;

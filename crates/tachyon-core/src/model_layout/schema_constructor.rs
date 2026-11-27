@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use dyckr::piece::Piece;
 
 pub(super) struct SchemaConstructor;
 
@@ -37,7 +37,7 @@ impl SchemaConstructor {
             .filter(|(name, member)| Self::refuses_construction(*member, name, source))
             .for_each(|(_, member)| {
                 let start = member.at - offset;
-                crate::model_layout::JavaModelSchema::blank_bytes(
+                dyckr::java_model_schema::JavaModelSchema::blank_bytes(
                     &mut bytes[start..start + member.text.len()],
                 );
             });
@@ -58,7 +58,7 @@ impl SchemaConstructor {
         })
     }
 
-    fn constructor<'a>(member: Piece<'a>, name: &str) -> Option<super::piece::Body<'a>> {
+    fn constructor<'a>(member: Piece<'a>, name: &str) -> Option<dyckr::piece::Body<'a>> {
         member.after_word("private")?.after_word(name)?.body()
     }
 

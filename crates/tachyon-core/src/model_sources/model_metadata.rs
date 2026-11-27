@@ -56,7 +56,7 @@ impl ModelMetadata {
             .into_iter()
             .filter(|block| names.contains(&block.name))
             .for_each(|block| {
-                crate::model_layout::JavaModelSchema::blank_bytes(
+                dyckr::java_model_schema::JavaModelSchema::blank_bytes(
                     &mut bytes[block.start..block.end],
                 );
             });

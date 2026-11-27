@@ -1,5 +1,5 @@
 use super::java::{refused_enum, refused_field, refused_record};
-use super::piece::{Body, Piece};
+use dyckr::piece::{Body, Piece};
 
 pub(super) struct GroovyModel;
 

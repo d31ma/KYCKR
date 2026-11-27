@@ -1,6 +1,6 @@
 use super::SiteBuilder;
 use super::{DevServerOptions, HotUpdateHub, WatchWait};
-use crate::hot_update::{SourceAction, SourceChanges, SourceWatcher};
+use dyckr::hot_update::{SourceAction, SourceChanges, SourceWatcher};
 use crate::tool_restart::{ToolRestart, ToolUpdate};
 use crate::{BuildResult, Failure, Project, ProjectDiscovery};
 use futures_util::future::OptionFuture;
