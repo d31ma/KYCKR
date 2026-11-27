@@ -29,13 +29,12 @@ mod kotlin_members_tests;
 pub(crate) use kotlin_members::KotlinMembers;
 pub(crate) use yckr_core::kotlin_header::KotlinHeader;
 pub(crate) use yckr_core::kotlin_member::KotlinMember;
-mod rust_collaborators;
 mod rust_construction;
 mod rust_model_type;
 mod rust_task_member;
 
 pub(crate) use csharp_model_type::CsharpModelType;
-use rust_collaborators::RustCollaborators;
+use yckr_core::rust_collaborators::RustCollaborators;
 mod rust_graph;
 mod rust_held_fields;
 use rust_construction::RustConstruction;
@@ -44,24 +43,6 @@ pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
 use rust_task_member::RustTaskMember;
 use yckr_core::owner_name::owner_name;
 pub(crate) use yckr_core::rust_model_type::{rust_read, rust_write};
-
-fn authored_table(source_path: &str) -> Failure {
-    Failure::one(diagnostic(
-        KyckrCode::of(1405),
-        "Native companions require an owned class or struct, not an authored member table.",
-        None,
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
-
-fn missing_constructor(source_path: &str, name: &str) -> Failure {
-    Failure::one(diagnostic(
-        KyckrCode::of(1406),
-        format!("Companion struct '{name}' needs a constructor."),
-        Some("Add fn new() -> Self or implement Default.".into()),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
 pub(crate) fn owner_table(
     language: CompanionLanguage,
@@ -239,7 +220,8 @@ fn rust_owner_table(
     };
     let mut members = rust_struct_fields(body);
 
-    let collaborators = RustCollaborators::declared_beside(&name, source);
+    let collaborators =
+        yckr_core::rust_collaborators::RustCollaborators::declared_beside(&name, source);
     members.retain(|member| !collaborators.holds(member.declared_type.as_deref()));
     let mut parameters = HashMap::new();
     for (header, impl_body) in blocks(source, "impl") {
@@ -475,7 +457,9 @@ impl Member {
 
 use yckr_core::modifiers::Modifiers;
 
-use yckr_core::companion_failures::{exposes_nothing, missing_type, unnamed_service};
+use yckr_core::companion_failures::{
+    authored_table, exposes_nothing, missing_constructor, missing_type, unnamed_service,
+};
 pub(crate) use yckr_core::companion_names::camel_case;
 use yckr_core::companion_syntax::*;
 use yckr_core::declares_table::declares_table;

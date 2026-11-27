@@ -80,7 +80,8 @@ impl RustGraph {
         let wanted = declared_service(path, source);
         let (name, body) = block_named(source, "struct", wanted.as_deref())
             .ok_or_else(|| unnamed_service(path, wanted.as_deref(), "struct"))?;
-        let collaborators = RustCollaborators::declared_beside(&name, source);
+        let collaborators =
+            yckr_core::rust_collaborators::RustCollaborators::declared_beside(&name, source);
         let has_setters = rust_struct_fields(body)
             .iter()
             .any(|member| !collaborators.holds(member.declared_type.as_deref()));

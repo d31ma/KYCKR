@@ -17,7 +17,8 @@ pub(crate) trait RustModelTypeExt {
         let wanted = super::declared_service(path, source);
         let (name, body) = super::block_named(source, "struct", wanted.as_deref())
             .ok_or_else(|| super::unnamed_service(path, wanted.as_deref(), "struct"))?;
-        let collaborators = super::RustCollaborators::declared_beside(&name, source);
+        let collaborators =
+            yckr_core::rust_collaborators::RustCollaborators::declared_beside(&name, source);
         let fields = super::rust_struct_fields(body)
             .into_iter()
             .filter(|member| !collaborators.holds(member.declared_type.as_deref()))
