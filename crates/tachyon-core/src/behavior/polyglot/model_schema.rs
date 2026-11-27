@@ -7,10 +7,6 @@ pub(crate) struct ModelSchema;
 
 impl ModelSchema {
     const NAMES: [&'static str; 9] = yckr_core::schema_marker_names::NAMES;
-    const CLIENT_LANGUAGES: [&'static str; 13] = [
-        "java", "js", "ts", "py", "cs", "fs", "rs", "swift", "kt", "go", "dart", "rb", "lua",
-    ];
-    const CLIENT_MODELS: &'static str = "client/models";
 
     pub(crate) fn plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::lua_source::LuaView::of(path, source).map_or_else(
@@ -29,45 +25,18 @@ impl ModelSchema {
     pub(crate) fn require_realm(path: &Path, source: &str, schema: bool) -> Result<(), Failure> {
         let unsupported = ![
             schema,
-            path.starts_with(Self::CLIENT_MODELS),
+            path.starts_with(yckr_core::model_schema::CLIENT_MODELS),
             !path
                 .extension()
                 .and_then(|extension| extension.to_str())
-                .is_some_and(|extension| Self::CLIENT_LANGUAGES.contains(&extension)),
+                .is_some_and(|extension| {
+                    yckr_core::model_schema::CLIENT_LANGUAGES.contains(&extension)
+                }),
         ]
         .contains(&false);
         unsupported
-            .then(|| Self::client_failure(path, source))
+            .then(|| yckr_core::model_schema::client_failure(path, source))
             .map_or(Ok(()), Err)
-    }
-
-    fn client_failure(path: &Path, source: &str) -> Failure {
-        let at = Self::marker_offset(path, source).unwrap_or(0);
-        Failure::one(yckr_core::failure::diagnostic(
-            KyckrCode::of(1310), "This client model schema needs its Tac metadata adapter",
-            Some("Plain client models remain supported. Tac reads schema models in JavaScript, TypeScript, Python, Java, C#, F#, Rust, Swift, Kotlin, Go, Dart, Ruby and Lua (ADR0092).".to_owned()),
-            yckr_core::failure::source_span(&path.to_string_lossy(), at, at + 1),
-        ))
-    }
-
-    fn marker_offset(path: &Path, source: &str) -> Option<usize> {
-        let code = yckr_core::source_mask::masked_source(path, source).ok()?;
-        Self::NAMES
-            .iter()
-            .flat_map(|name| {
-                [
-                    format!("@{name}"),
-                    format!("[{name}"),
-                    format!("[<{name}"),
-                    format!("@{}", name.to_lowercase()),
-                    format!("@yon::{name}"),
-                    format!("@tac::{name}"),
-                    format!("[yon::{name}"),
-                    format!("[tac::{name}"),
-                ]
-            })
-            .filter_map(|marker| code.find(&marker))
-            .min()
     }
 
     fn lua_plain(
