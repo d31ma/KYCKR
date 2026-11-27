@@ -1,4 +1,4 @@
-use super::super::gateway::TargetSignature;
+use dyckr::gateway::TargetSignature;
 use super::{Field, Input, Method, Parameter, Type, brace_depth, is_reserved_type_name};
 use crate::Failure;
 use dyckr::go_source::{self, GoType, GoTypeKind};

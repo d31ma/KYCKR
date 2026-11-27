@@ -1,3 +1,5 @@
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::sorted_json::SortedJson;
@@ -21,8 +23,8 @@ mod gateway;
 mod http_client;
 mod written_gateway;
 use dyckr::gateway_limits::GatewayLimits;
+pub(crate) use dyckr::gateway::{GatewayDeclaration, GatewayTarget, TargetSignature};
 pub(crate) use gateway::{
-    GatewayDeclaration, GatewayTarget, TargetSignature,
     declarations as gateway_declarations, target_failure as gateway_target_failure,
     target_signature as gateway_target_signature,
 };
@@ -97,70 +99,6 @@ fn untestable(name: &str) -> Option<&'static str> {
         .iter()
         .find(|(spring, _)| spring.to_ascii_lowercase() == normalized)
         .map(|(_, instead)| *instead)
-}
-
-struct Input<'a> {
-    path: &'a Path,
-    source: &'a str,
-    code: String,
-}
-
-impl Input<'_> {
-    fn extension(&self) -> &str {
-        dyckr::groovy_source::GroovySource::syntax(
-            self.path
-                .extension()
-                .and_then(|value| value.to_str())
-                .unwrap_or(""),
-        )
-    }
-
-    fn failure(&self, at: usize, message: impl Into<String>) -> Failure {
-        self.coded_failure(1308, at, message)
-    }
-
-    fn coded_failure(&self, code: u16, at: usize, message: impl Into<String>) -> Failure {
-        Failure::one(diagnostic(
-            code,
-            message,
-            Some("Behavior annotations require named types, own-line markers and literal configuration; see docs/BEHAVIOR_ANNOTATIONS.md.".to_owned()),
-            source_span(&self.path.to_string_lossy(), at, (at + 1).min(self.source.len())),
-        ))
-    }
-}
-
-#[derive(Clone)]
-struct Marker {
-    name: String,
-    arguments: String,
-    span: Range<usize>,
-    target: usize,
-    parameter: bool,
-}
-
-impl Marker {
-    const RETIRED_NAMES: [(&str, &str); 4] = [
-        ("Cache", "CacheSettings"),
-        ("SpringBootTest", "Test"),
-        ("Pageable", "PageDefaults"),
-        ("EventPublisher", "an injected ApplicationEventPublisher"),
-    ];
-    const SLICE_ADVICE: &str = "write Test: there is no ambient context to slice, because an invocation owns its own instance graph and a Setup is always selected explicitly";
-    const SPY_ADVICE: &str =
-        "there is no bean to wrap; write Fake and assign the stub the test wants";
-    const UNTESTABLE_NAMES: [(&str, &str); 8] = [
-        ("WebMvcTest", Self::SLICE_ADVICE),
-        ("WebFluxTest", Self::SLICE_ADVICE),
-        ("DataJpaTest", Self::SLICE_ADVICE),
-        ("JsonTest", Self::SLICE_ADVICE),
-        ("RestClientTest", Self::SLICE_ADVICE),
-        (
-            "AutoConfigureMockMvc",
-            "call the controller's verb method directly; there is no MockMvc because the route directory, not an annotation, owns the URL",
-        ),
-        ("SpyBean", Self::SPY_ADVICE),
-        ("MockitoSpyBean", Self::SPY_ADVICE),
-    ];
 }
 
 #[derive(Default)]
@@ -1918,7 +1856,7 @@ fn gateway_method_policy(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let declaration = gateway::GatewayMethod {
+    let declaration = dyckr::gateway::GatewayMethod {
         owner,
         name: &method.name,
         language,
@@ -1969,7 +1907,7 @@ fn javascript_target_signature(
     source: &str,
     class: &str,
     method_name: &str,
-) -> Result<Option<gateway::TargetSignature>, Failure> {
+) -> Result<Option<dyckr::gateway::TargetSignature>, Failure> {
     let input = javascript_input(path, source);
     let registrations = classes(&input)?;
     let Some(registration) = registrations.iter().find(|item| item.name == class) else {
@@ -1991,7 +1929,7 @@ fn javascript_target_signature(
         .into_iter()
         .map(str::to_owned)
         .collect();
-    Ok(Some(gateway::TargetSignature {
+    Ok(Some(dyckr::gateway::TargetSignature {
         parameter_types,
         result_type: javascript_result_type(&input, &method).to_owned(),
         is_static: method.is_static,

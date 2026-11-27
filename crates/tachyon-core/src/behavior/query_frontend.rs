@@ -1,4 +1,5 @@
-use super::{Input, Method, Registration};
+use dyckr::behavior_input::Input;
+use super::{Method, Registration};
 use crate::Failure;
 use serde_json::Value;
 use std::collections::BTreeMap;

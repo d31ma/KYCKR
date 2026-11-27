@@ -1,4 +1,5 @@
-use super::{Input, Registration};
+use dyckr::behavior_input::Input;
+use super::Registration;
 use crate::Failure;
 use dyckr::event_method::{EventMethod, EventParameter};
 use std::path::Path;

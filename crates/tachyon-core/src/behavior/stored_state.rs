@@ -1,4 +1,5 @@
-use super::{Input, Marker};
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;

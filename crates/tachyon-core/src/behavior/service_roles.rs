@@ -1,5 +1,6 @@
 use crate::behavior::HttpClientSourceExt;
-use super::{Input, Marker};
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use std::path::Path;
 

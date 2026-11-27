@@ -188,7 +188,7 @@ mod tests {
         let visibility = dyckr::lexical::code_mask("py", source).code;
         let code = super::super::visible_code(source, visibility);
         let decorator = source.find("@Query()").unwrap_or_else(|| unreachable!());
-        let mut input = super::Input {
+        let mut input = dyckr::behavior_input::Input {
             path: std::path::Path::new("queries.py"),
             source,
             code,

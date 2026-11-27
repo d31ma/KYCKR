@@ -1,4 +1,4 @@
-use super::Input;
+use dyckr::behavior_input::Input;
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
 use dyckr::event_method::{EventMethod, EventParameter};
@@ -108,7 +108,7 @@ impl RubyBehaviors {
         source: &str,
         class: &str,
         method: &str,
-    ) -> Vec<super::gateway::TargetSignature> {
+    ) -> Vec<dyckr::gateway::TargetSignature> {
         let mask = dyckr::lexical::code_mask("rb", source);
         let code = Self::visible_code(source, &mask.code);
         let Some(start) = Self::class_start(&code, class) else {
@@ -133,7 +133,7 @@ impl RubyBehaviors {
             }
             let after_name = at + "def ".len() + method.len();
             let parameters = Self::parameter_names(&class_code[after_name..]);
-            signatures.push(super::gateway::TargetSignature {
+            signatures.push(dyckr::gateway::TargetSignature {
                 parameter_types: vec![String::new(); parameters.len()],
                 result_type: String::new(),
                 is_static: false,

@@ -1,4 +1,5 @@
-use super::{Input, Marker};
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -697,7 +698,7 @@ fn gateway_method_policy(
     for parameter in &method.parameters {
         parameter_types.push(parameter.type_source.as_str());
     }
-    let declaration = super::gateway::GatewayMethod {
+    let declaration = dyckr::gateway::GatewayMethod {
         owner,
         name: &method.name,
         language,
@@ -757,7 +758,7 @@ pub(super) fn target_signatures(
     source: &str,
     class: &str,
     method_name: &str,
-) -> Result<Vec<super::gateway::TargetSignature>, Failure> {
+) -> Result<Vec<dyckr::gateway::TargetSignature>, Failure> {
     let language = path
         .extension()
         .and_then(|value| value.to_str())
@@ -812,8 +813,8 @@ pub(super) fn target_signatures(
 }
 
 fn last_definition_only(
-    mut signatures: Vec<super::gateway::TargetSignature>,
-) -> Vec<super::gateway::TargetSignature> {
+    mut signatures: Vec<dyckr::gateway::TargetSignature>,
+) -> Vec<dyckr::gateway::TargetSignature> {
     match signatures.pop() {
         Some(last) => vec![last],
         None => Vec::new(),
@@ -823,7 +824,7 @@ fn last_definition_only(
 fn kotlin_expression_signature(
     input: &Input<'_>,
     at: usize,
-) -> Option<super::gateway::TargetSignature> {
+) -> Option<dyckr::gateway::TargetSignature> {
     let open = at + input.code[at..].find('(')?;
     let close = super::matching(&input.code, open, b'(', b')')?;
     let rest = &input.code[close + 1..];
@@ -836,7 +837,7 @@ fn kotlin_expression_signature(
     for parameter in parameters {
         parameter_types.push(parameter.type_source);
     }
-    Some(super::gateway::TargetSignature {
+    Some(dyckr::gateway::TargetSignature {
         parameter_types,
         result_type: result_type.to_owned(),
         is_static: false,
@@ -849,7 +850,7 @@ fn dart_expression_signature(
     input: &Input<'_>,
     at: usize,
     name: &str,
-) -> Option<super::gateway::TargetSignature> {
+) -> Option<dyckr::gateway::TargetSignature> {
     let open = at + input.code[at..].find('(')?;
     let close = super::matching(&input.code, open, b'(', b')')?;
     let rest = &input.code[close + 1..];
@@ -868,7 +869,7 @@ fn dart_expression_signature(
     for parameter in parameters {
         parameter_types.push(parameter.type_source);
     }
-    Some(super::gateway::TargetSignature {
+    Some(dyckr::gateway::TargetSignature {
         parameter_types,
         result_type: result_type.to_owned(),
         is_static,
@@ -888,12 +889,12 @@ fn signature_of(
     input: &Input<'_>,
     language: &str,
     method: &Method,
-) -> super::gateway::TargetSignature {
+) -> dyckr::gateway::TargetSignature {
     let mut parameter_types = Vec::new();
     for parameter in &method.parameters {
         parameter_types.push(parameter.type_source.clone());
     }
-    super::gateway::TargetSignature {
+    dyckr::gateway::TargetSignature {
         parameter_types,
         result_type: method.return_type.clone(),
         is_static: method.is_static,

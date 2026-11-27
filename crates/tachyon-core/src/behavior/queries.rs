@@ -1,4 +1,5 @@
-use super::{Input, Marker};
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};

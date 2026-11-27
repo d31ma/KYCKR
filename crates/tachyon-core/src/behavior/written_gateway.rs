@@ -1,5 +1,7 @@
-use super::gateway::{GatewayDeclaration, GatewayMethod, policy};
-use super::{Input, Marker};
+use dyckr::gateway::{GatewayDeclaration, GatewayMethod};
+use super::gateway::policy;
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use std::path::Path;
 

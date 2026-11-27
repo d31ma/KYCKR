@@ -1,4 +1,5 @@
-use super::{Input, Registration};
+use dyckr::behavior_input::Input;
+use super::Registration;
 
 pub(super) struct OwnContext;
 

@@ -1,4 +1,4 @@
-use super::super::Input;
+use dyckr::behavior_input::Input;
 use super::Type;
 use crate::Failure;
 
