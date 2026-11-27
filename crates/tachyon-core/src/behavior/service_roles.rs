@@ -104,7 +104,10 @@ impl ServiceRoles {
                 }
                 "NeedsAll" => {
                     needs_all = true;
-                    roles.required = Self::required_names(&input, &marker)?;
+                    roles.required =
+                        yckr_core::service_roles::required_names(&input, &marker, &|name| {
+                            crate::annotation_rules::AnnotationRules::no_arguments(name)
+                        })?;
                     if keeps_needs_all {
                         continue;
                     }
@@ -136,16 +139,6 @@ impl ServiceRoles {
         }
         roles.prototype = lifetime_is_prototype.unwrap_or(needs_all);
         Ok(roles)
-    }
-
-    fn required_names(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Failure> {
-        if !marker.arguments.trim().is_empty() {
-            return Err(input.failure(
-                marker.span.start,
-                crate::annotation_rules::AnnotationRules::no_arguments("NeedsAll"),
-            ));
-        }
-        Ok(vec![String::from("*")])
     }
 }
 
