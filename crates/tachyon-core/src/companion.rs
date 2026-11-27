@@ -28,13 +28,12 @@ mod kotlin_members_tests;
 pub(crate) use dyckr::kotlin_header::KotlinHeader;
 pub(crate) use dyckr::kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
-mod rust_collaborators;
 mod rust_construction;
 mod rust_model_type;
 mod rust_task_member;
 
 pub(crate) use csharp_model_type::CsharpModelType;
-use rust_collaborators::RustCollaborators;
+use dyckr::rust_collaborators::RustCollaborators;
 mod rust_graph;
 mod rust_held_fields;
 use rust_construction::RustConstruction;
@@ -48,23 +47,7 @@ use dyckr::owner_name::owner_name;
 
 
 
-fn authored_table(source_path: &str) -> Failure {
-    Failure::one(diagnostic(
-        1405,
-        "Native companions require an owned class or struct, not an authored member table.",
-        None,
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
-fn missing_constructor(source_path: &str, name: &str) -> Failure {
-    Failure::one(diagnostic(
-        1406,
-        format!("Companion struct '{name}' needs a constructor."),
-        Some("Add fn new() -> Self or implement Default.".into()),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
 
 pub(crate) fn owner_table(
@@ -239,7 +222,7 @@ fn rust_owner_table(
     };
     let mut members = rust_struct_fields(body);
 
-    let collaborators = RustCollaborators::declared_beside(&name, source);
+    let collaborators = dyckr::rust_collaborators::RustCollaborators::declared_beside(&name, source);
     members.retain(|member| !collaborators.holds(member.declared_type.as_deref()));
     let mut parameters = HashMap::new();
     for (header, impl_body) in blocks(source, "impl") {
@@ -478,7 +461,7 @@ use dyckr::modifiers::Modifiers;
 
 use dyckr::declares_table::declares_table;
 use dyckr::companion_syntax::*;
-use dyckr::companion_failures::{exposes_nothing, missing_type, unnamed_service};
+use dyckr::companion_failures::{authored_table, exposes_nothing, missing_constructor, missing_type, unnamed_service};
 pub(crate) use dyckr::companion_names::camel_case;
 
 use dyckr::declared_service::declared_service;
