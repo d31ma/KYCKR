@@ -2,6 +2,7 @@
 use super::{Prepared, prepare};
 use serde_json::Value;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 struct DescribedSource {
     extension: &'static str,

@@ -2,6 +2,7 @@ use super::{registry::NativeCompanionInput, rust_service_plan::RustServicePlan};
 use crate::Failure;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct RustPageGraph {
     source: String,

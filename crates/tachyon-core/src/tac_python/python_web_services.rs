@@ -14,6 +14,7 @@ use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct PythonWebServices;
 

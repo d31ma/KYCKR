@@ -5,6 +5,7 @@ use crate::route_types::{TypeText};
 use dyckr::shape::Shape;
 use serde_json::{Value, json};
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct PythonMembers;
 

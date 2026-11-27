@@ -730,6 +730,7 @@ fn marked_source(definition: &ServiceDefinition) -> Option<&Path> {
 }
 
 use dyckr::instance_name::instance_name;
+use crate::behavior::ServiceRolesExt;
 
 
 fn service_file_name(path: &Path, source: Option<&str>) -> Option<(String, &'static str)> {

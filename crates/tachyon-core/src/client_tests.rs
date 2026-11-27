@@ -6,6 +6,7 @@ use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use crate::behavior::ServiceRolesExt;
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct TestCase {

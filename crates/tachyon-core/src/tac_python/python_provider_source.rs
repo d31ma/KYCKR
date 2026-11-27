@@ -8,6 +8,7 @@ use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct PythonProviderSource {
     pub(super) path: PathBuf,

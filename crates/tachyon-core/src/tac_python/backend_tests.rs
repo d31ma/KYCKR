@@ -6,6 +6,7 @@ use crate::route_types::ModelTable;
 use serde_json::json;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 struct Project;
 

@@ -5,6 +5,7 @@ use crate::Failure;
 use crate::companion::{CsharpTaskAnswer, CsharpTaskResult};
 use crate::route_types::ModelTable;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct CsharpTaskModels;
 

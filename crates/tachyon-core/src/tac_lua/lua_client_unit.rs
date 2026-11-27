@@ -6,6 +6,7 @@ use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct LuaClientUnit;
 

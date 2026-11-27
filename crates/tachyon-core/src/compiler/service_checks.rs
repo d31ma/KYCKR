@@ -3,6 +3,7 @@ use dyckr::native_companion::NativeCompanion;
 use crate::template::{ServiceDefinition, ServiceRegistry};
 use std::fs;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct ServiceChecks;
 

@@ -2,6 +2,7 @@ use super::{Bridge, DartModels, Unit, failure, prepare};
 use crate::Failure;
 use std::collections::BTreeSet;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct PreparedService {
     pub(super) class: String,

@@ -4,6 +4,7 @@ use super::java_type_members::JavaTypeMembers;
 use super::java_type_models::JavaTypeModels;
 use crate::Failure;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct JavaComposedTypes;
 

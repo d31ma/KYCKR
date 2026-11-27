@@ -15,6 +15,7 @@ use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
+use crate::behavior::ServiceRolesExt;
 
 #[cfg(test)]
 mod dart_behavior_tests;

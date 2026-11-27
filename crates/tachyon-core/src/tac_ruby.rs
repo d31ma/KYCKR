@@ -19,6 +19,7 @@ pub(crate) use ruby_held_streams::RubyHeldStreams;
 use ruby_model_readers::RubyModelReaders;
 use runtime_sources::RubyRuntimeSources;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct RubyWebServices;
 

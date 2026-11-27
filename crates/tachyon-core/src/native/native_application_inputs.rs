@@ -4,6 +4,7 @@ use crate::template::ServiceDefinition;
 use std::io::Read as _;
 use std::path::Path;
 use tachyon_contracts::NativeTarget;
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct NativeApplicationInputs;
 

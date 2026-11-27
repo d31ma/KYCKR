@@ -7,6 +7,7 @@ use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct JavaServiceNeeds {
     page: Vec<(String, String, usize, bool)>,

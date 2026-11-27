@@ -13,6 +13,7 @@ use crate::fsharp_source::{
 use crate::model_sources::ModelSources;
 use crate::route_types::ModelTable;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct FsharpService;
 

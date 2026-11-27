@@ -60,7 +60,7 @@ pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 mod resilience;
 mod ruby;
 mod service_roles;
-pub(crate) use service_roles::ServiceRoles;
+pub(crate) use service_roles::{ServiceRoles, ServiceRolesExt};
 mod stored_state;
 pub(crate) use stored_state::StoredState;
 pub(crate) use dyckr::stored_state::SigilField;

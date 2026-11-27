@@ -9,6 +9,7 @@ use crate::behavior::HttpClientSourceExt;
 use crate::yon::Lowered;
 use std::fmt::Write as _;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct FsharpTestUnit;
 

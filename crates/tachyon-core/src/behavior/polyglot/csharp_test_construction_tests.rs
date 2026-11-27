@@ -1,6 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 struct CsharpConstructionFixture;
 

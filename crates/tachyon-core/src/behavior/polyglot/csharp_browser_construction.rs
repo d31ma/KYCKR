@@ -5,6 +5,7 @@ use dyckr::http_client_source::HttpClientSource;
 use crate::behavior::HttpClientSourceExt;
 use std::collections::BTreeSet;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct CsharpBrowserConstruction;
 

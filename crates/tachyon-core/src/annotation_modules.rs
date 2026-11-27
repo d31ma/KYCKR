@@ -24,6 +24,7 @@ mod shared_imports;
 mod test_configuration;
 use module_input::ModuleInput;
 use shared_imports::SharedImports;
+use crate::behavior::ServiceRolesExt;
 
 #[cfg(test)]
 mod csharp_test_helpers_tests;

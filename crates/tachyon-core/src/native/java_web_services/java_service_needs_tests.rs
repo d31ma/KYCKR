@@ -5,6 +5,7 @@ use super::java_service::JavaService;
 use super::java_service_needs::JavaServiceNeeds;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 struct NeedsFixture;
 

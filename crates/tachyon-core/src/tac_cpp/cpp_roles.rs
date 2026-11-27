@@ -2,6 +2,7 @@ use super::{CppFile, CppLifetime, CppMember};
 use crate::Failure;
 use std::collections::BTreeMap;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct CppRoles;
 

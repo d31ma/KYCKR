@@ -6,6 +6,7 @@ use crate::behavior::ServiceRoles;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpSource, FsharpView};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 #[derive(Default)]
 pub(super) struct FsharpServiceNeeds {

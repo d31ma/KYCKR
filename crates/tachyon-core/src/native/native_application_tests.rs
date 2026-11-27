@@ -4,6 +4,7 @@ use super::registry::NativeCompanionInput;
 use dyckr::one_test_per_case;
 use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct ApplicationLifetimeTests;
 

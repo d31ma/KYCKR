@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 type Need = (String, String, String, String, usize);
 

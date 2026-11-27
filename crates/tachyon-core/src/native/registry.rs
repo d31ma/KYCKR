@@ -7,6 +7,7 @@ use dyckr::native_companion::NativeCompanion;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 #[derive(Clone, Debug)]
 pub(super) struct NativeCompanionInput {

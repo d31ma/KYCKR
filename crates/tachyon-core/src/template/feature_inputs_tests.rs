@@ -1,6 +1,7 @@
 use super::{ClientViewRenderer, ComponentRegistry, Scope, ServiceRegistry, TemplateFrontend};
 use std::collections::BTreeSet;
 use std::path::Path;
+use crate::behavior::ServiceRolesExt;
 
 struct FeatureInputsTests;
 

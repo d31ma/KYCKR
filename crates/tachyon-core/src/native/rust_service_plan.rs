@@ -1,6 +1,7 @@
 use crate::Failure;
 use dyckr::event_module::EventModule;
 use std::path::{Path, PathBuf};
+use crate::behavior::ServiceRolesExt;
 
 pub(super) struct RustServicePlan {
     pub(super) path: PathBuf,

@@ -18,6 +18,7 @@ use java_web_apis::JavaWebApis;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use tea_vm_toolchain::TeaVmToolchain;
+use crate::behavior::ServiceRolesExt;
 
 mod java_browser_runtime;
 mod java_class_reader;

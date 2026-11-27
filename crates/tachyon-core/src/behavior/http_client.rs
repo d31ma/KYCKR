@@ -6,6 +6,7 @@ use serde_json::{Map, Value, json};
 use std::ops::Range;
 use std::path::Path;
 use crate::annotation_rules::AnnotationRulesExt;
+use crate::behavior::ServiceRolesExt;
 
 pub trait HttpClientSourceExt {
     fn class_path(
