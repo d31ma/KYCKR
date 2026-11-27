@@ -1,5 +1,6 @@
-use crate::annotation_layout::{brace_depth_after, masked_source};
+use crate::annotation_layout::masked_source;
 use std::path::Path;
+use yckr_core::declaration_names::brace_depth_after;
 
 pub(super) struct ExportedClass {
     pub(super) name: String,

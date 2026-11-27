@@ -252,7 +252,7 @@ fn validate_module(
     module: &EventModule,
     path: &Path,
 ) -> Result<Option<String>, Failure> {
-    let owner = crate::companion::owner_name(
+    let owner = yckr_core::owner_name::owner_name(
         companion_language(language),
         &module.source,
         &path.to_string_lossy(),

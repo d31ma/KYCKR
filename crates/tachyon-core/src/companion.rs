@@ -42,21 +42,10 @@ mod rust_graph;
 mod rust_held_fields;
 use rust_construction::RustConstruction;
 pub(crate) use rust_graph::RustGraph;
-pub(crate) use rust_model_type::RustModelType;
+pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
 use rust_task_member::RustTaskMember;
-
-pub(crate) fn owner_name(
-    language: CompanionLanguage,
-    source: &str,
-    source_path: &str,
-) -> Option<String> {
-    let wanted = declared_service(source_path, source);
-    if language == CompanionLanguage::Rust {
-        block_named(source, "struct", wanted.as_deref()).map(|(name, _)| name)
-    } else {
-        class_body_named(source, wanted.as_deref()).map(|(name, _)| name)
-    }
-}
+use yckr_core::owner_name::owner_name;
+pub(crate) use yckr_core::rust_model_type::{rust_read, rust_write};
 
 fn authored_table(source_path: &str) -> Failure {
     Failure::one(diagnostic(
@@ -518,32 +507,7 @@ pub(crate) use yckr_core::companion_names::camel_case;
 use yckr_core::companion_syntax::*;
 use yckr_core::declares_table::declares_table;
 
-fn declared_service(source_path: &str, source: &str) -> Option<String> {
-    let path = source_path.replace('\\', "/");
-    let (parent, file) = path.rsplit_once('/')?;
-    let role_parent = parent == "client/services"
-        || parent.starts_with("client/services/")
-        || parent.ends_with("/client/services")
-        || parent.contains("/client/services/");
-    if !role_parent {
-        return None;
-    }
-    let stem = match file.rsplit_once('.') {
-        Some((stem, _)) => stem,
-        None => file,
-    };
-    if ![stem.ends_with("Service"), file.ends_with("_service.rs")].contains(&true) {
-        return None;
-    }
-    Some(
-        crate::annotation_layout::ClassFileName::matching_declaration(
-            std::path::Path::new(&path),
-            source,
-        )
-        .filter(|name| name.ends_with("Service"))
-        .unwrap_or_else(|| stem.to_owned()),
-    )
-}
+use yckr_core::declared_service::declared_service;
 
 fn members(
     language: CompanionLanguage,
@@ -705,32 +669,6 @@ fn rust_arguments(parameters: &[String]) -> (String, String) {
         }
     }
     (bindings, passed.join(", "))
-}
-
-pub(crate) fn rust_read(kind: &str, expression: &str) -> String {
-    match kind {
-        "TacValue" => format!("({expression})"),
-        "f32" | "f64" => format!("TacValue::Float(f64::from({expression}))"),
-        "bool" => format!("TacValue::Flag({expression})"),
-        "String" | "&str" => format!("TacValue::Text(({expression}).to_string())"),
-        "()" => format!("{{ {expression}; TacValue::Null }}"),
-        _ if RustModelType::is_model(kind) => RustModelType::read(expression),
-        _ => format!("TacValue::Int(({expression}) as i64)"),
-    }
-}
-
-pub(crate) fn rust_write(kind: &str) -> Option<String> {
-    let conversion = match kind {
-        "TacValue" => String::from("value"),
-        "f32" => String::from("value.as_float() as f32"),
-        "f64" => String::from("value.as_float()"),
-        "bool" => String::from("value.as_flag()"),
-        "String" => String::from("value.as_text()"),
-        "&str" => return None,
-        _ if RustModelType::is_model(kind) => RustModelType::write(kind),
-        _ => format!("value.as_int() as {kind}"),
-    };
-    Some(conversion)
 }
 
 fn declaration(

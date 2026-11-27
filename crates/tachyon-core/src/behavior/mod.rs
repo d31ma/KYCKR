@@ -235,7 +235,7 @@ fn configuration_class(input: &Input<'_>, marker: &Marker, name: &str) -> Result
     {
         return Ok(before.rsplit('\n').next().is_none_or(str::is_empty));
     }
-    Ok(crate::annotation_layout::brace_depth_after(before, 0) == 0)
+    Ok(yckr_core::declaration_names::brace_depth_after(before, 0) == 0)
 }
 
 fn test_source_markers<'a>(

@@ -86,7 +86,7 @@ impl FolderRoleCheck {
     }
 
     fn misplaced_suffix(path: &Path, source: &str) -> Result<Option<Role>, Failure> {
-        let names = super::declaration_names_source(path, source)?;
+        let names = yckr_core::declaration_names::declaration_names_source(path, source)?;
         let parent = path
             .parent()
             .unwrap_or(Path::new(""))

@@ -505,7 +505,7 @@ fn java_lines(source: &str) -> Vec<(&str, JavaLine)> {
         } else if depth == 0 && code_text.starts_with("import ") {
             kind = JavaLine::OtherImport;
         }
-        depth = crate::annotation_layout::brace_depth_after(code, depth);
+        depth = yckr_core::declaration_names::brace_depth_after(code, depth);
         lines.push((line, kind));
     }
     lines
