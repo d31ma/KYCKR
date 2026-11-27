@@ -4,7 +4,6 @@ use dyckr::unicode_name::UnicodeName;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
-mod constructor_field_policy;
 mod csharp_browser_members;
 #[cfg(test)]
 mod csharp_browser_members_tests;
@@ -17,7 +16,6 @@ mod csharp_task_result;
 mod csharp_task_shape;
 mod fsharp_task_members;
 mod parameter_text;
-use constructor_field_policy::ConstructorFieldPolicy;
 use csharp_browser_members::CsharpBrowserMembers;
 pub(crate) use csharp_task_answer::CsharpTaskAnswer;
 pub(crate) use csharp_task_members::CsharpTaskMembers;
@@ -130,40 +128,11 @@ fn constructed_fields(
     );
     fields
         .into_iter()
-        .filter(|(_, kind)| ConstructorFieldPolicy::accepts(source_path, kind, needs_all))
+        .filter(|(_, kind)| dyckr::constructor_field_policy::ConstructorFieldPolicy::accepts(source_path, kind, needs_all))
         .collect()
 }
 
-fn swift_constructor(fields: &[(String, String)]) -> String {
-    let mut constructor = String::from("\ninit?(tacProps: [String: Any]) {\n");
-    for (name, kind) in fields {
-        let _ = writeln!(
-            constructor,
-            "guard let {name} = tachyonSwiftJSONValue(tacProps[\"{name}\"]) as? {kind} else {{ return nil }}\nself.{name} = {name}"
-        );
-    }
-    constructor.push_str("}\n");
-    constructor
-}
 
-fn kotlin_constructor(fields: &[(String, String)]) -> String {
-    let mut constructor = String::from(
-        "\ninternal constructor(tacProps: Map<String, Any?>?, tacPage: TacPageScope) {\n",
-    );
-    for (name, kind) in fields {
-        let value = format!("tacRequiredValue(tacProps, \"{name}\")");
-        let converted = match kind.as_str() {
-            "DocumentTitle" => String::from("tacPage.documentTitle"),
-            "Int" | "Long" | "Double" | "Float" | "Boolean" | "String" => {
-                format!("{value}.let {{ {} }}", kotlin_value(kind, "it"))
-            }
-            _ => kotlin_value(kind, &value),
-        };
-        let _ = writeln!(constructor, "this.{name} = {converted}");
-    }
-    constructor.push_str("}\n");
-    constructor
-}
 
 fn class_owner_table(
     language: CompanionLanguage,
@@ -1067,32 +1036,12 @@ fn csharp_entry(member: &Member) -> String {
     }
 }
 
-fn kotlin_value(kind: &str, value: &str) -> String {
-    match kind {
-        "Int" => format!("tacInt({value})"),
-        "Long" => format!("tacLong({value})"),
-        "Double" => format!("tacDouble({value})"),
-        "Boolean" => format!("tacBoolean({value})"),
-        "String" => format!("tacString({value})"),
-        _ => format!("tacRead<{kind}>({value})"),
-    }
-}
 
 
 use dyckr::lower_first::lower_first;
+use dyckr::companion_converters::{csharp_converter, kotlin_constructor, kotlin_value, swift_constructor};
 
 
-fn csharp_converter(kind: &str) -> &'static str {
-    match kind {
-        "int" => "Convert.ToInt32(value)",
-        "long" => "Convert.ToInt64(value)",
-        "double" | "float" => "Convert.ToDouble(value)",
-        "decimal" => "Convert.ToDecimal(value)",
-        "bool" => "Convert.ToBoolean(value)",
-        "object" => "value",
-        _ => "Convert.ToString(value)",
-    }
-}
 
 fn csharp_parameters(after_name: &str) -> Option<Vec<String>> {
     let mut kinds = Vec::new();
