@@ -1,6 +1,5 @@
 use super::{Input, Prepared};
 use crate::Failure;
-use crate::KyckrCode;
 use std::path::Path;
 
 pub(crate) struct ModelSchema;
@@ -11,14 +10,22 @@ impl ModelSchema {
     pub(crate) fn plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::lua_source::LuaView::of(path, source).map_or_else(
             || Self::other_plain(path, source),
-            |view| Self::lua_plain(&view, source),
+            |view| {
+                yckr_core::model_schema::ModelSchema::lua_plain(&view, source, &|p, s| {
+                    Self::native_plain(p, s)
+                })
+            },
         )
     }
 
     fn other_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::fsharp_source::FsharpView::of(path, source).map_or_else(
             || Self::native_plain(path, source),
-            |view| Self::fsharp_plain(&view, source),
+            |view| {
+                yckr_core::model_schema::ModelSchema::fsharp_plain(&view, source, &|p, s| {
+                    Self::native_plain(p, s)
+                })
+            },
         )
     }
 
@@ -37,24 +44,6 @@ impl ModelSchema {
         unsupported
             .then(|| yckr_core::model_schema::client_failure(path, source))
             .map_or(Ok(()), Err)
-    }
-
-    fn lua_plain(
-        view: &crate::lua_source::LuaView,
-        source: &str,
-    ) -> Result<Option<String>, Failure> {
-        let plain =
-            Self::native_plain(view.path(), view.text()).map_err(|error| view.failure(&error))?;
-        Ok(plain.map(|_| source.to_owned()))
-    }
-
-    fn fsharp_plain(
-        view: &crate::fsharp_source::FsharpView,
-        source: &str,
-    ) -> Result<Option<String>, Failure> {
-        let plain =
-            Self::native_plain(view.path(), view.text()).map_err(|error| view.failure(&error))?;
-        Ok(plain.map(|_| crate::fsharp_source::FsharpMarkers::strip(source)))
     }
 
     fn native_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
