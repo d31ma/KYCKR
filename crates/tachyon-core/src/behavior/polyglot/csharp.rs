@@ -1,6 +1,8 @@
 use dyckr::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
-use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
+use super::{Edit, Method, Module, Parameter, Type};
+use dyckr::polyglot::{concrete_edit};
+use dyckr::polyglot::{block, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 
@@ -20,7 +22,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
             entities.push_str(&dyckr::csharp::entity_line(type_declaration, entity));
         }
         if let Some(fields) = &type_declaration.constructor {
-            edits.push(constructor_edit(type_declaration, fields)?);
+            edits.push(dyckr::csharp::constructor_edit(type_declaration, fields)?);
         }
         if let Some(unit) = polyglot_unit(type_declaration) {
             edits.push(Edit {
@@ -37,7 +39,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
                 ),
             });
         }
-        let methods = lower_methods(module, type_declaration, &mut edits)?;
+        let methods = dyckr::csharp::lower_methods(module, type_declaration, &mut edits, &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p))?;
         registrations.insert(
             type_declaration.name.clone(),
             serde_json::json!({"cache": type_declaration.cache, "methods": methods}),
@@ -52,7 +54,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
         &entities,
         &policies,
     );
-    generated.push_str(CsharpErrorBody::reader(module));
+    generated.push_str(dyckr::csharp::CsharpErrorBody::reader(module));
     generated.push_str(super::super::testing::unit_helper(
         &module.types,
         super::super::TestAssert::CSHARP,
@@ -60,20 +62,6 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
     render(module, edits, &generated)
 }
 
-struct CsharpErrorBody;
-
-impl CsharpErrorBody {
-    const READER: &'static str = "TryReadBody";
-    const SOURCE: &'static str = "public sealed partial class BehaviorError {\n    public bool TryReadBody<T>(out T model) => TacModels.ReadErrorBody(Body?.ToString(), out model);\n}\n";
-
-    fn reader(module: &Module) -> &'static str {
-        let wanted = [
-            module.environment == "tac",
-            module.source.contains(Self::READER),
-        ] == [true, true];
-        ["", Self::SOURCE][usize::from(wanted)]
-    }
-}
 
 pub(super) fn runtime(
     module_id: &str,
@@ -103,58 +91,6 @@ pub(super) fn runtime(
 
 
 
-fn constructor_edit(type_declaration: &Type, fields: &[String]) -> Result<Edit, String> {
-    let parameters = dyckr::csharp::constructor_parameters(type_declaration, fields)?;
-    let mut assignments = Vec::new();
-    for name in fields {
-        assignments.push(format!("this.{name} = {name};"));
-    }
-    let assignments = assignments.join(" ");
-    let declarations = declared_fields(type_declaration, |field| {
-        format!("\nreadonly {} {};", field.type_source, field.name)
-    });
-    Ok(Edit {
-        range: type_declaration.body.start..type_declaration.body.start,
-        replacement: format!(
-            "{declarations}\npublic {}({parameters}) {{ {assignments} }}\n",
-            type_declaration.name
-        ),
-    })
-}
-
-
-fn lower_methods(
-    module: &Module,
-    type_declaration: &Type,
-    edits: &mut Vec<Edit>,
-) -> Result<Map<String, Value>, String> {
-    let mut methods = Map::new();
-    edits.extend(public_members(type_declaration));
-    for method in &type_declaration.methods {
-        if method.metadata.is_empty() {
-            continue;
-        }
-        if let Some(replacement) = dyckr::csharp::written_body(method)? {
-            edits.push(Edit {
-                range: method.body.clone(),
-                replacement: block(method, &replacement),
-            });
-            continue;
-        }
-        let mut prefix = dyckr::csharp::validation_prefix(method)?;
-        if let Some(policy) = method.metadata.get("pageable") {
-            prefix.push_str(&dyckr::csharp::pageable_line(method, policy)?);
-        }
-        let body = &module.source[method.body.clone()];
-        let replacement = dyckr::csharp::method_body(type_declaration, method, &prefix, body, &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p))?;
-        edits.push(Edit {
-            range: method.body.clone(),
-            replacement: block(method, &replacement),
-        });
-        methods.insert(method.name.clone(), Value::Object(method.metadata.clone()));
-    }
-    Ok(methods)
-}
 
 
 
@@ -166,16 +102,8 @@ fn lower_methods(
 
 
 
-fn public_members(type_declaration: &Type) -> impl Iterator<Item = Edit> + '_ {
-    type_declaration
-        .methods
-        .iter()
-        .filter(|method| method.declared)
-        .map(|method| Edit {
-            range: method.signature.start..method.signature.start,
-            replacement: "public ".to_owned(),
-        })
-}
+
+
 
 
 

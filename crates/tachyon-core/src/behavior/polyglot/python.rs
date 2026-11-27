@@ -1,6 +1,8 @@
 use super::super::testing::{Unit, polyglot_unit};
 use super::typed_answer::TypedAnswer;
-use super::{Edit, Method, Module, Type, concrete_edit, render};
+use super::{Edit, Method, Module, Type};
+use dyckr::polyglot::{concrete_edit};
+use dyckr::polyglot::{render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;

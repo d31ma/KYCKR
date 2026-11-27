@@ -1,6 +1,7 @@
 use super::rust_async_client::RustAsyncClient;
 use super::rust_test_construction::RustTestConstruction;
-use super::{Edit, Method, Module, Type, block, context_type, render};
+use super::{Edit, Method, Module, Type, context_type};
+use dyckr::polyglot::{block, render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;

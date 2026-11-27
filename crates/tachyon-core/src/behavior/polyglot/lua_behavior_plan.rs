@@ -1,5 +1,6 @@
 use super::ruby::RubyLowering;
-use super::{LuaBehaviorMethod, Method, Module, Prepared, render};
+use super::{LuaBehaviorMethod, Method, Module, Prepared};
+use dyckr::polyglot::{render};
 use crate::Failure;
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;

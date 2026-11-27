@@ -1,6 +1,8 @@
 use dyckr::mapper::Plan;
 use super::super::testing::Unit;
-use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
+use super::{Edit, Method, Module, Type};
+use dyckr::polyglot::{concrete_edit};
+use dyckr::polyglot::{block, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
 use kotlin_async_client::KotlinAsyncClient;
 use serde_json::Value;

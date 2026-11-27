@@ -1,7 +1,8 @@
 use dyckr::call_style::CallStyle;
 use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
-use super::{Edit, Method, Module, Type, render};
+use super::{Edit, Method, Module, Type};
+use dyckr::polyglot::{render};
 use dyckr::go_source::GoFile;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
