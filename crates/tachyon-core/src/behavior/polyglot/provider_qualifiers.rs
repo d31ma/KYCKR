@@ -6,7 +6,6 @@ pub(crate) struct ProviderQualifiers;
 
 impl ProviderQualifiers {
     pub(crate) fn read(path: &Path, source: &str, class: &str) -> Result<Value, Failure> {
-        let prepared = super::prepare(path, source, "tac")?;
-        Ok(dyckr::provider_qualifiers::ProviderQualifiers::read(prepared.as_ref(), class))
+        dyckr::provider_qualifiers::ProviderQualifiers::read_source(path, source, class, &|p, s, e| super::prepare(p, s, e))
     }
 }
