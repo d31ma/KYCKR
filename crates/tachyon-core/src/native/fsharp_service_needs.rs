@@ -78,7 +78,7 @@ impl FsharpServiceNeeds {
     }
 
     fn is_fsharp(item: &NativeCompanionInput) -> bool {
-        FsharpSource::is_fsharp(&item.source)
+        yckr_core::fsharp_syntax::is_fsharp(&item.source)
     }
 
     fn add(&mut self, item: &NativeCompanionInput) -> Result<(), Failure> {

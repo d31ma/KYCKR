@@ -67,7 +67,7 @@ impl HelperCallers {
     }
 
     fn graph_of(entry: &Path, source: &str) -> Result<crate::behavior::CsharpHelperGraph, Failure> {
-        if !crate::fsharp_source::FsharpSource::is_fsharp(entry) {
+        if !yckr_core::fsharp_syntax::is_fsharp(entry) {
             return crate::behavior::CsharpHelperGraph::read(entry, source);
         }
         let view = crate::fsharp_source::FsharpView::tac(entry, source);

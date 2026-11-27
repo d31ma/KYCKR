@@ -20,7 +20,7 @@ impl FsharpTacHelpers {
     }
 
     fn wanted(path: &Path) -> bool {
-        FsharpSource::is_fsharp(path)
+        yckr_core::fsharp_syntax::is_fsharp(path)
             && yckr_core::realm::Realm::of(path) == Some(yckr_core::realm::Realm::Tac)
     }
 

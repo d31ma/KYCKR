@@ -14,7 +14,7 @@ impl FramePrefix {
     const HEX_RADIX: u32 = 16;
 
     pub(in crate::handler) fn of(source: &HandlerSource) -> Self {
-        let lua = crate::lua_source::LuaSource::is_lua(Path::new(source.relative_path()));
+        let lua = yckr_core::lua_syntax::is_lua(Path::new(source.relative_path()));
         [Self::Binary, Self::Hex][usize::from(lua)]
     }
 

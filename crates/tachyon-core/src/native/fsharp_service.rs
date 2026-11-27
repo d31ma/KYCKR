@@ -29,7 +29,7 @@ impl FsharpService {
         other: impl FnOnce() -> Result<String, Failure>,
     ) -> Result<String, Failure> {
         Some(item)
-            .filter(|item| FsharpSource::is_fsharp(&item.source))
+            .filter(|item| yckr_core::fsharp_syntax::is_fsharp(&item.source))
             .map_or_else(other, |item| Self::body((item, needs), authored))
     }
 

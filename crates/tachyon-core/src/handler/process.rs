@@ -831,7 +831,7 @@ impl HandlerSupervisor {
     fn pipes_resources(source: &HandlerSource, direct_protocol: bool) -> bool {
         let path = Path::new(source.relative_path());
         let framed = [
-            crate::lua_source::LuaSource::is_lua(path),
+            yckr_core::lua_syntax::is_lua(path),
             yckr_core::cpp_source::CppSource::is_cpp(path),
         ]
         .contains(&true);

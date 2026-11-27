@@ -925,9 +925,9 @@ fn lower_annotated_source(
     contents: &str,
     has_modules: bool,
 ) -> Result<LoweredEntry, Failure> {
-    let lowered = if crate::fsharp_source::FsharpSource::is_fsharp(relative_source) {
+    let lowered = if yckr_core::fsharp_syntax::is_fsharp(relative_source) {
         crate::fsharp_source::FsharpYon::lower(relative_source, contents, Some(models_root))?
-    } else if crate::lua_source::LuaSource::is_lua(relative_source) {
+    } else if yckr_core::lua_syntax::is_lua(relative_source) {
         crate::lua_source::LuaYon::lower(relative_source, contents, Some(models_root))?
     } else if yckr_core::cpp_source::CppSource::is_cpp(relative_source) {
         Some(crate::yon_cpp::CppYon::lower(
@@ -2812,7 +2812,7 @@ fn language(
         let cache = handler_cache(project, portable)?;
         return prepare_php(&cache, portable, bytes).map(prepared_resolution);
     }
-    if crate::lua_source::LuaSource::is_lua(source) {
+    if yckr_core::lua_syntax::is_lua(source) {
         let cache = handler_cache(project, portable)?;
         return prepare_lua(&cache, portable, bytes).map(prepared_resolution);
     }
@@ -2828,7 +2828,7 @@ fn language(
         let cache = handler_cache(project, portable)?;
         return GroovyHandler::compile(bytes, portable, &cache).map(prepared_resolution);
     }
-    if crate::fsharp_source::FsharpSource::is_fsharp(source) {
+    if yckr_core::fsharp_syntax::is_fsharp(source) {
         let cache = handler_cache(project, portable)?;
         return FsharpHandler::compile(bytes, portable, &cache, &models.separate_files())
             .map(prepared_resolution);

@@ -49,12 +49,6 @@ impl LuaSource {
     pub(crate) const RUNTIME: &'static str = "lua";
     const SYNTAX: &'static str = "rb";
 
-    pub(crate) fn is_lua(source: &Path) -> bool {
-        source.extension().is_some_and(|extension| {
-            extension.eq_ignore_ascii_case(yckr_core::lua_syntax::EXTENSION)
-        })
-    }
-
     pub(crate) fn syntax(extension: &str) -> &str {
         Self::syntax_of(extension)
     }
