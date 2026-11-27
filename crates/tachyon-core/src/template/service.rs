@@ -730,14 +730,7 @@ fn marked_source(definition: &ServiceDefinition) -> Option<&Path> {
     Some(path)
 }
 
-pub(crate) fn instance_name(class: &str) -> String {
-    let stem = class.strip_suffix("Service").unwrap_or(class);
-    let mut characters = stem.chars();
-    let Some(first) = characters.next() else {
-        return String::new();
-    };
-    first.to_ascii_lowercase().to_string() + characters.as_str()
-}
+use yckr_core::instance_name::instance_name;
 
 fn service_file_name(path: &Path, source: Option<&str>) -> Option<(String, &'static str)> {
     let declared =

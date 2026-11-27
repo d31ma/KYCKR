@@ -77,10 +77,11 @@ pub(crate) use model::{
     AttributeValue, HydrationPolicy, TemplateAttribute, TemplateNode, TemplateNodeKind,
     TemplateProgram, TextPart, is_trivia,
 };
-pub(crate) use service::{ServiceDefinition, ServiceRegistry, instance_name};
+pub(crate) use service::{ServiceDefinition, ServiceRegistry};
 pub(crate) use service_reach::ServiceReach;
 pub(crate) use shipped_script::ShippedScript;
 pub(crate) use view_member_check::ViewMemberCheck;
 pub(crate) use view_remote_check::ViewRemoteCheck;
+pub(crate) use yckr_core::instance_name::instance_name;
 
 pub(crate) use required_fields::RequiredFields;

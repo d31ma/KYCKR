@@ -1,12 +1,12 @@
 use super::kotlin_held_streams::KotlinHeldStreams;
 use crate::{
     Failure,
-    companion::CompanionLanguage,
     events::{EventListener, EventType, HeldStreams},
     project::NativeCompanion,
 };
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::companion_language::CompanionLanguage;
 use yckr_core::event_method::EventMethod;
 use yckr_core::event_module::EventModule;
 use yckr_core::sorted_json::SortedJson;

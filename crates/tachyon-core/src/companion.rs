@@ -434,27 +434,7 @@ struct Member {
     asynchronous: bool,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum CompanionLanguage {
-    Swift,
-    Kotlin,
-    CSharp,
-    CSharpBrowser,
-    Rust,
-}
-
-impl CompanionLanguage {
-    pub(crate) fn for_web(self, web: bool) -> Self {
-        self.browser_selection(web)
-    }
-
-    fn browser_selection(self, web: bool) -> Self {
-        match (self, web) {
-            (Self::CSharp, true) => Self::CSharpBrowser,
-            _ => self,
-        }
-    }
-}
+use yckr_core::companion_language::CompanionLanguage;
 
 impl Member {
     fn is_runtime_resource(annotation: &str) -> bool {

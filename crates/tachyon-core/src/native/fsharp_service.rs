@@ -6,13 +6,13 @@ use super::fsharp_task_results::FsharpTaskResults;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::behavior::{DetachedCsharp, ServiceRoles};
-use crate::companion::CompanionLanguage;
 use crate::fsharp_source::{
     FieldNeeds, FsharpAnswer, FsharpBehaviors, FsharpMarkers, FsharpSource, FsharpView,
 };
 use crate::model_sources::ModelSources;
 use crate::route_types::ModelTable;
 use std::path::Path;
+use yckr_core::companion_language::CompanionLanguage;
 
 pub(super) struct FsharpService;
 
