@@ -29,8 +29,8 @@ pub(crate) use gateway::{
 };
 pub(crate) use polyglot::{
     CsharpHelperGraph, DetachedCsharp, HelperRole, JavaBuiltins, KotlinBuiltins, LuaBehaviorMethod,
-    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedType, ProviderQualifiers, PythonMembers,
-    SwiftPlatform, gateway_unit_runtime,
+    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt, PlannedType,
+    ProviderQualifiers, PythonMembers, SwiftPlatform, gateway_unit_runtime,
 };
 pub(crate) use written_gateway::WrittenGateway;
 pub(crate) use yckr_core::gateway::{GatewayDeclaration, GatewayTarget, TargetSignature};

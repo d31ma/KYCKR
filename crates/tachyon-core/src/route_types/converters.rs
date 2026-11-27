@@ -1,4 +1,5 @@
 use crate::KyckrCode;
+use crate::behavior::PlannedMethodExt;
 use crate::companion::RustModelTypeExt;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
