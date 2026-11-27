@@ -2,6 +2,7 @@ use dyckr::route_types::model_files::{ModelFolder, ModelParser};
 use dyckr::route_types::{Model, ModelField, ModelTable, Shape};
 use dyckr::ascii_name::AsciiName;
 use dyckr::declarations::Declarations;
+use crate::companion::RustModelTypeExt;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;

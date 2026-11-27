@@ -95,7 +95,7 @@ impl RustImports {
         let mut attributed = false;
         for line in masked.split_inclusive('\n') {
             Self::add_range(masked, (line, offset), (depth, attributed), &mut ranges);
-            depth = crate::annotation_layout::brace_depth_after(line, depth);
+            depth = dyckr::declaration_names::brace_depth_after(line, depth);
             attributed = line.trim_start().starts_with("#[");
             offset += line.len();
         }

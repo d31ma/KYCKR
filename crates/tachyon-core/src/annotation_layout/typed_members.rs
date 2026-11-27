@@ -32,7 +32,7 @@ impl TypedMembers {
         for line in code.split_inclusive('\n') {
             let in_class_body = depth == Self::CLASS_BODY_DEPTH;
             found.extend(Self::untyped_member_at(line, in_class_body, offset));
-            depth = super::brace_depth_after(line, depth);
+            depth = dyckr::declaration_names::brace_depth_after(line, depth);
             offset += line.len();
         }
         found.first().copied()

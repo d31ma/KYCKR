@@ -32,7 +32,7 @@ impl MarkerLine {
     }
 
     fn depth_after(form: ContractForm, line: &str, depth: usize) -> usize {
-        crate::annotation_layout::brace_depth_after(line, depth) * usize::from(!form.is_indented())
+        dyckr::declaration_names::brace_depth_after(line, depth) * usize::from(!form.is_indented())
     }
 
     fn is_candidate(form: ContractForm, line: &str, top: bool) -> bool {

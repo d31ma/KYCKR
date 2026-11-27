@@ -1,4 +1,5 @@
-use crate::annotation_layout::{brace_depth_after, masked_source};
+use dyckr::declaration_names::brace_depth_after;
+use crate::annotation_layout::masked_source;
 use dyckr::failure::{Failure, diagnostic, source_span};
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};

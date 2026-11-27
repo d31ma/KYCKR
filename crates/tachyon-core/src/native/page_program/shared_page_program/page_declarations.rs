@@ -24,7 +24,7 @@ impl PageDeclarations {
     fn with_line(mut self, line: &str, code: &str) -> Self {
         self.current.push_str(line);
         self.opened |= code.contains('{');
-        self.depth = crate::annotation_layout::brace_depth_after(code, self.depth);
+        self.depth = dyckr::declaration_names::brace_depth_after(code, self.depth);
         if [self.depth == 0, self.opened] == [true, true] {
             self.finished.push(std::mem::take(&mut self.current));
             self.opened = false;
