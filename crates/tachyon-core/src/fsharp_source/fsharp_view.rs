@@ -141,11 +141,10 @@ impl FsharpView {
     }
 
     fn with_fsharp_attributes(mut text: String) -> String {
-        for rule in crate::annotation_rules::AnnotationRules::rules() {
-            let csharp = format!("[{}]", rule.name);
-            text = text.replace(&csharp, &format!("[<{}>]", rule.name));
-        }
-        text
+        let rules: Vec<&'static str> = crate::annotation_rules::AnnotationRules::rules()
+            .map(|rule| rule.name)
+            .collect();
+        yckr_core::fsharp_view::with_fsharp_attributes(text, &rules)
     }
 
     fn span(&self, span: &SourceSpan) -> SourceSpan {
