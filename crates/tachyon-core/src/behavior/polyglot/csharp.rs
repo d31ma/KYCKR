@@ -149,7 +149,10 @@ fn lower_methods(
             prefix.push_str(&yckr_core::csharp::pageable_line(method, policy)?);
         }
         let body = &module.source[method.body.clone()];
-        let replacement = method_body(type_declaration, method, &prefix, body)?;
+        let replacement =
+            yckr_core::csharp::method_body(type_declaration, method, &prefix, body, &|t, m, p| {
+                super::csharp_model_exchange::CsharpModelExchange::body(t, m, p)
+            })?;
         edits.push(Edit {
             range: method.body.clone(),
             replacement: block(method, &replacement),
@@ -157,34 +160,6 @@ fn lower_methods(
         methods.insert(method.name.clone(), Value::Object(method.metadata.clone()));
     }
     Ok(methods)
-}
-
-fn method_body(
-    type_declaration: &Type,
-    method: &Method,
-    prefix: &str,
-    body: &str,
-) -> Result<String, String> {
-    if let Some(body) =
-        super::csharp_model_exchange::CsharpModelExchange::body(type_declaration, method, prefix)
-    {
-        return Ok(body);
-    }
-    if yckr_core::csharp::is_validation_only(method) {
-        return yckr_core::csharp::validation_only_body(method, prefix, body);
-    }
-    if yckr_core::csharp::is_declared_exchange(method) {
-        return yckr_core::csharp::declared_exchange(type_declaration, method, prefix);
-    }
-    if yckr_core::csharp::uses_invocation(method) {
-        return yckr_core::csharp::invocation_body(type_declaration, method, prefix, body);
-    }
-    if method.return_type.trim() == "void" {
-        return Err("C# Pageable methods must return a value".to_owned());
-    }
-    Ok(format!(
-        "\n{prefix}return this.behaviors.Paginate(() => {{ {body} }});\n"
-    ))
 }
 
 fn public_members(type_declaration: &Type) -> impl Iterator<Item = Edit> + '_ {
