@@ -29,7 +29,7 @@ mod dart_test_construction;
 mod detached_csharp;
 pub(crate) use detached_csharp::DetachedCsharp;
 mod planned_method;
-pub(crate) use planned_method::PlannedMethod;
+pub(crate) use planned_method::{PlannedMethod, PlannedMethodExt};
 pub(crate) use dyckr::planned_type::PlannedType;
 use dyckr::prepared::Prepared;
 mod go;

@@ -1,19 +1,9 @@
-use serde_json::{Map, Value};
+pub(crate) use dyckr::planned_method::PlannedMethod;
+use crate::Failure;
+use serde_json::Value;
 
-#[derive(Clone, Debug)]
-pub(crate) struct PlannedMethod {
-    pub(crate) owner: String,
-    pub(crate) name: String,
-    pub(crate) line: usize,
-    pub(crate) parameters: Vec<String>,
-    pub(crate) metadata: Map<String, Value>,
-    pub(crate) declared: bool,
-    pub(crate) asynchronous: bool,
-    pub(crate) mapped_argument: Option<usize>,
-}
-
-impl PlannedMethod {
-    pub(crate) fn rust_mapping_types(
+pub(crate) trait PlannedMethodExt {
+    fn rust_mapping_types(
         path: &std::path::Path,
         source: &str,
     ) -> Result<Vec<String>, crate::Failure> {
@@ -41,7 +31,7 @@ impl PlannedMethod {
         }
     }
 
-    fn method_mapping_types(method: &super::Method) -> Vec<String> {
+    fn method_mapping_types(method: &dyckr::behavior_module::Method) -> Vec<String> {
         method
             .metadata
             .get("mapping")
@@ -53,9 +43,11 @@ impl PlannedMethod {
                     .iter()
                     .map(|parameter| parameter.type_source.clone())
                     .chain(std::iter::once(result.to_owned()))
-                    .filter(|kind| crate::companion::RustModelType::is_model(kind))
+                    .filter(|kind| dyckr::rust_model_type::RustModelType::is_model(kind))
                     .collect()
             })
             .unwrap_or_default()
     }
 }
+
+impl PlannedMethodExt for PlannedMethod {}
