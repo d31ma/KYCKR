@@ -26,7 +26,7 @@ pub(super) fn lower(module: &Module, page: Option<&JavaPageRuntime>) -> Result<S
         || sections.fill_runtime(&module.module_id, &module.environment),
         |page| page.fill_runtime(&module.environment),
     );
-    runtime.push_str(super::JavaBuiltins::NONE);
+    runtime.push_str(dyckr::java_builtins::JavaBuiltins::NONE);
     runtime.push_str(super::super::testing::unit_helper(
         &module.types,
         super::super::TestAssert::JAVA,

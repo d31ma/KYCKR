@@ -59,7 +59,7 @@ impl JavaBrowserRuntime {
     ];
 
     pub(super) fn adapt(lowered: &str) -> String {
-        let browser = crate::behavior::JavaBuiltins::in_browser(lowered, Self::BUILTINS);
+        let browser = dyckr::java_builtins::JavaBuiltins::in_browser(lowered, Self::BUILTINS);
         Self::TEA_VM_SWAPS
             .iter()
             .chain(&Self::REGEX_FREE_SWAPS)

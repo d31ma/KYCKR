@@ -77,7 +77,7 @@ impl StoredState {
 
     fn visible_name(language: &str, name: &str) -> String {
         match language {
-            "cs" | "go" => crate::companion::lower_first(name),
+            "cs" | "go" => dyckr::lower_first::lower_first(name),
             "rs" | "rb" | "py" => crate::companion::camel_case(name),
             _ => name.to_owned(),
         }

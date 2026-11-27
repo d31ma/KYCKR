@@ -166,7 +166,7 @@ impl RequiredFields {
             return names.collect();
         }
         names
-            .map(|name| crate::companion::lower_first(&name))
+            .map(|name| dyckr::lower_first::lower_first(&name))
             .collect()
     }
 
@@ -228,10 +228,10 @@ impl RequiredFields {
     ) -> bool {
         field.marked
             || Self::injected_by_name(&field.name, injectable)
-            || field.name == crate::companion::lower_first(Self::PUBLISHER)
+            || field.name == dyckr::lower_first::lower_first(Self::PUBLISHER)
             || local_classes
                 .iter()
-                .any(|class| crate::companion::lower_first(class) == field.name)
+                .any(|class| dyckr::lower_first::lower_first(class) == field.name)
             || field
                 .type_name
                 .split(|character: char| !Self::is_word_character(character))
@@ -299,7 +299,7 @@ impl RequiredFields {
             let mut words = line.split_whitespace();
             if let (true, Some(name), Some(type_name)) = (marked, words.next(), words.next()) {
                 fields.push(DeclaredField {
-                    name: crate::companion::lower_first(name),
+                    name: dyckr::lower_first::lower_first(name),
                     type_name: type_name.to_owned(),
                     marked: false,
                 });

@@ -379,7 +379,7 @@ impl ServiceRegistry {
         Ok(classes
             .into_iter()
             .flatten()
-            .flat_map(|class| [crate::companion::lower_first(&class), class])
+            .flat_map(|class| [dyckr::lower_first::lower_first(&class), class])
             .collect())
     }
 
@@ -388,7 +388,7 @@ impl ServiceRegistry {
             Self::folder_classes(project_root, Self::REMOTE_ROOT, Self::remote_file_class)?;
         Ok(classes
             .into_iter()
-            .map(|class| (crate::companion::lower_first(&class), class))
+            .map(|class| (dyckr::lower_first::lower_first(&class), class))
             .collect())
     }
 

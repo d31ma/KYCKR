@@ -1386,13 +1386,8 @@ pub(crate) fn camel_case(value: &str) -> String {
     output
 }
 
-pub(crate) fn lower_first(value: &str) -> String {
-    let mut characters = value.chars();
-    let Some(first) = characters.next() else {
-        return String::new();
-    };
-    first.to_lowercase().collect::<String>() + characters.as_str()
-}
+use dyckr::lower_first::lower_first;
+
 
 fn csharp_converter(kind: &str) -> &'static str {
     match kind {
