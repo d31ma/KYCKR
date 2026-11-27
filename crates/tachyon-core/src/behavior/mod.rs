@@ -1218,7 +1218,7 @@ fn autowired_field(
     if !marker.arguments.trim().is_empty() {
         return Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::no_arguments("Needs"),
+            dyckr::annotation_rule::AnnotationRules::no_arguments("Needs"),
         ));
     }
     let fields = registration.constructor.get_or_insert_with(Vec::new);
@@ -1284,7 +1284,7 @@ fn flag_without_arguments(input: &Input<'_>, marker: &Marker) -> Result<Value, F
     }
     Err(input.failure(
         marker.span.start,
-        crate::annotation_rules::AnnotationRules::no_arguments(&marker.name),
+        dyckr::annotation_rule::AnnotationRules::no_arguments(&marker.name),
     ))
 }
 
@@ -1342,7 +1342,7 @@ fn class_value(
             if !marker.arguments.trim().is_empty() {
                 return Err(input.failure(
                     marker.span.start,
-                    crate::annotation_rules::AnnotationRules::no_arguments("Setup"),
+                    dyckr::annotation_rule::AnnotationRules::no_arguments("Setup"),
                 ));
             }
             Value::Bool(true)
@@ -1379,7 +1379,7 @@ fn class_value(
         _ => {
             return Err(input.failure(
                 marker.span.start,
-                crate::annotation_rules::AnnotationRules::belongs(&marker.name),
+                dyckr::annotation_rule::AnnotationRules::belongs(&marker.name),
             ));
         }
     })
@@ -1626,7 +1626,7 @@ fn method_policy(
         "Gateway" => gateway_method_policy(input, method, marker, owner),
         _ => Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::belongs(&marker.name),
+            dyckr::annotation_rule::AnnotationRules::belongs(&marker.name),
         )),
     }
 }
@@ -2228,6 +2228,7 @@ fn exchange_policy(
     Ok(policy)
 }
 use dyckr::safe_path::{decode_path, safe_path};
+use crate::annotation_rules::AnnotationRulesExt;
 
 
 
@@ -2360,7 +2361,7 @@ fn validate_class_members(input: &Input<'_>, registration: &Registration) -> Res
             .unwrap_or("js");
         return Err(input.failure(
             registration.start,
-            crate::annotation_rules::AnnotationRules::needs_all_constructor(language),
+            dyckr::annotation_rule::AnnotationRules::needs_all_constructor(language),
         ));
     }
     if input

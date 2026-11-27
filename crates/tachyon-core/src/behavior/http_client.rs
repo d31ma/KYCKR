@@ -5,6 +5,7 @@ use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 use std::path::Path;
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub trait HttpClientSourceExt {
     fn class_path(
@@ -567,7 +568,7 @@ impl<'a> SourceText<'a> {
         if self.extension == "py" {
             return Err(self.failure(
                 at,
-                crate::annotation_rules::AnnotationRules::python_parameter(written),
+                dyckr::annotation_rule::AnnotationRules::python_parameter(written),
             ));
         }
         let mut end = prefix.len() + length;

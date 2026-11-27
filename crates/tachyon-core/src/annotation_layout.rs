@@ -2,6 +2,7 @@ use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::LuaView;
 use std::path::Path;
+use crate::annotation_rules::AnnotationRulesExt;
 
 mod annotation_validation;
 mod authored_dom_guard;
@@ -420,12 +421,12 @@ struct Input<'a> {
 impl<'a> Input<'a> {
     fn validate_source(path: &Path, source: &str) -> Result<(), Failure> {
         let blanked = Self::validate_layout(path, source)?;
-        crate::annotation_rules::AnnotationRules::check(path, &blanked)
+        dyckr::annotation_rule::AnnotationRules::check(path, &blanked)
     }
 
     fn validate_lua_shadow(path: &Path, source: &str) -> Result<(), Failure> {
         let blanked = Self::validate_layout(path, source)?;
-        crate::annotation_rules::AnnotationRules::check_lua_shadow(path, &blanked)
+        dyckr::annotation_rule::AnnotationRules::check_lua_shadow(path, &blanked)
     }
 
     fn validate_layout(path: &Path, source: &str) -> Result<String, Failure> {

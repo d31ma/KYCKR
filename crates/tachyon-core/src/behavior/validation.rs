@@ -3,6 +3,7 @@ use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) fn constraint(name: &str) -> bool {
     matches!(name, "Required" | "NotEmpty" | "Length" | "Min" | "Max")
@@ -60,7 +61,7 @@ fn identifier_field(
     if !marker.arguments.trim().is_empty() {
         return Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::no_arguments("Id"),
+            dyckr::annotation_rule::AnnotationRules::no_arguments("Id"),
         ));
     }
     let field = field_name(input, marker, language)?;
@@ -252,7 +253,7 @@ pub(super) fn schema(input: &Input<'_>, marker: &Marker) -> Result<Value, Failur
     if !marker.arguments.trim().is_empty() {
         return Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::no_arguments("Checked"),
+            dyckr::annotation_rule::AnnotationRules::no_arguments("Checked"),
         ));
     }
     Ok(json!({"fields":{}}))

@@ -5,6 +5,7 @@ use super::{
 use crate::Failure;
 use dyckr::routing::RoutePath;
 use dyckr::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct SocketMarker;
 
@@ -34,7 +35,7 @@ impl SocketMarker {
     }
 
     fn refuse_unavailable(input: &Input<'_>) -> Result<(), Failure> {
-        crate::annotation_rules::AnnotationRules::unavailable("SocketRoute", input.extension, "yon")
+        dyckr::annotation_rule::AnnotationRules::unavailable("SocketRoute", input.extension, "yon")
             .map_or(Ok(()), |refusal| Err(input.failure(0, refusal)))
     }
 

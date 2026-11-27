@@ -215,6 +215,7 @@ fn annotated_case_calls(prepared: Option<&Prepared>) -> Vec<(String, String)> {
         .collect()
 }
 use dyckr::module_failure::module_failure;
+use crate::annotation_rules::AnnotationRulesExt;
 
 
 pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepared>, Failure> {
@@ -543,7 +544,7 @@ impl HelperRole {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        crate::annotation_rules::AnnotationRules::unavailable("Delegate", language, "tac")
+        dyckr::annotation_rule::AnnotationRules::unavailable("Delegate", language, "tac")
     }
 
     pub(crate) fn require_callers(path: &Path, source: &str) -> Result<(), Failure> {
@@ -883,7 +884,7 @@ fn method_policy(
         _ => {
             return Err(input.failure(
                 marker.span.start,
-                crate::annotation_rules::AnnotationRules::belongs(&marker.name),
+                dyckr::annotation_rule::AnnotationRules::belongs(&marker.name),
             ));
         }
     };
@@ -1280,8 +1281,8 @@ fn python_annotated(input: &Input<'_>) -> Vec<Marker> {
 }
 
 fn python_marker(written: &str) -> Option<&'static &'static str> {
-    let annotated = crate::annotation_rules::AnnotationRules::find(written)
-        .is_some_and(crate::annotation_rules::Rule::python_annotated);
+    let annotated = dyckr::annotation_rule::AnnotationRules::find(written)
+        .is_some_and(dyckr::annotation_rule::Rule::python_annotated);
     if !annotated {
         return None;
     }
@@ -2160,7 +2161,7 @@ fn require_no_arguments(input: &Input<'_>, marker: &Marker) -> Result<(), Failur
     }
     Err(input.failure(
         marker.span.start,
-        crate::annotation_rules::AnnotationRules::no_arguments(&marker.name),
+        dyckr::annotation_rule::AnnotationRules::no_arguments(&marker.name),
     ))
 }
 
@@ -2259,7 +2260,7 @@ fn type_policy(
         _ => {
             return Err(input.failure(
                 marker.span.start,
-                crate::annotation_rules::AnnotationRules::belongs(&marker.name),
+                dyckr::annotation_rule::AnnotationRules::belongs(&marker.name),
             ));
         }
     };
@@ -2611,7 +2612,7 @@ fn validate_constructor(
     if has_existing_constructor(input, language, ty, header) {
         return Err(input.failure(
             ty.declaration,
-            crate::annotation_rules::AnnotationRules::needs_all_constructor(language),
+            dyckr::annotation_rule::AnnotationRules::needs_all_constructor(language),
         ));
     }
     Ok(())

@@ -5,6 +5,7 @@ use dyckr::ascii_name::AsciiName;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct ParameterMarkers;
 
@@ -177,7 +178,7 @@ pub(super) fn policy(
             if !arguments.is_empty() {
                 return Err(input.failure(
                     marker.span.start,
-                    crate::annotation_rules::AnnotationRules::no_arguments("CacheKey"),
+                    dyckr::annotation_rule::AnnotationRules::no_arguments("CacheKey"),
                 ));
             }
             Ok(ParameterPolicy::CacheKey(index))

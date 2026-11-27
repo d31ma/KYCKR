@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 use std::path::Path;
+use crate::annotation_rules::AnnotationRulesExt;
 
 struct DeclaredField {
     name: String,
@@ -832,7 +833,7 @@ mod tests {
 
     #[test]
     fn every_tac_language_of_needs_all_has_a_required_field_rule() {
-        let rule = crate::annotation_rules::AnnotationRules::find("NeedsAll");
+        let rule = dyckr::annotation_rule::AnnotationRules::find("NeedsAll");
         let tac = rule.map(|rule| rule.tac).unwrap_or_default();
         assert!(!tac.is_empty());
         for language in tac {

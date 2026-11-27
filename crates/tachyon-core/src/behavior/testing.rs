@@ -3,6 +3,7 @@ use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
+use crate::annotation_rules::AnnotationRulesExt;
 
 struct TestPropertyLimits;
 
@@ -127,7 +128,7 @@ pub(super) fn mocked(
     if !marker.arguments.trim().is_empty() {
         return Err(input.failure(
             marker.span.start,
-            crate::annotation_rules::AnnotationRules::no_arguments("Fake"),
+            dyckr::annotation_rule::AnnotationRules::no_arguments("Fake"),
         ));
     }
     let mocks = policies

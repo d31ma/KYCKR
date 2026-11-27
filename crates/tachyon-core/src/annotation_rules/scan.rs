@@ -6,6 +6,7 @@ use super::{AnnotationRules, Arguments, Realm, Rule, Target};
 use dyckr::ascii_name::AsciiName;
 use crate::template::required_fields::RequiredFields;
 use std::ops::Range;
+use super::AnnotationRulesExt;
 
 struct Found {
     rule: &'static Rule,

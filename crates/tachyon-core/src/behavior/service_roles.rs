@@ -3,6 +3,7 @@ use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use std::path::Path;
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub(crate) struct ServiceRoles {
     pub(crate) source: String,
@@ -105,7 +106,7 @@ impl ServiceRoles {
                 }
                 "NeedsAll" => {
                     needs_all = true;
-                    roles.required = dyckr::service_roles::required_names(&input, &marker, &|name| crate::annotation_rules::AnnotationRules::no_arguments(name))?;
+                    roles.required = dyckr::service_roles::required_names(&input, &marker, &|name| dyckr::annotation_rule::AnnotationRules::no_arguments(name))?;
                     if keeps_needs_all {
                         continue;
                     }
@@ -113,7 +114,7 @@ impl ServiceRoles {
                 "Store" if !marker.arguments.trim().is_empty() => continue,
                 "Client" => {}
                 "Delegate" => {
-                    let refusal = crate::annotation_rules::AnnotationRules::unavailable(
+                    let refusal = dyckr::annotation_rule::AnnotationRules::unavailable(
                         "Delegate", extension, "tac",
                     );
                     if let Some(message) = refusal {

@@ -8,6 +8,7 @@ use dyckr::routing::RoutePath;
 use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use std::collections::BTreeSet;
 use std::ops::Range;
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct MappedRoutes {
     pub routes: Vec<Route>,
@@ -1080,7 +1081,7 @@ impl ParameterMarker {
         RouteMarker::require(input.extension != "py", || {
             input.failure(
                 at,
-                crate::annotation_rules::AnnotationRules::python_parameter(written),
+                dyckr::annotation_rule::AnnotationRules::python_parameter(written),
             )
         })?;
         let (name, end) = Self::marker_arguments(input, at, piece, name_end, written)?;

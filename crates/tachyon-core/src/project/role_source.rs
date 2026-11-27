@@ -1,6 +1,6 @@
 use super::CapturedFile;
 use crate::Failure;
-use crate::annotation_rules::AnnotationRules;
+use dyckr::annotation_rule::AnnotationRules;
 use dyckr::portable_path::PortablePath;
 use dyckr::failure::{diagnostic, source_span};
 use std::ffi::OsStr;

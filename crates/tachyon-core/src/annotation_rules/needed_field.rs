@@ -3,6 +3,7 @@ use crate::fsharp_source::{FsharpSource, FsharpView};
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMemberKind, CppSource};
 use std::path::Path;
+use super::AnnotationRulesExt;
 
 pub(crate) struct NeededField {
     pub(crate) name: String,

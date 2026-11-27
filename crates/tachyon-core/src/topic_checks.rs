@@ -1,9 +1,10 @@
 use crate::Failure;
-use crate::annotation_rules::AnnotationRules;
+use dyckr::annotation_rule::AnnotationRules;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::realm::Realm;
 use dyckr::topics::Topics;
 use std::path::Path;
+use crate::annotation_rules::AnnotationRulesExt;
 
 pub(crate) fn check(path: &Path, source: &str, declared: &[String]) -> Result<(), Failure> {
         let markers = Topics::markers(source);
@@ -47,7 +48,7 @@ pub(crate) fn check(path: &Path, source: &str, declared: &[String]) -> Result<()
 fn refusal(path: &Path) -> Option<String> {
         let language = path.extension()?.to_str()?;
         let realm = Realm::of(path)?;
-        crate::annotation_rules::AnnotationRules::checked_refusal(Topics::ANNOTATION, language, realm)
+        dyckr::annotation_rule::AnnotationRules::checked_refusal(Topics::ANNOTATION, language, realm)
     }
 
 fn refused(path: &Path, source: &str, at: usize, refusal: &str) -> Failure {

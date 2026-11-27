@@ -1,5 +1,6 @@
 use super::scan::Messages;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
+use super::AnnotationRulesExt;
 
 pub(crate) struct PlacedMarker<'a> {
     pub(crate) name: &'a str,

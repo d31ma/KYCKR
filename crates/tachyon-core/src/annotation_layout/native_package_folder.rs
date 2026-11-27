@@ -1,6 +1,6 @@
 use super::NativeModuleVendor;
 use crate::Failure;
-use crate::annotation_rules::AnnotationRules;
+use dyckr::annotation_rule::AnnotationRules;
 use dyckr::failure::{diagnostic, source_span};
 use std::ffi::OsStr;
 use std::path::Path;

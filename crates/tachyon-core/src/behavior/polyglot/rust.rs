@@ -5,6 +5,7 @@ use dyckr::polyglot::{block, render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
+use crate::annotation_rules::AnnotationRulesExt;
 
 struct RustNames;
 
@@ -158,7 +159,7 @@ fn constructor(declaration: &Type, tac: bool, output: &mut String) -> Result<(),
     {
         return Err(format!(
             "{} ({})",
-            crate::annotation_rules::AnnotationRules::needs_all_constructor("rs"),
+            dyckr::annotation_rule::AnnotationRules::needs_all_constructor("rs"),
             declaration.name
         ));
     }

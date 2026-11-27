@@ -1,4 +1,5 @@
-use crate::annotation_rules::AnnotationRules;
+use dyckr::annotation_rule::AnnotationRules;
+use crate::annotation_rules::AnnotationRulesExt;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum CppSpelling {

@@ -32,6 +32,7 @@ mod stream_arguments;
 pub(crate) mod yon;
 pub(crate) use browser_streams::BrowserStreams;
 use built_in_name_clash::BuiltInNameClash;
+use crate::annotation_rules::AnnotationRulesExt;
 pub(crate) use held_streams::HeldStreams;
 pub(crate) use stream_arguments::StreamArguments;
 mod stream_options;
@@ -394,7 +395,7 @@ fn record_modifier(
         return Err(failure(
             path,
             at,
-            crate::annotation_rules::AnnotationRules::no_arguments("InBackground"),
+            dyckr::annotation_rule::AnnotationRules::no_arguments("InBackground"),
         ));
     }
     if modifiers.asynchronous {
