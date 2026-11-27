@@ -119,8 +119,10 @@ impl SwiftWebServices {
         let Some(authored) = authored else {
             return Ok((Vec::new(), None));
         };
-        let authored =
-            crate::behavior::SwiftPlatform::in_browser(&authored, Self::BEHAVIOR_PLATFORM);
+        let authored = yckr_core::swift_platform::SwiftPlatform::in_browser(
+            &authored,
+            Self::BEHAVIOR_PLATFORM,
+        );
         let program = format!(
             "{authored}\n{}{}{}",
             Self::PRELUDE,

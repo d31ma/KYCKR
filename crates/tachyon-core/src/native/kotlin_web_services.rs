@@ -141,8 +141,10 @@ impl KotlinWebServices {
             .filter(|(_, schema)| !schema)
             .map(|((path, text), _)| (path.to_string_lossy().into_owned(), text.clone()))
             .collect();
-        let authored =
-            crate::behavior::KotlinBuiltins::in_browser(authored, Self::BROWSER_BUILTINS);
+        let authored = yckr_core::kotlin_builtins::KotlinBuiltins::in_browser(
+            authored,
+            Self::BROWSER_BUILTINS,
+        );
         let program = format!(
             "{}{authored}\n{}{}{}{}{}{}{}{}{}{}{}{}",
             Self::TASK_IMPORT,

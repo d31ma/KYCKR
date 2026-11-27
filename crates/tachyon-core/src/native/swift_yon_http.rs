@@ -18,7 +18,7 @@ impl SwiftYonHttp {
     fn reaching(program: &str, origin: &str) -> String {
         let transport =
             Self::TRANSPORT.replace(Self::ORIGIN_PLACEHOLDER, &quoted_string_escape(origin));
-        let reaching = crate::behavior::SwiftPlatform::reaching_yon(program, &transport);
+        let reaching = yckr_core::swift_platform::SwiftPlatform::reaching_yon(program, &transport);
         format!("{}{reaching}", Self::NETWORK_IMPORT)
     }
 }

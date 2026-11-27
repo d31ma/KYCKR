@@ -59,7 +59,10 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
         .replace("__TAC_BEHAVIOR_ENTITIES__", &entities)
         .replace("__TAC_BEHAVIOR_TYPES__", &policies);
     let helper = super::super::testing::unit_helper(&module.types, super::super::TestAssert::SWIFT);
-    let generated = format!("{generated}\n{}{helper}", super::SwiftPlatform::FOUNDATION);
+    let generated = format!(
+        "{generated}\n{}{helper}",
+        yckr_core::swift_platform::SwiftPlatform::FOUNDATION
+    );
     render(module, edits, &generated)
 }
 

@@ -17,12 +17,12 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
         lower_type(module, type_declaration, &mut sections, &mut edits)?;
     }
     let mut runtime = sections.fill_runtime(module);
-    runtime.push_str(super::KotlinBuiltins::NONE);
+    runtime.push_str(yckr_core::kotlin_builtins::KotlinBuiltins::NONE);
     runtime.push_str(super::super::testing::unit_helper(
         &module.types,
         super::super::TestAssert::KOTLIN,
     ));
-    render(module, edits, &runtime).map(super::KotlinBuiltins::with_error_body)
+    render(module, edits, &runtime).map(yckr_core::kotlin_builtins::KotlinBuiltins::with_error_body)
 }
 
 #[derive(Default)]

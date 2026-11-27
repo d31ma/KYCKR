@@ -92,7 +92,11 @@ impl ServiceChecks {
         target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         let roles = crate::behavior::ServiceRoles::read(relative, source)?;
-        crate::behavior::NativeApplicationLifetime::target(relative, roles.application, target)?;
+        yckr_core::native_application_lifetime::NativeApplicationLifetime::target(
+            relative,
+            roles.application,
+            target,
+        )?;
         Self::check_source(snapshot_root, relative, &roles.source, target.is_none())
     }
 

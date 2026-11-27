@@ -132,11 +132,19 @@ fn native_application_lifetime_is_located_and_target_scoped() {
         NativeTarget::Ios,
         NativeTarget::Android,
     ] {
-        crate::behavior::NativeApplicationLifetime::target(path, roles.application, Some(target))
-            .expect("every native host owns the application lifetime");
+        yckr_core::native_application_lifetime::NativeApplicationLifetime::target(
+            path,
+            roles.application,
+            Some(target),
+        )
+        .expect("every native host owns the application lifetime");
     }
-    let failure = crate::behavior::NativeApplicationLifetime::target(path, roles.application, None)
-        .expect_err("a browser page has no application lifetime");
+    let failure = yckr_core::native_application_lifetime::NativeApplicationLifetime::target(
+        path,
+        roles.application,
+        None,
+    )
+    .expect_err("a browser page has no application lifetime");
     let diagnostic = &failure.diagnostics()[0];
     assert_eq!(diagnostic.code.number(), 1406, "{failure}");
     assert!(
@@ -265,7 +273,7 @@ fn an_application_lifetime_service_is_refused((path, source): (&str, &str)) {
     assert_eq!(diagnostic.code.number(), 1406, "{failure}");
     assert_eq!(
         diagnostic.message,
-        crate::behavior::NativeApplicationLifetime::advice("application"),
+        yckr_core::native_application_lifetime::NativeApplicationLifetime::advice("application"),
         "{failure}"
     );
     assert_eq!(diagnostic.spans[0].file, path, "{failure}");
