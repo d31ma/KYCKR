@@ -29,10 +29,10 @@ impl PlannedMethod {
             .collect())
     }
 
-    fn prepared_mapping_types(prepared: super::prepared::Prepared) -> Vec<String> {
+    fn prepared_mapping_types(prepared: yckr_core::prepared::Prepared) -> Vec<String> {
         match prepared {
-            super::prepared::Prepared::Erased(_) => Vec::new(),
-            super::prepared::Prepared::Annotated(module) => module
+            yckr_core::prepared::Prepared::Erased(_) => Vec::new(),
+            yckr_core::prepared::Prepared::Annotated(module) => module
                 .types
                 .into_iter()
                 .flat_map(|kind| kind.methods)

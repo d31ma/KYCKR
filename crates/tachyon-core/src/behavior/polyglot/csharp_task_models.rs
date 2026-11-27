@@ -1,10 +1,10 @@
-use super::prepared::Prepared;
 use super::{Method, Module};
 use crate::Failure;
 use crate::behavior::HttpClientSourceExt;
 use crate::companion::{CsharpTaskAnswer, CsharpTaskResult};
 use crate::route_types::ModelTable;
 use std::path::Path;
+use yckr_core::prepared::Prepared;
 
 pub(crate) struct CsharpTaskModels;
 
@@ -46,8 +46,8 @@ impl CsharpTaskModels {
 
     fn lower_prepared(prepared: Prepared, models: &ModelTable) -> Result<String, String> {
         match prepared {
-            Prepared::Erased(erased) => Ok(erased),
-            Prepared::Annotated(mut module) => {
+            yckr_core::prepared::Prepared::Erased(erased) => Ok(erased),
+            yckr_core::prepared::Prepared::Annotated(mut module) => {
                 Self::describe(&mut module, models)?;
                 super::csharp::lower(&module)
             }

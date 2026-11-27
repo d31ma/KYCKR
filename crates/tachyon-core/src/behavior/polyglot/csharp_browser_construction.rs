@@ -1,10 +1,10 @@
-use super::prepared::Prepared;
 use super::{Field, Module, Type};
 use crate::Failure;
 use crate::behavior::HttpClientSourceExt;
 use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::http_client_source::HttpClientSource;
+use yckr_core::prepared::Prepared;
 
 pub(crate) struct CsharpBrowserConstruction;
 
@@ -39,7 +39,7 @@ impl CsharpBrowserConstruction {
 
     fn module(prepared: Option<&Prepared>) -> Option<&Module> {
         match prepared {
-            Some(Prepared::Annotated(module)) => Some(module),
+            Some(yckr_core::prepared::Prepared::Annotated(module)) => Some(module),
             _ => None,
         }
     }
