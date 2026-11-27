@@ -1,5 +1,6 @@
-use super::{Failure, Input, Path, Role};
+use super::{Failure, Input, Path};
 use yckr_core::declaration::Declaration;
+use yckr_core::role::Role;
 
 pub(super) mod cohesion;
 pub(super) mod design_check;
@@ -29,7 +30,7 @@ pub(super) fn has_framework_annotation(path: &Path, source: &str) -> Result<bool
     let code = input.masked_code()?;
     let annotated = yckr_core::python_parameters::PythonAnnotated::markers(&code, source, |name| {
         yckr_core::framework_marker::is_framework_marker(name)
-            || crate::behavior::is_parameter_marker(name)
+            || yckr_core::parameter_markers::is_parameter_marker(name)
     });
     Ok(!annotated.markers.is_empty())
 }

@@ -1,10 +1,11 @@
-use super::{Failure, Input, LuaView, Path, Role, primary_role};
+use super::{Failure, Input, LuaView, Path, primary_role};
 use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRulesExt;
 use yckr_core::annotation_rule::AnnotationRules;
 use yckr_core::declaration::Declaration;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::Realm;
+use yckr_core::role::Role;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

@@ -769,13 +769,6 @@ fn javascript_settings_field(
 }
 use yckr_core::module_id::module_id;
 
-pub(crate) fn is_parameter_marker(name: &str) -> bool {
-    let normalized = name.replace('_', "").to_ascii_lowercase();
-    parameters::ParameterMarkers::NAMES
-        .iter()
-        .any(|marker| marker.to_ascii_lowercase() == normalized)
-}
-
 fn words(source: &str) -> impl Iterator<Item = &str> {
     source
         .split(|character: char| {
