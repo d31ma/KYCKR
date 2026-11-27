@@ -13,7 +13,7 @@ pub(super) struct StoredFieldEdits {
 impl StoredFieldEdits {
     pub(super) fn plan(relative: &str, source: &str) -> Self {
         let path = Path::new(relative);
-        let fields = StoredState::sigil_fields(path, source);
+        let fields = yckr_core::stored_state::StoredState::sigil_fields(path, source);
         let extension = path
             .extension()
             .and_then(|value| value.to_str())
@@ -38,7 +38,7 @@ impl StoredFieldEdits {
             self.clashes.push(field.written);
             return;
         }
-        let marker = StoredState::marker_for(&field.written);
+        let marker = yckr_core::stored_state::StoredState::marker_for(&field.written);
         let indent = &source[field.line_start..field.line_start + field.indent];
         self.edits.push(TextEdit::insert(
             field.line_start + field.indent,

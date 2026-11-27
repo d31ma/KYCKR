@@ -63,7 +63,8 @@ mod ruby;
 mod service_roles;
 pub(crate) use service_roles::ServiceRoles;
 mod stored_state;
-pub(crate) use stored_state::{SigilField, StoredState};
+pub(crate) use stored_state::StoredState;
+pub(crate) use yckr_core::stored_state::SigilField;
 mod test_assert;
 mod testing;
 mod unit_table;
@@ -252,7 +253,7 @@ fn test_source_markers<'a>(
     let input = Input {
         path,
         source,
-        code: visible_code(source, &mask.code),
+        code: yckr_core::visible_code::visible_code(source, &mask.code),
     };
     if source.len() > 1024 * 1024 {
         return Err(input.failure(0, "Annotated behavior source exceeds 1 MiB"));
@@ -371,16 +372,16 @@ fn lower_source(
     let mut input = Input {
         path,
         source,
-        code: visible_code(source, &mask.code),
+        code: yckr_core::visible_code::visible_code(source, &mask.code),
     };
     let markers = own_markers(&input, environment)?;
     for marker in markers.iter().filter(|marker| marker.parameter) {
         let blank = blank_text(&input.code[marker.span.clone()]);
         input.code.replace_range(marker.span.clone(), &blank);
     }
-    let (schedules, markers): (Vec<_>, Vec<_>) = markers
-        .into_iter()
-        .partition(|marker| marker.name == "Schedule" || StoredState::marks(&marker.name));
+    let (schedules, markers): (Vec<_>, Vec<_>) = markers.into_iter().partition(|marker| {
+        marker.name == "Schedule" || yckr_core::stored_state::StoredState::marks(&marker.name)
+    });
     let uses_behaviors = words(&input.code).any(|word| word == "Behaviors");
     if markers.is_empty() && !uses_behaviors {
         if schedules.is_empty() {
@@ -396,17 +397,6 @@ fn lower_source(
 struct AnnotatedModule {
     markers: Vec<Marker>,
     schedules: Vec<Marker>,
-}
-
-fn visible_code(source: &str, visible_bytes: &[bool]) -> String {
-    let mut bytes = source.as_bytes().to_vec();
-    for (byte, visible) in bytes.iter_mut().zip(visible_bytes) {
-        if !visible && !matches!(byte, b'\n' | b'\r') {
-            *byte = b' ';
-        }
-    }
-    mask_regular_expressions(&mut bytes);
-    String::from_utf8(bytes).unwrap_or_default()
 }
 
 fn validate_annotated_module(
@@ -778,54 +768,6 @@ fn javascript_settings_field(
     })
 }
 use yckr_core::module_id::module_id;
-
-fn mask_regular_expressions(code: &mut [u8]) {
-    let mut at = 0;
-    while at < code.len() {
-        if code[at] == b'/'
-            && expression_can_start(&code[..at])
-            && let Some(end) = regular_expression_end(code, at + 1)
-        {
-            code[at..end].fill(b' ');
-            at = end;
-            continue;
-        }
-        at += 1;
-    }
-}
-
-fn expression_can_start(prefix: &[u8]) -> bool {
-    let Some(last) = prefix.iter().rposition(|byte| !byte.is_ascii_whitespace()) else {
-        return true;
-    };
-    if b"=(:,;{[!?|&+-*%^~".contains(&prefix[last]) {
-        return true;
-    }
-    let start = prefix[..=last]
-        .iter()
-        .rposition(|byte| !byte.is_ascii_alphabetic())
-        .map_or(0, |at| at + 1);
-    matches!(
-        &prefix[start..=last],
-        b"return" | b"throw" | b"yield" | b"case"
-    )
-}
-
-fn regular_expression_end(code: &[u8], mut at: usize) -> Option<usize> {
-    let mut character_class = false;
-    while at < code.len() {
-        match code[at] {
-            b'\n' | b'\r' => return None,
-            b'\\' => at += 1,
-            b'[' => character_class = true,
-            b']' => character_class = false,
-            b'/' if !character_class => return Some(at + 1),
-            _ => {}
-        }
-        at += 1;
-    }
-    None
-}
 
 pub(crate) fn is_parameter_marker(name: &str) -> bool {
     let normalized = name.replace('_', "").to_ascii_lowercase();
@@ -1863,7 +1805,7 @@ fn javascript_input<'a>(path: &'a Path, source: &'a str) -> Input<'a> {
     Input {
         path,
         source,
-        code: visible_code(source, &mask.code),
+        code: yckr_core::visible_code::visible_code(source, &mask.code),
     }
 }
 

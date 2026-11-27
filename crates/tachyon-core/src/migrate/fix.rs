@@ -1070,7 +1070,7 @@ impl MigrationFixPlan {
             ),
             format!(
                 "Rename one of them, then write @{} on the field.",
-                crate::behavior::StoredState::marker_for(written)
+                yckr_core::stored_state::StoredState::marker_for(written)
             ),
         )
     }

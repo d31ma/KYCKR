@@ -8,24 +8,7 @@ use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct StoredState;
 
-pub(crate) struct SigilField {
-    pub(crate) line_start: usize,
-    pub(crate) indent: usize,
-    pub(crate) at: usize,
-    pub(crate) written: String,
-}
-
 impl StoredState {
-    const LOCAL: &'static str = "LocalState";
-    const SESSION: &'static str = "SessionState";
-    const SPELLINGS: [&'static str; 4] =
-        ["LocalState", "SessionState", "local_state", "session_state"];
-    const SIGIL_LANGUAGES: [&'static str; 3] = ["js", "ts", "dart"];
-
-    pub(crate) fn marks(name: &str) -> bool {
-        name == Self::LOCAL || name == Self::SESSION
-    }
-
     pub(crate) fn fields(path: &Path, source: &str) -> Result<BTreeMap<String, String>, Failure> {
         yckr_core::cpp_source::CppSource::either(
             path,
@@ -40,14 +23,14 @@ impl StoredState {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        if !Self::mentioned(source) {
+        if !yckr_core::stored_state::StoredState::mentioned(source) {
             return Ok(BTreeMap::new());
         }
         let mask = yckr_core::lexical::code_mask(language, source);
         let input = Input {
             path,
             source,
-            code: super::visible_code(source, &mask.code),
+            code: yckr_core::visible_code::visible_code(source, &mask.code),
         };
         let markers = if matches!(language, "js" | "ts") {
             super::markers(&input)?
@@ -55,133 +38,17 @@ impl StoredState {
             super::polyglot::annotations(&input, language, "tac")?
         };
         let mut fields = BTreeMap::new();
-        for marker in markers.iter().filter(|marker| Self::marks(&marker.name)) {
+        for marker in markers
+            .iter()
+            .filter(|marker| yckr_core::stored_state::StoredState::marks(&marker.name))
+        {
             let name = super::validation::field_name(&input, marker, language)?;
-            fields.insert(Self::visible_name(language, &name), Self::area(marker));
+            fields.insert(
+                yckr_core::stored_state::StoredState::visible_name(language, &name),
+                yckr_core::stored_state::StoredState::area(marker),
+            );
         }
         Ok(fields)
-    }
-
-    fn mentioned(source: &str) -> bool {
-        Self::SPELLINGS
-            .iter()
-            .any(|spelling| source.contains(spelling))
-    }
-
-    fn area(marker: &Marker) -> String {
-        if marker.name == Self::LOCAL {
-            String::from("local")
-        } else {
-            String::from("session")
-        }
-    }
-
-    fn visible_name(language: &str, name: &str) -> String {
-        match language {
-            "cs" | "go" => yckr_core::lower_first::lower_first(name),
-            "rs" | "rb" | "py" => crate::companion::camel_case(name),
-            _ => name.to_owned(),
-        }
-    }
-
-    pub(crate) fn refuse_sigils(path: &Path, source: &str) -> Result<(), Failure> {
-        match Self::sigil_fields(path, source).first() {
-            Some(field) => Err(Self::sigil_failure(path, source, field.at, &field.written)),
-            None => Ok(()),
-        }
-    }
-
-    pub(crate) fn sigil_fields(path: &Path, source: &str) -> Vec<SigilField> {
-        let language = path
-            .extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or("");
-        let mut fields = Vec::new();
-        if !Self::SIGIL_LANGUAGES.contains(&language) || !source.contains('$') {
-            return fields;
-        }
-        let mask = yckr_core::lexical::code_mask(language, source);
-        let code = super::visible_code(source, &mask.code);
-        let mut depth = 0_usize;
-        let mut in_class = false;
-        let mut offset = 0;
-        for line in code.split_inclusive('\n') {
-            let start = offset;
-            offset += line.len();
-            if depth == 1
-                && in_class
-                && let Some((at, written)) = Self::sigil_field(line)
-            {
-                fields.push(SigilField {
-                    line_start: start,
-                    indent: line.len() - line.trim_start().len(),
-                    at: start + at,
-                    written: written.to_owned(),
-                });
-            }
-            for byte in line.bytes() {
-                match byte {
-                    b'{' => {
-                        if depth == 0 {
-                            in_class = line.split_whitespace().any(|word| word == "class");
-                        }
-                        depth += 1;
-                    }
-                    b'}' => depth = depth.saturating_sub(1),
-                    _ => {}
-                }
-            }
-        }
-        fields
-    }
-
-    pub(crate) fn marker_for(written: &str) -> &'static str {
-        if written.starts_with("$$") {
-            Self::LOCAL
-        } else {
-            Self::SESSION
-        }
-    }
-
-    fn sigil_field(line: &str) -> Option<(usize, &str)> {
-        let declaration = line.split(['=', ';', ':']).next().unwrap_or_default();
-        if declaration.contains(['(', '{', '}', '.']) {
-            return None;
-        }
-        let word = declaration
-            .split_whitespace()
-            .last()?
-            .trim_end_matches(['!', '?']);
-        let bare = word.trim_start_matches('$');
-        let sigils = word.len() - bare.len();
-        let named = bare
-            .chars()
-            .next()
-            .is_some_and(|first| first.is_alphabetic() || first == '_')
-            && bare
-                .chars()
-                .all(|character| character.is_alphanumeric() || character == '_');
-        if !(1..=2).contains(&sigils) || !named {
-            return None;
-        }
-        Some((line.find(word)?, word))
-    }
-
-    fn sigil_failure(path: &Path, source: &str, at: usize, written: &str) -> Failure {
-        let bare = written.trim_start_matches('$');
-        let marker = Self::marker_for(written);
-        let portable = path.to_string_lossy().replace('\\', "/");
-        let line = source[..at.min(source.len())].matches('\n').count() + 1;
-        Failure::one(diagnostic(
-            KyckrCode::of(1306),
-            format!(
-                "The field `{written}` uses a `$` prefix to keep its value, and Tac no longer reads that prefix. Write `@{marker}` on the line above and name the field `{bare}` ({portable}:{line})"
-            ),
-            Some(String::from(
-                "@SessionState keeps a field in sessionStorage (the old `$name`). @LocalState keeps it in localStorage (the old `$$name`). `ty migrate fix --write` converts the fields and the views that read them (ADR 0059).",
-            )),
-            source_span(&portable, at, (at + written.len()).min(source.len())),
-        ))
     }
 }
 
@@ -313,9 +180,11 @@ mod tests {
             ),
         ];
         for (file, source, marker, name) in cases {
-            let failure =
-                StoredState::refuse_sigils(&Path::new("client/services").join(file), source)
-                    .expect_err("refused");
+            let failure = yckr_core::stored_state::StoredState::refuse_sigils(
+                &Path::new("client/services").join(file),
+                source,
+            )
+            .expect_err("refused");
             let message = &failure.diagnostics()[0].message;
             assert!(
                 message.contains(marker) && message.contains(name),
@@ -328,7 +197,10 @@ mod tests {
     #[test]
     fn dollar_names_inside_methods_and_strings_are_not_fields() {
         let source = "export default class EditorService {\n  label = '$$theme'\n  load() {\n    const $el = 1\n    this.$$theme = $el\n  }\n}\n";
-        StoredState::refuse_sigils(Path::new("client/services/EditorService.js"), source)
-            .expect("plain source");
+        yckr_core::stored_state::StoredState::refuse_sigils(
+            Path::new("client/services/EditorService.js"),
+            source,
+        )
+        .expect("plain source");
     }
 }

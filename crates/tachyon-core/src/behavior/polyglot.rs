@@ -248,9 +248,9 @@ pub(crate) fn prepare(
             code: plain_code.clone(),
         };
     }
-    let (schedules, markers): (Vec<_>, Vec<_>) = markers
-        .into_iter()
-        .partition(|marker| marker.name == "Schedule" || super::StoredState::marks(&marker.name));
+    let (schedules, markers): (Vec<_>, Vec<_>) = markers.into_iter().partition(|marker| {
+        marker.name == "Schedule" || yckr_core::stored_state::StoredState::marks(&marker.name)
+    });
     if markers.is_empty() {
         return Ok(Some(yckr_core::prepared::Prepared::Erased(erase(
             source, &schedules,

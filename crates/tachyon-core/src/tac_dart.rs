@@ -164,7 +164,7 @@ pub(crate) fn prepare(
 ) -> Result<Unit, Failure> {
     let portable = relative.to_string_lossy().replace('\\', "/");
     crate::behavior::ServiceRoles::read(relative, source)?;
-    crate::behavior::StoredState::refuse_sigils(relative, source)?;
+    yckr_core::stored_state::StoredState::refuse_sigils(relative, source)?;
     let assembled = crate::annotation_modules::assemble(snapshot_root, relative, source, "tac")?
         .unwrap_or_else(|| source.to_owned());
     let assembled = DartDelegateBases::late(snapshot_root, &assembled);
