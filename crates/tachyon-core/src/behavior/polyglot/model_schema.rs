@@ -22,20 +22,6 @@ impl ModelSchema {
         )
     }
 
-    pub(crate) fn require_realm(path: &Path, source: &str, schema: bool) -> Result<(), Failure> {
-        let unsupported = ![
-            schema,
-            path.starts_with(dyckr::model_schema::CLIENT_MODELS),
-            !path
-                .extension()
-                .and_then(|extension| extension.to_str())
-                .is_some_and(|extension| dyckr::model_schema::CLIENT_LANGUAGES.contains(&extension)),
-        ]
-        .contains(&false);
-        unsupported
-            .then(|| dyckr::model_schema::client_failure(path, source))
-            .map_or(Ok(()), Err)
-    }
 
 
 
