@@ -49,59 +49,9 @@ impl CsharpTaskModels {
         match prepared {
             yckr_core::prepared::Prepared::Erased(erased) => Ok(erased),
             yckr_core::prepared::Prepared::Annotated(mut module) => {
-                Self::describe(&mut module, models)?;
+                yckr_core::csharp_task_models::describe(&mut module, models)?;
                 super::csharp::lower(&module)
             }
         }
-    }
-
-    fn describe(module: &mut Module, models: &ModelTable) -> Result<(), String> {
-        for declared in &mut module.types {
-            Self::describe_methods(&mut declared.methods, models)?;
-        }
-        Ok(())
-    }
-
-    fn describe_methods(methods: &mut [Method], models: &ModelTable) -> Result<(), String> {
-        for method in methods {
-            Self::describe_method(method, models)?;
-        }
-        Ok(())
-    }
-
-    fn describe_method(method: &mut Method, models: &ModelTable) -> Result<(), String> {
-        (!method.metadata.is_empty())
-            .then_some(method)
-            .map(|selected| Self::describe_result(selected, models))
-            .transpose()
-            .map(|_| ())
-    }
-
-    fn describe_result(method: &mut Method, models: &ModelTable) -> Result<(), String> {
-        CsharpTaskResult::model(&method.return_type, models)?
-            .map(|answer| Self::describe_model(method, &answer))
-            .transpose()
-            .map(|_| ())
-    }
-
-    fn describe_model(method: &mut Method, answer: &CsharpTaskAnswer) -> Result<(), String> {
-        Self::require_exchange(method)?;
-        method
-            .metadata
-            .insert("tacModelResult".to_owned(), answer.metadata());
-        Ok(())
-    }
-
-    fn require_exchange(method: &Method) -> Result<(), String> {
-        if !method.asynchronous
-            || method
-                .metadata
-                .get("httpExchange")
-                .and_then(|exchange| exchange.get("generated"))
-                .is_none()
-        {
-            return Err("C# annotated Task or ValueTask of a model, list or plain value currently requires a generated HTTPClient exchange; other DTO behaviors remain unsupported.".to_owned());
-        }
-        Ok(())
     }
 }
