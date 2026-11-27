@@ -88,18 +88,6 @@ pub(crate) use yckr_core::swift_platform::SwiftPlatform;
 
 pub(crate) use yckr_core::behavior_module::{Edit, Field, Method, Module, Parameter, Type};
 
-fn blank_out(text: &str) -> String {
-    let mut blanked = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        if matches!(byte, b'\n' | b'\r') {
-            blanked.push(char::from(byte));
-        } else {
-            blanked.push(' ');
-        }
-    }
-    blanked
-}
-
 fn erasures(
     source: &str,
     markers: &[Marker],
@@ -117,7 +105,7 @@ fn erasures(
         let replacement = if ruby_test_route && marker.name == "Test" {
             super::testing::controller_marker(language).to_owned()
         } else {
-            blank_out(&source[marker.span.clone()])
+            yckr_core::polyglot::blank_out(&source[marker.span.clone()])
         };
         edits.push(Edit {
             range: marker.span.clone(),
@@ -253,9 +241,9 @@ pub(crate) fn prepare(
         marker.name == "Schedule" || yckr_core::stored_state::StoredState::marks(&marker.name)
     });
     if markers.is_empty() {
-        return Ok(Some(yckr_core::prepared::Prepared::Erased(erase(
-            source, &schedules,
-        ))));
+        return Ok(Some(yckr_core::prepared::Prepared::Erased(
+            yckr_core::polyglot::erase(source, &schedules),
+        )));
     }
     check_behavior_source(&input, mask.error, environment)?;
     CsharpTacHelpers::captured(&input, language, environment, &markers)?;
@@ -269,7 +257,7 @@ pub(crate) fn prepare(
         .cloned()
         .collect();
     Ok(Some(yckr_core::prepared::Prepared::Annotated(Module {
-        source: erase(source, &marked_parameters),
+        source: yckr_core::polyglot::erase(source, &marked_parameters),
         language: language.to_owned(),
         environment: environment.to_owned(),
         module_id: yckr_core::module_id::module_id(path),
@@ -377,15 +365,6 @@ fn lower_module(module: &Module) -> Result<String, String> {
         "rb" => ruby::RubyLowering::lower(module),
         _ => Err("This language has no behavior execution adapter".to_owned()),
     }
-}
-
-fn erase(source: &str, markers: &[Marker]) -> String {
-    let mut output = source.to_owned();
-    for marker in markers.iter().rev() {
-        let blanked = blank_out(&source[marker.span.clone()]);
-        output.replace_range(marker.span.clone(), &blanked);
-    }
-    output
 }
 
 fn mask_annotations(input: &mut Input<'_>, markers: &[Marker], language: &str) {
