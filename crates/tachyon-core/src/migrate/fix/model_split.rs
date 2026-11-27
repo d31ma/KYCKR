@@ -1,7 +1,8 @@
 use super::edits::TextEdit;
 use super::model_text::ModelText;
 use crate::annotation_layout::OneModelCheck;
-use crate::model_layout::{ModelBlock, ModelBlocks};
+use dyckr::model_blocks::ModelBlocks;
+use dyckr::model_blocks::model_block::ModelBlock;
 use std::ffi::OsStr;
 use std::path::Path;
 

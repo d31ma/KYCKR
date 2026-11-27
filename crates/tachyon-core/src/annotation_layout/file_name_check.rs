@@ -2,7 +2,7 @@ use super::ClassFileName;
 use crate::Failure;
 use crate::annotation_rules::AnnotationRules;
 use dyckr::failure::{diagnostic, source_span};
-use crate::model_layout::ModelBlocks;
+use dyckr::model_blocks::ModelBlocks;
 use std::ffi::OsStr;
 use std::path::{Component, Path};
 

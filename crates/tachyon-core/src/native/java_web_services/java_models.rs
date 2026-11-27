@@ -56,13 +56,13 @@ impl JavaModels {
         source: &str,
     ) -> Result<String, Failure> {
         let names: Vec<_> = self.models().into_iter().map(|model| model.name).collect();
-        crate::model_layout::ModelBlocks::read(path, source)
+        dyckr::model_blocks::ModelBlocks::read(path, source)
             .map(|blocks| Self::blank_declarations(&names, &blocks, source))
     }
 
     fn blank_declarations(
         names: &[String],
-        blocks: &[crate::model_layout::ModelBlock],
+        blocks: &[dyckr::model_blocks::model_block::ModelBlock],
         source: &str,
     ) -> String {
         let mut bytes = source.as_bytes().to_vec();

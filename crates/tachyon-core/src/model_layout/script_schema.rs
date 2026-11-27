@@ -111,7 +111,7 @@ mod tests {
         let source = "export class ProductInput { name: string; enabled = false; limit = 20; label = 'Ready'; }";
         let masked = dyckr::source_mask::masked_source(Path::new("ProductInput.ts"), source)
             .expect("mask");
-        let code = crate::model_layout::model_blocks::StringFill::apply("ts", source, &masked);
+        let code = dyckr::model_blocks::StringFill::apply("ts", source, &masked);
         assert_eq!(
             ScriptSchema::first_refused(Piece::new(0, &code), source),
             None
@@ -132,7 +132,7 @@ mod tests {
             let masked =
                 dyckr::source_mask::masked_source(Path::new("ProductInput.js"), source)
                     .expect("mask");
-            let code = crate::model_layout::model_blocks::StringFill::apply("js", source, &masked);
+            let code = dyckr::model_blocks::StringFill::apply("js", source, &masked);
             assert!(
                 ScriptSchema::first_refused(Piece::new(0, &code), source).is_some(),
                 "{source}"

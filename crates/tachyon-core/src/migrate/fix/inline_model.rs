@@ -1,4 +1,4 @@
-use crate::model_layout::ModelBlock;
+use dyckr::model_blocks::model_block::ModelBlock;
 use crate::route_types::Model;
 
 pub(super) struct InlineModel {

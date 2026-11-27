@@ -1,4 +1,4 @@
-use crate::model_layout::ModelBlocks;
+use dyckr::model_blocks::ModelBlocks;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 

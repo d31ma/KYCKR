@@ -3,7 +3,6 @@ mod capture_problem;
 mod capture_vendor;
 mod captured_file;
 mod captured_sources;
-mod companion_kind;
 mod discovered;
 mod entry_metadata;
 mod handler_node;
@@ -21,7 +20,7 @@ mod view_route;
 mod view_source;
 mod worker_schedules;
 
-pub use companion_kind::CompanionKind;
+pub use dyckr::companion_kind::CompanionKind;
 pub use handler_node::HandlerNode;
 pub use dyckr::native_companion::NativeCompanion;
 pub use project_discovery::ProjectDiscovery;
