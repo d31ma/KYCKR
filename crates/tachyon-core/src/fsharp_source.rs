@@ -65,8 +65,6 @@ use std::path::{Path, PathBuf};
 pub(crate) struct FsharpSource;
 
 impl FsharpSource {
-    pub(crate) const EXTENSION: &'static str = "fs";
-    const SYNTAX: [(&'static str, &'static str); 1] = [(dyckr::fsharp_syntax::EXTENSION, "cs")];
     const GENERATED_PART: &'static str = "\n//__YON_CSHARP__\n";
     const WEB_PART: &'static str = "\n//__TAC_FSHARP__\n";
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
@@ -74,7 +72,7 @@ impl FsharpSource {
 
 
     pub(crate) fn syntax(extension: &str) -> &str {
-        Self::SYNTAX
+        dyckr::fsharp_source_consts::SYNTAX
             .iter()
             .find(|(language, _)| *language == extension)
             .map_or(extension, |(_, syntax)| syntax)
