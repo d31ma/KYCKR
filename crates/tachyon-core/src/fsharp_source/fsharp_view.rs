@@ -22,7 +22,7 @@ impl FsharpView {
     const USINGS: &'static str = "using System;\nusing System.Collections.Generic;\nusing System.Net.Http;\nusing Microsoft.FSharp.Core;\nusing Microsoft.FSharp.Collections;\n";
 
     pub(crate) fn of(path: &Path, source: &str) -> Option<Self> {
-        FsharpSource::is_fsharp(path).then(|| Self::new(path, source))
+        dyckr::fsharp_syntax::is_fsharp(path).then(|| Self::new(path, source))
     }
 
     pub(crate) fn new(path: &Path, source: &str) -> Self {

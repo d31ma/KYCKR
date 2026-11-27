@@ -16,7 +16,7 @@ impl FsharpConstructorProps {
 
     pub(crate) fn takes_props(path: &Path, source: &str) -> bool {
         [
-            super::FsharpSource::is_fsharp(path),
+            dyckr::fsharp_syntax::is_fsharp(path),
             Self::needs_all(source),
         ] == [true, true]
     }

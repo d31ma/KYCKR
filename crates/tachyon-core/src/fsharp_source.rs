@@ -72,12 +72,6 @@ impl FsharpSource {
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
 
-    pub(crate) fn is_fsharp(source: &Path) -> bool {
-        source
-            .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case(dyckr::fsharp_syntax::EXTENSION))
-    }
-
 
     pub(crate) fn syntax(extension: &str) -> &str {
         Self::SYNTAX
@@ -176,10 +170,10 @@ mod tests {
 
     #[test]
     fn only_fs_files_are_fsharp() {
-        assert!(FsharpSource::is_fsharp(Path::new(
+        assert!(dyckr::fsharp_syntax::is_fsharp(Path::new(
             "server/controllers/A.fs"
         )));
-        assert!(!FsharpSource::is_fsharp(Path::new(
+        assert!(!dyckr::fsharp_syntax::is_fsharp(Path::new(
             "server/controllers/A.cs"
         )));
     }

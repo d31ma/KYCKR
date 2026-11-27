@@ -31,7 +31,7 @@ impl LuaView {
     ];
 
     pub(crate) fn of(path: &Path, source: &str) -> Option<Self> {
-        LuaSource::is_lua(path).then(|| Self::joined(path, source))
+        dyckr::lua_syntax::is_lua(path).then(|| Self::joined(path, source))
     }
 
     pub(crate) fn joined(path: &Path, source: &str) -> Self {

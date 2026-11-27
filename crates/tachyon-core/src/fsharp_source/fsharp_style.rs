@@ -14,7 +14,7 @@ impl FsharpStyle {
     const HELP: &'static str = "See ADR 0073 for the F# forms Tachyon reads.";
 
     pub(crate) fn check(path: &Path, source: &str) -> Result<(), Failure> {
-        let wanted = FsharpSource::is_fsharp(path);
+        let wanted = dyckr::fsharp_syntax::is_fsharp(path);
         let problem = wanted.then(|| Self::first_problem(source)).flatten();
         problem.map_or(Ok(()), |(at, message)| {
             Err(Self::failure(path, at, message))

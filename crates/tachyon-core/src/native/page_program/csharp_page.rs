@@ -18,7 +18,7 @@ impl<'page> CsharpPage<'page> {
     pub(super) fn shares(item: &NativeCompanionInput) -> bool {
         [
             item.language == Self::LANGUAGE,
-            !crate::fsharp_source::FsharpSource::is_fsharp(&item.source),
+            !dyckr::fsharp_syntax::is_fsharp(&item.source),
         ] == [true, true]
     }
 

@@ -34,7 +34,7 @@ impl NeededField {
     }
 
     fn in_fsharp(path: &Path, source: &str) -> Option<Vec<Self>> {
-        let view = FsharpSource::is_fsharp(path).then(|| FsharpView::unmoved(path, source))?;
+        let view = dyckr::fsharp_syntax::is_fsharp(path).then(|| FsharpView::unmoved(path, source))?;
         let fields = AnnotationRules::needed_fields(view.path(), view.text());
         Some(
             fields

@@ -22,7 +22,7 @@ impl<'page> FsharpPage<'page> {
     const OPEN: &'static str = "open ";
 
     pub(super) fn shares(item: &NativeCompanionInput) -> bool {
-        [item.web_assembly, FsharpSource::is_fsharp(&item.source)] == [true, true]
+        [item.web_assembly, dyckr::fsharp_syntax::is_fsharp(&item.source)] == [true, true]
     }
 
     pub(super) fn add(
