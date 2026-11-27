@@ -139,7 +139,7 @@ fn the_file_picker_fixture_stages_a_granted_service_and_the_page_provider() {
     assert!(!fixture.contains("__PAGE_"));
     assert!(!fixture.contains("__SERVICE_"));
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        yckr_core::native_menu_config::NativeMenuConfig::default(),
     );
     application.native_capabilities = vec![String::from("filePicker")];
     let host = super::linux::c_source(
@@ -162,7 +162,7 @@ fn the_file_picker_fixture_stages_a_granted_service_and_the_page_provider() {
 #[test]
 fn the_linux_host_answers_webassembly_pickers_through_the_page_route() {
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        yckr_core::native_menu_config::NativeMenuConfig::default(),
     );
     application.native_capabilities = vec![String::from("filePicker")];
     let host = super::linux::c_source(
@@ -200,7 +200,7 @@ async fn linux_generated_host_opens_the_gtk_file_dialog_for_a_page_and_a_rust_se
     LinuxFilePickerTests::choices(&folder);
     let source = LinuxFilePickerTests::stage(root.path());
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        yckr_core::native_menu_config::NativeMenuConfig::default(),
     );
     application.native_capabilities = vec![String::from("filePicker")];
     let executable = super::linux_host_tests::LinuxHostTests::compile_application(

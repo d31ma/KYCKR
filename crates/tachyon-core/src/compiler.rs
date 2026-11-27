@@ -1,7 +1,6 @@
 mod api_baseline;
 mod artifact_provenance;
 mod build_options;
-mod build_profile;
 mod build_result;
 mod build_stage;
 mod build_state;
@@ -120,7 +119,6 @@ mod site_apps_tests;
 mod site_build;
 mod split_styles;
 mod style_file;
-mod style_path;
 mod style_sources;
 #[cfg(test)]
 mod style_sources_tests;
@@ -149,13 +147,13 @@ mod yon_reads_tests;
 
 use crate::KyckrCode;
 pub use build_options::BuildOptions;
-pub use build_profile::BuildProfile;
 pub use build_result::BuildResult;
 pub(crate) use page_upgrade::PageUpgrade;
 pub use precompression::CompressionTotals;
 pub(crate) use route_budget::BudgetCheck;
 pub(crate) use split_styles::SplitStyles;
 pub(crate) use tool_build::ToolBuild;
+pub use yckr_core::build_profile::BuildProfile;
 
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
@@ -168,13 +166,13 @@ use service_worker::ServiceWorker;
 use site_build::SiteBuild;
 use std::io;
 use std::path::{Path, PathBuf};
-pub(crate) use style_path::StylePath;
 use style_sources::StyleSources;
 pub(crate) use typescript_compiler::TypeScriptCompiler;
 pub(crate) use yckr_core::content_digest::ContentDigest;
 pub(crate) use yckr_core::content_security_policy::ContentSecurityPolicy;
 use yckr_core::failure::diagnostic;
 pub(crate) use yckr_core::speculation_rules::SpeculationRules;
+pub(crate) use yckr_core::style_path::StylePath;
 pub(crate) use yckr_core::view_transition_guard::ViewTransitionGuard;
 
 #[derive(Clone, Copy, Debug, Default)]

@@ -14,7 +14,7 @@ impl SharedHandlerArtifacts {
     const PENDING_PREFIX: &'static str = ".pending-";
 
     pub(super) fn in_user_cache() -> Self {
-        Self::at(crate::cache::root().join(Self::FOLDER))
+        Self::at(yckr_core::cache::root().join(Self::FOLDER))
     }
 
     pub(super) const fn at(folder: PathBuf) -> Self {

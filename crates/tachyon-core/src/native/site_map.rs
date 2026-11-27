@@ -1,11 +1,11 @@
-use super::config::config_failure;
-use super::site::{SiteSettings, SitemapValues};
 use crate::{Failure, RouteNode};
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::PathBuf;
+use yckr_core::config_failure::config_failure;
 use yckr_core::html_escape::html_attribute_escape;
+use yckr_core::native_site::{SiteSettings, SitemapValues};
 
 pub(crate) struct SiteMap;
 

@@ -1,8 +1,8 @@
-use super::host::xml_escape;
 use super::ios_signing::IosSigning;
 use crate::Failure;
 use base64::Engine as _;
 use sha1::{Digest, Sha1};
+use yckr_core::xml_escape::xml_escape;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct IosProvisioningProfile {

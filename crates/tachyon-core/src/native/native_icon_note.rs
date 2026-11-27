@@ -1,6 +1,6 @@
-use super::config::NativeApplication;
 use std::path::Path;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct NativeIconNote;
 
@@ -52,9 +52,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeIconNote;
-    use crate::native::config::NativeApplication;
     use std::fs;
     use yckr_contracts::NativeTarget;
+    use yckr_core::native_config::NativeApplication;
 
     struct IconNoteTests;
 

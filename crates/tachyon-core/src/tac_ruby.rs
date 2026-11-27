@@ -738,7 +738,7 @@ mod tests {
                 .expect("build");
         let cached = super::RubyRuntimeBuild::cached_path();
         assert!(
-            cached.starts_with(crate::cache::root()),
+            cached.starts_with(yckr_core::cache::root()),
             "{}",
             cached.display()
         );

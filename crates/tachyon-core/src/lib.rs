@@ -1,9 +1,9 @@
+pub use yckr_core::cache;
 mod annotation_layout;
 mod annotation_modules;
 mod annotation_rules;
 mod application;
 mod behavior;
-pub mod cache;
 mod check_rejection;
 pub mod client_tests;
 mod companion;
@@ -36,7 +36,6 @@ mod renamed_tests;
 mod required_toolchain;
 mod route_types;
 mod ruby_source;
-mod safety;
 mod scaffold;
 mod schedule;
 mod server;
@@ -83,7 +82,6 @@ pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,
     ViewKind,
 };
-pub use safety::{LocalHostName, ServerHost};
 pub use scaffold::{
     AdditionResult, AppFeature, AppTarget, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt,
     ProjectAddition, ProjectChoices, RealmChoice, Scaffold, ScaffoldResult, TacLanguage,
@@ -96,4 +94,5 @@ pub use server::{
 pub use tool_restart::ToolRestart;
 pub use yckr_core::failure::Failure;
 pub use yckr_core::routing::{RouteMatch, match_route};
+pub use yckr_core::safety::{LocalHostName, ServerHost};
 pub use yckr_core::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};

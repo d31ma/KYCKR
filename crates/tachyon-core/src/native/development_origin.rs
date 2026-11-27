@@ -1,9 +1,9 @@
-use super::config::{WebAppManifest, config_failure};
 use crate::Failure;
 use serde_json::{Map, Value};
 use std::fs;
 use std::path::Path;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::WebAppManifest;
 use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -239,3 +239,5 @@ mod tests {
         assert_eq!(origin.declare_in(root.path()).expect("again"), None);
     }
 }
+
+use yckr_core::config_failure::config_failure;

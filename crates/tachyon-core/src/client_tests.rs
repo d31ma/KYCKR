@@ -716,7 +716,7 @@ fn configure_deno(
         ),
     )?;
     let cache = std::env::var_os("DENO_DIR")
-        .map_or_else(|| crate::cache::root().join("deno"), PathBuf::from);
+        .map_or_else(|| yckr_core::cache::root().join("deno"), PathBuf::from);
     command
         .args(["run", "--quiet", "--node-modules-dir=manual"])
         .args(["--allow-read", "--allow-env", "--allow-sys"])

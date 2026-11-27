@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
 use super::windows_browser_apis::WindowsBrowserApis;
 use std::process::Command;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 struct WindowsBrowserApiTests;
 
@@ -69,7 +69,7 @@ static wchar_t *tachyon_widen(const char *value) {
 
     fn host(granted: &[&str]) -> String {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(granted);
         super::windows::c_source(

@@ -1,5 +1,5 @@
-use super::config::WindowConfiguration;
-use super::native_theme_color::NativeThemeColor;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 pub(super) struct LinuxWindowAppearance;
 
@@ -82,9 +82,9 @@ impl LinuxWindowAppearance {
 #[cfg(test)]
 mod tests {
     use super::LinuxWindowAppearance;
-    use crate::native::config::WindowConfiguration;
-    use crate::native::native_display::NativeDisplay;
-    use crate::native::native_theme_color::NativeThemeColor;
+    use yckr_core::native_config::WindowConfiguration;
+    use yckr_core::native_display::NativeDisplay;
+    use yckr_core::native_theme_color::NativeThemeColor;
 
     #[test]
     fn an_undeclared_window_keeps_the_default_size_and_nothing_else() {

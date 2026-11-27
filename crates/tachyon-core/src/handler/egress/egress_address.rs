@@ -1,6 +1,6 @@
 use super::EgressRules;
-use crate::safety::{LocalHostName, PrivateHosts};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use yckr_core::safety::{LocalHostName, PrivateHosts};
 
 pub(super) struct EgressAddress;
 

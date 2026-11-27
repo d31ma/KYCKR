@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
 use super::native_window_controls::NativeWindowControls;
 use std::process::Command;
+use yckr_core::native_config::WindowConfiguration;
 
 struct NativeWindowCheck;
 

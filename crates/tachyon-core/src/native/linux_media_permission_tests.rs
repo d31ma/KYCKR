@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 struct LinuxMediaPermissionTests;
 
@@ -45,7 +45,7 @@ return results.join(',');";
 
     fn host(granted: &[&str]) -> String {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(granted);
         super::linux::c_source(
@@ -75,7 +75,7 @@ return results.join(',');";
         let root = tempfile::tempdir().expect("fixture");
         let source = super::native_menu_action_tests::MenuActionFixture::stage(root.path());
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(granted);
         let executable = super::linux_host_tests::LinuxHostTests::compile_application(

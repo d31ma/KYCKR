@@ -1,9 +1,10 @@
-use super::host::{native_io, native_tool_failure, write};
-use super::rust::{Linkage, RustCompanionOutput};
-use super::rust_companion_crate::RustCompanionCrate;
-use super::rust_native_libraries::RustNativeLibraries;
+use super::host::{native_io, write};
+use super::rust::RustCompanionOutput;
 use crate::Failure;
 use std::path::{Path, PathBuf};
+use yckr_core::linkage::Linkage;
+use yckr_core::rust_companion_crate::RustCompanionCrate;
+use yckr_core::rust_native_libraries::RustNativeLibraries;
 
 #[cfg(test)]
 mod tests;
@@ -308,3 +309,5 @@ impl RustCrateBuild<'_> {
         native_io(std::fs::copy(from, to), from).map(|_| ())
     }
 }
+
+use yckr_core::native_tool_failure::native_tool_failure;

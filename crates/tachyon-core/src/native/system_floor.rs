@@ -1,11 +1,11 @@
-use super::config::NativeApplication;
-use super::minimum_system::MinimumSystem;
-use super::target_floor::TargetFloor;
 use crate::Failure;
 use crate::tac_web::WebLanguage;
 use crate::template::{ComponentDefinition, ComponentRegistry, ServiceDefinition, ServiceRegistry};
 use std::collections::BTreeSet;
 use yckr_contracts::NativeTarget;
+use yckr_core::minimum_system::MinimumSystem;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::target_floor::TargetFloor;
 
 #[derive(Debug, Eq, PartialEq)]
 pub(super) struct SystemFloor {
@@ -90,10 +90,10 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SystemFloor;
-    use crate::native::minimum_system::MinimumSystem;
-    use crate::native::system_version::SystemVersion;
     use std::collections::BTreeSet;
     use yckr_contracts::NativeTarget;
+    use yckr_core::minimum_system::MinimumSystem;
+    use yckr_core::system_version::SystemVersion;
 
     const ALL_TARGETS: [NativeTarget; 5] = [
         NativeTarget::Ios,
@@ -123,7 +123,7 @@ mod tests {
                     .expect("floor");
             assert_eq!(
                 floor.minimum.floor(target),
-                crate::native::target_floor::TargetFloor::of(target).base
+                yckr_core::target_floor::TargetFloor::of(target).base
             );
             assert_eq!(floor.note, None, "{target:?}");
         }

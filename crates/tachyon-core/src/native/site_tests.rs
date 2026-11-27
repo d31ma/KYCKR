@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
-use super::site::{PageMetadata, SiteSettings};
 use serde_json::{Value, json};
 use std::fs;
 use std::path::Path;
+use yckr_core::native_site::{PageMetadata, SiteSettings};
 
 fn write_tac(root: &Path, tac: &Value) {
     fs::create_dir_all(root.join("client")).expect("client");

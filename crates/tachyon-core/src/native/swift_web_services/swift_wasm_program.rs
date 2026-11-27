@@ -60,7 +60,7 @@ impl SwiftWasmProgram {
             .await?;
         let release = WasmReleaseStep::prepare(profile).await;
         let key = Self::cache_key(&version, &sdk, release.identity().as_bytes(), program);
-        let cached = crate::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
         let build = (compiler.as_os_str(), sdk.as_path(), &release);
         Self::cached_or_built(build, program, &cached).await
     }

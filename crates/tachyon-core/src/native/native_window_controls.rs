@@ -1,5 +1,5 @@
-use super::config::WindowConfiguration;
 use std::fmt::Write;
+use yckr_core::native_config::WindowConfiguration;
 
 pub(super) struct NativeWindowControls;
 

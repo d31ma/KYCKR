@@ -71,7 +71,7 @@ impl JavaWasmProgram {
             .await?;
         let release = WasmReleaseStep::prepare(profile).await;
         let key = Self::cache_key(&version, &toolchain, release.identity().as_bytes(), sources);
-        let cached = crate::cache::root().join(Self::FOLDERS[2]).join(key);
+        let cached = yckr_core::cache::root().join(Self::FOLDERS[2]).join(key);
         Self::cached_or_built((&toolchain, &release), sources, &cached).await
     }
 

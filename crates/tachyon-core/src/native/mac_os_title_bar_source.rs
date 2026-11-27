@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use yckr_core::native_config::WindowConfiguration;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsTitleBarSource;
@@ -43,9 +43,9 @@ impl MacOsTitleBarSource {
 #[cfg(test)]
 mod tests {
     use super::MacOsTitleBarSource;
-    use crate::native::config::{NativeApplication, WindowConfiguration};
-    use crate::native::native_title_bar::NativeTitleBar;
-    use crate::native::native_title_bar_button_inset::NativeTitleBarButtonInset;
+    use yckr_core::native_config::{NativeApplication, WindowConfiguration};
+    use yckr_core::native_title_bar::NativeTitleBar;
+    use yckr_core::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
     fn application(window: WindowConfiguration) -> NativeApplication {
         NativeApplication {
@@ -58,20 +58,20 @@ mod tests {
             icons: Vec::new(),
             window,
             native_capabilities: Vec::new(),
-            menus: crate::native::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
     fn host(window: WindowConfiguration) -> String {
-        let index = crate::native::routes::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

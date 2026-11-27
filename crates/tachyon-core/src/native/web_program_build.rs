@@ -53,7 +53,7 @@ impl WebProgramBuild {
     }
 
     pub(super) fn failure(&self, detail: &str) -> Failure {
-        super::host::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             Self::FAILURE_CODE,
             &format!("Cannot build the {} web services: {detail}", self.language),
         )

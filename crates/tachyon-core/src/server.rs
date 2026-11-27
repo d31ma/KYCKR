@@ -203,7 +203,8 @@ impl DevServer {
         let private = application.private_hosts().clone();
         policy.application = application;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
-        let hosts = crate::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
+        let hosts =
+            yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
         supervisor
             .guard_outgoing_requests(hosts, options.kind == ServerKind::Production)
             .await?;
@@ -325,7 +326,7 @@ impl DevServer {
             stopping: runtime.stopping.clone(),
             producers: runtime.producers.clone(),
         };
-        let page_hosts = crate::safety::DeclaredHosts::tac(&project.capability());
+        let page_hosts = yckr_core::safety::DeclaredHosts::tac(&project.capability());
         let guard = HostGuard::for_project(
             options.host,
             &project.capability(),
@@ -351,7 +352,7 @@ impl DevServer {
     fn app_origins(
         options: &DevServerOptions,
         application: &crate::ApplicationConfig,
-    ) -> crate::safety::AppOrigins {
+    ) -> yckr_core::safety::AppOrigins {
         options.native.as_ref().map_or_else(
             || application.app_origins().clone(),
             |native| application.app_origins().with_origin(native.app_origin()),

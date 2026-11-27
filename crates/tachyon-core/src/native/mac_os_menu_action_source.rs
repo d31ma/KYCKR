@@ -1,8 +1,8 @@
-use super::native_menu_config::NativeMenuConfig;
 use super::rust_page_graph::RustPageGraph;
 use crate::Failure;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::native_menu_config::NativeMenuConfig;
 
 pub(super) struct MacOsMenuActionSource;
 
@@ -67,7 +67,7 @@ private func tachyonMenuPerform(_ id: String) -> Bool { false }";
         (staged.matches(start).count() == 1)
             .then(|| staged.replacen(start, &services, 1) + Self::RUST_EXPORTS)
             .ok_or_else(|| {
-                super::host::native_tool_failure(
+                yckr_core::native_tool_failure::native_tool_failure(
                     1605,
                     "Native menu actions need the generated Rust service module.",
                 )

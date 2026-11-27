@@ -1,8 +1,8 @@
 use super::RustCrateBuild;
-use crate::native::rust::Linkage;
-use crate::native::rust_companion_crate::RustCompanionCrate;
 use serde_json::json;
 use std::path::{Path, PathBuf};
+use yckr_core::linkage::Linkage;
+use yckr_core::rust_companion_crate::RustCompanionCrate;
 
 struct RustCrateBuildTests;
 

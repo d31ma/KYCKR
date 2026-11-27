@@ -2,7 +2,7 @@ use super::go_compiler_choice::GoCompilerChoice;
 use super::go_events::GoEvents;
 use super::go_needs::GoNeeds;
 use super::go_web_build::GoWebBuild;
-use super::host::{native_io, native_tool_failure};
+use super::host::native_io;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::companion::go::{GoTable, masked_code};
@@ -1294,3 +1294,5 @@ type PageClient interface {
         );
     }
 }
+
+use yckr_core::native_tool_failure::native_tool_failure;

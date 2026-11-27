@@ -1,4 +1,3 @@
-use crate::safety::AppOrigins;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};
@@ -10,6 +9,7 @@ use axum::http::header::{
 use axum::http::{HeaderMap, HeaderValue, Method, Response, StatusCode};
 use axum::middleware::Next;
 use std::sync::Arc;
+use yckr_core::safety::AppOrigins;
 
 #[derive(Clone, Debug)]
 pub(in crate::server) struct CrossOrigin {

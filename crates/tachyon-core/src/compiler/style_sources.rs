@@ -3,13 +3,14 @@ use super::css_token::CssToken;
 use super::css_tokens::CssTokens;
 use super::foundation_rules::FoundationRules;
 use super::style_file::StyleFile;
-use super::style_path::StylePath;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::native::{SiteSettings, StyleSource};
+use crate::native::SiteSettings;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::style_path::StylePath;
+use yckr_core::style_source::StyleSource;
 
 pub(crate) struct StyleSources<'a> {
     snapshot: &'a Path,

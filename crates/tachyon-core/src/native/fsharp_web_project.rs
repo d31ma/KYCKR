@@ -26,7 +26,9 @@ impl FsharpWebProject {
 
     fn model_context(csharp: &str, snapshot_root: &Path) -> Result<String, Failure> {
         let models = ModelTable::read_realm(snapshot_root, "client", FsharpSource::EXTENSION)
-            .map_err(|message| super::host::native_tool_failure(1605, &message))?;
+            .map_err(|message| {
+                yckr_core::native_tool_failure::native_tool_failure(1605, &message)
+            })?;
         let attributes = models
             .record_names()
             .iter()
@@ -56,8 +58,10 @@ impl FsharpWebProject {
         runtime: &str,
     ) -> Result<Vec<(String, String)>, Failure> {
         let models = ModelSources::read(snapshot_root, "client", FsharpSource::EXTENSION)?;
-        let fsharp = FsharpMappingModels::program(fsharp, &models.project_files())
-            .map_err(|message| super::host::native_tool_failure(1605, &message))?;
+        let fsharp =
+            FsharpMappingModels::program(fsharp, &models.project_files()).map_err(|message| {
+                yckr_core::native_tool_failure::native_tool_failure(1605, &message)
+            })?;
         let services = format!(
             "{}{fsharp}",
             FsharpSource::models_file(&models.separate_files())

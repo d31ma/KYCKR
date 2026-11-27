@@ -1,8 +1,5 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::safety::{
-    AppOrigins, DeclaredHosts, EnvironmentAllowlist, PrivateHosts, ServerHost, TrustedProxies,
-};
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt, OpenOptionsSyncExt};
 use cap_std::fs::{Dir, File, Metadata, OpenOptions};
 use serde_json::{Map, Value};
@@ -12,6 +9,9 @@ use std::io::{ErrorKind, Read};
 use std::net::IpAddr;
 use std::path::Path;
 use yckr_core::failure::diagnostic;
+use yckr_core::safety::{
+    AppOrigins, DeclaredHosts, EnvironmentAllowlist, PrivateHosts, ServerHost, TrustedProxies,
+};
 use yckr_core::sorted_json::SortedJson;
 
 mod declared_type;
@@ -295,7 +295,7 @@ impl ApplicationConfig {
     fn host_entry(entry: &Value) -> Result<String, Failure> {
         entry
             .as_str()
-            .filter(|name| crate::safety::DeclaredHosts::is_name_entry(name))
+            .filter(|name| yckr_core::safety::DeclaredHosts::is_name_entry(name))
             .map(str::to_ascii_lowercase)
             .ok_or_else(|| invalid(Self::HOSTS_MESSAGE))
     }

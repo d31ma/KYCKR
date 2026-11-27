@@ -137,7 +137,7 @@ impl SocketSession {
         response
     }
 
-    fn allows_origin(headers: &HeaderMap, origins: &crate::safety::AppOrigins) -> bool {
+    fn allows_origin(headers: &HeaderMap, origins: &yckr_core::safety::AppOrigins) -> bool {
         Self::same_origin(headers) || Self::app_origin(headers, origins)
     }
 
@@ -147,7 +147,7 @@ impl SocketSession {
             .is_none_or(|origin| Self::origin_matches_host(origin, headers))
     }
 
-    fn app_origin(headers: &HeaderMap, origins: &crate::safety::AppOrigins) -> bool {
+    fn app_origin(headers: &HeaderMap, origins: &yckr_core::safety::AppOrigins) -> bool {
         headers
             .get(ORIGIN)
             .and_then(|origin| origin.to_str().ok())
@@ -490,11 +490,11 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SocketSession;
-    use crate::safety::AppOrigins;
     use axum::http::header::{HOST, ORIGIN};
     use axum::http::{HeaderMap, HeaderValue};
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
+    use yckr_core::safety::AppOrigins;
 
     fn allowed(origin: Option<&str>, listed: &[&str]) -> bool {
         let mut headers = HeaderMap::new();

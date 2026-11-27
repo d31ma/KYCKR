@@ -1,8 +1,8 @@
 use super::android::{AndroidHostGenerator, java_source, linked_java_source};
 use super::android_architecture::AndroidArchitecture;
 use super::android_rust_libraries::AndroidRustLibraries;
-use super::config::NativeApplication;
 use std::path::Path;
+use yckr_core::native_config::NativeApplication;
 
 struct AndroidRustLibraryCheck;
 
@@ -39,22 +39,22 @@ impl AndroidRustLibraryCheck {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: super::native_rust_project::NativeRustProject::default(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: super::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: super::native_links::NativeLinks::default(),
-            media: super::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

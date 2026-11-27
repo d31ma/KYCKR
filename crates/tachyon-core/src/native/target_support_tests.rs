@@ -1,6 +1,5 @@
 #![allow(clippy::expect_used)]
 
-use super::config::TacMember;
 use super::target_reach::TargetReach;
 use super::target_support::TargetSupport;
 use crate::AppTarget;
@@ -8,6 +7,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::TacMember;
 use yckr_diagnostics::Product;
 
 struct TargetSupportTests;

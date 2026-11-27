@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 pub(super) struct LinuxMediaPackages;
 
@@ -22,7 +22,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxMediaPackages;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
+    use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
     fn permissions(granted: &[&str]) -> BrowserApiPermissions {
         let granted: Vec<String> = granted.iter().map(|api| String::from(*api)).collect();

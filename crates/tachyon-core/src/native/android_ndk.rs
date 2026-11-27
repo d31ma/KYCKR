@@ -1,7 +1,7 @@
-use super::host::native_tool_failure;
 use crate::Failure;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 mod tests;

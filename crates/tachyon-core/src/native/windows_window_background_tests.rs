@@ -1,11 +1,11 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
-use super::native_theme_color::NativeThemeColor;
-use super::native_title_bar::NativeTitleBar;
 use super::windows_title_bar_tests::WindowsTitleBarTests;
 use super::windows_window_background::WindowsWindowBackground;
 use std::process::Command;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
+use yckr_core::native_title_bar::NativeTitleBar;
 
 struct WindowsWindowBackgroundTests;
 

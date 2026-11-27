@@ -1,5 +1,5 @@
-use super::config::NativeApplication;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct AppleIcons;
 
@@ -35,9 +35,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AppleIcons;
-    use crate::native::config::NativeApplication;
     use std::fs;
     use yckr_contracts::NativeTarget;
+    use yckr_core::native_config::NativeApplication;
 
     fn application(manifest: &str) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");

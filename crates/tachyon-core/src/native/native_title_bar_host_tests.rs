@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
 use std::path::{Path, PathBuf};
+use yckr_core::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
 struct TitleBarHostTests;
 
@@ -60,7 +60,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
     }
 
     fn host(variant: &TitleBarVariant) -> String {
-        let application = super::config::NativeApplication {
+        let application = yckr_core::native_config::NativeApplication {
             name: String::from("Title Bar Check"),
             executable_name: String::from("TitleBarCheck"),
             application_id: String::from("org.tachyon.title-bar-check"),
@@ -68,34 +68,36 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration {
+            window: yckr_core::native_config::WindowConfiguration {
                 width: 900,
                 height: 560,
-                title_bar: super::native_title_bar::NativeTitleBar::Integrated,
+                title_bar: yckr_core::native_title_bar::NativeTitleBar::Integrated,
                 title_bar_button_inset: variant.button_inset,
-                ..super::config::WindowConfiguration::default()
+                ..yckr_core::native_config::WindowConfiguration::default()
             },
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
-                    route: route.to_owned(),
-                    document: document.to_owned(),
-                })
+                .map(
+                    |(route, document)| yckr_core::native_route_index::NativeRouteIndexEntry {
+                        route: route.to_owned(),
+                        document: document.to_owned(),
+                    },
+                )
                 .collect(),
         };
         let call = super::macos::companion_call(None, None);

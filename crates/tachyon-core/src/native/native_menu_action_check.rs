@@ -1,10 +1,10 @@
-use super::native_menu_action::NativeMenuAction;
-use super::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::native_companion::NativeCompanion;
+use yckr_core::native_menu_action::NativeMenuAction;
+use yckr_core::native_menu_config::NativeMenuConfig;
 
 pub(super) struct NativeMenuActionCheck;
 
@@ -124,7 +124,7 @@ impl NativeMenuActionCheck {
     }
 
     fn failure(message: &str) -> Failure {
-        let file_name = super::config::WebAppManifest::SOURCE_PATH;
+        let file_name = yckr_core::native_config::WebAppManifest::SOURCE_PATH;
         Failure::one(yckr_core::failure::diagnostic(
             KyckrCode::of(Self::CODE),
             message,

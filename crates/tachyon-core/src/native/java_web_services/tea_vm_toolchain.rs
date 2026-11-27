@@ -31,7 +31,7 @@ impl TeaVmToolchain {
     }
 
     pub(super) fn managed_folder() -> PathBuf {
-        crate::cache::root().join(Self::MANAGED_FOLDER)
+        yckr_core::cache::root().join(Self::MANAGED_FOLDER)
     }
 
     pub(super) fn compiler(&self) -> &Path {
@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn without_tac_teavm_home_the_jars_come_from_the_tachyon_cache() {
-        let managed = crate::cache::root().join("teavm-0.15.0");
+        let managed = yckr_core::cache::root().join("teavm-0.15.0");
         assert_eq!(TeaVmToolchain::home_from(None), managed);
         assert_eq!(TeaVmToolchain::home_from(Some(OsString::new())), managed);
         assert_eq!(

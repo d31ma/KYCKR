@@ -1,6 +1,5 @@
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
-use super::host::{native_io, native_tool_failure, run_tool, write};
+use super::host::{native_io, run_tool, write};
 use super::ios_app_icon::IosAppIcon;
 use super::ios_destination::IosDestination;
 use super::ios_entitlements::IosEntitlements;
@@ -11,6 +10,7 @@ use super::ios_toolchain_facts::IosToolchainFacts;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 #[derive(Debug)]
 pub(super) struct IosDeviceBuild {
@@ -287,3 +287,5 @@ mod tests {
         assert!(manifest.contains("<string>CA92.1</string>"));
     }
 }
+
+use yckr_core::native_tool_failure::native_tool_failure;

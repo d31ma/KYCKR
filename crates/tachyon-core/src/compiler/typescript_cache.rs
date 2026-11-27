@@ -25,7 +25,7 @@ impl TypeScriptCache {
             source_bytes,
         ]);
         Some(
-            crate::cache::root()
+            yckr_core::cache::root()
                 .join("typescript")
                 .join(format!("{key}.js")),
         )

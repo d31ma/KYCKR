@@ -1,4 +1,3 @@
-use super::config::NativeApplication;
 use super::host::{native_io, write};
 use super::linux_app_image_runtime::LinuxAppImageRuntime;
 use super::linux_package_files::LinuxPackageFiles;
@@ -8,6 +7,7 @@ use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct LinuxPackages;
 

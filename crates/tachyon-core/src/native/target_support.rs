@@ -144,12 +144,12 @@ impl TargetSupport {
     }
 
     fn manifest(project_root: &Path) -> Value {
-        std::fs::read_to_string(project_root.join(super::config::WebAppManifest::SOURCE_PATH))
-            .ok()
-            .and_then(|source| {
-                serde_json::from_str(yckr_core::without_bom::without_bom(&source)).ok()
-            })
-            .unwrap_or(Value::Null)
+        std::fs::read_to_string(
+            project_root.join(yckr_core::native_config::WebAppManifest::SOURCE_PATH),
+        )
+        .ok()
+        .and_then(|source| serde_json::from_str(yckr_core::without_bom::without_bom(&source)).ok())
+        .unwrap_or(Value::Null)
     }
 
     pub(super) fn native_platform(target: NativeTarget) -> &'static str {

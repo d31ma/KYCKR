@@ -1,9 +1,9 @@
 use super::{EgressConfinement, EgressEnforcement, EgressProxy};
 use crate::Failure;
 use crate::handler::resources::ResourceDoor;
-use crate::safety::DeclaredHosts;
 use std::sync::Arc;
 use tokio::process::Command;
+use yckr_core::safety::DeclaredHosts;
 
 #[derive(Clone, Debug)]
 pub(crate) struct EgressSetup {

@@ -1,5 +1,4 @@
 use super::ServerResponse;
-use crate::safety::{DeclaredHosts, LocalHostName};
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};
@@ -12,6 +11,7 @@ use serde_json::Value;
 use std::net::IpAddr;
 use std::path::Path;
 use std::sync::Arc;
+use yckr_core::safety::{DeclaredHosts, LocalHostName};
 
 #[derive(Clone, Debug)]
 pub(in crate::server) struct HostGuard {

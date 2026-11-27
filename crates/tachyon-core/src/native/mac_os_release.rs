@@ -1,4 +1,3 @@
-use super::config::NativeApplication;
 use super::host::{NativeHost, native_io, run_tool, write};
 use super::mac_os_associated_domains::MacOsAssociatedDomains;
 use super::mac_os_disk_image::MacOsDiskImage;
@@ -11,6 +10,7 @@ use crate::Failure;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct MacOsRelease<'build> {
     pub(super) signing: &'build MacOsSigning,

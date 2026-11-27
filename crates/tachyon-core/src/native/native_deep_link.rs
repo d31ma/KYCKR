@@ -1,4 +1,4 @@
-use super::native_links::NativeLinks;
+use yckr_core::native_links::NativeLinks;
 
 pub(super) struct NativeDeepLink;
 

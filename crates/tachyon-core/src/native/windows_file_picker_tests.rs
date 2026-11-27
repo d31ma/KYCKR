@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication;
+use yckr_core::native_config::NativeApplication;
 
 struct WindowsFilePickerTests;
 
@@ -18,23 +18,23 @@ impl WindowsFilePickerTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: grants.iter().copied().map(String::from).collect(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: super::native_rust_project::NativeRustProject::default(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: super::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: super::native_links::NativeLinks::default(),
-            media: super::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

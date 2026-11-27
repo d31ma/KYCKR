@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::safety::EnvironmentAllowlist;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use tokio::process::Command;
 use yckr_core::failure::diagnostic;
+use yckr_core::safety::EnvironmentAllowlist;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct EnvironmentPolicy {
@@ -157,8 +157,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::EnvironmentPolicy;
-    use crate::safety::EnvironmentAllowlist;
     use std::ffi::OsString;
+    use yckr_core::safety::EnvironmentAllowlist;
 
     struct HostEnvironment;
 

@@ -1,7 +1,7 @@
-use super::config::NativeApplication;
 use crate::Failure;
 use crate::KyckrCode;
 use yckr_core::failure::diagnostic;
+use yckr_core::native_config::NativeApplication;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct LinuxPackageNames {
@@ -107,11 +107,11 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxPackageNames;
-    use crate::native::config::NativeApplication;
+    use yckr_core::native_config::NativeApplication;
 
     fn application(version: &str) -> NativeApplication {
         let mut application = crate::native::linux_host_tests::LinuxHostTests::application(
-            crate::native::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.name = String::from("Linux Gate");
         application.executable_name = String::from("LinuxGate");

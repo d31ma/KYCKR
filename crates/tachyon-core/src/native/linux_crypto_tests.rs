@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
 use super::linux_crypto::LinuxCrypto;
 use super::native_crypto_checks::NativeCryptoChecks;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 struct LinuxCryptoTests;
 
@@ -26,7 +26,7 @@ return results.join(',');";
 
     fn host(granted: &[&str]) -> String {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(granted);
         super::linux::c_source(
@@ -51,7 +51,7 @@ return results.join(',');";
     async fn compile(root: &std::path::Path, script: &str, expected: &str) -> std::path::PathBuf {
         let source = super::native_menu_action_tests::MenuActionFixture::stage(root);
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(&["crypto"]);
         super::linux_host_tests::LinuxHostTests::compile_application(

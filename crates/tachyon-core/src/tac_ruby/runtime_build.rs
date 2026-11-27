@@ -21,7 +21,7 @@ impl RubyRuntimeBuild {
     const LINK_LIMIT: Duration = Duration::from_mins(10);
 
     pub(crate) fn cached_path() -> PathBuf {
-        crate::cache::root()
+        yckr_core::cache::root()
             .join(Self::CACHE_FOLDER)
             .join(RubyRuntimeSources::SOURCES.fingerprint())
             .join(Self::FILE_NAME)
@@ -70,7 +70,7 @@ impl RubyRuntimeBuild {
         RubyRuntimeTools::readiness()?;
         let folder = RubyRuntimeSources::SOURCES
             .step
-            .work_folder(&crate::cache::root().join(Self::CACHE_FOLDER))?;
+            .work_folder(&yckr_core::cache::root().join(Self::CACHE_FOLDER))?;
         let work = folder.path();
         RubyRuntimeSources::SOURCES.write_into(&work.join("runtime"))?;
         RubyRuntimeSources::SOURCES

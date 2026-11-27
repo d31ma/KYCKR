@@ -29,12 +29,12 @@ impl IosRustLinkCheck {
             .expect("Rust companion")
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -44,8 +44,8 @@ impl IosRustLinkCheck {
     fn host(call: &str) -> String {
         let root = tempfile::tempdir().expect("project");
         Self::stage(root.path());
-        let application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+        let application = yckr_core::native_config::NativeApplication::discover(root.path())
+            .expect("application");
         super::ios::swift_source(&application, call, &Self::index())
     }
 
@@ -61,8 +61,8 @@ impl IosRustLinkCheck {
         }
         let root = tempfile::tempdir().expect("project");
         let staged = Self::stage(root.path());
-        let application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+        let application = yckr_core::native_config::NativeApplication::discover(root.path())
+            .expect("application");
         let project = root.path().join("project");
         let library = super::ios_rust_library::IosRustLibrary::compile(
             &application,

@@ -1,5 +1,4 @@
 use super::CrossOrigin;
-use crate::safety::AppOrigins;
 use axum::Router;
 use axum::body::Body;
 use axum::http::header::{
@@ -8,6 +7,7 @@ use axum::http::header::{
 };
 use axum::http::{Method, Request, Response, StatusCode};
 use tower::ServiceExt as _;
+use yckr_core::safety::AppOrigins;
 
 fn application(origins: &[&str]) -> Router {
     let origins = AppOrigins::parse(origins).expect("origins");

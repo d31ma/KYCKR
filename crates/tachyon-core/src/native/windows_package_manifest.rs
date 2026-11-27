@@ -1,11 +1,11 @@
-use super::config::NativeApplication;
-use super::host::xml_escape;
 use super::native_release_version::NativeReleaseVersion;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
 use crate::KyckrCode;
 use yckr_core::failure::diagnostic;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::xml_escape::xml_escape;
 
 pub(super) struct WindowsPackageManifest<'application> {
     pub(super) application: &'application NativeApplication,

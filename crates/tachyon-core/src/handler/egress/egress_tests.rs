@@ -3,11 +3,11 @@ use super::{
     EgressResolver, EgressRules, EgressTarget, NodeProxyGate,
 };
 use crate::handler::{EnvironmentPolicy, HandlerRuntimePrograms};
-use crate::safety::DeclaredHosts;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use yckr_core::safety::DeclaredHosts;
 
 async fn through_proxy(proxy: &str, request: &str) -> String {
     let address = proxy.trim_start_matches("http://");

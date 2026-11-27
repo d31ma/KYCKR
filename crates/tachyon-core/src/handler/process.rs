@@ -179,7 +179,7 @@ impl HandlerSupervisor {
 
     pub(crate) async fn guard_outgoing_requests(
         &self,
-        hosts: crate::safety::DeclaredHosts,
+        hosts: yckr_core::safety::DeclaredHosts,
         required: bool,
     ) -> Result<(), Failure> {
         let setup = crate::handler::EgressSetup::start(hosts, required).await?;

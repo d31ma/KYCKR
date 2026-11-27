@@ -1,8 +1,8 @@
 use super::go_compiler::GoCompiler;
-use super::host::native_tool_failure;
 use super::manifest_setting::ManifestSetting;
 use crate::Failure;
 use std::path::Path;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct GoCompilerChoice {

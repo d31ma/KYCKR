@@ -1,7 +1,7 @@
 use super::{EgressPrivateReport, EgressResolver};
-use crate::safety::DeclaredHosts;
 use std::net::SocketAddr;
 use tokio::net::TcpStream;
+use yckr_core::safety::DeclaredHosts;
 
 #[derive(Debug)]
 pub(super) struct EgressRules {

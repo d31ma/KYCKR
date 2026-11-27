@@ -1,8 +1,8 @@
-use super::style_path::StylePath;
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};
 use std::io::Read as _;
 use std::path::Path;
+use yckr_core::style_path::StylePath;
 
 pub(super) struct StyleFile;
 

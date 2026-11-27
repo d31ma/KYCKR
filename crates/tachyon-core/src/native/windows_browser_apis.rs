@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 pub(super) struct WindowsBrowserApis;
 

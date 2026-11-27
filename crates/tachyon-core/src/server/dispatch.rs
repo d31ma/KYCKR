@@ -59,7 +59,7 @@ impl Dispatch {
 
     pub(in crate::server) fn into_router(
         self,
-        hosts: &crate::safety::DeclaredHosts,
+        hosts: &yckr_core::safety::DeclaredHosts,
         guard: HostGuard,
         edge: ForwardedHeaders,
         cross: CrossOrigin,

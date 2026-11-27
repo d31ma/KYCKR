@@ -42,7 +42,7 @@ impl ErrorPage {
             );
         ServerResponse::defensive_headers(
             guard.protect(routes),
-            &crate::safety::DeclaredHosts::default(),
+            &yckr_core::safety::DeclaredHosts::default(),
         )
     }
 

@@ -1,9 +1,9 @@
 use super::{EgressAddress, EgressProxy, EgressResolver, EgressRules};
-use crate::safety::{DeclaredHosts, PrivateHosts};
 use serde_json::json;
 use std::net::{IpAddr, SocketAddr, UdpSocket};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use yckr_core::safety::{DeclaredHosts, PrivateHosts};
 
 fn address(text: &str) -> IpAddr {
     text.parse().expect("address")

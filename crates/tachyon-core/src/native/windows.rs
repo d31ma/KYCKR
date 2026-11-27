@@ -1,20 +1,19 @@
-use super::config::NativeApplication;
 use super::csharp_browser_bindings::CsharpBrowserBindings;
 use super::csharp_web_apis::CsharpWebApis;
 use super::dotnet_web_environment::DotnetWebEnvironment;
 use super::dotnet_web_release::DotnetWebRelease;
 use super::host::{
-    GeneratedHost, first_line, native_tool_failure, run_tool, stage_application, write,
-    write_host_source,
+    GeneratedHost, first_line, run_tool, stage_application, write, write_host_source,
 };
 use super::native_build_folders::NativeBuildFolders;
 use super::native_reproducibility::NativeReproducibility;
-use super::routes::NativeRouteIndex;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_compiler_plan::WindowsCompilerPlan;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct WindowsHostGenerator;
@@ -46,7 +45,7 @@ impl WindowsHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Shared,
+            yckr_core::linkage::Linkage::Shared,
         )?;
         let release = Self::prepare_release(application, web_bundle, &bundle, options)?;
         super::native_tray_icon::NativeTrayIcon::stage_for_windows(
@@ -366,7 +365,7 @@ async fn compile_rust_companion(
     super::rust::RustCompanion::compile_companion(
         application,
         source,
-        super::rust::Linkage::Shared,
+        yckr_core::linkage::Linkage::Shared,
         Some(architecture.rust_target()),
         &bin.join("TachyonRustCompanion.dll"),
         &bin,
@@ -457,7 +456,7 @@ pub(crate) async fn web_dotnet(
         keyed_source.push_str(contents);
     }
     let key = web_cache_key(&version, &project, &keyed_source);
-    let cached = crate::cache::root().join("dotnet-web").join(key);
+    let cached = yckr_core::cache::root().join("dotnet-web").join(key);
     if !cached.is_dir() {
         publish_web_framework(&project, &source, &fsharp_files, &cached).await?;
     }
@@ -1822,8 +1821,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{application_manifest, c_source, compiler_path, stage_companion, windows_compiler};
-    use crate::native::config::NativeApplication;
     use std::path::Path;
+    use yckr_core::native_config::NativeApplication;
 
     fn native_companion_source() -> String {
         let temporary_directory = tempfile::tempdir().expect("temporary");
@@ -1948,22 +1947,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: crate::native::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -2215,3 +2214,5 @@ mod tests {
         );
     }
 }
+
+use yckr_core::native_tool_failure::native_tool_failure;

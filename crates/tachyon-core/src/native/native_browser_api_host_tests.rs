@@ -18,9 +18,9 @@ impl BrowserApiHostTests {
         path
     }
 
-    pub(super) fn application(granted: &[&str]) -> super::config::NativeApplication {
+    pub(super) fn application(granted: &[&str]) -> yckr_core::native_config::NativeApplication {
         let granted: Vec<String> = granted.iter().map(|api| String::from(*api)).collect();
-        super::config::NativeApplication {
+        yckr_core::native_config::NativeApplication {
             name: String::from("Browser API Check"),
             executable_name: String::from("BrowserApiCheck"),
             application_id: String::from("org.tachyon.browser-api-check"),
@@ -28,29 +28,29 @@ impl BrowserApiHostTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: super::native_rust_project::NativeRustProject::default(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: super::browser_api_permissions::BrowserApiPermissions::declared(
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
                 &granted,
                 &std::collections::BTreeMap::new(),
             ),
-            minimum_system: super::minimum_system::MinimumSystem::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    pub(super) fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    pub(super) fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

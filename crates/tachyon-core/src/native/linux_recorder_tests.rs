@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
 use super::linux_recorder_files::LinuxRecorderFiles;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 struct LinuxRecorderTests;
 
@@ -37,7 +37,7 @@ return String(typeof window.record) + '|' + globalThis.__tachyonBrowserApiBridge
 
     fn host(granted: &[&str]) -> String {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(granted);
         super::linux::c_source(
@@ -71,7 +71,7 @@ return String(typeof window.record) + '|' + globalThis.__tachyonBrowserApiBridge
     async fn compile(root: &std::path::Path, folder: &str) -> std::path::PathBuf {
         let source = super::native_menu_action_tests::MenuActionFixture::stage(root);
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(&Self::GRANTS);
         super::linux_host_tests::LinuxHostTests::compile_application(

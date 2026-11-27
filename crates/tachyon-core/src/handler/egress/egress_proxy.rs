@@ -1,7 +1,6 @@
 use super::{EgressResolver, EgressRules, EgressTunnel};
 use crate::Failure;
 use crate::KyckrCode;
-use crate::safety::DeclaredHosts;
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::net::SocketAddr;
@@ -11,6 +10,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::process::Command;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use yckr_core::failure::diagnostic;
+use yckr_core::safety::DeclaredHosts;
 use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct EgressProxy;

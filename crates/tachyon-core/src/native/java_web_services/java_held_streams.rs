@@ -40,7 +40,7 @@ impl<'a> JavaHeldStreams<'a> {
                     .collect()
             })
             .ok_or_else(|| {
-                super::super::host::native_tool_failure(
+                yckr_core::native_tool_failure::native_tool_failure(
                     1405,
                     &format!("{}: {}", self.path.display(), Self::TOO_MANY),
                 )

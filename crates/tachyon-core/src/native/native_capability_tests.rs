@@ -120,13 +120,13 @@ impl NativeCapabilityCheck {
             r#"{"tac":{"nativeCapabilities":["filePicker"]}}"#,
         )
         .expect("actual manifest grant");
-        let application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
-        let index = super::routes::NativeRouteIndex {
+        let application = yckr_core::native_config::NativeApplication::discover(root.path())
+            .expect("application");
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -183,7 +183,7 @@ fn a_typescript_test_setup_can_replace_the_file_picker_provider() {
 #[test]
 fn the_macos_host_answers_webassembly_pickers_through_the_page_route() {
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        yckr_core::native_menu_config::NativeMenuConfig::default(),
     );
     application.native_capabilities = vec![String::from("filePicker")];
     let host = super::macos::swift_source(

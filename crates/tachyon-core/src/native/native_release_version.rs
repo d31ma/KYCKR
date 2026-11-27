@@ -1,6 +1,6 @@
-use super::config::{NativeApplication, config_failure};
 use crate::Failure;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct NativeReleaseVersion<'application> {
@@ -217,3 +217,5 @@ mod tests {
         assert_eq!(release("2.5.9", 300).windows_dotted(), "2.5.9.300");
     }
 }
+
+use yckr_core::config_failure::config_failure;

@@ -1,4 +1,3 @@
-use crate::safety::TrustedProxies;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{ConnectInfo, Request, State};
@@ -7,6 +6,7 @@ use axum::http::{HeaderMap, HeaderValue, Response};
 use axum::middleware::Next;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
+use yckr_core::safety::TrustedProxies;
 
 #[derive(Clone, Debug)]
 pub(in crate::server) struct ForwardedHeaders {

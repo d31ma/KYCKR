@@ -1,9 +1,9 @@
 use super::{EgressAddress, EgressHead, EgressPump, EgressRules, EgressTarget};
-use crate::safety::DeclaredHosts;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
+use yckr_core::safety::DeclaredHosts;
 
 pub(super) struct EgressTunnel;
 

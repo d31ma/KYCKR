@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use super::native_menu_config::NativeMenuConfig;
 use serde_json::json;
+use yckr_core::native_menu_config::NativeMenuConfig;
 
 pub(super) struct LinuxHostTests;
 
@@ -21,16 +21,18 @@ impl LinuxHostTests {
         .expect("menu declarations")
     }
 
-    pub(super) fn window() -> super::config::WindowConfiguration {
-        super::config::WindowConfiguration {
+    pub(super) fn window() -> yckr_core::native_config::WindowConfiguration {
+        yckr_core::native_config::WindowConfiguration {
             width: 800,
             height: 560,
-            ..super::config::WindowConfiguration::default()
+            ..yckr_core::native_config::WindowConfiguration::default()
         }
     }
 
-    pub(super) fn application(menus: NativeMenuConfig) -> super::config::NativeApplication {
-        super::config::NativeApplication {
+    pub(super) fn application(
+        menus: NativeMenuConfig,
+    ) -> yckr_core::native_config::NativeApplication {
+        yckr_core::native_config::NativeApplication {
             name: String::from("Linux Host Check"),
             executable_name: String::from("LinuxHostCheck"),
             application_id: String::from("org.tachyon.linux-host-check"),
@@ -41,28 +43,30 @@ impl LinuxHostTests {
             window: Self::window(),
             native_capabilities: Vec::new(),
             menus,
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    pub(super) fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    pub(super) fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
-                    route: route.to_owned(),
-                    document: document.to_owned(),
-                })
+                .map(
+                    |(route, document)| yckr_core::native_route_index::NativeRouteIndexEntry {
+                        route: route.to_owned(),
+                        document: document.to_owned(),
+                    },
+                )
                 .collect(),
         }
     }
@@ -108,13 +112,13 @@ impl LinuxHostTests {
     pub(super) async fn compile_application(
         root: &std::path::Path,
         source: &std::path::Path,
-        application: &super::config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         fixture: &str,
     ) -> std::path::PathBuf {
         let bundle = root.join("LinuxHostCheck");
         super::rust::compile(
             source,
-            super::rust::Linkage::Shared,
+            yckr_core::linkage::Linkage::Shared,
             None,
             &bundle.join("bin/libtachyoncompanion.so"),
         )

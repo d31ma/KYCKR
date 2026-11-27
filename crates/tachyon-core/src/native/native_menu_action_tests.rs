@@ -1,11 +1,11 @@
 #![allow(clippy::expect_used)]
 
 use super::native_menu_action_check::NativeMenuActionCheck;
-use super::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use yckr_core::native_companion::NativeCompanion;
+use yckr_core::native_menu_config::NativeMenuConfig;
 
 pub(super) struct MenuActionFixture;
 
@@ -254,7 +254,7 @@ fn main() {
             manifest.to_string(),
         )
         .expect("manifest");
-        super::config::NativeApplication::discover(root.path())
+        yckr_core::native_config::NativeApplication::discover(root.path())
             .expect_err("invalid menu declaration")
             .to_string()
     }

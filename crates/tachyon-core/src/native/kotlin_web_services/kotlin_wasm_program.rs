@@ -59,7 +59,7 @@ impl KotlinWasmProgram {
         let release = WasmReleaseStep::prepare(profile).await;
         let version = Self::compiler_version().await?;
         let key = Self::cache_key(&version, &library, release.identity().as_bytes(), sources);
-        let cached = crate::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
         let build = (sources, library.as_path(), &release);
         Self::cached_or_built(build, &cached).await
     }

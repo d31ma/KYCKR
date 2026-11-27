@@ -48,7 +48,9 @@ impl RuntimeAssets {
     ];
 
     pub(crate) fn cached_root() -> PathBuf {
-        crate::cache::root().join("python-web").join(Self::VERSION)
+        yckr_core::cache::root()
+            .join("python-web")
+            .join(Self::VERSION)
     }
 
     pub(crate) fn read(root: &Path) -> Result<Vec<(String, Vec<u8>)>, Failure> {

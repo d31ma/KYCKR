@@ -1,8 +1,9 @@
 use super::apple_team::AppleTeam;
-use super::config::NativeApplication;
-use super::host::{run_tool, write, xml_escape};
+use super::host::{run_tool, write};
 use crate::Failure;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::xml_escape::xml_escape;
 
 pub(super) struct IosEntitlements;
 
@@ -115,8 +116,8 @@ mod tests {
 
     use super::IosEntitlements;
     use crate::native::apple_team::AppleTeam;
-    use crate::native::config::NativeApplication;
-    use crate::native::native_links::NativeLinks;
+    use yckr_core::native_config::NativeApplication;
+    use yckr_core::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");

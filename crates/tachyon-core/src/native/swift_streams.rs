@@ -173,7 +173,10 @@ impl SwiftStreams {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        super::host::native_tool_failure(1405, &format!("{}: {message}", path.display()))
+        yckr_core::native_tool_failure::native_tool_failure(
+            1405,
+            &format!("{}: {message}", path.display()),
+        )
     }
 }
 

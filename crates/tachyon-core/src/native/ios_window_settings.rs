@@ -1,5 +1,5 @@
-use super::config::WindowConfiguration;
-use super::native_theme_color::NativeThemeColor;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 pub(super) struct IosWindowSettings;
 
@@ -76,10 +76,10 @@ impl IosWindowSettings {
 #[cfg(test)]
 mod tests {
     use super::{IosWindowSettings, WindowConfiguration};
-    use crate::native::native_display::NativeDisplay;
-    use crate::native::native_orientation::NativeOrientation;
-    use crate::native::native_theme_color::NativeThemeColor;
-    use crate::native::native_title_bar::NativeTitleBar;
+    use yckr_core::native_display::NativeDisplay;
+    use yckr_core::native_orientation::NativeOrientation;
+    use yckr_core::native_theme_color::NativeThemeColor;
+    use yckr_core::native_title_bar::NativeTitleBar;
 
     fn color(red: u8, green: u8, blue: u8) -> NativeThemeColor {
         NativeThemeColor { red, green, blue }

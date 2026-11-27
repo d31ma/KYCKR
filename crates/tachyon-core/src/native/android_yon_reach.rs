@@ -1,6 +1,7 @@
-use super::host::{quoted_string_escape, write};
+use super::host::write;
 use crate::Failure;
 use std::path::Path;
+use yckr_core::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct AndroidYonReach {
     origin: Option<url::Url>,
@@ -48,7 +49,7 @@ impl AndroidYonReach {
         self.local_host().map(|host| {
             format!(
                 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<network-security-config>\n  <base-config cleartextTrafficPermitted=\"false\"/>\n  <domain-config cleartextTrafficPermitted=\"true\">\n    <domain includeSubdomains=\"false\">{}</domain>\n  </domain-config>\n</network-security-config>\n",
-                super::host::xml_escape(&host)
+                yckr_core::xml_escape::xml_escape(&host)
             )
         })
     }

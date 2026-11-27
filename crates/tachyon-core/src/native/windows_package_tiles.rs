@@ -1,10 +1,10 @@
-use super::config::NativeApplication;
 use super::host::{native_io, write};
 use crate::Failure;
 use flate2::Compression;
 use flate2::write::ZlibEncoder;
 use std::io::Write;
 use std::path::Path;
+use yckr_core::native_config::NativeApplication;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct WindowsPackageTiles {

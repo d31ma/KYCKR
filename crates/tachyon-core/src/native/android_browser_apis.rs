@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 pub(super) struct AndroidBrowserApis;
 
@@ -75,8 +75,8 @@ impl AndroidBrowserApis {
 #[cfg(test)]
 mod tests {
     use super::AndroidBrowserApis;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
     use std::collections::BTreeMap;
+    use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
     fn granting(apis: &[&str]) -> BrowserApiPermissions {
         let granted: Vec<String> = apis.iter().map(|api| String::from(*api)).collect();

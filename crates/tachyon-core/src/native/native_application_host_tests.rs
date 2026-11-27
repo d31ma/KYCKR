@@ -14,7 +14,7 @@ impl ApplicationHostTests {
     }
 
     fn host() -> String {
-        let application = super::config::NativeApplication {
+        let application = yckr_core::native_config::NativeApplication {
             name: String::from("Application Lifetime Check"),
             executable_name: String::from("ApplicationCheck"),
             application_id: String::from("org.tachyon.application-check"),
@@ -22,28 +22,30 @@ impl ApplicationHostTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
-                    route: route.to_owned(),
-                    document: document.to_owned(),
-                })
+                .map(
+                    |(route, document)| yckr_core::native_route_index::NativeRouteIndexEntry {
+                        route: route.to_owned(),
+                        document: document.to_owned(),
+                    },
+                )
                 .collect(),
         };
         let host = super::macos::swift_source(&application, "tacRustInvoke(payload)", &index);
@@ -72,7 +74,7 @@ pub extern "C" fn tac_fixture_application_count(event: *const std::ffi::c_char) 
         std::fs::write(&source, authored + ApplicationLifetimeTests::PROBE + export)
             .expect("test-owned count ABI");
         let library = root.join("libapplicationcheck.a");
-        super::rust::compile(&source, super::rust::Linkage::Static, None, &library)
+        super::rust::compile(&source, yckr_core::linkage::Linkage::Static, None, &library)
             .await
             .expect("actual Rust SDK");
         let bundle = "ApplicationCheck.app/Contents";

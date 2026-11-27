@@ -1,6 +1,6 @@
-use super::config::NativeApplication;
 use super::host::c_string_escape;
-use super::routes::NativeRouteIndex;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
 
 pub(super) struct DesktopHostSource {
     pub(super) menus: &'static str,

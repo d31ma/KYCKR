@@ -1,7 +1,5 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication;
-use super::native_theme_color::NativeThemeColor;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
@@ -10,6 +8,8 @@ use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Read;
 use std::path::Path;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 struct WindowsPackageTests;
 
@@ -156,7 +156,7 @@ fn the_package_manifest_names_the_app_publisher_version_and_tiles() {
     assert!(xml.contains(r#"<rescap:Capability Name="runFullTrust"/>"#));
     assert!(!xml.contains("<DeviceCapability"));
     assert!(!xml.contains("<Extensions>"));
-    application.permissions = super::browser_api_permissions::BrowserApiPermissions::declared(
+    application.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
         &[String::from("microphone"), String::from("camera")],
         &std::collections::BTreeMap::new(),
     );
@@ -170,8 +170,8 @@ fn the_package_manifest_names_the_app_publisher_version_and_tiles() {
     assert!(granted.contains(
         "<rescap:Capability Name=\"runFullTrust\"/>\n    <DeviceCapability Name=\"webcam\"/>\n    <DeviceCapability Name=\"microphone\"/>\n  </Capabilities>"
     ));
-    application.permissions = super::browser_api_permissions::BrowserApiPermissions::default();
-    application.links = super::native_links::NativeLinks::declared(&["notes"], &[]);
+    application.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::default();
+    application.links = yckr_core::native_links::NativeLinks::declared(&["notes"], &[]);
     application.window.theme_color = Some(NativeThemeColor {
         red: 15,
         green: 108,
@@ -190,7 +190,7 @@ fn the_package_manifest_names_the_app_publisher_version_and_tiles() {
         "Square44x44Logo=\"Assets\\Square44x44Logo.png\"/>\n      <Extensions>\n        <uap:Extension Category=\"windows.protocol\"><uap:Protocol Name=\"notes\"/></uap:Extension>\n      </Extensions>\n    </Application>"
     ));
     application.links =
-        super::native_links::NativeLinks::declared(&["notes"], &["notes.example.com"]);
+        yckr_core::native_links::NativeLinks::declared(&["notes"], &["notes.example.com"]);
     let linked = WindowsPackageManifest {
         application: &application,
         publisher: WindowsPackageTests::PUBLISHER,
@@ -420,7 +420,7 @@ fn the_windows_host_gives_webview2_the_package_folder_only_when_packaged() {
     assert!(source.contains(r#"L"%ls\\Packages\\%ls\\LocalState\\WebView2""#));
     let root = tempfile::tempdir().expect("root");
     let application = WindowsPackageTests::application(root.path());
-    let index = super::routes::NativeRouteIndex {
+    let index = yckr_core::native_route_index::NativeRouteIndex {
         contract_version: 2,
         entry_route: String::from("/"),
         entry_document: String::from("index.html"),
@@ -479,8 +479,10 @@ fn the_staged_layout_packs_and_signs_with_the_msix_sdk() {
     let web = root.path().join("web");
     std::fs::create_dir_all(&web).expect("web");
     let mut application = WindowsPackageTests::application(root.path());
-    application.links =
-        super::native_links::NativeLinks::declared(&["notes", "notes+v2"], &["notes.example.com"]);
+    application.links = yckr_core::native_links::NativeLinks::declared(
+        &["notes", "notes+v2"],
+        &["notes.example.com"],
+    );
     let values = BTreeMap::from([
         (WindowsRelease::CERTIFICATE, String::from("signing.pfx")),
         (

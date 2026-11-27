@@ -1,7 +1,7 @@
-use super::config::{WebAppManifest, config_failure, read_manifest};
 use crate::{Failure, Project};
 use std::path::Path;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_config::{WebAppManifest, read_manifest};
 
 pub(super) struct YonReach;
 
@@ -77,3 +77,5 @@ impl YonReach {
         name.to_string_lossy().starts_with(Self::HIDDEN_PREFIX)
     }
 }
+
+use yckr_core::config_failure::config_failure;

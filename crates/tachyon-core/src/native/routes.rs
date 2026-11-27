@@ -1,26 +1,16 @@
 use crate::Failure;
-use crate::KyckrCode;
-use serde::Serialize;
 use std::cmp::Ordering;
 use std::fmt::Write as _;
-use yckr_core::failure::diagnostic;
+use yckr_core::native_route_index::{NativeRouteIndex, NativeRouteIndexEntry};
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
-pub(super) struct NativeRouteIndexEntry {
-    pub(super) route: String,
-    pub(super) document: String,
+pub(super) trait NativeRouteIndexBuild {
+    fn build(routes: &[crate::RouteNode], entry_route: &str) -> Result<Self, Failure>
+    where
+        Self: Sized;
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
-pub(super) struct NativeRouteIndex {
-    pub(super) contract_version: u8,
-    pub(super) entry_route: String,
-    pub(super) entry_document: String,
-    pub(super) routes: Vec<NativeRouteIndexEntry>,
-}
-
-impl NativeRouteIndex {
-    pub(super) fn build(routes: &[crate::RouteNode], entry_route: &str) -> Result<Self, Failure> {
+impl NativeRouteIndexBuild for NativeRouteIndex {
+    fn build(routes: &[crate::RouteNode], entry_route: &str) -> Result<Self, Failure> {
         let mut entries = Vec::new();
         for route in routes {
             let Some(output) = route.template_output_path() else {
@@ -32,7 +22,7 @@ impl NativeRouteIndex {
             });
         }
         entries.sort_by(|left, right| left.route.cmp(&right.route));
-        let entry_document = Self::entry_document(&entries, entry_route)?;
+        let entry_document = NativeRouteIndex::entry_document(&entries, entry_route)?;
         Ok(Self {
             contract_version: 2,
             entry_route: String::from(entry_route),
@@ -40,44 +30,6 @@ impl NativeRouteIndex {
             routes: entries,
         })
     }
-
-    fn entry_document(
-        entries: &[NativeRouteIndexEntry],
-        entry_route: &str,
-    ) -> Result<String, Failure> {
-        for entry in entries {
-            if entry.route == entry_route {
-                return Ok(entry.document.clone());
-            }
-        }
-        Err(Failure::one(diagnostic(
-            KyckrCode::of(1601),
-            format!("Native entry route '{entry_route}' has no document to open."),
-            Some(String::from(
-                "Point start_url in client/manifest.json at a route with a \
-                 tac.html, so the application has something to load.",
-            )),
-            None,
-        )))
-    }
-}
-
-pub(super) fn swift_routes(index: &NativeRouteIndex) -> String {
-    let mut pairs = Vec::new();
-    for entry in &index.routes {
-        let route = super::host::quoted_string_escape(&entry.route);
-        let document = super::host::quoted_string_escape(&entry.document);
-        pairs.push(format!("\"{route}\": \"{document}\""));
-    }
-    format!("[{}]", pairs.join(", "))
-}
-
-pub(super) fn route_documents_json(index: &NativeRouteIndex) -> String {
-    let mut documents = std::collections::BTreeMap::new();
-    for entry in &index.routes {
-        documents.insert(&entry.route, &entry.document);
-    }
-    serde_json::to_string(&documents).unwrap_or_else(|_| String::from("{}"))
 }
 
 pub(super) fn c_local_bundle(
@@ -134,9 +86,8 @@ fn c_companion_language(companions: &[super::registry::NativeCompanionInput]) ->
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use super::NativeRouteIndex;
-    #[cfg(unix)]
-    use super::NativeRouteIndexEntry;
+    use super::NativeRouteIndexBuild;
+    use yckr_core::native_route_index::{NativeRouteIndex, NativeRouteIndexEntry};
 
     #[test]
     fn an_entry_route_without_a_document_is_a_diagnostic() {

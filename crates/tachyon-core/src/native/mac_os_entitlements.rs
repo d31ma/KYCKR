@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsEntitlements;
@@ -31,8 +31,8 @@ impl MacOsEntitlements {
 #[cfg(test)]
 mod tests {
     use super::MacOsEntitlements;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
     use std::collections::BTreeMap;
+    use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
     #[test]
     fn an_app_without_grants_asks_for_no_entitlement() {

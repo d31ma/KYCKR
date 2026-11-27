@@ -1,4 +1,3 @@
-use super::routes::NativeRouteIndex;
 use crate::Failure;
 use crate::KyckrCode;
 use std::ffi::OsString;
@@ -10,6 +9,10 @@ use std::time::Duration;
 use tokio::process::Command;
 use yckr_core::external_command::{ToolOutput, run as supervise_tool};
 use yckr_core::failure::diagnostic;
+use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::native_tool_failure::native_tool_failure;
+use yckr_core::quoted_string_escape::quoted_string_escape;
+use yckr_core::xml_escape::xml_escape;
 
 pub(super) struct NativeHost;
 
@@ -156,7 +159,7 @@ impl NativeHost {
 }
 
 pub(super) fn native_shim(
-    window: &super::config::WindowConfiguration,
+    window: &yckr_core::native_config::WindowConfiguration,
     target: yckr_contracts::NativeTarget,
 ) -> String {
     let mut quoted = Vec::new();
@@ -352,36 +355,6 @@ pub(super) fn native_io<T>(result: io::Result<T>, path: &Path) -> Result<T, Fail
     })
 }
 
-pub(super) fn native_tool_failure(number: u16, message: &str) -> Failure {
-    Failure::one(diagnostic(
-        KyckrCode::of(number),
-        message,
-        Some(String::from(
-            "Install the selected platform toolchain and keep the previous output intact.",
-        )),
-        None,
-    ))
-}
-
-pub(super) fn xml_escape(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
-}
-
-pub(super) fn quoted_string_escape(value: &str) -> String {
-    value
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace('\n', "\\n")
-        .replace('\r', "\\r")
-        .replace('\u{2028}', "\\u{2028}")
-        .replace('\u{2029}', "\\u{2029}")
-}
-
 pub(super) fn c_string_escape(value: &str) -> String {
     let mut escaped = String::with_capacity(value.len());
     for character in value.chars() {
@@ -438,9 +411,9 @@ mod tests {
 
     #[test]
     fn the_shim_gives_the_page_runtime_only_the_granted_window_controls() {
-        let window = crate::native::config::WindowConfiguration {
+        let window = yckr_core::native_config::WindowConfiguration {
             controls: vec![String::from("minimize"), String::from("title")],
-            ..crate::native::config::WindowConfiguration::default()
+            ..yckr_core::native_config::WindowConfiguration::default()
         };
         let shim = native_shim(&window, yckr_contracts::NativeTarget::Linux);
         assert!(
@@ -454,7 +427,7 @@ mod tests {
             "the Linux host bridges Crypto but hands no frame keys, so SFrame stays unsupported: {shim}"
         );
         let nothing = native_shim(
-            &crate::native::config::WindowConfiguration::default(),
+            &yckr_core::native_config::WindowConfiguration::default(),
             yckr_contracts::NativeTarget::Ios,
         );
         assert!(

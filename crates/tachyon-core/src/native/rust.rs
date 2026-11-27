@@ -1,13 +1,14 @@
-use super::host::{native_tool_failure, run_tool, write};
+use super::host::{run_tool, write};
 use super::native_reproducibility::NativeReproducibility;
-pub(super) use super::rust_companion_output::RustCompanionOutput;
-use super::rust_native_libraries::RustNativeLibraries;
-use super::rust_wasm_cache::RustWasmCache;
 use super::rust_web_module::RustWebModule;
 use crate::Failure;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::linkage::Linkage;
+pub(super) use yckr_core::rust_companion_output::RustCompanionOutput;
+use yckr_core::rust_native_libraries::RustNativeLibraries;
+use yckr_core::rust_wasm_cache::RustWasmCache;
 
 pub(crate) struct RustCompanion;
 
@@ -119,30 +120,6 @@ pub(crate) const fn companion_prelude() -> &'static str {
     RustCompanion::PRELUDE
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Linkage {
-    Static,
-    Shared,
-    Web(crate::BuildProfile),
-}
-
-impl Linkage {
-    const fn crate_type(self) -> &'static str {
-        match self {
-            Self::Static => "staticlib",
-            Self::Shared | Self::Web(_) => "cdylib",
-        }
-    }
-
-    const fn profile_arguments(self) -> &'static [&'static str] {
-        match self {
-            Self::Static | Self::Shared => &[],
-            Self::Web(crate::BuildProfile::Release) => &RustWebModule::RELEASE_ARGUMENTS,
-            Self::Web(crate::BuildProfile::Development) => &RustWebModule::DEVELOPMENT_ARGUMENTS,
-        }
-    }
-}
-
 pub(super) fn stage(
     companions: &[super::registry::NativeCompanionInput],
     stage: &Path,
@@ -186,7 +163,7 @@ impl RustCompanion {
     pub(super) fn stage_for_host(
         companions: &[super::registry::NativeCompanionInput],
         stage_folder: &Path,
-        application: &super::config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         linkage: Linkage,
     ) -> Result<Option<PathBuf>, Failure> {
         let reach = (
@@ -208,28 +185,32 @@ impl RustCompanion {
     }
 
     pub(super) async fn compile_companion(
-        application: &super::config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         source: &Path,
         linkage: Linkage,
         target_triple: Option<&str>,
         library: &Path,
         helpers: &Path,
     ) -> Result<RustCompanionOutput, Failure> {
-        let build = application
-            .rust
-            .crate_build(source, &application.application_id);
+        let build = super::native_rust_project::crate_build(
+            &application.rust,
+            source,
+            &application.application_id,
+        );
         Self::compile_chosen(&build, linkage, target_triple, library, helpers).await
     }
 
     pub(super) async fn compile_for_android(
-        application: &super::config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         source: &Path,
         (triple, linker): (&str, &Path),
         library: &Path,
     ) -> Result<RustCompanionOutput, Failure> {
-        let mut build = application
-            .rust
-            .crate_build(source, &application.application_id);
+        let mut build = super::native_rust_project::crate_build(
+            &application.rust,
+            source,
+            &application.application_id,
+        );
         build.linker = Some(linker.to_path_buf());
         let helpers = library.parent().unwrap_or_else(|| Path::new("."));
         Self::compile_chosen(&build, Linkage::Shared, Some(triple), library, helpers).await
@@ -261,7 +242,7 @@ impl RustCompanion {
     }
 
     fn stage_crate(
-        application: &super::config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         source: Option<&Path>,
         linkage: Linkage,
     ) -> Result<(), Failure> {
@@ -273,15 +254,17 @@ impl RustCompanion {
             )
         })?;
         Self::require_distinct_executables(application)?;
-        application
-            .rust
-            .crate_build(source, &application.application_id)
-            .stage(linkage)
-            .map(|_| ())
+        super::native_rust_project::crate_build(
+            &application.rust,
+            source,
+            &application.application_id,
+        )
+        .stage(linkage)
+        .map(|_| ())
     }
 
     fn require_distinct_executables(
-        application: &super::config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
     ) -> Result<(), Failure> {
         let main = &application.executable_name;
         application
@@ -477,7 +460,7 @@ pub(crate) async fn web_assembly(
     let version = run_tool("rustc", &["-vV"]).await? + &release.identity() + &settings;
     let source_bytes = super::host::native_io(std::fs::read(&source), &source)?;
     let key = cache_key(&version, &source_bytes);
-    let cache = RustWasmCache::new(&crate::cache::root(), &key);
+    let cache = RustWasmCache::new(&yckr_core::cache::root(), &key);
     if let Some(bytes) = cache.read() {
         return Ok(RustWebModule::built(bytes, &release, release.will_shrink()));
     }
@@ -522,3 +505,5 @@ mod tests {
         assert!(!source.contains("TAC_APPLICATION_ID"));
     }
 }
+
+use yckr_core::native_tool_failure::native_tool_failure;

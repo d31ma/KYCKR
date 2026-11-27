@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use super::native_menu_config::NativeMenuConfig;
 use serde_json::json;
+use yckr_core::native_menu_config::NativeMenuConfig;
 
 pub(super) struct WindowsHostTests;
 
@@ -77,10 +77,10 @@ int main(void) {
     fn parts(
         menus: NativeMenuConfig,
     ) -> (
-        super::config::NativeApplication,
-        super::routes::NativeRouteIndex,
+        yckr_core::native_config::NativeApplication,
+        yckr_core::native_route_index::NativeRouteIndex,
     ) {
-        let application = super::config::NativeApplication {
+        let application = yckr_core::native_config::NativeApplication {
             name: String::from("Windows Host Check"),
             executable_name: String::from("WindowsHostCheck"),
             application_id: String::from("org.tachyon.windows-host-check"),
@@ -88,28 +88,30 @@ int main(void) {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus,
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
-                    route: route.to_owned(),
-                    document: document.to_owned(),
-                })
+                .map(
+                    |(route, document)| yckr_core::native_route_index::NativeRouteIndexEntry {
+                        route: route.to_owned(),
+                        document: document.to_owned(),
+                    },
+                )
                 .collect(),
         };
         (application, index)

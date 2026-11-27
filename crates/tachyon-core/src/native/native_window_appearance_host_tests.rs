@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
-use super::native_display::NativeDisplay;
-use super::native_theme_color::NativeThemeColor;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_display::NativeDisplay;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 struct WindowAppearanceHostTests;
 
@@ -70,7 +70,7 @@ impl WindowAppearanceHostTests {
     }
 
     fn host(variant: &WindowAppearanceVariant) -> String {
-        let application = super::config::NativeApplication {
+        let application = yckr_core::native_config::NativeApplication {
             name: String::from("Appearance Check"),
             executable_name: String::from("AppearanceCheck"),
             application_id: String::from("org.tachyon.window-appearance-check"),
@@ -80,21 +80,21 @@ impl WindowAppearanceHostTests {
             icons: Vec::new(),
             window: variant.window.clone(),
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
