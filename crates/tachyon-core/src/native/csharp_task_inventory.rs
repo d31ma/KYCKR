@@ -55,7 +55,7 @@ impl CsharpTaskInventory {
         source: &str,
         origin: (&Path, &[String]),
     ) -> Result<String, Failure> {
-        crate::companion::CsharpTaskMembers::entries(
+        yckr_core::csharp_task_members::CsharpTaskMembers::entries(
             source,
             &origin.0.to_string_lossy(),
             &Self::models(item, origin.0)?,
