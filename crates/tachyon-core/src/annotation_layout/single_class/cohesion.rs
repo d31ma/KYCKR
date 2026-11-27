@@ -2,7 +2,6 @@
 
 use super::super::{Failure, Input};
 use super::Tokens;
-use crate::migrate::{MigrationFinding, MigrationStatus};
 use body::BodyScan;
 use braced::BracedMembers;
 use ended::EndedMembers;
@@ -14,6 +13,7 @@ pub(super) use spelling::Spelling;
 use std::path::Path;
 use verdict::Verdict;
 pub(super) use words::Words;
+use yckr_core::migration::{MigrationFinding, MigrationStatus};
 use yckr_diagnostics::Diagnostic;
 
 mod body;

@@ -21,7 +21,6 @@ mod fsharp_source;
 pub mod fuzzing;
 mod groovy_home;
 mod handler;
-mod hot_update;
 mod kyckr_code;
 mod lua_source;
 pub mod method_coverage;
@@ -69,10 +68,7 @@ pub use handler::{
     TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
 pub use kyckr_code::KyckrCode;
-pub use migrate::{
-    MigrationAnalysis, MigrationFinding, MigrationFix, MigrationFixPlan, MigrationReport,
-    MigrationStatus,
-};
+pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
@@ -93,6 +89,7 @@ pub use server::{
 };
 pub use tool_restart::ToolRestart;
 pub use yckr_core::failure::Failure;
+pub use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 pub use yckr_core::routing::{RouteMatch, match_route};
 pub use yckr_core::safety::{LocalHostName, ServerHost};
 pub use yckr_core::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};

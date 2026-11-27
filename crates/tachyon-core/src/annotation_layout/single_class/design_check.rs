@@ -1,5 +1,4 @@
 use super::duplication::{ProjectFiles, ProjectSource};
-use crate::migrate::MigrationFinding;
 use class_file::ClassFile;
 use constant_rule::ConstantRule;
 use dependency_graph::DependencyGraph;
@@ -13,6 +12,7 @@ use std::path::Path;
 use test_rule::TestRule;
 use type_rule::TypeRule;
 use visibility_rule::VisibilityRule;
+use yckr_core::migration::MigrationFinding;
 use yckr_diagnostics::Diagnostic;
 
 mod access_scan;

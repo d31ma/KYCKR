@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use yckr_core::piece::Piece;
 
 pub(super) fn other_package(code: Piece<'_>) -> Option<usize> {
     let first = *code.statements().first()?;

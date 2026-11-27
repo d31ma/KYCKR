@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use yckr_core::piece::Piece;
 
 #[derive(Default)]
 struct RubyModelScan {

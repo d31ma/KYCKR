@@ -1,9 +1,9 @@
 use super::project_source::ProjectSource;
 use super::utility_name::UtilityName;
 use crate::KyckrCode;
-use crate::migrate::{MigrationFinding, MigrationStatus};
 use tachyon_duplication::Duplicate;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::migration::{MigrationFinding, MigrationStatus};
 use yckr_diagnostics::Diagnostic;
 
 pub(super) struct DuplicateReport<'d> {

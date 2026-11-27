@@ -1,5 +1,4 @@
 use super::{DiagnosticEntry, EventStream, ProducerTasks};
-use crate::hot_update::SourceAction;
 use crate::tool_restart::ToolUpdate;
 use crate::{BuildResult, Failure};
 use axum::body::Body;
@@ -12,6 +11,7 @@ use tokio::io::DuplexStream;
 use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
 use yckr_contracts::{HotUpdate, HotUpdateKind};
+use yckr_core::hot_update::SourceAction;
 
 #[derive(Clone, Debug)]
 pub(in crate::server) struct HotUpdateHub {

@@ -1,6 +1,6 @@
-use super::super::piece::Piece;
 use super::model_block::ModelBlock;
 use super::type_name::TypeName;
+use yckr_core::piece::Piece;
 
 pub(super) struct BracedBlocks;
 

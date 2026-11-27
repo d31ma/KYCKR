@@ -1,4 +1,4 @@
-use super::piece::Piece;
+use yckr_core::piece::Piece;
 
 pub(super) struct ScriptSchema;
 
@@ -25,7 +25,7 @@ impl ScriptSchema {
             })
     }
 
-    fn data_class(body: &super::piece::Body<'_>) -> bool {
+    fn data_class(body: &yckr_core::piece::Body<'_>) -> bool {
         ![
             body.head.text == body.head.first_word(),
             body.has_plain_end(),
@@ -103,8 +103,8 @@ impl ScriptSchema {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::ScriptSchema;
-    use crate::model_layout::piece::Piece;
     use std::path::Path;
+    use yckr_core::piece::Piece;
 
     #[test]
     fn script_schema_data_fields_preserve_literal_defaults() {

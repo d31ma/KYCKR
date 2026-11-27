@@ -70,7 +70,7 @@ impl JavaModels {
             .iter()
             .filter(|block| names.contains(&block.name))
             .for_each(|block| {
-                crate::model_layout::JavaModelSchema::blank_bytes(
+                yckr_core::java_model_schema::JavaModelSchema::blank_bytes(
                     &mut bytes[block.start..block.end],
                 );
             });
@@ -80,7 +80,7 @@ impl JavaModels {
     fn model_file(
         (path, source): (PathBuf, String),
     ) -> Result<(PathBuf, Vec<JavaModel>, String), Failure> {
-        let blanked = crate::model_layout::JavaModelSchema::blanked(&path, &source)?;
+        let blanked = yckr_core::java_model_schema::JavaModelSchema::blanked(&path, &source)?;
         let compiled = JavaEnclosure::model_source(&blanked);
         let models = JavaModelReader::models(&compiled);
         Ok((path, models, compiled))

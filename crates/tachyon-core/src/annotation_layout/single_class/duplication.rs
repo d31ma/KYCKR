@@ -3,7 +3,6 @@
 use super::super::Input;
 use super::Tokens;
 use super::rule_switch::RuleSwitch;
-use crate::migrate::MigrationFinding;
 use code_reader::CodeReader;
 use duplicate_report::DuplicateReport;
 pub(super) use duplication_scope::DuplicationScope;
@@ -12,6 +11,7 @@ pub(super) use project_files::ProjectFiles;
 pub(super) use project_source::ProjectSource;
 use std::path::Path;
 use tachyon_duplication::{Duplicate, DuplicateFinder, SourceFile};
+use yckr_core::migration::MigrationFinding;
 use yckr_diagnostics::Diagnostic;
 
 mod code_reader;
