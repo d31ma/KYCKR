@@ -105,7 +105,7 @@ impl ModelSchema {
         input: &Input<'_>,
         markers: &[yckr_core::behavior_marker::Marker],
     ) -> Result<String, Failure> {
-        Self::require_schema(input, markers)?;
+        yckr_core::model_schema::require_schema(input, markers)?;
         let environment = ["yon", "tac"][usize::from(input.path.starts_with("client"))];
         super::super::lower(input.path, input.source, environment)?;
         Ok(super::erase(input.source, markers))
@@ -143,7 +143,7 @@ impl ModelSchema {
         markers: &[yckr_core::behavior_marker::Marker],
         environment: &str,
     ) -> Result<String, Failure> {
-        Self::require_schema(input, markers)?;
+        yckr_core::model_schema::require_schema(input, markers)?;
         let prepared = super::prepare(input.path, input.source, environment)?;
         Self::projection(prepared).map_err(|message| input.failure(0, message))
     }
@@ -151,30 +151,6 @@ impl ModelSchema {
     fn java_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let plain = yckr_core::java_model_schema::JavaModelSchema::blanked(path, source)?;
         Ok((plain != source).then_some(plain))
-    }
-
-    fn require_schema(
-        input: &Input<'_>,
-        markers: &[yckr_core::behavior_marker::Marker],
-    ) -> Result<(), Failure> {
-        let refused = markers
-            .iter()
-            .find(|marker| !Self::NAMES.contains(&marker.name.as_str()));
-        refused.map_or(Ok(()), |marker| {
-            Err(Failure::one(yckr_core::failure::diagnostic(
-                KyckrCode::of(1310),
-                "A model carries only declarative settings and validation metadata",
-                Some(
-                    "Move behavior and role annotations into the appropriate role folder."
-                        .to_owned(),
-                ),
-                yckr_core::failure::source_span(
-                    &input.path.to_string_lossy(),
-                    marker.span.start,
-                    marker.span.end,
-                ),
-            )))
-        })
     }
 
     fn projection(prepared: Option<Prepared>) -> Result<String, String> {
