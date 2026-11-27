@@ -230,7 +230,7 @@ impl KnownToolchains {
     }
 
     fn typescript_program(root: &Path) -> PathBuf {
-        TypeScriptCompiler::program(root)
+        yckr_core::typescript_program::TypeScriptProgram::program(root)
     }
 
     fn typescript_command(root: &Path, program: &Path) -> String {

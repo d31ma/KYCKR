@@ -437,7 +437,10 @@ fn the_shipped_decoder_keeps_the_pinned_jsqr_bytes_and_its_license() {
     use sha2::{Digest, Sha256};
     let pinned = "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859";
     let vendored = include_bytes!("../template/vendor/jsQR.js");
-    assert_eq!(super::hex_digest(Sha256::digest(vendored)), pinned);
+    assert_eq!(
+        yckr_core::content_digest::hex_digest(Sha256::digest(vendored)),
+        pinned
+    );
     let shipped = PageCodeScanner::decoder();
     assert!(shipped.ends_with(vendored));
     let notice = String::from_utf8_lossy(&shipped[..shipped.len() - vendored.len()]).into_owned();

@@ -956,7 +956,7 @@ fn stage_annotated_source(
     lowered: &str,
     portable: &str,
 ) -> Result<PathBuf, Failure> {
-    let digest = crate::compiler::hex_digest(Sha256::digest(lowered.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(lowered.as_bytes()));
     let extension = source
         .extension()
         .and_then(|value| value.to_str())
@@ -1865,7 +1865,7 @@ fn compiled_digest(
     keyed.extend_from_slice(compiler.as_bytes());
     keyed.extend_from_slice(architecture.as_bytes());
     keyed.extend_from_slice(operating_system.as_bytes());
-    crate::compiler::hex_digest(Sha256::digest(&keyed))
+    yckr_core::content_digest::hex_digest(Sha256::digest(&keyed))
 }
 
 fn valid_owned_artifact(path: &Path) -> bool {
@@ -1971,7 +1971,7 @@ fn probe_compiler_identity(program: &str) -> String {
 fn csharp_digest(source: &[u8], framework: &str) -> String {
     let mut keyed = Vec::from(source);
     keyed.extend_from_slice(framework.as_bytes());
-    crate::compiler::hex_digest(Sha256::digest(&keyed))
+    yckr_core::content_digest::hex_digest(Sha256::digest(&keyed))
 }
 
 fn compile_csharp(
@@ -2511,7 +2511,7 @@ fn stage_with_prelude(
     let contents = String::from_utf8_lossy(bytes).into_owned();
     let protocol = protocol_prelude(extension, &contents, EntryClass::of(portable));
     let combined = java_runtime_source(&contents, &protocol);
-    let digest = crate::compiler::hex_digest(Sha256::digest(combined.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(combined.as_bytes()));
     let cache_directory = PathBuf::from(&digest);
     let staged = cache_directory.join(format!("Yon.{extension}"));
     let workspace = RuntimeWorkspace::new(portable)?;
@@ -2649,7 +2649,7 @@ fn stage_script_file(
     contents: &str,
     portable: &str,
 ) -> Result<PathBuf, Failure> {
-    let digest = crate::compiler::hex_digest(Sha256::digest(contents.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(contents.as_bytes()));
     let cache_name = format!("{name}-{digest}");
     let relative = PathBuf::from(format!("{cache_name}.{extension}"));
     let runtime = workspace.path().join(format!("{name}.{extension}"));

@@ -296,25 +296,6 @@ fn module(
     )
 }
 
-pub(crate) fn base64(bytes: &[u8]) -> String {
-    let mut encoded = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let mut triple = 0u32;
-        for (index, byte) in chunk.iter().enumerate() {
-            triple |= u32::from(*byte) << (16 - 8 * index);
-        }
-        for index in 0..4 {
-            if index > chunk.len() {
-                encoded.push('=');
-                continue;
-            }
-            let sextet = (triple >> (18 - 6 * index)) & 0x3f;
-            encoded.push(char::from(WebEngine::BASE64_ALPHABET[sextet as usize]));
-        }
-    }
-    encoded
-}
-
 struct WebEngine;
 
 impl WebEngine {
@@ -2083,11 +2064,11 @@ mod tests {
 
     #[test]
     fn encodes_base64_with_padding() {
-        assert_eq!(base64(b""), "");
-        assert_eq!(base64(b"f"), "Zg==");
-        assert_eq!(base64(b"fo"), "Zm8=");
-        assert_eq!(base64(b"foo"), "Zm9v");
-        assert_eq!(base64(&[0xfb, 0xff]), "+/8=");
+        assert_eq!(yckr_core::base64::base64(b""), "");
+        assert_eq!(yckr_core::base64::base64(b"f"), "Zg==");
+        assert_eq!(yckr_core::base64::base64(b"fo"), "Zm8=");
+        assert_eq!(yckr_core::base64::base64(b"foo"), "Zm9v");
+        assert_eq!(yckr_core::base64::base64(&[0xfb, 0xff]), "+/8=");
     }
 
     #[test]

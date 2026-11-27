@@ -17,10 +17,6 @@ impl TypeScriptCompiler {
     const TOOL_OUTPUT_BYTES: usize = 64 * 1_024;
     const DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
     const MAX_DETAIL_BYTES: usize = 512;
-    #[cfg(target_arch = "aarch64")]
-    const WINDOWS_ARCHITECTURES: &'static [&'static str] = &["arm64", "x64"];
-    #[cfg(not(target_arch = "aarch64"))]
-    const WINDOWS_ARCHITECTURES: &'static [&'static str] = &["x64"];
 
     pub(super) async fn transpile(
         tools_root: &Path,
@@ -29,7 +25,7 @@ impl TypeScriptCompiler {
         portable_source: &str,
         source_bytes: &[u8],
     ) -> Result<Vec<u8>, Failure> {
-        let program = Self::program(tools_root);
+        let program = yckr_core::typescript_program::TypeScriptProgram::program(tools_root);
         let cached = TypeScriptCache::entry(&program, source, source_bytes);
         let hit = TypeScriptCache::read(cached.as_deref());
         Self::cached_or_transpiled(
@@ -128,70 +124,6 @@ impl TypeScriptCompiler {
                 &format!("the TypeScript compiler emitted no JavaScript: {error}"),
             )
         })
-    }
-
-    pub(crate) fn program(tools_root: &Path) -> PathBuf {
-        let search_path = std::env::var_os("PATH").unwrap_or_default();
-        let on_windows = cfg!(windows).then(|| Self::windows_program(tools_root, &search_path));
-        on_windows.unwrap_or_else(|| Self::unix_program(tools_root))
-    }
-
-    fn unix_program(tools_root: &Path) -> PathBuf {
-        let local = tools_root.join("node_modules/.bin/tsc");
-        if local.is_file() {
-            local
-        } else {
-            PathBuf::from("tsc")
-        }
-    }
-
-    fn windows_program(tools_root: &Path, search_path: &OsStr) -> PathBuf {
-        let mut folders = vec![tools_root.join("node_modules").join(".bin")];
-        folders.extend(std::env::split_paths(search_path));
-        let found = folders
-            .iter()
-            .find_map(|folder| Self::windows_program_in(folder));
-        found.unwrap_or_else(|| PathBuf::from("tsc"))
-    }
-
-    fn windows_program_in(folder: &Path) -> Option<PathBuf> {
-        let native = folder.join("tsc.exe");
-        let standalone = native.is_file().then_some(native);
-        standalone.or_else(|| Self::native_compiler_behind_shim(folder))
-    }
-
-    fn native_compiler_behind_shim(folder: &Path) -> Option<PathBuf> {
-        let has_shim = folder.join("tsc.cmd").is_file();
-        let package = has_shim.then(|| Self::package_of_shim(folder))?;
-        Self::native_compiler_of(&package)
-    }
-
-    fn package_of_shim(folder: &Path) -> PathBuf {
-        let in_project = folder.file_name() == Some(OsStr::new(".bin"));
-        let project_modules = folder.parent().filter(|_| in_project);
-        let global_modules = folder.join("node_modules");
-        let node_modules = project_modules.unwrap_or(&global_modules);
-        node_modules.join("typescript")
-    }
-
-    fn native_compiler_of(package: &Path) -> Option<PathBuf> {
-        let nested = package.join("node_modules");
-        let hoisted = package.parent()?.to_path_buf();
-        let mut candidates = Vec::new();
-        for architecture in Self::WINDOWS_ARCHITECTURES {
-            candidates.push(Self::native_compiler_in(&nested, architecture));
-            candidates.push(Self::native_compiler_in(&hoisted, architecture));
-        }
-        candidates.into_iter().find(|candidate| candidate.is_file())
-    }
-
-    fn native_compiler_in(node_modules: &Path, architecture: &str) -> PathBuf {
-        let platform_package = format!("typescript-win32-{architecture}");
-        node_modules
-            .join("@typescript")
-            .join(platform_package)
-            .join("lib")
-            .join("tsc.exe")
     }
 
     async fn check_version(program: &Path, portable_source: &str) -> Result<(), Failure> {

@@ -38,7 +38,7 @@ impl Sha256Check {
 
     fn compare(file: &Path, expected: &str) -> Result<(), Failure> {
         let bytes = std::fs::read(file).map_err(|error| Self::failure(file, &error.to_string()))?;
-        let actual = crate::compiler::hex_digest(Sha256::digest(&bytes));
+        let actual = yckr_core::content_digest::hex_digest(Sha256::digest(&bytes));
         Self::matches(file, &actual, expected)
     }
 

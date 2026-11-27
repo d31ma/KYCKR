@@ -31,7 +31,7 @@ impl WorkerPlan {
     }
 
     pub(super) fn declares_root(input: &Input<'_>, line: &str) -> bool {
-        let declares = crate::annotation_layout::declares_type(input.extension, line);
+        let declares = yckr_core::declaration::declares_type(input.extension, line);
         [declares, Self::names_root(input, line)] == [true, true]
     }
 

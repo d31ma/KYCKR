@@ -133,7 +133,7 @@ pub(crate) fn parse_test_prepared(
         .unwrap_or_default();
     let name = names
         .iter()
-        .find(|name| crate::annotation_layout::ClassFileName::matches(path, name))
+        .find(|name| yckr_core::class_file_name::class_file_matches(path, name))
         .map_or_else(
             || {
                 path.file_stem()
@@ -519,7 +519,7 @@ fn annotates_type(input: &Input<'_>, end: usize) -> bool {
         if trimmed.is_empty() || is_annotation {
             continue;
         }
-        return crate::annotation_layout::declares_type(input.extension, trimmed);
+        return yckr_core::declaration::declares_type(input.extension, trimmed);
     }
     false
 }

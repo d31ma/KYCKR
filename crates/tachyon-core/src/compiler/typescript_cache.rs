@@ -1,7 +1,7 @@
-use super::content_digest::ContentDigest;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::content_digest::ContentDigest;
 
 pub(super) struct TypeScriptCache;
 

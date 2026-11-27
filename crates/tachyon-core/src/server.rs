@@ -542,7 +542,6 @@ mod tests {
         PreviewServerOptions, ProducerTasks, ServerResponse, ServerRuntime, StaticFiles,
         TopicFailure, TopicHub, TopicState, TopicStream, TopicTailer,
     };
-    use crate::compiler::hex_digest;
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};
     use axum::body::{Body, Bytes, to_bytes};
@@ -558,6 +557,7 @@ mod tests {
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
     use tower_http::services::ServeDir;
+    use yckr_core::content_digest::hex_digest;
     use yckr_core::failure::diagnostic;
 
     fn topic_project(root: &Path) -> Arc<cap_std::fs::Dir> {

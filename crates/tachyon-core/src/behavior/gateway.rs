@@ -5,19 +5,6 @@ use serde_json::{Map, Value};
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
-pub(crate) struct GatewayLimits;
-
-impl GatewayLimits {
-    pub(crate) const MAX_ARGUMENTS: usize = 32;
-    pub(crate) const MAX_BYTES: usize = 1024 * 1024;
-    pub(crate) const MAX_DEPTH: usize = 32;
-    pub(crate) const MAX_NODES: usize = 10_000;
-    pub(crate) const MAX_CALLS: usize = 64;
-    const MAX_COMMAND_ENTRIES: usize = 32;
-    const MAX_ENTRY_BYTES: usize = 4096;
-    const MAX_CLASS_PATH_BYTES: usize = 1024;
-}
-
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum GatewayTarget {
     Class { path: String, method: String },
@@ -239,7 +226,7 @@ pub(super) fn policy(
             "Gateway declares a method that another language answers; write its signature with an empty body",
         ));
     }
-    if method.parameter_types.len() > GatewayLimits::MAX_ARGUMENTS {
+    if method.parameter_types.len() > yckr_core::gateway_limits::GatewayLimits::MAX_ARGUMENTS {
         return Err(input.failure(at, "Gateway methods take at most 32 arguments"));
     }
     check_types(input, marker, method)?;
@@ -329,7 +316,7 @@ fn class_target(
         .and_then(Value::as_str)
         .is_some_and(|path| {
             !path.is_empty()
-                && path.len() <= GatewayLimits::MAX_CLASS_PATH_BYTES
+                && path.len() <= yckr_core::gateway_limits::GatewayLimits::MAX_CLASS_PATH_BYTES
                 && !path.contains('\0')
         });
     if !valid_path {
@@ -359,10 +346,9 @@ fn command_target(
             "Gateway takes either class with an optional method, or command",
         ));
     }
-    let Some(entries) = object["command"]
-        .as_array()
-        .filter(|entries| (1..=GatewayLimits::MAX_COMMAND_ENTRIES).contains(&entries.len()))
-    else {
+    let Some(entries) = object["command"].as_array().filter(|entries| {
+        (1..=yckr_core::gateway_limits::GatewayLimits::MAX_COMMAND_ENTRIES).contains(&entries.len())
+    }) else {
         return Err(input.failure(at, "Gateway.command is a list of 1 to 32 strings"));
     };
     for entry in entries {
@@ -384,7 +370,7 @@ fn command_target(
 
 fn valid_command_entry(entry: &str) -> bool {
     !entry.is_empty()
-        && entry.len() <= GatewayLimits::MAX_ENTRY_BYTES
+        && entry.len() <= yckr_core::gateway_limits::GatewayLimits::MAX_ENTRY_BYTES
         && !entry.contains(['\0', '\\'])
 }
 

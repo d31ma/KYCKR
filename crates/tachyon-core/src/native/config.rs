@@ -355,7 +355,7 @@ fn is_svg(source: &str) -> bool {
 }
 
 fn icon_link(icon: &ManifestIcon) -> String {
-    use crate::compiler::html_attribute_escape;
+    use yckr_core::html_escape::html_attribute_escape;
 
     let kind = if is_svg(&icon.src) {
         r#" type="image/svg+xml""#
@@ -373,8 +373,8 @@ fn icon_link(icon: &ManifestIcon) -> String {
 }
 
 pub(super) fn manifest_head(manifest: &WebAppManifest) -> String {
-    use crate::compiler::html_attribute_escape;
     use std::fmt::Write as _;
+    use yckr_core::html_escape::html_attribute_escape;
 
     let output_name = WebAppManifest::OUTPUT_NAME;
     let mut head = format!(r#"<link rel="manifest" href="/{output_name}">"#);
@@ -476,7 +476,7 @@ impl WebAppManifest {
     }
 
     fn theme_color_meta(&self) -> String {
-        use crate::compiler::html_attribute_escape;
+        use yckr_core::html_escape::html_attribute_escape;
 
         self.theme_color
             .as_ref()

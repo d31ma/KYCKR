@@ -70,7 +70,7 @@ fn context(home: &Path, system: &str) -> InstallContext {
 }
 
 fn hash(bytes: &[u8]) -> String {
-    crate::compiler::hex_digest(Sha256::digest(bytes))
+    yckr_core::content_digest::hex_digest(Sha256::digest(bytes))
 }
 
 fn run_setup(

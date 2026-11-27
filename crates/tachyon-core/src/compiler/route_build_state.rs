@@ -1,8 +1,8 @@
 use super::build_state::BuildState;
-use super::content_digest::ContentDigest;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path};
+use yckr_core::content_digest::ContentDigest;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]

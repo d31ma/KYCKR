@@ -2,7 +2,6 @@ use super::ClientViewRenderer;
 use super::required_fields::RequiredFields;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::compiler::hex_digest;
 use crate::fsharp_source::FsharpConstructorProps;
 use crate::project::NativeCompanion;
 use crate::tac_web::WebLanguage;
@@ -11,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::content_digest::hex_digest;
 use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Default)]

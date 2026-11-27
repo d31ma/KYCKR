@@ -1,12 +1,12 @@
 use super::artifact_provenance::ArtifactProvenance;
 use super::build_stage::BuildStage;
-use super::content_digest::ContentDigest;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use yckr_contracts::{
     ArtifactContractVersions, ArtifactManifest, ArtifactOutput, ArtifactTarget, ArtifactToolchain,
 };
+use yckr_core::content_digest::ContentDigest;
 use yckr_core::portable_path::PortablePath;
 
 pub(super) struct WebArtifactManifest;

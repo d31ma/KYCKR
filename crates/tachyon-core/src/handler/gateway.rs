@@ -2,7 +2,7 @@ use super::HandlerSource;
 use super::process::{Drained, HandlerCancellation, HandlerSupervisor, ProcessReaper};
 use super::source::GatewaySnapshot;
 use crate::Failure;
-use crate::behavior::{GatewayDeclaration, GatewayLimits, GatewayTarget, gateway_target_failure};
+use crate::behavior::{GatewayDeclaration, GatewayTarget, gateway_target_failure};
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -17,6 +17,7 @@ use tokio::time::{Instant, sleep_until};
 use yckr_contracts::{
     HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
+use yckr_core::gateway_limits::GatewayLimits;
 use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug)]
@@ -164,7 +165,7 @@ fn is_role_file_path(path: &str) -> bool {
     if segments.len() < 3 || segments[0] != "server" {
         return false;
     }
-    let role_folder = crate::annotation_modules::role_folders()
+    let role_folder = yckr_core::role_folders::role_folders()
         .iter()
         .any(|folder| *folder == segments[1] && *folder != "controllers");
     role_folder
@@ -277,7 +278,7 @@ fn discover_unit(
         signatures.push(format!("{method}:{arity}"));
     }
     let identity = format!("{path}\n{}", signatures.join(","));
-    let digest = crate::compiler::hex_digest(Sha256::digest(identity.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(identity.as_bytes()));
     let unit = PathBuf::from(format!(
         "server/gateways/{}/yon.{}",
         &digest[..16],

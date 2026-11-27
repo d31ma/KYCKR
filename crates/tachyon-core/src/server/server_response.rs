@@ -159,7 +159,9 @@ impl ServerResponse {
     }
 
     fn content_security_policy(hosts: &crate::safety::DeclaredHosts) -> HeaderValue {
-        let policy = crate::compiler::ContentSecurityPolicy::server(&hosts.connect_sources());
+        let policy = yckr_core::content_security_policy::ContentSecurityPolicy::server(
+            &hosts.connect_sources(),
+        );
         HeaderValue::from_str(&policy)
             .unwrap_or_else(|_| HeaderValue::from_static("default-src 'self'"))
     }

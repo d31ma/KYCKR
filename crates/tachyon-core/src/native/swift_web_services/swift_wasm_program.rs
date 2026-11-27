@@ -133,7 +133,7 @@ impl SwiftWasmProgram {
         material.extend_from_slice(release_identity);
         material.push(0);
         material.extend_from_slice(program.as_bytes());
-        crate::compiler::hex_digest(Sha256::digest(material))
+        yckr_core::content_digest::hex_digest(Sha256::digest(material))
     }
 
     fn stage(program: &str) -> Result<tempfile::TempDir, Failure> {

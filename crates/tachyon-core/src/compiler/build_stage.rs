@@ -1,10 +1,10 @@
-use super::content_digest::ContentDigest;
 use crate::Failure;
 use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use std::fs::{self, Metadata};
 use std::io;
 use std::path::{Path, PathBuf};
+use yckr_core::content_digest::ContentDigest;
 use yckr_core::failure::diagnostic;
 use yckr_core::portable_path::PortablePath;
 
@@ -55,11 +55,6 @@ impl BuildStage {
 
     pub(super) fn files(stage: &Path) -> io::Result<Vec<PathBuf>> {
         Self::collect_files(stage)
-    }
-
-    pub(crate) fn publish(stage: tempfile::TempDir, destination: &Path) -> io::Result<()> {
-        let persisted = stage.keep();
-        Self::move_into_place(&persisted, destination)
     }
 
     pub(super) fn output_error(path: &Path, error: &io::Error) -> Failure {
@@ -223,34 +218,5 @@ impl BuildStage {
 
     fn invalid_stage(message: &'static str) -> io::Error {
         io::Error::new(io::ErrorKind::InvalidData, message)
-    }
-
-    fn move_into_place(persisted: &Path, destination: &Path) -> io::Result<()> {
-        if !destination.exists() {
-            return fs::rename(persisted, destination);
-        }
-        Self::replace_existing(persisted, destination)
-    }
-
-    fn replace_existing(persisted: &Path, destination: &Path) -> io::Result<()> {
-        let backup = persisted.with_extension("backup");
-        fs::rename(destination, &backup)?;
-        fs::rename(persisted, destination)
-            .inspect_err(|_| Self::roll_back(persisted, destination, &backup))?;
-        fs::remove_dir_all(&backup)
-            .inspect_err(|_| Self::restore_backup(persisted, destination, &backup))
-    }
-
-    fn roll_back(persisted: &Path, destination: &Path, backup: &Path) {
-        let _rollback = fs::rename(backup, destination);
-        let _cleanup = fs::remove_dir_all(persisted);
-    }
-
-    fn restore_backup(persisted: &Path, destination: &Path, backup: &Path) {
-        let move_new = fs::rename(destination, persisted);
-        let restore_old = fs::rename(backup, destination);
-        if move_new.is_ok() && restore_old.is_ok() {
-            let _cleanup = fs::remove_dir_all(persisted);
-        }
     }
 }

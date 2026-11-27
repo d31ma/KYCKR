@@ -1,6 +1,7 @@
-use super::{Declaration, Failure, Input, LuaView, Path, Role, primary_role};
+use super::{Failure, Input, LuaView, Path, Role, primary_role};
 use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRules;
+use yckr_core::declaration::Declaration;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::Realm;
 

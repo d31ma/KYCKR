@@ -65,7 +65,7 @@ impl HotUpdateHub {
         let meta = format!(
             "<meta name=\"{}\" content=\"{}\">",
             Self::ORIGIN_META_NAME,
-            crate::compiler::html_attribute_escape(origin)
+            yckr_core::html_escape::html_attribute_escape(origin)
         );
         Arc::from([meta.as_str(), Self::LIVE_RELOAD_SCRIPT_TAG].concat())
     }

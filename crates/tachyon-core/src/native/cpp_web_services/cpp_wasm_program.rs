@@ -118,7 +118,7 @@ impl CppWasmProgram {
         material.extend_from_slice(Self::FLAGS.join(" ").as_bytes());
         material.push(0);
         material.extend_from_slice(program.as_bytes());
-        crate::compiler::hex_digest(Sha256::digest(material))
+        yckr_core::content_digest::hex_digest(Sha256::digest(material))
     }
 }
 

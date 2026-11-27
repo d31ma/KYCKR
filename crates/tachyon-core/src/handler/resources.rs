@@ -385,11 +385,11 @@ mod tests {
     #[cfg(unix)]
     mod gateway_lifecycle {
         use super::*;
-        use crate::behavior::GatewayLimits;
         use crate::handler::gateway::GatewayCallSetup;
         use crate::handler::{HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
         use std::path::Path;
         use std::process::{Command as ProcessCommand, Stdio};
+        use yckr_core::gateway_limits::GatewayLimits;
 
         struct GatewayFixture {
             root: tempfile::TempDir,

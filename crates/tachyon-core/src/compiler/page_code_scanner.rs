@@ -32,7 +32,7 @@ impl PageCodeScanner {
     fn reason_meta(reason: &str) -> String {
         [
             Self::REASON_START,
-            &super::page_head::PageHead::escape(reason),
+            &yckr_core::html_escape::escape(reason),
             Self::REASON_END,
         ]
         .concat()

@@ -1,6 +1,7 @@
 use crate::Failure;
 use crate::KyckrCode;
 use std::path::Path;
+use yckr_core::annotation_target::{Arguments, Target};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::{LANGUAGES, Realm, TAC, YON};
 
@@ -24,32 +25,6 @@ mod tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod injected_field_tests;
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Target {
-    Type,
-    Method,
-    Field,
-    Parameter,
-}
-
-impl Target {
-    pub(crate) const fn word(self) -> &'static str {
-        match self {
-            Self::Type => "class",
-            Self::Method => "method",
-            Self::Field => "field",
-            Self::Parameter => "parameter",
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Arguments {
-    None,
-    Optional,
-    Required,
-}
 
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug)]

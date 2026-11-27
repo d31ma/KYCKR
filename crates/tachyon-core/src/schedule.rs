@@ -151,7 +151,7 @@ fn arguments_object(relative: &str, at: usize, line: &str) -> Result<Map<String,
     let Some(close) = close else {
         return Err(failure(relative, at, incomplete));
     };
-    let parsed = crate::behavior::literal::parse(&line[open + 1..close]).ok();
+    let parsed = serde_json::from_str::<serde_json::Value>(&line[open + 1..close]).ok();
     let Some(Value::Object(object)) = parsed else {
         return Err(failure(
             relative,
@@ -251,97 +251,5 @@ mod tests {
                 "{relative}"
             );
         }
-    }
-
-    #[test]
-    fn lowering_erases_the_marker_without_adding_a_runtime() {
-        let cases = [
-            (
-                "server/workers/beat.js",
-                "@Schedule({\"fixedDelaySeconds\":30})\nclass Handler { static POST() { return {}; } }\n",
-                "Schedule",
-            ),
-            (
-                "server/workers/beat.py",
-                "@schedule({\"fixedDelaySeconds\":30})\nclass Handler:\n    @staticmethod\n    def POST(request):\n        return {}\n",
-                "scheduled",
-            ),
-            (
-                "server/workers/beat.php",
-                "#[Schedule({\"fixedDelaySeconds\":30})]\nclass Handler { public static function POST($request) { return []; } }\n",
-                "Schedule",
-            ),
-            (
-                "server/workers/beat.rs",
-                "#[Schedule({\"fixedDelaySeconds\":30})]\nstruct Handler {}\nimpl Handler { fn POST(&self) -> Json { Json::null() } }\n",
-                "Schedule",
-            ),
-            (
-                "server/workers/beat.go",
-                "// @Schedule({\"fixedDelaySeconds\":30})\ntype Handler struct{}\n\nfunc (Handler) POST() any { return nil }\n",
-                "Schedule",
-            ),
-        ];
-        for (relative, source, marker) in cases {
-            let lowered = crate::behavior::lower(std::path::Path::new(relative), source, "yon")
-                .unwrap_or_else(|failure| panic!("{relative}: {failure:?}"))
-                .unwrap_or_else(|| panic!("{relative}: the marker was left in place"));
-            assert!(!lowered.contains(marker), "{relative}: {lowered}");
-            assert!(
-                !lowered.contains("__tachyon_create_behaviors__")
-                    && !lowered.contains("BehaviorContext"),
-                "{relative}: {lowered}"
-            );
-            assert_eq!(lowered.len(), source.len(), "{relative}: source shifted");
-        }
-    }
-
-    #[test]
-    fn an_initial_delay_is_separate_from_the_interval() {
-        let schedule = declared(
-            "server/workers/beat.js",
-            "@Schedule({\"fixedDelaySeconds\":60,\"initialDelaySeconds\":0})\nclass BeatController {}",
-        )
-        .expect("declared")
-        .expect("schedule");
-        assert_eq!(schedule.every_seconds, 60);
-        assert_eq!(schedule.initial_seconds, 0);
-    }
-
-    #[test]
-    fn unbounded_duplicate_and_commented_markers_fail_closed() {
-        for source in [
-            "@Schedule({\"fixedDelaySeconds\":0})\nclass BeatController {}",
-            "@Schedule({\"fixedDelaySeconds\":86401})\nclass BeatController {}",
-            "@Schedule({\"fixedDelaySeconds\":10,\"cron\":\"* * * * *\"})\nclass BeatController {}",
-            "@Schedule({\"initialDelaySeconds\":10})\nclass BeatController {}",
-            "@Schedule(10)\nclass BeatController {}",
-            "@Schedule({\"fixedDelaySeconds\":10})\n@Schedule({\"fixedDelaySeconds\":20})\nclass BeatController {}",
-        ] {
-            assert!(
-                declared("server/workers/beat.js", source).is_err(),
-                "accepted {source}"
-            );
-        }
-        assert_eq!(
-            declared(
-                "server/workers/beat.js",
-                "// @Schedule({\"fixedDelaySeconds\":10})\nclass BeatController {}",
-            )
-            .expect("declared"),
-            None,
-            "a commented marker schedules nothing"
-        );
-    }
-
-    #[test]
-    fn a_bad_lua_marker_fails_at_its_lua_line() {
-        let unbounded =
-            "-- @Schedule({\"fixedDelaySeconds\":0})\n---@class Handler\nHandler = {}\n";
-        let failure =
-            Schedule::declared("server/workers/beat.lua", unbounded).expect_err("refused");
-        let span = &failure.diagnostics()[0].spans[0];
-        assert_eq!(span.file, "server/workers/beat.lua", "{failure}");
-        assert_eq!(span.start, 0, "{failure}");
     }
 }

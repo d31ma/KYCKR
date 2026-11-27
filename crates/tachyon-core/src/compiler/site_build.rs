@@ -1,7 +1,6 @@
 use super::build_stage::BuildStage;
 use super::build_state::BuildState;
 use super::component_styles::ComponentStyles;
-use super::content_digest::ContentDigest;
 use super::exported_elements::ExportedElements;
 use super::output_path::OutputPath;
 use super::page_blobs::PageBlobs;
@@ -41,6 +40,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+use yckr_core::content_digest::ContentDigest;
 use yckr_core::failure::diagnostic;
 use yckr_core::portable_path::PortablePath;
 use yckr_core::routing::MountPath;
@@ -452,7 +452,7 @@ impl<'a> SiteBuild<'a> {
             &output_directory,
         )?;
         BuildStage::output_io(
-            BuildStage::publish(stage, &output_directory),
+            yckr_core::publish::Publish::publish(stage, &output_directory),
             &output_directory,
         )?;
         self.finish_phase("output");
@@ -1087,8 +1087,8 @@ mod tests {
     use super::SiteBuild;
     use crate::compiler::BuildOptions;
     use crate::compiler::build_state::BuildState;
-    use crate::compiler::content_digest::ContentDigest;
     use crate::compiler::tests::{build_default, write_styled_home_and_about};
+    use yckr_core::content_digest::ContentDigest;
     use yckr_core::portable_path::PortablePath;
 
     #[test]

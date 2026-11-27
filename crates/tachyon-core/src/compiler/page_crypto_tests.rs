@@ -595,7 +595,10 @@ fn the_shipped_verifier_keeps_the_pinned_noble_bytes_and_its_license() {
     use sha2::{Digest, Sha256};
     let pinned = "a4f631d1876b5d9e43a86cd71194ca27b5e1451edf4ba4db9a418f40a475569a";
     let vendored = include_bytes!("../template/vendor/noble-ed25519.js");
-    assert_eq!(super::hex_digest(Sha256::digest(vendored)), pinned);
+    assert_eq!(
+        yckr_core::content_digest::hex_digest(Sha256::digest(vendored)),
+        pinned
+    );
     let shipped = PageCryptoVerifier::script();
     assert!(shipped.ends_with(vendored));
     let notice = String::from_utf8_lossy(&shipped[..shipped.len() - vendored.len()]).into_owned();

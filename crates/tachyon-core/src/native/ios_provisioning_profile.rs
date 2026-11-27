@@ -166,7 +166,7 @@ impl IosProvisioningProfile {
         let certificate = base64::engine::general_purpose::STANDARD
             .decode(compact)
             .ok()?;
-        Some(crate::compiler::hex_digest(Sha1::digest(certificate)).to_ascii_uppercase())
+        Some(yckr_core::content_digest::hex_digest(Sha1::digest(certificate)).to_ascii_uppercase())
     }
 
     fn require(fits: bool, message: &str) -> Result<(), Failure> {

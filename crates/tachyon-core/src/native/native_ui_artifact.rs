@@ -179,7 +179,7 @@ impl NativeUiArtifact {
             hash.update(asset.sha256.as_bytes());
             hash.update([0]);
         }
-        let actual = crate::compiler::hex_digest(hash.finalize());
+        let actual = yckr_core::content_digest::hex_digest(hash.finalize());
         NativeUiProblem::require(
             actual == expected,
             "Native build changed after its output fingerprint was recorded.",

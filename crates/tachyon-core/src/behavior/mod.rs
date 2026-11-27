@@ -22,9 +22,8 @@ mod gateway;
 mod http_client;
 mod written_gateway;
 pub(crate) use gateway::{
-    GatewayDeclaration, GatewayLimits, GatewayTarget, TargetSignature,
-    declarations as gateway_declarations, target_failure as gateway_target_failure,
-    target_signature as gateway_target_signature,
+    GatewayDeclaration, GatewayTarget, TargetSignature, declarations as gateway_declarations,
+    target_failure as gateway_target_failure, target_signature as gateway_target_signature,
 };
 pub(crate) use polyglot::{
     CsharpHelperGraph, DetachedCsharp, HelperRole, JavaBuiltins, KotlinBuiltins, LuaBehaviorMethod,
@@ -32,6 +31,7 @@ pub(crate) use polyglot::{
     SwiftPlatform, gateway_unit_runtime,
 };
 pub(crate) use written_gateway::WrittenGateway;
+use yckr_core::gateway_limits::GatewayLimits;
 #[cfg(test)]
 mod extensions_tests;
 mod jsdoc_signature;
@@ -346,7 +346,7 @@ fn tac_only_marker(input: &Input<'_>, marker: &Marker) -> bool {
 
 fn targets_type(input: &Input<'_>, extension: &str, target: usize) -> bool {
     let line = input.code[target..].lines().next().unwrap_or("");
-    crate::annotation_layout::declares_type(extension, line)
+    yckr_core::declaration::declares_type(extension, line)
 }
 
 pub(crate) fn runtime_source() -> &'static str {

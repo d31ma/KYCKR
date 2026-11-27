@@ -1,5 +1,4 @@
 use super::{DiagnosticEntry, HostGuard, HotUpdateHub, ProducerTasks, ServerResponse};
-use crate::compiler::PageHead;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::State;
@@ -78,7 +77,7 @@ impl ErrorPage {
              <pre>{problems}</pre>\n</main>\n{script}\n</body>\n</html>\n",
             title = Self::TITLE,
             style = Self::STYLE,
-            problems = PageHead::escape(&problems),
+            problems = yckr_core::html_escape::escape(&problems),
             script = self.hot_updates.script_tag(),
         )
     }

@@ -152,7 +152,7 @@ impl KotlinWasmProgram {
             material.push(0);
             material.extend_from_slice(contents.as_bytes());
         }
-        crate::compiler::hex_digest(Sha256::digest(material))
+        yckr_core::content_digest::hex_digest(Sha256::digest(material))
     }
 
     fn stage(sources: &[(PathBuf, String)]) -> Result<tempfile::TempDir, Failure> {
