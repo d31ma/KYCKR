@@ -21,7 +21,7 @@ pub(crate) use fsharp_task_members::FsharpTaskMembers;
 mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
-pub(crate) use kotlin_members::KotlinMembers;
+pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
 pub(crate) use yckr_core::kotlin_header::KotlinHeader;
 pub(crate) use yckr_core::kotlin_member::KotlinMember;
 mod rust_model_type;
@@ -53,51 +53,23 @@ use yckr_core::rust_owner_table::{
 };
 use yckr_core::rust_task_member::RustTaskMember;
 
-pub(crate) fn owner_table(
-    language: CompanionLanguage,
-    source: &str,
-    source_path: &str,
-    excluded: &[String],
-    extra: &str,
-    needs_all: bool,
-) -> Result<String, Failure> {
-    let source = yckr_core::without_bom::without_bom(source);
-    if declares_table(language, source) {
-        return Err(authored_table(source_path));
-    }
-    if language == CompanionLanguage::Rust {
-        return rust_owner_table(source, source_path, excluded, extra, needs_all);
-    }
-    class_owner_table(language, source, source_path, excluded, extra, needs_all)
-}
-
 pub(crate) fn with_required_constructor(
     language: CompanionLanguage,
     source: &str,
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let source = yckr_core::without_bom::without_bom(source);
     let wanted = declared_service(source_path, source);
-    let Some((name, body)) = class_body_named(source, wanted.as_deref()) else {
-        return source.to_owned();
-    };
-    let fields = constructed_fields(source, source_path, &name, needs_all);
-    if fields.is_empty() {
-        return source.to_owned();
-    }
-    let constructor = match language {
-        CompanionLanguage::Swift => swift_constructor(&fields),
-        CompanionLanguage::Kotlin => kotlin_constructor(&fields),
-        CompanionLanguage::CSharp | CompanionLanguage::CSharpBrowser | CompanionLanguage::Rust => {
-            return source.to_owned();
-        }
-    };
-    let body_end = body.as_ptr() as usize - source.as_ptr() as usize + body.len();
-    format!(
-        "{}{constructor}{}",
-        &source[..body_end],
-        &source[body_end..]
+    let name = class_body_named(source, wanted.as_deref())
+        .map(|(name, _)| name)
+        .unwrap_or_default();
+    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    yckr_core::with_required_constructor::with_required_constructor(
+        language,
+        source,
+        source_path,
+        needs_all,
+        &constructed,
     )
 }
 
@@ -124,7 +96,7 @@ fn constructed_fields(
         .collect()
 }
 
-fn class_owner_table(
+pub(crate) fn owner_table(
     language: CompanionLanguage,
     source: &str,
     source_path: &str,
@@ -133,33 +105,19 @@ fn class_owner_table(
     needs_all: bool,
 ) -> Result<String, Failure> {
     let wanted = declared_service(source_path, source);
-    let Some((name, body)) = class_body_named(source, wanted.as_deref()) else {
-        return Err(unnamed_service(source_path, wanted.as_deref(), "class"));
-    };
-    let constructs = !constructed_fields(source, source_path, &name, needs_all).is_empty();
-    let members = members(language, body, source_path)?;
-    let mut entries = String::new();
-    for member in &members {
-        if excluded.contains(&member.name) {
-            continue;
-        }
-        entries.push_str(&entry(language, member));
-    }
-    entries.push_str(extra);
-    if entries.trim().is_empty() {
-        return Err(exposes_nothing(source_path, &name));
-    }
-    let required = if matches!(
+    let name = class_body_named(source, wanted.as_deref())
+        .map(|(name, _)| name)
+        .unwrap_or_default();
+    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    yckr_core::owner_table::owner_table(
         language,
-        CompanionLanguage::CSharp | CompanionLanguage::CSharpBrowser
-    ) {
-        csharp_required_members(body)
-    } else {
-        Vec::new()
-    };
-    Ok(class_table(
-        language, &name, &entries, &required, constructs,
-    ))
+        source,
+        source_path,
+        excluded,
+        extra,
+        needs_all,
+        &constructed,
+    )
 }
 
 use yckr_core::companion_member::*;

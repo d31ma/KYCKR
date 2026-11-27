@@ -1,7 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::{
-    CompanionLanguage, KotlinMembers, Member, members, owner_table, with_required_constructor,
+    CompanionLanguage, KotlinMembers, KotlinMembersExt, Member, members, owner_table,
+    with_required_constructor,
 };
 use std::path::Path;
 
