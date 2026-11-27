@@ -3,9 +3,9 @@ use dyckr::event_method::EventMethod;
 use dyckr::event_module::EventModule;
 use dyckr::sorted_json::SortedJson;
 use dyckr::unicode_name::UnicodeName;
+use dyckr::companion_language::CompanionLanguage;
 use crate::{
     Failure,
-    companion::CompanionLanguage,
     events::{EventListener, EventType, HeldStreams},
     project::NativeCompanion,
 };

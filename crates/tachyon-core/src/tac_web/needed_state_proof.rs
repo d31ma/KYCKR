@@ -128,7 +128,7 @@ impl NeededStateProof {
     }
 
     fn instance(relative: &str) -> String {
-        crate::template::instance_name(&Self::class(relative))
+        dyckr::instance_name::instance_name(&Self::class(relative))
     }
 
     fn write_saved(root: &Path) {

@@ -26,7 +26,7 @@ impl RustServicePlan {
             .map_or(consumed.as_str(), |module| module.source.as_str())
             .to_owned();
         let name = crate::companion::owner_name(
-            crate::companion::CompanionLanguage::Rust,
+            dyckr::companion_language::CompanionLanguage::Rust,
             &source,
             &path.to_string_lossy(),
         )

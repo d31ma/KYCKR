@@ -60,7 +60,7 @@ impl MemberUses {
 
     fn forms(name: &str) -> Vec<String> {
         let mut forms = NameForms::of(name).to_vec();
-        forms.push(crate::template::instance_name(name));
+        forms.push(dyckr::instance_name::instance_name(name));
         forms
     }
 }

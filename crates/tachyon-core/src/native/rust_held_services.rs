@@ -62,7 +62,7 @@ impl RustHeldServices {
             let _ = write!(
                 entries,
                 "{:?} => Some(TachyonRustServices::tac_held_{}(&activation.scope)), ",
-                crate::template::instance_name(&service.name),
+                dyckr::instance_name::instance_name(&service.name),
                 service.name
             );
         }
@@ -74,7 +74,7 @@ impl RustHeldServices {
             .iter()
             .filter_map(|name| services.get(name))
             .filter(|service| !service.prototype)
-            .map(|service| format!("{:?}", crate::template::instance_name(&service.name)))
+            .map(|service| format!("{:?}", dyckr::instance_name::instance_name(&service.name)))
             .collect::<Vec<_>>()
             .join(", ")
     }

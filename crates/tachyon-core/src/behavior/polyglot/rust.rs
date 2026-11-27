@@ -1195,7 +1195,7 @@ fn main() {{
         .expect("native lowering")
         .expect("annotated native source");
         let table = crate::companion::owner_table(
-            crate::companion::CompanionLanguage::Rust,
+            dyckr::companion_language::CompanionLanguage::Rust,
             &lowered,
             "client/services/ContractService.rs",
             &[],

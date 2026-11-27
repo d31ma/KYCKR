@@ -6,7 +6,7 @@ use super::fsharp_task_results::FsharpTaskResults;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::behavior::{DetachedCsharp, ServiceRoles};
-use crate::companion::CompanionLanguage;
+use dyckr::companion_language::CompanionLanguage;
 use crate::fsharp_source::{
     FieldNeeds, FsharpAnswer, FsharpBehaviors, FsharpMarkers, FsharpSource, FsharpView,
 };

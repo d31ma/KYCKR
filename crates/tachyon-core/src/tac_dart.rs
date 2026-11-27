@@ -741,7 +741,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
         kind: &str,
         (instances, class): (&BTreeSet<String>, &str),
     ) -> Result<Injection, String> {
-        let instance = crate::template::instance_name(kind);
+        let instance = dyckr::instance_name::instance_name(kind);
         let circle = (kind == class).then(|| format!("{delegate} takes on {class}, the service that needs it, so the two would need each other in a circle; break the circle with an event"));
         let missing = (!instances.contains(&instance)).then(|| {
             format!(
@@ -802,7 +802,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
     }
 
     fn dart_service_injection(field: &str, type_name: &str) -> Result<Injection, String> {
-        let expected = crate::template::instance_name(type_name);
+        let expected = dyckr::instance_name::instance_name(type_name);
         if field != expected {
             return Err(format!(
                 "field '{field}' holds the {type_name} service, which is injected by its instance name; name it '{expected}'"

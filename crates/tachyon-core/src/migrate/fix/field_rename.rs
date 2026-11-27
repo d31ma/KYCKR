@@ -101,7 +101,7 @@ impl FieldRename {
             .file_stem()
             .and_then(|stem| stem.to_str())
             .unwrap_or("");
-        let instance = crate::template::instance_name(class);
+        let instance = dyckr::instance_name::instance_name(class);
         let source = fs::read_to_string(path).unwrap_or_default();
         Self::plan(&portable, &source)
             .into_iter()
