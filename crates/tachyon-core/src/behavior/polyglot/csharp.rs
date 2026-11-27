@@ -14,10 +14,10 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
         edits.extend(concrete_edit(module, type_declaration));
         policies.push_str(&policy_line(type_declaration));
         if type_declaration.configuration {
-            configurations.push_str(&configuration_line(type_declaration));
+            configurations.push_str(&dyckr::csharp::configuration_line(type_declaration));
         }
         if let Some(entity) = &type_declaration.entity {
-            entities.push_str(&entity_line(type_declaration, entity));
+            entities.push_str(&dyckr::csharp::entity_line(type_declaration, entity));
         }
         if let Some(fields) = &type_declaration.constructor {
             edits.push(constructor_edit(type_declaration, fields)?);
@@ -90,9 +90,9 @@ pub(super) fn runtime(
         include_str!("csharp_browser_http/BehaviorHttpRevalidation.cs"),
         include_str!("csharp_browser_http/BehaviorBrowserSocket.cs")
     )
-    .replace("__TAC_BEHAVIOR_MODULE__", &quote(module_id))
-    .replace("__TAC_BEHAVIOR_ENVIRONMENT__", &quote(environment))
-    .replace("__TAC_BEHAVIOR_REGISTRY__", &quote(registry))
+    .replace("__TAC_BEHAVIOR_MODULE__", &dyckr::csharp::quote(module_id))
+    .replace("__TAC_BEHAVIOR_ENVIRONMENT__", &dyckr::csharp::quote(environment))
+    .replace("__TAC_BEHAVIOR_REGISTRY__", &dyckr::csharp::quote(registry))
     .replace("__TAC_BEHAVIOR_CONFIGURATIONS__", configurations)
     .replace("__TAC_BEHAVIOR_ENTITIES__", entities)
     .replace("__TAC_BEHAVIOR_TYPES__", policies)
@@ -103,42 +103,13 @@ fn policy_line(type_declaration: &Type) -> String {
     format!(
         "if (type == typeof({})) return BehaviorJSON.Parse({});\n",
         type_declaration.name,
-        quote(&policies)
+        dyckr::csharp::quote(&policies)
     )
 }
 
-pub(super) fn configuration_line(type_declaration: &Type) -> String {
-    format!(
-        "if (configuration == typeof({})) return {}.configure(execution);\n",
-        type_declaration.name, type_declaration.name
-    )
-}
 
-fn entity_line(type_declaration: &Type, entity: &Value) -> String {
-    let mapping = entity_mapping(type_declaration, entity);
-    format!(
-        "if (entity == typeof({})) return BehaviorJSON.Parse({});\n",
-        type_declaration.name,
-        quote(&SortedJson::text(&mapping))
-    )
-}
 
-pub(super) fn entity_mapping(type_declaration: &Type, entity: &Value) -> Value {
-    let mut mapping = serde_json::json!({
-        "entity": type_declaration.name,
-        "adapter": entity["adapter"],
-        "idField": entity["id"],
-        "table": type_declaration.table
-    });
-    add_partition(entity, &mut mapping);
-    mapping
-}
 
-fn add_partition(entity: &Value, mapping: &mut Value) {
-    if let Some(partition) = entity.get("partition") {
-        mapping["partition"] = partition.clone();
-    }
-}
 
 fn constructor_edit(type_declaration: &Type, fields: &[String]) -> Result<Edit, String> {
     let parameters = constructor_parameters(type_declaration, fields)?;
@@ -272,11 +243,11 @@ fn invocation_body(
     if !method.asynchronous || !is_task_json(&method.return_type) {
         return Err("C# asynchronous behavior methods require async Task<BehaviorJSON>".to_owned());
     }
-    let arguments = json_arguments(method);
+    let arguments = dyckr::csharp::json_arguments(method);
     Ok(format!(
         "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, async () => {{ {body} }});\n",
-        quote(&type_declaration.name),
-        quote(&method.name)
+        dyckr::csharp::quote(&type_declaration.name),
+        dyckr::csharp::quote(&method.name)
     ))
 }
 
@@ -289,7 +260,7 @@ fn pageable_line(method: &Method, policy: &Value) -> Result<String, String> {
         "{} = BehaviorPage.Normalize({}, BehaviorJSON.Parse({}));\n",
         parameter.name,
         parameter.name,
-        quote(&SortedJson::text(policy))
+        dyckr::csharp::quote(&SortedJson::text(policy))
     ))
 }
 
@@ -304,7 +275,7 @@ fn validation_prefix(method: &Method) -> Result<String, String> {
     Ok(format!(
         "{} = Behaviors.CheckSchema(BehaviorJSON.Parse({}), {});\n",
         parameter.name,
-        quote(&SortedJson::text(&policy["schema"])),
+        dyckr::csharp::quote(&SortedJson::text(&policy["schema"])),
         parameter.name
     ))
 }
@@ -332,11 +303,11 @@ fn declared_exchange(
     if !method.asynchronous || !is_task_json(&method.return_type) {
         return Err("C# declared WebCall methods require async Task<BehaviorJSON>".to_owned());
     }
-    let arguments = json_arguments(method);
+    let arguments = dyckr::csharp::json_arguments(method);
     Ok(format!(
         "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, () => System.Threading.Tasks.Task.FromResult(BehaviorJSON.Parse(\"null\")));\n",
-        quote(&type_declaration.name),
-        quote(&method.name)
+        dyckr::csharp::quote(&type_declaration.name),
+        dyckr::csharp::quote(&method.name)
     ))
 }
 
@@ -372,7 +343,7 @@ fn gateway_body(method: &Method, policy: &Value) -> String {
     }
     format!(
         "\nreturn Behaviors.GatewayResult(YonGateway.Call({}, Behaviors.GatewayArguments(new BehaviorJSON[] {{ {} }})));\n",
-        quote(key),
+        dyckr::csharp::quote(key),
         names.join(", ")
     )
 }
@@ -389,7 +360,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
         .parameters
         .get(argument)
         .ok_or("Convert reads an argument the method does not declare")?;
-    let plan = quote(&SortedJson::text(policy));
+    let plan = dyckr::csharp::quote(&SortedJson::text(policy));
     let Some(result) = result else {
         return Ok(format!(
             "\nreturn BehaviorContext.MapValue(BehaviorJSON.Parse({plan}), BehaviorJSON.From({}));\n",
@@ -412,24 +383,14 @@ fn query_body(method: &Method, query: &Value) -> Result<String, String> {
     if !method.asynchronous || !is_task_json(&method.return_type) {
         return Err("C# query methods require async Task<BehaviorJSON>".to_owned());
     }
-    let arguments = json_arguments(method);
+    let arguments = dyckr::csharp::json_arguments(method);
     Ok(format!(
         "\nreturn await this.behaviors.Query(BehaviorJSON.Parse({}), new BehaviorJSON[] {{ {arguments} }});\n",
-        quote(&SortedJson::text(query))
+        dyckr::csharp::quote(&SortedJson::text(query))
     ))
 }
 
-pub(super) fn json_arguments(method: &Method) -> String {
-    let mut arguments = Vec::new();
-    for parameter in &method.parameters {
-        arguments.push(format!("BehaviorJSON.From({})", parameter.name));
-    }
-    arguments.join(", ")
-}
 
-fn quote(value: &str) -> String {
-    Value::String(value.to_owned()).to_string()
-}
 
 fn is_json(value: &str) -> bool {
     value.trim() == "BehaviorJSON"
@@ -457,11 +418,11 @@ fn test_members(unit: &Unit, environment: &str) -> String {
         )
     };
     let calls = super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs);
-    let names = case_names(&calls);
+    let names = dyckr::csharp::case_names(&calls);
     let dispatch = joined(&calls, |(name, call)| {
-        format!("case {}: RunCaseBody(() => {call}); return;", quote(name))
+        format!("case {}: RunCaseBody(() => {call}); return;", dyckr::csharp::quote(name))
     });
-    let context = test_context(unit);
+    let context = dyckr::csharp::test_context(unit);
     let cleared_fakes = joined(&unit.mocks, |name| format!("this.{name} = default;\n"));
     format!(
         "\npublic BehaviorContext behaviors;\n\
@@ -486,54 +447,13 @@ fn test_members(unit: &Unit, environment: &str) -> String {
          return {answer};\n\
          }}\n\
          static string Quoted(string value) => BehaviorJSON.Quote(value);\n",
-        quote(&unit.name),
+        dyckr::csharp::quote(&unit.name),
     )
 }
 
-pub(super) fn test_context(unit: &Unit) -> String {
-    format!(
-        "Behaviors.create(typeof({}), {}, new BehaviorSignal(), 10000, new string[] {{{}}}, \
-         new System.Collections.Generic.Dictionary<string, string> {{ {} }})",
-        unit.configuration,
-        quote(&unit.partition),
-        profile_list(unit),
-        property_entries(unit),
-    )
-}
 
-fn case_names(calls: &[(String, String)]) -> String {
-    let mut names = Vec::new();
-    for (name, _) in calls {
-        names.push(quote(name));
-    }
-    names.join(", ")
-}
 
-fn profile_list(unit: &Unit) -> String {
-    let Some(values) = unit.profiles.as_array() else {
-        return String::new();
-    };
-    let mut profiles = Vec::new();
-    for value in values {
-        if let Some(profile) = value.as_str() {
-            profiles.push(quote(profile));
-        }
-    }
-    profiles.join(", ")
-}
 
-fn property_entries(unit: &Unit) -> String {
-    let Some(entries) = unit.properties.as_object() else {
-        return String::new();
-    };
-    joined(SortedJson::entries(entries), |(key, value)| {
-        let name = key.replace('.', "_").to_uppercase();
-        let text = value
-            .as_str()
-            .map_or_else(|| SortedJson::text(value), str::to_owned);
-        format!("[{}] = {}, ", quote(&name), quote(&text))
-    })
-}
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

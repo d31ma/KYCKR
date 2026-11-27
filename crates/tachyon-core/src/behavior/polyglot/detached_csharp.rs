@@ -28,7 +28,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
             .types
             .iter()
             .find_map(polyglot_unit)
-            .map(|unit| csharp::test_context(&unit))
+            .map(|unit| dyckr::csharp::test_context(&unit))
             .unwrap_or_default()
     }
 
@@ -64,7 +64,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
 
     fn entity_line(type_declaration: &Type) -> Option<String> {
         let entity = type_declaration.entity.as_ref()?;
-        let mapping = csharp::entity_mapping(type_declaration, entity);
+        let mapping = dyckr::csharp::entity_mapping(type_declaration, entity);
         Some(dyckr::detached_csharp::named_line("entity", &type_declaration.name, &mapping))
     }
 
@@ -78,7 +78,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
             .types
             .iter()
             .filter(|type_declaration| type_declaration.configuration)
-            .map(csharp::configuration_line)
+            .map(dyckr::csharp::configuration_line)
             .collect();
         let storage = dyckr::detached_csharp::storage(module);
         format!(
