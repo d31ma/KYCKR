@@ -1,4 +1,5 @@
-use super::{Failure, Input, LuaView, Path, Role, primary_role};
+use super::{Failure, Input, LuaView, Path, primary_role};
+use dyckr::role::Role;
 use dyckr::declaration::Declaration;
 use dyckr::annotation_rule::AnnotationRules;
 use dyckr::realm::Realm;

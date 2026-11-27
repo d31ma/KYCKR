@@ -331,83 +331,6 @@ fn primary_role(path: &Path, source: &str) -> Result<bool, Failure> {
     single_class::validate(path, source)
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-struct Role {
-    marker: &'static str,
-    name: &'static str,
-    folder: &'static str,
-}
-
-impl Role {
-    fn named(name: &str) -> Option<Self> {
-        let name = name
-            .strip_prefix("yon::")
-            .or_else(|| name.strip_prefix("tac::"))
-            .unwrap_or(name);
-        let (marker, name, folder) = match name.replace('_', "").to_ascii_lowercase().as_str() {
-            "requestroute" => ("RequestRoute", "Controller", "controllers"),
-            "socketroute" => ("SocketRoute", "Controller", "controllers"),
-            "errorhandler" => ("ErrorHandler", "ErrorHandler", "controllers"),
-            "identityprovider" => ("IdentityProvider", "IdentityProvider", "controllers"),
-            "service" => ("Service", "Service", "services"),
-            "store" => ("Store", "Store", "stores"),
-            "client" => ("Client", "Client", "remotes"),
-            "httpclient" => ("HTTPClient", "Client", "remotes"),
-            "delegate" => ("Delegate", "Delegate", "delegates"),
-            "converter" => ("Converter", "Converter", "converters"),
-            "setup" => ("Setup", "Setup", "setups"),
-            "entity" => ("Entity", "Entity", "entities"),
-            _ => return None,
-        };
-        Some(Self {
-            marker,
-            name,
-            folder,
-        })
-    }
-
-    fn is_controller(self) -> bool {
-        self.folder == "controllers"
-    }
-
-    fn is_http_client(self) -> bool {
-        self.marker == "HTTPClient"
-    }
-
-    fn has_suffix_in(self, type_name: &str) -> bool {
-        type_name.len() > self.name.len() && type_name.ends_with(self.name)
-    }
-
-    fn expected_type_name(self, type_name: &str) -> String {
-        if self.has_suffix_in(type_name) {
-            return type_name.to_owned();
-        }
-        if type_name == self.name {
-            return format!("Domain{}", self.name);
-        }
-        format!("{type_name}{}", self.name)
-    }
-
-    fn is_placed_in(self, parent: &str) -> bool {
-        if self.is_controller() {
-            return Self::beneath(parent, "server/controllers");
-        }
-        if self.folder == "remotes"
-            && (Self::beneath(parent, "client/clients") || Self::beneath(parent, "server/clients"))
-        {
-            return true;
-        }
-        Self::beneath(parent, &format!("client/{}", self.folder))
-            || Self::beneath(parent, &format!("server/{}", self.folder))
-    }
-    fn beneath(parent: &str, root: &str) -> bool {
-        parent == root
-            || parent
-                .strip_prefix(root)
-                .is_some_and(|tail| tail.starts_with('/'))
-    }
-}
-
 struct BehaviourType {
     name: String,
 }
@@ -492,7 +415,7 @@ impl<'a> Input<'a> {
             .unwrap_or_default()
     }
 
-    fn check_placement(&self, role: Role, name: &str, at: usize) -> Result<(), Failure> {
+    fn check_placement(&self, role: dyckr::role::Role, name: &str, at: usize) -> Result<(), Failure> {
         let expected_name = role.expected_type_name(name);
         self.check_file_name(role, name, &expected_name, at)?;
         self.check_folder(role, name, &expected_name, at)
@@ -500,7 +423,7 @@ impl<'a> Input<'a> {
 
     fn check_file_name(
         &self,
-        role: Role,
+        role: dyckr::role::Role,
         name: &str,
         expected_name: &str,
         at: usize,
@@ -519,7 +442,7 @@ impl<'a> Input<'a> {
 
     fn check_folder(
         &self,
-        role: Role,
+        role: dyckr::role::Role,
         name: &str,
         expected_name: &str,
         at: usize,
@@ -536,12 +459,12 @@ impl<'a> Input<'a> {
                 role.marker
             ),
             format!(
-                "Role folders are shared per realm (ADR 0031): move this file to '{destination}'."
+                "dyckr::role::Role folders are shared per realm (ADR 0031): move this file to '{destination}'."
             ),
         ))
     }
 
-    fn destination(&self, role: Role, parent: &str, expected_name: &str) -> String {
+    fn destination(&self, role: dyckr::role::Role, parent: &str, expected_name: &str) -> String {
         let expected_name = ClassFileName::preferred(self.path, expected_name);
         if role.is_controller() {
             return format!("server/controllers/{expected_name}.{}", self.extension);
@@ -561,7 +484,7 @@ impl<'a> Input<'a> {
 
 struct Scan<'a> {
     input: Input<'a>,
-    pending_role: Option<(Role, usize)>,
+    pending_role: Option<(dyckr::role::Role, usize)>,
     behaviour_marked: bool,
     behaviour_types: Vec<BehaviourType>,
 }
@@ -602,13 +525,13 @@ impl<'a> Scan<'a> {
 
     fn read_marker(&mut self, marker: &str, start: usize) -> Result<(), Failure> {
         self.behaviour_marked |= is_behaviour_marker(marker);
-        let Some(role) = Role::named(marker) else {
+        let Some(role) = dyckr::role::Role::named(marker) else {
             return Ok(());
         };
         if self.input.source.len() > Self::MAX_SOURCE {
             return Err(self.input.failure(
                 start,
-                "Role-layout source exceeds 1 MiB",
+                "dyckr::role::Role-layout source exceeds 1 MiB",
                 "Split source into bounded role modules.",
             ));
         }
@@ -659,7 +582,7 @@ impl<'a> Scan<'a> {
         if let Some((_, at)) = self.pending_role {
             return Err(self.input.failure(
                 at,
-                "Role annotation has no following type",
+                "dyckr::role::Role annotation has no following type",
                 "Add the role-bearing type declaration after the annotation.",
             ));
         }

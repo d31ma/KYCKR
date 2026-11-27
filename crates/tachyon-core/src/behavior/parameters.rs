@@ -10,7 +10,7 @@ use crate::annotation_rules::AnnotationRulesExt;
 pub(super) struct ParameterMarkers;
 
 impl ParameterMarkers {
-    pub(super) const NAMES: [&str; 3] = ["Check", "PageDefaults", "CacheKey"];
+
     const TYPED_BY_DECLARATION: [&str; 3] = ["js", "ts", "py"];
     const RECEIVERS: [&str; 3] = ["self", "&self", "&mut self"];
 }
@@ -29,7 +29,7 @@ pub(super) struct MarkedParameter {
 
 fn canonical(language: &str, written: &str) -> Option<&'static str> {
     let normalized = written.replace('_', "").to_ascii_lowercase();
-    for name in ParameterMarkers::NAMES {
+    for name in dyckr::parameter_markers::NAMES {
         let same = if language == "py" {
             name.to_ascii_lowercase() == normalized
         } else {

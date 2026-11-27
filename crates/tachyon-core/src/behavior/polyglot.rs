@@ -1445,7 +1445,7 @@ fn reject_inline_marker(
         let written = &rest[..marker_name_length(rest)];
         let name = normalized_marker_name(written);
         let parameter_marker = inside_parameters
-            && super::parameters::ParameterMarkers::NAMES
+            && dyckr::parameter_markers::NAMES
                 .iter()
                 .any(|known| known.to_ascii_lowercase() == name);
         if parameter_marker {
