@@ -305,7 +305,7 @@ pub(crate) fn prepare(
         source: erase(source, &marked_parameters),
         language: language.to_owned(),
         environment: environment.to_owned(),
-        module_id: super::module_id(path),
+        module_id: yckr_core::module_id::module_id(path),
         types,
         edits,
     })))

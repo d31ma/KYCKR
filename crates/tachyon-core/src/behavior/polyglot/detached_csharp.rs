@@ -66,7 +66,7 @@ impl DetachedCsharp {
     }
 
     pub(crate) fn page_socket_runtime(path: &std::path::Path) -> String {
-        let module_id = super::super::module_id(path);
+        let module_id = yckr_core::module_id::module_id(path);
         Self::configured(&csharp::runtime(
             &module_id,
             Self::TAC,
