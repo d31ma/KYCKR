@@ -83,26 +83,15 @@ impl ModelSchema {
         };
         let environment = ["yon", "tac"][usize::from(path.starts_with("client"))];
         crate::annotation_layout::SchemaMarkers::contains(path, source)?
-            .then(|| Self::polyglot_projection(&input, language, environment))
+            .then(|| {
+                yckr_core::model_schema::ModelSchema::polyglot_projection(
+                    &input,
+                    language,
+                    environment,
+                    &|i, l, e| super::annotations(i, l, e),
+                    &|p, s, e| super::prepare(p, s, e),
+                )
+            })
             .transpose()
-    }
-
-    fn polyglot_projection(
-        input: &Input<'_>,
-        language: &str,
-        environment: &str,
-    ) -> Result<String, Failure> {
-        let markers = super::annotations(input, language, environment)?;
-        Self::project(input, &markers, environment)
-    }
-
-    fn project(
-        input: &Input<'_>,
-        markers: &[yckr_core::behavior_marker::Marker],
-        environment: &str,
-    ) -> Result<String, Failure> {
-        yckr_core::model_schema::require_schema(input, markers)?;
-        let prepared = super::prepare(input.path, input.source, environment)?;
-        yckr_core::model_schema::projection(prepared).map_err(|message| input.failure(0, message))
     }
 }
