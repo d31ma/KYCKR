@@ -1,7 +1,7 @@
 use super::{EgressConfinement, EgressEnforcement, EgressProxy};
 use crate::Failure;
 use crate::handler::resources::ResourceDoor;
-use crate::safety::DeclaredHosts;
+use dyckr::safety::DeclaredHosts;
 use std::sync::Arc;
 use tokio::process::Command;
 

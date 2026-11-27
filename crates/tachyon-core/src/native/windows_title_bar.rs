@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 
 pub(super) struct WindowsTitleBar;
 
@@ -48,8 +48,8 @@ impl WindowsTitleBar {
 #[cfg(test)]
 mod tests {
     use super::WindowsTitleBar;
-    use crate::native::config::WindowConfiguration;
-    use crate::native::native_title_bar::NativeTitleBar;
+    use dyckr::native_config::WindowConfiguration;
+    use dyckr::native_title_bar::NativeTitleBar;
 
     fn integrated() -> WindowConfiguration {
         WindowConfiguration {

@@ -1,7 +1,7 @@
-use super::config::{NativeApplication, WindowConfiguration};
+use dyckr::native_config::{NativeApplication, WindowConfiguration};
 use super::host::{native_io, run_tool, write};
 use super::ios_launch_screen::IosLaunchScreen;
-use super::system_version::SystemVersion;
+use dyckr::system_version::SystemVersion;
 use crate::Failure;
 use dyckr::failure::diagnostic;
 use std::path::{Path, PathBuf};
@@ -204,3 +204,5 @@ mod tests {
         assert_eq!(IosAppIcon::dictionary_keys("<plist/>"), "");
     }
 }
+
+use dyckr::config_failure::config_failure;

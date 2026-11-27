@@ -1,4 +1,4 @@
-use super::host::native_tool_failure;
+use dyckr::native_tool_failure::native_tool_failure;
 use crate::Failure;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

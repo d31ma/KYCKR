@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{native_io, write};
 use crate::Failure;
 use flate2::Compression;

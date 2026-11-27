@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::TacMember;
+use dyckr::native_config::TacMember;
 use super::target_reach::TargetReach;
 use super::target_support::TargetSupport;
 use crate::AppTarget;

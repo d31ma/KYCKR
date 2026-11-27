@@ -1,5 +1,5 @@
 use super::ServerResponse;
-use crate::safety::{DeclaredHosts, LocalHostName};
+use dyckr::safety::{DeclaredHosts, LocalHostName};
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};

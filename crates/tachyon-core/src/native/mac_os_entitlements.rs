@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsEntitlements;
@@ -31,7 +31,7 @@ impl MacOsEntitlements {
 #[cfg(test)]
 mod tests {
     use super::MacOsEntitlements;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
+    use dyckr::browser_api_permissions::BrowserApiPermissions;
     use std::collections::BTreeMap;
 
     #[test]

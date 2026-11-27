@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
-use super::native_title_bar::NativeTitleBar;
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
+use dyckr::native_config::WindowConfiguration;
+use dyckr::native_title_bar::NativeTitleBar;
+use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
 struct LinuxTitleBarTests;
 
@@ -20,9 +20,9 @@ impl LinuxTitleBarTests {
         top: 14,
     };
 
-    fn application() -> super::config::NativeApplication {
+    fn application() -> dyckr::native_config::NativeApplication {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.window = Self::integrated_window();
         application
@@ -38,7 +38,7 @@ impl LinuxTitleBarTests {
     }
 
     #[cfg(target_os = "linux")]
-    async fn run(application: &super::config::NativeApplication, fixture: &str) -> String {
+    async fn run(application: &dyckr::native_config::NativeApplication, fixture: &str) -> String {
         let root = tempfile::tempdir().expect("fixture");
         let source =
             super::linux_window_appearance_tests::LinuxWindowAppearanceTests::stage(root.path());
@@ -86,7 +86,7 @@ fn the_linux_host_wraps_an_integrated_page_and_routes_its_drag_regions() {
 #[test]
 fn an_integrated_title_bar_leaves_no_room_for_the_theme_color_header_bar() {
     let window = WindowConfiguration {
-        theme_color: Some(super::native_theme_color::NativeThemeColor {
+        theme_color: Some(dyckr::native_theme_color::NativeThemeColor {
             red: 0x1a,
             green: 0x23,
             blue: 0x7e,

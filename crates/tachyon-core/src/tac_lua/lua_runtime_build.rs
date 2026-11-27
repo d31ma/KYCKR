@@ -23,7 +23,7 @@ impl LuaRuntimeBuild {
     ];
 
     pub(crate) fn cached_path() -> PathBuf {
-        crate::cache::root()
+        dyckr::cache::root()
             .join(Self::CACHE_FOLDER)
             .join(LuaRuntimeSources::SOURCES.fingerprint())
             .join(Self::FILE_NAME)
@@ -75,7 +75,7 @@ impl LuaRuntimeBuild {
         let sources = LuaRuntimeSources::SOURCES;
         let folder = sources
             .step
-            .work_folder(&crate::cache::root().join(Self::CACHE_FOLDER))?;
+            .work_folder(&dyckr::cache::root().join(Self::CACHE_FOLDER))?;
         let work = folder.path();
         sources.write_into(&work.join("runtime"))?;
         sources

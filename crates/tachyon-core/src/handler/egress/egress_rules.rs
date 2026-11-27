@@ -1,5 +1,5 @@
 use super::{EgressPrivateReport, EgressResolver};
-use crate::safety::DeclaredHosts;
+use dyckr::safety::DeclaredHosts;
 use std::net::SocketAddr;
 use tokio::net::TcpStream;
 

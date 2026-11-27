@@ -1,14 +1,15 @@
 use super::android::AndroidHostGenerator;
 use super::android_architecture::AndroidArchitecture;
 use super::apple_icons::AppleIcons;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::GeneratedHost;
 use super::ios::IosHostGenerator;
 use super::linux::LinuxHostGenerator;
 use super::mac_os_architecture::MacOsArchitecture;
 use super::macos::MacOsHostGenerator;
 use super::native_web_stage::NativeWebStage;
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
+use super::routes::NativeRouteIndexBuild;
 use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
@@ -220,7 +221,7 @@ impl NativeCompiler {
         if project.mount().is_root() {
             return Ok(());
         }
-        Err(super::config::config_failure(&format!(
+        Err(dyckr::config_failure::config_failure(&format!(
             "This page app has tac.mount {}. A native app holds the whole site: build its shell's project for this target instead (ADR 0138).",
             project.mount().prefix()
         )))
@@ -1044,7 +1045,7 @@ mod tests {
             );
             let source = source.replace(
                 "__CONTENT_SECURITY_POLICY__",
-                &crate::compiler::ContentSecurityPolicy::native_host(""),
+                &dyckr::content_security_policy::ContentSecurityPolicy::native_host(""),
             );
             assert!(
                 source.contains("script-src 'self' 'wasm-unsafe-eval'"),

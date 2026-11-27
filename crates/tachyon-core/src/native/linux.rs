@@ -1,12 +1,13 @@
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{
-    GeneratedHost, c_string_escape, first_line, native_tool_failure, run_tool, stage_application,
-    write, write_host_source, xml_escape,
+    GeneratedHost, c_string_escape, first_line, run_tool, stage_application,
+    write, write_host_source,
 };
 use super::linux_packages::LinuxPackages;
 use super::native_reproducibility::NativeReproducibility;
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::xml_escape::xml_escape;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 
@@ -46,7 +47,7 @@ impl LinuxHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Shared,
+            dyckr::linkage::Linkage::Shared,
         )?;
         let source_path = stage.join("project").join("tachyon_host.c");
         let pages = super::development_pages::DevelopmentPages::serving(
@@ -91,7 +92,7 @@ async fn compile_rust_companion(
     super::rust::RustCompanion::compile_companion(
         application,
         source,
-        super::rust::Linkage::Shared,
+        dyckr::linkage::Linkage::Shared,
         None,
         &bin.join("libtachyoncompanion.so"),
         &bin,
@@ -904,7 +905,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{c_source, desktop_entry, gtk_application_id};
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -915,22 +916,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: crate::native::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -1054,3 +1055,5 @@ mod tests {
         assert!(entry.contains("X-Tachyon-Version=1.0.0\nX-Tachyon-Build=1\n"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

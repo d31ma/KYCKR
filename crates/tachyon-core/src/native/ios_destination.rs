@@ -1,5 +1,5 @@
 use super::compiler::NativeBuildOptions;
-use super::system_version::SystemVersion;
+use dyckr::system_version::SystemVersion;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct IosDestination {
@@ -87,7 +87,7 @@ impl IosDestination {
 mod tests {
     use super::IosDestination;
     use crate::native::compiler::NativeBuildOptions;
-    use crate::native::system_version::SystemVersion;
+    use dyckr::system_version::SystemVersion;
 
     fn options(device: bool, release: bool) -> NativeBuildOptions {
         NativeBuildOptions {

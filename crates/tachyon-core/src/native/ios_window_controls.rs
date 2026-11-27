@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 
 pub(super) struct IosWindowControls;
 

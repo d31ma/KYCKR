@@ -1,11 +1,12 @@
-use super::config::NativeApplication;
-use super::host::{first_line, native_io, native_tool_failure, run_tool};
+use dyckr::native_config::NativeApplication;
+use super::host::{first_line, native_io, run_tool};
 use super::mac_os_architecture::MacOsArchitecture;
 use super::mac_os_built_slice::MacOsBuiltSlice;
 use super::mac_os_slice::MacOsSlice;
 use super::macos::{sign_bundle, unicode_path};
 use super::native_reproducibility::NativeReproducibility;
-use super::rust::{Linkage, RustCompanion, RustCompanionOutput};
+use super::rust::{RustCompanion, RustCompanionOutput};
+use dyckr::linkage::Linkage;
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
 use futures_util::{StreamExt as _, TryStreamExt as _};
@@ -240,3 +241,5 @@ impl MacOsExecutable<'_> {
         ))
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

@@ -1,6 +1,7 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::ios_destination::IosDestination;
-use super::rust::{Linkage, RustCompanion, RustCompanionOutput};
+use super::rust::{RustCompanion, RustCompanionOutput};
+use dyckr::linkage::Linkage;
 use super::rust_standard_library::RustStandardLibrary;
 use crate::Failure;
 use std::path::Path;

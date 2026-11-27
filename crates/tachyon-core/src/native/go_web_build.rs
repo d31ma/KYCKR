@@ -1,7 +1,7 @@
 use super::go_compiled_with::GoCompiledWith;
 use super::go_compiler::GoCompiler;
 use super::go_compiler_choice::GoCompilerChoice;
-use super::host::{native_io, native_tool_failure, write};
+use super::host::{native_io, write};
 use crate::Failure;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::path::{Path, PathBuf};
@@ -29,7 +29,7 @@ impl GoWebBuild {
     ) -> Result<Self, Failure> {
         let identity = Self::identity(choice, release).await;
         let key = super::go::program_key(&identity, files);
-        let cached = crate::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = dyckr::cache::root().join(Self::CACHE_FOLDER).join(key);
         Self::cached_or_fresh((files, choice, release), &cached).await
     }
 
@@ -189,7 +189,7 @@ impl GoWebBuild {
 mod tests {
     use super::GoWebBuild;
     use crate::native::go_compiler::GoCompiler;
-    use crate::native::host::native_tool_failure;
+    use dyckr::native_tool_failure::native_tool_failure;
 
     #[test]
     fn the_fallback_reason_keeps_the_tinygo_cause_from_a_later_line() {
@@ -217,3 +217,5 @@ mod tests {
         );
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

@@ -1,6 +1,6 @@
 use super::RustCrateBuild;
-use crate::native::rust::Linkage;
-use crate::native::rust_companion_crate::RustCompanionCrate;
+use dyckr::linkage::Linkage;
+use dyckr::rust_companion_crate::RustCompanionCrate;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 

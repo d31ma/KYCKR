@@ -179,7 +179,7 @@ impl FsharpService {
 
     fn models(item: &NativeCompanionInput) -> Result<ModelTable, Failure> {
         ModelTable::read_realm(&item.snapshot_root, "client", FsharpSource::EXTENSION)
-            .map_err(|message| super::host::native_tool_failure(1605, &message))
+            .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))
     }
 
     fn detached(view: &FsharpView) -> Result<Option<DetachedCsharp>, Failure> {
@@ -191,7 +191,7 @@ impl FsharpService {
     }
 
     fn failure(source: &Path, message: &str) -> Failure {
-        super::host::native_tool_failure(
+        dyckr::native_tool_failure::native_tool_failure(
             1308,
             &format!("{}: {message}", source.to_string_lossy().replace('\\', "/")),
         )

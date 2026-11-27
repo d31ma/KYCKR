@@ -1,7 +1,7 @@
 use super::android_gradle_cache::AndroidGradleCache;
 use super::android_release::AndroidRelease;
-use super::config::NativeApplication;
-use super::host::{first_line, native_io, native_tool_failure, run_tool_in};
+use dyckr::native_config::NativeApplication;
+use super::host::{first_line, native_io, run_tool_in};
 use super::native_build_folders::NativeBuildFolders;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
@@ -114,3 +114,5 @@ impl AndroidGradleBuild {
         Ok((version, name))
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

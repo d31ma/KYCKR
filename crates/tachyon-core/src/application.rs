@@ -1,6 +1,6 @@
 use crate::Failure;
 use dyckr::failure::diagnostic;
-use crate::safety::{
+use dyckr::safety::{
     AppOrigins, DeclaredHosts, EnvironmentAllowlist, PrivateHosts, ServerHost, TrustedProxies,
 };
 use dyckr::sorted_json::SortedJson;
@@ -294,7 +294,7 @@ impl ApplicationConfig {
     fn host_entry(entry: &Value) -> Result<String, Failure> {
         entry
             .as_str()
-            .filter(|name| crate::safety::DeclaredHosts::is_name_entry(name))
+            .filter(|name| dyckr::safety::DeclaredHosts::is_name_entry(name))
             .map(str::to_ascii_lowercase)
             .ok_or_else(|| invalid(Self::HOSTS_MESSAGE))
     }

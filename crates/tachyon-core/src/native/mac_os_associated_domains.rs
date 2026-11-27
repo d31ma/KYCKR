@@ -1,5 +1,6 @@
-use super::config::NativeApplication;
-use super::host::{native_io, run_tool, xml_escape};
+use dyckr::native_config::NativeApplication;
+use super::host::{native_io, run_tool};
+use dyckr::xml_escape::xml_escape;
 use super::ios_provisioning_profile::IosProvisioningProfile;
 use super::mac_os_signing::MacOsSigning;
 use super::macos::unicode_path;
@@ -175,9 +176,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::MacOsAssociatedDomains;
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use crate::native::ios_provisioning_profile::IosProvisioningProfile;
-    use crate::native::native_links::NativeLinks;
+    use dyckr::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");
@@ -253,7 +254,7 @@ mod tests {
     #[test]
     fn a_crypto_grant_without_hosts_signs_the_application_identifier_for_the_keychain() {
         let mut keys = application(&[]);
-        keys.permissions = crate::native::browser_api_permissions::BrowserApiPermissions::declared(
+        keys.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("crypto")],
             &std::collections::BTreeMap::new(),
         );

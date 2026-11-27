@@ -1,4 +1,4 @@
-use crate::safety::AppOrigins;
+use dyckr::safety::AppOrigins;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};

@@ -99,7 +99,7 @@ impl WasmProgram {
     }
 
     fn cache() -> std::path::PathBuf {
-        crate::cache::root().join(Self::CACHE_FOLDER)
+        dyckr::cache::root().join(Self::CACHE_FOLDER)
     }
 
     pub(super) fn published(self) -> Vec<(String, Vec<u8>)> {

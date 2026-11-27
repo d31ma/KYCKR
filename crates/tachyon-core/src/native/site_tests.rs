@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::site::{PageMetadata, SiteSettings};
+use dyckr::native_site::{PageMetadata, SiteSettings};
 use serde_json::{Value, json};
 use std::fs;
 use std::path::Path;

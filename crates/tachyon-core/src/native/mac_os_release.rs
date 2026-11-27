@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{NativeHost, native_io, run_tool, write};
 use super::mac_os_associated_domains::MacOsAssociatedDomains;
 use super::mac_os_disk_image::MacOsDiskImage;

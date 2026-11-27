@@ -66,13 +66,13 @@ impl FilePickerPermissionCheck {
     }
 
     fn host(&self, companion: &Path) {
-        let application = super::config::NativeApplication::discover(&self.root)
+        let application = dyckr::native_config::NativeApplication::discover(&self.root)
             .expect("normal manifest discovery");
-        let index = super::routes::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

@@ -1,4 +1,4 @@
-use super::host::{NativeHost, native_tool_failure, run_tool_with};
+use super::host::{NativeHost, run_tool_with};
 use crate::Failure;
 use std::path::Path;
 
@@ -178,3 +178,5 @@ mod tests {
         assert!(!GoCompiler::STANDARD.arguments.contains(&"-gc=boehm"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

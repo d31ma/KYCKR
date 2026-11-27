@@ -249,7 +249,7 @@ impl ApplicationLifetimeRefusals {
         root
     }
 
-    fn menus() -> super::native_menu_config::NativeMenuConfig {
+    fn menus() -> dyckr::native_menu_config::NativeMenuConfig {
         serde_json::from_value(serde_json::json!({
             "file": [{"id":"collect","label":"Collect","action":{"service":"CollectorService","method":"read"}}]
         }))
@@ -593,7 +593,7 @@ fn main() {
 
 #[test]
 fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations() {
-    let application = super::config::NativeApplication {
+    let application = dyckr::native_config::NativeApplication {
         name: String::from("Lifecycle"),
         executable_name: String::from("Lifecycle"),
         application_id: String::from("org.tachyon.lifecycle"),
@@ -601,23 +601,23 @@ fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations
         build: 1,
         entry_route: String::from("/"),
         icons: Vec::new(),
-        window: super::config::WindowConfiguration::default(),
+        window: dyckr::native_config::WindowConfiguration::default(),
         native_capabilities: Vec::new(),
-        menus: super::native_menu_config::NativeMenuConfig::default(),
-        rust: crate::native::native_rust_project::NativeRustProject::default(),
-        outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-        permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-        minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+        menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+        rust: dyckr::native_rust_project::NativeRustProject::default(),
+        outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+        permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+        minimum_system: dyckr::minimum_system::MinimumSystem::default(),
         description: String::new(),
         tray: None,
-        links: crate::native::native_links::NativeLinks::default(),
-        media: crate::native::media_member::MediaMember::default(),
+        links: dyckr::native_links::NativeLinks::default(),
+        media: dyckr::media_member::MediaMember::default(),
     };
-    let index = super::routes::NativeRouteIndex {
+    let index = dyckr::native_route_index::NativeRouteIndex {
         contract_version: 2,
         entry_route: String::from("/"),
         entry_document: String::from("index.html"),
-        routes: vec![super::routes::NativeRouteIndexEntry {
+        routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
             route: String::from("/"),
             document: String::from("index.html"),
         }],

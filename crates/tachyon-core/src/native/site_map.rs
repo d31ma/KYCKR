@@ -1,5 +1,5 @@
-use super::config::config_failure;
-use super::site::{SiteSettings, SitemapValues};
+use dyckr::config_failure::config_failure;
+use dyckr::native_site::{SiteSettings, SitemapValues};
 use dyckr::html_escape::html_attribute_escape;
 use crate::{Failure, RouteNode};
 use serde_json::Value;

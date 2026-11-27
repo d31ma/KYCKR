@@ -1,4 +1,4 @@
-use super::config::{WebAppManifest, config_failure};
+use dyckr::native_config::WebAppManifest;
 use crate::Failure;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
@@ -238,3 +238,5 @@ mod tests {
         assert_eq!(origin.declare_in(root.path()).expect("again"), None);
     }
 }
+
+use dyckr::config_failure::config_failure;

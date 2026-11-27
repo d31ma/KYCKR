@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 use super::linux_browser_apis::LinuxBrowserApis;
 
 struct LinuxBrowserApiTests;
@@ -53,7 +53,7 @@ return results.join(',');";
 
     fn host(granted: &[&str]) -> String {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.permissions = Self::permissions(granted);
         super::linux::c_source(

@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
+use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 use std::path::{Path, PathBuf};
 
 struct TitleBarHostTests;
@@ -60,7 +60,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
     }
 
     fn host(variant: &TitleBarVariant) -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Title Bar Check"),
             executable_name: String::from("TitleBarCheck"),
             application_id: String::from("org.tachyon.title-bar-check"),
@@ -68,31 +68,31 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration {
+            window: dyckr::native_config::WindowConfiguration {
                 width: 900,
                 height: 560,
-                title_bar: super::native_title_bar::NativeTitleBar::Integrated,
+                title_bar: dyckr::native_title_bar::NativeTitleBar::Integrated,
                 title_bar_button_inset: variant.button_inset,
-                ..super::config::WindowConfiguration::default()
+                ..dyckr::native_config::WindowConfiguration::default()
             },
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+                .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                     route: route.to_owned(),
                     document: document.to_owned(),
                 })

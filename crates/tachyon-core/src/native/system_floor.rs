@@ -1,6 +1,6 @@
-use super::config::NativeApplication;
-use super::minimum_system::MinimumSystem;
-use super::target_floor::TargetFloor;
+use dyckr::native_config::NativeApplication;
+use dyckr::minimum_system::MinimumSystem;
+use dyckr::target_floor::TargetFloor;
 use crate::Failure;
 use crate::tac_web::WebLanguage;
 use crate::template::{ComponentDefinition, ComponentRegistry, ServiceDefinition, ServiceRegistry};
@@ -90,8 +90,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SystemFloor;
-    use crate::native::minimum_system::MinimumSystem;
-    use crate::native::system_version::SystemVersion;
+    use dyckr::minimum_system::MinimumSystem;
+    use dyckr::system_version::SystemVersion;
     use std::collections::BTreeSet;
     use tachyon_contracts::NativeTarget;
 
@@ -123,7 +123,7 @@ mod tests {
                     .expect("floor");
             assert_eq!(
                 floor.minimum.floor(target),
-                crate::native::target_floor::TargetFloor::of(target).base
+                dyckr::target_floor::TargetFloor::of(target).base
             );
             assert_eq!(floor.note, None, "{target:?}");
         }

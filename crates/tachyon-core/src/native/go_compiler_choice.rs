@@ -1,5 +1,5 @@
 use super::go_compiler::GoCompiler;
-use super::host::native_tool_failure;
+use dyckr::native_tool_failure::native_tool_failure;
 use super::manifest_setting::ManifestSetting;
 use crate::Failure;
 use std::path::Path;

@@ -1,4 +1,4 @@
-use super::config::{NativeApplication, config_failure};
+use dyckr::native_config::NativeApplication;
 use crate::Failure;
 use tachyon_contracts::NativeTarget;
 
@@ -217,3 +217,5 @@ mod tests {
         assert_eq!(release("2.5.9", 300).windows_dotted(), "2.5.9.300");
     }
 }
+
+use dyckr::config_failure::config_failure;

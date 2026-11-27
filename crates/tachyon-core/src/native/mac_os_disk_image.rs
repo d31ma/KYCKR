@@ -1,4 +1,4 @@
-use super::host::{NativeHost, native_tool_failure, run_tool};
+use super::host::{NativeHost, run_tool};
 use super::macos::unicode_path;
 use crate::Failure;
 use std::path::Path;
@@ -85,3 +85,5 @@ mod tests {
         assert_eq!(MacOsDiskImage::volume_name("Notes: A/B"), "Notes- A-B");
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

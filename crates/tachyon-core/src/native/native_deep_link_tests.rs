@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_links::NativeLinks;
+use dyckr::native_links::NativeLinks;
 
 struct NativeDeepLinkTests;
 
@@ -107,8 +107,8 @@ exit(failures == 0 ? 0 : 1)
         NativeLinks::declared(&["myapp", "other"], &["example.com"])
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -118,7 +118,7 @@ exit(failures == 0 ? 0 : 1)
                 ("/items/_id", "items/_id/index.html"),
             ]
             .into_iter()
-            .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+            .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                 route: route.to_owned(),
                 document: document.to_owned(),
             })
@@ -183,14 +183,14 @@ exit(failures == 0 ? 0 : 1)
                 );
                 format!(
                     "(\"{}\", {})",
-                    super::host::quoted_string_escape(link),
+                    dyckr::quoted_string_escape::quoted_string_escape(link),
                     expected.map_or_else(|| String::from("nil"), |text| format!("\"{text}\""))
                 )
             })
             .collect();
         format!(
             "import Foundation\nprivate let tachyonEntryDocument = \"index.html\"\nprivate let tachyonRouteDocuments: [String: String] = {}\nprivate func tachyonRoute({route}\n{}\nlet tachyonDeepLinkCases: [(String, String?)] = [{}]\n{}",
-            super::routes::swift_routes(&Self::index()),
+            dyckr::native_route_index::swift_routes(&Self::index()),
             super::native_deep_link::NativeDeepLink::swift_helper(&Self::links()),
             cases.join(",\n"),
             Self::SWIFT_MAIN
@@ -208,7 +208,7 @@ exit(failures == 0 ? 0 : 1)
                 );
                 format!(
                     "    {{\"{}\", {}}}",
-                    super::host::quoted_string_escape(link),
+                    dyckr::quoted_string_escape::quoted_string_escape(link),
                     expected.map_or_else(|| String::from("null"), |text| format!("\"{text}\""))
                 )
             })
@@ -237,9 +237,9 @@ exit(failures == 0 ? 0 : 1)
         );
     }
 
-    fn linked_application() -> super::config::NativeApplication {
+    fn linked_application() -> dyckr::native_config::NativeApplication {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.links = Self::links();
         application
@@ -388,7 +388,7 @@ fn desktop_hosts_register_the_schemes_and_forward_links_to_the_running_app() {
 #[test]
 fn hosts_without_links_claim_no_scheme() {
     let application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
     );
     let index = super::linux_host_tests::LinuxHostTests::index();
     let linux = super::linux::c_source(&application, &index);

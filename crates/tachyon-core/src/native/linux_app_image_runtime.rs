@@ -1,4 +1,4 @@
-use super::host::{NativeHost, native_io, native_tool_failure};
+use super::host::{NativeHost, native_io, };
 use crate::Failure;
 use sha2::{Digest, Sha256};
 use std::ffi::OsString;
@@ -112,8 +112,8 @@ impl LinuxAppImageRuntime {
     }
 
     pub(super) fn cache_folder() -> PathBuf {
-        crate::cache::root()
-            .join(crate::cache::CacheStatus::RUNTIME_FOLDER)
+        dyckr::cache::root()
+            .join(dyckr::cache::CacheStatus::RUNTIME_FOLDER)
             .join(format!("appimage-runtime-{}", Self::RELEASE))
     }
 }
@@ -166,3 +166,5 @@ mod tests {
         assert!(folder.ends_with("runtime/appimage-runtime-20251108"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

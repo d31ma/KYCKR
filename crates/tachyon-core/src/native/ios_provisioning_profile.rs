@@ -1,4 +1,4 @@
-use super::host::xml_escape;
+use dyckr::xml_escape::xml_escape;
 use super::ios_signing::IosSigning;
 use crate::Failure;
 use base64::Engine as _;

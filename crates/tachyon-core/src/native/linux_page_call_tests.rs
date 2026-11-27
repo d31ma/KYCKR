@@ -136,7 +136,7 @@ async fn linux_page_calls_page_large_results_through_the_real_webkit_bridge() {
     let executable = super::linux_host_tests::LinuxHostTests::compile_with(
         root.path(),
         &source,
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
         &LinuxPageCallTests::fixture(),
     )
     .await;

@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use tachyon_contracts::NativeTarget;
 
 pub(super) struct AppleIcons;
@@ -35,7 +35,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AppleIcons;
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use std::fs;
     use tachyon_contracts::NativeTarget;
 

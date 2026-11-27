@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{native_io, run_tool, write};
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;

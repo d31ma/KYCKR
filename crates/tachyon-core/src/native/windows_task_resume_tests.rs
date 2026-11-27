@@ -69,7 +69,7 @@ int main(void) {
 "#;
 
     fn host() -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Windows Task Check"),
             executable_name: String::from("WindowsTaskCheck"),
             application_id: String::from("org.tachyon.windows-task-check"),
@@ -77,23 +77,23 @@ int main(void) {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: super::native_links::NativeLinks::default(),
-            media: super::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

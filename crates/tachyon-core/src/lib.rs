@@ -1,9 +1,9 @@
+pub use dyckr::cache;
 mod annotation_layout;
 mod annotation_modules;
 mod annotation_rules;
 mod application;
 mod behavior;
-pub mod cache;
 mod check_rejection;
 pub mod client_tests;
 mod companion;
@@ -35,7 +35,6 @@ mod renamed_tests;
 mod required_toolchain;
 mod route_types;
 mod ruby_source;
-mod safety;
 mod scaffold;
 mod schedule;
 mod server;
@@ -83,7 +82,7 @@ pub use project::{
     ViewKind,
 };
 pub use dyckr::routing::{RouteMatch, match_route};
-pub use safety::{LocalHostName, ServerHost};
+pub use dyckr::safety::{LocalHostName, ServerHost};
 pub use scaffold::{
     AdditionResult, AppFeature, AppTarget, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt,
     ProjectAddition, ProjectChoices, RealmChoice, Scaffold, ScaffoldResult, TacLanguage,

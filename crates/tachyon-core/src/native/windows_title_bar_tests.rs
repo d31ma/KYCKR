@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use super::config::{NativeApplication, WindowConfiguration};
-use super::native_title_bar::NativeTitleBar;
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
+use dyckr::native_config::{NativeApplication, WindowConfiguration};
+use dyckr::native_title_bar::NativeTitleBar;
+use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 use std::process::Command;
 
 pub(super) struct WindowsTitleBarTests;
@@ -40,24 +40,24 @@ impl WindowsTitleBarTests {
             icons: Vec::new(),
             window,
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
-            rust: super::native_rust_project::NativeRustProject::default(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: super::minimum_system::MinimumSystem::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            links: super::native_links::NativeLinks::default(),
-            media: super::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
             tray: None,
         }
     }
 
     fn host(title_bar: NativeTitleBar) -> String {
-        let index = super::routes::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -290,3 +290,5 @@ fn the_windows_title_bar_drives_a_real_win32_window() {
     println!("{}", stdout.trim());
     assert!(stdout.contains("win32 title bar:"), "{stdout}");
 }
+
+use dyckr::config_failure::config_failure;

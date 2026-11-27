@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 
 pub(super) struct AppleBrowserApis;
 
@@ -32,9 +32,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AppleBrowserApis;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
-    use crate::native::config::NativeApplication;
-    use crate::native::routes::NativeRouteIndex;
+    use dyckr::browser_api_permissions::BrowserApiPermissions;
+    use dyckr::native_config::NativeApplication;
+    use dyckr::native_route_index::NativeRouteIndex;
 
     fn hosts(manifest: &str) -> [String; 2] {
         let root = tempfile::tempdir().expect("project");

@@ -1,4 +1,4 @@
-use super::host::{native_tool_failure, run_tool};
+use super::host::run_tool;
 use super::native_running_app::NativeRunningApp;
 use super::{DevelopmentOrigin, NativeBuildResult};
 use crate::Failure;
@@ -136,3 +136,5 @@ impl NativeAppLaunch {
             .unwrap_or_else(|| PathBuf::from("adb"))
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

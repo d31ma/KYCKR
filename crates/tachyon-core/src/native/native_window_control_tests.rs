@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use super::native_window_controls::NativeWindowControls;
 use std::process::Command;
 

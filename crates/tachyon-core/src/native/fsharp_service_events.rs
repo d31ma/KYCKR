@@ -40,7 +40,7 @@ impl FsharpServiceEvents {
         let parameters = FsharpConstructorProps::from_shadow(view.text(), class);
         let clients = Self::clients(view, &parameters)?;
         let arguments = Self::arguments(&parameters, class, (needs_all, &clients, needs))
-            .map_err(|message| super::host::native_tool_failure(1405, &message))?;
+            .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1405, &message))?;
         let publisher = parameters
             .iter()
             .any(|parameter| parameter.type_name == Self::PUBLISHER_TYPE);

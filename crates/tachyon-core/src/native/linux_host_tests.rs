@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 use serde_json::json;
 
 pub(super) struct LinuxHostTests;
@@ -21,16 +21,16 @@ impl LinuxHostTests {
         .expect("menu declarations")
     }
 
-    pub(super) fn window() -> super::config::WindowConfiguration {
-        super::config::WindowConfiguration {
+    pub(super) fn window() -> dyckr::native_config::WindowConfiguration {
+        dyckr::native_config::WindowConfiguration {
             width: 800,
             height: 560,
-            ..super::config::WindowConfiguration::default()
+            ..dyckr::native_config::WindowConfiguration::default()
         }
     }
 
-    pub(super) fn application(menus: NativeMenuConfig) -> super::config::NativeApplication {
-        super::config::NativeApplication {
+    pub(super) fn application(menus: NativeMenuConfig) -> dyckr::native_config::NativeApplication {
+        dyckr::native_config::NativeApplication {
             name: String::from("Linux Host Check"),
             executable_name: String::from("LinuxHostCheck"),
             application_id: String::from("org.tachyon.linux-host-check"),
@@ -41,25 +41,25 @@ impl LinuxHostTests {
             window: Self::window(),
             native_capabilities: Vec::new(),
             menus,
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
         }
     }
 
-    pub(super) fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    pub(super) fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+                .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                     route: route.to_owned(),
                     document: document.to_owned(),
                 })
@@ -108,13 +108,13 @@ impl LinuxHostTests {
     pub(super) async fn compile_application(
         root: &std::path::Path,
         source: &std::path::Path,
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
         fixture: &str,
     ) -> std::path::PathBuf {
         let bundle = root.join("LinuxHostCheck");
         super::rust::compile(
             source,
-            super::rust::Linkage::Shared,
+            dyckr::linkage::Linkage::Shared,
             None,
             &bundle.join("bin/libtachyoncompanion.so"),
         )

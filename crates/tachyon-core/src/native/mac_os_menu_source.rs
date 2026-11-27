@@ -1,5 +1,5 @@
-use super::native_menu_config::NativeMenuConfig;
-use super::native_menu_entry::NativeMenuEntry;
+use dyckr::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_entry::NativeMenuEntry;
 
 pub(super) struct MacOsMenuSource;
 
@@ -18,8 +18,8 @@ impl MacOsMenuSource {
             entry.action.as_ref().map(|action| {
                 format!(
                     "MacOsMenuAction(id: \"{}\", label: \"{}\", group: .{group}, event: \"{}\", shortcut: {})",
-                    super::host::quoted_string_escape(&entry.id),
-                    super::host::quoted_string_escape(&entry.label),
+                    dyckr::quoted_string_escape::quoted_string_escape(&entry.id),
+                    dyckr::quoted_string_escape::quoted_string_escape(&entry.label),
                     action.event.as_deref().unwrap_or_default(),
                     Self::shortcut(entry)
                 )
@@ -43,9 +43,9 @@ impl MacOsMenuSource {
     fn route(group: &str, entry: &NativeMenuEntry, route: &str) -> String {
         format!(
             "MacOsMenuRoute(id: \"{}\", label: \"{}\", destination: MacOsMenuDestination(group: .{group}, route: \"{}\"), shortcut: {})",
-            super::host::quoted_string_escape(&entry.id),
-            super::host::quoted_string_escape(&entry.label),
-            super::host::quoted_string_escape(route),
+            dyckr::quoted_string_escape::quoted_string_escape(&entry.id),
+            dyckr::quoted_string_escape::quoted_string_escape(&entry.label),
+            dyckr::quoted_string_escape::quoted_string_escape(route),
             Self::shortcut(entry)
         )
     }

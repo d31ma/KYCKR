@@ -33,7 +33,7 @@ impl DocumentTitleBrowserFixture {
             "compiler source commit must be explicit"
         );
         assert_eq!(
-            crate::cache::root(),
+            dyckr::cache::root(),
             fixture.root.join("cache"),
             "fixture cache must be isolated"
         );

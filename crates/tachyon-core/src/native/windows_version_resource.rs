@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::native_release_version::NativeReleaseVersion;
 
 pub(super) struct WindowsVersionResource<'application> {
@@ -62,7 +62,7 @@ END
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use super::super::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use super::WindowsVersionResource;
 
     fn application(name: &str, version: &str, build: u32) -> NativeApplication {

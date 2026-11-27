@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use std::path::Path;
 use tachyon_contracts::NativeTarget;
 
@@ -52,7 +52,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeIconNote;
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use std::fs;
     use tachyon_contracts::NativeTarget;
 

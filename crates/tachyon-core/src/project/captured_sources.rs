@@ -238,7 +238,7 @@ impl CapturedSources {
             .chain(&self.middleware)
             .chain(self.authored_server_files())
             .map(|file| (file.relative.as_path(), file.bytes.as_slice()));
-        diagnostics.extend(crate::safety::SecretCheck::diagnostics(files));
+        diagnostics.extend(dyckr::safety::SecretCheck::diagnostics(files));
     }
 
     pub(super) fn check_accessibility(&self, project: &Dir, diagnostics: &mut Vec<Diagnostic>) {
@@ -263,12 +263,12 @@ impl CapturedSources {
                 .chain(self.authored_server_files())
                 .map(|file| (file.relative.as_path(), file.bytes.as_slice()))
         };
-        diagnostics.extend(crate::safety::EvalCheck::diagnostics(code()));
-        diagnostics.extend(crate::safety::QueryCheck::diagnostics(code()));
-        diagnostics.extend(crate::safety::ServiceReachCheck::diagnostics(code()));
-        let tac = crate::safety::DeclaredHosts::tac(project);
-        let yon = crate::safety::DeclaredHosts::yon(project);
-        diagnostics.extend(crate::safety::HostCheck::new(&tac, &yon).diagnostics(code()));
+        diagnostics.extend(dyckr::safety::EvalCheck::diagnostics(code()));
+        diagnostics.extend(dyckr::safety::QueryCheck::diagnostics(code()));
+        diagnostics.extend(dyckr::safety::ServiceReachCheck::diagnostics(code()));
+        let tac = dyckr::safety::DeclaredHosts::tac(project);
+        let yon = dyckr::safety::DeclaredHosts::yon(project);
+        diagnostics.extend(dyckr::safety::HostCheck::new(&tac, &yon).diagnostics(code()));
     }
 
     fn vendor_context(

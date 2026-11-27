@@ -1,4 +1,4 @@
-use super::config::{WebAppManifest, config_failure, read_manifest};
+use dyckr::native_config::{WebAppManifest, read_manifest};
 use crate::{Failure, Project};
 use std::path::Path;
 use tachyon_contracts::NativeTarget;
@@ -77,3 +77,5 @@ impl YonReach {
         name.to_string_lossy().starts_with(Self::HIDDEN_PREFIX)
     }
 }
+
+use dyckr::config_failure::config_failure;

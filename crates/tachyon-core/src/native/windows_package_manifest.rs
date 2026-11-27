@@ -1,5 +1,5 @@
-use super::config::NativeApplication;
-use super::host::xml_escape;
+use dyckr::native_config::NativeApplication;
+use dyckr::xml_escape::xml_escape;
 use super::native_release_version::NativeReleaseVersion;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_tiles::WindowsPackageTiles;

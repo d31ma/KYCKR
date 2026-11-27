@@ -1,5 +1,5 @@
-use super::native_menu_action::NativeMenuAction;
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_action::NativeMenuAction;
+use dyckr::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use dyckr::native_companion::NativeCompanion;
@@ -123,7 +123,7 @@ impl NativeMenuActionCheck {
     }
 
     fn failure(message: &str) -> Failure {
-        let file_name = super::config::WebAppManifest::SOURCE_PATH;
+        let file_name = dyckr::native_config::WebAppManifest::SOURCE_PATH;
         Failure::one(dyckr::failure::diagnostic(
             Self::CODE,
             message,

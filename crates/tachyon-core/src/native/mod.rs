@@ -22,16 +22,12 @@ mod apple_icons;
 mod apple_team;
 #[cfg(test)]
 mod application_state_tests;
-mod blob_limits;
 mod browser_api_bridge;
-mod browser_api_grants;
 #[cfg(test)]
 mod browser_api_permission_build_tests;
-mod browser_api_permissions;
 #[cfg(test)]
 mod browser_task_tests;
 mod compiler;
-mod config;
 mod cpp_web_services;
 mod csharp_web_apis;
 mod desktop_host_source;
@@ -158,8 +154,6 @@ mod macos_menu_tests;
 mod managed_capability_tests;
 mod managed_native_capabilities;
 mod manifest_setting;
-mod media_member;
-mod minimum_system;
 #[cfg(test)]
 mod mobile_menu_host_tests;
 mod mobile_menu_source;
@@ -192,7 +186,6 @@ mod native_deep_link;
 mod native_deep_link_tests;
 #[cfg(test)]
 mod native_development_preview_tests;
-mod native_display;
 mod native_external_link;
 #[cfg(test)]
 mod native_external_link_tests;
@@ -207,20 +200,13 @@ mod native_held_page_tests;
 #[cfg(test)]
 mod native_helper_tests;
 mod native_icon_note;
-mod native_links;
-mod native_menu_action;
 mod native_menu_action_check;
 #[cfg(test)]
 mod native_menu_action_tests;
-mod native_menu_config;
 #[cfg(test)]
 mod native_menu_config_tests;
-mod native_menu_entry;
 #[cfg(test)]
 mod native_menu_host_tests;
-mod native_menu_shortcut;
-mod native_orientation;
-mod native_outgoing_hosts;
 #[cfg(test)]
 mod native_packaged_utility_tests;
 #[cfg(test)]
@@ -252,12 +238,8 @@ mod native_swift_page_lifetime_tests;
 mod native_swift_yon_http_tests;
 #[cfg(test)]
 mod native_system_back_tests;
-mod native_theme_color;
-mod native_title_bar;
-mod native_title_bar_button_inset;
 #[cfg(all(test, target_os = "macos"))]
 mod native_title_bar_host_tests;
-mod native_tray;
 mod native_tray_icon;
 #[cfg(test)]
 mod native_tray_tests;
@@ -299,16 +281,12 @@ mod native_window_controls;
 #[cfg(all(test, target_os = "macos"))]
 mod native_window_example_tests;
 mod page_program;
-mod peers_member;
 mod placeholder_fill;
 mod registry;
 mod release_packaging;
 mod routes;
 mod rust;
-mod rust_companion_crate;
-mod rust_companion_output;
 mod rust_crate_build;
-mod rust_dependency;
 #[cfg(test)]
 mod rust_filename_tests;
 mod rust_held_services;
@@ -317,24 +295,19 @@ mod rust_held_stream_tests;
 mod rust_held_streams;
 mod rust_imports;
 mod rust_local_paths;
-mod rust_native_libraries;
 mod rust_page_graph;
 mod rust_service_plan;
 mod rust_service_scopes;
 mod rust_standard_library;
-pub(crate) mod rust_wasm_cache;
 mod rust_web_module;
 mod service_companions;
 mod sibling_folder;
-mod site;
 mod site_association;
 mod site_map;
 #[cfg(test)]
 mod site_tests;
-mod storage_member;
 #[cfg(test)]
 mod storage_tests;
-mod style_source;
 mod swift_compile_inputs;
 #[cfg(test)]
 mod swift_held_client_tests;
@@ -344,14 +317,11 @@ mod swift_streams;
 mod swift_web_services;
 mod swift_yon_http;
 mod system_floor;
-mod system_version;
-mod target_floor;
 mod target_reach;
 mod target_support;
 mod target_support_entry;
 #[cfg(test)]
 mod target_support_tests;
-mod vendor_provenance;
 mod web_delegate_bases;
 #[cfg(test)]
 mod web_delegate_bases_tests;
@@ -388,7 +358,6 @@ mod windows_window_background_tests;
 mod windows_window_frame;
 #[cfg(test)]
 mod windows_window_frame_tests;
-mod yon_member;
 mod yon_reach;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -396,12 +365,12 @@ mod yon_reach_tests;
 
 pub use android_architecture::AndroidArchitecture;
 pub(crate) use android_ndk::AndroidNdk;
-pub(crate) use blob_limits::BlobLimits;
-pub(crate) use browser_api_grants::BrowserApiGrants;
+pub(crate) use dyckr::blob_limits::BlobLimits;
+pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
 pub use compiler::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler,
 };
-pub(crate) use config::{TacMember, WebAppManifest};
+pub(crate) use dyckr::native_config::{TacMember, WebAppManifest};
 pub(crate) use cpp_web_services::CppWebServices;
 pub(crate) use csharp_web_apis::CsharpWebApis;
 pub use development_origin::DevelopmentOrigin;
@@ -422,15 +391,15 @@ pub use release_packaging::ReleasePackaging;
 pub(crate) use rust::companion_prelude;
 pub(crate) use rust::{RustCompanion, tac_value_source, web_assembly};
 pub(crate) use sibling_folder::SiblingFolder;
-pub(crate) use site::{CacheRule, PageMetadata, SiteSettings};
+pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use site_association::SiteAssociation;
 pub(crate) use site_map::SiteMap;
-pub(crate) use style_source::StyleSource;
+pub(crate) use dyckr::style_source::StyleSource;
 pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;
 pub use windows_architecture::WindowsArchitecture;
-pub(crate) use yon_member::YonMember;
+pub(crate) use dyckr::yon_member::YonMember;
 
 #[cfg(feature = "fuzzing")]
 pub(crate) fn plan_for_fuzzing(

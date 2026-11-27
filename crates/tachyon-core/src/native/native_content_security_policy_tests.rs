@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication;
-use super::routes::NativeRouteIndex;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_route_index::NativeRouteIndex;
 use serde_json::{Value, json};
 
 struct NativePolicyFixture;

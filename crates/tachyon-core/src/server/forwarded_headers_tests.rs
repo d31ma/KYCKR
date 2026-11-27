@@ -1,5 +1,5 @@
 use super::ForwardedHeaders;
-use crate::safety::TrustedProxies;
+use dyckr::safety::TrustedProxies;
 use axum::http::{HeaderMap, HeaderValue};
 use std::net::IpAddr;
 

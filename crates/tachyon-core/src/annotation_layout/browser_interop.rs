@@ -1,6 +1,6 @@
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::safety::NetworkRefusal;
+use dyckr::safety::NetworkRefusal;
 use interop_finder::InteropFinder;
 use interop_rules::InteropRules;
 use std::ops::Range;

@@ -17,8 +17,8 @@ impl NativeUiHostFixture {
         }
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: "/".to_owned(),
             entry_document: "index.html".to_owned(),
@@ -28,7 +28,7 @@ impl NativeUiHostFixture {
                 ("/topic/_slug", "topic/_slug/index.html"),
             ]
             .into_iter()
-            .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+            .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                 route: route.to_owned(),
                 document: document.to_owned(),
             })
@@ -38,7 +38,7 @@ impl NativeUiHostFixture {
 
     fn original(&self, companion: &Path) -> String {
         self.fixture.write("client/manifest.json", br#"{"name":"Native Live Host","tac":{"application":{"id":"org.example.live","version":"1"}}}"#);
-        let application = super::config::NativeApplication::discover(self.fixture.root())
+        let application = dyckr::native_config::NativeApplication::discover(self.fixture.root())
             .expect("normal generated host configuration");
         super::macos::swift_source(
             &application,

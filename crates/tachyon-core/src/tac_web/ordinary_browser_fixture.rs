@@ -27,7 +27,7 @@ impl OrdinaryBrowserFixture {
         assert!(self.root.is_absolute(), "fixture root must be absolute");
         assert!(self.binary.is_file(), "explicit compiler must exist");
         assert_eq!(
-            crate::cache::root(),
+            dyckr::cache::root(),
             self.root.join("cache"),
             "TAC_CACHE_DIR must select the fixture's isolated cache"
         );

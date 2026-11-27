@@ -224,7 +224,7 @@ fn every_tool_has_a_plan_on_every_system_and_automatic_plans_stay_in_the_home_fo
                 | InstallStep::MoveFolder { to: folder, .. } = step
                 {
                     assert!(
-                        folder.starts_with(home.path()) || folder.starts_with(crate::cache::root()),
+                        folder.starts_with(home.path()) || folder.starts_with(dyckr::cache::root()),
                         "{tool:?} on {system}: {text}"
                     );
                 }
@@ -318,7 +318,7 @@ fn teavm_installs_the_five_pinned_maven_central_jars_of_the_ci_job_into_the_tach
     assert_eq!(plan.kind, PlanKind::Automatic);
     let folder = crate::native::JavaWebServices::managed_teavm_folder();
     assert!(
-        folder.starts_with(crate::cache::root()),
+        folder.starts_with(dyckr::cache::root()),
         "{}",
         folder.display()
     );

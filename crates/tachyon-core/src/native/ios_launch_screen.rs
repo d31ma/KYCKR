@@ -1,7 +1,7 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use super::host::{native_io, run_tool, write};
-use super::native_theme_color::NativeThemeColor;
-use super::system_version::SystemVersion;
+use dyckr::native_theme_color::NativeThemeColor;
+use dyckr::system_version::SystemVersion;
 use crate::Failure;
 use std::path::Path;
 
@@ -88,7 +88,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{IosLaunchScreen, WindowConfiguration};
-    use crate::native::native_theme_color::NativeThemeColor;
+    use dyckr::native_theme_color::NativeThemeColor;
 
     fn colored() -> WindowConfiguration {
         WindowConfiguration {

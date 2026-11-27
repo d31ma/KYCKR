@@ -3,7 +3,7 @@ use super::{
     EgressResolver, EgressRules, EgressTarget, NodeProxyGate,
 };
 use crate::handler::{EnvironmentPolicy, HandlerRuntimePrograms};
-use crate::safety::DeclaredHosts;
+use dyckr::safety::DeclaredHosts;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};

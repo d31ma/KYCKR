@@ -27,7 +27,7 @@ impl RustPageGraph {
     fn read(inputs: &[&NativeCompanionInput]) -> Result<Self, Failure> {
         let input = inputs[0];
         let captured = std::fs::read_to_string(&input.source)
-            .map_err(|error| super::host::native_tool_failure(1605, &error.to_string()))?;
+            .map_err(|error| dyckr::native_tool_failure::native_tool_failure(1605, &error.to_string()))?;
         let relative = input
             .source
             .strip_prefix(&input.snapshot_root)
@@ -103,7 +103,7 @@ impl RustPageGraph {
             return Ok(());
         }
         let service = self.services.get(name).ok_or_else(|| {
-            super::host::native_tool_failure(1406, "Native Rust required Service is not declared.")
+            dyckr::native_tool_failure::native_tool_failure(1406, "Native Rust required Service is not declared.")
         })?;
         let (initializer, dependencies) = crate::companion::RustGraph::instance(
             &self.source,
@@ -331,7 +331,7 @@ impl RustPageGraph {
 
     fn table(&self, input: &NativeCompanionInput) -> Result<String, Failure> {
         let service = self.services.get(&input.class).ok_or_else(|| {
-            super::host::native_tool_failure(
+            dyckr::native_tool_failure::native_tool_failure(
                 1406,
                 "Native exposed Rust root has no validated Service definition.",
             )
@@ -371,7 +371,7 @@ impl RustPageGraph {
             &service.name,
         )
         .map_err(|message| {
-            super::host::native_tool_failure(
+            dyckr::native_tool_failure::native_tool_failure(
                 1405,
                 &format!("{}: {message}", service.path.display()),
             )

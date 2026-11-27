@@ -1,8 +1,8 @@
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{
-    GeneratedHost, first_line, native_tool_failure, run_tool, stage_application, write,
-    write_host_source, xml_escape,
+    GeneratedHost, first_line, run_tool, stage_application, write,
+    write_host_source,
 };
 use super::ios_destination::IosDestination;
 use super::ios_device_build::IosDeviceBuild;
@@ -11,10 +11,11 @@ use super::ios_window_controls::IosWindowControls;
 use super::ios_window_settings::IosWindowSettings;
 use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
-use super::routes::NativeRouteIndex;
-use super::rust::RustCompanionOutput;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::xml_escape::xml_escape;
+use dyckr::rust_companion_output::RustCompanionOutput;
 use super::swift_compile_inputs::SwiftCompileInputs;
-use super::system_version::SystemVersion;
+use dyckr::system_version::SystemVersion;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;
@@ -53,7 +54,7 @@ impl IosHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Static,
+            dyckr::linkage::Linkage::Static,
         )?;
         let call = super::macos::companion_call(companion.as_deref(), rust_companion.as_deref());
         let swift_path = stage.join("project").join("TachyonHost.swift");
@@ -250,7 +251,7 @@ pub(super) fn info_plist(
         icon_block = icon_block(icons),
         location = [
             application.permissions.location_plist_entries(
-                &super::browser_api_permissions::BrowserApiPermissions::IOS_LOCATION_KEYS
+                &dyckr::browser_api_permissions::BrowserApiPermissions::IOS_LOCATION_KEYS
             ),
             application.permissions.camera_plist_entries(),
             application.permissions.microphone_plist_entries(),
@@ -359,7 +360,7 @@ pub(super) fn swift_source_serving(
             .join("\n"),
         );
     let menu_routes = super::mobile_menu_source::MobileMenuSource::swift_routes(&application.menus);
-    let grants = super::host::quoted_string_escape(
+    let grants = dyckr::quoted_string_escape::quoted_string_escape(
         &serde_json::to_string(&application.native_capabilities)
             .unwrap_or_else(|_| String::from("[]")),
     );
@@ -382,7 +383,7 @@ pub(super) async fn link_swift(
     destination: IosDestination,
     executable: &Path,
 ) -> Result<String, Failure> {
-    let deployment = super::target_floor::TargetFloor::of(NativeTarget::Ios).base;
+    let deployment = dyckr::target_floor::TargetFloor::of(NativeTarget::Ios).base;
     compile_swift(
         source,
         (None, Some(library)),
@@ -907,7 +908,7 @@ private func tachyonDisposeCompanions() {
 #[cfg(test)]
 mod tests {
     use super::{SystemVersion, info_plist, swift_source};
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use crate::native::ios_destination::IosDestination;
     use tachyon_contracts::NativeTarget;
 
@@ -920,22 +921,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: crate::native::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -1081,7 +1082,7 @@ mod tests {
         );
         let mut located = application();
         located.permissions =
-            crate::native::browser_api_permissions::BrowserApiPermissions::declared(
+            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
                 &[String::from("geolocation"), String::from("notifications")],
                 &std::collections::BTreeMap::from([
                     (
@@ -1106,7 +1107,7 @@ mod tests {
         );
         assert!(!plain.contains("NSLocalNetworkUsageDescription"), "{plain}");
         let mut peers = application();
-        peers.permissions = crate::native::browser_api_permissions::BrowserApiPermissions::declared(
+        peers.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("peers")],
             &std::collections::BTreeMap::from([(
                 String::from("peers"),
@@ -1132,7 +1133,7 @@ mod tests {
         let alone = swift_source(&application(), "\"{}\"", &index());
         assert!(!alone.contains("NativeCapabilities.call ="));
         let mut integrated = application();
-        integrated.window.title_bar = crate::native::native_title_bar::NativeTitleBar::Integrated;
+        integrated.window.title_bar = dyckr::native_title_bar::NativeTitleBar::Integrated;
         let source = swift_source(&integrated, "tacNativeInvoke(payload)", &index());
         assert!(source.contains("globalThis.__tachyonTitleBar ??= new (class TacMobileTitleBar"));
         assert!(source.contains("case \"window.titleBarInsets\":"));
@@ -1184,9 +1185,9 @@ mod tests {
     #[test]
     fn the_plist_follows_the_manifest_orientation_and_background_color() {
         let mut turned = application();
-        turned.window.orientation = crate::native::native_orientation::NativeOrientation::Landscape;
+        turned.window.orientation = dyckr::native_orientation::NativeOrientation::Landscape;
         turned.window.background_color =
-            Some(crate::native::native_theme_color::NativeThemeColor {
+            Some(dyckr::native_theme_color::NativeThemeColor {
                 red: 1,
                 green: 2,
                 blue: 3,
@@ -1271,3 +1272,5 @@ mod tests {
         assert!(!source.contains("__MEDIA_BACKGROUND__"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

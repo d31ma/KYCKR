@@ -1,6 +1,6 @@
 use crate::Failure;
 use dyckr::failure::diagnostic;
-use crate::safety::EnvironmentAllowlist;
+use dyckr::safety::EnvironmentAllowlist;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use tokio::process::Command;
@@ -156,7 +156,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::EnvironmentPolicy;
-    use crate::safety::EnvironmentAllowlist;
+    use dyckr::safety::EnvironmentAllowlist;
     use std::ffi::OsString;
 
     struct HostEnvironment;

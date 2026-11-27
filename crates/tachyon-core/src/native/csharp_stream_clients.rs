@@ -119,7 +119,7 @@ impl CsharpStreamClients {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        super::host::native_tool_failure(1405, &format!("{}: {message}", path.display()))
+        dyckr::native_tool_failure::native_tool_failure(1405, &format!("{}: {message}", path.display()))
     }
 }
 

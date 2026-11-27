@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 
 pub(super) struct AndroidBrowserApis;
 
@@ -75,7 +75,7 @@ impl AndroidBrowserApis {
 #[cfg(test)]
 mod tests {
     use super::AndroidBrowserApis;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
+    use dyckr::browser_api_permissions::BrowserApiPermissions;
     use std::collections::BTreeMap;
 
     fn granting(apis: &[&str]) -> BrowserApiPermissions {

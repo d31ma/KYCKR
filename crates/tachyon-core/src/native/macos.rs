@@ -1,9 +1,11 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{
-    GeneratedHost, native_io, native_tool_failure, quoted_string_escape, run_tool,
-    stage_application, write, write_host_source, xml_escape,
+    GeneratedHost, native_io, run_tool,
+    stage_application, write, write_host_source,
 };
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::xml_escape::xml_escape;
+use dyckr::quoted_string_escape::quoted_string_escape;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 
@@ -49,7 +51,7 @@ impl MacOsHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Static,
+            dyckr::linkage::Linkage::Static,
         )?;
         let swift_path = stage.join("project").join("TachyonHost.swift");
         let call = companion_call(companion.as_deref(), rust_companion.as_deref());
@@ -263,7 +265,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
         icon = icon,
         location = [
             application.permissions.location_plist_entries(
-                &super::browser_api_permissions::BrowserApiPermissions::MACOS_LOCATION_KEYS
+                &dyckr::browser_api_permissions::BrowserApiPermissions::MACOS_LOCATION_KEYS
             ),
             application.permissions.camera_plist_entries(),
             application.permissions.microphone_plist_entries(),
@@ -276,7 +278,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
     )
 }
 
-fn window_controls(window: &super::config::WindowConfiguration) -> String {
+fn window_controls(window: &dyckr::native_config::WindowConfiguration) -> String {
     let granted = serde_json::to_string(&window.controls).unwrap_or_else(|_| String::from("[]"));
     let mut arms = format!(
         "        case \"window.granted\":\n            let request = tachyonParseJSONRequest(payload) ?? [:]\n            let granted: [String] = {granted}\n            let control = request[\"control\"] as? String ?? \"\"\n            return granted.contains(control) ? \"{{\\\"granted\\\":true}}\" : \"{{\\\"granted\\\":false}}\"\n"
@@ -303,7 +305,7 @@ fn window_controls(window: &super::config::WindowConfiguration) -> String {
     arms
 }
 
-fn with_window_settings(host: &str, window: &super::config::WindowConfiguration) -> String {
+fn with_window_settings(host: &str, window: &dyckr::native_config::WindowConfiguration) -> String {
     host.replace("__WINDOW_WIDTH__", &window.width.to_string())
         .replace("__WINDOW_HEIGHT__", &window.height.to_string())
         .replace(
@@ -485,7 +487,7 @@ impl MacOsHostGenerator {
     ) -> String {
         let entry_document = quoted_string_escape(&index.entry_document);
         let entry_route = quoted_string_escape(&index.entry_route);
-        let route_documents = super::routes::swift_routes(index);
+        let route_documents = dyckr::native_route_index::swift_routes(index);
         let app_type = format!("{}App", application.executable_name);
         let bundle_id = quoted_string_escape(&application.application_id);
         let policy = quoted_string_escape(&application.content_security_policy());
@@ -1142,7 +1144,7 @@ private struct __APP_TYPE__ {
 #[cfg(test)]
 mod tests {
     use super::{companion_call, info_plist, swift_source};
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -1153,22 +1155,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: crate::native::native_menu_config::NativeMenuConfig::default(),
-            rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: crate::native::minimum_system::MinimumSystem::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            links: dyckr::native_links::NativeLinks::default(),
+            media: dyckr::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -1272,7 +1274,7 @@ mod tests {
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
             tachyon_contracts::NativeTarget::Macos,
-            crate::native::system_version::SystemVersion::new(15, 2),
+            dyckr::system_version::SystemVersion::new(15, 2),
         );
         let plist = info_plist(&raised, None);
         assert!(plist.contains("<key>LSMinimumSystemVersion</key><string>15.2</string>"));
@@ -1322,7 +1324,7 @@ mod tests {
         assert!(!info_plist(&application(), None).contains("NSLocation"));
         let mut located = application();
         located.permissions =
-            crate::native::browser_api_permissions::BrowserApiPermissions::declared(
+            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
                 &[String::from("geolocation"), String::from("notifications")],
                 &std::collections::BTreeMap::from([
                     (
@@ -1402,3 +1404,5 @@ mod tests {
         assert!(!route.contains("?? true"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

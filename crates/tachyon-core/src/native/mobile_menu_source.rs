@@ -1,5 +1,5 @@
-use super::native_menu_config::NativeMenuConfig;
-use super::native_menu_entry::NativeMenuEntry;
+use dyckr::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_entry::NativeMenuEntry;
 
 pub(super) struct MobileMenuSource;
 
@@ -26,9 +26,9 @@ impl MobileMenuSource {
     fn swift_route(group: &str, entry: &NativeMenuEntry) -> String {
         format!(
             "IosMenuRoute(id: \"{}\", label: \"{}\", group: \"{group}\", route: \"{}\", key: \"{}\", modifiers: [{}]{})",
-            super::host::quoted_string_escape(&entry.id),
-            super::host::quoted_string_escape(&entry.label),
-            super::host::quoted_string_escape(entry.route.as_deref().unwrap_or_default()),
+            dyckr::quoted_string_escape::quoted_string_escape(&entry.id),
+            dyckr::quoted_string_escape::quoted_string_escape(&entry.label),
+            dyckr::quoted_string_escape::quoted_string_escape(entry.route.as_deref().unwrap_or_default()),
             Self::key(entry),
             Self::modifiers(entry, Self::swift_modifier).join(", "),
             Self::swift_action(entry),
@@ -42,7 +42,7 @@ impl MobileMenuSource {
             .map(|action| {
                 format!(
                     ", event: \"{}\", action: true",
-                    super::host::quoted_string_escape(action.event.as_deref().unwrap_or_default())
+                    dyckr::quoted_string_escape::quoted_string_escape(action.event.as_deref().unwrap_or_default())
                 )
             })
             .unwrap_or_default()

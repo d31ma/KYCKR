@@ -1,5 +1,5 @@
 use super::linux_host_tests::LinuxHostTests;
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 
 struct NativePageCallContractTests;
 

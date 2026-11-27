@@ -1,4 +1,4 @@
-use super::native_tray::NativeTray;
+use dyckr::native_tray::NativeTray;
 use crate::Failure;
 use std::path::Path;
 
@@ -39,7 +39,7 @@ impl NativeTrayIcon {
         Self::read(&web_bundle.join(tray.icon_path()))
             .filter(|bytes| Self::edges(bytes).is_some_and(Self::fits))
             .ok_or_else(|| {
-                super::config::config_failure(&format!(
+                dyckr::config_failure::config_failure(&format!(
                     "Manifest tac.application.tray.icon '{}' must be a PNG file of at most 1 MiB in the built client bundle, from 16 to 1024 pixels on each edge.",
                     tray.icon
                 ))

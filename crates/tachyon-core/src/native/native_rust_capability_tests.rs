@@ -115,17 +115,17 @@ fn main() {
         let root = tempfile::tempdir().expect("project");
         let staged = Self::stage(root.path());
         let library = root.path().join("companion.a");
-        super::rust::compile(&staged, super::rust::Linkage::Static, None, &library)
+        super::rust::compile(&staged, dyckr::linkage::Linkage::Static, None, &library)
             .await
             .expect("Rust static library");
         let mut application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
         application.window.controls = vec![String::from("title"), String::from("resize")];
-        let index = super::routes::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -172,7 +172,7 @@ fn main() {
         let staged = Self::stage(root.path());
         super::rust::compile(
             &staged,
-            super::rust::Linkage::Web(crate::BuildProfile::Development),
+            dyckr::linkage::Linkage::Web(crate::BuildProfile::Development),
             Some("wasm32-unknown-unknown"),
             &root.path().join("companion.wasm"),
         )

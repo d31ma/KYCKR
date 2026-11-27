@@ -1,5 +1,5 @@
 use super::{EgressAddress, EgressHead, EgressPump, EgressRules, EgressTarget};
-use crate::safety::DeclaredHosts;
+use dyckr::safety::DeclaredHosts;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;

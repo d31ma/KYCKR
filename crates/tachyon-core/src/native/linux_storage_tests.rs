@@ -44,7 +44,7 @@ return ['local=' + (local ?? 'missing'), 'store=' + (row ? row.value : 'missing'
 fn the_linux_web_view_keeps_its_data_in_the_user_data_and_cache_folders() {
     let source = super::linux::c_source(
         &super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         ),
         &super::linux_host_tests::LinuxHostTests::index(),
     );
@@ -84,7 +84,7 @@ async fn linux_web_storage_is_kept_after_the_application_quits_and_starts_again(
     let executable = super::linux_host_tests::LinuxHostTests::compile_with(
         root.path(),
         &source,
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
         &LinuxStorageTests::fixture(),
     )
     .await;

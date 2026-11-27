@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{native_io, write};
 use super::linux_app_image_runtime::LinuxAppImageRuntime;
 use super::linux_package_files::LinuxPackageFiles;

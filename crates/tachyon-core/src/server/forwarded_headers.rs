@@ -1,4 +1,4 @@
-use crate::safety::TrustedProxies;
+use dyckr::safety::TrustedProxies;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{ConnectInfo, Request, State};

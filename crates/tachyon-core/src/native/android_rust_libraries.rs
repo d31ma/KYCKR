@@ -1,6 +1,6 @@
 use super::android_architecture::AndroidArchitecture;
 use super::android_ndk::AndroidNdk;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::rust::RustCompanion;
 use super::rust_standard_library::RustStandardLibrary;
 use crate::Failure;

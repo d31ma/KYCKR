@@ -121,7 +121,7 @@ pub(super) fn models_source(
     let extension = language_extension(language);
     let models = crate::model_sources::ModelSources::read(snapshot_root, "client", extension)?;
     let conversions = crate::route_types::Converters::tac_text(extension, snapshot_root)
-        .map_err(|message| super::host::native_tool_failure(1605, &message))?;
+        .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))?;
     let source = match language {
         NativeCompanion::Rust => models.rust_module(),
         NativeCompanion::CSharp => models.csharp_namespaces(),
@@ -218,7 +218,7 @@ fn compiled_service(
 
 pub(super) fn read_captured_source(path: &Path) -> Result<String, Failure> {
     std::fs::read_to_string(path).map_err(|error| {
-        super::host::native_tool_failure(
+        dyckr::native_tool_failure::native_tool_failure(
             1605,
             &format!("Cannot read captured native companion: {error}"),
         )

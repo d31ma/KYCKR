@@ -66,12 +66,12 @@ impl IosToolchainFacts {
              \n<key>DTSDKName</key><string>{platform}{sdk_version}</string>\
              \n<key>DTXcode</key><string>{xcode}</string>\
              \n<key>DTXcodeBuild</key><string>{xcode_build}</string>",
-            machine = super::host::xml_escape(&self.machine_build),
+            machine = dyckr::xml_escape::xml_escape(&self.machine_build),
             compiler = Self::COMPILER,
-            sdk_build = super::host::xml_escape(&self.sdk_build),
-            sdk_version = super::host::xml_escape(&self.sdk_version),
+            sdk_build = dyckr::xml_escape::xml_escape(&self.sdk_build),
+            sdk_version = dyckr::xml_escape::xml_escape(&self.sdk_version),
             xcode = self.xcode_number(),
-            xcode_build = super::host::xml_escape(&self.xcode_build),
+            xcode_build = dyckr::xml_escape::xml_escape(&self.xcode_build),
         )
     }
 

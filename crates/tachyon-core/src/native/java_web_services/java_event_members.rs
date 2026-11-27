@@ -182,7 +182,7 @@ impl<'a> JavaEventMembers<'a> {
     }
 
     fn failure(&self, message: &str) -> Failure {
-        super::super::host::native_tool_failure(
+        dyckr::native_tool_failure::native_tool_failure(
             1405,
             &format!("{}: {message}", self.path.display()),
         )

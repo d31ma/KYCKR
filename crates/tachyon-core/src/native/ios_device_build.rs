@@ -1,6 +1,6 @@
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
-use super::host::{native_io, native_tool_failure, run_tool, write};
+use dyckr::native_config::NativeApplication;
+use super::host::{native_io, run_tool, write};
 use super::ios_app_icon::IosAppIcon;
 use super::ios_destination::IosDestination;
 use super::ios_entitlements::IosEntitlements;
@@ -287,3 +287,5 @@ mod tests {
         assert!(manifest.contains("<string>CA92.1</string>"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

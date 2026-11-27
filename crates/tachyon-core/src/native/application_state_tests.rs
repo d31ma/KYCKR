@@ -53,7 +53,7 @@ console.log(JSON.stringify({ heard, states }))
 
     fn report() -> serde_json::Value {
         let root = tempfile::tempdir().expect("driver folder");
-        let window = super::config::WindowConfiguration::default();
+        let window = dyckr::native_config::WindowConfiguration::default();
         std::fs::write(
             root.path().join("shim.js"),
             super::host::native_shim(&window, tachyon_contracts::NativeTarget::Linux),

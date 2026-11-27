@@ -1,7 +1,7 @@
 use super::{EgressResolver, EgressRules, EgressTunnel};
 use crate::Failure;
 use dyckr::failure::diagnostic;
-use crate::safety::DeclaredHosts;
+use dyckr::safety::DeclaredHosts;
 use dyckr::sorted_json::SortedJson;
 use std::collections::HashSet;
 use std::io::ErrorKind;

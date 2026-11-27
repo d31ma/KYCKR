@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::linux_package_names::LinuxPackageNames;
 use std::path::Path;
 

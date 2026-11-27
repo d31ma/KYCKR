@@ -38,7 +38,7 @@ impl JavaModels {
 
     pub(super) fn behavior_source(&self, source: &str, class: &str) -> Result<String, Failure> {
         let failure = self.class_conflict(class).then(|| {
-            super::super::host::native_tool_failure(
+            dyckr::native_tool_failure::native_tool_failure(
                 1405,
                 &format!("The Java model '{class}' conflicts with its service class"),
             )
@@ -130,7 +130,7 @@ impl JavaModels {
     ) -> Result<(), Failure> {
         let refusal = declared.iter().find_map(|model| table.refusal(model));
         refusal.map_or(Ok(()), |message| {
-            Err(super::super::host::native_tool_failure(
+            Err(dyckr::native_tool_failure::native_tool_failure(
                 1405,
                 &format!("{}: {message}", path.display()),
             ))

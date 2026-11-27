@@ -1,5 +1,5 @@
-use super::config::WindowConfiguration;
-use super::native_theme_color::NativeThemeColor;
+use dyckr::native_config::WindowConfiguration;
+use dyckr::native_theme_color::NativeThemeColor;
 
 pub(super) struct MacOsWindowAppearance;
 
@@ -47,10 +47,10 @@ impl MacOsWindowAppearance {
 #[cfg(test)]
 mod tests {
     use super::MacOsWindowAppearance;
-    use crate::native::config::WindowConfiguration;
-    use crate::native::native_display::NativeDisplay;
-    use crate::native::native_theme_color::NativeThemeColor;
-    use crate::native::native_title_bar::NativeTitleBar;
+    use dyckr::native_config::WindowConfiguration;
+    use dyckr::native_display::NativeDisplay;
+    use dyckr::native_theme_color::NativeThemeColor;
+    use dyckr::native_title_bar::NativeTitleBar;
 
     fn color(red: u8, green: u8, blue: u8) -> NativeThemeColor {
         NativeThemeColor { red, green, blue }

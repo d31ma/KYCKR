@@ -133,7 +133,7 @@ impl ServerResponse {
 
     pub(in crate::server) fn defensive_headers(
         application: Router,
-        hosts: &crate::safety::DeclaredHosts,
+        hosts: &dyckr::safety::DeclaredHosts,
     ) -> Router {
         application
             .layer(SetResponseHeaderLayer::if_not_present(
@@ -158,7 +158,7 @@ impl ServerResponse {
             ))
     }
 
-    fn content_security_policy(hosts: &crate::safety::DeclaredHosts) -> HeaderValue {
+    fn content_security_policy(hosts: &dyckr::safety::DeclaredHosts) -> HeaderValue {
         let policy = dyckr::content_security_policy::ContentSecurityPolicy::server(&hosts.connect_sources());
         HeaderValue::from_str(&policy)
             .unwrap_or_else(|_| HeaderValue::from_static("default-src 'self'"))

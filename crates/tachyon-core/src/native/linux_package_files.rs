@@ -1,5 +1,5 @@
-use super::config::NativeApplication;
-use super::host::xml_escape;
+use dyckr::native_config::NativeApplication;
+use dyckr::xml_escape::xml_escape;
 use super::linux_package_names::LinuxPackageNames;
 use tachyon_contracts::NativeTarget;
 
@@ -160,12 +160,12 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxPackageFiles;
-    use crate::native::config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use crate::native::linux_package_names::LinuxPackageNames;
 
     fn application() -> NativeApplication {
         let mut application = crate::native::linux_host_tests::LinuxHostTests::application(
-            crate::native::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.name = String::from("Linux <Gate>");
         application.executable_name = String::from("LinuxGate");
@@ -199,7 +199,7 @@ mod tests {
     #[test]
     fn the_installed_desktop_entry_claims_the_declared_link_schemes() {
         let mut application = application();
-        application.links = crate::native::native_links::NativeLinks::declared(&["gate"], &[]);
+        application.links = dyckr::native_links::NativeLinks::declared(&["gate"], &[]);
         let entry = LinuxPackageFiles::desktop_entry(&application, &names(&application));
         assert!(entry.contains(
             "Exec=linuxgate %u\nIcon=dev.tachyon.linux_gate\nMimeType=x-scheme-handler/gate;\n"

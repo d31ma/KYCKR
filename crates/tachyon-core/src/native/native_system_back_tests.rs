@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 
 fn linux_host() -> String {
     super::linux::c_source(

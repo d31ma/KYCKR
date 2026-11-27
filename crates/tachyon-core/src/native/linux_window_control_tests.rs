@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use super::registry::NativeCompanionInput;
 use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
@@ -198,7 +198,7 @@ async fn linux_generated_host_drives_granted_window_controls_and_refuses_a_denie
     let root = tempfile::tempdir().expect("fixture");
     let source = LinuxWindowControlTests::stage(root.path());
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
     );
     application.window = LinuxWindowControlTests::window();
     let executable = super::linux_host_tests::LinuxHostTests::compile_application(
@@ -221,7 +221,7 @@ async fn linux_generated_host_maximizes_fills_the_screen_and_closes_when_granted
     let root = tempfile::tempdir().expect("fixture");
     let source = LinuxWindowControlTests::stage(root.path());
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
     );
     application.window = LinuxWindowControlTests::granted_window();
     let executable = super::linux_host_tests::LinuxHostTests::compile_application(

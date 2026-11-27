@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use tachyon_contracts::NativeTarget;
 
 pub(super) struct WindowsWebEngineCheck;
@@ -15,8 +15,8 @@ impl WindowsWebEngineCheck {
 #[cfg(test)]
 mod tests {
     use super::WindowsWebEngineCheck;
-    use crate::native::config::NativeApplication;
-    use crate::native::system_version::SystemVersion;
+    use dyckr::native_config::NativeApplication;
+    use dyckr::system_version::SystemVersion;
     use tachyon_contracts::NativeTarget;
 
     #[test]

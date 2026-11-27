@@ -1,5 +1,5 @@
 use super::EgressRules;
-use crate::safety::{LocalHostName, PrivateHosts};
+use dyckr::safety::{LocalHostName, PrivateHosts};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
 pub(super) struct EgressAddress;

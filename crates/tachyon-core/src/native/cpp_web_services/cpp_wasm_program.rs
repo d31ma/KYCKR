@@ -48,7 +48,7 @@ impl CppWasmProgram {
             .await?;
         let level = Self::level(profile);
         let key = Self::cache_key(&version, level, program);
-        let cached = crate::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = dyckr::cache::root().join(Self::CACHE_FOLDER).join(key);
         Self::cached_or_built(&compiler, level, program, &cached).await
     }
 

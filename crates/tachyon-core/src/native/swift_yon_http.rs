@@ -1,4 +1,4 @@
-use super::host::quoted_string_escape;
+use dyckr::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct SwiftYonHttp;
 

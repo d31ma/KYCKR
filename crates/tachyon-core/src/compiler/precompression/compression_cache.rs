@@ -19,7 +19,7 @@ impl CompressionCache {
     const VERSION: &'static [u8] = b"brotli9-q11-w22:flate2-1.1.10-best:v1";
 
     pub(super) fn global() -> Self {
-        Self::at(crate::cache::root().join("runtime/precompression-v1"))
+        Self::at(dyckr::cache::root().join("runtime/precompression-v1"))
     }
 
     pub(super) fn at(root: PathBuf) -> Self {

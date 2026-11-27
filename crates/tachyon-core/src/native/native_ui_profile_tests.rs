@@ -73,7 +73,7 @@ impl NativeUiProfileFixture {
     async fn consumer(build: &NativeBuildResult) {
         let mut command = dyckr::node_driver::NodeDriver::async_command();
         let shim = super::host::native_shim(
-            &super::config::WindowConfiguration::default(),
+            &dyckr::native_config::WindowConfiguration::default(),
             tachyon_contracts::NativeTarget::Macos,
         );
         let prefix = "globalThis.addEventListener = () => {}; globalThis.location = { hostname: 'bundle' }; let registered = 0, unregistered = 0; Object.defineProperty(globalThis, 'navigator', { value: { serviceWorker: { register() { registered++; throw new Error('native must not register a worker'); }, getRegistrations() { return Promise.resolve([{ unregister() { unregistered++; return Promise.resolve(true); } }]); } } }, configurable: true });";

@@ -91,7 +91,7 @@ impl PythonTacFixture {
     fn require_local_cache(&self) {
         assert!(self.root.is_absolute(), "fixture root must be absolute");
         assert_eq!(
-            crate::cache::root(),
+            dyckr::cache::root(),
             self.root.join("cache"),
             "set TAC_CACHE_DIR to the explicit fixture's cache; the probe never writes the global cache"
         );
