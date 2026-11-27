@@ -13,9 +13,7 @@ pub(crate) struct ServiceRoles {
 }
 
 impl ServiceRoles {
-    const NAMES: [&str; 6] = [
-        "Service", "Lifetime", "NeedsAll", "Delegate", "Store", "Client",
-    ];
+
 
     pub(crate) fn read(path: &Path, source: &str) -> Result<Self, Failure> {
         dyckr::cpp_source::CppSource::either(
@@ -95,7 +93,7 @@ impl ServiceRoles {
             if mask.code.get(start) != Some(&true) {
                 continue;
             }
-            let Some(marker) = Self::marker(extension, text, start) else {
+            let Some(marker) = dyckr::service_roles::marker(extension, text, start) else {
                 continue;
             };
             match marker.name.as_str() {
@@ -141,46 +139,8 @@ impl ServiceRoles {
         Ok(roles)
     }
 
-    fn marker(extension: &str, line: &str, start: usize) -> Option<Marker> {
-        let text = Self::marker_text(extension, line)?;
-        for name in Self::NAMES {
-            let Some(rest) = Self::role_rest(extension, text, name) else {
-                continue;
-            };
-            let arguments = if rest.is_empty() {
-                ""
-            } else {
-                rest.strip_prefix('(')?.strip_suffix(')')?
-            };
-            return Some(Marker {
-                name: name.to_owned(),
-                arguments: arguments.to_owned(),
-                span: start..start + line.len(),
-                target: start + line.len(),
-                parameter: false,
-            });
-        }
-        None
-    }
 
-    fn role_rest<'a>(extension: &str, text: &'a str, name: &str) -> Option<&'a str> {
-        if extension != "py" {
-            return text.strip_prefix(name);
-        }
-        let written = text.split('(').next().unwrap_or(text);
-        let normalized = written.replace('_', "");
-        normalized
-            .eq_ignore_ascii_case(name)
-            .then(|| &text[written.len()..])
-    }
 
-    fn marker_text<'a>(extension: &str, line: &'a str) -> Option<&'a str> {
-        match extension {
-            "rs" | "rb" => line.strip_prefix("#[")?.strip_suffix(']'),
-            "cs" => line.strip_prefix('[')?.strip_suffix(']'),
-            _ => line.strip_prefix('@'),
-        }
-    }
 
     fn required_names(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Failure> {
         if !marker.arguments.trim().is_empty() {
