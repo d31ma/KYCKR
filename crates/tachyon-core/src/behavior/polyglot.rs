@@ -90,17 +90,6 @@ pub(crate) use dyckr::behavior_module::{Edit, Field, Method, Module, Parameter, 
 
 
 
-fn blank_out(text: &str) -> String {
-    let mut blanked = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        if matches!(byte, b'\n' | b'\r') {
-            blanked.push(char::from(byte));
-        } else {
-            blanked.push(' ');
-        }
-    }
-    blanked
-}
 
 fn erasures(
     source: &str,
@@ -119,7 +108,7 @@ fn erasures(
         let replacement = if ruby_test_route && marker.name == "Test" {
             super::testing::controller_marker(language).to_owned()
         } else {
-            blank_out(&source[marker.span.clone()])
+            dyckr::polyglot::blank_out(&source[marker.span.clone()])
         };
         edits.push(Edit {
             range: marker.span.clone(),
@@ -250,7 +239,7 @@ pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Op
         .into_iter()
         .partition(|marker| marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name));
     if markers.is_empty() {
-        return Ok(Some(dyckr::prepared::Prepared::Erased(erase(source, &schedules))));
+        return Ok(Some(dyckr::prepared::Prepared::Erased(dyckr::polyglot::erase(source, &schedules))));
     }
     check_behavior_source(&input, mask.error, environment)?;
     CsharpTacHelpers::captured(&input, language, environment, &markers)?;
@@ -264,7 +253,7 @@ pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Op
         .cloned()
         .collect();
     Ok(Some(dyckr::prepared::Prepared::Annotated(Module {
-        source: erase(source, &marked_parameters),
+        source: dyckr::polyglot::erase(source, &marked_parameters),
         language: language.to_owned(),
         environment: environment.to_owned(),
         module_id: dyckr::module_id::module_id(path),
@@ -373,14 +362,6 @@ fn lower_module(module: &Module) -> Result<String, String> {
     }
 }
 
-fn erase(source: &str, markers: &[Marker]) -> String {
-    let mut output = source.to_owned();
-    for marker in markers.iter().rev() {
-        let blanked = blank_out(&source[marker.span.clone()]);
-        output.replace_range(marker.span.clone(), &blanked);
-    }
-    output
-}
 
 fn mask_annotations(input: &mut Input<'_>, markers: &[Marker], language: &str) {
     for marker in markers {

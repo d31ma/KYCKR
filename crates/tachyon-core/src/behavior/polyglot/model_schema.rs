@@ -75,7 +75,7 @@ impl ModelSchema {
         dyckr::model_schema::require_schema(input, markers)?;
         let environment = ["yon", "tac"][usize::from(input.path.starts_with("client"))];
         super::super::lower(input.path, input.source, environment)?;
-        Ok(super::erase(input.source, markers))
+        Ok(dyckr::polyglot::erase(input.source, markers))
     }
 
     fn polyglot_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
