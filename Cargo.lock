@@ -2330,6 +2330,7 @@ name = "tachyon-cli"
 version = "0.0.0-phase4"
 dependencies = [
  "clap",
+ "dyckr",
  "jsonschema",
  "serde_json",
  "tachyon-contracts",

@@ -91,7 +91,7 @@ impl NativeAppKeeper {
     }
 
     fn target_name(&self) -> &'static str {
-        tachyon_core::native_target_directory(self.development.target())
+        dyckr::native_companion::native_target_directory(self.development.target())
     }
 
     fn sources(&self) -> u64 {
