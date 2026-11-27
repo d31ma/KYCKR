@@ -240,15 +240,7 @@ fn annotated_case_calls(prepared: Option<&Prepared>) -> Vec<(String, String)> {
         .flat_map(|unit| super::ValueSource::csharp_calls(&unit.cases, &unit.inputs))
         .collect()
 }
-
-fn module_failure(path: &Path, source: &str, message: String) -> Failure {
-    let input = Input {
-        path,
-        source,
-        code: String::new(),
-    };
-    input.failure(0, message)
-}
+use yckr_core::module_failure::module_failure;
 
 pub(crate) fn prepare(
     path: &Path,

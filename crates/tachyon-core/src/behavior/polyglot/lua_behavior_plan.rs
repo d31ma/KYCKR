@@ -20,7 +20,7 @@ impl LuaBehaviorPlan {
     ) -> Result<Option<Self>, Failure> {
         let prepared = super::prepare(path, source, environment)?;
         Self::of_prepared(prepared.as_ref())
-            .map_err(|message| super::module_failure(path, source, message))
+            .map_err(|message| yckr_core::module_failure::module_failure(path, source, message))
     }
 
     fn of_prepared(prepared: Option<&Prepared>) -> Result<Option<Self>, String> {

@@ -79,7 +79,7 @@ impl CsharpTaskMembers {
         context: (&ModelTable, &[String]),
     ) -> Result<(), Failure> {
         let kind = member.declared_type.as_deref().unwrap_or("");
-        let model = CsharpTaskResult::model(kind, context.0)
+        let model = yckr_core::csharp_task_result::CsharpTaskResult::model(kind, context.0)
             .map_err(|message| Self::failure(origin.0, origin.1, message))?;
         if model.is_some() && !context.1.contains(&member.name) {
             entries.push_str(&Self::entry(member));

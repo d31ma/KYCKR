@@ -27,8 +27,9 @@ impl CsharpTaskModels {
         let roles = crate::behavior::ServiceRoles::read(path, written)?.source;
         let lowered = super::prepare(path, &roles, "tac")?
             .map(|prepared| {
-                Self::lower_prepared(prepared, models)
-                    .map_err(|message| super::module_failure(path, source, message))
+                Self::lower_prepared(prepared, models).map_err(|message| {
+                    yckr_core::module_failure::module_failure(path, source, message)
+                })
             })
             .transpose()?;
         lowered.map_or_else(
