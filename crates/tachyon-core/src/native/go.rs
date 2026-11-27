@@ -5,11 +5,11 @@ use super::go_web_build::GoWebBuild;
 use super::host::native_io;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::companion::go::{GoTable, masked_code};
 use crate::wasm_release_step::WasmReleaseStep;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::go::{GoTable, masked_code};
 use yckr_core::go_source::GoFile;
 
 pub(crate) struct GoServices {
@@ -427,7 +427,7 @@ impl GoServices {
             crate::behavior::lower(identity, text, "tac")
                 .map_err(|failure| GoFile::locate(&failure, text))
         })?;
-        let program = crate::companion::go::without_markers(
+        let program = yckr_core::go::without_markers(
             &lowered.unwrap_or(authored),
             &identity.to_string_lossy(),
         )?;
@@ -471,7 +471,7 @@ impl GoServices {
         let factory = format!("TacCreate{class}");
         let mut excluded = events.excluded.clone();
         excluded.extend(needs.excluded(class));
-        let table = crate::companion::go::owner_table_named(
+        let table = yckr_core::go::owner_table_named(
             &GoTable {
                 source: &part.text,
                 source_path: path,

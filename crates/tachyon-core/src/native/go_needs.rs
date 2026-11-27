@@ -32,7 +32,7 @@ impl GoNeeds {
     ) -> Result<(), Failure> {
         let roles = crate::behavior::ServiceRoles::read(Path::new(path), source)?;
         let provides = [roles.prototype, roles.required.is_empty()] == [false, true];
-        let code = crate::companion::go::masked_code(source, path)?;
+        let code = yckr_core::go::masked_code(source, path)?;
         self.classes.insert(class.to_owned());
         let fields = Self::marked(&code, Self::body(&code, class));
         self.fields.extend(Self::owned(class, path, &fields));
@@ -46,7 +46,7 @@ impl GoNeeds {
             .file_stem()
             .and_then(|stem| stem.to_str())
             .unwrap_or_default();
-        let code = crate::companion::go::masked_code(source, path)?;
+        let code = yckr_core::go::masked_code(source, path)?;
         let fields = Self::marked(&code, Self::body(&code, class));
         self.delegates
             .insert(class.to_owned(), Self::owned(class, path, &fields));

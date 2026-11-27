@@ -25,15 +25,13 @@ pub(crate) use csharp_task_members::CsharpTaskMembers;
 pub(crate) use csharp_task_result::CsharpTaskResult;
 pub(crate) use fsharp_task_members::FsharpTaskMembers;
 use parameter_text::ParameterText;
-mod kotlin_header;
 mod kotlin_member;
 mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
-pub(crate) use kotlin_header::KotlinHeader;
 pub(crate) use kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
-pub(crate) mod go;
+pub(crate) use yckr_core::kotlin_header::KotlinHeader;
 mod rust_collaborators;
 mod rust_construction;
 mod rust_model_type;
@@ -61,33 +59,6 @@ pub(crate) fn owner_name(
     }
 }
 
-fn exposes_nothing(source_path: &str, name: &str) -> Failure {
-    Failure::one(diagnostic(
-        KyckrCode::of(1406),
-        format!("Native service type '{name}' exposes no members."),
-        Some(String::from(
-            "Give the type a stored property or a method, or remove the service. A native \
-             service reaches the page through its members; one with none has nothing to bind.",
-        )),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
-
-fn unnamed_service(source_path: &str, wanted: Option<&str>, keyword: &str) -> Failure {
-    let Some(wanted) = wanted else {
-        return missing_type("Companion", source_path, "native");
-    };
-    Failure::one(diagnostic(
-        KyckrCode::of(1406),
-        format!("Native service '{source_path}' declares no {keyword} named '{wanted}'."),
-        Some(format!(
-            "A service file owns the type named after it (ADR 0030). Name the {keyword} \
-             '{wanted}', and keep helpers, entities and configuration types beside it."
-        )),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
-
 fn authored_table(source_path: &str) -> Failure {
     Failure::one(diagnostic(
         KyckrCode::of(1405),
@@ -104,33 +75,6 @@ fn missing_constructor(source_path: &str, name: &str) -> Failure {
         Some("Add fn new() -> Self or implement Default.".into()),
         source_span(source_path, 0, source_path.len()),
     ))
-}
-
-fn declared_service(source_path: &str, source: &str) -> Option<String> {
-    let path = source_path.replace('\\', "/");
-    let (parent, file) = path.rsplit_once('/')?;
-    let role_parent = parent == "client/services"
-        || parent.starts_with("client/services/")
-        || parent.ends_with("/client/services")
-        || parent.contains("/client/services/");
-    if !role_parent {
-        return None;
-    }
-    let stem = match file.rsplit_once('.') {
-        Some((stem, _)) => stem,
-        None => file,
-    };
-    if ![stem.ends_with("Service"), file.ends_with("_service.rs")].contains(&true) {
-        return None;
-    }
-    Some(
-        crate::annotation_layout::ClassFileName::matching_declaration(
-            std::path::Path::new(&path),
-            source,
-        )
-        .filter(|name| name.ends_with("Service"))
-        .unwrap_or_else(|| stem.to_owned()),
-    )
 }
 
 pub(crate) fn owner_table(
@@ -568,134 +512,38 @@ impl Member {
     }
 }
 
-struct Modifiers;
+use yckr_core::modifiers::Modifiers;
 
-impl Modifiers {
-    const CLASS: [&str; 11] = [
-        "public",
-        "private",
-        "internal",
-        "final",
-        "open",
-        "abstract",
-        "sealed",
-        "static",
-        "pub",
-        "pub(crate)",
-        "data",
-    ];
+use yckr_core::companion_failures::{exposes_nothing, missing_type, unnamed_service};
+pub(crate) use yckr_core::companion_names::camel_case;
+use yckr_core::companion_syntax::*;
+use yckr_core::declares_table::declares_table;
 
-    const CSHARP_READABLE: [&str; 2] = ["public ", "internal "];
-
-    const TYPE_FIRST: [(&str, bool); 10] = [
-        ("public ", false),
-        ("virtual ", false),
-        ("override ", false),
-        ("async ", false),
-        ("required ", false),
-        ("internal ", false),
-        ("static ", false),
-        ("final ", true),
-        ("readonly ", true),
-        ("const ", true),
-    ];
-
-    const CSHARP_TASKS: [(&str, &str); 4] = [
-        (
-            "System.Threading.Tasks.Task<BehaviorJSON>",
-            "Task<BehaviorJSON>",
-        ),
-        ("Task<BehaviorJSON>", "Task<BehaviorJSON>"),
-        ("System.Threading.Tasks.Task", "Task"),
-        ("Task", "Task"),
-    ];
-}
-
-fn declares_table(language: CompanionLanguage, source: &str) -> bool {
-    let prefixes: &[&str] = match language {
-        CompanionLanguage::Swift => &["let tac", "var tac"],
-        CompanionLanguage::Kotlin => &["val tac", "var tac"],
-        CompanionLanguage::CSharp | CompanionLanguage::CSharpBrowser => &["class TacBridge"],
-        CompanionLanguage::Rust => &["fn tac()"],
+fn declared_service(source_path: &str, source: &str) -> Option<String> {
+    let path = source_path.replace('\\', "/");
+    let (parent, file) = path.rsplit_once('/')?;
+    let role_parent = parent == "client/services"
+        || parent.starts_with("client/services/")
+        || parent.ends_with("/client/services")
+        || parent.contains("/client/services/");
+    if !role_parent {
+        return None;
+    }
+    let stem = match file.rsplit_once('.') {
+        Some((stem, _)) => stem,
+        None => file,
     };
-    for line in source.lines() {
-        let line = line.trim_start();
-        if prefixes.iter().any(|prefix| line.starts_with(prefix)) {
-            return true;
-        }
+    if ![stem.ends_with("Service"), file.ends_with("_service.rs")].contains(&true) {
+        return None;
     }
-    false
-}
-
-fn class_body_named<'a>(source: &'a str, wanted: Option<&str>) -> Option<(String, &'a str)> {
-    let Some(wanted) = wanted else {
-        return class_body_at(source);
-    };
-    let mut rest = source;
-    while let Some((name, body)) = class_body_at(rest) {
-        if name == wanted {
-            return Some((name, body));
-        }
-        let body_start = body.as_ptr() as usize - rest.as_ptr() as usize;
-        rest = rest.get(body_start + body.len()..)?;
-    }
-    None
-}
-
-fn class_body_at(source: &str) -> Option<(String, &str)> {
-    let mut offset = 0usize;
-    for line in source.split_inclusive('\n') {
-        let line_start = offset;
-        offset += line.len();
-        let Some(after) = after_declaration_keyword(line, "class") else {
-            continue;
-        };
-        let name = UnicodeName::leading(after);
-        if name.is_empty() {
-            continue;
-        }
-        let open = source[line_start..].find('{')? + line_start;
-        let body = braced_body(source, open)?;
-        return Some((name, body));
-    }
-    None
-}
-
-fn after_declaration_keyword<'a>(line: &'a str, keyword: &str) -> Option<&'a str> {
-    let mut rest = line.trim_start();
-    while let Some(after) = without_class_modifier(rest) {
-        rest = after;
-    }
-    rest.strip_prefix(keyword).and_then(after_keyword)
-}
-
-fn without_class_modifier(text: &str) -> Option<&str> {
-    for modifier in Modifiers::CLASS {
-        let Some(after) = text.strip_prefix(modifier) else {
-            continue;
-        };
-        if after.starts_with(char::is_whitespace) {
-            return Some(after.trim_start());
-        }
-    }
-    None
-}
-
-fn braced_body(source: &str, open: usize) -> Option<&str> {
-    let mut depth = 0usize;
-    for (position, character) in source[open..].char_indices() {
-        match character {
-            '{' => depth += 1,
-            '}' => {
-                depth -= 1;
-                if depth == 0 {
-                    return Some(&source[open + 1..open + position]);
-                }
-            }
-            _ => {}
-        }
-    }
-    None
+    Some(
+        crate::annotation_layout::ClassFileName::matching_declaration(
+            std::path::Path::new(&path),
+            source,
+        )
+        .filter(|name| name.ends_with("Service"))
+        .unwrap_or_else(|| stem.to_owned()),
+    )
 }
 
 fn members(
@@ -733,26 +581,6 @@ fn rust_struct_fields(body: &str) -> Vec<Member> {
         }
     }
     fields
-}
-
-fn rust_field_declarations(line: &str) -> Vec<String> {
-    let mut declarations = Vec::new();
-    let mut depth = 0i32;
-    let mut current = String::new();
-    for character in line.chars() {
-        match character {
-            '<' | '(' | '[' => depth += 1,
-            '>' | ')' | ']' => depth -= 1,
-            ',' if depth <= 0 => {
-                declarations.push(std::mem::take(&mut current));
-                continue;
-            }
-            _ => {}
-        }
-        current.push(character);
-    }
-    declarations.push(current);
-    declarations
 }
 
 fn rust_field(line: &str) -> Option<Member> {
@@ -860,23 +688,6 @@ fn rust_parameters(arguments: &str) -> Option<Vec<String>> {
         kinds.push(kind.to_owned());
     }
     Some(kinds)
-}
-
-fn closing_parenthesis(arguments: &str) -> Option<usize> {
-    let mut depth = 0_usize;
-    for (position, character) in arguments.char_indices() {
-        match character {
-            '(' | '<' | '[' => depth += 1,
-            ')' | '>' | ']' => {
-                depth = depth.saturating_sub(1);
-                if depth == 0 && character == ')' {
-                    return Some(position);
-                }
-            }
-            _ => {}
-        }
-    }
-    None
 }
 
 fn rust_arguments(parameters: &[String]) -> (String, String) {
@@ -1220,26 +1031,6 @@ fn after_closing_parenthesis(arguments: &str) -> &str {
     arguments
 }
 
-fn after_keyword(rest: &str) -> Option<&str> {
-    if !rest.starts_with(char::is_whitespace) {
-        return None;
-    }
-    Some(rest.trim_start())
-}
-
-fn missing_type(name: &str, source_path: &str, language: &str) -> Failure {
-    Failure::one(diagnostic(
-        KyckrCode::of(1405),
-        format!("Companion field '{name}' needs a declared type."),
-        Some(format!(
-            "Write it as a typed declaration, so the generated setter knows what \
-             to convert an incoming value into. A read-only field needs no type. \
-             This applies to a class-shaped {language} companion.",
-        )),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
-
 fn entry(language: CompanionLanguage, member: &Member) -> String {
     match language {
         CompanionLanguage::Swift => swift_entry(member),
@@ -1369,22 +1160,6 @@ fn kotlin_value(kind: &str, value: &str) -> String {
         "String" => format!("tacString({value})"),
         _ => format!("tacRead<{kind}>({value})"),
     }
-}
-
-pub(crate) fn camel_case(value: &str) -> String {
-    let mut output = String::with_capacity(value.len());
-    let mut capitalise = false;
-    for character in value.chars() {
-        if character == '_' {
-            capitalise = true;
-        } else if capitalise {
-            output.extend(character.to_uppercase());
-            capitalise = false;
-        } else {
-            output.push(character);
-        }
-    }
-    output
 }
 
 use yckr_core::lower_first::lower_first;
