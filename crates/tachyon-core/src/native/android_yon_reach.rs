@@ -37,7 +37,7 @@ impl AndroidYonReach {
     pub(super) fn linked(&self, authored: &str) -> String {
         let origin = quoted_string_escape(&self.origin_text()).replace('$', "\\$");
         let transport = Self::KOTLIN_TRANSPORT.replace(Self::ORIGIN_PLACEHOLDER, &origin);
-        crate::behavior::KotlinBuiltins::natively(authored, &transport)
+        dyckr::kotlin_builtins::KotlinBuiltins::natively(authored, &transport)
     }
 
     pub(super) fn manifest_attribute(&self) -> &'static str {

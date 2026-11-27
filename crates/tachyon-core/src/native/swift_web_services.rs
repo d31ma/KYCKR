@@ -120,7 +120,7 @@ impl SwiftWebServices {
             return Ok((Vec::new(), None));
         };
         let authored =
-            crate::behavior::SwiftPlatform::in_browser(&authored, Self::BEHAVIOR_PLATFORM);
+            dyckr::swift_platform::SwiftPlatform::in_browser(&authored, Self::BEHAVIOR_PLATFORM);
         let program = format!(
             "{authored}\n{}{}{}",
             Self::PRELUDE,

@@ -75,7 +75,7 @@ impl NativeApplicationInputs {
         selection: (&ServiceDefinition, NativeTarget, bool),
     ) -> Result<bool, Failure> {
         let (service, target, exposed) = selection;
-        crate::behavior::NativeApplicationLifetime::target(path, Some(at), Some(target))?;
+        dyckr::native_application_lifetime::NativeApplicationLifetime::target(path, Some(at), Some(target))?;
         Self::require_not_exposed(path, at, exposed)?;
         let languages = service
             .native_companions()

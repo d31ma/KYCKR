@@ -92,7 +92,7 @@ impl ServiceChecks {
         target: Option<tachyon_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         let roles = crate::behavior::ServiceRoles::read(relative, source)?;
-        crate::behavior::NativeApplicationLifetime::target(relative, roles.application, target)?;
+        dyckr::native_application_lifetime::NativeApplicationLifetime::target(relative, roles.application, target)?;
         Self::check_source(snapshot_root, relative, &roles.source, target.is_none())
     }
 

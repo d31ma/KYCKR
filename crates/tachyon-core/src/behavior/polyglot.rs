@@ -46,14 +46,13 @@ mod java_builtins;
 mod java_test_construction;
 pub(crate) use java_builtins::JavaBuiltins;
 mod kotlin;
-mod kotlin_builtins;
 mod kotlin_test_construction;
 mod lua_behavior_method;
 mod lua_behavior_plan;
 mod typed_fake_reset;
 mod typed_test_construction;
 mod typed_test_fakes;
-pub(crate) use kotlin_builtins::KotlinBuiltins;
+pub(crate) use dyckr::kotlin_builtins::KotlinBuiltins;
 pub(crate) use lua_behavior_method::LuaBehaviorMethod;
 pub(crate) use lua_behavior_plan::LuaBehaviorPlan;
 mod model_schema;
@@ -86,10 +85,9 @@ mod rust_runtime_map_tests;
 mod rust_test_construction;
 mod string_literal;
 mod swift;
-mod swift_platform;
 mod test_clients;
 mod typed_answer;
-pub(crate) use swift_platform::SwiftPlatform;
+pub(crate) use dyckr::swift_platform::SwiftPlatform;
 
 #[derive(Clone, Debug)]
 pub(super) struct Parameter {
