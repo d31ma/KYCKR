@@ -5,18 +5,7 @@ use std::path::Path;
 
 pub(crate) struct NativeStorage;
 
-struct NeededAdapter {
-    adapter: &'static str,
-    uses: &'static str,
-    name: String,
-    owner: String,
-    at: usize,
-}
-
 impl NativeStorage {
-    const CACHE_METHODS: [&'static str; 3] = ["cacheable", "cacheEvict", "cachePut"];
-    const BUILT_IN: &'static str = "The built-in browser cache and Store work for JavaScript, TypeScript, Dart and Ruby services and for Go, Rust, C#, Kotlin and Swift WebAssembly services";
-
     pub(crate) fn refuse_builtins(path: &Path, source: &str) -> Result<(), Failure> {
         let Some(rewritten) =
             yckr_core::http_client_source::HttpClientSource::rewrite(path, source)?
@@ -51,10 +40,13 @@ impl NativeStorage {
         super::mask_annotations(&mut input, &markers, language);
         let types = super::behavior_types(&input, language, "tac", &markers)?;
         let setups = Self::setup_texts(&input, language, &types);
-        for needed in Self::needed_adapters(&types) {
+        for needed in yckr_core::native_storage::needed_adapters(&types) {
             let quoted = format!("\"{}\"", needed.name);
             if !setups.iter().any(|setup| setup.contains(&quoted)) {
-                return Err(input.failure(needed.at, Self::refusal(language, &needed)));
+                return Err(input.failure(
+                    needed.at,
+                    yckr_core::native_storage::refusal(language, &needed),
+                ));
             }
         }
         Ok(())
@@ -71,66 +63,6 @@ impl NativeStorage {
             texts.push(&input.source[body]);
         }
         texts
-    }
-
-    fn needed_adapters(types: &[Type]) -> Vec<NeededAdapter> {
-        let mut needed = Vec::new();
-        for ty in types {
-            let caches = ty.methods.iter().any(|method| {
-                Self::CACHE_METHODS
-                    .iter()
-                    .any(|key| method.metadata.contains_key(*key))
-            });
-            let cache = ty.cache.as_ref().and_then(|cache| cache["name"].as_str());
-            if let Some(name) = cache
-                && caches
-            {
-                needed.push(NeededAdapter {
-                    adapter: "a cache adapter",
-                    uses: "the cache",
-                    name: name.to_owned(),
-                    owner: ty.name.clone(),
-                    at: ty.declaration,
-                });
-            }
-            let entity = ty
-                .repository
-                .as_ref()
-                .and_then(|store| store["entity"].as_str());
-            let adapter = types
-                .iter()
-                .find(|other| Some(other.name.as_str()) == entity)
-                .and_then(|other| other.entity.as_ref())
-                .and_then(|options| options["adapter"].as_str());
-            if let Some(name) = adapter {
-                needed.push(NeededAdapter {
-                    adapter: "an entity adapter",
-                    uses: "the entity adapter",
-                    name: name.to_owned(),
-                    owner: ty.name.clone(),
-                    at: ty.declaration,
-                });
-            }
-        }
-        needed
-    }
-
-    fn refusal(language: &str, needed: &NeededAdapter) -> String {
-        let services = match language {
-            "kt" => "Android Kotlin services",
-            "swift" => "Swift services",
-            "rs" => "Native Rust services",
-            "cs" => "Native C# services",
-            _ => "Native services",
-        };
-        format!(
-            "{services} need {adapter} in their Setup: {owner} uses {uses} \"{name}\", and no Setup names it. {built_in}; {services} answer the page from another process, so they cannot reach them.",
-            adapter = needed.adapter,
-            owner = needed.owner,
-            uses = needed.uses,
-            name = needed.name,
-            built_in = Self::BUILT_IN,
-        )
     }
 }
 
