@@ -213,7 +213,7 @@ class WritesController:
         let slow = Self::events(stderr, "handler.storage_slow");
         assert_eq!(slow.len(), 1, "{stderr}");
         let line = &slow[0];
-        assert_eq!(line["datasource"], "fylo", "{line}");
+        assert_eq!(line["datasource"], "byckr", "{line}");
         assert_eq!(line["operation"], "document.collectionExists", "{line}");
         assert_eq!(line["collection"], serde_json::Value::Null, "{line}");
         assert!(line["startup_ms"].as_u64().is_some(), "{line}");

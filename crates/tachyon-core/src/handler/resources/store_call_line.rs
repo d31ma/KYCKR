@@ -132,7 +132,7 @@ mod tests {
             Some(json!({
                 "event": "handler.storage_slow",
                 "request_id": "request-1",
-                "datasource": "fylo",
+                "datasource": "byckr",
                 "operation": "document.insert",
                 "collection": null,
                 "wait_ms": 1200,
