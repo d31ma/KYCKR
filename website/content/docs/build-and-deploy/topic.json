@@ -1,6 +1,6 @@
 {
   "title": "Build and deploy",
-  "summary": "`ty bundle` builds the files that you publish, and `ty start` serves them. This page shows the options for a release.",
+  "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
   "before": [
     "preview-and-build"
   ],

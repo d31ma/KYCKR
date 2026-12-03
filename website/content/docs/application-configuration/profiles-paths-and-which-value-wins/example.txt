@@ -1,4 +1,4 @@
-YON_PROFILE=production ty serve --port 9001
+YON_PROFILE=production yckr --kw --k serve --port 9001
 
 # server/application-production.json
 {

@@ -185,7 +185,7 @@
   "topics": {
     "install": {
       "title": "Install",
-      "summary": "Tachyon is a full-stack framework: it makes both the frontend (the pages that run in the browser) and the backend (the server that answers requests). Tac is the frontend part. Yon is the backend part. You install one program, `ty`. It creates, previews, builds and tests your app."
+      "summary": "Tachyon is a full-stack framework: it makes both the frontend (the pages that run in the browser) and the backend (the server that answers requests). Tac is the frontend part. Yon is the backend part. You install one program, `yckr`. It creates, previews, builds and tests your app."
     },
     "first-app": {
       "title": "Your first app",
@@ -203,7 +203,7 @@
     },
     "preview-and-build": {
       "title": "Preview and build",
-      "summary": "`ty preview` runs your app while you work, and it builds the app again when you save a file. `ty bundle` builds the files that you publish. `ty start` serves those files.",
+      "summary": "`yckr --kw --k preview` runs your app while you work, and it builds the app again when you save a file. `yckr --kw bundle` builds the files that you publish. `yckr --kw start --backend <url> --key-file <file>` serves those files.",
       "before": [
         "first-app"
       ]
@@ -502,7 +502,7 @@
     },
     "simpler-forms": {
       "title": "Simpler forms",
-      "summary": "When a piece of code has a simpler form that reads more plainly, `ty preview` and `ty test` suggest it with codes KY1340 to KY1355. A suggestion never stops the build, and `ty migrate fix --write` applies it.",
+      "summary": "When a piece of code has a simpler form that reads more plainly, `yckr --kw --k preview` and `yckr --kw --k test` suggest it with codes KY1340 to KY1355. A suggestion never stops the build, and `yckr --kw migrate fix --write` applies it.",
       "before": [
         "public-only-when-used",
         "cohesive-services"
@@ -510,14 +510,14 @@
     },
     "test-units": {
       "title": "Test units",
-      "summary": "A test unit is a class in `server/tests` or `client/tests` whose name ends with `Test`. `ty test` finds and runs every test unit. `ty preview` does not start while a public method of an annotated class has no test.",
+      "summary": "A test unit is a class in `server/tests` or `client/tests` whose name ends with `Test`. `yckr --kw --k test` finds and runs every test unit. `yckr --kw --k preview` does not start while a public method of an annotated class has no test.",
       "before": [
         "first-app"
       ]
     },
     "build-and-deploy": {
       "title": "Build and deploy",
-      "summary": "`ty bundle` builds the files that you publish, and `ty start` serves them. This page shows the options for a release.",
+      "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
       "before": [
         "preview-and-build"
       ]
@@ -550,7 +550,7 @@
     },
     "error-codes": {
       "title": "Error codes",
-      "summary": "Every error from `ty` has a stable code, such as `KY1310`. The code stays the same when the message text changes, so you can search for it. This page lists every code, and the codes that a running page can get."
+      "summary": "Every error from `yckr` has a stable code, such as `KY1310`. The code stays the same when the message text changes, so you can search for it. This page lists every code, and the codes that a running page can get."
     },
     "glossary": {
       "title": "Glossary",

@@ -241,7 +241,7 @@ tac.types
   honored: the same build check
 
 tac.tests
-  honored: the same build check; ty test runs on the build machine
+  honored: the same build check; yckr --kw --k test runs on the build machine
 
 tac.simplify
   honored: the same build check
@@ -301,13 +301,13 @@ development code signing
   not applicable: Linux apps and their AppImage and .deb packages are not signed; Linux distributions sign the repositories that ship packages.
 
 release packaging
-  run owed: ty bundle --release builds an AppImage and a .deb that install the app, its command, desktop file, AppStream metainfo and icons; both use the system's GTK 4 and WebKitGTK 6. Other builds are a folder; still to run: an install on a physical Linux desktop; apt-get install of the .deb as root, a start from PATH and from its desktop file, and apt-get purge ran in an x86_64 cloud container and on WSL aarch64 (LX1) and again in a live Ubuntu GNOME X11 desktop session on WSL aarch64, with a start by desktop file id through gtk-launch (LD1), and the AppImage ran through FUSE on WSL (RL1)
+  run owed: yckr --kw bundle --release builds an AppImage and a .deb that install the app, its command, desktop file, AppStream metainfo and icons; both use the system's GTK 4 and WebKitGTK 6. Other builds are a folder; still to run: an install on a physical Linux desktop; apt-get install of the .deb as root, a start from PATH and from its desktop file, and apt-get purge ran in an x86_64 cloud container and on WSL aarch64 (LX1) and again in a live Ubuntu GNOME X11 desktop session on WSL aarch64, with a start by desktop file id through gtk-launch (LD1), and the AppImage ran through FUSE on WSL (RL1)
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off
 
-development preview (ty preview)
-  honored: ty preview --target linux builds the app, opens it and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reopens the app (run under Xvfb in the cloud and on WSL by scripts/linux/dev-loop-native-test.mjs, NET5, under headless mutter on Wayland, LX3, and in a live Ubuntu GNOME X11 desktop session on WSL, LD1)
+development preview (yckr --kw --k preview)
+  honored: yckr --kw preview --target linux builds the app, opens it and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reopens the app (run under Xvfb in the cloud and on WSL by scripts/linux/dev-loop-native-test.mjs, NET5, under headless mutter on Wayland, LX3, and in a live Ubuntu GNOME X11 desktop session on WSL, LD1)
 
 byte-identical rebuilds
   honored: SOURCE_DATE_EPOCH and a path map reach cc and rustc, and SOURCE_DATE_EPOCH reaches dpkg-deb and mksquashfs; two packaged builds give the same artifact-manifest.json digests

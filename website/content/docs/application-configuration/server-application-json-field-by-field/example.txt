@@ -1,5 +1,5 @@
 server.host
-  The address ty serve and ty start bind; 127.0.0.1 unless set.
+  The address yckr --kw --k serve and yckr --kw start --backend <url> --key-file <file> bind; 127.0.0.1 unless set.
   localhost or a name under .localhost (shop.localhost) binds
   127.0.0.1 and prints the name. Anything but loopback also needs
   --allow-non-loopback, and --host overrides it.
@@ -14,20 +14,20 @@ server.origins
   App origins that may call Yon from another origin with CORS,
   such as ["tachyon-app://bundle", "https://app.example.com"]:
   scheme://host[:port], no path. *, null, paths, trailing slashes
-  and uppercase hosts are refused (KY2010). ty init and ty add
+  and uppercase hosts are refused (KY2010). yckr --kw init and yckr --kw add
   target write the native app origins (ADR 0103).
 
 server.proxies
   The reverse proxies whose forwarding headers count, as IP
   addresses or CIDR ranges: ["10.0.0.0/8", "192.0.2.10"]. Empty
-  unless set, so ty replaces Forwarded, X-Forwarded-* and X-Real-IP
+  unless set, so yckr replaces Forwarded, X-Forwarded-* and X-Real-IP
   from every other peer with the real client address (ADR 0096).
 
 server.environment
-  The variables of ty's environment that handlers may see, beyond
+  The variables of yckr's environment that handlers may see, beyond
   PATH, LANG, LC_ALL and TMPDIR: names or prefix patterns, such as
   ["HOME", "AWS_*", "HD_*"]. Empty unless set. "*" and entries
-  that cover ty's own TAC_*, TACHYON_*, YON_* or proxy variables
+  that cover yckr's own TAC_*, TACHYON_*, YON_* or proxy variables
   are refused (KY2010).
 
 server.maxbody
@@ -37,8 +37,8 @@ server.maxbody
   before it answers, so the sender sees the 413.
 
 server.port
-  The port, 0 to 65535. ty serve and ty start use 8080 unless
-  set, ty preview uses 3000, and ty preview --static ignores it.
+  The port, 0 to 65535. yckr --kw --k serve and yckr --kw start --backend <url> --key-file <file> use 8080 unless
+  set, yckr --kw --k preview uses 3000, and yckr --kw preview --static ignores it.
   0 picks a free port, and --port overrides it.
 
 datasource.driver

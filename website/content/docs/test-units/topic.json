@@ -1,6 +1,6 @@
 {
   "title": "Test units",
-  "summary": "A test unit is a class in `server/tests` or `client/tests` whose name ends with `Test`. `ty test` finds and runs every test unit. `ty preview` does not start while a public method of an annotated class has no test.",
+  "summary": "A test unit is a class in `server/tests` or `client/tests` whose name ends with `Test`. `yckr --kw --k test` finds and runs every test unit. `yckr --kw --k preview` does not start while a public method of an annotated class has no test.",
   "before": [
     "first-app"
   ],

@@ -1,2 +1,2 @@
-ty preview
-ty start --port 8080
+yckr --kw --k preview
+yckr --kw start --backend <url> --key-file <file> --port 8080
