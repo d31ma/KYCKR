@@ -1,5 +1,5 @@
 server.host
-  The address yckr --kw --k serve and yckr --kw start --backend <url> --key-file <file> bind; 127.0.0.1 unless set.
+  The address yckr --kw --k serve and `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` bind; 127.0.0.1 unless set.
   localhost or a name under .localhost (shop.localhost) binds
   127.0.0.1 and prints the name. Anything but loopback also needs
   --allow-non-loopback, and --host overrides it.
@@ -37,7 +37,7 @@ server.maxbody
   before it answers, so the sender sees the 413.
 
 server.port
-  The port, 0 to 65535. yckr --kw --k serve and yckr --kw start --backend <url> --key-file <file> use 8080 unless
+  The port, 0 to 65535. yckr --kw --k serve and `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` use 8080 unless
   set, yckr --kw --k preview uses 3000, and yckr --kw preview --static ignores it.
   0 picks a free port, and --port overrides it.
 

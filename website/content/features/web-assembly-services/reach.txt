@@ -29,4 +29,4 @@ and, for Ruby, Emscripten 6.0.10 or newer and a C compiler; for Lua,
 Emscripten 6.0.10 or newer and the lua program for test units; for
 C++, em++ and the C++ test compiler.
 A release build also writes Brotli copies, so a browser downloads about
-a quarter to a third of these sizes (`yckr --kw start` sends them).
+a quarter to a third of these sizes (`yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` sends them).
