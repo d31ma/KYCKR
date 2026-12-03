@@ -233,7 +233,7 @@ mod tests {
 
     fn handler_message(size: usize) -> serde_json::Value {
         serde_json::json!({
-            "protocol_version": 1,
+            "protocol_version": 2,
             "request_id": "request-1",
             "kind": "event",
             "body": { "encoding": "utf8", "data": "x".repeat(size) }

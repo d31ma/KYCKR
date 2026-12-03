@@ -177,7 +177,7 @@ fn assert_protocol_response(output: &Output, route: &str, language: &str) {
     assert!(output.status.success(), "{}", stderr(output));
     let response: serde_json::Value =
         serde_json::from_slice(&output.stdout).expect("protocol response JSON");
-    assert_eq!(response["protocol_version"], 1);
+    assert_eq!(response["protocol_version"], 2);
     assert_eq!(response["kind"], "response");
     assert_eq!(response["request_id"], "binary_contract");
     assert_eq!(response["status"], 200);
@@ -258,7 +258,7 @@ fn assert_source_escape_diagnostic(project: &Path) {
     assert!(!machine.status.success());
     let report: serde_json::Value =
         serde_json::from_slice(&machine.stderr).expect("diagnostic JSON");
-    assert_eq!(report["contract_version"], 1);
+    assert_eq!(report["contract_version"], 2);
     assert_eq!(report["diagnostics"][0]["code"], "KY2002");
 }
 

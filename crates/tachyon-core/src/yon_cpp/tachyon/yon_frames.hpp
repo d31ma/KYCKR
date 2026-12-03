@@ -59,7 +59,7 @@ public:
     }
 
     static std::string payload(const std::string& requestId, json::JsonNode fields) {
-        fields["protocol_version"] = 1;
+        fields["protocol_version"] = 2;
         fields["request_id"] = requestId;
         return YonText::repaired(fields.toJsonString());
     }

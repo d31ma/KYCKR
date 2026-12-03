@@ -1115,7 +1115,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             relative,
             "handler.supervised",
             MigrationStatus::Supported,
-            "RequestRoute controllers run under Handler Protocol v1 with their language runtime or compiler.",
+            "RequestRoute controllers run under Handler Protocol v2 with their language runtime or compiler.",
             None,
         ));
     }

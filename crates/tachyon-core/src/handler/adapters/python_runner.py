@@ -259,7 +259,7 @@ def check_rejected(request_id, violations):
 
 def serialization_failure(envelope, message):
     response = {
-        "protocol_version": 1,
+        "protocol_version": 2,
         "kind": "response",
         "request_id": envelope.get("request_id", "adapter_error"),
         "status": 500,
@@ -283,7 +283,7 @@ def write_frame(envelope):
 
 def failure(request_id, code, message, status=500):
     return {
-        "protocol_version": 1,
+        "protocol_version": 2,
         "kind": "response",
         "request_id": request_id,
         "status": status,
@@ -607,7 +607,7 @@ class SocketConnection:
         self.sessions = None
 
     def write(self, frame):
-        frame = {"protocol_version": 1, "request_id": self.request_id, **frame}
+        frame = {"protocol_version": 2, "request_id": self.request_id, **frame}
         payload = json.dumps(frame, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(payload) > ProtocolLimits.MAX_FRAME_BYTES:
             raise ValueError("The socket message is too large.")
@@ -781,7 +781,7 @@ def response_body(body):
 def write_event(request_id, value):
     payload = json.dumps(
         {
-            "protocol_version": 1,
+            "protocol_version": 2,
             "kind": "event",
             "request_id": request_id,
             "body": {
@@ -821,21 +821,21 @@ def stream_events(request_id, iterator):
 
 
 def end_frame(request_id):
-    return {"protocol_version": 1, "kind": "end", "request_id": request_id}
+    return {"protocol_version": 2, "kind": "end", "request_id": request_id}
 
 
 def result_response(request, result):
     if YonHttp.is_answer(result):
         answer = YonHttp.answer(result)
         return {
-            "protocol_version": 1,
+            "protocol_version": 2,
             "kind": "response",
             "request_id": request["request_id"],
             **answer,
         }
     data = json.dumps(YonModels.plain(result), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     return {
-        "protocol_version": 1,
+        "protocol_version": 2,
         "kind": "response",
         "request_id": request["request_id"],
         "status": 200,
@@ -934,7 +934,7 @@ class YonChecks:
 def is_request(envelope):
     return (
         isinstance(envelope, dict)
-        and envelope.get("protocol_version") == 1
+        and envelope.get("protocol_version") == 2
         and envelope.get("kind") == "request"
         and isinstance(envelope.get("request_id"), str)
     )
@@ -1016,7 +1016,7 @@ def serve_warm_request(request, environment, handlers):
 
 def serve_warm(environment):
     handlers = {}
-    write_frame({"protocol_version": 1, "kind": "ready"})
+    write_frame({"protocol_version": 2, "kind": "ready"})
     while True:
         request = RunnerState.incoming.get()
         if request is None:

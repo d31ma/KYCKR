@@ -680,7 +680,7 @@ end
 class YonRunnerFailures
   def self.build(request_id, code, message, status = 500)
     {
-      "protocol_version" => 1,
+      "protocol_version" => 2,
       "kind" => "response",
       "request_id" => request_id,
       "status" => status,
@@ -917,7 +917,7 @@ class YonRunnerResponses
   end
 
   def self.envelope(request_id, status, headers)
-    { "protocol_version" => 1, "kind" => "response", "request_id" => request_id, "status" => status, "headers" => headers }
+    { "protocol_version" => 2, "kind" => "response", "request_id" => request_id, "status" => status, "headers" => headers }
   end
 
   def self.headers(raw_headers)
@@ -1102,13 +1102,13 @@ class YonRunnerInvocation
       exit!(0)
     end
     exit!(0) unless YonRunner.warm?
-    { "protocol_version" => 1, "kind" => "end", "request_id" => request_id }
+    { "protocol_version" => 2, "kind" => "end", "request_id" => request_id }
   end
 
   def self.write_event(request_id, event)
     data = YonRunnerJson.value(YonModels.plain(event))
     body = { "encoding" => "utf8", "data" => data }
-    envelope = { "protocol_version" => 1, "kind" => "event", "request_id" => request_id, "body" => body }
+    envelope = { "protocol_version" => 2, "kind" => "event", "request_id" => request_id, "body" => body }
     payload = JSON.generate(envelope, strict: true)
     oversized_event(request_id) if payload.bytesize > YonRunnerLimits::MAX_FRAME_BYTES
     YonRunnerFrames.write_payload(payload)
@@ -1191,7 +1191,7 @@ class SocketSession
   end
 
   def write(frame)
-    YonRunnerFrames.write({ "protocol_version" => 1, "request_id" => @id }.merge(frame))
+    YonRunnerFrames.write({ "protocol_version" => 2, "request_id" => @id }.merge(frame))
   end
 end
 
@@ -1272,7 +1272,7 @@ class YonRunner
 
   def self.request?(envelope)
     return false unless envelope.is_a?(Hash)
-    return false unless envelope["protocol_version"] == 1 && envelope["kind"] == "request"
+    return false unless envelope["protocol_version"] == 2 && envelope["kind"] == "request"
     envelope["request_id"].is_a?(String)
   end
 
@@ -1348,7 +1348,7 @@ class YonRunner
 
   def self.serve_warm(arguments, environment)
     handlers = {}
-    YonRunnerFrames.write({ "protocol_version" => 1, "kind" => "ready" })
+    YonRunnerFrames.write({ "protocol_version" => 2, "kind" => "ready" })
     loop do
       request = @incoming.pop
       exit!(0) if request == :closed

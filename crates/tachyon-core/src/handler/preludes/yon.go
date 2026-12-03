@@ -879,7 +879,7 @@ func (session *SocketSession) write(frame map[string]any) error {
 }
 
 func yonWriteFrame(frame map[string]any, requestID string) error {
-	frame["protocol_version"] = 1
+	frame["protocol_version"] = 2
 	frame["request_id"] = requestID
 	payload, failure := json.Marshal(frame)
 	if failure != nil {
@@ -1057,7 +1057,7 @@ func main() {
 		yonServe(yoninvocation.Request())
 		return
 	}
-	os.Stdout.Write(yonFramed([]byte(`{"protocol_version":1,"kind":"ready"}`)))
+	os.Stdout.Write(yonFramed([]byte(`{"protocol_version":2,"kind":"ready"}`)))
 	for yoninvocation.Next() {
 		if !yonServe(yoninvocation.Request()) {
 			return

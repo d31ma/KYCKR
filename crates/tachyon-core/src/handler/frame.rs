@@ -27,7 +27,7 @@ impl HandlerFrame {
     }
 
     pub(in crate::handler) fn cancel(request_id: &str) -> Result<Vec<u8>, Failure> {
-        Self::encode(&HandlerCancel::v1(request_id))
+        Self::encode(&HandlerCancel::v2(request_id))
     }
 
     pub(crate) fn response(bytes: &[u8], request_id: &str) -> Result<HandlerResponse, Failure> {
@@ -42,7 +42,7 @@ impl HandlerFrame {
         let response = serde_json::from_str::<HandlerResponse>(json).map_err(|_| {
             Self::protocol_failure(
                 2102,
-                "Handler response is not a valid Handler Protocol v1 response.",
+                "Handler response is not a valid Handler Protocol v2 response.",
             )
         })?;
         Self::check_response(&response, request_id)?;
@@ -100,7 +100,7 @@ impl HandlerFrame {
                 KyckrCode::of(2005),
                 "Handler request cannot be serialized.",
                 Some(String::from(
-                    "Use Handler Protocol v1-compatible request values.",
+                    "Use Handler Protocol v2-compatible request values.",
                 )),
                 None,
             ))
@@ -136,7 +136,7 @@ impl HandlerFrame {
         if !Self::valid_request(request) {
             return Err(Failure::one(diagnostic(
                 KyckrCode::of(2005),
-                "Handler request does not satisfy Handler Protocol v1.",
+                "Handler request does not satisfy Handler Protocol v2.",
                 Some(String::from(
                     "Check the request ID, operation, route, deadline, headers, and body limits.",
                 )),
@@ -148,7 +148,7 @@ impl HandlerFrame {
 
     fn valid_request(request: &HandlerRequest) -> bool {
         Self::all_pass(&[
-            request.protocol_version == 1,
+            request.protocol_version == HandlerRequest::PROTOCOL_VERSION,
             Self::valid_identifier(&request.request_id),
             Self::valid_operation(&request.operation),
             Self::valid_route(&request.route),
@@ -164,7 +164,7 @@ impl HandlerFrame {
         if !Self::valid_response(response, request_id) {
             return Err(Self::protocol_failure(
                 2102,
-                "Handler response violates Handler Protocol v1 or does not match the request.",
+                "Handler response violates Handler Protocol v2 or does not match the request.",
             ));
         }
         Ok(())
@@ -172,7 +172,7 @@ impl HandlerFrame {
 
     fn valid_response(response: &HandlerResponse, request_id: &str) -> bool {
         Self::all_pass(&[
-            response.protocol_version == 1,
+            response.protocol_version == HandlerResponse::PROTOCOL_VERSION,
             response.request_id == request_id,
             Self::valid_identifier(&response.request_id),
             (100..=599).contains(&response.status),
@@ -347,7 +347,7 @@ mod tests {
         );
         let mut invalid = Vec::new();
         let mut protocol = baseline.clone();
-        protocol.protocol_version = 2;
+        protocol.protocol_version = 1;
         invalid.push(protocol);
         let mut status = baseline.clone();
         status.status = 99;

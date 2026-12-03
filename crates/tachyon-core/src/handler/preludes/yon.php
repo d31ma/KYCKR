@@ -1097,7 +1097,7 @@ final class YonStream
             return self::failure($requestId, 'Streamed event is not JSON-encodable.');
         }
         return self::frame($requestId, [
-            'protocol_version' => 1,
+            'protocol_version' => 2,
             'kind' => 'event',
             'request_id' => $requestId,
             'body' => ['encoding' => 'utf8', 'data' => $data],
@@ -1107,7 +1107,7 @@ final class YonStream
     public static function failure(string $requestId, string $message): bool
     {
         self::frame($requestId, [
-            'protocol_version' => 1,
+            'protocol_version' => 2,
             'kind' => 'response',
             'request_id' => $requestId,
             'status' => 500,
@@ -1119,7 +1119,7 @@ final class YonStream
 
     public static function end(string $requestId): void
     {
-        self::frame($requestId, ['protocol_version' => 1, 'kind' => 'end', 'request_id' => $requestId]);
+        self::frame($requestId, ['protocol_version' => 2, 'kind' => 'end', 'request_id' => $requestId]);
     }
 
     private static function frame(string $requestId, array $frame): bool
@@ -1127,7 +1127,7 @@ final class YonStream
         $payload = json_encode($frame);
         if ($payload === false || strlen($payload) > self::MAX_FRAME_BYTES) {
             $payload = json_encode([
-                'protocol_version' => 1,
+                'protocol_version' => 2,
                 'kind' => 'response',
                 'request_id' => $requestId,
                 'status' => 500,
@@ -1233,7 +1233,7 @@ final class SocketSession
 
     private function write(array $frame): void
     {
-        $frame['protocol_version'] = 1;
+        $frame['protocol_version'] = 2;
         $frame['request_id'] = $this->id;
         YonSocket::writeFrame(json_encode($frame, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
@@ -1358,7 +1358,7 @@ final class YonMain
             }
         });
         $outputLevel = ob_get_level();
-        YonSocket::writeFrame('{"protocol_version":1,"kind":"ready"}');
+        YonSocket::writeFrame('{"protocol_version":2,"kind":"ready"}');
         while (($request = YonRelayContext::readWarmInvocation()) !== null) {
             $answer = self::respond($request);
             if ($answer !== null) {

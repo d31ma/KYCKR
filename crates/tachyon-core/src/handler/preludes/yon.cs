@@ -443,7 +443,7 @@ static class YonStream
     {
         var frame = new JsonObject
         {
-            ["protocol_version"] = 1,
+            ["protocol_version"] = 2,
             ["kind"] = "event",
             ["request_id"] = requestId,
             ["body"] = new JsonObject
@@ -465,7 +465,7 @@ static class YonStream
         if (!Yon.Warm) return;
         var frame = new JsonObject
         {
-            ["protocol_version"] = 1,
+            ["protocol_version"] = 2,
             ["kind"] = "end",
             ["request_id"] = requestId,
         };
@@ -475,7 +475,7 @@ static class YonStream
     static JsonObject Envelope(string requestId, string code, string message) =>
         new()
         {
-            ["protocol_version"] = 1,
+            ["protocol_version"] = 2,
             ["kind"] = "response",
             ["request_id"] = requestId,
             ["status"] = 500,
@@ -614,7 +614,7 @@ public sealed class SocketSession
 
     private void Write(JsonObject frame)
     {
-        frame["protocol_version"] = 1;
+        frame["protocol_version"] = 2;
         frame["request_id"] = Id;
         YonSocket.WriteFrame(frame.ToJsonString());
     }
@@ -1041,7 +1041,7 @@ static class Yon
             await Serve(YonSocket.Framed() ? YonSocket.ReadFrame() : Console.In.ReadToEnd(), 0);
             return;
         }
-        YonSocket.WriteFrame("{\"protocol_version\":1,\"kind\":\"ready\"}");
+        YonSocket.WriteFrame("{\"protocol_version\":2,\"kind\":\"ready\"}");
         while (YonSocket.ReadRequestFrame() is string raw)
         {
             var readMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;

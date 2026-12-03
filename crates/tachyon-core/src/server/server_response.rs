@@ -208,7 +208,7 @@ mod tests {
 
     fn answer(data: &str) -> HandlerResponse {
         HandlerResponse {
-            protocol_version: 1,
+            protocol_version: 2,
             kind: HandlerResponseKind::Response,
             request_id: String::from("binary"),
             status: 200,

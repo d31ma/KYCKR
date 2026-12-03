@@ -665,7 +665,7 @@ final class SocketSession {
 
     private void write(java.util.Map<String, Object> fields) throws java.io.IOException {
         var frame = new java.util.HashMap<String, Object>(fields);
-        frame.put("protocol_version", 1);
+        frame.put("protocol_version", 2);
         frame.put("request_id", id);
         YonSocket.writeFrame(Json.stringify(frame));
     }
@@ -707,7 +707,7 @@ final class YonStream {
         body.put("encoding", "utf8");
         body.put("data", Json.stringify(value));
         var frame = new java.util.LinkedHashMap<String, Object>();
-        frame.put("protocol_version", 1);
+        frame.put("protocol_version", 2);
         frame.put("kind", "event");
         frame.put("request_id", requestId);
         frame.put("body", body);
@@ -730,7 +730,7 @@ final class YonStream {
 
     private static byte[] end(String requestId) {
         var frame = new java.util.LinkedHashMap<String, Object>();
-        frame.put("protocol_version", 1);
+        frame.put("protocol_version", 2);
         frame.put("kind", "end");
         frame.put("request_id", requestId);
         return Json.stringify(frame).getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -742,7 +742,7 @@ final class YonStream {
         error.put("message", message);
         error.put("retryable", false);
         var frame = new java.util.LinkedHashMap<String, Object>();
-        frame.put("protocol_version", 1);
+        frame.put("protocol_version", 2);
         frame.put("kind", "response");
         frame.put("request_id", requestId);
         frame.put("status", 500);
@@ -1211,7 +1211,7 @@ final class Yon {
     }
 
     private static void serveWarm() throws java.io.IOException {
-        YonSocket.writeFrame("{\"protocol_version\":1,\"kind\":\"ready\"}");
+        YonSocket.writeFrame("{\"protocol_version\":2,\"kind\":\"ready\"}");
         while (true) {
             String raw = YonSocket.readWarmFrame();
             if (raw == null) {

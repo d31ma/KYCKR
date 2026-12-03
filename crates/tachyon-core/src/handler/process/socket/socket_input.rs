@@ -18,19 +18,19 @@ impl SocketInput {
     fn frame_value(&self, request_id: &str) -> Value {
         match self {
             Self::Message(data) => json!({
-                "protocol_version": 1,
+                "protocol_version": 2,
                 "kind": "message",
                 "request_id": request_id,
                 "body": { "encoding": "utf8", "data": data },
             }),
             Self::Sessions(ids) => json!({
-                "protocol_version": 1,
+                "protocol_version": 2,
                 "kind": "sessions",
                 "request_id": request_id,
                 "sessions": ids,
             }),
             Self::Close => json!({
-                "protocol_version": 1,
+                "protocol_version": 2,
                 "kind": "close",
                 "request_id": request_id,
             }),

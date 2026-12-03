@@ -665,7 +665,7 @@ mod tests {
         assert_eq!(body.len(), 6821);
         assert_eq!(
             hex_digest(Sha256::digest(&body)),
-            "34e8cfaff35d657e684686421cddf4a69c2b231fd7b9fd6e0de7bb1e847d3f80"
+            "0bc65c3435c07205b7a9b2f55dc38b21878302493ff98b21796b129e39f3bd0a"
         );
     }
 

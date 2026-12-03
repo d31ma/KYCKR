@@ -154,7 +154,7 @@ impl DirectResponse {
         }
         let error = Self::unhandled_error(self.unhandled);
         HandlerResponse {
-            protocol_version: 1,
+            protocol_version: HandlerResponse::PROTOCOL_VERSION,
             kind: HandlerResponseKind::Response,
             request_id: String::from(request_id),
             status: self.status,

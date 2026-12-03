@@ -256,14 +256,14 @@ class WarmRequest {
   }
 
   static announceReady() {
-    const payload = Buffer.from(JSON.stringify({ protocol_version: 1, kind: 'ready' }), 'utf8')
+    const payload = Buffer.from(JSON.stringify({ protocol_version: 2, kind: 'ready' }), 'utf8')
     const prefix = Buffer.allocUnsafe(4)
     prefix.writeUInt32BE(payload.length)
     void writeOutput(Buffer.concat([prefix, payload])).catch(() => process.exit(74))
   }
 
   static endFrame(requestId) {
-    const payload = Buffer.from(JSON.stringify({ protocol_version: 1, kind: 'end', request_id: requestId }), 'utf8')
+    const payload = Buffer.from(JSON.stringify({ protocol_version: 2, kind: 'end', request_id: requestId }), 'utf8')
     const prefix = Buffer.allocUnsafe(4)
     prefix.writeUInt32BE(payload.length)
     return Buffer.concat([prefix, payload])
@@ -342,7 +342,7 @@ function writeOutput(chunk) {
 
 function serializationFailure(message) {
   return Buffer.from(JSON.stringify({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'response',
     request_id: RunnerState.activeRequest?.request_id ?? 'adapter_error',
     status: 500,
@@ -384,7 +384,7 @@ async function writeEvent(requestId, value) {
     return false
   }
   const payload = Buffer.from(JSON.stringify({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'event',
     request_id: requestId,
     body: { encoding: 'utf8', data },
@@ -437,7 +437,7 @@ async function streamEvents(requestId, iterable) {
 
 function failure(requestId, code, message, status = 500) {
   writeFrame({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'response',
     request_id: requestId,
     status,
@@ -467,7 +467,7 @@ class CheckRejection {
 
   static answer(requestId, violations) {
     writeFrame({
-      protocol_version: 1,
+      protocol_version: 2,
       kind: 'response',
       request_id: requestId,
       status: CheckRejection.status,
@@ -674,7 +674,7 @@ class SocketConnection {
   }
 
   async write(frame) {
-    const payload = Buffer.from(JSON.stringify({ protocol_version: 1, request_id: this.requestId, ...frame }), 'utf8')
+    const payload = Buffer.from(JSON.stringify({ protocol_version: 2, request_id: this.requestId, ...frame }), 'utf8')
     if (payload.length > ProtocolLimits.maxFrameBytes) throw new Error('The socket message is too large.')
     const prefix = Buffer.allocUnsafe(4)
     prefix.writeUInt32BE(payload.length)
@@ -756,7 +756,7 @@ globalThis.YonSocket = Object.freeze({ run: YonSocket.run })
 async function writeResult(request, result) {
   if (result instanceof Response) {
     writeFrame({
-      protocol_version: 1,
+      protocol_version: 2,
       kind: 'response',
       request_id: request.request_id,
       ...await YonHttp.frame(result),
@@ -772,7 +772,7 @@ async function writeResult(request, result) {
     return
   }
   writeFrame({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'response',
     request_id: request.request_id,
     status: 200,
@@ -849,7 +849,7 @@ async function invoke(request) {
 }
 
 function accept(envelope) {
-  if (!envelope || envelope.protocol_version !== 1) process.exit(70)
+  if (!envelope || envelope.protocol_version !== 2) process.exit(70)
   if (envelope.kind === 'cancel') {
     if (RunnerState.activeRequest && envelope.request_id === RunnerState.activeRequest.request_id) {
       RunnerState.cancelled = true

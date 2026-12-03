@@ -324,7 +324,7 @@ function YonWarm.enabled()
 end
 
 function YonWarm.serve(program)
-  YonFrames.write('{"protocol_version":1,"kind":"ready"}')
+  YonFrames.write('{"protocol_version":2,"kind":"ready"}')
   while true do
     local request = YonInput.decode(YonWarm.read())
     if request.operation == YonWarm.SOCKET_OPEN then
@@ -432,7 +432,7 @@ function SocketSession.read_message(data)
 end
 
 function SocketSession:write(frame)
-  frame.protocol_version = 1
+  frame.protocol_version = 2
   frame.request_id = self.id
   YonFrames.write(YonJson.encode(frame))
 end
@@ -561,7 +561,7 @@ function YonStream.finish(output, request_id)
     output:flush()
     os.exit(0)
   end
-  YonStream.frame(output, YonJson.encode({ protocol_version = 1, kind = "end", request_id = request_id }))
+  YonStream.frame(output, YonJson.encode({ protocol_version = 2, kind = "end", request_id = request_id }))
 end
 
 function YonStream.event(output, request_id, event)
@@ -570,7 +570,7 @@ function YonStream.event(output, request_id, event)
     YonStream.failure(output, request_id, "KY2203", YonJson.NOT_SERIALIZABLE)
   end
   local payload = YonJson.encode({
-    protocol_version = 1,
+    protocol_version = 2,
     kind = "event",
     request_id = request_id,
     body = { encoding = "utf8", data = data },
@@ -583,7 +583,7 @@ end
 
 function YonStream.failure(output, request_id, code, message)
   YonStream.frame(output, YonJson.encode({
-    protocol_version = 1,
+    protocol_version = 2,
     kind = "response",
     request_id = request_id,
     status = 500,

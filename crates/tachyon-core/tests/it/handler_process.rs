@@ -1729,7 +1729,7 @@ export class Handler {
     }
     if (mode === 'mismatch') {
       const payload = Buffer.from(JSON.stringify({
-        protocol_version: 1,
+        protocol_version: 2,
         kind: 'response',
         request_id: 'another_request',
         status: 200,

@@ -1614,7 +1614,7 @@ impl YonSocket {
     }
 
     fn payload(request_id: &str, mut fields: Vec<(String, Json)>) -> Vec<u8> {
-        fields.push((String::from("protocol_version"), Json::from(1_i64)));
+        fields.push((String::from("protocol_version"), Json::from(2_i64)));
         fields.push((String::from("request_id"), Json::from(request_id)));
         Json::Map(fields).write().into_bytes()
     }
@@ -1750,7 +1750,7 @@ impl YonWarm {
     fn serve(
         environment: &std::collections::BTreeMap<std::ffi::OsString, std::ffi::OsString>,
     ) -> ! {
-        let _ = YonSocket::write_payload(br#"{"protocol_version":1,"kind":"ready"}"#);
+        let _ = YonSocket::write_payload(br#"{"protocol_version":2,"kind":"ready"}"#);
         while let Some(raw) = Self::read_request() {
             Self::answer(&raw, environment.clone());
         }

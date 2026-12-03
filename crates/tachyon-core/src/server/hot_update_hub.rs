@@ -187,7 +187,7 @@ impl HotUpdateHub {
     ) {
         self.remember_build_id(build_id.as_ref());
         let sequence = self.sequence.fetch_add(1, Ordering::AcqRel) + 1;
-        let update = HotUpdate::v1(
+        let update = HotUpdate::v2(
             sequence,
             kind,
             build_id.or_else(|| self.build_id()),
@@ -240,7 +240,7 @@ impl HotUpdateHub {
         if sequence == 0 {
             return None;
         }
-        let update = HotUpdate::v1(
+        let update = HotUpdate::v2(
             sequence,
             HotUpdateKind::Reload,
             self.build_id(),

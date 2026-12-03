@@ -798,7 +798,7 @@ fn diagnostics_are_stable_in_human_and_json_formats() {
     assert!(!json.status.success());
     let report: serde_json::Value =
         serde_json::from_slice(&json.stderr).expect("diagnostic output should be JSON");
-    assert_eq!(report["contract_version"], 1);
+    assert_eq!(report["contract_version"], 2);
     assert_eq!(report["diagnostics"][0]["code"], "KY1367");
     assert_eq!(
         report["diagnostics"][0]["spans"][0]["file"],

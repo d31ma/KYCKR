@@ -33,8 +33,8 @@ impl SocketOutput {
     fn check_owner(frame: &Value, request_id: &str) -> Result<(), Failure> {
         let version = frame.get("protocol_version").and_then(Value::as_u64);
         let owner = frame.get("request_id").and_then(Value::as_str);
-        if version != Some(1) || owner != Some(request_id) {
-            return Err(Self::failure("A socket frame breaks Handler Protocol v1."));
+        if version != Some(2) || owner != Some(request_id) {
+            return Err(Self::failure("A socket frame breaks Handler Protocol v2."));
         }
         Ok(())
     }

@@ -2128,7 +2128,7 @@ async fn assert_watched_source_recovery(port: u16, source: &Path, updates: &mut 
 
     write(source, "<main><logic :else>orphan</logic></main>");
     let diagnostics = read_until(updates, r#""kind":"diagnostics""#).await;
-    assert!(diagnostics.contains(r#""contract_version":1"#));
+    assert!(diagnostics.contains(r#""contract_version":2"#));
     assert!(diagnostics.contains("KY"), "{diagnostics}");
     let shown = get(port, "/.tachyon/diagnostics").await;
     assert!(shown.contains("\"code\":\"KY"), "{shown}");
