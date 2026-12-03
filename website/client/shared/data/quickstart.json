@@ -8,13 +8,13 @@
   {
     "number": "02",
     "title": "Create",
-    "command": "ty init my-app && cd my-app",
+    "command": "yckr --k init my-app && cd my-app",
     "note": "Creates a page, two components, a service and a controller. Each one goes in its own folder."
   },
   {
     "number": "03",
     "title": "Serve",
-    "command": "ty preview",
+    "command": "yckr --k preview",
     "note": "Rebuilds the sources you change. Some changes can use a hot update: the page updates in place and keeps its declared state. Other changes reload the page."
   }
 ]

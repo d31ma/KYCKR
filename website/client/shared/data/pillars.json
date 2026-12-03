@@ -1,11 +1,11 @@
 [
   {
     "title": "One binary",
-    "body": "The `ty` command is one program file. Your application still needs the toolchain (the compiler and tools) for each language it uses. C# web services include the .NET browser runtime, and Go web services include the Go runtime."
+    "body": "The `yckr --k` command runs one program file. Your application still needs the toolchain (the compiler and tools) for each language it uses. C# web services include the .NET browser runtime, and Go web services include the Go runtime."
   },
   {
     "title": "Six targets",
-    "body": "A target is a place where your app runs. Build for the browser, macOS, Windows, Linux, Android and iOS from one project with `ty build --target`."
+    "body": "A target is a place where your app runs. Build for the browser, macOS, Windows, Linux, Android and iOS from one project with `yckr --k build --target`."
   },
   {
     "title": "Clear routing",

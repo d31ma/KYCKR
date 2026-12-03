@@ -5,7 +5,7 @@
   },
   {
     "question": "What do I have to install?",
-    "answer": "The `ty` binary (one program file). It creates new projects, compiles, bundles and packages your app. `ty preview` is the development server for both KWYCKR and KYCKR. You also need the toolchain (the compiler and tools) for each language you use, and only for those languages. `ty doctor` shows which of those toolchains your machine already has."
+    "answer": "The `yckr --k` command (one program file). It creates new projects, compiles, bundles and packages your app. `yckr --k preview` is the development server for both KWYCKR and KYCKR. You also need the toolchain (the compiler and tools) for each language you use, and only for those languages. `yckr --k doctor` shows which of those toolchains your machine already has."
   },
   {
     "question": "How does the same source become a native application?",
