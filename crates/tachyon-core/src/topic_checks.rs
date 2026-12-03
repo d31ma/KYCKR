@@ -1,6 +1,5 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::annotation_rules::AnnotationRules;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::Realm;

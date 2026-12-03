@@ -11,7 +11,6 @@ use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
-use yckr_core::event_method::{EventMethod, EventParameter};
 use yckr_core::failure::diagnostic;
 use yckr_core::sorted_json::SortedJson;
 

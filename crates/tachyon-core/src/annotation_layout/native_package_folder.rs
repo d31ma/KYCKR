@@ -1,7 +1,6 @@
 use super::NativeModuleVendor;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::annotation_rules::AnnotationRules;
 use std::ffi::OsStr;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};

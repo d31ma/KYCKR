@@ -1,4 +1,4 @@
-use super::{Model, ModelField, Record, Shape, TypeText};
+use super::{Model, Record, Shape, TypeText};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use yckr_core::ascii_name::AsciiName;

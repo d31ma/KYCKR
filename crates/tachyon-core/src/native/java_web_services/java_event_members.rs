@@ -5,7 +5,7 @@ use super::java_value_type::JavaValueType;
 use crate::Failure;
 use crate::events::{EventListener, EventModule, EventType};
 use std::path::Path;
-use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::event_method::EventMethod;
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct JavaEventMembers<'a> {

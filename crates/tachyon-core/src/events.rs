@@ -1,17 +1,15 @@
 use crate::Failure;
 use crate::route_types::{ModelTable, RouteTypes, TypeText};
-use serde::Serialize;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::Path;
 pub(crate) use yckr_core::event_listener::EventListener;
-use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::event_method::EventMethod;
 pub(crate) use yckr_core::event_resource::EventResource;
 pub(crate) use yckr_core::event_stream::EventStream;
 pub(crate) use yckr_core::event_timer::EventTimer;
 pub(crate) use yckr_core::event_type::{EventType, failure};
-use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::shape::Shape;
 
 #[cfg(test)]

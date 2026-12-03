@@ -5,7 +5,7 @@ use crate::go_source::{self, GoMethod};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
-use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::event_method::EventMethod;
 use yckr_core::sorted_json::SortedJson;
 
 #[derive(Default)]

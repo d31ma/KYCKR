@@ -7,7 +7,6 @@ use crate::tac_cpp::{CppFile, CppMember};
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
-use yckr_core::event_method::{EventMethod, EventParameter};
 use yckr_core::failure::diagnostic;
 
 pub(crate) struct ServiceTimers;

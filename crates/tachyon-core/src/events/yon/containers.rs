@@ -1,7 +1,7 @@
 use super::{EventModule, Plan, Write, index, quote};
 use crate::events::{EventListener, EventType};
 use crate::yon::route_calls::RouteCalls;
-use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::event_method::EventMethod;
 use yckr_core::plan::Route;
 use yckr_core::sorted_json::SortedJson;
 

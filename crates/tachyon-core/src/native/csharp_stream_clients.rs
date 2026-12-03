@@ -5,7 +5,6 @@ use crate::Failure;
 use crate::events::{EventModule, EventStream, HeldStreams};
 use crate::project::NativeCompanion;
 use std::path::Path;
-use yckr_core::event_method::{EventMethod, EventParameter};
 use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct CsharpStreamClients;

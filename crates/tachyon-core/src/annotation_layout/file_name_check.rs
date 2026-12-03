@@ -1,7 +1,6 @@
 use super::ClassFileName;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::annotation_rules::AnnotationRules;
 use crate::model_layout::ModelBlocks;
 use std::ffi::OsStr;
 use std::path::{Component, Path};

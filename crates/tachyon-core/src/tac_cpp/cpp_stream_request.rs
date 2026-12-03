@@ -2,7 +2,6 @@ use super::{CppClass, CppFailure, CppMember, CppMemberKind, CppTypeText};
 use crate::Failure;
 use crate::events::{StreamArguments, StreamOptions};
 use std::path::Path;
-use yckr_core::event_method::{EventMethod, EventParameter};
 
 pub(crate) struct CppStreamRequest {
     pub(crate) method: String,
