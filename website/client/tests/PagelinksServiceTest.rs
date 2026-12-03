@@ -10,7 +10,7 @@ impl PagelinksServiceTest {
     fn testEditHrefPointsAtTheSourceItWasGiven(&self) {
         let links = PagelinksService { source: String::from("website/content/features/routing/feature.json"), path: String::new() };
         Assert::equals_with_message(
-            "https://github.com/d31ma/TACHYON/edit/main/website/content/features/routing/feature.json",
+            "https://github.com/d31ma/KYCKR/edit/develop/website/content/features/routing/feature.json",
             links.edit_href(),
             "edit links the source it was given",
         );
@@ -24,7 +24,7 @@ impl PagelinksServiceTest {
     fn testReportHrefNamesThePageInTheIssueTitle(&self) {
         let links = PagelinksService { source: String::new(), path: String::from("/docs/routing") };
         Assert::equals_with_message(
-            "https://github.com/d31ma/TACHYON/issues/new?title=Docs%3A%20%2Fdocs%2Frouting",
+            "https://github.com/d31ma/KYCKR/issues/new?title=Docs%3A%20%2Fdocs%2Frouting",
             links.report_href(),
             "the issue title names the page, encoded",
         );
