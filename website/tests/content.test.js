@@ -87,7 +87,7 @@ class RunFiles {
   static testUnit = { name: 'server/tests/EventServiceTest.py', code: '@Test(EventTestSetup)\nclass EventServiceTest: pass' }
 }
 
-describe('examples the live runner does not have show no live run', () => {
+describe('examples that need FYLO or check their test units are marked recorded only', () => {
   test('every runnable file of an example whose settings use FYLO is recorded only, because it needs FYLO', () => {
     const example = SiteContent.withRecordedOnlyRuns({ files: [RunFiles.fyloSettings, RunFiles.controller, RunFiles.service] })
     expect(example.files).toEqual([RunFiles.fyloSettings, { ...RunFiles.controller, recordedOnly: 'fylo' }, RunFiles.service])
@@ -108,7 +108,7 @@ describe('examples the live runner does not have show no live run', () => {
     expect(counts).toEqual({ fylo: 13, tests: 4 })
   })
 
-  test('an example with other settings keeps its live runs', () => {
+  test('an example with other settings has no recorded-only mark', () => {
     const example = { files: [RunFiles.sqliteSettings, RunFiles.controller] }
     expect(SiteContent.withRecordedOnlyRuns(example)).toBe(example)
   })
