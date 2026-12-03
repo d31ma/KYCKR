@@ -31,13 +31,13 @@ tac.application
   honored: the app's identity, window and menus
 
 tac.application.id
-  adapted: tac.application.id becomes the Windows assembly identity name with each dot changed to a hyphen. A --release build also makes it the MSIX package name, with every character other than a letter, digit, dot or hyphen changed to a hyphen; an id that is then shorter than 3 or longer than 50 characters stops the release build (TY1601). C# service storage and the telemetry file use it as written.
+  adapted: tac.application.id becomes the Windows assembly identity name with each dot changed to a hyphen. A --release build also makes it the MSIX package name, with every character other than a letter, digit, dot or hyphen changed to a hyphen; an id that is then shorter than 3 or longer than 50 characters stops the release build (KY1601). C# service storage and the telemetry file use it as written.
 
 tac.application.version
-  honored: the executable's file and product version, the manifest assemblyIdentity and, with --release, the MSIX package version; a version that is not one to three numbers up to 65535 stops the build (TY1601)
+  honored: the executable's file and product version, the manifest assemblyIdentity and, with --release, the MSIX package version; a version that is not one to three numbers up to 65535 stops the build (KY1601)
 
 tac.application.build
-  honored: the fourth number of the executable's file version and, with --release, of the MSIX package version; a build above 65535 stops the build (TY1601)
+  honored: the fourth number of the executable's file version and, with --release, of the MSIX package version; a build above 65535 stops the build (KY1601)
 
 tac.application.minimumSystem
   adapted: On Windows, tac.application.minimumSystem.windows is the WebView2 Runtime version (118.0 unless set, the first with CSS @scope for component styles; 119.0 with a Dart or Kotlin web service, which WebView2 119 runs with the JavaScript exception tag Dart imports; 137.0 with a Java web service, whose TeaVM WebAssembly also needs exception references; ADR 0108, ADR 0083). The app checks it when it starts and explains a missing or older runtime instead of opening a blank window.
@@ -259,7 +259,7 @@ Window menu
   adapted: The Windows Window menu has Minimize and Maximize, with no shortcuts.
 
 menu shortcuts with control
-  adapted: A shortcut with control gets Ctrl on Windows, like command. Shortcuts that then collide stop the build (TY1601).
+  adapted: A shortcut with control gets Ctrl on Windows, like command. Shortcuts that then collide stop the build (KY1601).
 
 page accessibility (roles and names through the system accessibility API)
   honored: the pages reach UI Automation through WebView2, with Edit, Button, Hyperlink, Text and Heading roles (AX2, SD1)

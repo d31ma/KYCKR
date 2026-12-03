@@ -37,7 +37,7 @@ tac.application.version
   honored: versionName
 
 tac.application.build
-  honored: versionCode; a build above 2100000000 stops the build (TY1601)
+  honored: versionCode; a build above 2100000000 stops the build (KY1601)
 
 tac.application.minimumSystem
   adapted: On Android, tac.application.minimumSystem.android is the minSdk API level (26 to 35). Dart web services need Android System WebView 119 (WebAssembly garbage collection and the JavaScript exception tag), Java web services need WebView 137 (exception references, ADR 0083), and component styles need WebView 118 for CSS @scope; Google Play updates the web view apart from Android, so neither need raises the API level (ADR 0108). The host bridge needs a System WebView with WEB_MESSAGE_LISTENER; the app checks for it at startup and shows a refusal page naming the installed WebView instead of loading a page without native calls. scripts/android/web-view-refusal-test.mjs saw the refusal on an Android 8.0 (API 26) emulator with WebView 58.0.3029.125, and the app opened normally on an API 35 emulator with WebView 124 (GP2). A Java page service and a Java page program ran on an Android 17 (API 37) emulator with WebView 145 (MA9).
@@ -145,7 +145,7 @@ tac.storage.blobs
   run owed: the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134); still to run: a Blobs service that passes the quota in the built app
 
 tac.browserApis microphone
-  adapted: The build adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; a microphone grant without a reason stops the build (TY1601). The WebView host grants RESOURCE_AUDIO_CAPTURE only to the app's own pages and only after the runtime permission, with the reason as its rationale (ADR 0129). A capture on the emulator is still to run.
+  adapted: The build adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; a microphone grant without a reason stops the build (KY1601). The WebView host grants RESOURCE_AUDIO_CAPTURE only to the app's own pages and only after the runtime permission, with the reason as its rationale (ADR 0129). A capture on the emulator is still to run.
 
 tac.browserApis screen
   adapted: The Android WebView has no getDisplayMedia, so Media.supported("screen") answers false and captureScreen answers MediaFailed with reason unsupported; phones share screens later (ADR 0129).
@@ -196,7 +196,7 @@ tac.outgoing
   adapted: The Android app lets page requests reach the hosts in tac.outgoing.hosts over https only: the platform refuses cleartext http and ws. It asks for the INTERNET permission only when the list names a host. On the Android 15 emulator, connect-src refused a page fetch to a host outside the list, and that host saw no request (MA3, scripts/android/page-checks-test.mjs).
 
 tac.media
-  run owed: tac.media.background adds a foreground service of type microphone (and camera when granted) with FOREGROUND_SERVICE permissions, and tac.media.callNotice becomes its ongoing notification (required, TY1601); Media.callActive sets MODE_IN_COMMUNICATION and starts or stops the service, and the host lists and chooses communication devices (ADR 0129); still to run: a call on an Android phone with the screen off
+  run owed: tac.media.background adds a foreground service of type microphone (and camera when granted) with FOREGROUND_SERVICE permissions, and tac.media.callNotice becomes its ongoing notification (required, KY1601); Media.callActive sets MODE_IN_COMMUNICATION and starts or stops the service, and the host lists and chooses communication devices (ADR 0129); still to run: a call on an Android phone with the screen off
 
 tac.recorder
   run owed: the page records with MediaRecorder in the web view on https://appassets.tachyon.local (one AudioContext mix, a 1280x720 canvas for the chosen video) and writes the file through the save picker or the private file system (ADR NNNN); still to run: a recording made in the built app and opened in a normal player; the native save dialog comes in slice M5b
@@ -259,7 +259,7 @@ Window menu
   not applicable: The system owns the Android window.
 
 menu shortcuts with control
-  adapted: A shortcut with control gets Ctrl on Android, like command. Shortcuts that then collide stop the build (TY1601).
+  adapted: A shortcut with control gets Ctrl on Android, like command. Shortcuts that then collide stop the build (KY1601).
 
 page accessibility (roles and names through the system accessibility API)
   honored: the web view's accessibility tree, which TalkBack reads; on the Android 15 emulator scripts/android/accessibility-test.mjs read the heading, image, text field, button and link by class and name through UiAutomation, ran ATF-style checks, and typed into the field, pressed the button and opened the link through it (AX1)

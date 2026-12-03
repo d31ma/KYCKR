@@ -34,13 +34,13 @@ tac.application.id
   honored: CFBundleIdentifier
 
 tac.application.version
-  honored: CFBundleShortVersionString; a version that is not one to three numbers stops the build (TY1601)
+  honored: CFBundleShortVersionString; a version that is not one to three numbers stops the build (KY1601)
 
 tac.application.build
   honored: CFBundleVersion
 
 tac.application.minimumSystem
-  honored: MinimumOSVersion and the swiftc target (17.4 unless set, the first with CSS @scope for component styles; 18.2 with a Kotlin web service; 18.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag; ADR 0108, ADR 0083, ADR 0033); a value below that floor stops the build (TY1601). On the iOS 17.4 and 18.2 simulator runtimes (MA5) the main gate passed and Go and linked Rust services kept their component style inside the component; a Kotlin app at 18.2 answered on 18.2 and was refused at install on 17.4, a Java app at 18.4 was refused on 18.2, and a Dart app found no WebAssembly.JSTag on 18.2, which moved Dart to 18.4. Java and Dart page programs built at 18.4 ran on the iOS 26.5 simulator (MA8); no iOS 18.4 runtime can be fetched, so a run at the 18.4 floor itself is left to the developer
+  honored: MinimumOSVersion and the swiftc target (17.4 unless set, the first with CSS @scope for component styles; 18.2 with a Kotlin web service; 18.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag; ADR 0108, ADR 0083, ADR 0033); a value below that floor stops the build (KY1601). On the iOS 17.4 and 18.2 simulator runtimes (MA5) the main gate passed and Go and linked Rust services kept their component style inside the component; a Kotlin app at 18.2 answered on 18.2 and was refused at install on 17.4, a Java app at 18.4 was refused on 18.2, and a Dart app found no WebAssembly.JSTag on 18.2, which moved Dart to 18.4. Java and Dart page programs built at 18.4 ran on the iOS 26.5 simulator (MA8); no iOS 18.4 runtime can be fetched, so a run at the 18.4 floor itself is left to the developer
 
 tac.application.links
   adapted: tac.application.links: the iOS app claims the listed schemes in Info.plist and opens their links at their route, or at start_url when the route is unknown. With TAC_APPLE_TEAM_ID set, the app claims the listed hosts with applinks: entries and opens their universal links at their route: a simulator build opened links from a hosted domain on a cold start and while running (LINKS). A --device or --release build needs a profile with the Associated Domains capability; no signed build has opened one on a device yet.
@@ -145,13 +145,13 @@ tac.storage.blobs
   run owed: the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134); still to run: a Blobs service that passes the quota in the built app
 
 tac.browserApis microphone
-  adapted: The reason becomes NSMicrophoneUsageDescription; a microphone grant without a reason stops the build (TY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds, and the web view plays media inline (ADR 0129). WKWebView's secure context and capture on iOS are not probed yet: simulator boots are held on this Mac, so a run on a phone is still owed.
+  adapted: The reason becomes NSMicrophoneUsageDescription; a microphone grant without a reason stops the build (KY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds, and the web view plays media inline (ADR 0129). WKWebView's secure context and capture on iOS are not probed yet: simulator boots are held on this Mac, so a run on a phone is still owed.
 
 tac.browserApis screen
   adapted: The iOS WKWebView has no getDisplayMedia, so Media.supported("screen") answers false and captureScreen answers MediaFailed with reason unsupported; phones share screens later (ADR 0129).
 
 tac.browserApis camera
-  adapted: The host answers CodeScanner itself with AVFoundation and the Vision framework in a full-screen native view (ADR 0130). The reason becomes NSCameraUsageDescription; a camera grant without a reason stops the build (TY1601). The simulator has no camera, so supported answers false there.
+  adapted: The host answers CodeScanner itself with AVFoundation and the Vision framework in a full-screen native view (ADR 0130). The reason becomes NSCameraUsageDescription; a camera grant without a reason stops the build (KY1601). The simulator has no camera, so supported answers false there.
 
 tac.browserApis peers
   run owed: the page uses the web view's own RTCPeerConnection; Peers.supported answers whether the WKWebView has it on the tachyon-app:// scheme, and open refuses with unsupported where it does not (ADR 0140); still to run: a Peers connection between two data channels in the iOS app
@@ -301,7 +301,7 @@ development code signing
   honored: a simulator app is signed ad hoc, and a --device build with the Apple Development certificate that its provisioning profile names
 
 release packaging
-  run owed: yckr --kw bundle --release builds an .ipa for App Store Connect, signed with the App Store profile that TAC_IOS_PROVISIONING_PROFILE names and its keychain certificate, and --device builds one for a registered iPhone or iPad; the team comes from TAC_APPLE_TEAM_ID. Other builds run in the simulator; still to run: a --release build with an App Store profile and an install on an iOS 17.4 or later device; a --device build was signed and checked on a Mac, and the App Store Connect upload is outside yckr (ADR 0104)
+  run owed: yckr --kw bundle --release builds an .ipa for App Store Connect, signed with the App Store profile that TAC_IOS_PROVISIONING_PROFILE names and its keychain certificate, and --device builds one for a registered iPhone or iPad; the team comes from TAC_APPLE_TEAM_ID. Other builds run in the simulator; still to run: a --release build with an App Store profile and an install on an iOS 17.4 or later device; a --device build was signed and checked on a Mac, and the App Store Connect upload is outside ty (ADR 0104)
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off

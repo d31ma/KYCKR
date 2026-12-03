@@ -34,7 +34,7 @@ tac.application.id
   adapted: tac.application.id names the .desktop file as written. The GTK application id changes each hyphen to an underscore, and release packages use that id for their desktop file, AppStream metainfo and icon.
 
 tac.application.version
-  adapted: A Linux .desktop file has no application version key, so tac.application.version is written as X-Tachyon-Version. Release packages also use it as the AppStream release and the .deb version, so a release needs a version that starts with a digit (TY1601).
+  adapted: A Linux .desktop file has no application version key, so tac.application.version is written as X-Tachyon-Version. Release packages also use it as the AppStream release and the .deb version, so a release needs a version that starts with a digit (KY1601).
 
 tac.application.build
   adapted: A Linux .desktop file has no build number key, so tac.application.build is written as X-Tachyon-Build. Release packages use it as the .deb revision, after the version.
@@ -259,7 +259,7 @@ Window menu
   adapted: The Linux Window menu has Minimize and Maximize, with no shortcuts.
 
 menu shortcuts with control
-  adapted: A shortcut with control gets Ctrl on Linux, like command. Shortcuts that then collide stop the build (TY1601).
+  adapted: A shortcut with control gets Ctrl on Linux, like command. Shortcuts that then collide stop the build (KY1601).
 
 page accessibility (roles and names through the system accessibility API)
   honored: the web view's AT-SPI tree; scripts/linux/a11y-probe.py checks the window name, menu bar, page roles and names, and activation

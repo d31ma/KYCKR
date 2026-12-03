@@ -34,13 +34,13 @@ tac.application.id
   honored: CFBundleIdentifier
 
 tac.application.version
-  honored: CFBundleShortVersionString; a version that is not one to three numbers stops the build (TY1601)
+  honored: CFBundleShortVersionString; a version that is not one to three numbers stops the build (KY1601)
 
 tac.application.build
   honored: CFBundleVersion
 
 tac.application.minimumSystem
-  honored: LSMinimumSystemVersion and the swiftc target (13.0 unless set; 15.2 with a Kotlin web service; 15.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, ADR 0083, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag, ADR 0033); a value below that floor stops the build (TY1601). Component styles need Safari 17.4 or newer for CSS @scope, and the build notes it (ADR 0108). Dart and Java page services built at 15.4 and a Kotlin one at 15.2 answered a click in the macOS app on macOS 27.2, and a component style stayed inside its component there (MA7)
+  honored: LSMinimumSystemVersion and the swiftc target (13.0 unless set; 15.2 with a Kotlin web service; 15.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, ADR 0083, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag, ADR 0033); a value below that floor stops the build (KY1601). Component styles need Safari 17.4 or newer for CSS @scope, and the build notes it (ADR 0108). Dart and Java page services built at 15.4 and a Kotlin one at 15.2 answered a click in the macOS app on macOS 27.2, and a component style stayed inside its component there (MA7)
 
 tac.application.links
   adapted: tac.application.links: the macOS app claims the listed schemes in Info.plist and opens their links at their route, or at start_url when the route is unknown. A signed --release build whose TAC_MACOS_PROVISIONING_PROFILE has the Associated Domains capability embeds the profile and claims the listed hosts with applinks: entries, and the app opens their universal links at their route; other builds leave links to the hosts in the browser. No signed build has opened a link from a hosted domain yet.
@@ -145,13 +145,13 @@ tac.storage.blobs
   run owed: the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134); still to run: a Blobs service that passes the quota in the built app
 
 tac.browserApis microphone
-  adapted: WKWebView on tachyon-app://bundle is a secure context (probe on macOS 27.2). The reason becomes NSMicrophoneUsageDescription, which also makes WebKit show navigator.mediaDevices, and the build adds the hardened-runtime audio-input entitlement; a microphone grant without a reason stops the build (TY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds (ADR 0129). A capture in a built app on a Mac with a microphone is still to run.
+  adapted: WKWebView on tachyon-app://bundle is a secure context (probe on macOS 27.2). The reason becomes NSMicrophoneUsageDescription, which also makes WebKit show navigator.mediaDevices, and the build adds the hardened-runtime audio-input entitlement; a microphone grant without a reason stops the build (KY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds (ADR 0129). A capture in a built app on a Mac with a microphone is still to run.
 
 tac.browserApis screen
   adapted: WebKit shows the system screen picker for getDisplayMedia; the page checks the screen grant and a click, and macOS asks for the Screen Recording setting (ADR 0129). A share in a built app is still to run.
 
 tac.browserApis camera
-  adapted: The host answers CodeScanner itself with AVFoundation and the Vision framework in a native sheet over the window (ADR 0130). The reason becomes NSCameraUsageDescription and the build adds the hardened-runtime camera entitlement; a camera grant without a reason stops the build (TY1601). Without a camera, supported answers false.
+  adapted: The host answers CodeScanner itself with AVFoundation and the Vision framework in a native sheet over the window (ADR 0130). The reason becomes NSCameraUsageDescription and the build adds the hardened-runtime camera entitlement; a camera grant without a reason stops the build (KY1601). Without a camera, supported answers false.
 
 tac.browserApis peers
   honored: WKWebView's own RTCPeerConnection on tachyon-app://; WKWebView hides host candidates, so two connections in the built app connected through a local TURN relay with relayOnly and carried 65,536 bytes on an ordered channel (scripts/native/peers-macos-test.mjs, ADR 0140)
