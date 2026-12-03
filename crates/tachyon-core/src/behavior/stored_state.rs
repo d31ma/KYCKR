@@ -1,5 +1,6 @@
 use super::{Input, Marker};
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -171,7 +172,7 @@ impl StoredState {
         let portable = path.to_string_lossy().replace('\\', "/");
         let line = source[..at.min(source.len())].matches('\n').count() + 1;
         Failure::one(diagnostic(
-            1306,
+            KyckrCode::of(1306),
             format!(
                 "The field `{written}` uses a `$` prefix to keep its value, and Tac no longer reads that prefix. Write `@{marker}` on the line above and name the field `{bare}` ({portable}:{line})"
             ),

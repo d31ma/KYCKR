@@ -2,6 +2,7 @@ use super::{
     after_declaration_keyword, class_body_named, closing_parenthesis, rust_field_declarations,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::unicode_name::UnicodeName;
@@ -165,7 +166,7 @@ impl KotlinHeader {
 
     fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(&path.to_string_lossy(), 0, 1),

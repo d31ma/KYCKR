@@ -120,7 +120,7 @@ impl PageLayout {
             .into_iter()
             .find(|(found, _, _)| *found)
             .map(|(_, problem, action)| {
-                let problem = format!("ty bundle refuses this page's markup (TY1309). {problem}");
+                let problem = format!("ty bundle refuses this page's markup (KY1309). {problem}");
                 ManualStep::new(&page.view, problem, action)
             })
     }
@@ -129,7 +129,7 @@ impl PageLayout {
         let view = page.component.view();
         let tag = page.component.tag();
         let note = format!(
-            "Moved the page's markup into {view} and placed <{tag} /> in the page; a page only composes components (TY1309, ADR 0029)."
+            "Moved the page's markup into {view} and placed <{tag} /> in the page; a page only composes components (KY1309, ADR 0029)."
         );
         [
             FileChange::whole(&view, String::new(), &page.source, &note),
@@ -296,7 +296,7 @@ impl PageLayout {
         ManualStep::new(
             &page.view,
             format!(
-                "ty bundle refuses what this page folder holds (TY1309), and '{}' already exists.",
+                "ty bundle refuses what this page folder holds (KY1309), and '{}' already exists.",
                 page.component.view().trim_end_matches("/tac.html")
             ),
             format!(
@@ -309,7 +309,7 @@ impl PageLayout {
     fn style_step(page: &PageSources, problem: &str) -> ManualStep {
         ManualStep::new(
             &page.component.page_file(PageSources::STYLE),
-            format!("A page folder holds only tac.html (TY1309). {problem}"),
+            format!("A page folder holds only tac.html (KY1309). {problem}"),
             format!(
                 "Move document colours, fonts and resets to client/shared/styles/ and list the file in tac.styles; move the rest beside the component that holds its markup, such as {}.",
                 page.component.style()

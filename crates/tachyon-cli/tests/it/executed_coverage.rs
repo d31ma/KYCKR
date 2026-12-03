@@ -634,7 +634,7 @@ fn named_method_fails_and_called_method_passes(realm_and_extension: (&str, &str)
         named.report
     );
     assert!(
-        named.report.contains("TY2022"),
+        named.report.contains("KY2022"),
         "{}: {}",
         case.label(),
         named.report
@@ -710,7 +710,7 @@ fn preview_shows_a_method_no_case_called_after_running_the_tests_itself() {
         "{}",
         refused.report
     );
-    assert!(refused.report.contains("TY2023"), "{}", refused.report);
+    assert!(refused.report.contains("KY2023"), "{}", refused.report);
 }
 
 #[test]
@@ -783,7 +783,7 @@ fn preview_rechecks_stale_calls_and_shows_newly_uncovered_methods() {
         .expect("old record time");
     let refused = CoverageProject::preview(root.path());
     assert!(!refused.passed, "{}", refused.report);
-    assert!(refused.report.contains("TY2023"), "{}", refused.report);
+    assert!(refused.report.contains("KY2023"), "{}", refused.report);
     assert!(
         refused.report.contains("Tachyon preview ready"),
         "{}",
@@ -801,7 +801,7 @@ fn preview_shows_failed_tests_even_when_they_called_every_method() {
     CoverageProject::preview_files(root.path());
     let refused = CoverageProject::preview(root.path());
     assert!(!refused.passed, "{}", refused.report);
-    assert!(refused.report.contains("TY2020"), "{}", refused.report);
+    assert!(refused.report.contains("KY2020"), "{}", refused.report);
     assert!(
         refused
             .report
@@ -825,7 +825,7 @@ fn preview_does_not_accept_a_fresh_record_from_a_failed_explicit_test_run() {
     CoverageProject::preview_files(root.path());
     let tested = CoverageProject::test(root.path());
     assert!(!tested.passed, "{}", tested.report);
-    assert!(tested.report.contains("TY2020"), "{}", tested.report);
+    assert!(tested.report.contains("KY2020"), "{}", tested.report);
     let record = tachyon_core::method_coverage::RecordedCalls::read(root.path()).expect("record");
     assert_eq!(
         record.first_case("server", "CounterService.total"),
@@ -834,7 +834,7 @@ fn preview_does_not_accept_a_fresh_record_from_a_failed_explicit_test_run() {
     assert!(tachyon_core::method_coverage::RecordedCalls::read_current(root.path()).is_none());
     let refused = CoverageProject::preview(root.path());
     assert!(!refused.passed, "{}", refused.report);
-    assert!(refused.report.contains("TY2020"), "{}", refused.report);
+    assert!(refused.report.contains("KY2020"), "{}", refused.report);
     assert!(
         refused.report.contains("Tachyon preview ready"),
         "{}",

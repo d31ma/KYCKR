@@ -793,7 +793,7 @@ final class YonStream {
       });
 
   static yon_async.Future<void> failure(String requestId) =>
-      _frame(requestId, _error(requestId, 'TY2204', 'The handler stream failed.'));
+      _frame(requestId, _error(requestId, 'KY2204', 'The handler stream failed.'));
 
   static yon_async.Future<void> end(String requestId) =>
       _frame(requestId, {'protocol_version': 1, 'kind': 'end', 'request_id': requestId});
@@ -811,7 +811,7 @@ final class YonStream {
     final payload = yon_convert.utf8.encode(yon_convert.jsonEncode(frame));
     if (payload.length > _maxFrameBytes) {
       await _write(yon_convert.utf8.encode(yon_convert.jsonEncode(
-          _error(requestId, 'TY2203', 'Streamed event exceeds the protocol frame limit.'))));
+          _error(requestId, 'KY2203', 'Streamed event exceeds the protocol frame limit.'))));
       return false;
     }
     await _write(payload);

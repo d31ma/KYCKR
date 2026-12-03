@@ -28,7 +28,7 @@ impl TypeCommentsFix {
     fn edit(missing: &MissingType) -> Option<(TextEdit, String)> {
         let insertion = missing.insertion.as_ref()?;
         let note = format!(
-            "Line {}: added `{}`, the type of a member that had none (TY1356).",
+            "Line {}: added `{}`, the type of a member that had none (KY1356).",
             missing.line,
             insertion.text.trim()
         );

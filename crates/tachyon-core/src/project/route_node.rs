@@ -1,5 +1,6 @@
 use super::{HandlerNode, ViewKind, ViewSource};
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use yckr_contracts::{HttpMethod, RouteContext, RouteEntry, RouteKind};
@@ -171,7 +172,7 @@ impl RouteNode {
     fn answered_twice(&self, verb: &str, first: &str, handler: &HandlerNode) -> Failure {
         let path = RoutePath::template(&self.route);
         Failure::one(diagnostic(
-            1003,
+            KyckrCode::of(1003),
             format!(
                 "Two controllers answer {verb} {path}: '{first}' and '{}'.",
                 handler.source_path

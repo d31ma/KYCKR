@@ -5,6 +5,7 @@ pub(super) use frame_limits::FrameLimits;
 pub(super) use frame_prefix::FramePrefix;
 
 use crate::Failure;
+use crate::KyckrCode;
 use serde::Serialize;
 use std::cmp::Ordering;
 use yckr_contracts::{
@@ -50,7 +51,7 @@ impl HandlerFrame {
 
     pub(in crate::handler) fn protocol_failure(number: u16, message: &str) -> Failure {
         Failure::one(diagnostic(
-            number,
+            KyckrCode::of(number),
             message,
             Some(String::from(
                 "Fix or replace the handler adapter before retrying.",
@@ -96,7 +97,7 @@ impl HandlerFrame {
     fn encode<T: Serialize>(envelope: &T) -> Result<Vec<u8>, Failure> {
         let json = serde_json::to_vec(envelope).map_err(|_| {
             Failure::one(diagnostic(
-                2005,
+                KyckrCode::of(2005),
                 "Handler request cannot be serialized.",
                 Some(String::from(
                     "Use Handler Protocol v1-compatible request values.",
@@ -107,7 +108,7 @@ impl HandlerFrame {
         Self::check_request_size(&json)?;
         let length = u32::try_from(json.len()).map_err(|_| {
             Failure::one(diagnostic(
-                2005,
+                KyckrCode::of(2005),
                 "Handler request frame length cannot be represented.",
                 None,
                 None,
@@ -122,7 +123,7 @@ impl HandlerFrame {
     fn check_request_size(json: &[u8]) -> Result<(), Failure> {
         if json.len() > FrameLimits::MAX_BYTES {
             return Err(Failure::one(diagnostic(
-                2005,
+                KyckrCode::of(2005),
                 "Handler request frame exceeds the 16 MiB protocol limit.",
                 Some(String::from("Reduce request headers or body size.")),
                 None,
@@ -134,7 +135,7 @@ impl HandlerFrame {
     fn check_request(request: &HandlerRequest) -> Result<(), Failure> {
         if !Self::valid_request(request) {
             return Err(Failure::one(diagnostic(
-                2005,
+                KyckrCode::of(2005),
                 "Handler request does not satisfy Handler Protocol v1.",
                 Some(String::from(
                     "Check the request ID, operation, route, deadline, headers, and body limits.",
@@ -263,9 +264,7 @@ impl HandlerFrame {
     }
 
     fn valid_code(code: &str) -> bool {
-        code.len() == 6
-            && code.starts_with("TY")
-            && code[2..].bytes().all(|byte| byte.is_ascii_digit())
+        code.parse::<yckr_diagnostics::DiagnosticCode>().is_ok()
     }
 
     fn all_pass(checks: &[bool]) -> bool {
@@ -398,7 +397,7 @@ mod tests {
         let empty =
             HandlerResponse::error("req", 422, HandlerProtocolError::check_rejected(Vec::new()));
         assert!(HandlerFrame::response(&framed(&empty), "req").is_err());
-        let mut other_code = HandlerProtocolError::new("TY2201", "Handler failed.");
+        let mut other_code = HandlerProtocolError::new("KY2201", "Handler failed.");
         other_code.violations = violations;
         let smuggled = HandlerResponse::error("req", 500, other_code);
         assert!(HandlerFrame::response(&framed(&smuggled), "req").is_err());

@@ -1,5 +1,6 @@
 use super::content_digest::ContentDigest;
 use crate::Failure;
+use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use std::fs::{self, Metadata};
 use std::io;
@@ -18,7 +19,7 @@ impl BuildStage {
     pub(super) fn create(output_directory: &Path) -> Result<tempfile::TempDir, Failure> {
         let parent = output_directory.parent().ok_or_else(|| {
             Failure::one(diagnostic(
-                1201,
+                KyckrCode::of(1201),
                 "The output directory has no writable parent.",
                 None,
                 None,
@@ -63,7 +64,7 @@ impl BuildStage {
 
     pub(super) fn output_error(path: &Path, error: &io::Error) -> Failure {
         Failure::one(diagnostic(
-            1201,
+            KyckrCode::of(1201),
             format!("Cannot publish build output '{}': {error}", path.display()),
             Some(String::from(
                 "Check directory permissions and that no process has locked the output.",
@@ -93,7 +94,7 @@ impl BuildStage {
             || metadata.len() > Self::MAX_BUILD_CONFIG_BYTES
         {
             return Err(Failure::one(diagnostic(
-                1201,
+                KyckrCode::of(1201),
                 "client/manifest.json must be a regular non-symlinked file no larger than 1 MiB.",
                 None,
                 None,

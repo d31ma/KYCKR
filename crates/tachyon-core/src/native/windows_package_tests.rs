@@ -121,7 +121,7 @@ fn the_package_name_comes_from_the_application_id_within_the_msix_limits() {
         let text = WindowsPackageManifest::identity_name(refused)
             .expect_err("refused")
             .to_string();
-        assert!(text.contains("TY1601"), "{text}");
+        assert!(text.contains("KY1601"), "{text}");
         assert!(text.contains("3 to 50 letters, digits, dots and hyphens"));
     }
     assert_eq!(
@@ -298,7 +298,7 @@ fn a_release_build_names_what_is_missing_from_the_signing_environment() {
     let mut values = WindowsPackageTests::signed_with_file(root.path());
     values.remove(WindowsRelease::CERTIFICATE_PUBLISHER);
     let text = WindowsPackageTests::refusal(&values, root.path());
-    assert!(text.contains("TY1605"));
+    assert!(text.contains("KY1605"));
     assert!(text.contains("TAC_WINDOWS_CERTIFICATE_PUBLISHER is missing or has no CN= part"));
     assert!(!text.contains("secret-value"));
 

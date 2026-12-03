@@ -1,6 +1,7 @@
 use super::ClientViewRenderer;
 use super::required_fields::RequiredFields;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::compiler::hex_digest;
 use crate::fsharp_source::FsharpConstructorProps;
 use crate::project::NativeCompanion;
@@ -888,7 +889,7 @@ fn hash_file(hasher: &mut Sha256, relative: &str, path: &Path) {
 
 fn service_diagnostic(relative: &str, message: &str, help: &str) -> yckr_diagnostics::Diagnostic {
     diagnostic(
-        1310,
+        KyckrCode::of(1310),
         format!("Components use services: {message}"),
         Some(String::from(help)),
         source_span(relative, 0, relative.len()),

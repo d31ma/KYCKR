@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::{Map, Value};
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -173,7 +174,7 @@ fn failure(relative: &str, at: usize, message: impl Into<String>) -> Failure {
     let help = "A worker declares its cadence with one own-line Schedule marker or with \
              .tachyonrc.workers, never both; intervals are 1 to 86400 seconds.";
     Failure::one(diagnostic(
-        1502,
+        KyckrCode::of(1502),
         message,
         Some(String::from(help)),
         source_span(relative, at, at + 1),

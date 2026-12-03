@@ -13,11 +13,11 @@ fn a_tac_service_that_reads_global_this_is_refused() {
     let source = "@Service\nexport default class ReportService {\n  minimize() {\n    globalThis.tachyonWindow?.minimize();\n  }\n}\n";
     assert_eq!(
         codes("client/services/ReportService.js", source),
-        ["TY1360"]
+        ["KY1360"]
     );
     assert_eq!(
         codes("client/services/ReportService.ts", source),
-        ["TY1360"]
+        ["KY1360"]
     );
 }
 
@@ -33,7 +33,7 @@ fn a_tac_service_that_calls_fetch_is_refused() {
         );
         assert_eq!(
             codes("client/services/CatalogService.js", &source),
-            ["TY1361"],
+            ["KY1361"],
             "{call}"
         );
     }
@@ -75,7 +75,7 @@ fn a_tac_service_that_builds_an_xml_http_request_is_refused() {
     let source = "@Service\nexport default class CatalogService {\n  load() {\n    const request = new XMLHttpRequest();\n  }\n}\n";
     assert_eq!(
         codes("client/services/CatalogService.js", source),
-        ["TY1361"]
+        ["KY1361"]
     );
 }
 
@@ -84,7 +84,7 @@ fn a_tac_service_that_sends_a_beacon_is_refused() {
     let source = "@Service\nexport default class CatalogService {\n  leave() {\n    navigator.sendBeacon('/api/leave');\n  }\n}\n";
     assert_eq!(
         codes("client/services/CatalogService.ts", source),
-        ["TY1361"]
+        ["KY1361"]
     );
 }
 

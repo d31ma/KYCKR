@@ -295,7 +295,7 @@ async fn a_java_service_names_the_annotation_it_cannot_use() {
         panic!("an unsupported annotation is refused");
     };
     let text = failure.to_string();
-    assert!(text.contains("TY1405"), "{text}");
+    assert!(text.contains("KY1405"), "{text}");
     assert!(
         text.contains("@SafeVarargs does not work in a Java web service."),
         "{text}"

@@ -124,7 +124,7 @@ impl MacOsReleaseCli {
 fn a_macos_release_names_the_missing_apple_variables_before_it_builds() {
     let project = MacOsReleaseCli::project();
     let message = MacOsReleaseCli::refusal(project.path(), &[]);
-    assert!(message.contains("TY1605"), "{message}");
+    assert!(message.contains("KY1605"), "{message}");
     assert!(
         message.contains("missing: TAC_APPLE_TEAM_ID, TAC_APPLE_NOTARY_PROFILE."),
         "{message}"

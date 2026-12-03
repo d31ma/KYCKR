@@ -1,5 +1,6 @@
 use super::{EventModule, EventType};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::route_types::{WebEventModels, WebEventSender};
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -81,7 +82,7 @@ impl<'a> BuiltInNameClash<'a> {
         );
         let span = source_span(&self.path.to_string_lossy(), 0, 1);
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(Self::HELP.into()),
             span,

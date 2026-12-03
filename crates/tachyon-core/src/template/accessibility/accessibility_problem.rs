@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::template::model::SourceRange;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_diagnostics::Diagnostic;
@@ -23,6 +24,11 @@ impl AccessibilityProblem {
     pub(super) fn diagnostic(&self, source_path: &str) -> Diagnostic {
         let help = format!("{} {}", self.help, Self::SWITCH_HELP);
         let span = source_span(source_path, self.range.start, self.range.end);
-        diagnostic(Self::CODE, self.message.clone(), Some(help), span)
+        diagnostic(
+            KyckrCode::of(Self::CODE),
+            self.message.clone(),
+            Some(help),
+            span,
+        )
     }
 }

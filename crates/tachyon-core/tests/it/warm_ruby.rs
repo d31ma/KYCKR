@@ -148,7 +148,7 @@ async fn a_ruby_crash_replaces_the_warm_process() {
         )
         .await
         .expect_err("crash");
-    assert!(crashed.to_string().contains("TY2104"), "{crashed}");
+    assert!(crashed.to_string().contains("KY2104"), "{crashed}");
     let (after, count) = answer(&supervisor, &source, "after_crash").await;
     assert_ne!(before, after, "a new Ruby process started");
     assert_eq!(count, 1, "the new Ruby process started with fresh state");

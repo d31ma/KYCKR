@@ -7,6 +7,7 @@ use super::{
     names_a_missing_program, prepare_cached_artifact, valid_owned_artifact, write_compiler_file,
     write_model_files,
 };
+use crate::KyckrCode;
 use crate::go_source::{GoFile, GoMethod};
 use crate::yon::go_container::GoRouteResult;
 use std::collections::{BTreeMap, BTreeSet};
@@ -179,7 +180,7 @@ impl GoHandler {
 
     fn failure(code: u16, portable: &str, message: String, help: &str) -> Failure {
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             message,
             Some(String::from(help)),
             source_span(portable, 0, portable.len()),
@@ -435,7 +436,7 @@ impl GoSharedCode {
 
     fn failure(portable: &str, message: String) -> Failure {
         Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             Some(String::from(Self::HELP)),
             source_span(portable, 0, 0),
@@ -501,7 +502,7 @@ mod tests {
         let failure = GoHandler::runtime_file(source, EntryClass::Handler, "server/routes/yon.go")
             .expect_err("three results");
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2015"), "{rendered}");
+        assert!(rendered.contains("KY2015"), "{rendered}");
         assert!(rendered.contains("Handler.GET does not"), "{rendered}");
     }
 

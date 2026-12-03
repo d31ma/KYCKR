@@ -1158,7 +1158,7 @@ mod tests {
         )
         .expect_err("typed parameter");
         let message = failure.to_string();
-        assert!(message.contains("TY1312"), "{message}");
+        assert!(message.contains("KY1312"), "{message}");
         assert!(message.contains("must take Object parameters"), "{message}");
     }
 }

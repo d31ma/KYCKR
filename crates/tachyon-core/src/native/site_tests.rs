@@ -21,7 +21,7 @@ fn load_error(tac: &Value) -> String {
     let Err(text) = load(tac) else {
         panic!("{tac} was accepted");
     };
-    assert!(text.contains("TY1601"), "{text}");
+    assert!(text.contains("KY1601"), "{text}");
     text
 }
 

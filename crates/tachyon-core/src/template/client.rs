@@ -7,6 +7,7 @@ use super::{
     TemplateNodeKind, TemplateProgram, TextPart,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use yckr_contracts::{CountedComparison, ViewSourceMap};
@@ -198,7 +199,7 @@ impl<'a> ClientViewRenderer<'a> {
             .map_err(|error| serialization_failure(program, &error))?;
         if plan.len() > Self::MAX_CLIENT_PLAN_BYTES {
             return Err(Failure::one(diagnostic(
-                1305,
+                KyckrCode::of(1305),
                 "Tac client render plan exceeds the 10 MiB limit.",
                 Some(String::from(
                     "Split the view into fewer or smaller components.",
@@ -847,7 +848,14 @@ fn event_argument(argument: &EventArgument) -> Result<Value, Failure> {
     match argument {
         EventArgument::Literal(value) => serde_json::from_str::<Value>(value)
             .map(|value| json!({ "value": value }))
-            .map_err(|error| Failure::one(diagnostic(1306, error.to_string(), None, None))),
+            .map_err(|error| {
+                Failure::one(diagnostic(
+                    KyckrCode::of(1306),
+                    error.to_string(),
+                    None,
+                    None,
+                ))
+            }),
         EventArgument::EventPath(path) => Ok(json!({ "event": path })),
         EventArgument::Scope(expression) => {
             Ok(json!({ "expression": expression_value(expression)? }))
@@ -858,7 +866,7 @@ fn event_argument(argument: &EventArgument) -> Result<Value, Failure> {
 fn expression_value(expression: &Expression) -> Result<Value, Failure> {
     serde_json::from_str(&expression.to_client_json()).map_err(|error| {
         Failure::one(diagnostic(
-            1305,
+            KyckrCode::of(1305),
             format!("Cannot serialize a Tac client expression: {error}"),
             None,
             None,
@@ -1077,7 +1085,7 @@ fn slot_value(name: Option<&str>) -> Value {
 
 fn client_failure(node: &TemplateNode, code: u16, message: &str) -> Failure {
     Failure::one(diagnostic(
-        code,
+        KyckrCode::of(code),
         message,
         None,
         source_span(&node.source_path, node.range.start, node.range.end),
@@ -1086,7 +1094,7 @@ fn client_failure(node: &TemplateNode, code: u16, message: &str) -> Failure {
 
 fn missing_data_failure(program: &TemplateProgram, missing: &str) -> Failure {
     Failure::one(diagnostic(
-        1311,
+        KyckrCode::of(1311),
         format!(
             "The view reads data.{missing}, but client/shared/data/{missing}.json does not exist."
         ),
@@ -1099,7 +1107,7 @@ fn missing_data_failure(program: &TemplateProgram, missing: &str) -> Failure {
 
 fn serialization_failure(program: &TemplateProgram, error: &serde_json::Error) -> Failure {
     Failure::one(diagnostic(
-        1305,
+        KyckrCode::of(1305),
         format!("Cannot serialize the Tac client view: {error}"),
         None,
         source_span(&program.source_path, 0, 0),

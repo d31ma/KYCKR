@@ -40,7 +40,7 @@ use yckr_contracts::{
     HandlerBody, HandlerBodyEncoding, HandlerProtocolError, HandlerRequest, HandlerResponse,
     HttpMethod, NativeTarget,
 };
-use yckr_diagnostics::{Diagnostic, DiagnosticCode, Severity};
+use yckr_diagnostics::{Diagnostic, Severity};
 
 use add_command::AddCommand;
 use add_what::AddWhat;
@@ -1475,7 +1475,7 @@ fn resolve_port(
 
 fn cli_failure(number: u16, message: impl Into<String>, help: impl Into<String>) -> Failure {
     Failure::one(Diagnostic {
-        code: DiagnosticCode::from_number(number).unwrap_or_else(|| unreachable!()),
+        code: tachyon_core::KyckrCode::of(number),
         severity: Severity::Error,
         message: message.into(),
         help: Some(help.into()),

@@ -1,6 +1,7 @@
 use super::ProtocolRequest;
 use super::controller_dispatch::{RouteArguments, RouteRequest, RouteVerbs};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Uri};
 use yckr_contracts::{HandlerRequest, HandlerResponse};
@@ -143,7 +144,7 @@ impl<'a> RouteInvocation<'a> {
 
     fn invalid_target() -> Failure {
         Failure::one(diagnostic(
-            Self::INVALID_REQUEST,
+            KyckrCode::of(Self::INVALID_REQUEST),
             "The request target is not a path with an optional query.",
             Some(String::from(
                 "Pass a target such as /items/42?limit=3, starting with '/'.",
@@ -154,7 +155,7 @@ impl<'a> RouteInvocation<'a> {
 
     fn unanswered(path: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::INVALID_REQUEST,
+            KyckrCode::of(Self::INVALID_REQUEST),
             format!("No route of this controller answers the path '{path}'."),
             Some(String::from(
                 "Pass --target with a path that one of the controller's routes answers.",
@@ -165,7 +166,7 @@ impl<'a> RouteInvocation<'a> {
 
     fn invalid_header(name: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::INVALID_REQUEST,
+            KyckrCode::of(Self::INVALID_REQUEST),
             format!("The header '{name}' is not a valid HTTP header."),
             Some(String::from(
                 "Use a header name and value that HTTP allows.",

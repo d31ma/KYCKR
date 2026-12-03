@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::web_api_clients::WebApiClients;
@@ -71,7 +72,7 @@ impl PythonBrowserApis {
     fn failure(path: &Path, source: &str, range: Range<usize>) -> Failure {
         let name = &source[range.clone()];
         Failure::one(yckr_core::failure::diagnostic(
-            1605,
+            KyckrCode::of(1605),
             format!("Python Tac services cannot use `{name}`: it belongs to the page."),
             Some(String::from(Self::HELP)),
             yckr_core::failure::source_span(&path.to_string_lossy(), range.start, range.end),

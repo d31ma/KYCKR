@@ -1,4 +1,5 @@
 use super::target_support::TargetSupport;
+use crate::KyckrCode;
 use crate::{AppTarget, Failure};
 use yckr_contracts::NativeTarget;
 use yckr_core::failure::diagnostic;
@@ -45,7 +46,7 @@ impl ReleasePackaging {
             .map(TargetSupport::native_platform)
             .join(", ");
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             format!(
                 "The {platform} target has no release packaging yet, so --release cannot build it."
             ),

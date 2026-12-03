@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::safety::EnvironmentAllowlist;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
@@ -125,7 +126,7 @@ impl EnvironmentPolicy {
     fn check_name(name: &str) -> Result<(), Failure> {
         if !EnvironmentAllowlist::is_name(name) {
             return Err(Failure::one(diagnostic(
-                2006,
+                KyckrCode::of(2006),
                 format!("Environment allowlist name '{name}' is invalid."),
                 Some(String::from(
                     "Use ASCII letters, digits, and underscores, beginning with a letter or underscore.",
@@ -139,7 +140,7 @@ impl EnvironmentPolicy {
     fn check_unreserved(name: &str) -> Result<(), Failure> {
         if EnvironmentAllowlist::is_reserved(name) {
             return Err(Failure::one(diagnostic(
-                2006,
+                KyckrCode::of(2006),
                 format!("Environment allowlist name '{name}' is one of ty's own variables."),
                 Some(String::from(
                     "TAC_*, TACHYON_*, YON_* and the proxy settings of the outgoing request guard stay with ty. Allow only the application's own variables.",
@@ -213,7 +214,7 @@ mod tests {
             let failure =
                 EnvironmentPolicy::from_operator_names([name]).expect_err("reserved name");
             let message = failure.to_string();
-            assert!(message.contains("TY2006"), "{name}: {message}");
+            assert!(message.contains("KY2006"), "{name}: {message}");
             assert!(message.contains("ty's own variables"), "{name}: {message}");
         }
         let invalid = EnvironmentPolicy::from_operator_names(["BAD-NAME"]).expect_err("invalid");

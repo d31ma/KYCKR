@@ -1,5 +1,6 @@
 use super::host::run_tool;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::diagnostic;
 
@@ -18,7 +19,7 @@ impl RustStandardLibrary {
 
     fn missing(target: &str, needed_by: &str) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             format!(
                 "{needed_by} needs the Rust standard library for {target}, which is not installed."
             ),

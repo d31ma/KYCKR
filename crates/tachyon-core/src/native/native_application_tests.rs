@@ -299,7 +299,7 @@ fn an_application_lifetime_service_is_refused((path, source): (&str, &str)) {
     )
     .expect_err("a menu action needs an application Rust Service");
     let text = refused.to_string();
-    assert!(text.contains("TY1370"), "{text}");
+    assert!(text.contains("KY1370"), "{text}");
     assert!(
         text.contains(
             "action service 'CollectorService' is not a client Rust Service with an application lifetime"

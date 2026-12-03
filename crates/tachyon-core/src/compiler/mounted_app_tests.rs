@@ -230,5 +230,5 @@ fn a_mounted_app_cannot_grant_push() {
 #[test]
 fn a_bad_mount_stops_the_build() {
     let error = MountedProject::failure(MountedProject::BAD_MANIFEST);
-    assert!(error.contains("TY1601"), "{error}");
+    assert!(error.contains("KY1601"), "{error}");
 }

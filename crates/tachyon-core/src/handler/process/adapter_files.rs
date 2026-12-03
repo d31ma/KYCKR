@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::handler::HandlerLanguage;
 use std::fs;
 use std::path::PathBuf;
@@ -30,7 +31,7 @@ impl AdapterFiles {
 
     pub(super) fn io_failure(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            2101,
+            KyckrCode::of(2101),
             format!("Cannot materialize the trusted handler adapter: {error}"),
             Some(String::from(
                 "Check temporary-directory permissions and available storage.",

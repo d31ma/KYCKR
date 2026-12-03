@@ -1,6 +1,7 @@
 use super::python_browser_apis::PythonBrowserApis;
 use super::python_events::PythonEvents;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::{PythonMembers, ServiceRoles};
 use crate::model_sources::ModelMetadata;
 use crate::route_types::{ModelTable, TypeText};
@@ -347,7 +348,7 @@ impl PythonProviderSource {
 
     pub(super) fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
-            1605,
+            KyckrCode::of(1605),
             format!("Cannot compile Python Tac service: {message}"),
             Some(
                 "Keep Python Tac OnStop and OnEvent methods synchronous and pass only typed JSON values."

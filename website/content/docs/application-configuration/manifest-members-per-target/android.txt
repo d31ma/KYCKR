@@ -22,7 +22,7 @@ orientation
   adapted: orientation sets the Android activity's screenOrientation: portrait and landscape follow the user's rotation lock between both turns, the -primary and -secondary values fix one turn, natural ignores the sensor, and any (or no value) turns with the device.
 
 tachyon (top-level)
-  refused with TY1601: The top-level tachyon member is gone. Move its values into tac (ADR 0052).
+  refused with KY1601: The top-level tachyon member is gone. Move its values into tac (ADR 0052).
 
 other standard manifest members
   adapted: The Android app does not use the standard members scope, id, description, lang, shortcuts, share_target, file_handlers, protocol_handlers or display_override. They are published only for browsers.
@@ -37,7 +37,7 @@ tac.application.version
   honored: versionName
 
 tac.application.build
-  honored: versionCode; a build above 2100000000 stops the build (TY1601)
+  honored: versionCode; a build above 2100000000 stops the build (KY1601)
 
 tac.application.minimumSystem
   adapted: On Android, tac.application.minimumSystem.android is the minSdk API level (26 to 35). Dart web services need Android System WebView 119 (WebAssembly garbage collection and the JavaScript exception tag), Java web services need WebView 137 (exception references, ADR 0083), and component styles need WebView 118 for CSS @scope; Google Play updates the web view apart from Android, so neither need raises the API level (ADR 0108). The host bridge needs a System WebView with WEB_MESSAGE_LISTENER; the app checks for it at startup and shows a refusal page naming the installed WebView instead of loading a page without native calls. scripts/android/web-view-refusal-test.mjs saw the refusal on an Android 8.0 (API 26) emulator with WebView 58.0.3029.125, and the app opened normally on an API 35 emulator with WebView 124 (GP2). A Java page service and a Java page program ran on an Android 17 (API 37) emulator with WebView 145 (MA9).
@@ -64,7 +64,7 @@ tac.application.menus
   adapted: app bar overflow menu: route items are listed in the overflow menu of an app bar, and their shortcuts use Ctrl on a hardware keyboard. Action items call a method of an application service and are enabled only while the page listens for their event (MN1b).
 
 tac.application.tray
-  refused with TY1601: Android has no tray. Put these controls in the page instead (ADR 0107).
+  refused with KY1601: Android has no tray. Put these controls in the page instead (ADR 0107).
 
 tac.application.tray.template
   not applicable: tac.application.tray.template has no meaning on Android, which refuses tac.application.tray.
@@ -79,7 +79,7 @@ tac.application.rust
   honored: vendored crates linked into the app's Rust services, built for arm64-v8a and x86_64; platformDependencies.android applies only here. A Rust service using a vendored crate, and one only for Android, answered the page on the Android 15 emulator (MA2)
 
 tac.application.rust.executables
-  refused with TY1601: An Android app may not start other programs. Do the work in a service, or remove tac.application.rust.executables for this target.
+  refused with KY1601: An Android app may not start other programs. Do the work in a service, or remove tac.application.rust.executables for this target.
 
 tac.origin
   not applicable: tac.origin is for search engines and the web server. The Android app bundle still holds sitemap.xml and robots.txt, but nothing reads them there.
@@ -145,7 +145,7 @@ tac.storage.blobs
   run owed: the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134); still to run: a Blobs service that passes the quota in the built app
 
 tac.browserApis microphone
-  adapted: The build adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; a microphone grant without a reason stops the build (TY1601). The WebView host grants RESOURCE_AUDIO_CAPTURE only to the app's own pages and only after the runtime permission, with the reason as its rationale (ADR 0129). A capture on the emulator is still to run.
+  adapted: The build adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; a microphone grant without a reason stops the build (KY1601). The WebView host grants RESOURCE_AUDIO_CAPTURE only to the app's own pages and only after the runtime permission, with the reason as its rationale (ADR 0129). A capture on the emulator is still to run.
 
 tac.browserApis screen
   adapted: The Android WebView has no getDisplayMedia, so Media.supported("screen") answers false and captureScreen answers MediaFailed with reason unsupported; phones share screens later (ADR 0129).
@@ -175,10 +175,10 @@ tac.elements
   adapted: tac.elements are bundled into the Android app for its own pages only. Other sites cannot load them from the app.
 
 tac.mount
-  refused with TY1601: A page app with tac.mount is not built alone for Android. Build its shell's app instead (ADR 0138).
+  refused with KY1601: A page app with tac.mount is not built alone for Android. Build its shell's app instead (ADR 0138).
 
 tac.apps
-  refused with TY1601: A native app of a site with tac.apps is not built yet (ADR 0139).
+  refused with KY1601: A native app of a site with tac.apps is not built yet (ADR 0139).
 
 tac.include
   honored: the listed folders are built into the app like its own client files
@@ -196,7 +196,7 @@ tac.outgoing
   adapted: The Android app lets page requests reach the hosts in tac.outgoing.hosts over https only: the platform refuses cleartext http and ws. It asks for the INTERNET permission only when the list names a host. On the Android 15 emulator, connect-src refused a page fetch to a host outside the list, and that host saw no request (MA3, scripts/android/page-checks-test.mjs).
 
 tac.media
-  run owed: tac.media.background adds a foreground service of type microphone (and camera when granted) with FOREGROUND_SERVICE permissions, and tac.media.callNotice becomes its ongoing notification (required, TY1601); Media.callActive sets MODE_IN_COMMUNICATION and starts or stops the service, and the host lists and chooses communication devices (ADR 0129); still to run: a call on an Android phone with the screen off
+  run owed: tac.media.background adds a foreground service of type microphone (and camera when granted) with FOREGROUND_SERVICE permissions, and tac.media.callNotice becomes its ongoing notification (required, KY1601); Media.callActive sets MODE_IN_COMMUNICATION and starts or stops the service, and the host lists and chooses communication devices (ADR 0129); still to run: a call on an Android phone with the screen off
 
 tac.recorder
   run owed: the page records with MediaRecorder in the web view on https://appassets.tachyon.local (one AudioContext mix, a 1280x720 canvas for the chosen video) and writes the file through the save picker or the private file system (ADR NNNN); still to run: a recording made in the built app and opened in a normal player; the native save dialog comes in slice M5b
@@ -259,7 +259,7 @@ Window menu
   not applicable: The system owns the Android window.
 
 menu shortcuts with control
-  adapted: A shortcut with control gets Ctrl on Android, like command. Shortcuts that then collide stop the build (TY1601).
+  adapted: A shortcut with control gets Ctrl on Android, like command. Shortcuts that then collide stop the build (KY1601).
 
 page accessibility (roles and names through the system accessibility API)
   honored: the web view's accessibility tree, which TalkBack reads; on the Android 15 emulator scripts/android/accessibility-test.mjs read the heading, image, text field, button and link by class and name through UiAutomation, ran ATF-style checks, and typed into the field, pressed the button and opened the link through it (AX1)

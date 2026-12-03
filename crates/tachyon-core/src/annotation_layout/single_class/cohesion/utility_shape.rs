@@ -5,6 +5,7 @@ use super::layout::Layout;
 use super::method::Method;
 use super::spelling::Spelling;
 use super::words::Words;
+use crate::KyckrCode;
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -263,7 +264,7 @@ impl UtilityShape<'_, '_> {
         let start = self.words.start(at);
         let end = start + self.words.text(at).len().max(1);
         diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&self.path, start, end),

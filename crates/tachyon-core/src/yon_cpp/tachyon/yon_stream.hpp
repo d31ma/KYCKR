@@ -77,9 +77,9 @@ namespace tachyon::yon {
 
 class YonStream {
 public:
-    static constexpr const char* FAILED_CODE = "TY2204";
+    static constexpr const char* FAILED_CODE = "KY2204";
     static constexpr const char* FAILED = "The handler stream failed.";
-    static constexpr const char* TOO_LARGE_CODE = "TY2203";
+    static constexpr const char* TOO_LARGE_CODE = "KY2203";
     static constexpr const char* TOO_LARGE = "Streamed event exceeds the protocol frame limit.";
 
     template <typename Make>

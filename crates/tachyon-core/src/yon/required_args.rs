@@ -1,6 +1,7 @@
 mod fields;
 
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
@@ -24,7 +25,12 @@ impl Input<'_> {
             offset,
             (offset + 1).min(self.source.len()),
         );
-        Failure::one(diagnostic(2015, message, Some(help.into()), span))
+        Failure::one(diagnostic(
+            KyckrCode::of(2015),
+            message,
+            Some(help.into()),
+            span,
+        ))
     }
 }
 
@@ -90,7 +96,7 @@ pub(crate) fn prepare_with_manual(
     }
     if source.len() > Input::MAX_SOURCE {
         return Err(Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             "Yon constructor source exceeds 1 MiB",
             None,
             None,

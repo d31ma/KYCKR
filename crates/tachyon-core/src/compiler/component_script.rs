@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::EventModule;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -154,7 +155,7 @@ impl ComponentScript {
 
     fn retired_decorator_failure(source_path: &str) -> Failure {
         Failure::one(diagnostic(
-            1306,
+            KyckrCode::of(1306),
             "Retired Tac lifecycle and signal decorators are no longer supported.",
             Some(String::from(
                 "Use @OnStart/@OnStop for lifecycle, an injected applicationEventPublisher with OnEvent for local events, and @Needs fields named after the owner-bound browser resources.",

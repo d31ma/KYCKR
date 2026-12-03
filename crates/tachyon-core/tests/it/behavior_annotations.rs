@@ -187,7 +187,7 @@ fn an_import_from_tachyon_behaviors_is_refused_in_tac_and_yon() {
         .and_then(|project| WebCompiler::build_project(&project, &BuildOptions::default()))
         .expect_err("the Tac import is refused")
         .to_string();
-    assert!(failure.contains("TY1308"), "{failure}");
+    assert!(failure.contains("KY1308"), "{failure}");
     assert!(
         failure.contains("client/services/PageViewService.js:1: Tachyon annotations and types are global; delete this import"),
         "{failure}"
@@ -203,7 +203,7 @@ fn an_import_from_tachyon_behaviors_is_refused_in_tac_and_yon() {
         .and_then(|()| HandlerSource::discover(root.path(), relative).map(|_| ()))
         .expect_err("the Yon import is refused")
         .to_string();
-    assert!(failure.contains("TY1308"), "{failure}");
+    assert!(failure.contains("KY1308"), "{failure}");
     assert!(
         failure.contains("server/controllers/ProductsController.js:1: Tachyon annotations"),
         "{failure}"
@@ -245,7 +245,7 @@ fn invalid_native_tac_behavior_policies_fail_before_native_toolchain_execution()
             failure
                 .diagnostics()
                 .iter()
-                .any(|diagnostic| diagnostic.code.to_string() == "TY1308"),
+                .any(|diagnostic| diagnostic.code.to_string() == "KY1308"),
             "{extension}: {failure:?}"
         );
         assert!(!root.path().join("dist").exists());

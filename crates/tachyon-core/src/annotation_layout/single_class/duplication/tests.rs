@@ -338,7 +338,7 @@ fn discovery_refuses_duplicated_code_until_the_realm_opts_out() {
         "client/services/ItemService.js",
         &javascript_service("ItemService", "item", "b"),
     );
-    let refused = crate::ProjectDiscovery::discover(root.path()).expect_err("TY1315");
+    let refused = crate::ProjectDiscovery::discover(root.path()).expect_err("KY1315");
     assert!(
         refused
             .diagnostics()

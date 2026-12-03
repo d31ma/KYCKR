@@ -1,5 +1,6 @@
 use super::{CommandWrapper, EgressEnforcement};
 use crate::Failure;
+use crate::KyckrCode;
 use tokio::process::Command;
 use yckr_core::failure::diagnostic;
 use yckr_core::sorted_json::SortedJson;
@@ -95,7 +96,7 @@ impl EgressConfinement {
 
     fn unavailable(reason: &str) -> Failure {
         Failure::one(diagnostic(
-            2113,
+            KyckrCode::of(2113),
             format!("Tachyon cannot confine the network access of handler processes: {reason}."),
             Some(format!(
                 "Run on macOS or on Linux 6.7 or newer with Landlock enabled. Where the platform already limits egress, set {}=proxy in the environment of ty (ADR 0113).",

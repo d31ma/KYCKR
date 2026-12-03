@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::server::RouteGuard;
 use crate::{Failure, RouteGraph};
 use serde_json::{Map, Value};
@@ -25,7 +26,7 @@ impl ApiReference {
         let document = Self::document(&routes, &models);
         let bytes = serde_json::to_vec_pretty(&SortedJson::value(&document)).map_err(|_| {
             Failure::one(yckr_core::failure::diagnostic(
-                2005,
+                KyckrCode::of(2005),
                 "Cannot encode the declared API reference.",
                 None,
                 None,

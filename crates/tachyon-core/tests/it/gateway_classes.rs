@@ -1026,7 +1026,7 @@ fn jvm_targets_must_use_the_json_value_type() {
     ] {
         let project = Project::new(&[(path, contents)], &Callers::python(path));
         let failure = project.failure("py");
-        assert!(failure.contains("TY1312"), "{path}: {failure}");
+        assert!(failure.contains("KY1312"), "{path}: {failure}");
         assert!(failure.contains("JSON value type"), "{path}: {failure}");
     }
 }
@@ -1039,7 +1039,7 @@ fn jvm_callers_must_use_the_json_value_type() {
         let caller = Callers::with_client(extension, contents);
         let project = Project::new(&[Targets::PYTHON, Targets::PYTHON_DATA_SERVICE], &caller);
         let failure = project.failure(extension);
-        assert!(failure.contains("TY1312"), "{extension}: {failure}");
+        assert!(failure.contains("KY1312"), "{extension}: {failure}");
     }
 }
 
@@ -1083,7 +1083,7 @@ fn class_targets_are_checked_when_the_caller_is_built() {
             &Callers::javascript(target),
         );
         let failure = project.failure("js");
-        assert!(failure.contains("TY1312"), "{target}: {failure}");
+        assert!(failure.contains("KY1312"), "{target}: {failure}");
         assert!(failure.contains(expected), "{target}: {failure}");
     }
 }
@@ -1150,7 +1150,7 @@ fn cpp_gateway_targets_are_public_json_instance_methods() {
             &Callers::python(Targets::CPP.0),
         );
         let failure = project.failure("py");
-        assert!(failure.contains("TY1312"), "{to}: {failure}");
+        assert!(failure.contains("KY1312"), "{to}: {failure}");
         assert!(failure.contains(expected), "{to}: {failure}");
     }
 }
@@ -1166,7 +1166,7 @@ fn rust_gateway_targets_require_shared_receivers() {
             &Callers::javascript(Targets::RUST.0),
         );
         let failure = project.failure("js");
-        assert!(failure.contains("TY1312"), "{receiver}: {failure}");
+        assert!(failure.contains("KY1312"), "{receiver}: {failure}");
         assert!(failure.contains("&self"), "{receiver}: {failure}");
     }
 }
@@ -1219,7 +1219,7 @@ fn ambiguous_gateway_target_signatures_are_refused() {
         &Callers::javascript(Targets::JAVA.0),
     );
     let failure = project.failure("js");
-    assert!(failure.contains("TY1312"), "{failure}");
+    assert!(failure.contains("KY1312"), "{failure}");
     assert!(failure.contains("ambiguous"), "{failure}");
 }
 
@@ -1242,7 +1242,7 @@ fn gateway_callers_cannot_select_different_arities_of_one_target_method() {
         caller[0].1 = client;
         let project = Project::new(&[(Targets::JAVA.0, target)], &caller);
         let failure = project.failure("js");
-        assert!(failure.contains("TY1312"), "{failure}");
+        assert!(failure.contains("KY1312"), "{failure}");
         assert!(failure.contains("different argument counts"), "{failure}");
     }
 }
@@ -1259,7 +1259,7 @@ fn authored_files_under_server_gateways_are_refused() {
             &Callers::python(Targets::JAVASCRIPT.0),
         );
         let failure = project.failure("py");
-        assert!(failure.contains("TY1310"), "{authored}: {failure}");
+        assert!(failure.contains("KY1310"), "{authored}: {failure}");
         assert!(
             failure.contains("reserves for generated gateway units"),
             "{authored}: {failure}"
@@ -1573,7 +1573,7 @@ fn go_class_targets_are_checked_when_the_caller_is_built() {
             &Callers::javascript(target),
         );
         let failure = project.failure("js");
-        assert!(failure.contains("TY1312"), "{target}: {failure}");
+        assert!(failure.contains("KY1312"), "{target}: {failure}");
         assert!(failure.contains(expected), "{target}: {failure}");
     }
 }
@@ -1625,7 +1625,7 @@ fn native_targets_must_use_the_json_value_type() {
     for (path, contents) in TypedTargets::NATIVE {
         let project = Project::new(&[(path, contents)], &Callers::python(path));
         let failure = project.failure("py");
-        assert!(failure.contains("TY1312"), "{path}: {failure}");
+        assert!(failure.contains("KY1312"), "{path}: {failure}");
         assert!(failure.contains("JSON value type"), "{path}: {failure}");
     }
 }
@@ -1636,7 +1636,7 @@ fn native_callers_must_use_the_json_value_type() {
         let caller = Callers::with_client(extension, contents);
         let project = Project::new(&[Targets::PYTHON, Targets::PYTHON_DATA_SERVICE], &caller);
         let failure = project.failure(extension);
-        assert!(failure.contains("TY1312"), "{extension}: {failure}");
+        assert!(failure.contains("KY1312"), "{extension}: {failure}");
     }
 }
 
@@ -1792,7 +1792,7 @@ async fn assert_cancelling_the_caller_reaps_the_unit(project: &Project, source: 
         .invoke(source, &request, &cancellation)
         .await
         .expect_err("cancelled caller");
-    assert!(failure.to_string().contains("TY2111"), "{failure}");
+    assert!(failure.to_string().contains("KY2111"), "{failure}");
     let pid = canceller.await.expect("canceller");
     assert_process_gone(pid).await;
 }

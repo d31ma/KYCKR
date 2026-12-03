@@ -307,7 +307,7 @@ async fn script_assets_refuse_missing_dependencies_before_publication() {
         .await
         .expect_err("missing utility")
         .to_string();
-    assert!(failure.contains("TY1201"), "{failure}");
+    assert!(failure.contains("KY1201"), "{failure}");
     assert!(
         failure.contains("client/shared/utils/MissingUtils.js"),
         "{failure}"

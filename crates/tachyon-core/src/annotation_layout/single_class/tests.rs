@@ -17,7 +17,7 @@ fn authored_handlers_reject_helpers_in_every_language() {
     ] {
         let path = format!("server/workers/orders.{extension}");
         let error = validate(Path::new(&path), source).expect_err(extension);
-        assert!(error.to_string().contains("TY1310"), "{error}");
+        assert!(error.to_string().contains("KY1310"), "{error}");
     }
 }
 
@@ -88,7 +88,7 @@ fn root_middleware_declares_the_middleware_class() {
     ] {
         let error = validate(Path::new(path), source).expect_err(path);
         let text = error.to_string();
-        assert!(text.contains("TY1310"), "{path}: {text}");
+        assert!(text.contains("KY1310"), "{path}: {text}");
         assert!(
             text.contains(
                 "root middleware declares class Middleware with before(request) and after(request)"
@@ -701,7 +701,7 @@ fn a_go_file_refuses_every_other_top_level_form() {
     ] {
         let source = format!("package main\n\ntype Handler struct{{}}\n\n{extra}\n");
         let error = go_route_error(&source);
-        assert!(error.contains("TY1310"), "{extra}: {error}");
+        assert!(error.contains("KY1310"), "{extra}: {error}");
         assert!(error.contains(found), "{extra}: {error}");
     }
 }
@@ -753,7 +753,7 @@ fn go_annotations_sit_on_the_one_type_and_its_methods() {
     )
     .expect_err("a service outside its role folder")
     .to_string();
-    assert!(misplaced.contains("TY1310"), "{misplaced}");
+    assert!(misplaced.contains("KY1310"), "{misplaced}");
     let other = validate(
         Path::new("server/services/MoneyService.go"),
         "// @Service\ntype MoneyService struct{}\n\n// @Cached({})\nfunc (Other) Total() {}\n",

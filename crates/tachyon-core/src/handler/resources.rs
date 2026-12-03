@@ -8,6 +8,7 @@ mod store_call_line;
 mod store_deadline;
 mod unfinished_store_call;
 
+use crate::KyckrCode;
 use door_route::DoorRoute;
 pub(super) use invocation_storage::InvocationStorage;
 pub(super) use piped_resources::PipedResources;
@@ -179,7 +180,7 @@ impl ResourceAccess {
 
     fn unavailable() -> Failure {
         Failure::one(diagnostic(
-            2010,
+            KyckrCode::of(2010),
             "Cannot initialize Yon managed resource access.",
             None,
             None,

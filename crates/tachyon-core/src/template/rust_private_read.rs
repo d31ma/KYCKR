@@ -1,4 +1,5 @@
 use super::{ServiceDefinition, ServiceRegistry};
+use crate::KyckrCode;
 use crate::tac_web::WebLanguage;
 use std::collections::BTreeSet;
 use yckr_core::failure::{diagnostic, source_span};
@@ -36,7 +37,7 @@ impl RustPrivateRead {
             "The page sees only the `pub` methods of a Rust service. Write `pub fn {name}` in {class}."
         );
         Some(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(source_path, 0, 0),

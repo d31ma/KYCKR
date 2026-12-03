@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::template::{TemplateNode, TemplateNodeKind, TemplateProgram, TextPart};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_diagnostics::Diagnostic;
@@ -80,7 +81,7 @@ impl PageComposition {
 
     fn failure(source_path: &str, start: usize, end: usize, what: &str) -> Diagnostic {
         diagnostic(
-            1309,
+            KyckrCode::of(1309),
             format!("Pages compose components: {what} cannot appear in a page."),
             Some(String::from(
                 "A page's tac.html holds only component tags (nested as needed), whitespace and comments. Move markup, text and expressions into a component under client/components/ and place its tag here.",

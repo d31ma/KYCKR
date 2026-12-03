@@ -807,7 +807,7 @@ object YonStream {
                 "status" to 500,
                 "headers" to emptyMap<String, List<String>>(),
                 "error" to mapOf(
-                    "code" to "TY2204",
+                    "code" to "KY2204",
                     "message" to "The handler stream failed.",
                     "retryable" to false,
                 ),
@@ -826,7 +826,7 @@ object YonStream {
                     "status" to 500,
                     "headers" to emptyMap<String, List<String>>(),
                     "error" to mapOf(
-                        "code" to "TY2203",
+                        "code" to "KY2203",
                         "message" to "Streamed event exceeds the protocol frame limit.",
                         "retryable" to false,
                     ),

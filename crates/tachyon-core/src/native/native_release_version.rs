@@ -168,14 +168,14 @@ mod tests {
             }
             for target in [NativeTarget::Macos, NativeTarget::Ios] {
                 let text = refusal(version, 1, target);
-                assert!(text.contains("TY1601"), "{text}");
+                assert!(text.contains("KY1601"), "{text}");
                 assert!(
                     text.contains("Apple apps need one to three numbers"),
                     "{text}"
                 );
             }
             let text = refusal(version, 1, NativeTarget::Windows);
-            assert!(text.contains("TY1601"), "{text}");
+            assert!(text.contains("KY1601"), "{text}");
             assert!(
                 text.contains("tac.application.build is the fourth number"),
                 "{text}"

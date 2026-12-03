@@ -2,6 +2,7 @@
 
 use super::cohesion::UtilityShape;
 use super::{Failure, Input, Parser, Tokens};
+use crate::KyckrCode;
 use crate::annotation_layout::ClassFileName;
 use std::path::Path;
 
@@ -46,7 +47,7 @@ impl UtilityLayout {
             .to_string_lossy()
             .replace('\\', "/");
         Failure::one(yckr_core::failure::diagnostic(
-            Self::FOLDER_CODE,
+            KyckrCode::of(Self::FOLDER_CODE),
             format!(
                 "'{portable}' is inside client/utils; Tac utility classes live only in client/shared/utils"
             ),

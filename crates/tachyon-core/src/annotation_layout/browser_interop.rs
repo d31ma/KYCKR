@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::safety::NetworkRefusal;
 use interop_finder::InteropFinder;
 use interop_rules::InteropRules;
@@ -98,7 +99,7 @@ impl BrowserInteropCheck {
         );
         let file = path.to_string_lossy().replace('\\', "/");
         diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&file, range.start, range.end),

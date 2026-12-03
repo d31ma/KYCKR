@@ -146,7 +146,7 @@ mod tests {
         let text = IosSigningIdentity::choose(&output, &neither, None)
             .expect_err("none")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("'Catalog Profile' names"), "{text}");
 
         let both = profile(&["Y2VydGlmaWNhdGU=", "c2Vjb25k"]);

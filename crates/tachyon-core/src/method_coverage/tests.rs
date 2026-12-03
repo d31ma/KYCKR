@@ -323,7 +323,7 @@ fn an_unwritable_record_refuses_invalidation() {
     let root = tempfile::tempdir().expect("project");
     std::fs::create_dir_all(RecordedCalls::path(root.path())).expect("blocking directory");
     let failure = RecordedCalls::invalidate(root.path()).expect_err("invalid record path");
-    assert_eq!(failure.diagnostics()[0].code.to_string(), "TY2024");
+    assert_eq!(failure.diagnostics()[0].code.to_string(), "KY2024");
 }
 
 fn hooked(relative: &str, source: &str) -> String {

@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -33,7 +34,7 @@ impl AppleTeam {
 
     fn refusal() -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             Self::PROBLEM,
             Some(String::from(Self::HELP)),
             None,

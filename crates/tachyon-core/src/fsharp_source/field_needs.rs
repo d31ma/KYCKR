@@ -2,6 +2,7 @@ use super::{
     AttributeLine, FieldNeed, FsharpLexer, FsharpParameters, FsharpType, LineKind, TypeHeader,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -214,7 +215,7 @@ impl FieldNeeds {
         let portable = source.to_string_lossy().replace('\\', "/");
         let start: usize = lines[..line].iter().map(|text| text.len() + 1).sum();
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             message,
             None,
             source_span(&portable, start, start + lines[line].len()),

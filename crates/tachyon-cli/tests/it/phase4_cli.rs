@@ -702,7 +702,7 @@ fn macos_native_failures_preserve_the_last_complete_application() {
         .arg(project.path())
         .args(["--target", "macos"]));
     assert!(!failed.status.success());
-    assert!(stderr(&failed).contains("TY1601"), "{}", stderr(&failed));
+    assert!(stderr(&failed).contains("KY1601"), "{}", stderr(&failed));
     assert_eq!(
         fs::read(executable).expect("preserved executable"),
         published

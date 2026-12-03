@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
@@ -75,7 +76,7 @@ impl WebRuntimeStep {
 
     pub(crate) fn failure(&self, message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             message,
             Some(format!(
                 "Tac {0} services run on a WebAssembly {0} runtime that Tachyon builds once per machine. Run `ty doctor` to see which tools it needs.",

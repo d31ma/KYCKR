@@ -1,5 +1,6 @@
 use super::cache::{CacheDirectory, CacheLock};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::handler::readiness::RuntimeRequirement;
 use crate::model_sources::ModelSources;
 use crate::yon_cpp::CppYon;
@@ -464,7 +465,7 @@ impl HandlerSource {
         let project =
             Dir::open_ambient_dir(&project_root, ambient_authority()).map_err(|error| {
                 Failure::one(diagnostic(
-                    2001,
+                    KyckrCode::of(2001),
                     format!(
                         "Cannot open handler project root '{}': {error}",
                         project_root.display()
@@ -486,7 +487,7 @@ impl HandlerSource {
         let sources = capture_runtime_sources(project, relative_source, &portable)?;
         let bytes = sources.get(relative_source).cloned().ok_or_else(|| {
             Failure::one(diagnostic(
-                2001,
+                KyckrCode::of(2001),
                 format!("Cannot inspect handler source '{portable}': source does not exist"),
                 None,
                 source_span(&portable, 0, portable.len()),
@@ -806,7 +807,7 @@ fn reject_shebang(contents: &str, portable: &str) -> Result<(), Failure> {
     }
     let first_line_length = contents.lines().next().map_or(0, str::len);
     Err(Failure::one(diagnostic(
-        2003,
+        KyckrCode::of(2003),
         format!("Handler source '{portable}' begins with a shebang."),
         Some(String::from(
             "Yon owns the runtime for every supported language. Delete the first line; \
@@ -893,7 +894,7 @@ fn route_models(
     crate::route_types::RouteTypes::resolve(&extension, root, contents, routes).map_err(|message| {
         let portable = portable(relative_source);
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             format!("Cannot read the route types in '{portable}': {message}"),
             Some(String::from(
                 "Route parameters and return values use text, numbers, true or false, lists, or models from server/models/ (ADR 0048).",
@@ -1159,7 +1160,7 @@ fn read_captured_file(directory: &Dir, name: &Path, portable: &str) -> Result<Ve
 fn canonical_root(root: &Path) -> Result<PathBuf, Failure> {
     let canonical = fs::canonicalize(root).map_err(|error| {
         Failure::one(diagnostic(
-            2001,
+            KyckrCode::of(2001),
             format!(
                 "Cannot open handler project root '{}': {error}",
                 root.display()
@@ -1170,7 +1171,7 @@ fn canonical_root(root: &Path) -> Result<PathBuf, Failure> {
     })?;
     if !canonical.is_dir() {
         return Err(Failure::one(diagnostic(
-            2001,
+            KyckrCode::of(2001),
             format!(
                 "Handler project root '{}' is not a directory.",
                 canonical.display()
@@ -1185,7 +1186,7 @@ fn canonical_root(root: &Path) -> Result<PathBuf, Failure> {
 fn validate_relative_source(source: &Path) -> Result<&Path, Failure> {
     if !is_safe_relative_source(source) {
         return Err(Failure::one(diagnostic(
-            2002,
+            KyckrCode::of(2002),
             format!(
                 "Handler source '{}' is not a safe project-relative route path.",
                 source.display()
@@ -1359,7 +1360,7 @@ fn missing_compiler(program: &str, portable: &str) -> Failure {
         ),
     };
     Failure::one(diagnostic(
-        2112,
+        KyckrCode::of(2112),
         format!("Required {label} was not found."),
         Some(help),
         source_span(portable, 0, portable.len()),
@@ -2887,7 +2888,7 @@ fn prepared_resolution(prepared: PreparedCommand) -> LanguageResolution {
 
 fn unsupported_language(portable: &str, extension: &str) -> Failure {
     Failure::one(diagnostic(
-        2003,
+        KyckrCode::of(2003),
         format!("Handler source '{portable}' is written in a language Yon does not run."),
         Some(format!(
             "Yon runs {known}; '.{extension}' is not one of its framework-owned handler languages. \
@@ -2908,7 +2909,7 @@ fn known_extensions() -> String {
 
 fn no_adapter(portable: &str, reason: &str) -> Failure {
     Failure::one(diagnostic(
-        2003,
+        KyckrCode::of(2003),
         format!("Handler source '{portable}' {reason}."),
         Some(format!(
             "Use one of the framework-owned route names: {known}. Reach a program in any \
@@ -2921,7 +2922,7 @@ fn no_adapter(portable: &str, reason: &str) -> Failure {
 
 fn invalid_source(path: &str, message: &str) -> Failure {
     Failure::one(diagnostic(
-        2004,
+        KyckrCode::of(2004),
         format!("{message} Source: '{path}'."),
         Some(String::from(
             "Use a regular, UTF-8, project-contained source no larger than 1 MiB.",
@@ -2933,7 +2934,7 @@ fn invalid_source(path: &str, message: &str) -> Failure {
 fn source_io<T>(result: std::io::Result<T>, path: &str) -> Result<T, Failure> {
     result.map_err(|error| {
         Failure::one(diagnostic(
-            2001,
+            KyckrCode::of(2001),
             format!("Cannot inspect handler source '{path}': {error}"),
             None,
             source_span(path, 0, path.len()),
@@ -3386,7 +3387,7 @@ mod tests {
                 super::check_compiler_output(program, spawn, "server/workers/handler.src")
                     .expect_err("a missing compiler fails");
             let diagnostic = &failure.diagnostics()[0];
-            assert_eq!(diagnostic.code.to_string(), "TY2112", "{failure}");
+            assert_eq!(diagnostic.code.to_string(), "KY2112", "{failure}");
             let message = format!("Required {label} was not found.");
             assert_eq!(diagnostic.message, message, "{failure}");
             let shown_help = diagnostic.help.as_deref().unwrap_or_default();
@@ -4220,7 +4221,7 @@ final class Handler {
             let failure = HandlerSource::discover(root.path(), "server/workers/handler.rb")
                 .expect_err("a shell-bearing shebang is not a way to start a handler");
             assert!(
-                failure.to_string().contains("TY2003"),
+                failure.to_string().contains("KY2003"),
                 "{}",
                 String::from_utf8_lossy(line)
             );
@@ -4276,7 +4277,7 @@ final class Handler {
         let failure = HandlerSource::discover(root.path(), "server/workers/handler.php")
             .expect_err("a handler that says how to run itself");
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2003"), "{rendered}");
+        assert!(rendered.contains("KY2003"), "{rendered}");
         assert!(rendered.contains("Delete the first line"), "{rendered}");
     }
 
@@ -4298,7 +4299,7 @@ final class Handler {
             let failure = HandlerSource::discover(root.path(), &entry)
                 .expect_err("unsupported entries cannot compose roles");
             let rendered = failure.to_string();
-            assert!(rendered.contains("TY2003"), "{rendered}");
+            assert!(rendered.contains("KY2003"), "{rendered}");
             assert!(rendered.contains("relay(...)"), "{rendered}");
             assert!(!root.path().join(".tachyon/handlers").exists());
         }
@@ -4320,7 +4321,7 @@ final class Handler {
             let failure = HandlerSource::discover(root.path(), name)
                 .expect_err(&format!("{name} is not a Yon language"));
             let rendered = failure.to_string();
-            assert!(rendered.contains("TY2003"), "{rendered}");
+            assert!(rendered.contains("KY2003"), "{rendered}");
             for supported in crate::convention::YonConvention::EXTENSIONS {
                 assert!(rendered.contains(&format!("yon.{supported}")), "{rendered}");
             }
@@ -4501,25 +4502,25 @@ final class Handler {
     fn unsafe_unsupported_and_malformed_sources_fail_closed() {
         let large = vec![b'x'; 1024 * 1024 + 1];
         for (path, contents, code) in [
-            ("../yon.py", None, "TY2002"),
-            ("client/pages/yon.py", None, "TY2002"),
+            ("../yon.py", None, "KY2002"),
+            ("client/pages/yon.py", None, "KY2002"),
             (
                 "server/workers/handler.pl",
                 Some(b"handler".as_slice()),
-                "TY2003",
+                "KY2003",
             ),
-            ("server/workers/missing.py", None, "TY2001"),
+            ("server/workers/missing.py", None, "KY2001"),
             (
                 "server/workers/contains_nul.py",
                 Some(b"class\0 Handler".as_slice()),
-                "TY2004",
+                "KY2004",
             ),
             (
                 "server/workers/bytes.js",
                 Some([0xff, 0xfe].as_slice()),
-                "TY2004",
+                "KY2004",
             ),
-            ("server/workers/large.py", Some(large.as_slice()), "TY2004"),
+            ("server/workers/large.py", Some(large.as_slice()), "KY2004"),
         ] {
             let root = tempfile::tempdir().expect("isolated malformed source project");
             if let Some(contents) = contents {
@@ -4545,6 +4546,6 @@ final class Handler {
         .expect("symlink");
         let failure =
             HandlerSource::discover(root.path(), "server/workers/handler.py").expect_err("symlink");
-        assert!(failure.to_string().contains("TY2004"));
+        assert!(failure.to_string().contains("KY2004"));
     }
 }

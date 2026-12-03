@@ -23,7 +23,7 @@ async fn a_production_server_refuses_to_start_where_handlers_cannot_be_confined(
     let refusal = LoopbackProbe::production_refusal(UnconfinedProbe::FILE, UnconfinedProbe::SOURCE)
         .await
         .expect("ty start refuses without an operating-system egress layer");
-    assert!(refusal.contains("TY2113"), "{refusal}");
+    assert!(refusal.contains("KY2113"), "{refusal}");
     assert!(
         refusal.contains("cannot limit a process's network access without an administrator"),
         "{refusal}"

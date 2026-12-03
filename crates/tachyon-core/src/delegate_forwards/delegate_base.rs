@@ -1,5 +1,6 @@
 use super::{DelegateForwards, FsharpParameters, SourceLines};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::{AnnotationRules, NeededField};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -107,7 +108,7 @@ impl<'a> DelegateBase<'a> {
         );
         let end = (field.at + field.name.len()).min(source.len());
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(Self::HELP.to_owned()),
             source_span(&portable, field.at, end),

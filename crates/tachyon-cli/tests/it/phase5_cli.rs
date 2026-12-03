@@ -209,7 +209,7 @@ fn native_targets_reject_an_unreachable_entry_route_before_any_toolchain() {
             "{target} accepted an unreachable entry route"
         );
         let text = stderr(&output);
-        assert!(text.contains("TY1601"), "{target} diagnostic was {text}");
+        assert!(text.contains("KY1601"), "{target} diagnostic was {text}");
     }
 }
 

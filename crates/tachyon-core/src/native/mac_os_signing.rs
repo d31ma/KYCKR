@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use yckr_core::failure::diagnostic;
 
@@ -80,7 +81,7 @@ impl MacOsSigning {
 
     pub(super) fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             message,
             Some(String::from(Self::HELP)),
             None,
@@ -165,7 +166,7 @@ mod tests {
         let text = signing(&[(MacOsSigning::NOTARY_PROFILE, " ")])
             .expect_err("missing")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(
             text.contains("missing: TAC_APPLE_TEAM_ID, TAC_APPLE_NOTARY_PROFILE."),
             "{text}"
@@ -181,7 +182,7 @@ mod tests {
         ])
         .expect_err("malformed")
         .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("'team-one'"), "{text}");
     }
 
@@ -233,7 +234,7 @@ mod tests {
         ])
         .expect_err("ad hoc")
         .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("signs it ad hoc"), "{text}");
         let plain = signing(&[(MacOsSigning::SIGNING_IDENTITY, "-")]).expect("ad hoc");
         assert_eq!(plain.provisioning_profile(), None);

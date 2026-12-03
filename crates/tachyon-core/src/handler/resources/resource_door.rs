@@ -1,5 +1,6 @@
 use super::DoorRoute;
 use crate::Failure;
+use crate::KyckrCode;
 use futures_util::future::OptionFuture;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -160,7 +161,7 @@ impl ResourceDoor {
 
     fn unavailable(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            2010,
+            KyckrCode::of(2010),
             format!("Cannot open the Yon managed resource door: {error}"),
             None,
             None,

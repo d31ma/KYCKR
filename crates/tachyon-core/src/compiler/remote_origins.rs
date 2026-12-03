@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -89,7 +90,7 @@ impl RemoteOrigins {
         let written = super::portable_path(file.strip_prefix(root).unwrap_or(file));
         Err(yckr_core::failure::Failure::one(
             yckr_core::failure::diagnostic(
-                1308,
+                KyckrCode::of(1308),
                 format!(
                     "{written} names origin \"{name}\", but client/manifest.json has no tac.yon.origins.{name}."
                 ),
@@ -194,7 +195,7 @@ mod tests {
             let refused = RemoteOrigins::check(root.path(), &declared())
                 .expect_err(path)
                 .to_string();
-            assert!(refused.contains("TY1308"), "{refused}");
+            assert!(refused.contains("KY1308"), "{refused}");
             assert!(
                 refused.contains(&format!("{path} names origin \"missing\"")),
                 "{refused}"

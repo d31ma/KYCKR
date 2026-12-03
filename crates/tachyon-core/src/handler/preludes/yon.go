@@ -1012,7 +1012,7 @@ func (stream *yonEventStream) answer() bool {
 		"kind":    "response",
 		"status":  500,
 		"headers": map[string][]string{},
-		"error":   map[string]any{"code": "TY2204", "message": "The handler stream failed.", "retryable": false},
+		"error":   map[string]any{"code": "KY2204", "message": "The handler stream failed.", "retryable": false},
 	}, yoninvocation.RequestID())
 	return false
 }

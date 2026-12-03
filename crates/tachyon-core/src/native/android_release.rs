@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::diagnostic;
@@ -81,7 +82,7 @@ impl AndroidRelease {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             message,
             Some(String::from(Self::HELP)),
             None,
@@ -112,7 +113,7 @@ mod tests {
         let failure = AndroidRelease::from_environment(lookup(&values), root.path())
             .expect_err("missing keystore");
         let text = failure.to_string();
-        assert!(text.contains("TY1605"));
+        assert!(text.contains("KY1605"));
         assert!(text.contains("missing: TAC_ANDROID_KEYSTORE, TAC_ANDROID_KEYSTORE_PASSWORD."));
         assert!(!text.contains("upload"));
     }

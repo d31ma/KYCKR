@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::project::NativeCompanion;
 use crate::template::ServiceDefinition;
 use std::io::Read as _;
@@ -95,7 +96,7 @@ impl NativeApplicationInputs {
 
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
-            1406,
+            KyckrCode::of(1406),
             message,
             None,
             yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),

@@ -202,7 +202,7 @@ fn every_language_accepts_its_store_contract() {
 fn a_class_store_is_refused_where_the_language_has_a_contract_form() {
     let source = "@Store(ProductEntity.class, OPTIONS)\nclass ProductStore {\n    @Needs\n    final Behaviors.Context behaviors;\n    Object findByStatus(String status) {}\n}\n";
     let message = StoreSamples::refusal("java", source);
-    assert!(message.contains("TY1308"), "{message}");
+    assert!(message.contains("KY1308"), "{message}");
     assert!(
         message.contains("declare it as an `interface`"),
         "{message}"
@@ -465,7 +465,7 @@ fn an_fsharp_store_is_an_interface_that_lowers_into_an_injected_class() {
     let refused = crate::annotation_layout::validate(path, &class_form)
         .expect_err("an F# class store is refused")
         .to_string();
-    assert!(refused.contains("TY1308"), "{refused}");
+    assert!(refused.contains("KY1308"), "{refused}");
 }
 
 #[test]

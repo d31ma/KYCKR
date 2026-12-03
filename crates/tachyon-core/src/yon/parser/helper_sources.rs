@@ -3,6 +3,7 @@ use super::{
     masked_code, rust_type_bodies, type_body,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::yon::manual_helpers::HelperSource;
 use std::collections::BTreeSet;
 use std::ops::Range;
@@ -40,7 +41,7 @@ impl HelperSources {
     fn helper_source_limit(source: &str) -> Result<(), Failure> {
         if source.len() > Input::MAX_SOURCE {
             return Err(Failure::one(diagnostic(
-                2015,
+                KyckrCode::of(2015),
                 "Yon helper source exceeds 1 MiB",
                 None,
                 None,

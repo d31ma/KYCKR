@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::route_types::ModelTable;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -36,7 +37,7 @@ impl CapturedBrowserBehavior {
 
     fn failure(path: &Path, message: String) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             None,
             yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),

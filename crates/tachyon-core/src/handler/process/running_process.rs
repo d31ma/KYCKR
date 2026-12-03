@@ -3,6 +3,7 @@ use super::{
     Drained, HandlerCallLabel, HandlerCancellation, ProcessFailure, ProcessOutcome, ProcessReaper,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::handler::frame::HandlerFrame;
 use crate::handler::topic_bus::TopicOutbox;
 use command_group::AsyncGroupChild;
@@ -116,7 +117,7 @@ impl RunningProcess {
     ) -> Result<(ExitStatus, Drained, Drained), Failure> {
         match (status, settled) {
             (Err(error), _) => Err(Failure::one(diagnostic(
-                2104,
+                KyckrCode::of(2104),
                 format!("Cannot observe handler process exit: {error}"),
                 None,
                 None,

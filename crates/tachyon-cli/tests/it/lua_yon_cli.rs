@@ -129,7 +129,7 @@ fn a_missing_lua_provider_points_at_the_field_that_needs_it() {
     let report: serde_json::Value =
         serde_json::from_slice(&output.stderr).expect("diagnostic report JSON");
     let diagnostic = &report["diagnostics"][0];
-    assert_eq!(diagnostic["code"], "TY2015", "{report}");
+    assert_eq!(diagnostic["code"], "KY2015", "{report}");
     let span = &diagnostic["spans"][0];
     let start = usize::try_from(span["start"].as_u64().expect("start")).expect("start");
     let end = usize::try_from(span["end"].as_u64().expect("end")).expect("end");

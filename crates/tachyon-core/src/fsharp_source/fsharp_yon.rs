@@ -3,6 +3,7 @@ use super::{
     FsharpView,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::DetachedCsharp;
 use crate::yon::Lowered;
 use std::path::Path;
@@ -98,7 +99,7 @@ impl FsharpYon {
     pub(super) fn failure(source: &Path, message: &str) -> Failure {
         let portable = source.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            1308,
+            KyckrCode::of(1308),
             message,
             None,
             source_span(&portable, 0, 0),

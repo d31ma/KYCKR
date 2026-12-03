@@ -5,6 +5,7 @@ use super::foundation_rules::FoundationRules;
 use super::style_file::StyleFile;
 use super::style_path::StylePath;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::native::{SiteSettings, StyleSource};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -115,7 +116,7 @@ impl<'a> StyleSources<'a> {
     fn failure(path: &str, position: usize, detail: &str) -> Failure {
         let path = format!("client{path}");
         Failure::one(diagnostic(
-            1403,
+            KyckrCode::of(1403),
             format!("Cannot publish global stylesheet '{path}': {detail}"),
             Some(String::from(
                 "Keep shared foundation CSS to colors, fonts and resets; move application layout into the owning component's tac.css. Declare exact pinned vendors in tac.styleSources.",

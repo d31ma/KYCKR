@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRules;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -53,7 +54,7 @@ fn refusal(path: &Path) -> Option<String> {
 fn refused(path: &Path, source: &str, at: usize, refusal: &str) -> Failure {
     let portable = path.to_string_lossy().replace('\\', "/");
     Failure::one(diagnostic(
-        Topics::CODE,
+        KyckrCode::of(Topics::CODE),
         format!("{refusal} ({portable})"),
         None,
         source_span(&portable, at, (at + 1).min(source.len())),

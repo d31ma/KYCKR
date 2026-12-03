@@ -1,6 +1,7 @@
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use super::java_value_type::JavaValueType;
+use crate::KyckrCode;
 
 use crate::Failure;
 use std::path::Path;
@@ -41,7 +42,7 @@ impl JavaTypeMembers {
             .find(|name| !Self::has_property(members, name));
         missing.map_or(Ok(()), |name| {
             Err(Failure::one(diagnostic(
-                1405,
+                KyckrCode::of(1405),
                 format!(
                     "The Java browser component property '{name}' must be a public writable field."
                 ),

@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::native::SiteSettings;
 use crate::{Failure, Project, ProjectDiscovery};
 use std::collections::BTreeMap;
@@ -174,7 +175,7 @@ impl SiteApps {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

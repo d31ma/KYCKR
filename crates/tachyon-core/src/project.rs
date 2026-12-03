@@ -344,7 +344,7 @@ mod tests {
         );
 
         let rendered = discovery_error(root.path());
-        assert!(rendered.contains("TY2001"), "{rendered}");
+        assert!(rendered.contains("KY2001"), "{rendered}");
         assert!(rendered.contains("server/workers/missing.py"), "{rendered}");
     }
 
@@ -359,7 +359,7 @@ mod tests {
         symlink(outside.path(), root.path().join("middleware.py")).expect("middleware link");
 
         let rendered = discovery_error(root.path());
-        assert!(rendered.contains("TY1004"), "{rendered}");
+        assert!(rendered.contains("KY1004"), "{rendered}");
         assert!(rendered.contains("middleware.py"), "{rendered}");
         assert!(!rendered.contains("Handler"), "link target was read");
     }
@@ -380,11 +380,11 @@ mod tests {
     #[test]
     fn invalid_static_segments_are_rejected() {
         for (segment, code) in [
-            ("Not-Lower", "TY1005"),
-            ("-start", "TY1005"),
-            ("end-", "TY1005"),
-            ("two--hyphens", "TY1005"),
-            ("café", "TY1005"),
+            ("Not-Lower", "KY1005"),
+            ("-start", "KY1005"),
+            ("end-", "KY1005"),
+            ("two--hyphens", "KY1005"),
+            ("café", "KY1005"),
         ] {
             let root = tempfile::tempdir().expect("project");
             write_file(
@@ -400,15 +400,15 @@ mod tests {
     fn missing_invalid_and_empty_roots_have_stable_diagnostics() {
         let root = tempfile::tempdir().expect("workspace");
         let missing = root.path().join("missing");
-        assert!(discovery_error(&missing).contains("TY1001"));
+        assert!(discovery_error(&missing).contains("KY1001"));
 
         let file = root.path().join("file");
         fs::write(&file, "not a directory").expect("file");
-        assert!(discovery_error(&file).contains("TY1001"));
-        assert!(discovery_error(root.path()).contains("TY1002"));
+        assert!(discovery_error(&file).contains("KY1001"));
+        assert!(discovery_error(root.path()).contains("KY1002"));
 
         fs::write(root.path().join("client"), "not a directory").expect("source root file");
-        assert!(discovery_error(root.path()).contains("TY1001"));
+        assert!(discovery_error(root.path()).contains("KY1001"));
     }
 
     #[cfg(unix)]
@@ -421,7 +421,7 @@ mod tests {
         fs::write(&outside, "<main>Outside</main>").expect("outside source");
         fs::create_dir_all(root.path().join("client/pages")).expect("source root");
         symlink(&outside, root.path().join("client/pages/tac.html")).expect("symlink");
-        assert!(discovery_error(root.path()).contains("TY1004"));
+        assert!(discovery_error(root.path()).contains("KY1004"));
     }
 
     #[cfg(unix)]
@@ -440,7 +440,7 @@ mod tests {
             symlink(&layer_root, layer_root.join("cycle")).expect("cyclic link");
 
             let rendered = discovery_error(root.path());
-            assert!(rendered.contains("TY1004"), "{layer}: {rendered}");
+            assert!(rendered.contains("KY1004"), "{layer}: {rendered}");
             assert!(rendered.contains(&format!("server/{layer}/cycle")));
             assert!(rendered.contains(&format!("server/{layer}/external")));
             assert!(!rendered.contains("source.py"), "link target was traversed");
@@ -609,7 +609,7 @@ mod tests {
             let root = project_with_home_page("<main>Tac</main>");
             write_file(root.path(), relative, "export class Handler {}");
             let error = discovery_error(root.path());
-            assert!(error.contains("TY1310"), "{relative}: {error}");
+            assert!(error.contains("KY1310"), "{relative}: {error}");
             assert!(error.contains(expected), "{relative}: {error}");
         }
     }
@@ -624,7 +624,7 @@ mod tests {
             let root = project_with_home_page("<main>Tac</main>");
             write_file(root.path(), relative, "<main>Yon</main>");
             let error = discovery_error(root.path());
-            assert!(error.contains("TY1008"), "{relative}: {error}");
+            assert!(error.contains("KY1008"), "{relative}: {error}");
             assert!(
                 error.contains("Content-Type: text/html"),
                 "{relative}: {error}"
@@ -731,7 +731,7 @@ mod tests {
                 .err()
                 .unwrap_or_else(|| panic!("{path} was accepted"));
             assert!(
-                error.to_string().contains("TY1006") || error.to_string().contains("TY1005"),
+                error.to_string().contains("KY1006") || error.to_string().contains("KY1005"),
                 "{path}: {error}"
             );
         }

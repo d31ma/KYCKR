@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::annotation_layout::{brace_depth_after, masked_source};
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};
@@ -1885,7 +1886,7 @@ fn erase_java_public(path: &Path, source: &str) -> Result<String, Failure> {
 }
 
 fn invalid(path: &Path, message: &str) -> Failure {
-    Failure::one(diagnostic(2101, message, Some("Place annotated same-language role files in plural role folders beneath this Tac or Yon entry directory; no module manifest or ambient imports are needed.".into()), source_span(&path.to_string_lossy(), 0, 0)))
+    Failure::one(diagnostic(KyckrCode::of(2101), message, Some("Place annotated same-language role files in plural role folders beneath this Tac or Yon entry directory; no module manifest or ambient imports are needed.".into()), source_span(&path.to_string_lossy(), 0, 0)))
 }
 
 #[cfg(test)]
@@ -2557,7 +2558,7 @@ mod tests {
             let source = format!("{import}\n\n@delegate\nclass CounterDelegate:\n    pass\n");
             let failure =
                 validate_imports(path, &source, "py").expect_err("the import guard remains narrow");
-            assert_eq!(failure.diagnostics()[0].code.to_string(), "TY2101");
+            assert_eq!(failure.diagnostics()[0].code.to_string(), "KY2101");
         }
     }
 
@@ -2749,7 +2750,7 @@ mod tests {
             let failure = validate_imports(path, source, "ts")
                 .expect_err("the import is refused")
                 .to_string();
-            assert_contains(&failure, "TY1308");
+            assert_contains(&failure, "KY1308");
             assert_contains(
                 &failure,
                 "client/remotes/UsersClient.ts:1: Tachyon annotations and types are global; delete this import",

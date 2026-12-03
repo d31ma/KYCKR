@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::portable_path::PortablePath;
@@ -76,7 +77,7 @@ impl BehaviorsImport {
         let file = PortablePath::file(path);
         let line = source[..at].matches('\n').count() + 1;
         Failure::one(diagnostic(
-            1308,
+            KyckrCode::of(1308),
             format!(
                 "{file}:{line}: Tachyon annotations and types are global; delete this import from '{}'.",
                 Self::SPECIFIER
@@ -118,7 +119,7 @@ mod tests {
             "import { Service } from /* old */ 'tachyon:behaviors';",
         ] {
             let message = refused("client/services/CartService.ts", &format!("\n{source}"));
-            assert!(message.contains("TY1308"), "{message}");
+            assert!(message.contains("KY1308"), "{message}");
             assert!(
                 message.contains("client/services/CartService.ts:2: Tachyon annotations and types are global; delete this import"),
                 "{message}"

@@ -1,5 +1,6 @@
 use super::FileNameCheck;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::model_layout::{ModelBlock, ModelBlocks};
 use std::ffi::OsStr;
 use std::path::Path;
@@ -79,7 +80,7 @@ impl<'a> OneModelCheck<'a> {
             Self::RULE
         );
         Failure::one(diagnostic(
-            FileNameCheck::CODE,
+            KyckrCode::of(FileNameCheck::CODE),
             message,
             Some(help),
             source_span(&file, second.start, second.start + 1),

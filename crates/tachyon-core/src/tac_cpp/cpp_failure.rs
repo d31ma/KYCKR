@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -20,7 +21,7 @@ impl CppFailure {
     pub(crate) fn coded(code: u16, path: &Path, at: usize, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             format!("{message} ({portable})"),
             Some(String::from(Self::HELP)),
             source_span(&portable, at, at + 1),

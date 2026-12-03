@@ -244,7 +244,7 @@ fn from_identity_on_a_public_route_is_refused_and_the_method_rule_wins() {
     PublicIdentity::write_project(refused.path(), PublicIdentity::PUBLIC_METHOD);
     let failure = ProjectDiscovery::discover(refused.path()).expect_err("public identity");
     let text = failure.to_string();
-    assert!(text.contains("TY1322"), "{text}");
+    assert!(text.contains("KY1322"), "{text}");
     assert!(
         text.contains("is @Public, but its method getMe takes a @FromIdentity parameter"),
         "{text}"

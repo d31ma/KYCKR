@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::ffi::OsStr;
 use yckr_core::failure::diagnostic;
 
@@ -32,7 +33,7 @@ impl EgressEnforcement {
 
     fn invalid() -> Failure {
         Failure::one(diagnostic(
-            2113,
+            KyckrCode::of(2113),
             format!(
                 "{} must be '{}' or '{}'.",
                 Self::NAME,

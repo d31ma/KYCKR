@@ -1,5 +1,6 @@
 use super::model_files::{ModelFolder, ModelParser};
 use super::{Model, ModelField, ModelTable, Shape};
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
@@ -135,7 +136,7 @@ impl Converters {
     ) -> Result<(), crate::Failure> {
         let files = ModelFolder::read_realm(root, "client", "rs").map_err(|message| {
             crate::Failure::one(yckr_core::failure::diagnostic(
-                1405,
+                KyckrCode::of(1405),
                 message,
                 None,
                 yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),

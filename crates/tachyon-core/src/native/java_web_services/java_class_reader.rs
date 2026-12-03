@@ -3,6 +3,7 @@ use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
+use crate::KyckrCode;
 use std::ops::Range;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -160,7 +161,7 @@ impl<'a> JavaClassReader<'a> {
                 .take_while(|byte| byte.is_ascii_whitespace())
                 .count();
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             message,
             None,
             source_span(self.path, start, at.end.max(start)),
@@ -282,7 +283,7 @@ mod tests {
         for (member, reason) in cases {
             let source = format!("class ShelfService {{\n{member}}}\n");
             let message = read(&source).expect_err(reason);
-            assert!(message.contains("TY1405"), "{message}");
+            assert!(message.contains("KY1405"), "{message}");
             assert!(message.contains(reason), "{message}");
         }
     }

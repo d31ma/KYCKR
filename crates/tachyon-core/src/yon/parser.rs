@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
@@ -43,7 +44,7 @@ impl Input<'_> {
 
     fn failure(&self, at: usize, message: impl Into<String>) -> Failure {
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             message,
             Some("A controller is one @RequestRoute(\"/path\") class in server/controllers/. Mark each route method with @GetRoute, @PostRoute, @PutRoute, @PatchRoute or @DeleteRoute, and start its name with that HTTP method (ADR 0048). NeedsAll generates initialization and infers provider dependencies from fields; explicit @Needs remains available for handwritten constructors.".to_owned()),
             source_span(&self.path.to_string_lossy(), at, (at + 1).min(self.source.len())),
@@ -165,7 +166,7 @@ fn parse_with_root(
         .unwrap_or("");
     if source.len() > Input::MAX_SOURCE {
         return Err(Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             "Yon annotation source exceeds 1 MiB",
             None,
             None,
@@ -1889,7 +1890,7 @@ mod tests {
         .err()
         .expect("must reject");
         assert!(failure.to_string().contains(message), "{failure}");
-        assert!(failure.to_string().contains("TY2015"));
+        assert!(failure.to_string().contains("KY2015"));
     }
 
     fn first_route_streams(extension: &str, source: &str) -> bool {

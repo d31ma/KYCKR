@@ -4,6 +4,7 @@ use super::native_release_version::NativeReleaseVersion;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
+use crate::KyckrCode;
 use yckr_core::failure::diagnostic;
 
 pub(super) struct WindowsPackageManifest<'application> {
@@ -48,7 +49,7 @@ impl WindowsPackageManifest<'_> {
             .then_some(name)
             .ok_or_else(|| {
                 Failure::one(diagnostic(
-                    1601,
+                    KyckrCode::of(1601),
                     format!(
                         "Manifest tac.application.id '{application_id}' cannot name the Windows package: \
                          an MSIX package name has 3 to 50 letters, digits, dots and hyphens."

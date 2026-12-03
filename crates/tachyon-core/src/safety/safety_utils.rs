@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_diagnostics::Diagnostic;
@@ -28,7 +29,7 @@ impl SafetyUtils {
     ) -> Diagnostic {
         let (portable, at) = place;
         diagnostic(
-            code,
+            KyckrCode::of(code),
             message,
             Some(String::from(help)),
             source_span(portable, at, at + 1),

@@ -76,7 +76,7 @@ fn pages_that_call_yon_without_an_origin_are_refused() {
         let text = checked(root.path(), NativeTarget::Linux)
             .expect_err("refused")
             .to_string();
-        assert!(text.contains("TY1601"), "{text}");
+        assert!(text.contains("KY1601"), "{text}");
         assert!(
             text.contains("The linux app calls Yon through client/remotes"),
             "{text}"

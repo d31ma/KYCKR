@@ -5,6 +5,7 @@ pub(crate) mod dynamic;
 mod error_calls;
 pub(crate) mod go_container;
 mod go_imports;
+use crate::KyckrCode;
 pub(crate) use go_imports::GoImports;
 mod go_stream_result;
 pub(crate) use go_stream_result::GoStreamResult;
@@ -63,7 +64,7 @@ pub(crate) fn lower_with_routes(
     let Some(parsed) = parsed else {
         if event_module.is_some() {
             return Err(Failure::one(diagnostic(
-                2015,
+                KyckrCode::of(2015),
                 "Yon local events and lifecycle hooks require managed provider roles",
                 None,
                 None,
@@ -199,7 +200,7 @@ fn lower_plan(
 fn lowering_failure(source: &Path, contents: &str, message: &str) -> Failure {
     let portable = source.to_string_lossy().replace('\\', "/");
     Failure::one(diagnostic(
-        2015,
+        KyckrCode::of(2015),
         format!("Cannot lower Yon annotations in '{portable}': {message}"),
         Some(String::from(
             "See docs/YON_ANNOTATIONS.md for supported declaration forms.",

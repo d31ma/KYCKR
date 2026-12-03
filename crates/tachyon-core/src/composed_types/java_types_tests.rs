@@ -166,7 +166,7 @@ fn invalid_java_members_and_provider_constructors_keep_located_errors() {
         let failure = ComposedTypes::write(root.path()).expect_err("unsupported facade");
         let text = failure.to_string();
         assert!(
-            text.contains("TY1405") && text.contains("client/services/BadService.java"),
+            text.contains("KY1405") && text.contains("client/services/BadService.java"),
             "{text}"
         );
         assert!(
@@ -199,7 +199,7 @@ fn java_globals_refuse_model_alias_and_nested_java_name_collisions() {
         let failure = ComposedTypes::write(root.path()).expect_err("duplicate name");
         let text = failure.to_string();
         assert!(
-            text.contains("TY1410") && text.contains("ChoiceService.java"),
+            text.contains("KY1410") && text.contains("ChoiceService.java"),
             "{text}"
         );
     }
@@ -233,7 +233,7 @@ fn java_model_refusals_retain_paths_and_duplicate_dtos_cannot_merge() {
         Fixtures::write(root.path(), extra, source);
         let failure = ComposedTypes::write(root.path()).expect_err("unsupported or duplicate DTO");
         let text = failure.to_string();
-        assert!(text.contains("TY1405") && text.contains(wanted), "{text}");
+        assert!(text.contains("KY1405") && text.contains(wanted), "{text}");
         assert!(
             !root
                 .path()

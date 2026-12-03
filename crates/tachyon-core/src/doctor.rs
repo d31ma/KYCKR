@@ -11,6 +11,7 @@ mod toolchain;
 mod toolchain_state;
 mod yon_discovery;
 
+use crate::KyckrCode;
 pub(crate) use command_probe::CommandProbe;
 pub(crate) use target_toolchains::TargetToolchains;
 pub use toolchain::Toolchain;
@@ -117,7 +118,7 @@ impl DoctorReport {
 
     fn project_missing(root: &Path) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             format!("Cannot inspect project '{}'.", root.display()),
             Some(String::from("Point ty doctor at a project directory.")),
             source_span("doctor", 0, 6),
@@ -946,6 +947,6 @@ mod tests {
     #[test]
     fn a_missing_project_fails_closed() {
         let error = check("/definitely/not/a/project").expect_err("missing");
-        assert!(error.to_string().contains("TY1601"), "{error}");
+        assert!(error.to_string().contains("KY1601"), "{error}");
     }
 }

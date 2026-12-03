@@ -71,8 +71,8 @@ fn a_route_over_its_script_or_web_assembly_budget_fails_the_build() {
     assert_eq!(
         found,
         [
-            "TY1337 Route '/' loads 4 KB of script, and its budget is 3 KB.",
-            "TY1337 Route '/' loads 3 KB of WebAssembly, and its budget is 2 KB.",
+            "KY1337 Route '/' loads 4 KB of script, and its budget is 3 KB.",
+            "KY1337 Route '/' loads 3 KB of WebAssembly, and its budget is 2 KB.",
         ]
     );
 }
@@ -279,7 +279,7 @@ fn a_route_over_its_runtime_allowance_names_the_budget_and_the_runtimes() {
     assert_eq!(
         messages_for("{}", &three_runtimes(90)),
         [
-            "TY1337 Route '/' loads 303 KB of script, and its budget is 300 KB. It is 200 KB for the page and its largest web runtime, .NET, plus 92 KB for Rust, 8 KB for Go (ADR 0100)."
+            "KY1337 Route '/' loads 303 KB of script, and its budget is 300 KB. It is 200 KB for the page and its largest web runtime, .NET, plus 92 KB for Rust, 8 KB for Go (ADR 0100)."
         ]
     );
 }
@@ -289,7 +289,7 @@ fn a_route_with_one_runtime_keeps_the_200_kilobyte_budget() {
     let go_only = runtime_site(&[("GoStampService", "tachyon-go.js")], 170);
     assert_eq!(
         messages_for("{}", &go_only),
-        ["TY1337 Route '/' loads 206 KB of script, and its budget is 200 KB."]
+        ["KY1337 Route '/' loads 206 KB of script, and its budget is 200 KB."]
     );
     let dotnet_only = runtime_site(
         &[
@@ -300,7 +300,7 @@ fn a_route_with_one_runtime_keeps_the_200_kilobyte_budget() {
     );
     assert_eq!(
         messages_for("{}", &dotnet_only),
-        ["TY1337 Route '/' loads 208 KB of script, and its budget is 200 KB."]
+        ["KY1337 Route '/' loads 208 KB of script, and its budget is 200 KB."]
     );
 }
 
@@ -308,7 +308,7 @@ fn a_route_with_one_runtime_keeps_the_200_kilobyte_budget() {
 fn an_explicit_script_budget_wins_over_the_runtime_allowance() {
     assert_eq!(
         messages_for(r#"{"tac":{"budgets":{"script":250}}}"#, &three_runtimes(50)),
-        ["TY1337 Route '/' loads 263 KB of script, and its budget is 250 KB."]
+        ["KY1337 Route '/' loads 263 KB of script, and its budget is 250 KB."]
     );
     assert!(
         messages_for(

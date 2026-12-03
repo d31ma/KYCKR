@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::{Number, Value};
 use std::collections::BTreeMap;
 use std::str::FromStr;
@@ -90,7 +91,7 @@ impl Expression {
 
     fn failure(source_path: &str, start: usize, end: usize, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1303,
+            KyckrCode::of(1303),
             message,
             Some(String::from(
                 "Use bounded JSON paths, literals, comparisons, and boolean operators.",

@@ -46,7 +46,7 @@ fn authored_dom_guard_checks_raw_unreachable_shared_scripts_before_rewrite() {
     let source = "import '../site.css';\nconst node = document.createElement('article'); document.body.append(node);";
     SharedScriptFixture::write(root.path(), "client/shared/assets/renamed.mjs", source);
     let failure =
-        SharedScriptFixture::refuse(root.path(), "TY1364", "client/shared/assets/renamed.mjs");
+        SharedScriptFixture::refuse(root.path(), "KY1364", "client/shared/assets/renamed.mjs");
     let span = &failure.diagnostics()[0].spans[0];
     let start = usize::try_from(span.start).unwrap_or_else(|error| panic!("span start: {error}"));
     let end = usize::try_from(span.end).unwrap_or_else(|error| panic!("span end: {error}"));
@@ -61,7 +61,7 @@ fn authored_dom_guard_does_not_exempt_copied_runtime_names_or_role_renames() {
         "client/shared/assets/tac-client.js",
         "element.innerHTML = html;",
     );
-    SharedScriptFixture::refuse(root.path(), "TY1364", "client/shared/assets/tac-client.js");
+    SharedScriptFixture::refuse(root.path(), "KY1364", "client/shared/assets/tac-client.js");
 }
 
 #[test]
@@ -95,17 +95,17 @@ fn authored_dom_guard_requires_vendor_hash_and_document_resource_declaration() {
         SharedScriptFixture::VENDOR,
     );
     SharedScriptFixture::manifest(root.path(), true, &"0".repeat(64));
-    SharedScriptFixture::refuse(root.path(), "TY1403", "client/shared/vendor/widget.js");
+    SharedScriptFixture::refuse(root.path(), "KY1403", "client/shared/vendor/widget.js");
     let digest = super::ContentDigest::sha256_bytes(SharedScriptFixture::VENDOR.as_bytes());
     SharedScriptFixture::manifest(root.path(), false, &digest);
-    SharedScriptFixture::refuse(root.path(), "TY1365", "client/shared/vendor/widget.js");
+    SharedScriptFixture::refuse(root.path(), "KY1365", "client/shared/vendor/widget.js");
 }
 
 #[test]
 fn authored_dom_guard_vendor_name_and_metadata_cannot_hide_missing_source() {
     let root = tempfile::tempdir().unwrap_or_else(|error| panic!("project: {error}"));
     SharedScriptFixture::manifest(root.path(), true, &"0".repeat(64));
-    SharedScriptFixture::refuse(root.path(), "TY1365", "client/shared/vendor/widget.js");
+    SharedScriptFixture::refuse(root.path(), "KY1365", "client/shared/vendor/widget.js");
 }
 
 #[test]
@@ -137,7 +137,7 @@ fn authored_dom_guard_checks_original_component_companion_before_lowering() {
     )
     .err()
     .unwrap_or_else(|| panic!("accepted component sink"));
-    assert!(failure.to_string().contains("TY1364"), "{failure}");
+    assert!(failure.to_string().contains("KY1364"), "{failure}");
 }
 
 #[tokio::test]
@@ -161,7 +161,7 @@ async fn authored_dom_guard_checks_reachable_module_before_transpilation() {
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted imported sink"));
-    assert!(failure.to_string().contains("TY1364"), "{failure}");
+    assert!(failure.to_string().contains("KY1364"), "{failure}");
     assert_eq!(
         failure.diagnostics()[0].spans[0].file,
         "client/shared/scripts/renamed.js"
@@ -219,7 +219,7 @@ async fn authored_dom_guard_ordinary_build_refuses_changed_vendor_hash() {
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted mismatched vendor"));
-    assert!(failure.to_string().contains("TY1403"), "{failure}");
+    assert!(failure.to_string().contains("KY1403"), "{failure}");
     assert!(failure.diagnostics().iter().any(|problem| {
         problem
             .spans
@@ -241,7 +241,7 @@ async fn authored_dom_guard_ordinary_build_refuses_unlisted_vendor_and_utility_e
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted unlisted vendor"));
-    assert!(failure.to_string().contains("TY1365"), "{failure}");
+    assert!(failure.to_string().contains("KY1365"), "{failure}");
     let utility = "class MarkupUtils { static write() { document.write(markup); } }";
     SharedScriptFixture::write(root.path(), "client/shared/utils/MarkupUtils.js", utility);
     let manifest = serde_json::json!({"tac":{"scripts":["/shared/utils/MarkupUtils.js"],"scriptSources":{"/shared/utils/MarkupUtils.js":{"package":"test-widget","version":"1.0.0","license":"MIT","sha256":CapturedVendorFixture::digest(utility)}}}});
@@ -270,7 +270,7 @@ async fn authored_dom_guard_captured_vendor_cannot_hide_registered_role_or_eval(
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted misplaced registered role"));
-    assert!(failure.to_string().contains("TY1310"), "{failure}");
+    assert!(failure.to_string().contains("KY1310"), "{failure}");
     let eval = "eval(source); document.body.innerHTML = markup;";
     CapturedVendorFixture::project(
         root.path(),
@@ -282,7 +282,7 @@ async fn authored_dom_guard_captured_vendor_cannot_hide_registered_role_or_eval(
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted vendor eval"));
-    assert!(failure.to_string().contains("TY1325"), "{failure}");
+    assert!(failure.to_string().contains("KY1325"), "{failure}");
 }
 
 #[tokio::test]

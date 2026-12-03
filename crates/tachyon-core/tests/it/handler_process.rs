@@ -123,7 +123,7 @@ impl BackpressureDeadline {
             .await
             .expect_err(expectation);
         let teardown = started.elapsed().saturating_sub(Self::DEADLINE);
-        assert!(failure.to_string().contains("TY2110"), "{failure}");
+        assert!(failure.to_string().contains("KY2110"), "{failure}");
         let first = receiver
             .try_recv()
             .expect("the generator filled the subscriber queue before the deadline");
@@ -762,7 +762,7 @@ fn a_go_shared_file_error_names_the_shared_file() {
     );
     let failure = HandlerSource::discover(root.path(), relative).expect_err("other package");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1310"), "{rendered}");
+    assert!(rendered.contains("KY1310"), "{rendered}");
     assert!(rendered.contains("package main"), "{rendered}");
 
     write_project_file(
@@ -772,7 +772,7 @@ fn a_go_shared_file_error_names_the_shared_file() {
     );
     let failure = HandlerSource::discover(root.path(), relative).expect_err("annotated code");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1310"), "{rendered}");
+    assert!(rendered.contains("KY1310"), "{rendered}");
     assert!(
         rendered.contains("server/shared/pricing/tax.go"),
         "{rendered}"
@@ -914,7 +914,7 @@ fn a_go_worker_with_a_stale_vendor_folder_fails_with_ty1368() {
     let failure = HandlerSource::discover(root.path(), relative).expect_err("stale vendor");
 
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1368"), "{rendered}");
+    assert!(rendered.contains("KY1368"), "{rendered}");
     assert!(
         rendered.contains("inconsistent vendoring in server/packages"),
         "{rendered}"
@@ -938,7 +938,7 @@ fn a_go_worker_that_imports_an_unvendored_module_fails_with_ty1368() {
     let failure = HandlerSource::discover(root.path(), relative).expect_err("not vendored");
 
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1368"), "{rendered}");
+    assert!(rendered.contains("KY1368"), "{rendered}");
     assert!(rendered.contains("gopkg.in/yaml.v3"), "{rendered}");
 }
 
@@ -1054,7 +1054,7 @@ async fn adapter_authoring_failures_are_bounded_protocol_responses() {
         .await
         .expect("protocol error response");
     assert_eq!(missing.status, 405);
-    assert_eq!(missing.error.expect("error").code, "TY2202");
+    assert_eq!(missing.error.expect("error").code, "KY2202");
 
     let python = source(
         &root,
@@ -1075,7 +1075,7 @@ class Handler:
         .await
         .expect("protocol error response");
     let error = failed.error.expect("error");
-    assert_eq!(error.code, "TY2201");
+    assert_eq!(error.code, "KY2201");
     assert_eq!(error.message, "bounded failure");
     assert!(!error.message.contains("Traceback"));
 
@@ -1096,7 +1096,7 @@ class Handler:
         )
         .await
         .expect("authoring response");
-    assert_eq!(rejected.error.expect("error").code, "TY2202");
+    assert_eq!(rejected.error.expect("error").code, "KY2202");
 
     let invalid_root = tempfile::tempdir().expect("invalid source project");
     let missing_class_path = invalid_root.path().join("server/workers/missing.js");
@@ -1106,7 +1106,7 @@ class Handler:
         .expect("invalid handler source");
     let rejected = HandlerSource::discover(invalid_root.path(), "server/workers/missing.js")
         .expect_err("missing Handler is rejected before runtime");
-    assert!(rejected.to_string().contains("TY1310"), "{rejected}");
+    assert!(rejected.to_string().contains("KY1310"), "{rejected}");
 
     let invalid_python = source(
         &root,
@@ -1121,7 +1121,7 @@ class Handler:
         )
         .await
         .expect("adapter syntax response");
-    assert_eq!(rejected.error.expect("error").code, "TY2201");
+    assert_eq!(rejected.error.expect("error").code, "KY2201");
 
     let non_serializable = source(
         &root,
@@ -1136,7 +1136,7 @@ class Handler:
         )
         .await
         .expect("serialization response");
-    assert_eq!(rejected.error.expect("error").code, "TY2203");
+    assert_eq!(rejected.error.expect("error").code, "KY2203");
 }
 
 #[test]
@@ -1187,7 +1187,7 @@ export class Handler {
         )
         .await
         .expect_err("early cancellation");
-    assert!(early.to_string().contains("TY2111"));
+    assert!(early.to_string().contains("KY2111"));
 
     let timed_out = bounded
         .invoke(
@@ -1197,7 +1197,7 @@ export class Handler {
         )
         .await
         .expect_err("timeout");
-    assert!(timed_out.to_string().contains("TY2110"));
+    assert!(timed_out.to_string().contains("KY2110"));
 
     let forced = supervisor(HandlerSupervisorOptions {
         default_timeout: Duration::from_millis(40),
@@ -1211,7 +1211,7 @@ export class Handler {
     )
     .await
     .expect_err("forced termination");
-    assert!(forced.to_string().contains("TY2110"));
+    assert!(forced.to_string().contains("KY2110"));
 
     let cancellation = HandlerCancellation::default();
     let trigger = cancellation.clone();
@@ -1227,7 +1227,7 @@ export class Handler {
         )
         .await
         .expect_err("cancellation");
-    assert!(cancelled.to_string().contains("TY2111"));
+    assert!(cancelled.to_string().contains("KY2111"));
     assert!(cancellation.is_cancelled());
 
     let healthy = supervisor(HandlerSupervisorOptions::default());
@@ -1239,7 +1239,7 @@ export class Handler {
         )
         .await
         .expect_err("crash");
-    assert!(crashed.to_string().contains("TY2104"));
+    assert!(crashed.to_string().contains("KY2104"));
     let recovered = healthy
         .invoke(
             &source,
@@ -1318,7 +1318,7 @@ export class Handler {
     .await
     .expect("timed-out invocation stayed bounded")
     .expect_err("handler deadline");
-    assert!(timed_out.to_string().contains("TY2110"));
+    assert!(timed_out.to_string().contains("KY2110"));
     let timeout_pid = descendant_pid(&timeout_pid_file);
     assert_process_gone(timeout_pid).await;
 
@@ -1349,7 +1349,7 @@ export class Handler {
     .await
     .expect("cancelled invocation stayed bounded")
     .expect_err("handler cancellation");
-    assert!(cancelled.to_string().contains("TY2111"));
+    assert!(cancelled.to_string().contains("KY2111"));
     let cancellation_pid = descendant_pid(&cancellation_pid_file);
     assert_process_gone(cancellation_pid).await;
 }
@@ -1397,7 +1397,7 @@ async fn streaming_deadlines_reap_inheriting_descendants() {
     let (result, first) = tokio::join!(invocation, receiver.recv());
     assert!(first.is_some(), "stream should yield before its deadline");
     let failure = result.expect_err("stream deadline");
-    assert!(failure.to_string().contains("TY2110"), "{failure}");
+    assert!(failure.to_string().contains("KY2110"), "{failure}");
     assert_process_gone(descendant_pid(&pid_file)).await;
 }
 
@@ -1447,7 +1447,7 @@ class Handler:
         )
         .await
         .expect_err("oversized stream event");
-    assert!(result.to_string().contains("TY2107"), "{result}");
+    assert!(result.to_string().contains("KY2107"), "{result}");
     assert!(
         receiver.recv().await.is_none(),
         "oversized event must not escape"
@@ -1702,7 +1702,7 @@ export class Handler {
         .invoke(&source, &queued_request, &HandlerCancellation::default())
         .await
         .expect_err("queued request deadline");
-    assert!(queued.to_string().contains("TY2110"));
+    assert!(queued.to_string().contains("KY2110"));
 
     let completed = first.await.expect("first task").expect("first response");
     assert_eq!(body_json(&completed)["completed"], true);
@@ -1753,9 +1753,9 @@ export class Handler {
     );
     let supervisor = supervisor(HandlerSupervisorOptions::default());
     for (mode, code) in [
-        ("trailing", "TY2103"),
-        ("oversized", "TY2103"),
-        ("mismatch", "TY2102"),
+        ("trailing", "KY2103"),
+        ("oversized", "KY2103"),
+        ("mismatch", "KY2102"),
     ] {
         let failure = supervisor
             .invoke(

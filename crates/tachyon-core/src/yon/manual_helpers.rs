@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::ascii_name::AsciiName;
@@ -299,7 +300,7 @@ impl ManualHelpers {
     }
 
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
-        Failure::one(yckr_core::failure::diagnostic(2015, message,
+        Failure::one(yckr_core::failure::diagnostic(KyckrCode::of(2015), message,
             Some("Keep explicit native construction and ownership, or declare source-local provider dependencies with Needs or NeedsAll before using framework DI and lifecycle.".to_owned()),
             yckr_core::failure::source_span(&path.to_string_lossy(), at, at + 1)))
     }
@@ -393,7 +394,7 @@ mod tests {
         let failure = ManualHelpers::read(Path::new("yon.php"), &hooked)
             .err()
             .unwrap_or_else(|| panic!("expected caller-owned lifecycle failure"));
-        assert!(failure.to_string().contains("TY2015"));
+        assert!(failure.to_string().contains("KY2015"));
         assert!(failure.to_string().contains("caller-owned"));
     }
 
@@ -571,7 +572,7 @@ mod tests {
         let failure = ManualHelpers::read(Path::new("yon.java"), source)
             .err()
             .unwrap_or_else(|| panic!("expected lifecycle failure"));
-        assert!(failure.to_string().contains("TY2015"));
+        assert!(failure.to_string().contains("KY2015"));
         assert!(failure.to_string().contains("caller-owned"));
     }
 

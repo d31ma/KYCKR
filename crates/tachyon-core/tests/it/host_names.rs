@@ -67,7 +67,7 @@ fn assert_status(answer: &str, status: &str, host: &str) {
 
 fn assert_refused(answer: &str, host: &str) {
     assert_status(answer, "403", host);
-    assert!(answer.contains("TY1366"), "Host {host}: {answer}");
+    assert!(answer.contains("KY1366"), "Host {host}: {answer}");
     assert!(answer.contains("server.hosts"), "Host {host}: {answer}");
 }
 

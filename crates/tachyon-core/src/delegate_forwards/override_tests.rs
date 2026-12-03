@@ -58,7 +58,7 @@ fn a_java_override_replaces_its_base_method_and_an_overload_sits_next_to_it() {
 #[test]
 fn a_java_override_that_returns_another_type_is_refused() {
     let refusal = Overrides::refusal("java", (Typed::JAVA_SERVICE, Overrides::JAVA_OTHER_RETURN));
-    assert!(refusal.contains("TY1375"), "{refusal}");
+    assert!(refusal.contains("KY1375"), "{refusal}");
     assert!(
         refusal.contains("TaxDelegate.rate has the same parameters as TaxService.rate, so it overrides it, but it returns long instead of int."),
         "{refusal}"
@@ -74,7 +74,7 @@ fn a_go_override_keeps_the_name_and_the_other_methods_are_forwarded() {
 #[test]
 fn a_go_overload_is_refused_because_go_has_one_method_per_name() {
     let refusal = Overrides::refusal("go", (Typed::GO_SERVICE, Overrides::GO_OVERLOAD));
-    assert!(refusal.contains("TY1374"), "{refusal}");
+    assert!(refusal.contains("KY1374"), "{refusal}");
     assert!(
         refusal.contains(
             "TaxDelegate.Rate has other parameters than TaxService.Rate. Go has one method per name"
@@ -107,7 +107,7 @@ fn a_swift_method_with_other_argument_labels_is_an_overload() {
 #[test]
 fn a_field_named_like_a_base_method_is_refused() {
     let refusal = Overrides::refusal("js", (Overrides::JS_SERVICE, Overrides::JS_FIELD_CLASH));
-    assert!(refusal.contains("TY1375"), "{refusal}");
+    assert!(refusal.contains("KY1375"), "{refusal}");
     assert!(
         refusal.contains(
             "TaxDelegate has a field named rate, and its base TaxService has a method named rate."
@@ -129,7 +129,7 @@ fn a_go_method_body_line_named_like_a_base_method_is_not_a_field() {
 #[test]
 fn a_go_struct_field_named_like_a_base_method_is_refused() {
     let refusal = Overrides::refusal("go", (Typed::GO_SERVICE, Overrides::GO_FIELD_CLASH));
-    assert!(refusal.contains("TY1375"), "{refusal}");
+    assert!(refusal.contains("KY1375"), "{refusal}");
     assert!(
         refusal.contains("TaxDelegate has a field named Rate"),
         "{refusal}"

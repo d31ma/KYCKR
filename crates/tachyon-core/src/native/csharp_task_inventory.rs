@@ -1,5 +1,6 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::project::NativeCompanion;
 use crate::route_types::ModelTable;
 use std::path::Path;
@@ -91,7 +92,7 @@ impl CsharpTaskInventory {
     fn models(item: &NativeCompanionInput, path: &Path) -> Result<ModelTable, Failure> {
         ModelTable::read_realm(&item.snapshot_root, "client", "cs").map_err(|message| {
             Failure::one(yckr_core::failure::diagnostic(
-                1310,
+                KyckrCode::of(1310),
                 message,
                 None,
                 yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),

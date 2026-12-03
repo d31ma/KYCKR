@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::go_source::GoMarkerName;
 pub(crate) use needed_field::NeededField;
 pub(crate) use ruby_needs::RubyNeeds;
@@ -77,7 +78,7 @@ impl RubyMarkers {
 
     fn failure(path: &Path, source: &str, at: usize, message: impl Into<String>) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
-            1308,
+            KyckrCode::of(1308),
             message,
             Some(String::from(Self::HELP)),
             yckr_core::failure::source_span(

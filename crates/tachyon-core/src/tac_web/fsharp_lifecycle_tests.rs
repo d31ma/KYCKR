@@ -116,7 +116,7 @@ async fn an_fsharp_service_runs_its_lifecycle_listener_order_props_and_topic() {
 async fn an_fsharp_tac_service_cannot_need_a_browser_api_or_a_store() {
     for needed in FsharpLifecycle::NEEDS {
         let text = FsharpLifecycle::refusal(needed).await;
-        assert!(text.contains("TY1405"), "{text}");
+        assert!(text.contains("KY1405"), "{text}");
         assert!(text.contains("ADR 0073"), "{text}");
     }
 }

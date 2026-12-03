@@ -173,8 +173,8 @@ fn csharp_runtime_without_sdk_build_capability_fails_before_serve_readiness() {
         .env("PATH", tools.path()));
     assert!(!output.status.success(), "{}", stdout(&output));
     let diagnostic = stderr(&output);
-    assert!(diagnostic.contains("TY2101"), "{diagnostic}");
-    assert!(!diagnostic.contains("TY1302"), "{diagnostic}");
+    assert!(diagnostic.contains("KY2101"), "{diagnostic}");
+    assert!(!diagnostic.contains("KY1302"), "{diagnostic}");
     assert!(!stdout(&output).contains("server ready"));
     assert!(
         !diagnostic.contains(canary.to_string_lossy().as_ref()),
@@ -202,7 +202,7 @@ fn yon_html_is_rejected_without_executing_a_handler() {
 
     let output = run(ty().arg("build").arg(project.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY1008"), "{}", stderr(&output));
+    assert!(stderr(&output).contains("KY1008"), "{}", stderr(&output));
     assert!(
         stderr(&output).contains("Content-Type: text/html"),
         "{}",
@@ -501,8 +501,8 @@ fn diagnostics_recover_across_sources_and_failed_builds_preserve_output() {
         serde_json::from_slice(&failed.stderr).expect("Diagnostics v1 JSON");
     let diagnostics = report["diagnostics"].as_array().expect("diagnostics");
     assert!(diagnostics.len() >= 2);
-    assert!(diagnostics.iter().any(|value| value["code"] == "TY1303"));
-    assert!(diagnostics.iter().any(|value| value["code"] == "TY1302"));
+    assert!(diagnostics.iter().any(|value| value["code"] == "KY1303"));
+    assert!(diagnostics.iter().any(|value| value["code"] == "KY1302"));
     assert_eq!(
         published,
         fs::read(project.path().join("dist/index.html")).expect("retained output")
@@ -526,7 +526,7 @@ fn component_cycles_and_missing_mount_modules_fail_closed() {
     );
     let output = run(ty().arg("build").arg(cycle.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY1403"));
+    assert!(stderr(&output).contains("KY1403"));
 
     let component = tempfile::tempdir().expect("component");
     write(
@@ -541,7 +541,7 @@ fn component_cycles_and_missing_mount_modules_fail_closed() {
     );
     let output = run(ty().arg("build").arg(component.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY1405"));
+    assert!(stderr(&output).contains("KY1405"));
 }
 
 #[test]
@@ -593,7 +593,7 @@ fn check_parser_errors(parser: &tempfile::TempDir) {
         .iter()
         .filter_map(|value| value["code"].as_str())
         .collect::<Vec<_>>();
-    for code in ["TY1303", "TY1306", "TY1404", "TY1411"] {
+    for code in ["KY1303", "KY1306", "KY1404", "KY1411"] {
         assert!(codes.contains(&code), "missing {code}: {codes:?}");
     }
 }
@@ -623,8 +623,8 @@ fn check_invalid_component_sources(components: &tempfile::TempDir) {
     );
     let output = run(ty().arg("build").arg(components.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY1301"));
-    assert!(stderr(&output).contains("TY1401"));
+    assert!(stderr(&output).contains("KY1301"));
+    assert!(stderr(&output).contains("KY1401"));
 }
 
 fn check_component_paths(component_shapes: &tempfile::TempDir) {
@@ -664,9 +664,9 @@ fn check_component_paths(component_shapes: &tempfile::TempDir) {
     let output = run(ty().arg("build").arg(component_shapes.path()));
     assert!(!output.status.success());
     #[cfg(unix)]
-    assert!(stderr(&output).contains("TY1004"));
+    assert!(stderr(&output).contains("KY1004"));
     #[cfg(windows)]
-    assert!(stderr(&output).contains("TY1310"));
+    assert!(stderr(&output).contains("KY1310"));
 }
 
 fn check_missing_slot(missing_slot: &tempfile::TempDir) {
@@ -688,7 +688,7 @@ fn check_missing_slot(missing_slot: &tempfile::TempDir) {
     );
     let output = run(ty().arg("build").arg(missing_slot.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY1404"));
+    assert!(stderr(&output).contains("KY1404"));
 }
 
 fn check_component_root_file(root_file: &tempfile::TempDir) {
@@ -702,7 +702,7 @@ fn check_component_root_file(root_file: &tempfile::TempDir) {
     );
     let output = run(ty().arg("build").arg(root_file.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY1001"));
+    assert!(stderr(&output).contains("KY1001"));
 }
 
 fn check_invalid_service_sources() {
@@ -710,27 +710,27 @@ fn check_invalid_service_sources() {
         (
             "client/services/BadService.js",
             b"bad\0script".to_vec(),
-            "TY1310",
+            "KY1310",
         ),
         (
             "client/services/LargeService.js",
             vec![b'x'; 1_048_577],
-            "TY1310",
+            "KY1310",
         ),
         (
             "client/services/bad.js",
             b"@Service\nexport default class bad {}".to_vec(),
-            "TY1310",
+            "KY1310",
         ),
         (
             "client/services/QuietService.js",
             b"@Service\nexport class QuietService {}".to_vec(),
-            "TY1310",
+            "KY1310",
         ),
         (
             "client/services/nested/DeepService.js",
             b"export default class DeepService {}".to_vec(),
-            "TY1363",
+            "KY1363",
         ),
     ] {
         let service = tempfile::tempdir().expect("service");
@@ -773,7 +773,7 @@ fn check_script_beside_view(beside: &tempfile::TempDir) {
     let output = run(ty().arg("build").arg(beside.path()));
     assert!(!output.status.success());
     let message = stderr(&output);
-    assert!(message.contains("TY1310"), "{message}");
+    assert!(message.contains("KY1310"), "{message}");
     assert!(message.contains("test/view12/tac.js"), "{message}");
     assert!(
         message.contains("client/services/<Name>Service.<ext>"),
@@ -789,7 +789,7 @@ fn check_invalid_view_bytes() {
         fs::write(path, bytes).expect("invalid view bytes");
         let output = run(ty().arg("build").arg(view.path()));
         assert!(!output.status.success());
-        assert!(stderr(&output).contains("TY1301"));
+        assert!(stderr(&output).contains("KY1301"));
     }
 }
 
@@ -798,5 +798,5 @@ fn check_deep_view(deep_view: &tempfile::TempDir) {
     write(&deep_view.path().join("client/pages/tac.html"), &source);
     let output = run(ty().arg("build").arg(deep_view.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY13"));
+    assert!(stderr(&output).contains("KY13"));
 }

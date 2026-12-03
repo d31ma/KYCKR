@@ -67,7 +67,7 @@ mod tests {
         let project = tempfile::tempdir().expect("project");
         std::fs::write(project.path().join("tac.html"), "<main>\n<p>\n").expect("source");
         let failure = Failure::one(diagnostic(
-            1002,
+            crate::KyckrCode::of(1002),
             "The paragraph is not closed.",
             Some(String::from("Close it with </p>.")),
             source_span("tac.html", 7, 10),
@@ -75,7 +75,7 @@ mod tests {
         let entries = DiagnosticEntry::list(project.path(), &failure);
         assert_eq!(
             DiagnosticEntry::text(&entries),
-            "TY1002: The paragraph is not closed.\n  at tac.html:2\n  help: Close it with </p>."
+            "KY1002: The paragraph is not closed.\n  at tac.html:2\n  help: Close it with </p>."
         );
     }
 }

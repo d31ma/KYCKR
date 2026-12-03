@@ -95,7 +95,7 @@ fn api_freeze_saves_the_baseline_that_later_bundles_enforce() {
     let broken = run(ty().arg("bundle").arg(&project));
     assert!(!broken.status.success());
     let message = stderr(&broken);
-    assert!(message.contains("TY1338"), "{message}");
+    assert!(message.contains("KY1338"), "{message}");
     assert!(message.contains("/items/echo"), "{message}");
 }
 
@@ -157,7 +157,7 @@ fn servers_refuse_a_non_loopback_host_without_explicit_permission() {
             .args(["--host", "0.0.0.0", "--port", "0"]));
         assert!(!refused.status.success(), "{command}");
         let message = stderr(&refused);
-        assert!(message.contains("TY1301"), "{command}: {message}");
+        assert!(message.contains("KY1301"), "{command}: {message}");
         assert!(
             message.contains("without explicit permission"),
             "{command}: {message}"
@@ -177,8 +177,8 @@ fn servers_refuse_a_non_loopback_host_without_explicit_permission() {
     ));
     assert!(!permitted.status.success());
     let message = stderr(&permitted);
-    assert!(!message.contains("TY1301"), "{message}");
-    assert!(message.contains("TY1304"), "{message}");
+    assert!(!message.contains("KY1301"), "{message}");
+    assert!(message.contains("KY1304"), "{message}");
 }
 
 #[test]
@@ -243,7 +243,7 @@ fn handler_invoke_refuses_to_pass_ty_variables() {
             .args(["--allow-env", name]));
         assert!(!refused.status.success(), "{name}");
         let message = stderr(&refused);
-        assert!(message.contains("TY2006"), "{name}: {message}");
+        assert!(message.contains("KY2006"), "{name}: {message}");
         assert!(message.contains("ty's own variables"), "{name}: {message}");
     }
 }

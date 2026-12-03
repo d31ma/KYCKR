@@ -102,7 +102,7 @@ end
         ]));
     assert!(!missing.status.success());
     assert!(
-        stderr(&missing).contains("error[TY2112]"),
+        stderr(&missing).contains("error[KY2112]"),
         "{}",
         stderr(&missing)
     );
@@ -208,7 +208,7 @@ fn handler_error_responses_and_supervisor_diagnostics_remain_distinct() {
     let response: serde_json::Value =
         serde_json::from_slice(&method.stdout).expect("error response");
     assert_eq!(response["status"], 405);
-    assert_eq!(response["error"]["code"], "TY2202");
+    assert_eq!(response["error"]["code"], "KY2202");
 
     assert_runtime_diagnostics(project.path());
     assert_source_escape_diagnostic(project.path());
@@ -223,7 +223,7 @@ fn assert_runtime_diagnostics(project: &Path) {
         .args(["--javascript-runtime", runtime_canary]));
     assert!(!runtime.status.success());
     let human = stderr(&runtime);
-    assert!(human.contains("error[TY2112]"), "{human}");
+    assert!(human.contains("error[KY2112]"), "{human}");
     assert!(!human.contains(runtime_canary), "{human}");
 
     let runtime_json = run(ty()
@@ -240,7 +240,7 @@ fn assert_runtime_diagnostics(project: &Path) {
     assert!(!runtime_json.status.success());
     let runtime_report: serde_json::Value =
         serde_json::from_slice(&runtime_json.stderr).expect("runtime diagnostic JSON");
-    assert_eq!(runtime_report["diagnostics"][0]["code"], "TY2112");
+    assert_eq!(runtime_report["diagnostics"][0]["code"], "KY2112");
     assert!(!stderr(&runtime_json).contains(runtime_canary));
 }
 
@@ -259,7 +259,7 @@ fn assert_source_escape_diagnostic(project: &Path) {
     let report: serde_json::Value =
         serde_json::from_slice(&machine.stderr).expect("diagnostic JSON");
     assert_eq!(report["contract_version"], 1);
-    assert_eq!(report["diagnostics"][0]["code"], "TY2002");
+    assert_eq!(report["diagnostics"][0]["code"], "KY2002");
 }
 
 #[test]
@@ -324,7 +324,7 @@ export class Handler {
         .arg(project.path())
         .args(["--timeout-ms", "40"]));
     assert!(!timeout.status.success());
-    assert!(stderr(&timeout).contains("TY2110"));
+    assert!(stderr(&timeout).contains("KY2110"));
 
     let environment = run(ty()
         .args(["handler", "invoke", "server/workers/protocol.js"])
@@ -332,7 +332,7 @@ export class Handler {
         .arg(project.path())
         .args(["--allow-env", "BAD-NAME"]));
     assert!(!environment.status.success());
-    assert!(stderr(&environment).contains("TY2006"));
+    assert!(stderr(&environment).contains("KY2006"));
 
     for header in ["missing-equals", "=empty"] {
         let invalid = run(ty()
@@ -362,7 +362,7 @@ fn compiled_binary_fails_closed_on_partial_environment_isolation() {
         .env_remove("YON_FIRECRACKER_MEMORY_MIB")
         .env_remove("YON_FIRECRACKER_EGRESS"));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY2010"));
+    assert!(stderr(&output).contains("KY2010"));
     assert!(!output.stdout.windows(2).any(|bytes| bytes == b"ok"));
 }
 
@@ -410,7 +410,7 @@ fn single_response_invocation_rejects_streams_with_an_actionable_diagnostic() {
         .arg("--project")
         .arg(project.path()));
     assert!(!output.status.success());
-    assert!(stderr(&output).contains("TY2006"));
+    assert!(stderr(&output).contains("KY2006"));
     assert!(stderr(&output).contains("ty preview"));
     assert!(
         output.stdout.is_empty(),

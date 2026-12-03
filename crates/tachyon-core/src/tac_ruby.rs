@@ -6,6 +6,7 @@ mod runtime_build;
 mod runtime_sources;
 mod runtime_tools;
 
+use crate::KyckrCode;
 pub(crate) use needed_services::NeededServices;
 pub(crate) use runtime_build::RubyRuntimeBuild;
 
@@ -276,7 +277,7 @@ impl RubyWebServices {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             message,
             Some(String::from(
                 "Keep each Ruby service and model a readable UTF-8 file in its client folder.",

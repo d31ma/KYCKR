@@ -1,5 +1,6 @@
 use super::ClassFileName;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRules;
 use crate::model_layout::ModelBlocks;
 use std::ffi::OsStr;
@@ -143,7 +144,7 @@ impl<'a> FileNameCheck<'a> {
     fn failure(&self, message: String, help: String) -> Failure {
         let file = self.path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&file, 0, 0),

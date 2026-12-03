@@ -293,7 +293,7 @@ fn a_symlinked_types_folder_fails_without_writing_outside() {
     fs::create_dir(root.path().join(".tachyon")).expect("tachyon");
     symlink(outside.path(), root.path().join(".tachyon/types")).expect("types link");
     let failure = ComposedTypes::write(root.path()).expect_err("symlink refused");
-    assert!(failure.to_string().contains("TY1410"), "{failure}");
+    assert!(failure.to_string().contains("KY1410"), "{failure}");
     assert_eq!(fs::read_dir(outside.path()).expect("outside").count(), 0);
 }
 

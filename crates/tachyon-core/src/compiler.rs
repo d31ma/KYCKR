@@ -151,6 +151,7 @@ mod yon_reads;
 #[cfg(test)]
 mod yon_reads_tests;
 
+use crate::KyckrCode;
 pub use build_options::BuildOptions;
 pub use build_profile::BuildProfile;
 pub use build_result::BuildResult;
@@ -526,7 +527,7 @@ impl WebCompiler {
             .build()
             .map_err(|error| {
                 Failure::one(diagnostic(
-                    1201,
+                    KyckrCode::of(1201),
                     format!("Cannot start the build runtime: {error}"),
                     None,
                     None,
@@ -764,7 +765,7 @@ mod tests {
             "\n// @Delegate\n// @Lifetime({\"value\":\"prototype\"})\ntype StepDelegate struct{}\n";
         let failure = helper_failure("// @Service\ntype TallyService struct{}\n", helper, "go");
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1308");
+        assert_eq!(diagnostic.code.to_string(), "KY1308");
         assert!(
             diagnostic.message.contains("no NeedsAll or Lifetime"),
             "{failure}"
@@ -841,7 +842,7 @@ mod tests {
             "cs",
         );
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1308");
+        assert_eq!(diagnostic.code.to_string(), "KY1308");
         assert!(
             diagnostic
                 .message
@@ -948,7 +949,7 @@ export default class Counter {
                 ComponentScript::prepare(Path::new("/nonexistent"), source.as_bytes(), "tac.js")
                     .expect_err("retired decorator");
             let rendered = failure.to_string();
-            assert!(rendered.contains("TY1306"), "{rendered}");
+            assert!(rendered.contains("KY1306"), "{rendered}");
             assert!(rendered.contains("OnStart"), "{rendered}");
         }
     }
@@ -965,7 +966,7 @@ export default class Counter {
         let rendered = build_default(root.path())
             .expect_err("document view")
             .to_string();
-        assert!(rendered.contains("TY1307"), "{rendered}");
+        assert!(rendered.contains("KY1307"), "{rendered}");
         assert!(
             rendered.contains("client/components/page/view/tac.html"),
             "{rendered}"
@@ -980,7 +981,7 @@ export default class Counter {
         let rendered = build_default(root.path())
             .expect_err("document page")
             .to_string();
-        assert!(rendered.contains("TY1307"), "{rendered}");
+        assert!(rendered.contains("KY1307"), "{rendered}");
         assert!(rendered.contains("client/pages/tac.html"), "{rendered}");
     }
 
@@ -1047,7 +1048,7 @@ export default class Counter {
             "client/pages/tac.html",
         )
         .expect_err("executable inline state");
-        assert!(failure.to_string().contains("TY1306"));
+        assert!(failure.to_string().contains("KY1306"));
         assert!(
             failure
                 .to_string()
@@ -1539,7 +1540,7 @@ export default class Chat {
                 "resource target must fail full lowering: {declaration}"
             ));
             assert!(
-                failure.to_string().contains("TY1308"),
+                failure.to_string().contains("KY1308"),
                 "{declaration}: {failure}"
             );
             assert!(
@@ -1567,7 +1568,7 @@ export default class Chat {
             let layout = format!("<main><docs-sidebar :open=\"{identifier}\" /></main>");
             let failure = required_prop_build("<docs-layout />", &layout)
                 .expect_err("unknown forwarded identifier must be refused");
-            assert!(failure.to_string().contains("TY1407"), "{failure}");
+            assert!(failure.to_string().contains("KY1407"), "{failure}");
             let name = identifier.trim_matches(['(', ')']);
             assert!(
                 failure
@@ -1649,7 +1650,7 @@ export default class Chat {
             "<main>Yon rendered</main>",
         );
         let failure = build_default(root.path()).expect_err("server/routes must not compile");
-        assert!(failure.to_string().contains("TY1310"), "{failure}");
+        assert!(failure.to_string().contains("KY1310"), "{failure}");
         assert!(
             failure
                 .to_string()
@@ -1673,7 +1674,7 @@ export default class Chat {
         for output in ["../out", "client/out", ".git/out", "dist/../out", ""] {
             let error = WebCompiler::build(root.path(), &output_options(output))
                 .expect_err("unsafe output");
-            assert!(error.to_string().contains("TY1202"));
+            assert!(error.to_string().contains("KY1202"));
         }
 
         let absolute = root.path().join("published");
@@ -1696,7 +1697,7 @@ export default class Chat {
         fs::write(root.path().join("blocked"), "file").expect("blocked output");
         let error =
             WebCompiler::build(root.path(), &output_options("blocked")).expect_err("file output");
-        assert!(error.to_string().contains("TY1202"));
+        assert!(error.to_string().contains("KY1202"));
     }
 
     #[cfg(unix)]
@@ -1709,7 +1710,7 @@ export default class Chat {
         let outside = tempfile::tempdir().expect("outside");
         symlink(outside.path(), root.path().join("dist")).expect("symlink");
         let error = build_default(root.path()).expect_err("symlink output");
-        assert!(error.to_string().contains("TY1202"));
+        assert!(error.to_string().contains("KY1202"));
     }
 
     #[test]
@@ -1722,7 +1723,7 @@ export default class Chat {
         assert!(
             BuildStage::output_error(&file, &error)
                 .to_string()
-                .contains("TY1201")
+                .contains("KY1201")
         );
         assert!(matches!(
             error.kind(),
@@ -1986,7 +1987,7 @@ export default class Chat {
                 &format!(r#"{{"tac":{{"origin":"https://shop.example","sitemap":{sitemap}}}}}"#),
             );
             let error = build_default(root.path()).expect_err(sitemap).to_string();
-            assert!(error.contains("TY1601"), "{error}");
+            assert!(error.contains("KY1601"), "{error}");
             assert!(error.contains(expected), "{sitemap}: {error}");
         }
     }
@@ -2100,7 +2101,7 @@ export default class Chat {
             "@Service()\nexport default class ViewService { x: number = 1 }",
         );
         let error = build_default(root.path()).expect_err("missing compiler");
-        assert!(error.to_string().contains("TY1009"), "{error}");
+        assert!(error.to_string().contains("KY1009"), "{error}");
     }
 
     #[test]
@@ -2310,7 +2311,7 @@ export default class Chat {
             r#"<main><button on:click="increment()">Add</button></main>"#,
         );
         let error = build_default(root.path()).expect_err("missing client module");
-        assert!(error.to_string().contains("TY1306"), "{error}");
+        assert!(error.to_string().contains("KY1306"), "{error}");
     }
 
     #[test]

@@ -713,7 +713,7 @@ final class YonStream {
         frame.put("body", body);
         byte[] payload = Json.stringify(frame).getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (payload.length > MAX_FRAME_BYTES) {
-            write(refusal(requestId, "TY2203", "Streamed event exceeds the protocol frame limit."));
+            write(refusal(requestId, "KY2203", "Streamed event exceeds the protocol frame limit."));
             return false;
         }
         write(payload);
@@ -722,7 +722,7 @@ final class YonStream {
 
     private static void failure(String requestId) {
         try {
-            write(refusal(requestId, "TY2204", "The handler stream failed."));
+            write(refusal(requestId, "KY2204", "The handler stream failed."));
         } catch (java.io.IOException closed) {
             System.exit(1);
         }

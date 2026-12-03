@@ -22,7 +22,7 @@ orientation
   honored: published in manifest.webmanifest
 
 tachyon (top-level)
-  refused with TY1601: The top-level tachyon member is gone. Move its values into tac (ADR 0052).
+  refused with KY1601: The top-level tachyon member is gone. Move its values into tac (ADR 0052).
 
 other standard manifest members
   honored: published in manifest.webmanifest for the browser
@@ -142,7 +142,7 @@ tac.browserApis blobs
   honored: IndexedDB Blob values in the database tachyon-blobs (ADR 0134): saveHeld, download, list, read, remove, open, upload; blob: URLs for img and video; checked in Chromium, Firefox and WebKit (scripts/blobs-browser-test.mjs)
 
 tac.storage.blobs
-  honored: the build checks the limits (TY1601) and writes them into a tachyon-blobs meta tag; the page refuses a save over maxBytes with BlobFailed reason quota and a blob over maxBlobBytes with reason size, before it writes (ADR 0134)
+  honored: the build checks the limits (KY1601) and writes them into a tachyon-blobs meta tag; the page refuses a save over maxBytes with BlobFailed reason quota and a blob over maxBlobBytes with reason size, before it writes (ADR 0134)
 
 tac.browserApis microphone
   honored: navigator.mediaDevices.getUserMedia for the microphone and enumerateDevices in a secure page (ADR 0129): a Media track by name, echo cancellation and noise suppression on by default, a track that moves to a new default device, MediaFailed reason words; checked in node with fake devices (compiler::page_media_tests)
@@ -190,7 +190,7 @@ tac.python
   honored: Python services on Pyodide (WebAssembly)
 
 tac.budgets
-  honored: each route's size is checked in a release build (TY1337)
+  honored: each route's size is checked in a release build (KY1337)
 
 tac.outgoing
   honored: the build checks request hosts and the page's connect-src allows only them
@@ -211,7 +211,7 @@ tac.dotnet
   honored: ahead-of-time WebAssembly for C# and F# services in a release build
 
 tac.accessibility
-  honored: the accessible-view check (TY1336)
+  honored: the accessible-view check (KY1336)
 
 tac.cohesion
   honored: a Tac code rule switch
@@ -247,7 +247,7 @@ tac.simplify
   honored: a Tac code suggestion switch
 
 application lifetime services
-  refused with TY1406: A browser page has no application lifetime. Use a page or singleton service.
+  refused with KY1406: A browser page has no application lifetime. Use a page or singleton service.
 
 standard menu bar without declared items
   not applicable: A browser tab has no native menu bar.

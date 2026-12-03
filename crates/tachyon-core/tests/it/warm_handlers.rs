@@ -182,7 +182,7 @@ async fn a_crash_replaces_the_warm_process() {
             )
             .await
             .expect_err("crash");
-        assert!(crashed.to_string().contains("TY2104"), "{crashed}");
+        assert!(crashed.to_string().contains("KY2104"), "{crashed}");
         let (after, count) = answer(&supervisor, &source, "after_crash").await;
         assert_ne!(before, after, "{extension} started a new process");
         assert_eq!(count, 1, "{extension} started with fresh state");
@@ -209,7 +209,7 @@ async fn a_timeout_replaces_the_warm_process() {
         )
         .await
         .expect_err("timeout");
-    assert!(timed_out.to_string().contains("TY2110"), "{timed_out}");
+    assert!(timed_out.to_string().contains("KY2110"), "{timed_out}");
     let (after, count) = answer(&supervisor, &source, "after_timeout").await;
     assert_ne!(before, after);
     assert_eq!(count, 1);

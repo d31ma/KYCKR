@@ -1,6 +1,7 @@
 use super::WebCompiler;
 use super::page_head::PageHead;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::template::{ClientViewRenderer, ComponentDefinition, ComponentRegistry};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -205,7 +206,7 @@ impl ShellLayout {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

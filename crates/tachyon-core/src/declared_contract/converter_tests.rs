@@ -55,7 +55,7 @@ fn a_converter_method_with_a_body_is_refused() {
     ];
     for (extension, source) in bodies {
         let message = ConverterSamples::refusal(extension, source);
-        assert!(message.contains("TY1308"), "{extension}: {message}");
+        assert!(message.contains("KY1308"), "{extension}: {message}");
         assert!(
             message.contains(ConverterSamples::NO_IMPLEMENTATION),
             "{extension}: {message}"

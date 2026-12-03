@@ -1,5 +1,6 @@
 use super::{CapturedFile, RoleSource};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_layout::{BrowserInteropCheck, CohesionCheck, RuleSwitch};
 use crate::compiler::shared_scripts::SharedScripts;
 use crate::native::SiteSettings;
@@ -86,6 +87,6 @@ impl CaptureVendor {
 
     fn missing(path: &Path) -> Failure {
         let source = path.to_string_lossy().replace('\\', "/");
-        Failure::one(diagnostic(SharedScripts::CODE, "Declared script vendor is missing from captured shared resources.", Some("Declare only an exact captured third-party resource in tac.scripts and tac.scriptSources with its package, pinned version, license and SHA-256.".to_owned()), source_span(&source, 0, 0)))
+        Failure::one(diagnostic(KyckrCode::of(SharedScripts::CODE), "Declared script vendor is missing from captured shared resources.", Some("Declare only an exact captured third-party resource in tac.scripts and tac.scriptSources with its package, pinned version, license and SHA-256.".to_owned()), source_span(&source, 0, 0)))
     }
 }

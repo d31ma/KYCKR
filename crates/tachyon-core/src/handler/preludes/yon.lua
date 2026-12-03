@@ -547,7 +547,7 @@ function YonStream:send(output, request_id)
     local ok, event = coroutine.resume(routine)
     if not ok then
       io.stderr:write(YonFailures.message(event), "\n")
-      YonStream.failure(output, request_id, "TY2204", YonStream.FAILED)
+      YonStream.failure(output, request_id, "KY2204", YonStream.FAILED)
     end
     if coroutine.status(routine) == "dead" then
       return YonStream.finish(output, request_id)
@@ -567,7 +567,7 @@ end
 function YonStream.event(output, request_id, event)
   local encoded, data = pcall(YonJson.encode, event)
   if not encoded then
-    YonStream.failure(output, request_id, "TY2203", YonJson.NOT_SERIALIZABLE)
+    YonStream.failure(output, request_id, "KY2203", YonJson.NOT_SERIALIZABLE)
   end
   local payload = YonJson.encode({
     protocol_version = 1,
@@ -576,7 +576,7 @@ function YonStream.event(output, request_id, event)
     body = { encoding = "utf8", data = data },
   })
   if #payload > YonStream.MAX_FRAME_BYTES then
-    YonStream.failure(output, request_id, "TY2203", YonStream.TOO_LARGE)
+    YonStream.failure(output, request_id, "KY2203", YonStream.TOO_LARGE)
   end
   YonStream.frame(output, payload)
 end

@@ -51,12 +51,12 @@ fn extra_handler_declarations_fail_in_project_and_direct_discovery() {
         write(root.path(), path, source);
         let discovered = ProjectDiscovery::discover(root.path()).expect_err("authored layout");
         assert!(
-            discovered.to_string().contains("TY1310"),
+            discovered.to_string().contains("KY1310"),
             "{path}: {discovered}"
         );
         let invoked =
             HandlerSource::discover(root.path(), path).expect_err("direct authored layout");
-        assert!(invoked.to_string().contains("TY1310"), "{path}: {invoked}");
+        assert!(invoked.to_string().contains("KY1310"), "{path}: {invoked}");
     }
 }
 
@@ -70,7 +70,7 @@ fn an_unused_annotated_role_is_validated_before_execution() {
         "@Service\nclass MoneyService {}\nfunction extra() { throw Error('must never run'); }",
     );
     let failure = ProjectDiscovery::discover(root.path()).expect_err("unused role still checked");
-    assert!(failure.to_string().contains("TY1310"), "{failure}");
+    assert!(failure.to_string().contains("KY1310"), "{failure}");
     assert!(failure.to_string().contains("MoneyService.js"), "{failure}");
 }
 
@@ -103,7 +103,7 @@ fn same_line_extras_do_not_hide_behind_imports_or_type_bodies() {
         write_home_controller(root.path());
         write(root.path(), "server/services/MoneyService.js", source);
         let failure = ProjectDiscovery::discover(root.path()).expect_err("same-line extra");
-        assert!(failure.to_string().contains("TY1310"), "{failure}");
+        assert!(failure.to_string().contains("KY1310"), "{failure}");
     }
 }
 
@@ -121,7 +121,7 @@ fn a_handler_class_in_root_middleware_fails_with_ty1310() {
         HandlerSource::discover(root.path(), "middleware.php").expect_err("direct middleware");
     for failure in [discovered, invoked] {
         let text = failure.to_string();
-        assert!(text.contains("TY1310"), "{text}");
+        assert!(text.contains("KY1310"), "{text}");
         assert!(
             text.contains(
                 "root middleware declares class Middleware with before(request) and after(request)"
@@ -141,7 +141,7 @@ fn a_controller_file_without_a_controller_fails_project_discovery() {
     );
     let failure = ProjectDiscovery::discover(root.path()).expect_err("file without controller");
     let text = failure.to_string();
-    assert!(text.contains("TY2015"), "{text}");
+    assert!(text.contains("KY2015"), "{text}");
     assert!(
         text.contains("'server/controllers/MoneyController.js' does not declare"),
         "{text}"
@@ -161,7 +161,7 @@ fn a_go_controller_file_without_a_controller_fails_with_ty2015() {
         .expect_err("Go file");
     for failure in [discovered, invoked] {
         let text = failure.to_string();
-        assert!(text.contains("TY2015"), "{text}");
+        assert!(text.contains("KY2015"), "{text}");
         assert!(
             text.contains("'server/controllers/MoneyController.go' does not declare"),
             "{text}"
@@ -182,7 +182,7 @@ fn a_go_handler_type_in_root_middleware_fails_with_ty1310() {
         HandlerSource::discover(root.path(), "middleware.go").expect_err("direct middleware");
     for failure in [discovered, invoked] {
         let text = failure.to_string();
-        assert!(text.contains("TY1310"), "{text}");
+        assert!(text.contains("KY1310"), "{text}");
         assert!(
             text.contains("declares type Middleware with Before(request) and After(request)"),
             "{text}"
@@ -207,6 +207,6 @@ fn an_annotated_go_role_follows_the_role_folder_rules() {
     );
     let failure = ProjectDiscovery::discover(root.path()).expect_err("misplaced Go role");
     let text = failure.to_string();
-    assert!(text.contains("TY1310"), "{text}");
+    assert!(text.contains("KY1310"), "{text}");
     assert!(text.contains("server/services"), "{text}");
 }

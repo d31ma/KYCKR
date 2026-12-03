@@ -857,16 +857,16 @@ async fn an_undeclared_key_is_invalid() {
 #[test]
 fn command_files_must_be_captured_helpers() {
     for (command, expected) in [
-        (r#"["python3","server/helpers/missing.py"]"#, "TY1312"),
+        (r#"["python3","server/helpers/missing.py"]"#, "KY1312"),
         (
             r#"["python3","server/helpers/../application.json"]"#,
-            "TY1312",
+            "KY1312",
         ),
         (
             r#"["python3","server/controllers/ReportController.js"]"#,
-            "TY1312",
+            "KY1312",
         ),
-        (r#"["./report"]"#, "TY1308"),
+        (r#"["./report"]"#, "KY1308"),
     ] {
         let client = format!(
             "@HTTPClient\nclass ReportClient {{\n  @Gateway({{\"command\":{command}}})\n  async summarize() {{}}\n}}\n"

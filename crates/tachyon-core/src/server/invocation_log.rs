@@ -67,7 +67,7 @@ impl InvocationLog {
             .iter()
             .map(|diagnostic| diagnostic.code.to_string())
             .collect::<Vec<_>>();
-        let runtime_missing = diagnostic_codes.iter().any(|code| code == "TY2112");
+        let runtime_missing = diagnostic_codes.iter().any(|code| code == "KY2112");
         let mut event = serde_json::json!({
             "event": "handler.invocation_failed",
             "operation": operation,

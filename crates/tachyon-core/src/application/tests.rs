@@ -755,7 +755,7 @@ fn handler_environment_refuses_everything_and_ty_internal_variables() {
             .map(|failure| failure.to_string())
             .unwrap_or_default();
 
-        assert!(message.contains("TY2010"), "{entries}: {message}");
+        assert!(message.contains("KY2010"), "{entries}: {message}");
         assert!(message.contains(expected), "{entries}: {message}");
     }
 }
@@ -814,7 +814,7 @@ fn an_outgoing_private_host_missing_from_outgoing_hosts_stops_the_server() {
     .map(|failure| failure.to_string())
     .unwrap_or_default();
 
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(failure.contains("yon.outgoing.hosts"), "{failure}");
 }
 
@@ -828,7 +828,7 @@ fn an_outgoing_private_network_outside_the_private_ranges_stops_the_server() {
     .map(|failure| failure.to_string())
     .unwrap_or_default();
 
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(failure.contains("10.0.0.0/8"), "{failure}");
 }
 
@@ -851,7 +851,7 @@ fn an_outgoing_private_entry_in_a_profile_is_checked_too() {
         .map(|failure| failure.to_string())
         .unwrap_or_default();
 
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(failure.contains("yon.outgoing.private"), "{failure}");
 }
 
@@ -913,7 +913,7 @@ fn a_workers_value_that_is_not_true_or_false_stops_loading() {
         .err()
         .map(|failure| failure.to_string())
         .unwrap_or_default();
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(
         failure.contains("yon.server.workers must be true or false"),
         "{failure}"

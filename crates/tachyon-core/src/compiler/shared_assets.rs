@@ -1,5 +1,6 @@
 use super::page_state::PageState;
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use std::fs::{self, DirEntry, FileType, Metadata};
 use std::path::{Path, PathBuf};
@@ -222,7 +223,7 @@ impl SharedAssets {
 
     fn failure(path: &Path, detail: &str) -> Failure {
         Failure::one(diagnostic(
-            1201,
+            KyckrCode::of(1201),
             format!(
                 "Cannot publish shared asset '{}': {detail}.",
                 path.display()

@@ -1112,7 +1112,7 @@ final class YonStream
             'request_id' => $requestId,
             'status' => 500,
             'headers' => (object) [],
-            'error' => ['code' => 'TY2204', 'message' => $message, 'retryable' => false],
+            'error' => ['code' => 'KY2204', 'message' => $message, 'retryable' => false],
         ]);
         return false;
     }
@@ -1133,7 +1133,7 @@ final class YonStream
                 'status' => 500,
                 'headers' => (object) [],
                 'error' => [
-                    'code' => 'TY2203',
+                    'code' => 'KY2203',
                     'message' => 'Streamed event exceeds the protocol frame limit.',
                     'retryable' => false,
                 ],

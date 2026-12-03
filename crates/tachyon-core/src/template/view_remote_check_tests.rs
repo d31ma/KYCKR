@@ -59,7 +59,7 @@ fn a_view_that_calls_a_remote_is_refused_and_names_the_service_that_wraps_it() {
     let text = RemoteViews::with_wrapper("<button on:click=\"ordersClient.list()\">Load</button>")
         .expect_err("a view may not name a remote")
         .to_string();
-    assert!(text.contains("TY1377"), "{text}");
+    assert!(text.contains("KY1377"), "{text}");
     assert!(
         text.contains("The view 'client/components/orders/panel/tac.html' names the remote `ordersClient` (OrdersClient in client/remotes). A view reaches only client services, never a remote."),
         "{text}"
@@ -75,7 +75,7 @@ fn a_view_that_reads_a_remote_is_refused() {
     let text = RemoteViews::with_wrapper("<p>{ordersClient.count}</p>")
         .expect_err("a view may not read a remote")
         .to_string();
-    assert!(text.contains("TY1377"), "{text}");
+    assert!(text.contains("KY1377"), "{text}");
 }
 
 #[test]

@@ -49,7 +49,7 @@ impl DirectBody {
 impl DirectResponse {
     const PUBLICATION_STOPPED: &'static str = "Topic publication stopped before it finished.";
     const NO_TOPICS: &'static str = "This handler has no topic models.";
-    const UNHANDLED_CODE: &'static str = "TY2201";
+    const UNHANDLED_CODE: &'static str = "KY2201";
     const UNHANDLED_MESSAGE: &'static str = "Handler execution failed.";
 
     pub(super) async fn parse(
@@ -209,7 +209,7 @@ mod tests {
             response.body.ok_or("no body")?.data,
             r#"{"error":"Handler failed."}"#
         );
-        assert_eq!(response.error.ok_or("no mark")?.code, "TY2201");
+        assert_eq!(response.error.ok_or("no mark")?.code, "KY2201");
         Ok(())
     }
 

@@ -50,7 +50,7 @@ impl PageMarkup {
             "view.page_markup",
             MigrationStatus::Changed,
             &format!(
-                "ty bundle refuses this page (TY1309): {}",
+                "ty bundle refuses this page (KY1309): {}",
                 diagnostic.message
             ),
             Some(&action),

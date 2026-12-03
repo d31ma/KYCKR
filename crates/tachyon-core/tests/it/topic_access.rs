@@ -283,7 +283,7 @@ fn a_server_topic_without_an_access_rule_is_refused() {
         .expect_err("the build refuses the project")
         .to_string();
     assert!(
-        refusal.contains("TY1322")
+        refusal.contains("YC1322")
             && refusal.contains("The topic PriceTick does not say who may read its stream"),
         "{refusal}"
     );
@@ -302,7 +302,7 @@ fn a_guarded_topic_without_an_identity_provider_is_refused() {
         .expect_err("the build refuses the project")
         .to_string();
     assert!(
-        refusal.contains("TY1323") && refusal.contains("topic ChatLine"),
+        refusal.contains("KY1323") && refusal.contains("topic ChatLine"),
         "{refusal}"
     );
 }

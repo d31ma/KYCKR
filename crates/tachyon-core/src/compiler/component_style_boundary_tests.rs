@@ -263,7 +263,7 @@ fn component_style_boundary_remote_quoted_import_stays_refused() {
     let root = foundation("@import url(\"https://example.test/theme.css\");body{color:navy}");
     let error =
         WebCompiler::build(root.path(), &BuildOptions::default()).expect_err("remote import");
-    assert!(error.to_string().contains("TY1403"), "{error}");
+    assert!(error.to_string().contains("KY1403"), "{error}");
     assert!(
         error.to_string().contains("client/shared/styles/site.css"),
         "{error}"
@@ -275,7 +275,7 @@ fn component_style_boundary_escaped_url_import_stays_refused() {
     let root = foundation(r#"@import u\72l("theme.css");body{color:navy}"#);
     let error =
         WebCompiler::build(root.path(), &BuildOptions::default()).expect_err("escaped import");
-    assert!(error.to_string().contains("TY1403"), "{error}");
+    assert!(error.to_string().contains("KY1403"), "{error}");
     assert!(
         error.to_string().contains("client/shared/styles/site.css"),
         "{error}"

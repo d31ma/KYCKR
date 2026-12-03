@@ -1,5 +1,6 @@
 use super::Input;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Component, Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_diagnostics::Diagnostic;
@@ -102,7 +103,7 @@ impl ImportBoundary {
         let portable = path.to_string_lossy().replace('\\', "/");
         let imported = target.to_string_lossy().replace('\\', "/");
         Some(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "'{portable}' imports '{imported}', a file of the {} realm",
                 other.1

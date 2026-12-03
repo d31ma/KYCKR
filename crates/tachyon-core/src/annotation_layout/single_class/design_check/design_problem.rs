@@ -1,4 +1,5 @@
 use super::design_rule::DesignRule;
+use crate::KyckrCode;
 use crate::migrate::{MigrationFinding, MigrationStatus};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_diagnostics::Diagnostic;
@@ -19,7 +20,7 @@ impl DesignProblem {
     pub(super) fn diagnostic(&self) -> Diagnostic {
         let span = source_span(&self.path, self.start, self.end);
         diagnostic(
-            self.rule.code(),
+            KyckrCode::of(self.rule.code()),
             &self.message,
             Some(self.full_help()),
             span,

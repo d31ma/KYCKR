@@ -215,7 +215,7 @@ impl HandlerEventBridge {
             return Self::END_FRAME.to_vec();
         }
         let data = serde_json::json!({
-            "code": "TY2107",
+            "code": "KY2107",
             "message": "The handler stream ended unexpectedly.",
             "request_id": request_id,
         });

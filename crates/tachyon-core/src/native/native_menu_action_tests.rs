@@ -360,7 +360,7 @@ fn native_menu_actions_require_an_application_rust_service_method_and_a_rust_mod
         let failure =
             MenuActionFixture::check(&menus(action), &inputs).expect_err("invalid action");
         let text = failure.to_string();
-        assert!(text.contains("TY1370"), "{text}");
+        assert!(text.contains("KY1370"), "{text}");
         assert!(text.contains(expected), "{text}");
     }
     let swift = inputs

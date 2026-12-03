@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct PageState;
@@ -94,7 +95,7 @@ impl PageState {
     ) -> Result<String, Failure> {
         String::from_utf8(template).map_err(|_| {
             Failure::one(diagnostic(
-                1301,
+                KyckrCode::of(1301),
                 "Template source is not UTF-8.",
                 None,
                 source_span(source_path, 0, source.len()),
@@ -112,7 +113,7 @@ impl PageState {
             return Ok(());
         }
         Err(Failure::one(diagnostic(
-            1306,
+            KyckrCode::of(1306),
             "A Tac page state script cannot declare HTML attributes.",
             Some(String::from(
                 "Use a plain <script> block for state declarations and a colocated tac.js for behavior.",
@@ -123,7 +124,7 @@ impl PageState {
 
     fn unclosed_failure(source_path: &str, start: usize, end: usize) -> Failure {
         Failure::one(diagnostic(
-            1301,
+            KyckrCode::of(1301),
             "Tac page state script is not closed.",
             Some(String::from("Add </script>.")),
             source_span(source_path, start, end),
@@ -179,7 +180,7 @@ impl PageState {
         let start = offset.saturating_add(source.find(statement).unwrap_or(0));
         let end = start.saturating_add(statement.len());
         Failure::one(diagnostic(
-            1306,
+            KyckrCode::of(1306),
             "A Tac page state script may contain only literal variable declarations.",
             Some(String::from(
                 "Move behavior into the colocated tac.js module; keep only let, const, or var declarations with bounded JSON-like literal values here.",
@@ -205,7 +206,7 @@ impl PageState {
     fn check_template_size(bytes: &[u8], source_path: &str) -> Result<(), Failure> {
         if bytes.len() > Self::MAX_TEMPLATE_BYTES {
             return Err(Failure::one(diagnostic(
-                1301,
+                KyckrCode::of(1301),
                 "Template source exceeds the 1 MiB limit.",
                 Some(String::from("Split the view into bounded Tac components.")),
                 source_span(source_path, 0, bytes.len()),
@@ -216,7 +217,7 @@ impl PageState {
 
     fn utf8_failure(start: usize, source_path: &str) -> Failure {
         Failure::one(diagnostic(
-            1301,
+            KyckrCode::of(1301),
             "Template source must be valid UTF-8.",
             None,
             source_span(source_path, start, start.saturating_add(1)),

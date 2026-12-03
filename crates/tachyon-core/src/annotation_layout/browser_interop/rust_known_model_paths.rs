@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::model_sources::ModelSources;
 use crate::route_types::ModelTable;
 use std::ops::Range;
@@ -66,7 +67,7 @@ impl RustKnownModelPaths {
     fn failure(root: &Path, message: String) -> Failure {
         let file = root.join(Self::REALM).join("models");
         Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             None,
             source_span(&file.to_string_lossy(), 0, 1),

@@ -2,6 +2,7 @@ use super::css_rules::CssRules;
 use super::css_token::CssToken;
 use super::css_tokens::CssTokens;
 use crate::Failure;
+use crate::KyckrCode;
 use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct ComponentStyleBoundary;
@@ -24,7 +25,7 @@ impl ComponentStyleBoundary {
 
     fn failure(path: &str, length: usize, detail: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!("Cannot scope component stylesheet '{path}': {detail}"),
             Some(String::from(Self::HELP)),
             source_span(path, 0, length),

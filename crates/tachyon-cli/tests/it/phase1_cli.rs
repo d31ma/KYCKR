@@ -781,7 +781,7 @@ fn diagnostics_are_stable_in_human_and_json_formats() {
     let empty = tempfile::tempdir().expect("empty project should be created");
     let human = run(ty().arg("build").arg(empty.path()));
     assert!(!human.status.success());
-    assert!(stderr(&human).contains("error[TY1002]"));
+    assert!(stderr(&human).contains("error[KY1002]"));
 
     write(
         &empty.path().join("client/pages/tac.html"),
@@ -799,7 +799,7 @@ fn diagnostics_are_stable_in_human_and_json_formats() {
     let report: serde_json::Value =
         serde_json::from_slice(&json.stderr).expect("diagnostic output should be JSON");
     assert_eq!(report["contract_version"], 1);
-    assert_eq!(report["diagnostics"][0]["code"], "TY1367");
+    assert_eq!(report["diagnostics"][0]["code"], "KY1367");
     assert_eq!(
         report["diagnostics"][0]["spans"][0]["file"],
         "client/components/test/view5/tac.html"
@@ -826,7 +826,7 @@ fn yon_html_and_unsupported_companions_fail_without_replacing_output() {
     );
     let yon_html = run(ty().arg("build").arg(project.path()));
     assert!(!yon_html.status.success());
-    assert!(stderr(&yon_html).contains("TY1008"));
+    assert!(stderr(&yon_html).contains("KY1008"));
     assert!(stderr(&yon_html).contains("Content-Type: text/html"));
     assert_eq!(published, files_below(&project.path().join("dist")));
 
@@ -837,7 +837,7 @@ fn yon_html_and_unsupported_companions_fail_without_replacing_output() {
     );
     let companion = run(ty().arg("build").arg(project.path()));
     assert!(!companion.status.success());
-    assert!(stderr(&companion).contains("TY1309"));
+    assert!(stderr(&companion).contains("KY1309"));
     assert_eq!(published, files_below(&project.path().join("dist")));
 }
 
@@ -848,7 +848,7 @@ fn init_refuses_to_overwrite_and_non_loopback_serving_requires_opt_in() {
 
     let init = run(ty().arg("init").arg(workspace.path().join("occupied")));
     assert!(!init.status.success());
-    assert!(stderr(&init).contains("TY1402"));
+    assert!(stderr(&init).contains("KY1402"));
     assert_eq!(
         fs::read_to_string(workspace.path().join("occupied/keep.txt")).expect("kept"),
         "keep"
@@ -859,7 +859,7 @@ fn init_refuses_to_overwrite_and_non_loopback_serving_requires_opt_in() {
         .arg(workspace.path().join("occupied"))
         .args(["--host", "0.0.0.0"]));
     assert!(!serve.status.success());
-    assert!(stderr(&serve).contains("TY1301"));
+    assert!(stderr(&serve).contains("KY1301"));
 }
 
 #[test]

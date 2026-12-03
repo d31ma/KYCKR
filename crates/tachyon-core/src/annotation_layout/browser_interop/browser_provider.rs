@@ -1,5 +1,6 @@
 use super::BrowserInteropCheck;
 use super::interop_finder::InteropFinder;
+use crate::KyckrCode;
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -68,7 +69,7 @@ impl BrowserProvider {
     fn problem(&self, path: &Path, platform: &str, range: Range<usize>) -> Diagnostic {
         let file = path.to_string_lossy().replace('\\', "/");
         diagnostic(
-            BrowserInteropCheck::CODE,
+            KyckrCode::of(BrowserInteropCheck::CODE),
             format!(
                 "{} has no supported provider for this {platform}.",
                 self.type_name

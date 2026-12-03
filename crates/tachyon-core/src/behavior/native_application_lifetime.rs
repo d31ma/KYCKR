@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_contracts::NativeTarget;
 
@@ -24,7 +25,7 @@ impl NativeApplicationLifetime {
     pub(crate) fn unsupported(path: &Path, at: usize, value: &str) -> Option<Failure> {
         (value == "application").then(|| {
             Failure::one(yckr_core::failure::diagnostic(
-                1406,
+                KyckrCode::of(1406),
                 Self::message(value),
                 None,
                 yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
@@ -85,7 +86,7 @@ impl NativeApplicationLifetime {
             .map(|_| ())
             .ok_or_else(|| {
                 Failure::one(yckr_core::failure::diagnostic(
-                    1406,
+                    KyckrCode::of(1406),
                     "Application lifetime is supported only by native builds with Rust; a browser page has no application lifetime, so use a page or singleton Service there.",
                     None,
                     yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),

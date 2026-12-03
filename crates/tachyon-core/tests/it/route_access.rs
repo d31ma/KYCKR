@@ -448,7 +448,7 @@ fn a_route_without_an_access_rule_is_refused() {
         "@RequestRoute(\"/orders\")\nexport class OrdersController {\n  @GetRoute\n  getOrders() {\n    return [];\n  }\n}\n",
     );
     let refusal = Project::refusal(root.path());
-    assert!(refusal.contains("TY1322"), "{refusal}");
+    assert!(refusal.contains("KY1322"), "{refusal}");
     assert!(
         refusal.contains("The route GET /orders in 'server/controllers/OrdersController.js' does not say who may call it"),
         "{refusal}"
@@ -461,7 +461,7 @@ fn a_signed_in_route_without_an_identity_provider_is_refused() {
     Project::base(root.path());
     Project::write(root.path(), Project::ORDERS, Project::ORDERS_SOURCE);
     let refusal = Project::refusal(root.path());
-    assert!(refusal.contains("TY1323"), "{refusal}");
+    assert!(refusal.contains("KY1323"), "{refusal}");
     assert!(refusal.contains("no @IdentityProvider class"), "{refusal}");
 }
 

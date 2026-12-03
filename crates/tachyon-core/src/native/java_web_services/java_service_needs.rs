@@ -4,6 +4,7 @@ use super::java_enclosure::JavaEnclosure;
 use super::java_need_owner::JavaNeedOwner;
 use super::java_service::JavaService;
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
@@ -189,7 +190,7 @@ impl JavaServiceNeeds {
             .find(&format!("class {}", service.class))
             .unwrap_or_default();
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "Java services {} and {target} need each other in a circle. Break the circle with an event: one service publishes it and the other listens with OnEvent.",
                 service.instance

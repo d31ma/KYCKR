@@ -1,5 +1,6 @@
 use super::{LuaShadow, LuaView};
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -32,7 +33,7 @@ impl LuaStyle {
         let length = source[start..].lines().next().map_or(0, str::len);
         let end = (start + length.max(1)).min(source.len());
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             source_span(view.source_name(), start, end),

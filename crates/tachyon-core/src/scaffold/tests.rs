@@ -159,7 +159,7 @@ fn invalid_targets_and_names_fail_before_writing() {
         Scaffold::create(&file, None)
             .expect_err("file target")
             .to_string()
-            .contains("TY1401")
+            .contains("KY1401")
     );
 
     for name in ["", "\n", &"x".repeat(101)] {
@@ -168,7 +168,7 @@ fn invalid_targets_and_names_fail_before_writing() {
             Scaffold::create(&target, Some(name))
                 .expect_err("invalid name")
                 .to_string()
-                .contains("TY1403")
+                .contains("KY1403")
         );
         assert!(!target.exists());
     }
@@ -193,7 +193,7 @@ fn invalid_targets_and_names_fail_before_writing() {
     assert!(
         ScaffoldFailure::io(&file, &io_error)
             .to_string()
-            .contains("TY1401")
+            .contains("KY1401")
     );
     assert!(ScaffoldFailure::checked::<()>(Err(io_error), &file).is_err());
 }
@@ -212,7 +212,7 @@ fn symlinked_targets_are_rejected() {
         Scaffold::create(&link, None)
             .expect_err("symlink")
             .to_string()
-            .contains("TY1401")
+            .contains("KY1401")
     );
 }
 
@@ -253,7 +253,7 @@ fn no_answers_mean_both_realms_javascript_and_the_web() {
 fn unknown_and_conflicting_answers_are_refused_with_ty1408() {
     let unknown = error_text(&answers(None, Some("cobol"), None));
     assert!(
-        unknown.contains("TY1408") && unknown.contains("'cobol' is not a Tac language"),
+        unknown.contains("KY1408") && unknown.contains("'cobol' is not a Tac language"),
         "{unknown}"
     );
     assert!(
@@ -836,9 +836,9 @@ fn add_writes_a_new_language_feature_and_target_without_overwriting() {
     )));
     assert!(added.choices.yon.contains(&YonLanguage::Python));
     let again = ProjectAddition::language(&app, RealmChoice::Server, "python").expect_err("exists");
-    assert!(again.to_string().contains("TY1402"), "{again}");
+    assert!(again.to_string().contains("KY1402"), "{again}");
     let both = ProjectAddition::language(&app, RealmChoice::Both, "py").expect_err("realm");
-    assert!(both.to_string().contains("TY1408"), "{both}");
+    assert!(both.to_string().contains("KY1408"), "{both}");
     ProjectAddition::language(&app, RealmChoice::Client, "go").expect("go");
     let page = fs::read_to_string(app.join(PageFile::PATH)).expect("page");
     assert!(page.contains("<greeting-go hydrate=\"load\" />"), "{page}");

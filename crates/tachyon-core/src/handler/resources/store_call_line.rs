@@ -121,7 +121,7 @@ mod tests {
             Duration::from_millis(1_500),
         );
         let failure = Failure::one(diagnostic(
-            2160,
+            crate::KyckrCode::of(2160),
             "FYLO operation failed (EROOTLOCKED).",
             None,
             None,
@@ -138,7 +138,7 @@ mod tests {
                 "wait_ms": 1200,
                 "startup_ms": 0,
                 "call_ms": 300,
-                "result": "TY2160",
+                "result": "KY2160",
             }))
         );
         assert!(

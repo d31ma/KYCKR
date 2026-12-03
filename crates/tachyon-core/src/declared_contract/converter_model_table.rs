@@ -1,5 +1,6 @@
 use super::converter_models::ConverterModels;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::route_types::{MappingModels, ModelTable};
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -77,7 +78,7 @@ impl<'a> ConverterModelTable<'a> {
 
     fn failure(path: &Path, message: String) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             None,
             source_span(&path.to_string_lossy(), 0, 0),

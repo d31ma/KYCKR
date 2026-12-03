@@ -50,6 +50,7 @@ mod warm_stream;
 mod warm_stream_end;
 mod warm_stream_request;
 
+use crate::KyckrCode;
 pub(in crate::handler) use drained::Drained;
 pub use environment_policy::EnvironmentPolicy;
 pub(in crate::handler) use handler_call_label::HandlerCallLabel;
@@ -354,7 +355,7 @@ impl HandlerSupervisor {
     fn parse_resource_configuration(json: &str) -> Result<Value, Failure> {
         serde_json::from_str(json).map_err(|_| {
             Failure::one(diagnostic(
-                2010,
+                KyckrCode::of(2010),
                 "Invalid managed resource configuration.",
                 None,
                 None,
@@ -370,7 +371,7 @@ impl HandlerSupervisor {
     fn check_storage_backend(&self, configuration: Option<&Value>) -> Result<(), Failure> {
         if configuration.is_some() && self.options.isolation.firecracker().is_some() {
             return Err(Failure::one(diagnostic(
-                2010,
+                KyckrCode::of(2010),
                 "Managed storage requires the Yon process backend.",
                 Some(String::from(
                     "The Firecracker transport does not yet transfer invocation-scoped resource capabilities.",
@@ -1224,7 +1225,7 @@ impl HandlerSupervisor {
     async fn write_request(stdin: &mut ChildStdin, request_bytes: &[u8]) -> Result<(), Failure> {
         stdin.write_all(request_bytes).await.map_err(|error| {
             Failure::one(diagnostic(
-                2101,
+                KyckrCode::of(2101),
                 format!("Cannot write Handler Protocol request: {error}"),
                 Some(String::from("Retry with a healthy language runtime.")),
                 None,
@@ -1232,7 +1233,7 @@ impl HandlerSupervisor {
         })?;
         stdin.flush().await.map_err(|error| {
             Failure::one(diagnostic(
-                2101,
+                KyckrCode::of(2101),
                 format!("Cannot flush Handler Protocol request: {error}"),
                 None,
                 None,
@@ -1552,14 +1553,14 @@ mod tests {
             panic!("runtime unexpectedly started");
         };
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2112"), "{rendered}");
+        assert!(rendered.contains("KY2112"), "{rendered}");
         assert!(!rendered.contains(canary), "{rendered}");
 
         let mut prepared = Command::new(canary);
         let Err(prepared_failure) = RuntimeIdentity::PreparedArtifact.spawn(&mut prepared) else {
             panic!("prepared artifact unexpectedly started");
         };
-        assert!(prepared_failure.to_string().contains("TY2101"));
+        assert!(prepared_failure.to_string().contains("KY2101"));
     }
 
     #[test]
@@ -1567,7 +1568,7 @@ mod tests {
         assert!(EnvironmentPolicy::from_names(["PUBLIC_VALUE", "_ALSO_OK"]).is_ok());
         for name in ["", "1BAD", "BAD-NAME", "BAD=NAME", "NAÏVE"] {
             let failure = EnvironmentPolicy::from_names([name]).expect_err("invalid name");
-            assert!(failure.to_string().contains("TY2006"));
+            assert!(failure.to_string().contains("KY2006"));
         }
 
         for options in [
@@ -1593,7 +1594,7 @@ mod tests {
             },
         ] {
             let failure = HandlerSupervisor::new(options).expect_err("invalid limits");
-            assert!(failure.to_string().contains("TY2007"));
+            assert!(failure.to_string().contains("KY2007"));
         }
     }
 
@@ -1635,7 +1636,7 @@ mod tests {
             let refused = HandlerSupervisor::acquire_permit_from(&permits, &cancellation, deadline)
                 .await
                 .expect_err("no time left");
-            assert!(refused.to_string().contains("TY2110"), "{refused}");
+            assert!(refused.to_string().contains("KY2110"), "{refused}");
         }
         assert!(HandlerSupervisor::too_late_to_start(deadline, &cancellation).is_some());
         let later = Instant::now() + Duration::from_secs(5);
@@ -1643,7 +1644,7 @@ mod tests {
         cancellation.cancel();
         let cancelled =
             HandlerSupervisor::too_late_to_start(later, &cancellation).expect("cancelled");
-        assert!(cancelled.to_string().contains("TY2111"), "{cancelled}");
+        assert!(cancelled.to_string().contains("KY2111"), "{cancelled}");
     }
 
     #[tokio::test]
@@ -1658,7 +1659,7 @@ mod tests {
             Drained::settle_pair(failed, healthy, Instant::now() + Duration::from_secs(1))
                 .await
                 .expect_err("join failure");
-        assert!(failure.to_string().contains("TY2101"));
+        assert!(failure.to_string().contains("KY2101"));
 
         let healthy = empty_drain_task();
         let failed = aborted_drain_task();
@@ -1666,7 +1667,7 @@ mod tests {
             Drained::settle_pair(healthy, failed, Instant::now() + Duration::from_secs(1))
                 .await
                 .expect_err("join failure");
-        assert!(failure.to_string().contains("TY2101"));
+        assert!(failure.to_string().contains("KY2101"));
 
         let pending_stdout = tokio::spawn(std::future::pending::<Drained>());
         let pending_stderr = tokio::spawn(std::future::pending::<Drained>());
@@ -1677,7 +1678,7 @@ mod tests {
         )
         .await
         .expect_err("settlement deadline");
-        assert!(failure.to_string().contains("TY2110"));
+        assert!(failure.to_string().contains("KY2110"));
     }
 
     #[test]
@@ -1685,12 +1686,12 @@ mod tests {
         assert!(
             AdapterFiles::io_failure(&io::Error::other("temporary"))
                 .to_string()
-                .contains("TY2101")
+                .contains("KY2101")
         );
         assert!(
             ProcessFailure::missing_pipe("stdout")
                 .to_string()
-                .contains("TY2101")
+                .contains("KY2101")
         );
         assert_eq!(
             Drained::bounded_sideband(b"visible\x1b[31m\nline"),
@@ -1833,7 +1834,7 @@ mod tests {
             }
             let output = case.protocol_output().await;
             let fixed = output.contains("tick")
-                && output.contains("TY2204")
+                && output.contains("KY2204")
                 && output.contains("The handler stream failed.")
                 && !output.contains("secret-canary");
             if !fixed {

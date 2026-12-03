@@ -249,7 +249,7 @@ fn a_browser_store_that_extends_repository_saves_through_its_own_context() {
 fn only_a_store_extends_repository() {
     let source = "@HTTPClient({\"baseUrl\":\"https://example.com\"})\ninterface CatalogClient extends Repository<ProductEntity, Long> {\n    @GetRequest(\"/products\")\n    Object products();\n}\n";
     let message = CrudSamples::check("java", source).expect_err("client refused");
-    assert!(message.contains("TY1308"), "{message}");
+    assert!(message.contains("KY1308"), "{message}");
     assert!(
         message.contains("only a Store gets the Repository methods"),
         "{message}"

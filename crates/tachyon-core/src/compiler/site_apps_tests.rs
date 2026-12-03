@@ -208,5 +208,5 @@ fn an_absolute_app_folder_is_refused() {
 #[test]
 fn a_bad_app_prefix_is_refused() {
     let error = SiteFixture::failure(r#"{"name":"Site","tac":{"apps":{"chat":"../chat"}}}"#);
-    assert!(error.contains("TY1601"), "{error}");
+    assert!(error.contains("KY1601"), "{error}");
 }

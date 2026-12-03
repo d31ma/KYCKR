@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::Value;
 use yckr_core::failure::diagnostic;
 
@@ -20,7 +21,7 @@ impl SocketOutput {
 
     pub(super) fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            2107,
+            KyckrCode::of(2107),
             format!("Socket handler failed: {message}"),
             Some(String::from(
                 "Fix the @SocketRoute class or its protocol adapter, then open the socket again.",

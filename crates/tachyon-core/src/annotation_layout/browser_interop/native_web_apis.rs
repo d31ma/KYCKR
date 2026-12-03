@@ -1,6 +1,7 @@
 use super::BrowserInteropCheck;
 use super::interop_finder::InteropFinder;
 use crate::Failure;
+use crate::KyckrCode;
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -107,7 +108,7 @@ impl NativeWebApis {
         );
         let file = path.to_string_lossy().replace('\\', "/");
         diagnostic(
-            BrowserInteropCheck::CODE,
+            KyckrCode::of(BrowserInteropCheck::CODE),
             message,
             Some(String::from(Self::HELP)),
             source_span(&file, range.start, range.end),

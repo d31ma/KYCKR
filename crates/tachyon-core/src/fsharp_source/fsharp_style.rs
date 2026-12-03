@@ -1,5 +1,6 @@
 use super::{FsharpLexer, FsharpSource, SourceLine};
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -61,7 +62,7 @@ impl FsharpStyle {
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             source_span(&portable, at, at + 1),
@@ -84,7 +85,7 @@ mod tests {
     fn module_lines_file_level_values_and_inline_attributes_are_refused() {
         assert!(
             problem("module Orders\n\ntype A() = class end\n")
-                .is_some_and(|text| text.contains("TY1335"))
+                .is_some_and(|text| text.contains("KY1335"))
         );
         assert!(problem("let limit = 3\ntype A() = class end\n").is_some());
         assert!(problem("[<Service>] type OrderService() = class end\n").is_some());

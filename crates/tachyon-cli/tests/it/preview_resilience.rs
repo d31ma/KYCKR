@@ -143,9 +143,9 @@ fn a_broken_config_after_start_keeps_the_last_good_site_and_shows_the_problem() 
         "server/application.json",
         RunningPreview::BROKEN_CONFIG,
     );
-    let shown = preview.wait_for_response("/.tachyon/diagnostics", "\"code\":\"TY2010\"");
+    let shown = preview.wait_for_response("/.tachyon/diagnostics", "\"code\":\"KY2010\"");
     assert!(shown.contains("configure Yon only"), "{shown}");
-    preview.wait_for_text(&preview.errors, "TY2010");
+    preview.wait_for_text(&preview.errors, "KY2010");
     assert!(
         preview.get("/").contains("First"),
         "the last good site is gone"
@@ -162,7 +162,7 @@ fn a_broken_config_after_start_keeps_the_last_good_site_and_shows_the_problem() 
         "client/components/app/view/tac.html",
         "<main><logic :else>orphan</logic></main>",
     );
-    preview.wait_for_response("/.tachyon/diagnostics", "\"code\":\"TY");
+    preview.wait_for_response("/.tachyon/diagnostics", "\"code\":\"KY");
     assert!(
         preview.get("/").contains("First"),
         "a failed build replaced the site"
@@ -189,12 +189,12 @@ fn a_broken_project_at_start_serves_an_error_page_until_it_is_fixed() {
     let mut preview = RunningPreview::start(project.path());
     let page = preview.wait_for_response("/", "Tachyon cannot start this project");
     assert!(page.contains("503"), "{page}");
-    assert!(page.contains("TY2010"), "{page}");
+    assert!(page.contains("KY2010"), "{page}");
     assert!(page.contains("/.tachyon/live-reload.js"), "{page}");
     assert!(page.contains("prefers-color-scheme: dark"), "{page}");
     assert!(page.contains("white-space: pre-wrap"), "{page}");
     let shown = preview.get("/.tachyon/diagnostics");
-    assert!(shown.contains("\"code\":\"TY"), "{shown}");
+    assert!(shown.contains("\"code\":\"KY"), "{shown}");
     assert!(preview.is_running());
 
     RunningPreview::write(

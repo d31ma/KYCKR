@@ -57,7 +57,7 @@ fn device_is_refused_without_an_ios_app_or_when_only_staging() {
         project.path(),
         &["--target", "android", "--device"],
     ));
-    assert!(android.contains("TY1001"), "{android}");
+    assert!(android.contains("KY1001"), "{android}");
     assert!(android.contains("no iOS app is being built"), "{android}");
     let staged = IosDeviceCli::refusal(&mut IosDeviceCli::command(
         project.path(),
@@ -75,7 +75,7 @@ fn a_signed_ios_build_names_the_missing_variables_before_building() {
             project.path(),
             &["--target", "ios", flag],
         ));
-        assert!(text.contains("TY1605"), "{flag}: {text}");
+        assert!(text.contains("KY1605"), "{flag}: {text}");
         assert!(
             text.contains("missing: TAC_APPLE_TEAM_ID, TAC_IOS_PROVISIONING_PROFILE."),
             "{flag}: {text}"
@@ -101,7 +101,7 @@ fn a_signed_ios_build_off_a_mac_stops_before_signing() {
             "profiles/app.mobileprovision",
         );
     let text = IosDeviceCli::refusal(&mut command);
-    assert!(text.contains("TY1605"), "{text}");
+    assert!(text.contains("KY1605"), "{text}");
     assert!(
         text.contains("only an Apple macOS build machine has"),
         "{text}"

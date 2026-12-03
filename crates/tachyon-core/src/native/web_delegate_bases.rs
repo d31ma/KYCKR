@@ -1,5 +1,6 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::delegate_forwards::DelegateForwards;
 use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
@@ -65,7 +66,7 @@ impl WebDelegateBases {
             .unwrap_or_default();
         let start = source.find(service).unwrap_or_default();
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "{delegate} takes on {service}, but a Rust browser service cannot need another service: the Delegate's field would hold its own copy of {service}, not the one that the page uses (ADR 0065)."
             ),

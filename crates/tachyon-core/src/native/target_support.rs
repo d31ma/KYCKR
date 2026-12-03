@@ -1,5 +1,6 @@
 use super::target_support_entry::TargetSupportEntry;
 use crate::AppTarget;
+use crate::KyckrCode;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -131,7 +132,7 @@ impl TargetSupport {
         let platform = Self::platform(target);
         entry.reach(target).refusal().map(|(code, alternative)| {
             diagnostic(
-                code,
+                KyckrCode::of(code),
                 format!(
                     "client/manifest.json declares {}, which the {platform} target does not support.",
                     entry.member()
@@ -167,7 +168,7 @@ impl TargetSupport {
 
     fn broken_table(error: &serde_json::Error) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             format!("The built-in per-target support table is invalid: {error}"),
             None,
             None,

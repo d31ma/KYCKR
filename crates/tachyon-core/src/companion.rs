@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use yckr_core::failure::{diagnostic, source_span};
@@ -62,7 +63,7 @@ pub(crate) fn owner_name(
 
 fn exposes_nothing(source_path: &str, name: &str) -> Failure {
     Failure::one(diagnostic(
-        1406,
+        KyckrCode::of(1406),
         format!("Native service type '{name}' exposes no members."),
         Some(String::from(
             "Give the type a stored property or a method, or remove the service. A native \
@@ -77,7 +78,7 @@ fn unnamed_service(source_path: &str, wanted: Option<&str>, keyword: &str) -> Fa
         return missing_type("Companion", source_path, "native");
     };
     Failure::one(diagnostic(
-        1406,
+        KyckrCode::of(1406),
         format!("Native service '{source_path}' declares no {keyword} named '{wanted}'."),
         Some(format!(
             "A service file owns the type named after it (ADR 0030). Name the {keyword} \
@@ -89,7 +90,7 @@ fn unnamed_service(source_path: &str, wanted: Option<&str>, keyword: &str) -> Fa
 
 fn authored_table(source_path: &str) -> Failure {
     Failure::one(diagnostic(
-        1405,
+        KyckrCode::of(1405),
         "Native companions require an owned class or struct, not an authored member table.",
         None,
         source_span(source_path, 0, source_path.len()),
@@ -98,7 +99,7 @@ fn authored_table(source_path: &str) -> Failure {
 
 fn missing_constructor(source_path: &str, name: &str) -> Failure {
     Failure::one(diagnostic(
-        1406,
+        KyckrCode::of(1406),
         format!("Companion struct '{name}' needs a constructor."),
         Some("Add fn new() -> Self or implement Default.".into()),
         source_span(source_path, 0, source_path.len()),
@@ -1248,7 +1249,7 @@ fn after_keyword(rest: &str) -> Option<&str> {
 
 fn missing_type(name: &str, source_path: &str, language: &str) -> Failure {
     Failure::one(diagnostic(
-        1405,
+        KyckrCode::of(1405),
         format!("Companion field '{name}' needs a declared type."),
         Some(format!(
             "Write it as a typed declaration, so the generated setter knows what \

@@ -139,7 +139,7 @@ mod tests {
             .await
             .expect_err("missing")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("TAC_APPIMAGE_RUNTIME names"), "{text}");
     }
 

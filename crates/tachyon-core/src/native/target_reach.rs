@@ -72,7 +72,10 @@ impl TargetReach {
             Self::Adapted { note } => format!("adapted: {note}"),
             Self::NotApplied { note } => format!("not applied: {note}"),
             Self::Refused { code, alternative } => {
-                format!("refused with TY{code}: {alternative}")
+                format!(
+                    "refused with {}: {alternative}",
+                    crate::KyckrCode::of(*code)
+                )
             }
             Self::NotApplicable { note } => format!("not applicable: {note}"),
         }

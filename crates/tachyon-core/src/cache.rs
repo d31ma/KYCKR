@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::fs;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
@@ -137,7 +138,7 @@ fn clean_at(root: PathBuf) -> Result<CacheStatus, Failure> {
 
 fn cache_failure(message: String) -> Failure {
     Failure::one(diagnostic(
-        1503,
+        KyckrCode::of(1503),
         message,
         Some(String::from(
             "Check the directory's permissions, or set TAC_CACHE_DIR to a writable location.",

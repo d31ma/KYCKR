@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::compiler::ToolBuild;
 use futures_util::future::OptionFuture;
 use std::ffi::OsString;
@@ -168,7 +169,7 @@ impl ToolUpdate {
     pub(crate) fn notice(&self) -> Option<Failure> {
         self.notice_text().map(|(message, help)| {
             Failure::one(diagnostic(
-                ToolRestart::NOTICE_CODE,
+                KyckrCode::of(ToolRestart::NOTICE_CODE),
                 message,
                 Some(String::from(help)),
                 None,
@@ -224,7 +225,7 @@ mod tests {
             "{refused:?}"
         );
         let notice = refused.notice().expect("notice").to_string();
-        assert!(notice.contains("TY1320"), "{notice}");
+        assert!(notice.contains("KY1320"), "{notice}");
         assert!(notice.contains("does not start"), "{notice}");
         assert_eq!(restart.check(false).await, ToolUpdate::Unchanged);
     }
@@ -264,12 +265,12 @@ mod tests {
         fs::write(&broken, "").expect("broken project");
         fs::write(
             &executable,
-            "#!/bin/sh\n[ -f \"$2\" ] && echo 'error[TY1333]: unused' >&2 && exit 1\nexit 0\n",
+            "#!/bin/sh\n[ -f \"$2\" ] && echo 'error[KY1333]: unused' >&2 && exit 1\nexit 0\n",
         )
         .expect("new executable");
         let refused = restart.check(false).await;
         assert!(
-            matches!(&refused, ToolUpdate::Refused(reason) if reason.contains("TY1333")),
+            matches!(&refused, ToolUpdate::Refused(reason) if reason.contains("KY1333")),
             "{refused:?}"
         );
         assert_eq!(restart.check(true).await, ToolUpdate::StillRefused);

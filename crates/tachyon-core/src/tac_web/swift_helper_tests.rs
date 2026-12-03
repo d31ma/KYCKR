@@ -117,5 +117,5 @@ async fn a_swift_helper_has_no_lifecycle_hooks() {
     let Err(failure) = SwiftHelpers::built(root.path()).await else {
         panic!("a Swift Delegate hook is refused");
     };
-    assert!(failure.to_string().contains("TY1405"), "{failure}");
+    assert!(failure.to_string().contains("KY1405"), "{failure}");
 }

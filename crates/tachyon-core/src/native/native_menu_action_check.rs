@@ -2,6 +2,7 @@ use super::native_menu_action::NativeMenuAction;
 use super::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::project::NativeCompanion;
 use std::path::Path;
 
@@ -125,7 +126,7 @@ impl NativeMenuActionCheck {
     fn failure(message: &str) -> Failure {
         let file_name = super::config::WebAppManifest::SOURCE_PATH;
         Failure::one(yckr_core::failure::diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             yckr_core::failure::source_span(file_name, 0, file_name.len()),

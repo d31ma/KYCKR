@@ -1,5 +1,6 @@
 use super::{ServiceReach, ServiceRegistry};
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -38,7 +39,7 @@ impl ViewRemoteCheck {
         );
         let help = Self::help(services, name, class);
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(source_path, 0, 0),
@@ -52,7 +53,7 @@ impl ViewRemoteCheck {
             .cloned()
             .unwrap_or_else(|| Self::new_service_name(class));
         format!(
-            "Call a service from the view, and let the service call the remote. {service} could wrap {class}: inject it with `@Needs`, add a method that calls `{name}`, and call that method from the view (ADR 0087, TY1327)."
+            "Call a service from the view, and let the service call the remote. {service} could wrap {class}: inject it with `@Needs`, add a method that calls `{name}`, and call that method from the view (ADR 0087, KY1327)."
         )
     }
 

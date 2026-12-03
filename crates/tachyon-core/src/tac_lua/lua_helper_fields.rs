@@ -1,5 +1,6 @@
 use super::LuaConverterProviders;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::LuaBehaviorPlan;
 use crate::lua_source::LuaFields;
 use serde_json::Value;
@@ -113,7 +114,7 @@ impl LuaHelperFields {
             "Move the hook from {portable} to the service that needs the Delegate, and let it call plain Delegate methods."
         );
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&portable, at, at + hook.len()),

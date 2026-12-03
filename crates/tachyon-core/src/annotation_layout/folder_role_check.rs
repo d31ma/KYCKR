@@ -1,4 +1,5 @@
 use super::{Declaration, Failure, Input, LuaView, Path, Role, primary_role};
+use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRules;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::Realm;
@@ -133,7 +134,7 @@ impl FolderRoleCheck {
         let native = Self::native_package_help(input.extension);
         let at = Self::declaration_at(input);
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "'{portable}' declares concrete code in {realm}/{folder} without its required `{expected}` marker.{unsupported}"
             ),

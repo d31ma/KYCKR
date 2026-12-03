@@ -207,7 +207,7 @@ fn tray_actions_are_checked_and_dispatched_like_menu_actions() {
         .expect_err("page service")
         .to_string();
     assert!(
-        error.contains("TY1370") && error.contains("tray-refresh"),
+        error.contains("KY1370") && error.contains("tray-refresh"),
         "{error}"
     );
     let dispatch = super::mac_os_menu_action_source::MacOsMenuActionSource::rust_dispatch(&menus);

@@ -1,4 +1,5 @@
 use super::SafetyUtils;
+use crate::KyckrCode;
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -15,7 +16,7 @@ impl NetworkRefusal {
         let call = source.get(used.clone()).unwrap_or_default();
         let line = SafetyUtils::line_at(source, used.start);
         diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             Self::message(&class, call, &portable, line),
             Some(Self::help(&class, call)),
             source_span(&portable, used.start, used.end),

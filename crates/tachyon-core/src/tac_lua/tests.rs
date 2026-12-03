@@ -278,7 +278,7 @@ fn a_lua_service_refuses_a_native_capability_field_instead_of_leaving_it_nil() {
         )
         .expect_err("a Lua service refuses a native capability field");
         let text = failure.to_string();
-        assert!(text.contains("TY2015"), "{text}");
+        assert!(text.contains("KY2015"), "{text}");
         assert!(
             text.contains(&format!("do not support {capability}")),
             "{text}"
@@ -459,7 +459,7 @@ async fn a_lua_service_that_needs_another_service_stops_the_build_at_the_field()
     };
     assert_eq!(failure.diagnostics().len(), 1, "{failure}");
     let diagnostic = &failure.diagnostics()[0];
-    assert_eq!(diagnostic.code.to_string(), "TY2015", "{failure}");
+    assert_eq!(diagnostic.code.to_string(), "KY2015", "{failure}");
     assert_eq!(diagnostic.message, NeededServicePage::MESSAGE, "{failure}");
     assert!(
         diagnostic.help.as_deref().is_some_and(|help| help

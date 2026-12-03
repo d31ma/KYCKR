@@ -1,5 +1,6 @@
 use super::{Input, Marker};
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::{Map, Value};
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
@@ -287,7 +288,7 @@ fn check_types(
 
 pub(crate) fn target_failure(path: &str, at: usize, message: &str) -> Failure {
     Failure::one(diagnostic(
-        1312,
+        KyckrCode::of(1312),
         message,
         Some(String::from(
             "A Gateway target is a role file in another Yon language or a program under server/helpers; see docs/BEHAVIOR_ANNOTATIONS.md.",
@@ -563,7 +564,7 @@ mod tests {
                 &javascript(annotation, method),
                 "yon",
             );
-            assert!(rendered.contains("TY1308"), "{annotation}: {rendered}");
+            assert!(rendered.contains("KY1308"), "{annotation}: {rendered}");
             assert!(rendered.contains(expected), "{annotation}: {rendered}");
         }
     }
@@ -582,7 +583,7 @@ mod tests {
             "tac",
         );
         assert!(
-            tac.contains("TY1308") && tac.contains("Yon annotation"),
+            tac.contains("KY1308") && tac.contains("Yon annotation"),
             "{tac}"
         );
     }
@@ -594,7 +595,7 @@ mod tests {
             "async summarize(period: number): Promise<BehaviorJsonValue> {}",
         );
         let rendered = lower_error("server/remotes/ReportClient.ts", &typed, "yon");
-        assert!(rendered.contains("TY1312"), "{rendered}");
+        assert!(rendered.contains("KY1312"), "{rendered}");
         let untyped = javascript(
             r#"@Gateway({"command":["ruby"]})"#,
             "async summarize(period: BehaviorJsonValue): Promise<BehaviorJsonValue> {}",

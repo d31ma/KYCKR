@@ -221,7 +221,7 @@ fn native_web_staging_refuses_an_external_regular_file_without_overwriting_it()
     let failure = NativeWebStage::create(&fixture.output_root())
         .err()
         .ok_or_else(|| io::Error::other("regular file cannot become native scratch"))?;
-    assert!(failure.to_string().contains("TY1605"));
+    assert!(failure.to_string().contains("KY1605"));
     assert!(
         failure
             .to_string()
@@ -246,7 +246,7 @@ async fn public_native_build_refuses_a_symlinked_external_output_without_touchin
         .await
         .err()
         .ok_or_else(|| io::Error::other("symlinked output must fail"))?;
-    assert!(failure.to_string().contains("TY1202"));
+    assert!(failure.to_string().contains("KY1202"));
     assert!(fs::read_dir(target)?.next().is_none());
     assert_eq!(
         NativeExternalOutputTests::inventory(&fixture.source_root())?,

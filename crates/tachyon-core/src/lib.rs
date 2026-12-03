@@ -23,6 +23,7 @@ mod go_source;
 mod groovy_home;
 mod handler;
 mod hot_update;
+mod kyckr_code;
 mod lexical;
 mod lua_source;
 pub mod method_coverage;
@@ -70,6 +71,7 @@ pub use handler::{
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
+pub use kyckr_code::KyckrCode;
 pub use migrate::{
     MigrationAnalysis, MigrationFinding, MigrationFix, MigrationFixPlan, MigrationReport,
     MigrationStatus,

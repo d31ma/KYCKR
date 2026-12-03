@@ -45,7 +45,7 @@ impl Services {
 fn a_linked_rust_service_cannot_use_a_browser_api() {
     let error = Services::built(NativeCompanion::Rust, "rs", Services::RUST_CLIPBOARD, false)
         .expect_err("refused");
-    assert!(error.contains("TY1317"), "{error}");
+    assert!(error.contains("KY1317"), "{error}");
     assert!(
         error.contains(
             "Rust services that are linked into the app cannot use `Clipboard`: it belongs to the page."
@@ -101,7 +101,7 @@ fn preference_strings_linked_source_fails_before_native_provider_generation() {
     ] {
         let error = Services::built(language, extension, authored, false)
             .expect_err("located unsupported native provider");
-        assert!(error.contains("TY1317"), "{error}");
+        assert!(error.contains("KY1317"), "{error}");
         assert!(
             error.contains("PreferenceStrings has no supported provider"),
             "{error}"
@@ -127,7 +127,7 @@ fn a_linked_fsharp_service_cannot_use_a_browser_api() {
         false,
     )
     .expect_err("refused");
-    assert!(error.contains("TY1317"), "{error}");
+    assert!(error.contains("KY1317"), "{error}");
     assert!(
         error.contains(
             "F# services that are linked into the app cannot use `Clipboard`: it belongs to the page."

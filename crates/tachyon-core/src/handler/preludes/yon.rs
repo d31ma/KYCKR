@@ -1583,9 +1583,9 @@ pub struct YonSocket;
 
 impl YonSocket {
     const MAX_FRAME_BYTES: usize = 16 * 1024 * 1024;
-    const STREAM_FAILED: (&'static str, &'static str) = ("TY2204", "The handler stream failed.");
+    const STREAM_FAILED: (&'static str, &'static str) = ("KY2204", "The handler stream failed.");
     const FRAME_TOO_LARGE: (&'static str, &'static str) =
-        ("TY2203", "Streamed event exceeds the protocol frame limit.");
+        ("KY2203", "Streamed event exceeds the protocol frame limit.");
 
     fn framed() -> bool {
         std::env::var("YON_SOCKET_FRAMES").is_ok_and(|value| value == "1")

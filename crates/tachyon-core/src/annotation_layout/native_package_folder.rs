@@ -1,5 +1,6 @@
 use super::NativeModuleVendor;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRules;
 use std::ffi::OsStr;
 use std::path::Path;
@@ -158,7 +159,7 @@ impl NativePackageFolder {
     fn failure(path: &Path, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!("'{portable}': {message}."),
             Some(String::from(Self::HELP)),
             source_span(&portable, 0, 0),

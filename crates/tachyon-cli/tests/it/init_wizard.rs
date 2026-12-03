@@ -307,7 +307,7 @@ fn invalid_choices_fail_before_any_file_is_written() {
             .arg(&project)
             .args(["--realm", "client", "--features", "sockets"]));
     assert!(!output.status.success());
-    assert!(text(&output).contains("TY1408"), "{}", text(&output));
+    assert!(text(&output).contains("KY1408"), "{}", text(&output));
     assert!(!project.exists());
 }
 
@@ -345,7 +345,7 @@ fn add_extends_an_existing_app() {
         .args(["add", "feature", "http-client", "--skip-tools", "--project"])
         .arg(&project));
     assert!(!again.status.success());
-    assert!(text(&again).contains("TY1402"), "{}", text(&again));
+    assert!(text(&again).contains("KY1402"), "{}", text(&again));
     if available("bun") && available("ruby") {
         let tested = run(ty().args(["test", "--coverage"]).arg(&project));
         assert!(tested.status.success(), "{}", text(&tested));

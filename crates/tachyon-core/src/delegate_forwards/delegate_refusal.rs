@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -17,7 +18,7 @@ impl DelegateRefusal<'_> {
         let portable = self.path.to_string_lossy().replace('\\', "/");
         let end = (start + length).min(self.source.len());
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             message,
             Some(help),
             source_span(&portable, start, end),

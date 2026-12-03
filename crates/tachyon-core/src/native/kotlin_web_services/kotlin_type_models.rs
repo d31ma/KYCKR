@@ -1,5 +1,6 @@
 use super::kotlin_type_values::KotlinTypeValues;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::route_types::{Model, ModelTable};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -223,7 +224,7 @@ impl KotlinTypeModels {
 
     fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(&path.to_string_lossy(), 0, 1),

@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use piece::Piece;
 use std::path::{Component, Path};
 use yckr_core::failure::{diagnostic, source_span};
@@ -194,7 +195,7 @@ impl<'a> ModelFile<'a> {
         let path = self.path.to_string_lossy().replace('\\', "/");
         let end = (at + 1).min(self.source.len());
         Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             Some(help),
             source_span(&path, at, end),

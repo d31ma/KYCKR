@@ -32,7 +32,7 @@ fn a_go_service_may_not_import_syscall_js() {
     assert_eq!(
         problems,
         [
-            "TY1317 Go services cannot call browser APIs. Put this code in a JS or TS service and send the result to this service with an event."
+            "KY1317 Go services cannot call browser APIs. Put this code in a JS or TS service and send the result to this service with an event."
         ]
     );
     let aliased = "import browser \"syscall/js\"\n";
@@ -47,7 +47,7 @@ fn a_go_service_that_imports_net_http_is_refused() {
     assert_eq!(
         problems,
         [
-            "TY1361 PlaceService calls the network itself with `net/http` in 'client/services/PlaceService.go' line 2. Tac code reaches the network only through a remote: an HTTPClient in client/remotes."
+            "KY1361 PlaceService calls the network itself with `net/http` in 'client/services/PlaceService.go' line 2. Tac code reaches the network only through a remote: an HTTPClient in client/remotes."
         ]
     );
     let found = found_text("client/services/PlaceService.go", source);
@@ -63,7 +63,7 @@ fn a_go_service_that_imports_net_http_is_refused() {
 fn a_go_service_that_imports_a_net_http_package_is_refused() {
     let source = "import \"net/http/httputil\"\n\n// @Service\ntype PlaceService struct{}\n";
     let problems = codes("client/services/PlaceService.go", source);
-    assert_eq!(problems, ["TY1361"]);
+    assert_eq!(problems, ["KY1361"]);
     let found = found_text("client/services/PlaceService.go", source);
     assert!(found[0].starts_with("Remove `net/http/`."), "{found:?}");
 }
@@ -71,7 +71,7 @@ fn a_go_service_that_imports_a_net_http_package_is_refused() {
 #[test]
 fn a_go_service_that_imports_net_http_in_backquotes_is_refused() {
     let source = "import `net/http`\n\n// @Service\ntype PlaceService struct{}\n";
-    assert_eq!(codes("client/services/PlaceService.go", source), ["TY1361"]);
+    assert_eq!(codes("client/services/PlaceService.go", source), ["KY1361"]);
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn a_go_service_that_imports_syscall_js_in_backquotes_is_refused() {
     assert_eq!(
         problems,
         [
-            "TY1317 Go services cannot call browser APIs. Put this code in a JS or TS service and send the result to this service with an event."
+            "KY1317 Go services cannot call browser APIs. Put this code in a JS or TS service and send the result to this service with an event."
         ]
     );
 }
@@ -93,7 +93,7 @@ fn a_go_service_with_a_wasmimport_directive_is_refused() {
     assert_eq!(
         problems,
         [
-            "TY1317 Go services cannot call browser APIs. Put this code in a JS or TS service and send the result to this service with an event."
+            "KY1317 Go services cannot call browser APIs. Put this code in a JS or TS service and send the result to this service with an event."
         ]
     );
     let found = found_text("client/services/PlaceService.go", source);
@@ -135,7 +135,7 @@ fn a_kotlin_service_may_not_use_javascript_interop() {
     assert!(found[2].starts_with("Remove `external`."), "{found:?}");
     assert!(found[3].starts_with("Remove `js(`."), "{found:?}");
     let problems = refused("client/services/PlaceService.kt", source);
-    assert!(problems[0].starts_with("TY1317 Kotlin services cannot call browser APIs."));
+    assert!(problems[0].starts_with("KY1317 Kotlin services cannot call browser APIs."));
 }
 
 #[test]
@@ -147,7 +147,7 @@ fn a_swift_service_may_not_use_javascript_interop() {
     assert!(found[1].starts_with("Remove `_extern`."), "{found:?}");
     assert!(found[2].starts_with("Remove `JSObject`."), "{found:?}");
     let problems = refused("client/services/PlaceService.swift", source);
-    assert!(problems[0].starts_with("TY1317 Swift services cannot call browser APIs."));
+    assert!(problems[0].starts_with("KY1317 Swift services cannot call browser APIs."));
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn a_java_service_may_not_use_teavm_javascript_interop() {
     assert!(found[2].starts_with("Remove `JSBody`."), "{found:?}");
     assert!(found[3].starts_with("Remove `native`."), "{found:?}");
     let problems = refused("client/services/PlaceService.java", source);
-    assert!(problems[0].starts_with("TY1317 Java services cannot call browser APIs."));
+    assert!(problems[0].starts_with("KY1317 Java services cannot call browser APIs."));
 }
 
 #[test]
@@ -181,7 +181,7 @@ fn an_fsharp_service_may_not_use_javascript_interop() {
     let problems = refused("client/services/PlaceService.fs", source);
     assert_eq!(problems.len(), 2, "{problems:?}");
     assert!(
-        problems[0].starts_with("TY1317 F# services cannot call browser APIs."),
+        problems[0].starts_with("KY1317 F# services cannot call browser APIs."),
         "{problems:?}"
     );
 }
@@ -251,7 +251,7 @@ fn a_captured_file_with_interop_fails_the_check() {
     let failure = BrowserInteropCheck::check_file(Path::new("client/models/Place.go"), source)
         .expect_err("refused")
         .to_string();
-    assert!(failure.contains("TY1317"), "{failure}");
+    assert!(failure.contains("KY1317"), "{failure}");
     let clean = b"import \"time\"\n";
     assert!(BrowserInteropCheck::check_file(Path::new("client/models/Place.go"), clean).is_ok());
 }
@@ -274,7 +274,7 @@ fn project_discovery_refuses_a_web_service_that_calls_the_browser() {
     let failure = crate::ProjectDiscovery::discover(root.path())
         .expect_err("browser interop is refused")
         .to_string();
-    assert!(failure.contains("TY1317"), "{failure}");
+    assert!(failure.contains("KY1317"), "{failure}");
     assert!(
         failure.contains("Go services cannot call browser APIs"),
         "{failure}"

@@ -217,7 +217,7 @@ async fn invalid_route_models_are_refused_before_publishing_output() {
         )
         .await
         .expect_err("undefined route model");
-        assert!(failure.to_string().contains("TY2015"), "{failure}");
+        assert!(failure.to_string().contains("KY2015"), "{failure}");
         assert!(failure.to_string().contains("MissingItem"), "{failure}");
         assert!(
             !root.path().join("dist/web").exists(),
@@ -659,7 +659,7 @@ async fn a_stream_failure_does_not_expose_handler_error_text() {
         "data must precede the terminal error: {streamed}"
     );
     assert_eq!(streamed.matches("event: error").count(), 1, "{streamed}");
-    assert!(streamed.contains("\"code\":\"TY2107\""), "{streamed}");
+    assert!(streamed.contains("\"code\":\"KY2107\""), "{streamed}");
     let request_id = streamed
         .lines()
         .find_map(|line| {
@@ -683,7 +683,7 @@ async fn a_stream_failure_does_not_expose_handler_error_text() {
         "{before_first}"
     );
     assert!(
-        before_first.contains("\"code\":\"TY2107\""),
+        before_first.contains("\"code\":\"KY2107\""),
         "{before_first}"
     );
     assert!(!before_first.contains("data: null"), "{before_first}");
@@ -1219,7 +1219,7 @@ async fn an_unrunnable_handler_extension_fails_closed() {
     .await
     .expect_err("unrunnable handler");
     let text = error.to_string();
-    assert!(text.contains("TY2003"), "{text}");
+    assert!(text.contains("KY2003"), "{text}");
     assert!(text.contains("ThingController.zig"), "{text}");
     assert!(text.contains("relay("), "{text}");
 }
@@ -1892,7 +1892,7 @@ async fn removed_arbitrary_language_workers_fail_closed() {
     .await
     .expect_err("Ruby is not a Yon worker language");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1502"), "{rendered}");
+    assert!(rendered.contains("KY1502"), "{rendered}");
     assert!(rendered.contains("interpreters"), "{rendered}");
     assert!(rendered.contains("relay("), "{rendered}");
 }
@@ -2129,9 +2129,9 @@ async fn assert_watched_source_recovery(port: u16, source: &Path, updates: &mut 
     write(source, "<main><logic :else>orphan</logic></main>");
     let diagnostics = read_until(updates, r#""kind":"diagnostics""#).await;
     assert!(diagnostics.contains(r#""contract_version":1"#));
-    assert!(diagnostics.contains("TY"), "{diagnostics}");
+    assert!(diagnostics.contains("KY"), "{diagnostics}");
     let shown = get(port, "/.tachyon/diagnostics").await;
-    assert!(shown.contains("\"code\":\"TY"), "{shown}");
+    assert!(shown.contains("\"code\":\"KY"), "{shown}");
     let survived = get(port, "/").await;
     assert!(
         survived.contains("Second"),

@@ -1,5 +1,6 @@
 use super::YonConvention;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -56,7 +57,7 @@ impl NativeHttp {
         let portable = source.to_string_lossy().replace('\\', "/");
         let end = start + name.len();
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             format!("'{portable}' uses {name}, which Tachyon removed."),
             Some(Self::advice(&YonConvention::extension(source), name)),
             source_span(&portable, start, end),

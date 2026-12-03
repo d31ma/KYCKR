@@ -1,4 +1,5 @@
 use super::TopicLogMove;
+use crate::KyckrCode;
 use crate::{ApplicationConfig, Failure};
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;
@@ -158,7 +159,7 @@ impl TopicFolder {
 
     pub(crate) fn failure(message: &'static str) -> Failure {
         Failure::one(diagnostic(
-            Self::DIAGNOSTIC,
+            KyckrCode::of(Self::DIAGNOSTIC),
             message,
             Some(String::from(Self::HELP)),
             None,

@@ -3,6 +3,7 @@ use super::{
     rust_write, unnamed_service,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::unicode_name::UnicodeName;
@@ -93,7 +94,7 @@ impl RustHeldFields {
 
     fn unlocked(path: &str, field: &str, declared: &str) -> Failure {
         Failure::one(diagnostic(
-            1406,
+            KyckrCode::of(1406),
             format!(
                 "Saved field '{field}: {declared}' is on a Rust service that another Rust service holds through Arc, so the page cannot restore it."
             ),

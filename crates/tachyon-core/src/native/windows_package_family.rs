@@ -1,6 +1,7 @@
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
+use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use yckr_core::failure::diagnostic;
 
@@ -57,7 +58,7 @@ impl WindowsPackageFamily {
     fn named(application_id: &str, publisher: &str) -> Result<Self, Failure> {
         publisher.contains("CN=").then_some(()).ok_or_else(|| {
             Failure::one(diagnostic(
-                1601,
+                KyckrCode::of(1601),
                 Self::PROBLEM,
                 Some(String::from(Self::HELP)),
                 None,
@@ -114,7 +115,7 @@ mod tests {
         let text = WindowsPackageFamily::parse("ma.del.notes", Some("O=Contoso"))
             .expect_err("refused")
             .to_string();
-        assert!(text.contains("TY1601"), "{text}");
+        assert!(text.contains("KY1601"), "{text}");
         assert!(text.contains("CN= part"), "{text}");
     }
 }

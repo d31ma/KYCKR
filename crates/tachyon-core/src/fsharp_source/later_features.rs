@@ -1,5 +1,6 @@
 use super::FsharpView;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -27,7 +28,7 @@ impl LaterFeatures {
     fn failure(source: &Path, contents: &str, index: usize) -> Failure {
         let portable = source.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             Self::MESSAGE.replace("{}", Self::NAMES[index]),
             None,
             source_span(&portable, 0, contents.len()),

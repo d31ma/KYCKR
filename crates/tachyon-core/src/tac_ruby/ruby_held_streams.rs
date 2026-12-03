@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventModule, EventStream, EventType};
 use crate::ruby_source::RubyNeeds;
 use std::collections::BTreeMap;
@@ -164,10 +165,20 @@ impl<'a> RubyHeldStreams<'a> {
             .filter_map(|hook| text.find(hook).map(|at| (at, hook.len())))
             .min()
             .and_then(|(at, length)| source_span(&portable, at, at + length));
-        Failure::one(diagnostic(Self::CODE, message, Some(help), span))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::CODE),
+            message,
+            Some(help),
+            span,
+        ))
     }
 
     fn failure(message: &str, help: String) -> Failure {
-        Failure::one(diagnostic(Self::CODE, message, Some(help), None))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::CODE),
+            message,
+            Some(help),
+            None,
+        ))
     }
 }

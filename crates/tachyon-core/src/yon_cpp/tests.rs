@@ -174,7 +174,7 @@ fn a_cpp_route_reads_one_identity_parameter() {
 #[test]
 fn a_browser_only_marker_is_refused_in_yon_code() {
     let failure = Sample::refusal("[[Public]]\n", "[[Public]] [[LocalState]]\n");
-    assert!(failure.contains("TY1308"), "{failure}");
+    assert!(failure.contains("KY1308"), "{failure}");
     assert!(
         failure.contains("[[LocalState]] is not used in Yon code"),
         "{failure}"

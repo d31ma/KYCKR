@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::{LANGUAGES, Realm, TAC, YON};
@@ -981,7 +982,7 @@ impl AnnotationRules {
         let portable = path.to_string_lossy().replace('\\', "/");
         let line = source[..at.min(source.len())].matches('\n').count() + 1;
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             format!("{} ({portable}:{line})", message.trim_end_matches('.')),
             Some(String::from(
                 "Each annotation checks the class, method, field or parameter it is written on (ADR 0056). docs/BEHAVIOR_ANNOTATIONS.md lists where each one goes.",

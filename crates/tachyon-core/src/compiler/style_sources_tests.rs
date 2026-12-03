@@ -35,7 +35,7 @@ fn build(root: &Path) -> Result<super::BuildResult, String> {
 fn rejected(css: &str) -> String {
     let root = project(css, json!({}));
     let error = build(root.path()).expect_err("invalid global CSS");
-    assert!(error.contains("TY1403"), "{error}");
+    assert!(error.contains("KY1403"), "{error}");
     assert!(error.contains("client/shared/styles/site.css"), "{error}");
     error
 }

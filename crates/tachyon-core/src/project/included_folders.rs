@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
 use std::path::{Path, PathBuf};
@@ -91,7 +92,7 @@ impl IncludedFolders {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

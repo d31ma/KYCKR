@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventModule, EventStream};
 use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
@@ -257,7 +258,7 @@ fn event_plan(
 
 fn failure(portable: &str, detail: impl std::fmt::Display) -> Failure {
     Failure::one(diagnostic(
-        1009,
+        KyckrCode::of(1009),
         format!("Cannot compile Dart service '{portable}': {detail}"),
         Some(String::from(
             "Tachyon compiles a Dart service with `dart compile wasm` from the Dart SDK 3.13 or newer on PATH; \

@@ -1,5 +1,6 @@
 use super::routes::NativeRouteIndex;
 use crate::Failure;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -318,7 +319,7 @@ fn refuse_oversized_file(path: &Path, size: u64) -> Result<(), Failure> {
     }
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     Err(Failure::one(diagnostic(
-        1605,
+        KyckrCode::of(1605),
         format!("Web bundle file '{name}' is {size} bytes. Native hosts serve files up to 16 MiB."),
         Some(String::from(
             "Make the file smaller, or split it into several files.",
@@ -353,7 +354,7 @@ pub(super) fn native_io<T>(result: io::Result<T>, path: &Path) -> Result<T, Fail
 
 pub(super) fn native_tool_failure(number: u16, message: &str) -> Failure {
     Failure::one(diagnostic(
-        number,
+        KyckrCode::of(number),
         message,
         Some(String::from(
             "Install the selected platform toolchain and keep the previous output intact.",
@@ -485,7 +486,7 @@ mod tests {
             .expect("one byte over");
         let error = copy_tree(bundle.path(), copied.path()).expect_err("too large");
         let message = error.to_string();
-        assert!(message.contains("TY1605"), "{message}");
+        assert!(message.contains("KY1605"), "{message}");
         assert!(message.contains("services.wasm"), "{message}");
         assert!(message.contains("16 MiB"), "{message}");
     }

@@ -222,7 +222,7 @@ fn every_native_host_accepts_menu_actions_and_checks_them_against_the_services_l
     ] {
         actions
             .validate_for(target, &NativeMenuTests::index())
-            .expect("action items wait for the TY1370 service check");
+            .expect("action items wait for the KY1370 service check");
     }
 }
 
@@ -250,7 +250,7 @@ fn control_shortcuts_become_ctrl_on_linux_windows_and_android_and_must_not_colli
     ] {
         let failure = check(pair.clone(), target).expect_err("both become Ctrl+K");
         assert!(
-            failure.contains("must stay unique") && failure.contains("TY1601"),
+            failure.contains("must stay unique") && failure.contains("KY1601"),
             "{failure}"
         );
     }

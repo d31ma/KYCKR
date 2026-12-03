@@ -52,7 +52,7 @@ async fn a_ruby_service_that_needs_another_service_stops_the_build_at_the_field(
     };
     assert_eq!(failure.diagnostics().len(), 1, "{failure}");
     let diagnostic = &failure.diagnostics()[0];
-    assert_eq!(diagnostic.code.to_string(), "TY2015", "{failure}");
+    assert_eq!(diagnostic.code.to_string(), "KY2015", "{failure}");
     assert_eq!(diagnostic.message, NeededServicePage::MESSAGE, "{failure}");
     assert!(
         diagnostic.help.as_deref().is_some_and(|help| help
@@ -158,7 +158,7 @@ async fn a_ruby_needs_field_without_a_type_stops_the_build_at_the_field() {
     };
     assert_eq!(failure.diagnostics().len(), 1, "{failure}");
     let diagnostic = &failure.diagnostics()[0];
-    assert_eq!(diagnostic.code.to_string(), "TY2015", "{failure}");
+    assert_eq!(diagnostic.code.to_string(), "KY2015", "{failure}");
     assert_eq!(
         diagnostic.message,
         NeededServicePage::UNTYPED_MESSAGE,

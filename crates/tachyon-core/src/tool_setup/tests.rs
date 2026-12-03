@@ -130,7 +130,7 @@ fn a_wrong_published_hash_stops_before_unpacking_and_deletes_the_download() {
     let error = ToolSetup::new(&mut input, &mut output, &mut runner, Consent::Always)
         .run(&[plan])
         .expect_err("hash mismatch");
-    assert!(error.to_string().contains("TY1409"), "{error}");
+    assert!(error.to_string().contains("KY1409"), "{error}");
     assert!(error.to_string().contains("cannot be trusted"), "{error}");
     assert_eq!(runner.commands.len(), 2, "no unzip after a failed check");
     assert!(
@@ -377,7 +377,7 @@ fn a_teavm_jar_with_a_wrong_hash_stops_the_install_and_leaves_no_teavm_folder() 
     let error = ToolSetup::new(&mut input, &mut output, &mut runner, Consent::Always)
         .run(&[TeaVmRecipe::plan_into(&folder)])
         .expect_err("hash mismatch");
-    assert!(error.to_string().contains("TY1409"), "{error}");
+    assert!(error.to_string().contains("KY1409"), "{error}");
     assert_eq!(runner.commands.len(), 1, "no download after a failed check");
     assert!(!folder.exists());
     assert!(

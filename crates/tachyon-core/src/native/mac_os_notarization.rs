@@ -95,7 +95,7 @@ mod tests {
         let text = MacOsNotarization::accepted(output, "tachyon-notary")
             .expect_err("invalid")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("status 'Invalid'"), "{text}");
         assert!(
             text.contains(

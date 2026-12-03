@@ -217,7 +217,7 @@ class WritesController:
         assert_eq!(line["operation"], "document.collectionExists", "{line}");
         assert_eq!(line["collection"], serde_json::Value::Null, "{line}");
         assert!(line["startup_ms"].as_u64().is_some(), "{line}");
-        assert_eq!(line["result"], "TY2160", "{line}");
+        assert_eq!(line["result"], "KY2160", "{line}");
         assert!(
             line["request_id"].as_str().is_some_and(|id| !id.is_empty()),
             "{line}"

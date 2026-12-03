@@ -41,7 +41,7 @@ fn check_reports_plain_page_markup_that_bundle_refuses() {
     assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!(found[0].source, "client/pages/tac.html");
     assert_eq!(found[0].status, MigrationStatus::Changed);
-    assert!(found[0].detail.contains("TY1309"), "{found:?}");
+    assert!(found[0].detail.contains("KY1309"), "{found:?}");
     assert!(found[0].detail.contains("a plain element"), "{found:?}");
     let action = found[0].action.as_deref().unwrap_or_default();
     assert!(
@@ -70,7 +70,7 @@ fn check_reports_env_names_that_start_refuses_and_what_to_rename_them_to() {
     assert!(
         found[2]
             .detail
-            .starts_with("ty start refuses the name 'DATABASE_URL' (TY2010)")
+            .starts_with("ty start refuses the name 'DATABASE_URL' (KY2010)")
     );
     assert_eq!(
         found[2].action.as_deref(),

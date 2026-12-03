@@ -2,6 +2,7 @@ mod environment_names;
 mod firecracker_isolation;
 mod warm_settings;
 
+use crate::KyckrCode;
 pub use firecracker_isolation::FirecrackerIsolation;
 pub use warm_settings::WarmSettings;
 
@@ -199,7 +200,7 @@ impl YonIsolationPolicy {
 
     fn configuration_failure(message: impl Into<String>) -> Failure {
         Failure::one(diagnostic(
-            2010,
+            KyckrCode::of(2010),
             message,
             Some(String::from(
                 "Set a complete environment-only Yon isolation policy before starting Tachyon.",
@@ -210,7 +211,7 @@ impl YonIsolationPolicy {
 
     fn unsupported_language_failure(language_name: &str) -> Failure {
         Failure::one(diagnostic(
-            2010,
+            KyckrCode::of(2010),
             format!("Firecracker isolation cannot invoke a prepared {language_name} handler."),
             Some(String::from(
                 "The current Firecracker driver contract transfers only project-contained \
@@ -247,7 +248,7 @@ mod tests {
         parse(values)
             .expect_err(reason)
             .to_string()
-            .contains("TY2010")
+            .contains("KY2010")
     }
 
     #[cfg(unix)]
@@ -306,7 +307,7 @@ mod tests {
                 let rendered = parse(&[("YON_ISOLATION", mode), (name, "5")])
                     .expect_err("warm value outside warm mode")
                     .to_string();
-                assert!(rendered.contains("TY2010"), "{rendered}");
+                assert!(rendered.contains("KY2010"), "{rendered}");
                 assert!(rendered.contains(name), "{rendered}");
             }
         }
@@ -337,7 +338,7 @@ mod tests {
         assert!(
             YonIsolationPolicy::configuration_failure("invalid")
                 .to_string()
-                .contains("TY2010")
+                .contains("KY2010")
         );
     }
 
@@ -369,7 +370,7 @@ mod tests {
             let failure = firecracker
                 .validate_backend_language(language)
                 .expect_err("prepared artifact must be refused");
-            assert!(failure.to_string().contains("TY2010"), "{failure}");
+            assert!(failure.to_string().contains("KY2010"), "{failure}");
         }
         for language in [YonLanguage::JavaScript, YonLanguage::Python] {
             assert!(firecracker.validate_backend_yon_language(language).is_ok());
@@ -390,7 +391,7 @@ mod tests {
             let failure = firecracker
                 .validate_backend_yon_language(language)
                 .expect_err("unsupported deployment language must fail readiness");
-            assert!(failure.to_string().contains("TY2010"), "{failure}");
+            assert!(failure.to_string().contains("KY2010"), "{failure}");
         }
     }
 
@@ -408,7 +409,7 @@ mod tests {
         .expect_err("Windows has no Firecracker host");
         let rendered = refused.to_string();
         assert!(
-            rendered.contains("TY2010") && rendered.contains("refused on Windows"),
+            rendered.contains("KY2010") && rendered.contains("refused on Windows"),
             "{rendered}"
         );
         assert_eq!(
@@ -604,7 +605,7 @@ mod tests {
             .expect_err("gateways need the process backend");
         let rendered = refused.to_string();
         assert!(
-            rendered.contains("TY2010") && rendered.contains("Gateways require"),
+            rendered.contains("KY2010") && rendered.contains("Gateways require"),
             "{rendered}"
         );
         assert!(!marker.exists());
@@ -656,7 +657,7 @@ mod tests {
                 .invoke(&source, &request, &HandlerCancellation::default())
                 .await
                 .expect_err("prepared source must be refused");
-            assert!(failure.to_string().contains("TY2010"), "{failure}");
+            assert!(failure.to_string().contains("KY2010"), "{failure}");
             assert!(
                 !marker.exists(),
                 "Firecracker driver was invoked for {relative}"

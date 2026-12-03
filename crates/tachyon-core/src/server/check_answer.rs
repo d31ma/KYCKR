@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn other_handler_errors_are_not_rejections() {
-        let failed = HandlerResponse::error("ref8", 500, HandlerProtocolError::new("TY2201", "x"));
+        let failed = HandlerResponse::error("ref8", 500, HandlerProtocolError::new("KY2201", "x"));
         assert!(!CheckAnswer::is_rejection(&failed));
     }
 }

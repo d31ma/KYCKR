@@ -1,5 +1,6 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::project::NativeCompanion;
 use crate::tac_ruby::NeededServices;
 use crate::template::required_fields::RequiredFields;
@@ -104,7 +105,7 @@ impl WebServiceNeeds {
         let consequence = self.consequence;
         let supporting = NeededServices::SUPPORTING;
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "{class} needs {service}, another Tac service, in a field. A {language} browser service cannot need another service yet: {consequence}."
             ),

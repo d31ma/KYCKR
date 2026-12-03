@@ -392,7 +392,7 @@ fn a_root_held_by_another_fylo_loop_is_logged_with_its_fylo_code() {
     holder.wait().expect("reap second fylo loop");
     let stderr = String::from_utf8_lossy(&output.stderr);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    let event = r#"{"diagnostics":[{"code":"TY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","#;
+    let event = r#"{"diagnostics":[{"code":"KY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","#;
     assert!(stderr.contains(event), "{stderr}");
     assert!(!stdout.contains("EROOTLOCKED"), "{stdout}");
     assert!(!stdout.contains(r#""status":200"#), "{stdout}");

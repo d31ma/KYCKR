@@ -712,7 +712,7 @@ fn native_rust_page_graph_rejects_duplicate_imports_inside_one_utility() {
         .expect("invalid imports");
     let error = NativePageGraphCheck::stage(root.path(), NativePageGraphCheck::PROVIDER)
         .expect_err("same-file conflicting imports remain invalid");
-    assert!(error.to_string().contains("TY1406"), "{error}");
+    assert!(error.to_string().contains("KY1406"), "{error}");
 }
 
 #[test]
@@ -722,5 +722,5 @@ fn native_rust_page_graph_rejects_duplicate_imports_inside_one_service() {
         + NativePageGraphCheck::PROVIDER;
     let error = NativePageGraphCheck::stage(root.path(), &provider)
         .expect_err("same-file conflicting imports remain invalid");
-    assert!(error.to_string().contains("TY1406"), "{error}");
+    assert!(error.to_string().contains("KY1406"), "{error}");
 }

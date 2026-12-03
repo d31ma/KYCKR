@@ -1,5 +1,6 @@
 use super::build_stage::BuildStage;
 use crate::Failure;
+use crate::KyckrCode;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
@@ -132,13 +133,13 @@ impl OutputPath {
     ) -> Result<(), Failure> {
         match fs::symlink_metadata(current) {
             Ok(metadata) if metadata.file_type().is_symlink() => Err(Failure::one(diagnostic(
-                1202,
+                KyckrCode::of(1202),
                 format!("Output path '{}' contains a symlink.", shown_path.display()),
                 Some(String::from(symlink_help)),
                 None,
             ))),
             Ok(metadata) if is_target && !metadata.is_dir() => Err(Failure::one(diagnostic(
-                1202,
+                KyckrCode::of(1202),
                 format!("Output path '{}' is not a directory.", shown_path.display()),
                 None,
                 None,
@@ -182,7 +183,7 @@ impl OutputPath {
             && fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink())
         {
             return Err(Failure::one(diagnostic(
-                1202,
+                KyckrCode::of(1202),
                 format!("Output path '{}' is a symlink.", path.display()),
                 Some(String::from(Self::ABSOLUTE_SYMLINK_HELP)),
                 None,
@@ -193,7 +194,7 @@ impl OutputPath {
 
     fn invalid(path: &Path) -> Failure {
         Failure::one(diagnostic(
-            1202,
+            KyckrCode::of(1202),
             format!("Output directory '{}' is not a safe path.", path.display()),
             Some(String::from(
                 "Use a regular directory outside client/, server/, and .git/.",

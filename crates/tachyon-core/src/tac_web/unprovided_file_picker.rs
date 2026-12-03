@@ -1,5 +1,6 @@
 use super::WebLanguage;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -51,7 +52,7 @@ impl UnprovidedFilePicker {
             .find(|at| Self::is_code_word(&source, &code, *at))
             .map_or(Ok(()), |at| {
                 Err(Failure::one(diagnostic(
-                    Self::CODE,
+                    KyckrCode::of(Self::CODE),
                     format!("{class} needs a FilePicker, but {label} services have no FilePicker provider, so the page could never fill that field."),
                     Some(String::from(help)),
                     source_span(&relative, at, at + Self::NAME.len()),

@@ -42,7 +42,7 @@ fn rust_utility_import_scopes_reject_conflicting_bindings_within_one_file() {
         "TitleUtils",
     )
     .expect_err("same-file conflict");
-    assert!(error.to_string().contains("TY1406"), "{error}");
+    assert!(error.to_string().contains("KY1406"), "{error}");
 }
 
 #[tokio::test]

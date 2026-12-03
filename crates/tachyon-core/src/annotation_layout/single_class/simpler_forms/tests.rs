@@ -535,7 +535,7 @@ fn the_report_shows_the_rewritten_line() -> Result<(), Box<dyn std::error::Error
     let source = js("    if (a > b) {\n      return true;\n    }\n    return false;\n");
     std::fs::write(root.path().join("server/services/Shop.js"), &source)?;
     let report = SimplerForms::report(root.path());
-    assert!(report.contains("suggestion[TY1340]"), "{report}");
+    assert!(report.contains("suggestion[KY1340]"), "{report}");
     assert!(
         report.contains("  --> server/services/Shop.js:3"),
         "{report}"

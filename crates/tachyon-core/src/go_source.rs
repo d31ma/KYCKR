@@ -1,4 +1,5 @@
 mod go_function_results;
+use crate::KyckrCode;
 pub(crate) use go_function_results::GoFunctionResults;
 
 use crate::Failure;
@@ -126,7 +127,7 @@ impl GoMarkerName {
 
 fn marker_failure(path: &Path, source: &str, at: usize, message: impl Into<String>) -> Failure {
     Failure::one(yckr_core::failure::diagnostic(
-        1308,
+        KyckrCode::of(1308),
         message,
         Some(String::from(
             "Write each Go annotation as `// @Name` on its own line before the declaration.",
@@ -873,7 +874,7 @@ mod tests {
         assert_eq!(files[1].path, "client/delegates/StepDelegate.go");
         let marker = program.find("@Delegate").expect("marker");
         let failure = Failure::one(yckr_core::failure::diagnostic(
-            1308,
+            KyckrCode::of(1308),
             "refused",
             None,
             yckr_core::failure::source_span("client/services/TallyService.go", marker, marker + 1),

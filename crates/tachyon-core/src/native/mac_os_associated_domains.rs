@@ -245,7 +245,7 @@ mod tests {
             let text = MacOsAssociatedDomains::checked(&profile, team, &hosts)
                 .expect_err("refused")
                 .to_string();
-            assert!(text.contains("TY1605"), "{text}");
+            assert!(text.contains("KY1605"), "{text}");
             assert!(text.contains(expected), "{text}");
         }
     }

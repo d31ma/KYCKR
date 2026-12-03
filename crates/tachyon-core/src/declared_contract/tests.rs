@@ -259,7 +259,7 @@ impl Samples {
         let failure = DeclaredContract::check(Path::new(&path), source)
             .expect_err(&format!("{extension} must be refused: {source}"));
         let text = failure.to_string();
-        assert!(text.contains("TY1308"), "{extension}: {text}");
+        assert!(text.contains("KY1308"), "{extension}: {text}");
         text
     }
 
@@ -705,7 +705,7 @@ fn an_fsharp_contract_is_an_interface_and_a_class_client_is_refused() {
     let refused = crate::annotation_layout::validate(path, FsharpSamples::CLASS_FORM)
         .expect_err("an F# class client is refused")
         .to_string();
-    assert!(refused.contains("TY1308"), "{refused}");
+    assert!(refused.contains("KY1308"), "{refused}");
 }
 
 #[test]

@@ -3,6 +3,7 @@ use super::script_imports::ScriptImports;
 use super::shared_assets::SharedAssets;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
@@ -304,7 +305,7 @@ impl<'a> ScriptAssets<'a> {
 
     fn failure(path: &Path, detail: &str) -> Failure {
         Failure::one(diagnostic(
-            1201,
+            KyckrCode::of(1201),
             format!("Cannot publish client script dependency: {detail}."),
             Some(String::from(
                 "Use existing bounded JavaScript or TypeScript modules under client/shared.",

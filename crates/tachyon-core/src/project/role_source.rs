@@ -1,5 +1,6 @@
 use super::CapturedFile;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRules;
 use std::ffi::OsStr;
 use yckr_core::failure::{diagnostic, source_span};
@@ -41,7 +42,7 @@ impl RoleSource {
     fn reject_server_view(file: &CapturedFile, name: Option<&str>) -> Result<(), Failure> {
         if name == Some(Self::YON_VIEW) && file.relative.starts_with(Self::SERVER_ROOT) {
             return Err(Failure::one(diagnostic(
-                1008,
+                KyckrCode::of(1008),
                 "Yon is REST-only and does not render HTML templates.",
                 Some(String::from(
                     "Use client/pages/**/tac.html for views, or return HTML with Content-Type: text/html from a RequestRoute controller.",
@@ -55,7 +56,7 @@ impl RoleSource {
     fn reject_module_manifest(file: &CapturedFile, name: Option<&str>) -> Result<(), Failure> {
         if name.is_some_and(Self::is_module_manifest) {
             return Err(Failure::one(diagnostic(
-                2101,
+                KyckrCode::of(2101),
                 "Annotation module manifests are no longer supported.",
                 Some("Remove the manifest and place annotated same-language role files in plural role folders beneath their Tac or Yon entry directory.".into()),
                 source_span(&PortablePath::of(&file.relative), 0, 0),

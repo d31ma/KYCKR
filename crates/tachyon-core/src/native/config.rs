@@ -1,5 +1,6 @@
 use super::site::{RawCacheRule, SiteMetadata, SitemapValues};
 use crate::Failure;
+use crate::KyckrCode;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fs;
@@ -840,7 +841,7 @@ pub(super) fn valid_route(value: &str) -> bool {
 pub(super) fn config_failure(message: &str) -> Failure {
     let file_name = WebAppManifest::SOURCE_PATH;
     Failure::one(diagnostic(
-        1601,
+        KyckrCode::of(1601),
         message,
         Some(String::from(
             "Correct client/manifest.json. Its tac member holds Tachyon's settings: origin, application, scripts, styles, cache, metadata and sitemap.",
@@ -1103,7 +1104,7 @@ mod tests {
             &serde_json::json!({ "orientation": "sideways" }),
         );
         let text = discovery_error(root.path());
-        assert!(text.contains("TY1601"), "{text}");
+        assert!(text.contains("KY1601"), "{text}");
     }
 
     #[test]
@@ -1111,7 +1112,7 @@ mod tests {
         let root = tempfile::tempdir().expect("root");
         write_manifest_document(root.path(), &serde_json::json!({ "display": "kiosk" }));
         let text = discovery_error(root.path());
-        assert!(text.contains("TY1601"), "{text}");
+        assert!(text.contains("KY1601"), "{text}");
         assert!(text.contains("unknown variant `kiosk`"), "{text}");
     }
 
@@ -1198,7 +1199,7 @@ mod tests {
                 &serde_json::json!({ "tac": { "application": application } }),
             );
             let text = discovery_error(root.path());
-            assert!(text.contains("TY1601"), "{text}");
+            assert!(text.contains("KY1601"), "{text}");
             assert!(text.contains(expected), "{application}: {text}");
         }
     }

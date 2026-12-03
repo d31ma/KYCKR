@@ -1,5 +1,6 @@
 use super::{HandlerNode, RouteNode, ViewSource};
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use yckr_contracts::RouteManifest;
 use yckr_core::failure::{diagnostic, source_span};
@@ -69,7 +70,7 @@ impl RouteGraph {
 
     fn claimed_twice(route: &str, existing: &ViewSource, view: &ViewSource) -> Failure {
         Failure::one(diagnostic(
-            1003,
+            KyckrCode::of(1003),
             format!(
                 "Route '{}' is claimed by both '{}' and '{}'.",
                 route, existing.source_path, view.source_path

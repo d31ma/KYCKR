@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::route_types::ModelTable;
 use serde_json::Value;
 use std::path::Path;
@@ -29,7 +30,12 @@ impl TopicStreams {
     }
 
     fn unreadable(message: &str) -> Failure {
-        Failure::one(diagnostic(Self::UNREADABLE_MODELS, message, None, None))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::UNREADABLE_MODELS),
+            message,
+            None,
+            None,
+        ))
     }
 
     fn paths(names: &[String]) -> Value {

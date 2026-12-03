@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::{Failure, events::EventModule};
 use std::path::{Path, PathBuf};
 
@@ -163,7 +164,7 @@ impl RustServicePlan {
     pub(super) fn failure(&self, message: &str) -> Failure {
         let at = self.source.find(&self.name).unwrap_or(0);
         Failure::one(yckr_core::failure::diagnostic(
-            1406,
+            KyckrCode::of(1406),
             message,
             None,
             yckr_core::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),

@@ -111,7 +111,7 @@ fn kotlin_composed_typing_refuses_inference_raw_maps_and_unknown_codecs_with_pat
             ComposedTypes::write(root.path()).expect_err("unsupported Kotlin composed member");
         let text = failure.to_string();
         assert!(
-            text.contains("TY1405") && text.contains("client/services/BadService.kt"),
+            text.contains("KY1405") && text.contains("client/services/BadService.kt"),
             "{text}"
         );
     }
@@ -168,7 +168,7 @@ fn kotlin_public_default_constructors_keep_legacy_overload_compatibility() {
             .expect_err("unusable owned constructor")
             .to_string();
         assert!(
-            text.contains("TY1405") && text.contains("client/services/ChoiceService.kt"),
+            text.contains("KY1405") && text.contains("client/services/ChoiceService.kt"),
             "{text}"
         );
     }
@@ -181,25 +181,25 @@ fn kotlin_model_metadata_refusals_are_located_and_duplicate_names_cannot_merge()
             "client/models/Broken.kt",
             "data class Broken(val value: Map<String, Guide>)\n",
             "client/models/Broken.kt",
-            "TY1310",
+            "KY1310",
         ),
         (
             "client/models/Broken.kt",
             "data class Broken(val value: Short)\n",
             "client/models/Broken.kt",
-            "TY1405",
+            "KY1405",
         ),
         (
             "client/models/Broken.kt",
             "typealias Broken = String\n",
             "client/models/Broken.kt",
-            "TY1405",
+            "KY1405",
         ),
         (
             "client/models/nested/Guide.kt",
             "data class Guide(val pages: Int)\n",
             "client/models/nested/Guide.kt",
-            "TY1405",
+            "KY1405",
         ),
     ] {
         let root = tempfile::tempdir().expect("project");
@@ -239,7 +239,7 @@ fn kotlin_service_globals_refuse_model_alias_java_and_nested_kotlin_collisions()
             .expect_err("composed collision")
             .to_string();
         assert!(
-            text.contains("TY1410") && text.contains("ChoiceService.kt"),
+            text.contains("KY1410") && text.contains("ChoiceService.kt"),
             "{text}"
         );
     }
@@ -424,7 +424,7 @@ fn selected_script_peer_cannot_hide_an_invalid_service_definition() {
         .expect_err("selected peer discovery preserves malformed provider diagnostics")
         .to_string();
     assert!(
-        text.contains("TY1310")
+        text.contains("KY1310")
             && text.contains("OtherService.ts")
             && text.contains("does not match its required role layout"),
         "{text}"

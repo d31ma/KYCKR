@@ -1,6 +1,7 @@
 use super::WebCompiler;
 use super::content_digest::ContentDigest;
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -23,7 +24,7 @@ impl ServiceWorker {
     ) -> Result<String, Failure> {
         serde_json::to_string(cache_rules).map_err(|error| {
             Failure::one(diagnostic(
-                1502,
+                KyckrCode::of(1502),
                 format!("Cannot serialise the declared cache rules: {error}"),
                 Some(String::from("Report this as a Tachyon bug.")),
                 None,
@@ -104,7 +105,7 @@ impl ServiceWorker {
 
     fn encoding_failure() -> Failure {
         Failure::one(diagnostic(
-            1201,
+            KyckrCode::of(1201),
             "Cannot encode public asset fingerprints.",
             None,
             None,

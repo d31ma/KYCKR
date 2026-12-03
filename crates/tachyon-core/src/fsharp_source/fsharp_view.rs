@@ -193,7 +193,7 @@ mod tests {
             .find("Count")
             .unwrap_or_else(|| panic!("member"));
         let failure = Failure::one(diagnostic(
-            1002,
+            crate::KyckrCode::of(1002),
             "Bad member in 'server/services/TallyService.cs'",
             None,
             source_span("server/services/TallyService.cs", at, at + 5),

@@ -695,7 +695,7 @@ fn php_worker_files_reject_top_level_setup_outside_the_class() {
         let Err(failure) = HandlerSource::discover(root.path(), relative) else {
             panic!("authored setup was accepted: {setup}");
         };
-        assert!(failure.to_string().contains("TY1310"), "{failure}");
+        assert!(failure.to_string().contains("KY1310"), "{failure}");
     }
 }
 
@@ -954,7 +954,7 @@ async fn cancelling_an_invocation_reaps_its_relay_program() {
             .invoke(&source, &hold, &cancellation)
             .await
             .expect_err("cancelled invocation");
-        assert!(failure.to_string().contains("TY2111"), "{failure}");
+        assert!(failure.to_string().contains("KY2111"), "{failure}");
         canceller.await.expect("canceller");
         assert_process_gone(&pid_file).await;
     }
