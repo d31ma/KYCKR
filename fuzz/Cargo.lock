@@ -1488,15 +1488,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tachyon-contracts"
-version = "0.0.0-phase4"
-dependencies = [
- "serde",
- "serde_json",
- "tachyon-diagnostics",
-]
-
-[[package]]
 name = "tachyon-core"
 version = "0.0.0-phase4"
 dependencies = [
@@ -1521,8 +1512,6 @@ dependencies = [
  "sha2 0.11.0",
  "sqlx",
  "tachyon-compression",
- "tachyon-contracts",
- "tachyon-diagnostics",
  "tachyon-duplication",
  "tempfile",
  "tokio",
@@ -1530,13 +1519,9 @@ dependencies = [
  "tower",
  "tower-http",
  "url",
-]
-
-[[package]]
-name = "tachyon-diagnostics"
-version = "0.0.0-phase4"
-dependencies = [
- "serde",
+ "yckr-contracts",
+ "yckr-core",
+ "yckr-diagnostics",
 ]
 
 [[package]]
@@ -1548,8 +1533,8 @@ name = "tachyon-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
- "tachyon-contracts",
  "tachyon-core",
+ "yckr-contracts",
 ]
 
 [[package]]
@@ -2057,6 +2042,39 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
+name = "yckr-contracts"
+version = "0.0.0-phase4"
+dependencies = [
+ "serde",
+ "serde_json",
+ "yckr-diagnostics",
+]
+
+[[package]]
+name = "yckr-core"
+version = "0.0.0-phase4"
+dependencies = [
+ "cap-std",
+ "command-group",
+ "notify",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+ "url",
+ "yckr-contracts",
+ "yckr-diagnostics",
+]
+
+[[package]]
+name = "yckr-diagnostics"
+version = "0.0.0-phase4"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "zerocopy"
