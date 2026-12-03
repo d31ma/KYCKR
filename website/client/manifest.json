@@ -1,6 +1,6 @@
 {
-  "name": "Tachyon",
-  "short_name": "Tachyon",
+  "name": "KYCKR",
+  "short_name": "KYCKR",
   "description": "A polyglot, file-system-routed full-stack framework shipped as one binary.",
   "start_url": "/",
   "scope": "/",
@@ -71,33 +71,33 @@
     "metadata": {
       "defaults": {
         "image": "/shared/assets/logo.svg",
-        "siteName": "Tachyon"
+        "siteName": "KYCKR"
       },
       "routes": {
         "/": {
-          "title": "Tachyon — one project, web and native",
+          "title": "KYCKR — one project, web and native",
           "description": "A full-stack framework for many languages. Folders define the pages, and annotations define the server routes. Write HTML once. Run it in the browser and on every desktop and mobile target.",
           "canonical": "/"
         },
         "/docs": {
-          "title": "Documentation — Tachyon",
-          "description": "Guides for Tac views, Yon endpoints, supported languages and build targets. Every feature has code that shows that it works.",
+          "title": "Documentation — KYCKR",
+          "description": "Guides for KWYCKR views, KYCKR endpoints, supported languages and build targets. Every feature has code that shows that it works.",
           "canonical": "/docs"
         },
         "/docs/_topic": {
-          "title": "Documentation — Tachyon",
-          "description": "Tachyon guide.",
+          "title": "Documentation — KYCKR",
+          "description": "KYCKR guide.",
           "canonical": "/docs",
           "noindex": true
         },
         "/docs/features": {
-          "title": "Features — Tachyon",
-          "description": "Every Tachyon feature, each on its own page with code that shows that it works. The features cover routing, views, storage, the server, native targets and the toolchain.",
+          "title": "Features — KYCKR",
+          "description": "Every feature of KYCKR and KWYCKR, each on its own page with code that shows that it works. The features cover routing, views, storage, the server, native targets and the toolchain.",
           "canonical": "/docs/features"
         },
         "/docs/features/_id": {
-          "title": "Features — Tachyon",
-          "description": "One Tachyon feature, with code that shows that it works.",
+          "title": "Features — KYCKR",
+          "description": "One feature of KYCKR or KWYCKR, with code that shows that it works.",
           "canonical": "/docs/features",
           "noindex": true
         }

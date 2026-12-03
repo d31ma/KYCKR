@@ -36,7 +36,7 @@ class FeatureServiceTest {
         titleWrites.clear()
         val feature = featureAt("/docs/features/routing", listOf(routing))
         feature.initialize()
-        Assert.equals(listOf("${feature.entry().title} — Tachyon docs"), titleWrites)
+        Assert.equals(listOf("${feature.entry().title} — KYCKR docs"), titleWrites)
     }
 
     fun testChangedInputsRecomputeGettersWithoutAnAmbientLocation() {
@@ -81,8 +81,8 @@ class FeatureServiceTest {
         second.catalogue = FeatureCatalogue(emptyList(), emptyList())
         first.initialize()
         second.initialize()
-        Assert.equals(listOf("Page and controller routing — Tachyon docs"), firstWrites)
-        Assert.equals(listOf("Feature not found — Tachyon docs"), secondWrites)
+        Assert.equals(listOf("Page and controller routing — KYCKR docs"), firstWrites)
+        Assert.equals(listOf("Feature not found — KYCKR docs"), secondWrites)
     }
 
     private fun featureAt(route: String, entries: List<FeatureEntry>): FeatureService {

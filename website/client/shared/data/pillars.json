@@ -13,7 +13,7 @@
   },
   {
     "title": "Typed controllers",
-    "body": "In Yon (the backend part of Tachyon), a controller answers requests. `@GetRoute`, `@PostRoute` and the other route annotations mark its methods. Its argument and return types check the data. Delegate code needs no framework annotations. Annotated classes follow strict rules for role names and folders."
+    "body": "In KYCKR (the backend part of the YCKR tools), a controller answers requests. `@GetRoute`, `@PostRoute` and the other route annotations mark its methods. Its argument and return types check the data. Delegate code needs no framework annotations. Annotated classes follow strict rules for role names and folders."
   },
   {
     "title": "Native services",
@@ -21,6 +21,6 @@
   },
   {
     "title": "Web standards",
-    "body": "Views use HTML and brace expressions (code inside { and }). Tachyon adds no virtual DOM (an in-memory copy of the page) and no client router. Compiled services use their language's own toolchain."
+    "body": "Views use HTML and brace expressions (code inside { and }). KWYCKR, the frontend part, adds no virtual DOM (an in-memory copy of the page) and no client router. Compiled services use their language's own toolchain."
   }
 ]

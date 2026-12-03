@@ -1,12 +1,14 @@
 <w-app-bar sticky scroll-behavior="elevate">
   <w-container size="xl" class="site-bar w-row align-center ga-2 px-0">
-    <a href="/" class="site-bar__brand w-row align-center ga-2 mr-auto" aria-label="Tachyon home">
+    <a href="/" class="site-bar__brand w-row align-center ga-2 mr-auto" aria-label="KYCKR home">
       <img src="/shared/assets/logo.svg" alt="" aria-hidden="true" width="26" height="26" class="block" />
-      <span class="site-bar__wordmark font-bold tracking-widest text-sm">TACHYON</span>
+      <span class="site-bar__wordmark font-bold tracking-widest text-sm">KYCKR</span>
     </a>
 
     <nav class="site-bar__nav w-row align-center ga-1" aria-label="Primary">
       <w-btn href="/docs" variant="text" size="sm">Docs</w-btn>
+      <a class="w-btn w-btn-text w-btn--sm" :href="data.sites.hub"
+         target="_blank" rel="noopener noreferrer">YCKR</a>
       <a class="w-btn w-btn-text w-btn--sm" href="https://github.com/d31ma/TACHYON"
          target="_blank" rel="noopener noreferrer">
         <svg class="site-bar__github-icon" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">

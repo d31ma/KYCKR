@@ -25,7 +25,7 @@ class FeatureService {
 
     @OnStart
     fun initialize() {
-        documentTitle.set("${entry().title} — Tachyon docs")
+        documentTitle.set("${entry().title} — KYCKR docs")
     }
 
     private fun normalizedPath(value: String): String = value.replace(Regex("(.)/+\$"), "$1")

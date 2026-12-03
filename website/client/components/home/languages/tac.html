@@ -3,20 +3,20 @@
     <span class="eyebrow">Code examples</span>
     <h2 id="languages-heading" class="section-title">One project, many server languages.</h2>
     <p class="section-lede">
-      A Tac view names a service. A Yon controller answers the requests of its routes. Both are
-      ordinary classes in ordinary files. The real toolchain of each language compiles or runs
-      them. A Tac service can use its platform. Every Yon controller uses the same route
-      annotations.
+      A KYCKR controller answers the requests of its routes. A KWYCKR view names a service. Both
+      are ordinary classes in ordinary files. The real toolchain of each language compiles or
+      runs them. Every KYCKR controller uses the same route annotations. A KWYCKR service can use
+      its platform.
     </p>
   </div>
 
   <div class="w-row ga-2 mt-8 flex-wrap justify-center" role="group" aria-label="Framework layer">
     <w-btn :variant="showcase.layer === 'tac' ? 'filled' : 'outlined'" size="sm"
            :aria-pressed="showcase.layer === 'tac' ? 'true' : 'false'"
-           on:click="showcase.pickLayer('tac')">Tac · browser and native</w-btn>
+           on:click="showcase.pickLayer('tac')">KWYCKR · browser and native</w-btn>
     <w-btn :variant="showcase.layer === 'yon' ? 'filled' : 'outlined'" size="sm"
            :aria-pressed="showcase.layer === 'yon' ? 'true' : 'false'"
-           on:click="showcase.pickLayer('yon')">Yon · server controllers</w-btn>
+           on:click="showcase.pickLayer('yon')">KYCKR · server controllers</w-btn>
   </div>
 
   <p class="mt-4 text-sm opacity-70 max-w-[72ch] mx-auto text-center text-pretty" aria-live="polite"><loop :for="part of inlineCode.parts(showcase.summary())"><logic :if="part.code"><code class="inline-code">{part.text}</code></logic><logic :if="!part.code">{part.text}</logic></loop></p>

@@ -64,7 +64,7 @@ export default class TopicServiceTest {
     history.pushState({}, '', '/docs/nowhere')
     const topic = new TopicService()
     topic.initialize()
-    Assert.equals('Topic not found — Tachyon docs', document.title)
+    Assert.equals('Topic not found — KYCKR docs', document.title)
     Assert.equals('website/content/docs/page.json', topic.source)
   }
 }

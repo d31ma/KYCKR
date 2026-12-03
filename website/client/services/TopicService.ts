@@ -68,7 +68,7 @@ export default class TopicService {
   @OnStart
   initialize(): void {
     this.followRedirect(this.redirectTarget())
-    document.title = `${this.entry().title} — Tachyon docs`
+    document.title = `${this.entry().title} — KYCKR docs`
   }
 
   private static paragraphs(body: string): string[] {
