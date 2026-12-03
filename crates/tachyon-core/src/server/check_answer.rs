@@ -3,7 +3,7 @@ use crate::check_rejection::CheckProblem;
 use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Response, StatusCode};
-use tachyon_contracts::{HandlerProtocolError, HandlerResponse, HandlerViolation};
+use yckr_contracts::{HandlerProtocolError, HandlerResponse, HandlerViolation};
 
 pub(in crate::server) struct CheckAnswer;
 
@@ -42,7 +42,7 @@ impl CheckAnswer {
 mod tests {
     use super::CheckAnswer;
     use axum::http::StatusCode;
-    use tachyon_contracts::{HandlerProtocolError, HandlerResponse, HandlerViolation};
+    use yckr_contracts::{HandlerProtocolError, HandlerResponse, HandlerViolation};
 
     #[tokio::test]
     async fn a_check_rejection_answers_422_problem_details() -> Result<(), axum::Error> {

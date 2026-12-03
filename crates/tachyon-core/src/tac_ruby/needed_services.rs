@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::ruby_source::{NeededField, RubyNeeds, UntypedField};
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct NeededServices {
     language: &'static str,

@@ -1,11 +1,11 @@
 use super::site::{RawCacheRule, SiteMetadata, SitemapValues};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct NativeApplication {
@@ -444,7 +444,7 @@ impl WebAppManifest {
     fn from_source(source: &str) -> Result<WebAppManifest, Failure> {
         let manifest_name = WebAppManifest::SOURCE_PATH;
         let manifest: WebAppManifest =
-            serde_json::from_str(dyckr::without_bom::without_bom(source))
+            serde_json::from_str(yckr_core::without_bom::without_bom(source))
                 .map_err(|error| config_failure(&format!("{manifest_name} is invalid: {error}")))?;
         validate_manifest(&manifest)?;
         Ok(manifest)

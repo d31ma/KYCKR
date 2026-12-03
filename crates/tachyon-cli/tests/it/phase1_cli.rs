@@ -18,11 +18,11 @@ fn ty() -> Command {
 fn version_reports_the_release_product_identity() {
     let output = run(ty().arg("--version"));
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output).trim(), tachyon_contracts::PRODUCT_VERSION);
+    assert_eq!(stdout(&output).trim(), yckr_contracts::PRODUCT_VERSION);
 
     let short = run(ty().arg("-v"));
     assert!(short.status.success(), "{}", stderr(&short));
-    assert_eq!(stdout(&short).trim(), tachyon_contracts::PRODUCT_VERSION);
+    assert_eq!(stdout(&short).trim(), yckr_contracts::PRODUCT_VERSION);
 }
 
 #[test]

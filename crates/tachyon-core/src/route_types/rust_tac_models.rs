@@ -3,9 +3,9 @@ use super::model_files::ModelParser;
 use super::rust_model_traversal::RustModelTraversal;
 use super::{Model, ModelTable, RustField, WebEventModels};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RustTacModels {
     files: Vec<(String, String)>,

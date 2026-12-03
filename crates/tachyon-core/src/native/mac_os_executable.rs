@@ -10,7 +10,7 @@ use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
 use futures_util::{StreamExt as _, TryStreamExt as _};
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct MacOsExecutable<'build> {
     pub(super) application: &'build NativeApplication,

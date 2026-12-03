@@ -3,11 +3,11 @@ use super::{
 };
 use crate::Failure;
 use crate::handler::EnvironmentPolicy;
-use dyckr::external_command::{ToolError, ToolOutput, run, run_sync};
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::{ToolError, ToolOutput, run, run_sync};
 
 pub(crate) struct RuntimeProbe;
 

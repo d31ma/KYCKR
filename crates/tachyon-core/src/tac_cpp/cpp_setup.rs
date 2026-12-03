@@ -4,9 +4,9 @@ use super::{
 };
 use crate::Failure;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
-use dyckr::realm::Realm;
 use serde_json::{Map, Value};
 use std::path::Path;
+use yckr_core::realm::Realm;
 
 pub(crate) struct CppSetup;
 

@@ -1,11 +1,11 @@
 use super::component_style_boundary::ComponentStyleBoundary;
 use crate::Failure;
 use crate::template::{ComponentDefinition, ComponentRegistry};
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::portable_path::PortablePath;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct ComponentStyles;
 

@@ -3,11 +3,11 @@ use super::{
     TemplateNodeKind, TemplateProgram,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct ComponentStyleOwnership;
 

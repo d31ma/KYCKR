@@ -13,7 +13,7 @@ pub(super) fn declarations(input: &Input<'_>, skip_runtime: bool) -> Result<Vec<
         if skip_runtime && is_reserved_type_name(name) {
             continue;
         }
-        if !dyckr::identifier::identifier(name) || is_reserved_type_name(name) {
+        if !yckr_core::identifier::identifier(name) || is_reserved_type_name(name) {
             return Err(input.failure(declared.start, "Behavior type requires a safe explicit name outside the reserved Behavior API namespace"));
         }
         if !names.insert(name.to_owned()) {
@@ -54,7 +54,7 @@ fn behavior_type(input: &Input<'_>, declared: &GoType) -> Type {
 fn struct_fields(input: &Input<'_>, body: Range<usize>) -> Vec<Field> {
     let mut fields = Vec::new();
     for field in go_source::fields(&input.code, body) {
-        if !dyckr::identifier::identifier(&field.name) {
+        if !yckr_core::identifier::identifier(&field.name) {
             continue;
         }
         fields.push(Field {
@@ -128,7 +128,7 @@ fn parameters(input: &Input<'_>, at: usize, text: &str) -> Result<Vec<Parameter>
         if parameter.type_source.starts_with("...") {
             return Err(input.failure(at, "Behavior methods require explicit positional parameters without defaults or rest arguments"));
         }
-        if parameter.name != "_" && !dyckr::identifier::identifier(&parameter.name) {
+        if parameter.name != "_" && !yckr_core::identifier::identifier(&parameter.name) {
             return Err(input.failure(at, "Invalid behavior parameter name"));
         }
         if parameter.name.starts_with("__tachyon") {
@@ -178,7 +178,10 @@ pub(super) fn test_cases(input: &Input<'_>, ty: &Type) -> Vec<String> {
             continue;
         }
         let is_case = method.name.starts_with("test") || method.name.starts_with("Test");
-        if is_case && dyckr::identifier::identifier(&method.name) && !names.contains(&method.name) {
+        if is_case
+            && yckr_core::identifier::identifier(&method.name)
+            && !names.contains(&method.name)
+        {
             names.push(method.name);
         }
     }

@@ -1,6 +1,6 @@
 use super::route_calls::RouteCalls;
-use dyckr::plan::Plan;
 use std::fmt::Write as _;
+use yckr_core::plan::Plan;
 
 mod csharp;
 mod dart;

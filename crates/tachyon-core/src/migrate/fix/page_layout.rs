@@ -6,10 +6,10 @@ use super::page_sources::PageSources;
 use super::renames::FileMove;
 use super::{FileChange, ManualStep};
 use crate::compiler::{PageUpgrade, SplitStyles};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Default)]
 pub(super) struct PageLayout {

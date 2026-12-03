@@ -5,10 +5,10 @@ use super::layout::Layout;
 use super::method::Method;
 use super::spelling::Spelling;
 use super::words::Words;
-use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 mod rust_constants;
 mod script_methods;

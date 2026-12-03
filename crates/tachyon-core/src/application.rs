@@ -4,14 +4,14 @@ use crate::safety::{
 };
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt, OpenOptionsSyncExt};
 use cap_std::fs::{Dir, File, Metadata, OpenOptions};
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io::{ErrorKind, Read};
 use std::net::IpAddr;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 mod declared_type;
 mod name_refusal;

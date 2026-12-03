@@ -9,10 +9,10 @@ use super::{
 };
 use crate::go_source::{GoFile, GoMethod};
 use crate::yon::go_container::GoRouteResult;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct GoHandler;
 
@@ -109,7 +109,7 @@ impl GoHandler {
         }
         Ok(format!(
             "package main; {}",
-            dyckr::without_bom::without_bom(authored)
+            yckr_core::without_bom::without_bom(authored)
         ))
     }
 
@@ -411,7 +411,7 @@ impl GoSharedCode {
                 format!("'{portable}' must be UTF-8."),
             ));
         };
-        let source = dyckr::without_bom::without_bom(&source);
+        let source = yckr_core::without_bom::without_bom(&source);
         if crate::annotation_layout::has_framework_annotation(relative, source)? {
             return Err(Self::failure(
                 &portable,

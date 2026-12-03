@@ -1,10 +1,10 @@
 use super::BrowserInteropCheck;
 use super::interop_finder::InteropFinder;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct NativeWebApis;
 
@@ -54,7 +54,7 @@ impl NativeWebApis {
 
     fn uses(path: &Path, source: &str, own: &[String]) -> Vec<Range<usize>> {
         let extension = Self::extension(path);
-        let mut names = dyckr::web_event_models::WebEventModels::page_names();
+        let mut names = yckr_core::web_event_models::WebEventModels::page_names();
         names.retain(|name| !own.contains(name));
         names.extend(Self::clients(extension));
         let words: Vec<&str> = names.iter().map(String::as_str).collect();
@@ -80,7 +80,7 @@ impl NativeWebApis {
         if !Self::PRELUDE_CLIENTS.contains(&extension) {
             return Vec::new();
         }
-        dyckr::web_api_clients::WebApiClients::TYPE_NAMES
+        yckr_core::web_api_clients::WebApiClients::TYPE_NAMES
             .into_iter()
             .filter(|name| !matches!(extension, "cs" | "kt" | "rs") || *name != "WindowControls")
             .map(String::from)

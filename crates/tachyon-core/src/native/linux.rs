@@ -27,7 +27,7 @@ impl LinuxHostGenerator {
             tray: include_str!("linux_tray.c"),
             quit: "Quit",
             mnemonic: '_',
-            target: tachyon_contracts::NativeTarget::Linux,
+            target: yckr_contracts::NativeTarget::Linux,
         };
 
     pub(super) async fn generate(

@@ -118,12 +118,12 @@ fn a_plain_handler_becomes_a_controller_in_every_language_that_has_one() {
         if handler.extension == "cs" {
             let mut probe = std::process::Command::new("dotnet");
             probe.arg("--version");
-            match dyckr::external_command::run_sync(
+            match yckr_core::external_command::run_sync(
                 &mut probe,
                 std::time::Duration::from_secs(10),
                 4096,
             ) {
-                Err(dyckr::external_command::ToolError::Spawn(error))
+                Err(yckr_core::external_command::ToolError::Spawn(error))
                     if error.kind() == std::io::ErrorKind::NotFound =>
                 {
                     eprintln!(

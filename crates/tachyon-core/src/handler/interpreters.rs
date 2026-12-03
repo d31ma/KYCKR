@@ -2,12 +2,12 @@ mod raw_configuration;
 mod raw_worker;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use raw_configuration::RawConfiguration;
 use raw_worker::RawWorker;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Workers {

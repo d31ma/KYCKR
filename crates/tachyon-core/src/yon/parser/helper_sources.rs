@@ -4,11 +4,11 @@ use super::{
 };
 use crate::Failure;
 use crate::yon::manual_helpers::HelperSource;
-use dyckr::failure::diagnostic;
-use dyckr::plan::{Provider, Role, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
+use yckr_core::plan::{Provider, Role, Scope};
 
 pub(in crate::yon) struct HelperSources;
 
@@ -30,7 +30,7 @@ impl HelperSources {
             path,
             source,
             code: masked_code(source, mask.code),
-            extension: dyckr::groovy_source::GroovySource::syntax(extension),
+            extension: yckr_core::groovy_source::GroovySource::syntax(extension),
             manual_helpers: BTreeSet::new(),
         };
         Self::helper_mask_error(&input, mask.error)?;

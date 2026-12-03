@@ -4,8 +4,8 @@ use crate::route_types::TypeText;
 use crate::yon::built_in_error::BuiltInError;
 use crate::yon::built_in_errors::BuiltInErrors;
 use crate::yon::route_calls::RouteCalls;
-use dyckr::plan::{ErrorMethod, ParameterSource, Plan, Provider, Route, RouteParameter, Scope};
 use std::fmt::Write as _;
+use yckr_core::plan::{ErrorMethod, ParameterSource, Plan, Provider, Route, RouteParameter, Scope};
 
 pub(super) struct LuaLowering<'p> {
     plan: &'p Plan,

@@ -196,8 +196,9 @@ impl KotlinWasmProgram {
     }
 
     fn command(staged: &Path, library: &Path) -> tokio::process::Command {
-        let mut command =
-            tokio::process::Command::from(dyckr::kotlin_home::KotlinHome::command(Self::COMPILER));
+        let mut command = tokio::process::Command::from(
+            yckr_core::kotlin_home::KotlinHome::command(Self::COMPILER),
+        );
         command
             .args(Self::TARGET)
             .arg("-libraries")

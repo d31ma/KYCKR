@@ -1,8 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::portable_path::PortablePath;
-use dyckr::routing::RoutePath;
 use std::path::{Component, Path};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
+use yckr_core::routing::RoutePath;
 
 pub(super) struct ViewRoute;
 

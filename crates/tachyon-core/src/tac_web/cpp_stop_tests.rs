@@ -2,8 +2,8 @@
 
 use super::fsharp_tests::{run_driver, write};
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct CppStopPage;
 
@@ -32,7 +32,7 @@ impl CppStopPage {
          process.exit(0)\n";
 
     fn ready() -> bool {
-        let compiler = dyckr::program_probe::ProgramProbe::answers("em++", "--version");
+        let compiler = yckr_core::program_probe::ProgramProbe::answers("em++", "--version");
         crate::required_toolchain::RequiredToolchain::checked(
             "em++ and node",
             [compiler, NodeDriver::available()] == [true, true],

@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::page_module::PageModule;
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct LocksDriver;
 
@@ -231,7 +231,7 @@ fn only_a_build_that_grants_locks_ships_the_locks_module() {
             .enable_all()
             .build()
             .expect("runtime");
-        let target = native.then_some(tachyon_contracts::NativeTarget::Android);
+        let target = native.then_some(yckr_contracts::NativeTarget::Android);
         let result = runtime
             .block_on(super::WebCompiler::build_project_with_target(
                 &project, &options, target,

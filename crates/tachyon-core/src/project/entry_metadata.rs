@@ -1,9 +1,9 @@
 use super::CaptureProblem;
 use cap_std::fs::{Dir, Metadata};
-use dyckr::portable_path::PortablePath;
 use std::io::ErrorKind;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct EntryMetadata;
 

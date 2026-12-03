@@ -125,7 +125,7 @@ impl SwiftWebServices {
             "{authored}\n{}{}{}",
             Self::PRELUDE,
             Self::used_web_apis(&authored),
-            dyckr::web_event_sources::WebEventSources::swift_used_by(&authored, own)
+            yckr_core::web_event_sources::WebEventSources::swift_used_by(&authored, own)
         );
         let built = SwiftWasmProgram::compile(&program, profile).await?;
         let note = built.note(profile);
@@ -135,7 +135,7 @@ impl SwiftWebServices {
     pub(crate) fn test_unit_browser(unit: &str, own: &[String]) -> String {
         let apis = Self::used_web_apis(unit);
         let page = Self::test_unit_page(unit, &apis);
-        let models = dyckr::web_event_sources::WebEventSources::swift_used_by(unit, own);
+        let models = yckr_core::web_event_sources::WebEventSources::swift_used_by(unit, own);
         format!("{page}{apis}{models}")
     }
 
@@ -179,7 +179,7 @@ mod tests {
         let apis = SwiftWebServices::used_web_apis(authored);
         assert!(apis.contains("final class Clock"), "{apis}");
         assert!(!apis.contains("final class Geolocation"), "{apis}");
-        let models = dyckr::web_event_sources::WebEventSources::swift_used_by(authored, &[]);
+        let models = yckr_core::web_event_sources::WebEventSources::swift_used_by(authored, &[]);
         assert_eq!(
             models,
             "\nstruct ConnectivityChanged: Codable {\n    let online: Bool\n}\n"

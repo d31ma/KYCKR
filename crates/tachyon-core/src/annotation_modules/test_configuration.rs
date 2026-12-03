@@ -4,9 +4,9 @@ use super::{
 use crate::Failure;
 use crate::lua_source::LuaView;
 use cap_std::fs::Dir;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) fn reject_role_file(path: &Path, source: &str) -> Result<(), Failure> {
     if crate::annotation_layout::has_test_annotation(path, source)? {

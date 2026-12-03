@@ -1,9 +1,9 @@
 use super::{HandlerCancellation, HandlerEvent};
 use crate::handler::HandlerSource;
 use crate::handler::resources::ResourceAccess;
-use tachyon_contracts::HandlerRequest;
 use tokio::sync::mpsc;
 use tokio::time::Instant;
+use yckr_contracts::HandlerRequest;
 
 pub(super) struct WarmStreamRequest<'a> {
     pub(super) source: &'a HandlerSource,

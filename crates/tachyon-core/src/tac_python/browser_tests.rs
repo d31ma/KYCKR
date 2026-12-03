@@ -153,9 +153,10 @@ impl PythonTacFixture {
             .arg(self.root.join("python-tac-test-key.pem"))
             .arg("-out")
             .arg(self.root.join("python-tac-test-cert.pem"));
-        let output = dyckr::external_command::run(&mut command, Duration::from_secs(10), 64 * 1024)
-            .await
-            .unwrap_or_else(|error| panic!("supervised fixture certificate: {error}"));
+        let output =
+            yckr_core::external_command::run(&mut command, Duration::from_secs(10), 64 * 1024)
+                .await
+                .unwrap_or_else(|error| panic!("supervised fixture certificate: {error}"));
         assert!(
             output.status.success(),
             "fixture certificate: {}",
@@ -164,7 +165,7 @@ impl PythonTacFixture {
     }
 
     async fn browser(&self) {
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command
             .arg(self.repo.join("scripts/python-tac-browser-test.mjs"))
             .current_dir(&self.repo)
@@ -172,7 +173,7 @@ impl PythonTacFixture {
             .env("TAC_PYTHON_SOURCE_COMMIT", &self.source)
             .env("TAC_BIN", &self.binary);
         let output =
-            dyckr::node_driver::NodeDriver::run_within(&mut command, Duration::from_mins(16))
+            yckr_core::node_driver::NodeDriver::run_within(&mut command, Duration::from_mins(16))
                 .await
                 .unwrap_or_else(|error| panic!("supervised browser probe: {error}"));
         assert!(

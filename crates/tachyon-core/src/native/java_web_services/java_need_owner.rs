@@ -1,8 +1,8 @@
 use super::java_constructor_provider::JavaConstructorProvider;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaNeedOwner<'a> {
     page: &'a [(String, String, usize, bool)],

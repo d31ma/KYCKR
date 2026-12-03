@@ -1,10 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use super::AndroidGradleCache;
-use dyckr::failure::diagnostic;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 struct AndroidGradleCacheTests;
 

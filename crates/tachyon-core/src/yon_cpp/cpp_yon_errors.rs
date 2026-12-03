@@ -2,9 +2,9 @@ use super::{CppYonController, CppYonErrorMethod, CppYonErrorTypes, CppYonHandler
 use crate::Failure;
 use crate::tac_cpp::{CppFailure, CppFile, CppFolder, CppMarkerCheck};
 use crate::yon::built_in_error::BuiltInError;
-use dyckr::plan::ErrorResponse;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::plan::ErrorResponse;
 
 pub(crate) struct CppYonErrors {
     types: CppYonErrorTypes,

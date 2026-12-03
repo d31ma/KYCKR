@@ -3,10 +3,10 @@
 use crate::support::program_probe::ProgramProbe;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct BasketProject {
     extension: &'static str,

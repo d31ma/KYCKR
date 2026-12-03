@@ -1,8 +1,8 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use serde::Serialize;
 use std::cmp::Ordering;
 use std::fmt::Write as _;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(super) struct NativeRouteIndexEntry {

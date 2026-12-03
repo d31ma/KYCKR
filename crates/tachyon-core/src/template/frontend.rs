@@ -9,13 +9,13 @@ use super::model::{
     is_trivia,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use html5gum::{DefaultEmitter, HtmlString, Span, Spanned, StartTag, Token, Tokenizer};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct TemplateFrontend;
@@ -999,8 +999,8 @@ fn counted_comparison<'a>(
     binding: &str,
     source_path: &str,
     range: SourceRange,
-) -> Result<(tachyon_contracts::CountedComparison, &'a str), Failure> {
-    use tachyon_contracts::CountedComparison as Comparison;
+) -> Result<(yckr_contracts::CountedComparison, &'a str), Failure> {
+    use yckr_contracts::CountedComparison as Comparison;
     for (operator, comparison) in [
         ("<=", Comparison::Le),
         (">=", Comparison::Ge),
@@ -1029,7 +1029,7 @@ fn counted_comparison<'a>(
 fn counted_step<'a>(
     update: &'a str,
     binding: &str,
-    comparison: tachyon_contracts::CountedComparison,
+    comparison: yckr_contracts::CountedComparison,
     source_path: &str,
     range: SourceRange,
 ) -> Result<&'a str, Failure> {
@@ -1573,7 +1573,7 @@ mod tests {
         compile(source, &BTreeSet::new())
     }
 
-    fn diagnostic_with_number(failure: &Failure, number: u16) -> &tachyon_diagnostics::Diagnostic {
+    fn diagnostic_with_number(failure: &Failure, number: u16) -> &yckr_diagnostics::Diagnostic {
         failure
             .diagnostics()
             .iter()

@@ -1,4 +1,4 @@
-use dyckr::lexical_mask::LexicalMask;
+use yckr_core::lexical_mask::LexicalMask;
 
 type LexicalError = (usize, &'static str);
 

@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use sha2::{Digest, Sha256};
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct Sha256Check;
 

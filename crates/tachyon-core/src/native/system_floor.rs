@@ -5,7 +5,7 @@ use crate::Failure;
 use crate::tac_web::WebLanguage;
 use crate::template::{ComponentDefinition, ComponentRegistry, ServiceDefinition, ServiceRegistry};
 use std::collections::BTreeSet;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Debug, Eq, PartialEq)]
 pub(super) struct SystemFloor {
@@ -93,7 +93,7 @@ mod tests {
     use crate::native::minimum_system::MinimumSystem;
     use crate::native::system_version::SystemVersion;
     use std::collections::BTreeSet;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     const ALL_TARGETS: [NativeTarget; 5] = [
         NativeTarget::Ios,

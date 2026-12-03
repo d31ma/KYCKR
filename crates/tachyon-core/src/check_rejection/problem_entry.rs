@@ -1,6 +1,6 @@
 use super::{CheckRule, FieldPath};
 use serde::ser::{Serialize, SerializeStruct, Serializer};
-use tachyon_contracts::HandlerViolation;
+use yckr_contracts::HandlerViolation;
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(crate) struct ProblemEntry {

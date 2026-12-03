@@ -434,7 +434,7 @@ pub(crate) use yon_member::YonMember;
 
 #[cfg(feature = "fuzzing")]
 pub(crate) fn plan_for_fuzzing(
-    _target: tachyon_contracts::NativeTarget,
+    _target: yckr_contracts::NativeTarget,
     html: &str,
 ) -> Result<(), crate::Failure> {
     crate::template::TemplateFrontend::compile(

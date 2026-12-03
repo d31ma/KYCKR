@@ -1,7 +1,7 @@
 use super::{CppYon, CppYonController};
-use dyckr::plan::{ParameterSource, SocketMethod};
-use dyckr::route_access::RouteAccess;
 use std::path::Path;
+use yckr_core::plan::{ParameterSource, SocketMethod};
+use yckr_core::route_access::RouteAccess;
 
 struct Samples;
 

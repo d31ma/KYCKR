@@ -80,9 +80,9 @@ impl ScriptNamedNeeds {
         let output = result.output_directory();
         Self::write(output, "package.json", "{\"type\":\"module\"}");
         Self::write(output, "drive.mjs", driver);
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.arg("drive.mjs").current_dir(output);
-        let captured = dyckr::node_driver::NodeDriver::run_within(
+        let captured = yckr_core::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_secs(30),
         )
@@ -101,7 +101,7 @@ impl ScriptNamedNeeds {
 
 #[tokio::test]
 async fn a_typescript_needs_field_gets_the_helper_that_named_names() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }
@@ -115,7 +115,7 @@ async fn a_typescript_needs_field_gets_the_helper_that_named_names() {
 
 #[tokio::test]
 async fn a_javascript_needs_field_gets_the_helper_that_named_names() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }

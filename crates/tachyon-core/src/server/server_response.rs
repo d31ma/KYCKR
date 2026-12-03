@@ -9,8 +9,8 @@ use axum::http::header::{
 use axum::http::response::Builder;
 use axum::http::{Response, StatusCode};
 use base64::Engine as _;
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 use tower_http::set_header::SetResponseHeaderLayer;
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 
 pub(in crate::server) struct ServerResponse;
 
@@ -204,7 +204,7 @@ impl ServerResponse {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use tachyon_contracts::HandlerResponseKind;
+    use yckr_contracts::HandlerResponseKind;
 
     fn answer(data: &str) -> HandlerResponse {
         HandlerResponse {
@@ -233,7 +233,7 @@ mod tests {
     }
 
     fn failure(code: u16) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(code, "canary", None, None))
+        Failure::one(yckr_core::failure::diagnostic(code, "canary", None, None))
     }
 
     #[test]

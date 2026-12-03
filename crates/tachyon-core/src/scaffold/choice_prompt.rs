@@ -3,8 +3,8 @@ use super::{
     YonLanguage,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::io::{BufRead, Write};
+use yckr_core::failure::diagnostic;
 
 pub struct ChoicePrompt<'a> {
     input: &'a mut dyn BufRead,

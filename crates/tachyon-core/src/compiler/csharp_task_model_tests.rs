@@ -18,12 +18,12 @@ impl CsharpModelStagingFixture {
         "client/components/greeting/tac.html",
     ];
     const SERVICE: &'static str = "client/services/GreetingService.cs";
-    const TARGETS: [tachyon_contracts::NativeTarget; 5] = [
-        tachyon_contracts::NativeTarget::Linux,
-        tachyon_contracts::NativeTarget::Macos,
-        tachyon_contracts::NativeTarget::Windows,
-        tachyon_contracts::NativeTarget::Android,
-        tachyon_contracts::NativeTarget::Ios,
+    const TARGETS: [yckr_contracts::NativeTarget; 5] = [
+        yckr_contracts::NativeTarget::Linux,
+        yckr_contracts::NativeTarget::Macos,
+        yckr_contracts::NativeTarget::Windows,
+        yckr_contracts::NativeTarget::Android,
+        yckr_contracts::NativeTarget::Ios,
     ];
 
     fn stage(root: &Path) -> Result<(), String> {

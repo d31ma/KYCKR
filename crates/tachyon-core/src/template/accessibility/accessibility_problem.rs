@@ -1,6 +1,6 @@
 use crate::template::model::SourceRange;
-use dyckr::failure::{diagnostic, source_span};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct AccessibilityProblem {
     range: SourceRange,

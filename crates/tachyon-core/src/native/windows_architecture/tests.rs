@@ -113,7 +113,7 @@ fn the_default_architecture_is_the_build_machine_and_the_artifact_names_it() {
     };
     assert_eq!(WindowsArchitecture::default(), expected);
     let target = crate::native::compiler::artifact_target(
-        tachyon_contracts::NativeTarget::Windows,
+        yckr_contracts::NativeTarget::Windows,
         WindowsArchitecture::ARM64,
         crate::native::MacOsArchitecture::default(),
         crate::native::android_architecture::AndroidArchitecture::default(),

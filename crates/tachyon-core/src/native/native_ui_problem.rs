@@ -1,5 +1,5 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct NativeUiProblem;
 

@@ -1,8 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 mod constructor_field_policy;
 mod csharp_browser_members;
@@ -140,7 +140,7 @@ pub(crate) fn owner_table(
     extra: &str,
     needs_all: bool,
 ) -> Result<String, Failure> {
-    let source = dyckr::without_bom::without_bom(source);
+    let source = yckr_core::without_bom::without_bom(source);
     if declares_table(language, source) {
         return Err(authored_table(source_path));
     }
@@ -156,7 +156,7 @@ pub(crate) fn with_required_constructor(
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let source = dyckr::without_bom::without_bom(source);
+    let source = yckr_core::without_bom::without_bom(source);
     let wanted = declared_service(source_path, source);
     let Some((name, body)) = class_body_named(source, wanted.as_deref()) else {
         return source.to_owned();
@@ -466,7 +466,7 @@ impl Member {
     }
 
     fn is_resource_type(name: &str) -> bool {
-        name == "BehaviorContext" || dyckr::web_api_clients::WebApiClients::is_client_type(name)
+        name == "BehaviorContext" || yckr_core::web_api_clients::WebApiClients::is_client_type(name)
     }
 
     const BEHAVIOR_JSON: &'static str = "BehaviorJSON";
@@ -793,7 +793,7 @@ fn rust_field(line: &str) -> Option<Member> {
         || declared.contains(['&', '\''])
         || (declared.contains('<') && !RustModelType::is_model(declared))
         || RustModelType::is_runtime(declared)
-        || dyckr::web_api_clients::WebApiClients::is_client_type(declared)
+        || yckr_core::web_api_clients::WebApiClients::is_client_type(declared)
         || !RustModelType::crosses(declared)
     {
         return None;
@@ -1138,7 +1138,7 @@ fn type_first(line: &str) -> Option<Member> {
     let after = rest[name.len()..].trim_start();
     let method = after.starts_with('(');
     let hidden_type = CsharpModelType::is_runtime(&declared_type)
-        || dyckr::web_api_clients::WebApiClients::is_client_type(&declared_type);
+        || yckr_core::web_api_clients::WebApiClients::is_client_type(&declared_type);
     if !method && hidden_type {
         return None;
     }

@@ -1,9 +1,9 @@
 use super::staged_files::StagedFiles;
 use super::{CompilerOutput, Failure, invalid_source};
 use crate::annotation_layout::{NativeModuleVendor, NativePackageFolder};
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest as _, Sha256};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

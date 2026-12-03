@@ -1,7 +1,7 @@
 use super::{ToolCommand, ToolRunner};
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::process::Command;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SystemRunner;

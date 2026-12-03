@@ -1,6 +1,6 @@
 use super::config::NativeApplication;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct LinuxPackageNames {

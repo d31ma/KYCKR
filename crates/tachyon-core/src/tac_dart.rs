@@ -4,15 +4,15 @@ use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
 use dart_model_shape::DartModelShape;
 use dart_page::DartPage;
-use dyckr::event_method::{EventMethod, EventParameter};
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use prepared_service::PreparedService;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
+use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 #[cfg(test)]
 mod dart_behavior_tests;
@@ -70,7 +70,7 @@ pub(crate) async fn build_all(
         Bridge::PEERS,
         Bridge::RECORDER,
         Bridge::BLOBS,
-        dyckr::web_event_sources::WebEventSources::dart(
+        yckr_core::web_event_sources::WebEventSources::dart(
             &crate::route_types::ClientModelNames::read(snapshot_root, "dart")
         )
     );
@@ -1298,7 +1298,7 @@ fn constructor_argument(
             Bridge::PUBLISHER
         ));
     }
-    if dyckr::web_api_clients::WebApiClients::is_client_type(type_name) {
+    if yckr_core::web_api_clients::WebApiClients::is_client_type(type_name) {
         return Ok(format!("const {type_name}()"));
     }
     let is_class = classes.iter().any(|candidate| candidate.name == type_name);
@@ -2008,8 +2008,8 @@ class CounterService {
              globalThis.fetch = async (url) => new Response(await readFile(url))\n",
         )
         .expect("file fetch");
-        let output = dyckr::node_driver::NodeDriver::output(
-            dyckr::node_driver::NodeDriver::command()
+        let output = yckr_core::node_driver::NodeDriver::output(
+            yckr_core::node_driver::NodeDriver::command()
                 .args(["--import", "./fetch-files.js", "drive.js"])
                 .current_dir(root),
         )

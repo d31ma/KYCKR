@@ -6,8 +6,8 @@ use super::{
     valid_owned_artifact, write_compiler_file,
 };
 use crate::groovy_home::GroovyHome;
-use dyckr::groovy_source::GroovySource;
 use std::path::{Path, PathBuf};
+use yckr_core::groovy_source::GroovySource;
 
 pub(super) struct GroovyHandler;
 

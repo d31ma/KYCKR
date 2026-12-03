@@ -1,7 +1,6 @@
 use crate::Failure;
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
-use dyckr::failure::{diagnostic, source_span};
 use html5gum::{Token, Tokenizer};
 use serde::Serialize;
 use serde_json::Value;
@@ -9,6 +8,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 mod built_client;
 #[cfg(test)]
@@ -617,7 +617,7 @@ fn classify_file(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    if dyckr::realm::LANGUAGES.contains(&language) || language == "fs" {
+    if yckr_core::realm::LANGUAGES.contains(&language) || language == "fs" {
         let source = read_source(root, relative, "role source")?;
         if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, &source) {
             for item in failure.diagnostics().iter().filter(|item| {
@@ -1307,7 +1307,7 @@ fn view_sources(root: &Path) -> Vec<PathBuf> {
     sources
 }
 
-fn compiler_finding(diagnostic: &tachyon_diagnostics::Diagnostic) -> MigrationFinding {
+fn compiler_finding(diagnostic: &yckr_diagnostics::Diagnostic) -> MigrationFinding {
     let source = match diagnostic.spans.first() {
         Some(span) => span.file.clone(),
         None => String::from("(project)"),

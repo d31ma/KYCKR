@@ -3,10 +3,10 @@ use super::{
     CppMemberKind, CppModel, CppParameter, CppTypeText,
 };
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppConverter<'a> {
     path: &'a Path,

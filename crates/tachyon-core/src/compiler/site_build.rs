@@ -34,16 +34,16 @@ use crate::template::{
     TemplateProgram, client_route_context,
 };
 use crate::{Failure, Project, RouteNode};
-use dyckr::failure::diagnostic;
-use dyckr::portable_path::PortablePath;
-use dyckr::routing::MountPath;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_core::routing::MountPath;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct SiteBuild<'a> {
     project: &'a Project,
@@ -74,7 +74,7 @@ pub(super) struct SiteBuild<'a> {
     crypto_tag: &'static str,
     peers_tag: String,
     blobs_tag: String,
-    app_budgets: Vec<(&'a Path, dyckr::routing::MountPath)>,
+    app_budgets: Vec<(&'a Path, yckr_core::routing::MountPath)>,
     locks_tag: &'static str,
     layout: ShellLayout,
     phase_started: Instant,
@@ -95,7 +95,7 @@ impl<'a> SiteBuild<'a> {
     pub(super) fn discover(
         project: &'a Project,
         options: &BuildOptions,
-        native_target: Option<tachyon_contracts::NativeTarget>,
+        native_target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<Self, Failure> {
         let phase_started = Instant::now();
         let output_directory = OutputPath::resolve(project.root(), &options.output_directory)?;
@@ -252,7 +252,7 @@ impl<'a> SiteBuild<'a> {
     pub(super) fn add_apps(
         &mut self,
         apps: Vec<SiteBuild<'a>>,
-        manifest: &mut tachyon_contracts::RouteManifest,
+        manifest: &mut yckr_contracts::RouteManifest,
     ) -> Result<(), Failure> {
         self.merge_apps(apps, manifest)
     }
@@ -277,7 +277,7 @@ impl<'a> SiteBuild<'a> {
     fn merge_apps(
         &mut self,
         apps: Vec<SiteBuild<'a>>,
-        manifest: &mut tachyon_contracts::RouteManifest,
+        manifest: &mut yckr_contracts::RouteManifest,
     ) -> Result<(), Failure> {
         for app in apps {
             manifest.routes.extend(Self::view_routes(app.project));
@@ -286,7 +286,7 @@ impl<'a> SiteBuild<'a> {
         Ok(())
     }
 
-    fn view_routes(project: &Project) -> Vec<tachyon_contracts::RouteEntry> {
+    fn view_routes(project: &Project) -> Vec<yckr_contracts::RouteEntry> {
         project
             .route_graph()
             .manifest()
@@ -425,7 +425,7 @@ impl<'a> SiteBuild<'a> {
         let compressed = CompressedFiles::create(&files, &self.output_directory, self.compress)?;
         self.finish_compression_phase();
         let sent_bytes = |path: &str| compressed.sent_bytes(path);
-        let mounts: Vec<&dyckr::routing::MountPath> =
+        let mounts: Vec<&yckr_core::routing::MountPath> =
             self.app_budgets.iter().map(|(_, mount)| mount).collect();
         self.service_notes
             .extend(super::route_budget::BudgetCheck::check_pages(
@@ -469,7 +469,7 @@ impl<'a> SiteBuild<'a> {
         })
     }
 
-    fn in_any_app(mounts: &[&dyckr::routing::MountPath], page: &str) -> bool {
+    fn in_any_app(mounts: &[&yckr_core::routing::MountPath], page: &str) -> bool {
         mounts.iter().any(|mount| mount.contains_file(page))
     }
 
@@ -1088,7 +1088,7 @@ mod tests {
     use crate::compiler::build_state::BuildState;
     use crate::compiler::content_digest::ContentDigest;
     use crate::compiler::tests::{build_default, write_styled_home_and_about};
-    use dyckr::portable_path::PortablePath;
+    use yckr_core::portable_path::PortablePath;
 
     #[test]
     fn a_changed_ty_build_stops_route_reuse() {

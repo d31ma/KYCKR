@@ -1,7 +1,7 @@
 use super::{FsharpShadow, FsharpSource};
 use crate::Failure;
 use std::path::{Path, PathBuf};
-use tachyon_diagnostics::{Diagnostic, SourceSpan};
+use yckr_diagnostics::{Diagnostic, SourceSpan};
 
 pub(crate) struct FsharpView {
     shadow_path: PathBuf,
@@ -179,8 +179,8 @@ impl FsharpView {
 mod tests {
     use super::FsharpView;
     use crate::Failure;
-    use dyckr::failure::{diagnostic, source_span};
     use std::path::Path;
+    use yckr_core::failure::{diagnostic, source_span};
 
     #[test]
     fn a_failure_on_the_shadow_points_at_the_fsharp_file() {

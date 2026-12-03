@@ -75,7 +75,7 @@ impl RustModelType {
             kind.chars().all(Self::is_name_character),
             !Self::NOT_MODELS.contains(&kind),
             !Self::is_runtime(kind),
-            !dyckr::web_api_clients::WebApiClients::is_client_type(kind),
+            !yckr_core::web_api_clients::WebApiClients::is_client_type(kind),
         ];
         checks == [true; 5]
     }

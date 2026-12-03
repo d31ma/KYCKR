@@ -2,7 +2,7 @@ use super::DesignCheck;
 use super::DesignSwitches;
 use super::project_words::ProjectWords;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 struct VisibilityProject;
 

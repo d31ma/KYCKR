@@ -108,7 +108,7 @@ impl FsharpServiceNeeds {
         let assembled = crate::annotation_modules::assemble(
             &item.snapshot_root,
             Path::new(relative),
-            dyckr::without_bom::without_bom(source),
+            yckr_core::without_bom::without_bom(source),
             Self::TAC,
         );
         let assembled = assembled.ok().flatten();
@@ -161,14 +161,14 @@ impl FsharpServiceNeeds {
             .map_or(Path::new(""), PathBuf::as_path);
         let authored = std::fs::read_to_string(root.join(&base.path)).unwrap_or_default();
         let at = authored.find(&base.name).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             Self::CODE,
             format!(
                 "F# Tac Delegate {} needs {}, but the Needs property of an F# Tac Delegate names its base: one service that this page uses (ADR 0112). Give the Delegate other values through method parameters, or let the service that holds it set them.",
                 base.delegate, base.kind
             ),
             None,
-            dyckr::failure::source_span(&base.path, at, at + base.name.len()),
+            yckr_core::failure::source_span(&base.path, at, at + base.name.len()),
         ))
     }
 
@@ -293,11 +293,11 @@ impl FsharpServiceNeeds {
                 (relative.as_str(), source.as_str())
             });
         let at = source.find(needed).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             Self::CODE,
             message,
             None,
-            dyckr::failure::source_span(relative, at, at + needed.len()),
+            yckr_core::failure::source_span(relative, at, at + needed.len()),
         ))
     }
 }

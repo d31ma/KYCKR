@@ -1,11 +1,11 @@
 use super::SourceChanges;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher as _};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::mpsc;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct SourceWatcher {
     _watcher: RecommendedWatcher,

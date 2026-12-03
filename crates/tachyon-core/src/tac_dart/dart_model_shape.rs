@@ -1,5 +1,5 @@
 use crate::route_types::{DartValues, TypeText};
-use dyckr::shape::Shape;
+use yckr_core::shape::Shape;
 
 pub(super) struct DartModelShape;
 

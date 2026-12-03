@@ -1,7 +1,7 @@
 use super::MacOsArchitecture;
 use crate::native::mac_os_slice::MacOsSlice;
 use crate::native::windows_architecture::WindowsArchitecture;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct MacOsArchitectureTests;
 

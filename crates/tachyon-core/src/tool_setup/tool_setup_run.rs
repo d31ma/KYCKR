@@ -2,9 +2,9 @@ use super::{
     Consent, InstallPlan, InstallStep, NeededTool, PlanKind, Sha256Check, ToolCommand, ToolRunner,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::io::{BufRead, Write};
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub struct ToolSetup<'a> {
     input: &'a mut dyn BufRead,

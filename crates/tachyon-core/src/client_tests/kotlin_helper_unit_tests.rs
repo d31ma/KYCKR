@@ -41,7 +41,7 @@ impl KotlinHelperUnit {
 
 #[test]
 fn a_kotlin_test_unit_builds_a_service_with_its_helpers() {
-    if dyckr::kotlin_home::KotlinHome::command("kotlinc")
+    if yckr_core::kotlin_home::KotlinHome::command("kotlinc")
         .arg("-version")
         .output()
         .is_err()

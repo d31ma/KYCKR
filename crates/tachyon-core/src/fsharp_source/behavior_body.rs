@@ -1,6 +1,6 @@
 use crate::behavior::PlannedMethod;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct BehaviorBody<'a> {
     method: &'a PlannedMethod,

@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::ascii_name::AsciiName;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::ascii_name::AsciiName;
 
 mod helper_source;
 pub(super) use helper_source::HelperSource;
@@ -128,7 +128,7 @@ impl ManualHelpers {
             "rb" => Self::ruby_call,
             "go" => Self::go_call,
             "py" | "kt" | "dart" => Self::direct_call,
-            _ => dyckr::helper_new_call::HelperNewCall::matches,
+            _ => yckr_core::helper_new_call::HelperNewCall::matches,
         };
         check(word, after.trim_start())
     }
@@ -299,9 +299,9 @@ impl ManualHelpers {
     }
 
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(2015, message,
+        Failure::one(yckr_core::failure::diagnostic(2015, message,
             Some("Keep explicit native construction and ownership, or declare source-local provider dependencies with Needs or NeedsAll before using framework DI and lifecycle.".to_owned()),
-            dyckr::failure::source_span(&path.to_string_lossy(), at, at + 1)))
+            yckr_core::failure::source_span(&path.to_string_lossy(), at, at + 1)))
     }
 }
 

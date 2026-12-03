@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::{Path, PathBuf};
+use yckr_core::node_driver::NodeDriver;
 
 struct CppMarkerPage;
 
@@ -123,7 +123,7 @@ impl CppMarkerPage {
     fn tools_available() -> bool {
         let found = ["em++", "node"]
             .iter()
-            .all(|program| dyckr::program_probe::ProgramProbe::answers(program, "--version"));
+            .all(|program| yckr_core::program_probe::ProgramProbe::answers(program, "--version"));
         crate::required_toolchain::RequiredToolchain::checked("em++ (Emscripten) and node", found)
     }
 

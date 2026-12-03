@@ -1,7 +1,7 @@
 use super::config::config_failure;
 use crate::Failure;
 use serde::Deserialize;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -71,7 +71,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::MediaMember;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn member(json: &str) -> Result<MediaMember, serde_json::Error> {
         serde_json::from_str(json)

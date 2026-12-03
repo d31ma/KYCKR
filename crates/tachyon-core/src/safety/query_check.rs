@@ -2,7 +2,7 @@ use super::{CodeText, QueryArgument, QuerySource as Source, SafetyUtils};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct QueryCheck;
 

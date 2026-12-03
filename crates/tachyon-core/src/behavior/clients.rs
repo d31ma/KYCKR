@@ -106,7 +106,7 @@ fn default_class_name(
     registrations: &[Registration],
 ) -> Result<String, Failure> {
     for item in registrations {
-        if dyckr::identifier::identifier(&item.name) && is_default_export(input, item) {
+        if yckr_core::identifier::identifier(&item.name) && is_default_export(input, item) {
             return Ok(item.name.clone());
         }
     }
@@ -642,15 +642,18 @@ mod tests {
         let contract = directory.path().join("contract.mjs");
         std::fs::write(&module, module_source).unwrap();
         std::fs::write(&contract, include_str!("client_contract.mjs")).unwrap();
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.args([
             contract.as_os_str(),
             module.as_os_str(),
             std::ffi::OsStr::new(extension),
         ]);
-        dyckr::node_driver::NodeDriver::run_within(&mut command, std::time::Duration::from_secs(30))
-            .await
-            .unwrap()
+        yckr_core::node_driver::NodeDriver::run_within(
+            &mut command,
+            std::time::Duration::from_secs(30),
+        )
+        .await
+        .unwrap()
     }
 
     #[test]
@@ -672,9 +675,9 @@ console.log(JSON.stringify(seen))
             format!("{}\n{checks}", include_str!("client_runtime.js")),
         )
         .unwrap();
-        let mut command = dyckr::node_driver::NodeDriver::command();
+        let mut command = yckr_core::node_driver::NodeDriver::command();
         command.arg(script);
-        let output = dyckr::node_driver::NodeDriver::output_within(
+        let output = yckr_core::node_driver::NodeDriver::output_within(
             &mut command,
             std::time::Duration::from_secs(20),
         )

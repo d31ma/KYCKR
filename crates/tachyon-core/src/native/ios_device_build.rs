@@ -10,7 +10,7 @@ use super::ios_signing_identity::IosSigningIdentity;
 use super::ios_toolchain_facts::IosToolchainFacts;
 use crate::Failure;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Debug)]
 pub(super) struct IosDeviceBuild {
@@ -259,7 +259,7 @@ impl IosDeviceBuild {
 mod tests {
     use super::IosDeviceBuild;
     use crate::native::compiler::NativeBuildOptions;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn only_a_signed_ios_build_reads_the_signing_environment() {

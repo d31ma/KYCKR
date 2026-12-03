@@ -1,10 +1,10 @@
 mod fields;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 struct Input<'a> {
     path: &'a Path,
@@ -52,7 +52,7 @@ pub(crate) fn required_fields(
         path,
         source,
         code: crate::annotation_layout::masked_source(path, source)?,
-        extension: dyckr::groovy_source::GroovySource::syntax(
+        extension: yckr_core::groovy_source::GroovySource::syntax(
             path.extension()
                 .and_then(|value| value.to_str())
                 .unwrap_or(""),
@@ -80,7 +80,7 @@ pub(crate) fn prepare_with_manual(
     if !mentions_constructor(source) {
         return Ok(None);
     }
-    let extension = dyckr::groovy_source::GroovySource::syntax(
+    let extension = yckr_core::groovy_source::GroovySource::syntax(
         path.extension()
             .and_then(|value| value.to_str())
             .unwrap_or(""),
@@ -417,9 +417,10 @@ fn mentions_constructor(source: &str) -> bool {
 
 fn active_constructor(code: &str, extension: &str) -> bool {
     if extension == "py" {
-        let annotated = dyckr::python_parameters::PythonAnnotated::markers(code, code, |written| {
-            written.eq_ignore_ascii_case("needs")
-        });
+        let annotated =
+            yckr_core::python_parameters::PythonAnnotated::markers(code, code, |written| {
+                written.eq_ignore_ascii_case("needs")
+            });
         if !annotated.markers.is_empty() {
             return true;
         }

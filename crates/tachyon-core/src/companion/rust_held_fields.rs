@@ -3,9 +3,9 @@ use super::{
     rust_write, unnamed_service,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
 use std::collections::BTreeSet;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 pub(super) struct RustHeldFields;
 

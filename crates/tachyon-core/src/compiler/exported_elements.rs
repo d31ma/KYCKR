@@ -4,11 +4,11 @@ use crate::Failure;
 use crate::template::{
     ClientViewRenderer, ComponentDefinition, ComponentRegistry, ServiceRegistry,
 };
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ExportedElements<'a> {
     renderer: ClientViewRenderer<'a>,

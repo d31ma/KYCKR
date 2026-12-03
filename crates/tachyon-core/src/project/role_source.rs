@@ -1,9 +1,9 @@
 use super::CapturedFile;
 use crate::Failure;
 use crate::annotation_rules::AnnotationRules;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::portable_path::PortablePath;
 use std::ffi::OsStr;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct RoleSource;
 
@@ -65,7 +65,7 @@ impl RoleSource {
     }
 
     fn is_annotated_language(extension: &str) -> bool {
-        dyckr::realm::LANGUAGES.contains(&extension)
+        yckr_core::realm::LANGUAGES.contains(&extension)
             || extension == crate::fsharp_source::FsharpSource::EXTENSION
     }
 

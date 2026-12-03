@@ -1,9 +1,9 @@
 use super::slotted_children::SlottedChildren;
 use super::{TemplateNode, TemplateNodeKind};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct ComponentSlots {
     unnamed: bool,

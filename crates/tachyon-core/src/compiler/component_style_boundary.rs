@@ -2,7 +2,7 @@ use super::css_rules::CssRules;
 use super::css_token::CssToken;
 use super::css_tokens::CssTokens;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct ComponentStyleBoundary;
 

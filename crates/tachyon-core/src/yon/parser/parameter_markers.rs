@@ -1,7 +1,7 @@
 use super::Input;
 use super::routes::RouteMarker;
-use dyckr::ascii_name::AsciiName;
 use std::ops::Range;
+use yckr_core::ascii_name::AsciiName;
 
 pub(super) struct ParameterMarkers;
 

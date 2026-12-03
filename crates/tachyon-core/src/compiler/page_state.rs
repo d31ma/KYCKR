@@ -1,5 +1,5 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct PageState;
 

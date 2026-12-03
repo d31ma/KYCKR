@@ -8,7 +8,7 @@ use super::FyloError;
 use super::fylo_input::FyloInput;
 use super::root_lock_wait::RootLockWait;
 use crate::storage::StoreCall;
-use dyckr::sorted_json::SortedJson;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct FyloPipes {
     input: Arc<FyloInput>,

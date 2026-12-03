@@ -124,11 +124,11 @@ impl NativeMenuActionCheck {
 
     fn failure(message: &str) -> Failure {
         let file_name = super::config::WebAppManifest::SOURCE_PATH;
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             Self::CODE,
             message,
             Some(String::from(Self::HELP)),
-            dyckr::failure::source_span(file_name, 0, file_name.len()),
+            yckr_core::failure::source_span(file_name, 0, file_name.len()),
         ))
     }
 }

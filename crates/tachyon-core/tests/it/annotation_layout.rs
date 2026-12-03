@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use std::{fs, path::Path};
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{BuildOptions, HandlerSource, ProjectDiscovery, WebCompiler};
 use tachyon_core::{HandlerCancellation, HandlerSupervisor, HandlerSupervisorOptions};
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 fn write_shared_roles(root: &Path) {
     write(

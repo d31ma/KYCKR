@@ -31,7 +31,10 @@ impl<'page> FsharpPage<'page> {
         needs: &FsharpServiceNeeds,
     ) -> Result<(), Failure> {
         let captured = crate::native::registry::read_captured_source(&item.source)?;
-        let part = FsharpService::part((item, needs), dyckr::without_bom::without_bom(&captured))?;
+        let part = FsharpService::part(
+            (item, needs),
+            yckr_core::without_bom::without_bom(&captured),
+        )?;
         let mut segments = part.assembled.split(Self::DIRECTIVE);
         let entry = item
             .source

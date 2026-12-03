@@ -1,7 +1,7 @@
 use super::design_rule::DesignRule;
 use crate::migrate::{MigrationFinding, MigrationStatus};
-use dyckr::failure::{diagnostic, source_span};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct DesignProblem {
     pub(super) rule: DesignRule,

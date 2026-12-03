@@ -21,7 +21,7 @@ impl FsharpTacHelpers {
 
     fn wanted(path: &Path) -> bool {
         FsharpSource::is_fsharp(path)
-            && dyckr::realm::Realm::of(path) == Some(dyckr::realm::Realm::Tac)
+            && yckr_core::realm::Realm::of(path) == Some(yckr_core::realm::Realm::Tac)
     }
 
     fn authored(path: &Path, source: &str) -> Result<(), Failure> {

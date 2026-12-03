@@ -1,10 +1,10 @@
 use super::{CppAttribute, CppClass, CppMember, CppMemberKind};
 use crate::Failure;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppBehaviors;
 
@@ -135,7 +135,7 @@ impl CppBehaviors {
     }
 
     fn shape(path: &Path, class: &CppClass) -> usize {
-        let tac = dyckr::realm::Realm::of(path) != Some(dyckr::realm::Realm::Yon);
+        let tac = yckr_core::realm::Realm::of(path) != Some(yckr_core::realm::Realm::Yon);
         let client = class
             .markers
             .iter()

@@ -4,12 +4,12 @@ use super::edits::TextEdit;
 use super::markers::{Marker, MarkerLine};
 use super::python_parameters::PythonParameterEdits;
 use super::scan::SourceText;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ArgumentConversion<'a> {
     relative: &'a str,
@@ -150,7 +150,7 @@ impl<'a> ArgumentConversion<'a> {
     }
 
     fn reference(&self, name: &str) -> String {
-        dyckr::identifier::class_reference_example(self.extension, name)
+        yckr_core::identifier::class_reference_example(self.extension, name)
     }
 
     fn test(&self, marker: &MarkerLine, arguments: &Map<String, Value>, plan: &mut ConversionPlan) {

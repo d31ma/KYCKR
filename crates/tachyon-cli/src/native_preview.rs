@@ -5,9 +5,9 @@ use crate::resilient_serve::ResilientServe;
 use crate::shutdown::LongRunningCommand;
 use std::net::IpAddr;
 use std::path::PathBuf;
-use tachyon_contracts::NativeTarget;
 use tachyon_core::{DevelopmentOrigin, Failure};
 use tokio::sync::watch;
+use yckr_contracts::NativeTarget;
 
 pub(crate) struct NativePreview {
     pub(crate) project: PathBuf,

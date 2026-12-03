@@ -1,6 +1,6 @@
 use super::BudgetLimit;
-use dyckr::failure::diagnostic;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct RouteSize {
     route: String,

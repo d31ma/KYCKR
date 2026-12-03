@@ -4,8 +4,8 @@ use super::{
 };
 use crate::Failure;
 use crate::route_types::ModelTable;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 pub(crate) struct CsharpTaskMembers;
 

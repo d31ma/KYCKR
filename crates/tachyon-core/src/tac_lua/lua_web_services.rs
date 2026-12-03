@@ -7,9 +7,9 @@ use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaView};
 use crate::model_sources::ModelSources;
 use crate::ruby_source::RubyMembers;
 use crate::tac_ruby::{NeededServices, RubyWebServices};
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct LuaWebServices;
 
@@ -141,7 +141,7 @@ const transport = (text) => lua.invoke(text)
     ) -> Result<(String, bool), Failure> {
         let text = std::fs::read_to_string(source)
             .map_err(|error| Self::failure(source, "", &format!("Cannot read it: {error}")))?;
-        let text = dyckr::without_bom::without_bom(&text);
+        let text = yckr_core::without_bom::without_bom(&text);
         let identity = PathBuf::from(format!("client/services/{class}.lua"));
         let relative = source.strip_prefix(snapshot_root).unwrap_or(&identity);
         Self::refuse_capabilities(relative, text)?;
@@ -239,7 +239,7 @@ const transport = (text) => lua.invoke(text)
             .filter_map(|line| line.trim().strip_prefix(Self::TYPE_ANNOTATION))
             .map(|declared| declared.trim().trim_end_matches('?'))
             .find(|declared| {
-                dyckr::web_api_clients::WebApiClients::NATIVE_CAPABILITIES.contains(declared)
+                yckr_core::web_api_clients::WebApiClients::NATIVE_CAPABILITIES.contains(declared)
             });
         capability.map_or(Ok(()), |name| {
             Err(Self::failure(

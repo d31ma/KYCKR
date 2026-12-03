@@ -1,9 +1,9 @@
 use super::CppYonController;
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure};
-use dyckr::plan::Scope;
 use serde_json::Value;
 use std::path::Path;
+use yckr_core::plan::Scope;
 
 pub(crate) struct CppYonScope;
 

@@ -1,9 +1,9 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::plan::{Injection, Plan, Provider, Role, Route, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::plan::{Injection, Plan, Provider, Role, Route, Scope};
 
 mod access_marker;
 #[cfg(test)]
@@ -176,7 +176,7 @@ fn parse_with_root(
         path,
         source,
         code: masked_code(source, mask.code),
-        extension: dyckr::groovy_source::GroovySource::syntax(extension),
+        extension: yckr_core::groovy_source::GroovySource::syntax(extension),
         manual_helpers: manual.clone(),
     };
     let declarations = declarations(&input)?;
@@ -963,7 +963,7 @@ fn injection_arguments(input: &Input<'_>, annotation: &Annotation) -> Result<Vec
 }
 
 fn injection_token<'a>(extension: &str, token: &'a str) -> &'a str {
-    dyckr::identifier::class_reference(extension, token).unwrap_or(token)
+    yckr_core::identifier::class_reference(extension, token).unwrap_or(token)
 }
 
 fn type_body(input: &Input<'_>, start: usize) -> Result<Range<usize>, Failure> {

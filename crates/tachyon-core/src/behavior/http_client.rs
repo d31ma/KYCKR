@@ -1,9 +1,9 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct HttpClientSource;
 
@@ -460,7 +460,7 @@ impl<'a> SourceText<'a> {
     }
 
     fn written_path(&self, line: &MarkerLine, path: &str) -> Result<String, Failure> {
-        dyckr::remote_origin::RemoteOrigin::check_written(path)
+        yckr_core::remote_origin::RemoteOrigin::check_written(path)
             .map(|()| path.to_owned())
             .map_err(|message| self.failure(line.span.start, message))
     }
@@ -475,7 +475,7 @@ impl<'a> SourceText<'a> {
             return Ok(path);
         };
         let name = origin.as_str().unwrap_or_default();
-        dyckr::remote_origin::RemoteOrigin::addressed(name, &path)
+        yckr_core::remote_origin::RemoteOrigin::addressed(name, &path)
             .map_err(|message| self.failure(line.span.start, message))
     }
 
@@ -683,7 +683,7 @@ impl<'a> SourceText<'a> {
         let at = start + leading;
         let trimmed = piece.trim();
         if self.extension == "py"
-            && let Some(annotated) = dyckr::python_parameters::PythonAnnotated::read(
+            && let Some(annotated) = yckr_core::python_parameters::PythonAnnotated::read(
                 trimmed,
                 &self.source[at..at + trimmed.len()],
                 at,

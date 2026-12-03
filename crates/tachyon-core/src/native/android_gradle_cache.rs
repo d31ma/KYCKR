@@ -3,7 +3,7 @@ use crate::Failure;
 use crate::project::NativeCompanion;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[cfg(test)]
 mod tests;

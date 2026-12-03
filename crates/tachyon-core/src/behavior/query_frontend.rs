@@ -163,7 +163,7 @@ fn arity(input: &Input<'_>, method: &Method, at: usize) -> Result<usize, Failure
 
 fn is_plain_parameter(parameter: &str) -> bool {
     let name = parameter.split(':').next().unwrap_or("").trim();
-    dyckr::identifier::identifier(name) && !parameter.contains(['=', '?'])
+    yckr_core::identifier::identifier(name) && !parameter.contains(['=', '?'])
 }
 
 fn method_starts(input: &Input<'_>, registration: &Registration) -> Vec<usize> {
@@ -203,7 +203,7 @@ fn is_method_declaration_prefix(prefix: &str, declared: bool) -> bool {
     let Some((name, modifiers)) = words.split_last() else {
         return false;
     };
-    dyckr::identifier::identifier(name)
+    yckr_core::identifier::identifier(name)
         && modifiers
             .iter()
             .all(|word| is_query_method_modifier(word, declared))

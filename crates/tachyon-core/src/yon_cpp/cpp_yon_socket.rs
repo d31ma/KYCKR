@@ -1,9 +1,9 @@
 use super::{CppYonAccess, CppYonController, CppYonPath};
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember, CppTypeText};
-use dyckr::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
-use dyckr::routing::RoutePath;
 use std::path::Path;
+use yckr_core::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
+use yckr_core::routing::RoutePath;
 
 pub(crate) struct CppYonSocket<'a> {
     path: &'a Path,
@@ -138,7 +138,7 @@ impl<'a> CppYonSocket<'a> {
                 name: parameter.name.clone(),
                 code_name: parameter.name.clone(),
                 type_text,
-                shape: dyckr::shape::Shape::Any,
+                shape: yckr_core::shape::Shape::Any,
             })
             .ok_or_else(|| self.failure(member.name_at, &message))
     }

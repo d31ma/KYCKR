@@ -1,6 +1,6 @@
 use super::config::NativeApplication;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct NativeIconNote;
 
@@ -54,7 +54,7 @@ mod tests {
     use super::NativeIconNote;
     use crate::native::config::NativeApplication;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     struct IconNoteTests;
 

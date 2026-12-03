@@ -353,11 +353,11 @@ impl GoNeeds {
 
     fn refused(need: &Need, message: &str) -> Failure {
         let (_, path, field, _, at) = need;
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             Self::CODE,
             message,
             None,
-            dyckr::failure::source_span(path, *at, at + field.len()),
+            yckr_core::failure::source_span(path, *at, at + field.len()),
         ))
     }
 }

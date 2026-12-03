@@ -10,7 +10,7 @@ use crate::handler::OwnedSourceRoot;
 use cap_std::fs::{Dir, DirEntry};
 use std::collections::BTreeSet;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct CapturedSources {
     pub(super) pages: Vec<CapturedFile>,

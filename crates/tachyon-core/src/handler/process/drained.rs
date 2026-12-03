@@ -3,14 +3,14 @@ use super::{
 };
 use crate::Failure;
 use crate::handler::frame::HandlerFrame;
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::process::ExitStatus;
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::error::Elapsed;
 use tokio::time::{Instant, timeout_at};
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Debug)]
 pub(in crate::handler) struct Drained {

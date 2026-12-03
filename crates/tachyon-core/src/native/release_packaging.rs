@@ -1,7 +1,7 @@
 use super::target_support::TargetSupport;
 use crate::{AppTarget, Failure};
-use dyckr::failure::diagnostic;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ReleasePackaging;
@@ -62,7 +62,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::ReleasePackaging;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn every_native_target_builds_a_release_package() {

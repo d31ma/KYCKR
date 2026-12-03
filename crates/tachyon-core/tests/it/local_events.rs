@@ -1,10 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use crate::support::yon_layout;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 fn expected() -> serde_json::Value {
     serde_json::json!({

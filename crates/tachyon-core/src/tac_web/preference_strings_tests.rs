@@ -69,8 +69,8 @@ console.log(JSON.stringify(report));
         let program = format!("{}{}{}", Self::BEFORE, Self::RUNTIME, Self::AFTER);
         let script = root.path().join("preferences.mjs");
         std::fs::write(&script, program).expect("script");
-        let output = dyckr::node_driver::NodeDriver::output_within(
-            dyckr::node_driver::NodeDriver::command().arg(script),
+        let output = yckr_core::node_driver::NodeDriver::output_within(
+            yckr_core::node_driver::NodeDriver::command().arg(script),
             Duration::from_secs(20),
         )
         .expect("supervised Node");

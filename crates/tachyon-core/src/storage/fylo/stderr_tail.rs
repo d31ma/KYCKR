@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, BufReader};
 use tokio::task::JoinHandle;
 
-use dyckr::sorted_json::SortedJson;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct StderrTail {
     lines: Arc<Mutex<VecDeque<String>>>,

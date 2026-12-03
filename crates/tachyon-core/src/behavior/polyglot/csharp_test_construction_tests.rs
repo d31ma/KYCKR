@@ -97,8 +97,10 @@ async fn csharp_test_http_client_fakes_compile_and_execute_per_construction() {
     assert!(emitted.contains("matching typed Fake named greetingClient for GreetingService"));
     let mut probe = tokio::process::Command::new("dotnet");
     probe.arg("--version");
-    match dyckr::external_command::run(&mut probe, std::time::Duration::from_secs(10), 4096).await {
-        Err(dyckr::external_command::ToolError::Spawn(error))
+    match yckr_core::external_command::run(&mut probe, std::time::Duration::from_secs(10), 4096)
+        .await
+    {
+        Err(yckr_core::external_command::ToolError::Spawn(error))
             if error.kind() == std::io::ErrorKind::NotFound =>
         {
             eprintln!(
@@ -119,12 +121,14 @@ async fn csharp_test_http_client_fakes_compile_and_execute_per_construction() {
     std::fs::write(&output, emitted).expect("lowered fixture");
     let script = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../scripts/behavior-native-runtime-test.mjs");
-    let mut command = dyckr::node_driver::NodeDriver::async_command();
+    let mut command = yckr_core::node_driver::NodeDriver::async_command();
     command.arg(script).arg("cs").arg("--emitted").arg(output);
-    let result =
-        dyckr::node_driver::NodeDriver::run_within(&mut command, std::time::Duration::from_mins(4))
-            .await
-            .expect("supervised C# SDK fixture");
+    let result = yckr_core::node_driver::NodeDriver::run_within(
+        &mut command,
+        std::time::Duration::from_mins(4),
+    )
+    .await
+    .expect("supervised C# SDK fixture");
     assert!(
         result.status.success(),
         "{}\n{}",

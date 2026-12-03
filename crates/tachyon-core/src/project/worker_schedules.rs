@@ -1,10 +1,10 @@
 use super::{CapturedFile, CapturedSources, ScheduledWorker, SnapshotContext};
 use crate::Workers;
 use crate::schedule::Schedule;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct WorkerSchedules;
 

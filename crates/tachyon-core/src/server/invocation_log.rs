@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::handler::{HandlerSource, YonLanguage};
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::path::Path;
-use tachyon_contracts::HandlerRequest;
+use yckr_contracts::HandlerRequest;
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::server) struct InvocationLog;
 

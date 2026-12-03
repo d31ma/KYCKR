@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct NativeDeclarations {
     language: &'static str,

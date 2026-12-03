@@ -49,7 +49,7 @@ impl ReceiverForms {
         let tokens = Tokens::read(&input).ok()?;
         tokens.check_complete(&input).ok()?;
         let words = Words::read(&tokens, source);
-        let spelling = Spelling::of(dyckr::groovy_source::GroovySource::syntax(extension))?;
+        let spelling = Spelling::of(yckr_core::groovy_source::GroovySource::syntax(extension))?;
         let receiver = usize::from(extension == Self::SWIFT);
         let accesses = Self::accesses(&words, Self::RECEIVERS[receiver]);
         Self::bounded(&words, &accesses).then(|| Self::forms(&words, &spelling, source, &accesses))

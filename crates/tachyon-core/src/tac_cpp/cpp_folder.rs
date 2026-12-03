@@ -32,7 +32,7 @@ impl CppFolder {
         })?;
         Ok((
             relative,
-            dyckr::without_bom::without_bom(&source).to_owned(),
+            yckr_core::without_bom::without_bom(&source).to_owned(),
         ))
     }
 

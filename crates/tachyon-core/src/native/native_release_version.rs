@@ -1,6 +1,6 @@
 use super::config::{NativeApplication, config_failure};
 use crate::Failure;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct NativeReleaseVersion<'application> {
@@ -129,7 +129,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeReleaseVersion;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn release(version: &str, build: u32) -> NativeReleaseVersion<'_> {
         NativeReleaseVersion { version, build }

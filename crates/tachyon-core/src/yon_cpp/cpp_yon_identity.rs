@@ -1,9 +1,9 @@
 use super::{CppYonController, CppYonRoute};
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind};
-use dyckr::plan::Route;
-use dyckr::route_access::RouteAccess;
 use std::path::Path;
+use yckr_core::plan::Route;
+use yckr_core::route_access::RouteAccess;
 
 pub(crate) struct CppYonIdentity;
 

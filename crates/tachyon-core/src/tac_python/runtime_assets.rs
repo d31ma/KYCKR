@@ -1,9 +1,9 @@
 use super::runtime_asset::RuntimeAsset;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest, Sha256};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RuntimeAssets;
 

@@ -1,5 +1,5 @@
 use super::piece::Piece;
-use dyckr::ascii_name::AsciiName;
+use yckr_core::ascii_name::AsciiName;
 
 struct DartModel;
 

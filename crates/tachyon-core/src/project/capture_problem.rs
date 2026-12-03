@@ -1,7 +1,7 @@
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::portable_path::PortablePath;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct CaptureProblem;
 

@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::{LuaRuntimeBuild, LuaWebServices};
-use dyckr::one_test_per_case;
 use std::path::{Path, PathBuf};
+use yckr_core::one_test_per_case;
 
 mod socket_hooks_tests;
 mod stream_tests;
@@ -112,7 +112,7 @@ impl Page {
          process.exit(0)\n";
 
     fn node_available() -> bool {
-        let found = dyckr::node_driver::NodeDriver::available();
+        let found = yckr_core::node_driver::NodeDriver::available();
         assert!(
             found || std::env::var_os("CI").is_none(),
             "CI must provide node"
@@ -178,8 +178,8 @@ impl Page {
             format!("{}{driver}", Self::FILE_FETCH),
         )
         .expect("driver");
-        let output = dyckr::node_driver::NodeDriver::output(
-            dyckr::node_driver::NodeDriver::command()
+        let output = yckr_core::node_driver::NodeDriver::output(
+            yckr_core::node_driver::NodeDriver::command()
                 .arg("drive.mjs")
                 .current_dir(root),
         )

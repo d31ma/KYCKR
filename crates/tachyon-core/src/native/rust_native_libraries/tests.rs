@@ -1,9 +1,9 @@
 use super::RustNativeLibraries;
-use dyckr::external_command::ToolOutput;
 #[cfg(unix)]
 use std::os::unix::process::ExitStatusExt;
 #[cfg(windows)]
 use std::os::windows::process::ExitStatusExt;
+use yckr_core::external_command::ToolOutput;
 
 #[test]
 fn static_native_link_preserves_library_order_and_duplicates() {

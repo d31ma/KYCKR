@@ -1,7 +1,7 @@
 use super::HostPlatform;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InstallContext {

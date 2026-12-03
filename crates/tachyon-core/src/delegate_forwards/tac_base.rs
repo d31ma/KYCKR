@@ -1,7 +1,7 @@
 use super::{DelegateBase, DelegateForwards};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct TacBase;
 

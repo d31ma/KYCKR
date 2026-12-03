@@ -1,8 +1,8 @@
 use super::Input;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::{Component, Path, PathBuf};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

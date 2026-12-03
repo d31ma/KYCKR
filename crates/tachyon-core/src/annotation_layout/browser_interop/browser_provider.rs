@@ -1,9 +1,9 @@
 use super::BrowserInteropCheck;
 use super::interop_finder::InteropFinder;
-use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct BrowserProvider {
     type_name: &'static str,

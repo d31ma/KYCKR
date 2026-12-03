@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::net::{IpAddr, SocketAddr};
 use tokio::net::TcpListener;
+use yckr_core::failure::diagnostic;
 
 pub(in crate::server) struct ServerListener;
 

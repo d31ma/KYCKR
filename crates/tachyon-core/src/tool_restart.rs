@@ -1,6 +1,5 @@
 use crate::Failure;
 use crate::compiler::ToolBuild;
-use dyckr::failure::diagnostic;
 use futures_util::future::OptionFuture;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -9,6 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug)]
 pub struct ToolRestart {

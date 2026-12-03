@@ -75,7 +75,6 @@ use crate::Failure;
 use crate::storage::ManagedStorage;
 use adapter_files::AdapterFiles;
 use command_group::AsyncGroupChild;
-use dyckr::failure::diagnostic;
 use event_reader::EventReader;
 use futures_util::future::OptionFuture;
 use planned_command::PlannedCommand;
@@ -98,7 +97,6 @@ use stream_frame::StreamFrame;
 use stream_process_outcome::StreamProcessOutcome;
 use stream_read_outcome::StreamReadOutcome;
 use streaming_process::StreamingProcess;
-use tachyon_contracts::{HandlerRequest, HandlerResponse};
 use tokio::io::AsyncWriteExt;
 use tokio::process::{ChildStderr, ChildStdin, ChildStdout, Command};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
@@ -122,6 +120,8 @@ use warm_stop::WarmStop;
 use warm_stream::WarmStream;
 use warm_stream_end::WarmStreamEnd;
 use warm_stream_request::WarmStreamRequest;
+use yckr_contracts::{HandlerRequest, HandlerResponse};
+use yckr_core::failure::diagnostic;
 
 pub(super) type GatewayUnitCall<'a> = std::pin::Pin<
     Box<dyn std::future::Future<Output = Result<HandlerResponse, Failure>> + Send + 'a>,
@@ -1794,10 +1794,10 @@ mod tests {
             let adapter = AdapterFiles::materialize(source.language()).expect("adapter");
             let mut planned = supervisor.command(&source, &adapter);
             let direct = supervisor.uses_direct_protocol(&source);
-            let mut request = tachyon_contracts::HandlerRequest::route(
+            let mut request = yckr_contracts::HandlerRequest::route(
                 "events",
                 "/events",
-                tachyon_contracts::HttpMethod::Get,
+                yckr_contracts::HttpMethod::Get,
             );
             request.deadline_ms = Some(60_000);
             let bytes = HandlerSupervisor::encode_request(direct, &request).expect("request");

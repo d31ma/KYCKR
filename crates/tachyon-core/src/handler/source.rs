@@ -7,7 +7,6 @@ use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _};
 use cap_std::ambient_authority;
 use cap_std::fs::{Dir, OpenOptions};
 use command_group::CommandGroup as _;
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest as _, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -18,6 +17,7 @@ use std::path::{Component, Path, PathBuf};
 use std::process::{ExitStatus, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use yckr_core::failure::{diagnostic, source_span};
 
 mod compiler_error_line;
 mod compiler_identities;
@@ -266,7 +266,7 @@ fn compiler_command(
     arguments: &[String],
     current_dir: Option<&Path>,
 ) -> std::process::Command {
-    let mut command = dyckr::kotlin_home::KotlinHome::command(program);
+    let mut command = yckr_core::kotlin_home::KotlinHome::command(program);
     command
         .args(arguments)
         .stdin(Stdio::null())
@@ -358,7 +358,7 @@ pub struct HandlerSource {
     absolute_path: PathBuf,
     execution_relative_path: PathBuf,
     streaming_methods: BTreeSet<String>,
-    routes: Arc<[dyckr::plan::Route]>,
+    routes: Arc<[yckr_core::plan::Route]>,
     models: Arc<crate::route_types::ModelTable>,
     language: HandlerLanguage,
     interpreter: Vec<String>,
@@ -721,8 +721,8 @@ impl HandlerSource {
     }
 
     #[must_use]
-    pub fn streams_method(&self, method: tachyon_contracts::HttpMethod) -> bool {
-        use tachyon_contracts::HttpMethod;
+    pub fn streams_method(&self, method: yckr_contracts::HttpMethod) -> bool {
+        use yckr_contracts::HttpMethod;
         let name = match method {
             HttpMethod::Delete => "DELETE",
             HttpMethod::Get => "GET",
@@ -740,7 +740,7 @@ impl HandlerSource {
         &self.interpreter
     }
 
-    pub(crate) fn routes(&self) -> &[dyckr::plan::Route] {
+    pub(crate) fn routes(&self) -> &[yckr_core::plan::Route] {
         &self.routes
     }
 
@@ -855,7 +855,7 @@ fn with_models(
 
 type LoweredEntry = (
     Option<String>,
-    Vec<dyckr::plan::Route>,
+    Vec<yckr_core::plan::Route>,
     crate::events::TopicUse,
 );
 
@@ -863,7 +863,7 @@ fn with_route_converters(
     lowered: Option<String>,
     root: &Path,
     relative_source: &Path,
-    routes: &[dyckr::plan::Route],
+    routes: &[yckr_core::plan::Route],
 ) -> Result<Option<String>, Failure> {
     let Some(program) = lowered else {
         return Ok(None);
@@ -884,7 +884,7 @@ fn route_models(
     root: &Path,
     relative_source: &Path,
     contents: &str,
-    routes: &mut [dyckr::plan::Route],
+    routes: &mut [yckr_core::plan::Route],
 ) -> Result<crate::route_types::ModelTable, Failure> {
     if routes.is_empty() {
         return Ok(crate::route_types::ModelTable::default());
@@ -1337,7 +1337,7 @@ fn check_compiler_output(
             portable,
             &format!(
                 "Handler failed to compile: {}",
-                dyckr::portable_path::PortablePath::tool_output(CompilerErrorLine::read(
+                yckr_core::portable_path::PortablePath::tool_output(CompilerErrorLine::read(
                     program, &detail
                 ))
             ),
@@ -3957,7 +3957,7 @@ mod tests {
     }
 
     fn command_succeeds(program: &str, argument: &str) -> bool {
-        dyckr::kotlin_home::KotlinHome::command(program)
+        yckr_core::kotlin_home::KotlinHome::command(program)
             .arg(argument)
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -4084,10 +4084,10 @@ class Handler {
         );
         let supervisor = crate::HandlerSupervisor::new(crate::HandlerSupervisorOptions::default())
             .expect("supervisor");
-        let request = tachyon_contracts::HandlerRequest::route(
+        let request = yckr_contracts::HandlerRequest::route(
             "native_php",
             "/",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
         let response = supervisor
             .invoke(&source, &request, &crate::HandlerCancellation::default())
@@ -4165,10 +4165,10 @@ final class Handler {
             ..crate::HandlerSupervisorOptions::default()
         })
         .expect("supervisor");
-        let mut request = tachyon_contracts::HandlerRequest::route(
+        let mut request = yckr_contracts::HandlerRequest::route(
             "generated_php",
             "/",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
         request.deadline_ms = Some(5_000);
         let response = supervisor

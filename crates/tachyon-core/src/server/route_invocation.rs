@@ -3,10 +3,10 @@ use super::controller_dispatch::{RouteArguments, RouteRequest, RouteVerbs};
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Uri};
-use dyckr::failure::diagnostic;
-use dyckr::plan::Route;
-use dyckr::routing::{RouteMatch, match_route};
-use tachyon_contracts::{HandlerRequest, HandlerResponse};
+use yckr_contracts::{HandlerRequest, HandlerResponse};
+use yckr_core::failure::diagnostic;
+use yckr_core::plan::Route;
+use yckr_core::routing::{RouteMatch, match_route};
 
 pub struct RouteInvocation<'a> {
     source: &'a HandlerSource,

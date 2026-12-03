@@ -1,5 +1,5 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(super) struct AndroidSigningCertificate {

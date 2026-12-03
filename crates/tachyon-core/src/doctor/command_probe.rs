@@ -1,6 +1,6 @@
 use super::ToolchainState;
-use dyckr::external_command::{ToolOutput, run_sync};
 use std::time::Duration;
+use yckr_core::external_command::{ToolOutput, run_sync};
 
 pub(crate) struct CommandProbe;
 
@@ -19,7 +19,7 @@ impl CommandProbe {
     }
 
     pub(crate) fn output(program: &str, arguments: &[&str]) -> Option<String> {
-        let mut command = dyckr::kotlin_home::KotlinHome::command(program);
+        let mut command = yckr_core::kotlin_home::KotlinHome::command(program);
         command.args(arguments);
         let result = run_sync(&mut command, Self::DEADLINE, Self::OUTPUT_BYTES).ok()?;
         let result = Self::successful(result)?;

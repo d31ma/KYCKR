@@ -3,7 +3,7 @@
 use super::native_page_graph_tests::NativePageGraphCheck;
 use super::{NativeBuildOptions, NativeCompiler};
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct RustFilenameCheck;
 

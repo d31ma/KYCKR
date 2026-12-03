@@ -1,9 +1,9 @@
 use super::model_files::{ModelFolder, ModelParser};
 use super::{Model, ModelField, ModelTable, Shape};
-use dyckr::ascii_name::AsciiName;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::ascii_name::AsciiName;
 
 pub(crate) struct Converters;
 
@@ -134,11 +134,11 @@ impl Converters {
         path: &Path,
     ) -> Result<(), crate::Failure> {
         let files = ModelFolder::read_realm(root, "client", "rs").map_err(|message| {
-            crate::Failure::one(dyckr::failure::diagnostic(
+            crate::Failure::one(yckr_core::failure::diagnostic(
                 1405,
                 message,
                 None,
-                dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
+                yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),
             ))
         })?;
         super::RustTacModels::of(&files).require(kinds, path)

@@ -18,11 +18,11 @@ pub(crate) use yon_language::YonLanguage;
 use super::{FirecrackerIsolation, HandlerRuntimePrograms, HandlerSource, YonIsolationPolicy};
 use crate::Failure;
 use dotnet_version_outcome::DotnetVersionOutcome;
-use dyckr::failure::diagnostic;
 use prepared_probe::PreparedProbe;
 use probe_kind::ProbeKind;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(crate) struct RuntimeRequirements {

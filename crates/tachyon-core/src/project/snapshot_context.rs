@@ -4,7 +4,7 @@ use crate::handler::{HandlerSource, OwnedSourceRoot};
 use cap_std::fs::Dir;
 use std::path::Path;
 use std::sync::Arc;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct SnapshotContext<'a> {
     pub(super) project_root: &'a Path,

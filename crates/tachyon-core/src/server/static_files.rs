@@ -1,11 +1,11 @@
 use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, Response, StatusCode, Uri};
-use dyckr::routing::{RouteMatch, match_route};
 use serde_json::Value;
 use std::path::Path;
 use tower::ServiceExt as _;
 use tower_http::services::ServeDir;
+use yckr_core::routing::{RouteMatch, match_route};
 
 pub(in crate::server) struct StaticFiles;
 

@@ -1,13 +1,13 @@
 use super::artifact_provenance::ArtifactProvenance;
 use super::build_stage::BuildStage;
 use super::content_digest::ContentDigest;
-use dyckr::portable_path::PortablePath;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::{
+use yckr_contracts::{
     ArtifactContractVersions, ArtifactManifest, ArtifactOutput, ArtifactTarget, ArtifactToolchain,
 };
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct WebArtifactManifest;
 
@@ -58,7 +58,7 @@ impl WebArtifactManifest {
     fn manifest(outputs: Vec<ArtifactOutput>) -> ArtifactManifest {
         ArtifactManifest {
             contract_version: 1,
-            release_version: String::from(tachyon_contracts::PRODUCT_VERSION),
+            release_version: String::from(yckr_contracts::PRODUCT_VERSION),
             commit: ArtifactProvenance::commit(),
             source_date_epoch: ArtifactProvenance::source_date_epoch(),
             target: ArtifactTarget {
@@ -114,8 +114,8 @@ mod tests {
         let root = project();
         let bytes = built_manifest(root.path(), "dist");
         let manifest: serde_json::Value = serde_json::from_slice(&bytes).expect("JSON");
-        let contract = tachyon_contracts::find("artifact-manifest").expect("contract");
-        let schema = tachyon_contracts::parse_schema(contract).expect("schema");
+        let contract = yckr_contracts::find("artifact-manifest").expect("contract");
+        let schema = yckr_contracts::parse_schema(contract).expect("schema");
         let validator = jsonschema::validator_for(&schema).expect("validator");
         assert!(
             validator.is_valid(&manifest),

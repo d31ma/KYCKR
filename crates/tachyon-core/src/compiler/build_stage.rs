@@ -1,11 +1,11 @@
 use super::content_digest::ContentDigest;
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::portable_path::PortablePath;
 use sha2::{Digest, Sha256};
 use std::fs::{self, Metadata};
 use std::io;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
+use yckr_core::portable_path::PortablePath;
 
 pub(crate) struct BuildStage;
 

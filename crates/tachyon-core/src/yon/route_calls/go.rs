@@ -4,8 +4,8 @@ use crate::yon::built_in_errors::BuiltInErrors;
 use crate::yon::error_calls::ErrorCalls;
 use crate::yon::go_container::{GoContainer, GoRouteResult};
 use crate::yon::{GoImports, GoStreamResult};
-use dyckr::plan::{ParameterSource, Plan, Route};
 use std::fmt::Write as _;
+use yckr_core::plan::{ParameterSource, Plan, Route};
 
 pub(super) struct GoRoutes;
 

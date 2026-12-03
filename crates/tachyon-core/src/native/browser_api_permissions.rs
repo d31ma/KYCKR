@@ -2,7 +2,7 @@ use super::config::config_failure;
 use super::host::xml_escape;
 use crate::Failure;
 use std::collections::BTreeMap;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(super) struct BrowserApiPermissions {
@@ -210,7 +210,7 @@ mod tests {
 
     use super::BrowserApiPermissions;
     use std::collections::BTreeMap;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn permissions(granted: &[&str], usage: &[(&str, &str)]) -> BrowserApiPermissions {
         let granted: Vec<String> = granted.iter().map(|grant| String::from(*grant)).collect();

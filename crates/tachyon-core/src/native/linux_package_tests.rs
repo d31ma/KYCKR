@@ -3,7 +3,7 @@
 use super::{NativeBuildOptions, NativeCompiler};
 use std::fs;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct LinuxPackageTests {
     workspace: tempfile::TempDir,

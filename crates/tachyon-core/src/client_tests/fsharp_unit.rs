@@ -80,7 +80,7 @@ impl FsharpUnit {
             ),
             (
                 library.join(FsharpProject::WEB_EVENTS_FILE),
-                dyckr::web_event_sources::WebEventSources::fsharp(&models.names()),
+                yckr_core::web_event_sources::WebEventSources::fsharp(&models.names()),
             ),
             (
                 library.join(FsharpProject::MODELS_FILE),

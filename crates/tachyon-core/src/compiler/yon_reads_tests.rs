@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::yon_reads::YonReads;
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct YonReadsDriver;
 
@@ -225,7 +225,7 @@ fn a_build_with_a_yon_origin_and_rules_ships_the_read_cache() {
             .enable_all()
             .build()
             .expect("runtime");
-        let target = native.then_some(tachyon_contracts::NativeTarget::Android);
+        let target = native.then_some(yckr_contracts::NativeTarget::Android);
         runtime
             .block_on(super::WebCompiler::build_project_with_target(
                 &project, &options, target,

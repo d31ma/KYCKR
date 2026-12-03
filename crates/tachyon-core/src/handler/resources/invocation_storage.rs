@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::storage::ManagedStorage;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::sorted_json::SortedJson;
+use yckr_diagnostics::Diagnostic;
 
 use super::store_call_line::StoreCallLine;
 use super::store_deadline::StoreDeadline;
@@ -96,9 +96,9 @@ mod tests {
     use super::InvocationStorage;
     use crate::Failure;
     use crate::storage::ManagedStorage;
-    use dyckr::failure::diagnostic;
     use serde_json::json;
     use std::sync::Arc;
+    use yckr_core::failure::diagnostic;
 
     async fn invocation_storage() -> InvocationStorage {
         let storage = ManagedStorage::connect(

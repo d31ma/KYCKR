@@ -2,10 +2,10 @@ use super::ViewAudit;
 use crate::annotation_layout::RuleSwitch;
 use crate::template::{TemplateFrontend, TemplateProgram};
 use cap_std::fs::Dir;
-use dyckr::portable_path::PortablePath;
 use std::collections::BTreeSet;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct AccessibilityCheck;
 

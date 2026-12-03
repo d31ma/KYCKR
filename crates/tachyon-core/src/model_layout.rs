@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use piece::Piece;
 use std::path::{Component, Path};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) use model_blocks::{ModelBlock, ModelBlocks};
 
@@ -262,7 +262,7 @@ impl<'a> ModelFile<'a> {
         } else {
             code
         };
-        let start = source.len() - dyckr::without_bom::without_bom(source).len();
+        let start = source.len() - yckr_core::without_bom::without_bom(source).len();
         let piece = Piece::new(start, &code[start..]);
         let refused = match (language, projection.is_some()) {
             (Language::JavaScript | Language::TypeScript, true) => {
@@ -292,7 +292,7 @@ impl<'a> ModelFile<'a> {
 
     fn check_go_package(&self) -> Result<(), Failure> {
         let code = crate::annotation_layout::masked_source(self.path, self.source)?;
-        let start = self.source.len() - dyckr::without_bom::without_bom(self.source).len();
+        let start = self.source.len() - yckr_core::without_bom::without_bom(self.source).len();
         let Some(at) = go::other_package(Piece::new(start, &code[start..])) else {
             return Ok(());
         };

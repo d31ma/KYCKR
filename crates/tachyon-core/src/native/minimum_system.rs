@@ -1,6 +1,6 @@
 use super::system_version::SystemVersion;
 use serde::Deserialize;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -77,7 +77,7 @@ mod tests {
 
     use super::MinimumSystem;
     use crate::native::system_version::SystemVersion;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn parsed(source: &str) -> MinimumSystem {
         serde_json::from_str(source).expect("minimum system")

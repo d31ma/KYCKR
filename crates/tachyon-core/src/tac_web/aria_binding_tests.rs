@@ -3,9 +3,9 @@
 use super::{BuildJobs, WebLanguage, build_all};
 use crate::BuildProfile;
 use crate::template::bound_attribute_tests::BoundAttributeDriver;
-use dyckr::node_driver::NodeDriver;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::node_driver::NodeDriver;
 
 pub(crate) struct AriaMenu {
     language: WebLanguage,
@@ -250,7 +250,7 @@ impl AriaMenu {
     }
 
     fn cpp_ready() -> bool {
-        dyckr::program_probe::ProgramProbe::answers("em++", "--version")
+        yckr_core::program_probe::ProgramProbe::answers("em++", "--version")
     }
 
     fn ruby_ready() -> bool {

@@ -1,6 +1,6 @@
 use super::ProblemEntry;
 use serde::Serialize;
-use tachyon_contracts::HandlerViolation;
+use yckr_contracts::HandlerViolation;
 
 #[derive(Debug, Serialize)]
 pub(crate) struct CheckProblem {
@@ -63,7 +63,7 @@ impl CheckProblem {
 #[cfg(test)]
 mod tests {
     use super::CheckProblem;
-    use tachyon_contracts::HandlerViolation;
+    use yckr_contracts::HandlerViolation;
 
     fn violations(pairs: &[(&str, &str)]) -> Vec<HandlerViolation> {
         pairs

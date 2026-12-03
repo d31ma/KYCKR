@@ -65,9 +65,6 @@ pub use compiler::{
     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
 };
 pub use composed_types::ComposedTypes;
-pub use dyckr::failure::Failure;
-pub use dyckr::routing::{RouteMatch, match_route};
-pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
 pub use handler::{
     EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
@@ -98,3 +95,6 @@ pub use server::{
     PreviewServerOptions, RouteInvocation, ServerKind,
 };
 pub use tool_restart::ToolRestart;
+pub use yckr_core::failure::Failure;
+pub use yckr_core::routing::{RouteMatch, match_route};
+pub use yckr_core::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};

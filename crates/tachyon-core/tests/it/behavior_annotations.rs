@@ -2,11 +2,11 @@
 
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     BuildOptions, HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     ProjectDiscovery, WebCompiler,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 use crate::support::behavior_layout;
 

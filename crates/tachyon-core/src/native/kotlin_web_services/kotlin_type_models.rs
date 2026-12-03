@@ -1,10 +1,10 @@
 use super::kotlin_type_values::KotlinTypeValues;
 use crate::Failure;
 use crate::route_types::{Model, ModelTable};
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::shape::Shape;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::shape::Shape;
 
 pub(super) struct KotlinTypeModels {
     models: BTreeMap<String, (PathBuf, Model)>,
@@ -40,7 +40,7 @@ impl KotlinTypeModels {
     }
 
     fn add_file(&mut self, path: &Path, source: &str) -> Result<(), Failure> {
-        let source = &dyckr::topics::Topics::blanked(source);
+        let source = &yckr_core::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let schema = crate::behavior::ModelSchema::plain(path, source)?;
         crate::behavior::ModelSchema::require_realm(path, source, schema.is_some())?;

@@ -1,8 +1,8 @@
 use crate::Failure;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
-use dyckr::failure::diagnostic;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct IncludedFolders {
     folders: Vec<(String, Dir)>,

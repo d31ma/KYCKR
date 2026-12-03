@@ -29,7 +29,7 @@ impl RustPageProgram {
 
     fn add(&mut self, item: &NativeCompanionInput) -> Result<(), Failure> {
         let captured = registry::read_captured_source(&item.source)?;
-        let captured = dyckr::without_bom::without_bom(&captured);
+        let captured = yckr_core::without_bom::without_bom(&captured);
         let identity = registry::service_identity(NativeCompanion::Rust, &item.class);
         let relative = item
             .source

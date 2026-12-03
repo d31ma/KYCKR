@@ -3,8 +3,8 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, Response};
 use axum::middleware::Next;
-use dyckr::sorted_json::SortedJson;
 use std::time::{Duration, Instant};
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::server) struct AccessLog;
 

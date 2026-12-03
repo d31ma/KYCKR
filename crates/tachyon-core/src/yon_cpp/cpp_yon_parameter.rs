@@ -1,9 +1,9 @@
 use super::{CppYonPath, CppYonRoute};
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppParameter, CppTypeText};
-use dyckr::plan::{ParameterSource, RouteParameter};
-use dyckr::routing::RoutePath;
-use dyckr::shape::Shape;
+use yckr_core::plan::{ParameterSource, RouteParameter};
+use yckr_core::routing::RoutePath;
+use yckr_core::shape::Shape;
 
 pub(crate) struct CppYonParameter;
 

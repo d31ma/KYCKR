@@ -2,9 +2,9 @@ use super::TopicLogMove;
 use crate::{ApplicationConfig, Failure};
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;
-use dyckr::failure::diagnostic;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone)]
 pub(crate) struct TopicFolder {

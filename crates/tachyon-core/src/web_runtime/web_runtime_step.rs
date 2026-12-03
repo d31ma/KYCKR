@@ -1,10 +1,10 @@
 use crate::Failure;
-use dyckr::external_command::ToolOutput;
-use dyckr::failure::diagnostic;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::ToolOutput;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy)]
 pub(crate) struct WebRuntimeStep {
@@ -27,7 +27,7 @@ impl WebRuntimeStep {
         limit: Duration,
     ) -> Result<(), Failure> {
         command.stdin(Stdio::null());
-        let result = dyckr::external_command::run(command, limit, Self::OUTPUT_LIMIT)
+        let result = yckr_core::external_command::run(command, limit, Self::OUTPUT_LIMIT)
             .await
             .map_err(|error| self.failure(&format!("Cannot run {label}: {error}.")))?;
         self.require_success(&result, label)

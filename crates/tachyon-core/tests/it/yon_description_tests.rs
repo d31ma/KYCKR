@@ -2,10 +2,10 @@
 
 use crate::support::one_test_per_case::one_test_per_case;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 struct DescribedService {
     extension: &'static str,

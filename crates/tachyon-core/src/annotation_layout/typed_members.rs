@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::groovy_source::GroovySource;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::groovy_source::GroovySource;
 
 pub(crate) struct TypedMembers;
 

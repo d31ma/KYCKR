@@ -1,12 +1,12 @@
 use crate::handler::frame::HandlerFrame;
 use command_group::AsyncGroupChild;
-use dyckr::sorted_json::SortedJson;
 use std::process::ExitStatus;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::process::ChildStdin;
 use tokio::time::error::Elapsed;
 use tokio::time::{Instant, timeout_at};
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::handler) struct ProcessReaper;
 

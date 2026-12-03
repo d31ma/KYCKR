@@ -286,9 +286,12 @@ fn java_composed_facades_typecheck_consumers_and_reject_wrong_arguments_and_priv
         ".tachyon/types/client/composed.d.ts",
         "consumer.ts",
     ]);
-    let output =
-        dyckr::external_command::run_sync(&mut command, std::time::Duration::from_secs(30), 65_536)
-            .expect("bounded tsc");
+    let output = yckr_core::external_command::run_sync(
+        &mut command,
+        std::time::Duration::from_secs(30),
+        65_536,
+    )
+    .expect("bounded tsc");
     assert!(
         output.status.success(),
         "{}\n{}",

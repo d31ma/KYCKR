@@ -1,13 +1,13 @@
 use super::{ProducerTasks, ServerRuntime, TopicAdmission, TopicFiles, TopicState, TopicTailer};
 use crate::Failure;
 use crate::handler::TopicFolder;
-use dyckr::failure::diagnostic;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone)]
 pub(in crate::server) struct TopicHub {

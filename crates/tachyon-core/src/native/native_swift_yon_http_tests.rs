@@ -186,8 +186,8 @@ fn a_linked_swift_http_client_reaches_the_declared_yon_origin() {
 #[tokio::test]
 async fn apple_builds_link_the_declared_yon_origin_into_the_swift_companion() {
     for target in [
-        tachyon_contracts::NativeTarget::Macos,
-        tachyon_contracts::NativeTarget::Ios,
+        yckr_contracts::NativeTarget::Macos,
+        yckr_contracts::NativeTarget::Ios,
     ] {
         let root = tempfile::tempdir().expect("project");
         SwiftYonProject::input(root.path());

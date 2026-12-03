@@ -1,8 +1,8 @@
 use super::{Input, Marker};
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
+use yckr_core::sorted_json::SortedJson;
 
 mod crud_queries;
 use crud_queries::CrudQueries;
@@ -22,7 +22,7 @@ pub(super) fn repository(input: &Input<'_>, marker: &Marker) -> Result<Value, Fa
     let extension = input.extension();
     let example = format!(
         "Store({}, {{\"fields\":[\"id\",\"status\"],\"defaultSize\":20,\"maxSize\":100}})",
-        dyckr::identifier::class_reference_example(extension, "Product")
+        yckr_core::identifier::class_reference_example(extension, "Product")
     );
     if marker.arguments.trim_start().starts_with('{') {
         return Err(input.failure(
@@ -31,7 +31,7 @@ pub(super) fn repository(input: &Input<'_>, marker: &Marker) -> Result<Value, Fa
         ));
     }
     let (reference, options) = super::literal::reference_and_options(&marker.arguments);
-    let entity = dyckr::identifier::class_reference(extension, reference);
+    let entity = yckr_core::identifier::class_reference(extension, reference);
     let (Some(entity), Some(options)) = (entity, options) else {
         return Err(input.failure(
             marker.span.start,
@@ -97,7 +97,7 @@ fn unique_identifiers(fields: &[Value]) -> bool {
         let Some(name) = field.as_str() else {
             return false;
         };
-        if !dyckr::identifier::identifier(name) || !seen.insert(name) {
+        if !yckr_core::identifier::identifier(name) || !seen.insert(name) {
             return false;
         }
     }
@@ -199,7 +199,7 @@ fn validate_predicate(input: &Input<'_>, at: usize, predicate: &Value) -> Result
     };
     let safe_field = predicate["field"]
         .as_str()
-        .is_some_and(dyckr::identifier::identifier);
+        .is_some_and(yckr_core::identifier::identifier);
     let needs_argument = keys.len() == 3;
     let missing_argument = needs_argument && argument(&predicate["argument"]).is_none();
     if !exact_keys(predicate, keys) || !safe_field || missing_argument {
@@ -223,7 +223,7 @@ fn validate_order<'query>(
     for sort in order {
         let unique_safe_field = sort["field"]
             .as_str()
-            .is_some_and(|name| dyckr::identifier::identifier(name) && seen.insert(name));
+            .is_some_and(|name| yckr_core::identifier::identifier(name) && seen.insert(name));
         let known_direction = matches!(sort["direction"].as_str(), Some("asc" | "desc"));
         if !exact_keys(sort, &["field", "direction"]) || !unique_safe_field || !known_direction {
             return Err(input.failure(
@@ -516,14 +516,14 @@ fn exact_binding(
 ) -> bool {
     arity <= QueryLimits::MAX_ARGUMENTS
         && repository["entity"].as_str() == Some(entity_name)
-        && dyckr::identifier::identifier(entity_name)
-        && dyckr::identifier::identifier(table)
+        && yckr_core::identifier::identifier(entity_name)
+        && yckr_core::identifier::identifier(table)
         && entity["adapter"]
             .as_str()
-            .is_some_and(dyckr::identifier::identifier)
+            .is_some_and(yckr_core::identifier::identifier)
         && entity["id"]
             .as_str()
-            .is_some_and(dyckr::identifier::identifier)
+            .is_some_and(yckr_core::identifier::identifier)
 }
 
 fn check_bindings(

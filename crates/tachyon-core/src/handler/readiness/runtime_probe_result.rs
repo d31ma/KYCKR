@@ -1,7 +1,7 @@
 use super::{RuntimeProbeState, RuntimeRequirement};
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone)]
 pub(crate) struct RuntimeProbeResult {

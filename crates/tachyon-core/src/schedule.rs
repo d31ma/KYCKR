@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use serde_json::{Map, Value};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Schedule {

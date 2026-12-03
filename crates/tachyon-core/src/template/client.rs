@@ -7,11 +7,11 @@ use super::{
     TemplateNodeKind, TemplateProgram, TextPart,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
-use tachyon_contracts::{CountedComparison, ViewSourceMap};
+use yckr_contracts::{CountedComparison, ViewSourceMap};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug)]
 pub(crate) struct ClientRenderedView {

@@ -1,11 +1,11 @@
 use super::{CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind};
 use crate::Failure;
 use crate::behavior::{WrittenMarker, WrittenPolicies, WrittenQuery};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppStore;
 

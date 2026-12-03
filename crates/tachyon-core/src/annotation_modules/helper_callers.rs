@@ -1,7 +1,7 @@
 use super::Module;
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
 use std::path::{Path, PathBuf};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct HelperCallers {
     entry: PathBuf,
@@ -91,7 +91,7 @@ impl HelperCallers {
         Failure::new(diagnostics)
     }
 
-    fn span(&self, span: &mut tachyon_diagnostics::SourceSpan) {
+    fn span(&self, span: &mut yckr_diagnostics::SourceSpan) {
         let mut start = 0_u64;
         for unit in &self.units {
             self.unit_span(unit, start, span);
@@ -99,7 +99,7 @@ impl HelperCallers {
         }
     }
 
-    fn unit_span(&self, unit: &Module, start: u64, span: &mut tachyon_diagnostics::SourceSpan) {
+    fn unit_span(&self, unit: &Module, start: u64, span: &mut yckr_diagnostics::SourceSpan) {
         if span.file == PortablePath::file(&self.entry)
             && (start..start + unit.source.len() as u64).contains(&span.start)
         {

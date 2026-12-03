@@ -121,7 +121,7 @@ impl SqlStore {
         }
         let mut connection = self.dedicated_connection().await?;
         run_on_dedicated(&mut connection, &self.dialect.control("begin"), deadline).await?;
-        let id = dyckr::ttid::generate();
+        let id = yckr_core::ttid::generate();
         open.insert(
             id.clone(),
             OpenTransaction {

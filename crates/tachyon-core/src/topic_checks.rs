@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::annotation_rules::AnnotationRules;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::realm::Realm;
-use dyckr::topics::Topics;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::realm::Realm;
+use yckr_core::topics::Topics;
 
 pub(crate) fn check(path: &Path, source: &str, declared: &[String]) -> Result<(), Failure> {
     let markers = Topics::markers(source);

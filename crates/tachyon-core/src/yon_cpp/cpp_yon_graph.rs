@@ -7,8 +7,8 @@ use crate::behavior::GatewayDeclaration;
 use crate::tac_cpp::{
     CppClass, CppFailure, CppFile, CppFolder, CppLifetime, CppProgram, CppService, CppServiceGraph,
 };
-use dyckr::plan::Scope;
 use std::path::Path;
+use yckr_core::plan::Scope;
 
 pub(crate) struct CppYonGraph {
     pub(crate) providers: Vec<CppYonProvider>,

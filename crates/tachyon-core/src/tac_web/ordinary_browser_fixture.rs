@@ -163,7 +163,7 @@ impl OrdinaryBrowserFixture {
         script: &str,
         arguments: &[&str],
     ) {
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command
             .arg(self.repo.join(script))
             .args(arguments)
@@ -203,7 +203,7 @@ impl OrdinaryBrowserFixture {
         deadline: Duration,
         output_limit: usize,
     ) {
-        let output = dyckr::external_command::run(command, deadline, output_limit)
+        let output = yckr_core::external_command::run(command, deadline, output_limit)
             .await
             .unwrap_or_else(|error| panic!("supervised ordinary browser fixture: {error}"));
         assert!(

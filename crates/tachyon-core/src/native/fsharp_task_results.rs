@@ -149,11 +149,11 @@ impl FsharpTaskResults {
 
     fn failure(view: &FsharpView, source: &str, line: &str) -> Failure {
         let at = source.find(line).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1405,
             Self::REFUSAL,
             None,
-            dyckr::failure::source_span(&view.path().to_string_lossy(), at, at + line.len()),
+            yckr_core::failure::source_span(&view.path().to_string_lossy(), at, at + line.len()),
         ))
     }
 }

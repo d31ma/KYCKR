@@ -1,7 +1,7 @@
 use super::{LuaShadow, LuaSource};
 use crate::Failure;
 use std::path::{Path, PathBuf};
-use tachyon_diagnostics::{Diagnostic, SourceSpan};
+use yckr_diagnostics::{Diagnostic, SourceSpan};
 
 pub(crate) struct LuaView {
     shadow_path: PathBuf,

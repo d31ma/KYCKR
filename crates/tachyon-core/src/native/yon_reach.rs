@@ -1,7 +1,7 @@
 use super::config::{WebAppManifest, config_failure, read_manifest};
 use crate::{Failure, Project};
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct YonReach;
 

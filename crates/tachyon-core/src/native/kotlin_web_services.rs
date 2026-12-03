@@ -146,7 +146,7 @@ impl KotlinWebServices {
         let program = format!(
             "{}{authored}\n{}{}{}{}{}{}{}{}{}{}{}{}",
             Self::TASK_IMPORT,
-            dyckr::web_event_sources::WebEventSources::kotlin(&models.names()),
+            yckr_core::web_event_sources::WebEventSources::kotlin(&models.names()),
             KotlinModelReaders::text(&texts),
             Self::PRELUDE,
             Self::WEB_APIS,

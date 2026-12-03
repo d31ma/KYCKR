@@ -1,6 +1,4 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -9,6 +7,8 @@ use std::ops::Range;
 use std::path::Path;
 pub(crate) use test_assert::TestAssert;
 use value_source::ValueSource;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 mod behaviors_import;
 pub(crate) use behaviors_import::BehaviorsImport;
@@ -47,13 +47,13 @@ pub(crate) use polyglot::ModelSchema;
 pub(crate) use polyglot::{JavaPageRuntime, JavaRuntimeSections};
 mod queries;
 mod query_frontend;
-pub(crate) use dyckr::reconnect_policy::ReconnectPolicy;
-pub(crate) use dyckr::remote_origin::RemoteOrigin;
-pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
-pub(crate) use dyckr::stream_event_name::StreamEventName;
-pub(crate) use dyckr::stream_query::StreamQuery;
 pub(crate) use http_client::HttpClientSource;
 pub(crate) use queries::derives_name as is_derived_query;
+pub(crate) use yckr_core::reconnect_policy::ReconnectPolicy;
+pub(crate) use yckr_core::remote_origin::RemoteOrigin;
+pub(crate) use yckr_core::renamed::{RenamedAnnotation, RoutingRename};
+pub(crate) use yckr_core::stream_event_name::StreamEventName;
+pub(crate) use yckr_core::stream_query::StreamQuery;
 mod call_style;
 mod resilience;
 mod ruby;
@@ -106,7 +106,7 @@ struct Input<'a> {
 
 impl Input<'_> {
     fn extension(&self) -> &str {
-        dyckr::groovy_source::GroovySource::syntax(
+        yckr_core::groovy_source::GroovySource::syntax(
             self.path
                 .extension()
                 .and_then(|value| value.to_str())
@@ -310,7 +310,7 @@ fn test_source_markers<'a>(
         .unwrap_or("");
     BehaviorsImport::refuse(path, source)?;
     let mask = crate::lexical::code_mask(extension, source);
-    let extension = dyckr::groovy_source::GroovySource::syntax(extension);
+    let extension = yckr_core::groovy_source::GroovySource::syntax(extension);
     let input = Input {
         path,
         source,
@@ -820,7 +820,7 @@ fn javascript_settings_field(
         None => (declaration.trim(), String::new()),
     };
     let name = name.trim_end_matches(['?', '!']);
-    if !dyckr::identifier::identifier(name) {
+    if !yckr_core::identifier::identifier(name) {
         return None;
     }
     let type_source = if written_type.is_empty() && initializer.is_none() {
@@ -986,7 +986,7 @@ fn line_marker(
     at: usize,
 ) -> Result<Option<Marker>, Failure> {
     let name = annotation_name(&input.code[at..]);
-    let known = dyckr::framework_marker::MARKER_NAMES
+    let known = yckr_core::framework_marker::MARKER_NAMES
         .iter()
         .any(|marker| marker.eq_ignore_ascii_case(name));
     if !known {
@@ -996,7 +996,7 @@ fn line_marker(
     if at != line_start || !line.trim_start().starts_with('@') {
         return Err(input.failure(at, "Place behavior annotations on their own line in JavaScript or TypeScript; other language forms are not supported yet"));
     }
-    let Some(canonical) = dyckr::framework_marker::MARKER_NAMES
+    let Some(canonical) = yckr_core::framework_marker::MARKER_NAMES
         .iter()
         .find(|marker| **marker == name)
     else {
@@ -1205,7 +1205,7 @@ fn apply_parameter(
     registration: &mut Registration,
     marker: &Marker,
 ) -> Result<(), Failure> {
-    if !dyckr::identifier::identifier(&registration.name) || registration.inherited {
+    if !yckr_core::identifier::identifier(&registration.name) || registration.inherited {
         return Err(input.failure(
             marker.span.start,
             "Behavior methods require a named non-inheriting class",
@@ -1302,7 +1302,7 @@ fn injected_field(input: &Input<'_>, marker: &Marker) -> Result<String, Failure>
         .next()
         .unwrap_or_default()
         .trim_end_matches(['!', '?']);
-    if !dyckr::identifier::identifier(name) || declaration.contains(['=', '(', ')']) {
+    if !yckr_core::identifier::identifier(name) || declaration.contains(['=', '(', ')']) {
         return Err(input.failure(
             marker.target,
             format!(
@@ -1365,7 +1365,7 @@ fn qualifier_field(
     name: &str,
 ) -> Result<(), Failure> {
     let provider = marker.arguments.trim().trim_matches(['"', '\'']).trim();
-    if !dyckr::identifier::identifier(provider) {
+    if !yckr_core::identifier::identifier(provider) {
         return Err(input.failure(marker.span.start, "Named names one provider type"));
     }
     registration
@@ -1388,7 +1388,7 @@ fn inject_fields(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Fail
         if item.is_empty() {
             continue;
         }
-        if !dyckr::identifier::identifier(item) {
+        if !yckr_core::identifier::identifier(item) {
             return Err(input.failure(marker.span.start, "Needs lists provider identifiers"));
         }
         fields.push(lowercase_first_letter(item));
@@ -1546,7 +1546,7 @@ fn apply_class(
     environment: &str,
     marker: &Marker,
 ) -> Result<(), Failure> {
-    if !dyckr::identifier::identifier(&registration.name) || registration.inherited {
+    if !yckr_core::identifier::identifier(&registration.name) || registration.inherited {
         return Err(input.failure(
             marker.span.start,
             "Annotated classes require a safe explicit name and cannot extend another class",
@@ -1637,7 +1637,7 @@ fn method(input: &Input<'_>, registration: &Registration, start: usize) -> Resul
     let modifiers_allowed = modifiers
         .iter()
         .all(|modifier| member_modifier(modifier, registration.declared));
-    if !dyckr::identifier::identifier(name) || !modifiers_allowed {
+    if !yckr_core::identifier::identifier(name) || !modifiers_allowed {
         return Err(input.failure(start, "Behavior methods must be named concrete methods, not generators, accessors, fields or computed members"));
     }
     let open = start + relative_open;
@@ -2024,7 +2024,7 @@ fn apply_method(
     registration: &mut Registration,
     marker: &Marker,
 ) -> Result<(), Failure> {
-    if !dyckr::identifier::identifier(&registration.name) || registration.inherited {
+    if !yckr_core::identifier::identifier(&registration.name) || registration.inherited {
         return Err(input.failure(
             marker.span.start,
             "Behavior methods require a named non-inheriting class",
@@ -2130,7 +2130,7 @@ fn named(
     if object
         .get(key)
         .and_then(Value::as_str)
-        .is_some_and(dyckr::identifier::identifier)
+        .is_some_and(yckr_core::identifier::identifier)
     {
         return Ok(());
     }
@@ -2257,7 +2257,7 @@ fn unique_field_names(fields: &[Value]) -> bool {
         let Some(name) = field.as_str() else {
             return false;
         };
-        if !dyckr::identifier::identifier(name) || !unique.insert(name) {
+        if !yckr_core::identifier::identifier(name) || !unique.insert(name) {
             return false;
         }
     }
@@ -2482,7 +2482,7 @@ fn string_list(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Failur
     let mut unique = BTreeSet::new();
     for value in marker.arguments.split(',') {
         let Some(name) =
-            quoted_text(value.trim()).filter(|name| dyckr::identifier::identifier(name))
+            quoted_text(value.trim()).filter(|name| yckr_core::identifier::identifier(name))
         else {
             return Err(input.failure(
                 marker.span.start,
@@ -2703,7 +2703,7 @@ fn direct_member_entries(
 fn member_before_parenthesis(prefix: &str, registration: &Registration) -> Option<(String, bool)> {
     let words = prefix.split_whitespace().collect::<Vec<_>>();
     let name = words.last()?;
-    if !dyckr::identifier::identifier(name) && *name != "constructor" {
+    if !yckr_core::identifier::identifier(name) && *name != "constructor" {
         return None;
     }
     let modifiers = &words[..words.len() - 1];

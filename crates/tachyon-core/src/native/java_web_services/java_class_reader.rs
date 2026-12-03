@@ -3,8 +3,8 @@ use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaClassReader<'a> {
     path: &'a str,

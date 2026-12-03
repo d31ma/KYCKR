@@ -51,11 +51,11 @@ impl CsharpTestModels {
     }
 
     fn failure(path: &Path, message: String) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1310,
             message,
             None,
-            dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
+            yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),
         ))
     }
 }

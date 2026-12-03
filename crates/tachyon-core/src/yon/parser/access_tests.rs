@@ -1,7 +1,7 @@
 use super::parse;
-use dyckr::plan::Route;
-use dyckr::route_access::RouteAccess;
 use std::path::Path;
+use yckr_core::plan::Route;
+use yckr_core::route_access::RouteAccess;
 
 fn routes(file: &str, source: &str) -> Vec<Route> {
     parse(Path::new(file), source)

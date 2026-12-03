@@ -1,6 +1,6 @@
 use super::HeaderNames;
 use axum::http::{HeaderMap, Uri};
-use tachyon_contracts::HandlerRequest;
+use yckr_contracts::HandlerRequest;
 
 pub(in crate::server) struct ProtocolRequest;
 

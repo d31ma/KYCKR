@@ -3,8 +3,8 @@ use crate::Failure;
 use crate::behavior::LuaBehaviorPlan;
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct LuaClientUnit;
 

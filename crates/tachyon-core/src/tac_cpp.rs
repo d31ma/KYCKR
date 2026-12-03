@@ -109,4 +109,4 @@ use cpp_tokens::CppTokens;
 pub(crate) use cpp_tools::CppTools;
 pub(crate) use cpp_type_text::CppTypeText;
 use cpp_value_source::CppValueSource;
-pub(crate) use dyckr::cpp_raw_text::CppRawText;
+pub(crate) use yckr_core::cpp_raw_text::CppRawText;

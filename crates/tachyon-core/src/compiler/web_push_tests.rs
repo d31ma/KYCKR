@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::web_push::WebPush;
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct WebPushDriver;
 
@@ -325,7 +325,7 @@ fn only_a_web_build_that_grants_push_ships_the_push_scripts() {
             .enable_all()
             .build()
             .expect("runtime");
-        let target = native.then_some(tachyon_contracts::NativeTarget::Android);
+        let target = native.then_some(yckr_contracts::NativeTarget::Android);
         runtime
             .block_on(super::WebCompiler::build_project_with_target(
                 &project, &options, target,

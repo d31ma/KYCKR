@@ -1,11 +1,11 @@
 use super::{CaptureProblem, CapturedFile, SourceRootStep};
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::{Dir, DirEntry, Metadata};
-use dyckr::portable_path::PortablePath;
 use std::ffi::OsStr;
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct SourceWalk<'a> {
     diagnostics: &'a mut Vec<Diagnostic>,

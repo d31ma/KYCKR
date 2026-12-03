@@ -1,6 +1,6 @@
 use super::host::native_tool_failure;
 use crate::Failure;
-use dyckr::external_command::ToolOutput;
+use yckr_core::external_command::ToolOutput;
 
 #[cfg(test)]
 mod tests;

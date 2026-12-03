@@ -2,8 +2,8 @@ use super::shared_assets::SharedAssets;
 use crate::Failure;
 use crate::annotation_layout::AuthoredDomGuard;
 use crate::native::SiteSettings;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct SharedScripts;
 

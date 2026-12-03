@@ -5,10 +5,10 @@ use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaTypeModels {
     models: Vec<JavaModel>,
@@ -79,7 +79,7 @@ impl JavaTypeModels {
     }
 
     fn read_file(path: &Path, source: &str) -> Result<Vec<JavaModel>, Failure> {
-        let source = &dyckr::topics::Topics::blanked(source);
+        let source = &yckr_core::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let plain = crate::model_layout::JavaModelSchema::blanked(path, source)?;
         let compiled = JavaEnclosure::model_source(&plain);

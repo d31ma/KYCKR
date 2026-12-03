@@ -1,9 +1,9 @@
 use super::{LoadedFiles, PageBudget, RouteBudgetSettings};
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct BudgetCheck;
 

@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use super::store_call_line::StoreCallLine;
 use crate::storage::{ManagedStorage, StoreCall, StoreOperation};
-use dyckr::sorted_json::SortedJson;
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::handler) struct UnfinishedStoreCall {
     request_id: String,

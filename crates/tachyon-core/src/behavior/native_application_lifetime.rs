@@ -1,6 +1,6 @@
 use crate::Failure;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(crate) struct NativeApplicationLifetime;
 
@@ -23,11 +23,11 @@ impl NativeApplicationLifetime {
 
     pub(crate) fn unsupported(path: &Path, at: usize, value: &str) -> Option<Failure> {
         (value == "application").then(|| {
-            Failure::one(dyckr::failure::diagnostic(
+            Failure::one(yckr_core::failure::diagnostic(
                 1406,
                 Self::message(value),
                 None,
-                dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+                yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
             ))
         })
     }
@@ -53,12 +53,12 @@ impl NativeApplicationLifetime {
 
     fn rust_service(path: &Path) -> bool {
         let extension = path.extension().and_then(|value| value.to_str());
-        let realm = dyckr::realm::Realm::of(path);
+        let realm = yckr_core::realm::Realm::of(path);
         let folder = Self::client_folder(path);
         (extension, realm, folder)
             == (
                 Some("rs"),
-                Some(dyckr::realm::Realm::Tac),
+                Some(yckr_core::realm::Realm::Tac),
                 Some(std::ffi::OsStr::new("services")),
             )
     }
@@ -84,11 +84,11 @@ impl NativeApplicationLifetime {
             .filter(|target| Self::NATIVE_TARGETS.contains(target))
             .map(|_| ())
             .ok_or_else(|| {
-                Failure::one(dyckr::failure::diagnostic(
+                Failure::one(yckr_core::failure::diagnostic(
                     1406,
                     "Application lifetime is supported only by native builds with Rust; a browser page has no application lifetime, so use a page or singleton Service there.",
                     None,
-                    dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+                    yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
                 ))
             })
     }

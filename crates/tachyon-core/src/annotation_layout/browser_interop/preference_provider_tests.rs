@@ -10,10 +10,10 @@ fn preference_strings_browser_providers_remain_allowed() {
         BrowserInteropCheck::check_file(Path::new(&path), b"PreferenceStrings preferences;")
             .expect("implemented browser provider");
     }
-    assert!(dyckr::web_api_clients::WebApiClients::is_client_type(
+    assert!(yckr_core::web_api_clients::WebApiClients::is_client_type(
         "PreferenceStrings"
     ));
-    assert!(dyckr::web_api_clients::WebApiClients::is_client_type(
+    assert!(yckr_core::web_api_clients::WebApiClients::is_client_type(
         "Preferences"
     ));
 }

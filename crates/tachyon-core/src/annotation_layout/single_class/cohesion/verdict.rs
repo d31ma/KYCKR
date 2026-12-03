@@ -1,9 +1,9 @@
 use super::scanned::Scanned;
 use super::spelling::Spelling;
 use super::words::Words;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct Verdict<'r, 'a> {
     path: String,

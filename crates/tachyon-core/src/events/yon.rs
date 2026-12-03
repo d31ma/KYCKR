@@ -1,7 +1,7 @@
 use super::{EventMethod, EventModule};
-use dyckr::plan::{Plan, Scope};
 use std::fmt::Write;
 use std::path::Path;
+use yckr_core::plan::{Plan, Scope};
 
 mod containers;
 
@@ -98,7 +98,7 @@ pub(crate) fn lower(
     plan: &Plan,
     events: &EventModule,
 ) -> Result<String, String> {
-    let extension = dyckr::groovy_source::GroovySource::syntax(
+    let extension = yckr_core::groovy_source::GroovySource::syntax(
         path.extension()
             .and_then(|value| value.to_str())
             .unwrap_or(""),

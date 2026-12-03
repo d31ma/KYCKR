@@ -1,8 +1,8 @@
 use crate::Failure;
 use crate::handler::HandlerLanguage;
-use dyckr::failure::diagnostic;
 use std::fs;
 use std::path::PathBuf;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct AdapterFiles {
     _directory: tempfile::TempDir,

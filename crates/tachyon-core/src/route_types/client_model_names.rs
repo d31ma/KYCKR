@@ -72,6 +72,6 @@ impl ClientModelNames {
         let Ok(text) = std::fs::read_to_string(root.join(relative)) else {
             return Vec::new();
         };
-        ModelBlocks::names(relative, dyckr::without_bom::without_bom(&text)).unwrap_or_default()
+        ModelBlocks::names(relative, yckr_core::without_bom::without_bom(&text)).unwrap_or_default()
     }
 }

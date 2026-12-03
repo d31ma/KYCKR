@@ -3,7 +3,7 @@
 use super::compiler::{NativeBuildOptions, NativeCompiler};
 use super::config::NativeApplication;
 use std::fs;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct AskingProject;
 

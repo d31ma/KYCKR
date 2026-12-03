@@ -1,7 +1,7 @@
 use crate::route_types::{Model, ModelField, Record, TypeText};
 use crate::tac_cpp::{CppClass, CppFile, CppMember, CppMemberKind, CppSource, CppTypeText};
-use dyckr::shape::Shape;
 use std::path::Path;
+use yckr_core::shape::Shape;
 
 pub(crate) struct CppYonModels;
 

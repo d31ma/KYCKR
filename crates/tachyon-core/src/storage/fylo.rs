@@ -36,8 +36,6 @@ use crate::Failure;
 use busy_operation::BusyOperation;
 pub(super) use collection_name::CollectionName;
 use document_commands::DocumentCommands;
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use futures_util::future::OptionFuture;
 use fylo_process::FyloProcess;
 use live_input::LiveInput;
@@ -47,6 +45,8 @@ use queue_commands::QueueCommands;
 use scroll_snapshots::ScrollSnapshots;
 pub(super) use sql_statement::SqlStatement;
 use startup_requests::StartupRequests;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct FyloStore {
     root: PathBuf,
@@ -747,7 +747,7 @@ impl FyloError {
             "ENOTSENT" => failure(
                 "Managed storage operation deadline exceeded before the FYLO request was sent; the store-time budget is spent and nothing was written.",
             ),
-            code => Failure::one(dyckr::failure::diagnostic(
+            code => Failure::one(yckr_core::failure::diagnostic(
                 2160,
                 format!("FYLO operation failed ({code})."),
                 None,

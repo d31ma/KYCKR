@@ -11,8 +11,8 @@ pub(super) use import_words::ImportWords;
 pub(super) use project_files::ProjectFiles;
 pub(super) use project_source::ProjectSource;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
 use tachyon_duplication::{Duplicate, DuplicateFinder, SourceFile};
+use yckr_diagnostics::Diagnostic;
 
 mod code_reader;
 mod duplicate_report;

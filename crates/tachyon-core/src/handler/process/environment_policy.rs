@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::safety::EnvironmentAllowlist;
-use dyckr::failure::diagnostic;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use tokio::process::Command;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct EnvironmentPolicy {

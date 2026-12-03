@@ -3,9 +3,9 @@ use crate::Failure;
 use crate::project::NativeCompanion;
 use crate::tac_ruby::NeededServices;
 use crate::template::required_fields::RequiredFields;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct WebServiceNeeds {
     language: &'static str,

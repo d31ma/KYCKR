@@ -5,13 +5,13 @@ use super::{
 };
 use crate::Failure;
 use crate::handler::HandlerSource;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::portable_path::PortablePath;
-use dyckr::route_access::RouteAccess;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
+use yckr_core::route_access::RouteAccess;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Debug, Default)]
 pub(super) struct Discovered {
@@ -30,7 +30,7 @@ impl Discovered {
         self.add_topics(context, &captured.server);
     }
 
-    pub(super) fn topic_table(&self) -> dyckr::topic_table::TopicTable {
+    pub(super) fn topic_table(&self) -> yckr_core::topic_table::TopicTable {
         self.access.topic_table()
     }
 
@@ -42,7 +42,7 @@ impl Discovered {
     pub(super) fn into_route_graph(
         self,
         exports_elements: bool,
-        mount: &dyckr::routing::MountPath,
+        mount: &yckr_core::routing::MountPath,
     ) -> Result<RouteGraph, Failure> {
         let checked = self.checked(exports_elements)?;
         let views = Self::mounted_views(checked.views, mount);
@@ -51,7 +51,7 @@ impl Discovered {
 
     fn mounted_views(
         views: Vec<(String, ViewSource)>,
-        mount: &dyckr::routing::MountPath,
+        mount: &yckr_core::routing::MountPath,
     ) -> Vec<(String, ViewSource)> {
         views
             .into_iter()
@@ -88,7 +88,7 @@ impl Discovered {
         }
         let extension = relative.extension().and_then(OsStr::to_str).unwrap_or("");
         let declared = crate::route_types::ModelTable::declared_names(extension, text);
-        dyckr::topics::Topics::rules(relative, text, &declared)
+        yckr_core::topics::Topics::rules(relative, text, &declared)
     }
 
     fn cpp_rule(relative: &Path, text: &str) -> Vec<(String, RouteAccess)> {

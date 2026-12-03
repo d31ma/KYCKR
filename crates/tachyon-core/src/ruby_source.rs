@@ -1,11 +1,11 @@
 use crate::Failure;
 use crate::go_source::GoMarkerName;
-use dyckr::ascii_name::AsciiName;
-use dyckr::lexical_mask::LexicalMask;
 pub(crate) use needed_field::NeededField;
 pub(crate) use ruby_needs::RubyNeeds;
 use std::path::Path;
 pub(crate) use untyped_field::UntypedField;
+use yckr_core::ascii_name::AsciiName;
+use yckr_core::lexical_mask::LexicalMask;
 
 mod needed_field;
 mod ruby_needs;
@@ -76,11 +76,15 @@ impl RubyMarkers {
     }
 
     fn failure(path: &Path, source: &str, at: usize, message: impl Into<String>) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1308,
             message,
             Some(String::from(Self::HELP)),
-            dyckr::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
+            yckr_core::failure::source_span(
+                &path.to_string_lossy(),
+                at,
+                (at + 1).min(source.len()),
+            ),
         ))
     }
 }
@@ -720,7 +724,7 @@ mod member_tests {
 #[cfg(test)]
 mod yard_tests {
     use super::Yard;
-    use dyckr::ascii_name::AsciiName;
+    use yckr_core::ascii_name::AsciiName;
 
     fn texts() -> Vec<String> {
         let alphabet = (0..=0x7f_u8)

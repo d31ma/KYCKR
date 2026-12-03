@@ -2,7 +2,7 @@ use super::direct_response::DirectResponse;
 use super::{WarmAnswer, WarmContext, WarmProcess};
 use crate::Failure;
 use crate::handler::frame::{FramePrefix, HandlerFrame};
-use tachyon_contracts::HandlerResponse;
+use yckr_contracts::HandlerResponse;
 
 pub(super) struct WarmResponse;
 

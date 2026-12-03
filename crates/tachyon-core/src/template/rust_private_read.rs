@@ -1,8 +1,8 @@
 use super::{ServiceDefinition, ServiceRegistry};
 use crate::tac_web::WebLanguage;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct RustPrivateRead;
 

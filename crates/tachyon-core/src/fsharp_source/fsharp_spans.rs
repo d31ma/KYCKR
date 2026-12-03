@@ -1,6 +1,6 @@
 use super::FsharpView;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct FsharpSpans;
 

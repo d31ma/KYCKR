@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use serde_json::Value;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum SocketOutput {

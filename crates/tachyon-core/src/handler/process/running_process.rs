@@ -6,14 +6,14 @@ use crate::Failure;
 use crate::handler::frame::HandlerFrame;
 use crate::handler::topic_bus::TopicOutbox;
 use command_group::AsyncGroupChild;
-use dyckr::failure::diagnostic;
 use std::process::ExitStatus;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::HandlerResponse;
 use tokio::process::ChildStdin;
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
+use yckr_contracts::HandlerResponse;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct RunningProcess {
     pub(super) child: AsyncGroupChild,

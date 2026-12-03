@@ -1,6 +1,5 @@
 use super::DoorRoute;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use futures_util::future::OptionFuture;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -10,6 +9,7 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+use yckr_core::failure::diagnostic;
 
 #[derive(Debug)]
 pub(in crate::handler) struct ResourceDoor {

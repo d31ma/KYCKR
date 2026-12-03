@@ -1,7 +1,7 @@
 use super::{LuaShadow, LuaView};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct LuaStyle;
 

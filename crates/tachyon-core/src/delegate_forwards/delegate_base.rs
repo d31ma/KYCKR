@@ -1,9 +1,9 @@
 use super::{DelegateForwards, FsharpParameters, SourceLines};
 use crate::Failure;
 use crate::annotation_rules::{AnnotationRules, NeededField};
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct DelegateBase<'a> {
     pub(super) field: String,

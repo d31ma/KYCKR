@@ -94,7 +94,7 @@ impl RuntimeProfile {
                 &format!("manifest must be UTF-8: {error}"),
             )
         })?;
-        serde_json::from_str(dyckr::without_bom::without_bom(source)).map_err(|error| {
+        serde_json::from_str(yckr_core::without_bom::without_bom(source)).map_err(|error| {
             RuntimeAssets::failure(
                 "client/manifest.json",
                 &format!("invalid manifest JSON: {error}"),

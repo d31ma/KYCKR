@@ -1,10 +1,10 @@
 use super::build_stage::BuildStage;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct OutputPath;
 

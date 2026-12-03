@@ -1,13 +1,13 @@
 use crate::annotation_layout::{brace_depth_after, masked_source};
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};
-use dyckr::failure::{Failure, diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
 use std::io::{ErrorKind, Read};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{Failure, diagnostic, source_span};
 
 mod client_utilities;
 mod csharp_test_helpers;

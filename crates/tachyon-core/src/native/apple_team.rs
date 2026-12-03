@@ -1,5 +1,5 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct AppleTeam {

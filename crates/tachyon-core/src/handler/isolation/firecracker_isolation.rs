@@ -1,10 +1,10 @@
 use super::YonIsolationPolicy;
 use super::environment_names::EnvironmentNames;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FirecrackerIsolation {

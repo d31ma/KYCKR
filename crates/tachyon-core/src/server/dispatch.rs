@@ -18,14 +18,14 @@ use axum::http::header::{ACCEPT, CONTENT_LENGTH, VARY};
 use axum::http::request::Parts;
 use axum::http::response::Parts as ResponseParts;
 use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
-use dyckr::routing::{RouteMatch, RouteMethod, match_route};
 use serde_json::Value;
 use std::sync::Arc;
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tokio_util::sync::CancellationToken;
 use tower_http::services::ServeDir;
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
+};
+use yckr_core::routing::{RouteMatch, RouteMethod, match_route};
 
 #[derive(Clone)]
 pub(in crate::server) struct Dispatch {
@@ -39,7 +39,7 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) middleware: Option<Arc<HandlerSource>>,
     pub(in crate::server) identity: Option<Arc<HandlerSource>>,
     pub(in crate::server) topic_hub: TopicHub,
-    pub(in crate::server) topics: Arc<dyckr::topic_table::TopicTable>,
+    pub(in crate::server) topics: Arc<yckr_core::topic_table::TopicTable>,
     pub(in crate::server) sockets: SocketHub,
     pub(in crate::server) cancellation: CancellationToken,
     pub(in crate::server) stopping: CancellationToken,
@@ -398,7 +398,7 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let mappings: Vec<&dyckr::plan::Route> =
+        let mappings: Vec<&yckr_core::plan::Route> =
             entries.iter().map(|entry| entry.mapping.as_ref()).collect();
         let verbs = RouteVerbs::allowed(&mappings);
         let serves_page = self.page_routes.contains(&matched.route);
@@ -461,7 +461,7 @@ impl Dispatch {
     }
 
     fn options_for(entries: &[&DispatchRoute], route: &str) -> Response<Body> {
-        let mappings: Vec<&dyckr::plan::Route> =
+        let mappings: Vec<&yckr_core::plan::Route> =
             entries.iter().map(|entry| entry.mapping.as_ref()).collect();
         let typed: Vec<_> = entries
             .iter()
@@ -708,7 +708,7 @@ impl Dispatch {
     fn answer_or_mismatch(
         problem: Option<String>,
         response: HandlerResponse,
-        mapping: &dyckr::plan::Route,
+        mapping: &yckr_core::plan::Route,
         request_id: &str,
     ) -> Response<Body> {
         match problem {
@@ -723,7 +723,7 @@ impl Dispatch {
         headers: &HeaderMap,
         body: &[u8],
     ) -> Option<HandlerRequest> {
-        let mut request = HandlerRequest::route(dyckr::ttid::generate(), matched.route, method);
+        let mut request = HandlerRequest::route(yckr_core::ttid::generate(), matched.route, method);
         request.parameters = matched.parameters;
         ProtocolRequest::copy_headers(&mut request, headers);
         if body.is_empty() {

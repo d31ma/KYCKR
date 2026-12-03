@@ -2,8 +2,8 @@ use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::delegate_forwards::DelegateForwards;
 use crate::project::NativeCompanion;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct WebDelegateBases;
 

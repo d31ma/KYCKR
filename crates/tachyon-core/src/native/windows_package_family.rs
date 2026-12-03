@@ -1,8 +1,8 @@
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use sha2::{Digest, Sha256};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct WindowsPackageFamily {

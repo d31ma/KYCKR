@@ -8,8 +8,8 @@ use crate::yon::built_in_error::BuiltInError;
 use axum::body::Body;
 use axum::http::Response;
 use axum::http::header::{CACHE_CONTROL, HeaderValue};
-use dyckr::sorted_json::SortedJson;
-use tachyon_contracts::{HandlerHeaders, HandlerRequest, HandlerResponse};
+use yckr_contracts::{HandlerHeaders, HandlerRequest, HandlerResponse};
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::server) struct BuiltInAnswer;
 
@@ -82,7 +82,7 @@ impl BuiltInAnswer {
             .headers()
             .get(HeaderNames::REQUEST_ID)
             .and_then(|value| value.to_str().ok())
-            .map_or_else(dyckr::ttid::generate, String::from)
+            .map_or_else(yckr_core::ttid::generate, String::from)
     }
 
     fn accepted(

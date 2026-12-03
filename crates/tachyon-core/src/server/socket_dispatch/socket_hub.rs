@@ -48,7 +48,7 @@ impl SocketHub {
         sessions: &mut BTreeMap<String, SocketPeer>,
         route: &str,
     ) -> (SocketSeat, mpsc::Receiver<String>) {
-        let id = dyckr::ttid::generate();
+        let id = yckr_core::ttid::generate();
         let (sender, receiver) = mpsc::channel(Self::PEER_QUEUE);
         let peer = SocketPeer {
             route: route.to_owned(),

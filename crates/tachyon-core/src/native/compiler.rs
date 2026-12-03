@@ -13,16 +13,16 @@ use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
 use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::{
+use yckr_contracts::{
     ArtifactContractVersions, ArtifactManifest, ArtifactOutput, ArtifactTarget, ArtifactToolchain,
     NativeTarget,
 };
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -640,7 +640,7 @@ fn artifact_manifest(
 ) -> ArtifactManifest {
     ArtifactManifest {
         contract_version: 1,
-        release_version: String::from(tachyon_contracts::PRODUCT_VERSION),
+        release_version: String::from(yckr_contracts::PRODUCT_VERSION),
         commit: ArtifactProvenance::commit(),
         source_date_epoch: ArtifactProvenance::source_date_epoch(),
         target: artifact_target(
@@ -767,9 +767,9 @@ mod tests {
     use super::{NativeBuildOptions, NativeCompiler, chosen_companion};
     use crate::project::NativeCompanion;
     use crate::template::ServiceRegistry;
-    use dyckr::one_test_per_case;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
+    use yckr_core::one_test_per_case;
 
     #[test]
     fn every_host_implements_the_companion_channel_and_nothing_else() {
@@ -1117,9 +1117,9 @@ mod tests {
         .expect("manifest");
         fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
         for target in [
-            tachyon_contracts::NativeTarget::Macos,
-            tachyon_contracts::NativeTarget::Ios,
-            tachyon_contracts::NativeTarget::Windows,
+            yckr_contracts::NativeTarget::Macos,
+            yckr_contracts::NativeTarget::Ios,
+            yckr_contracts::NativeTarget::Windows,
         ] {
             let options = NativeBuildOptions {
                 target,
@@ -1136,7 +1136,7 @@ mod tests {
     fn public_native_build_from_project_reuses_the_owned_web_and_config_snapshot() {
         use std::os::unix::fs::symlink;
 
-        if !dyckr::node_driver::NodeDriver::available() {
+        if !yckr_core::node_driver::NodeDriver::available() {
             return;
         }
         let workspace = tempfile::tempdir().expect("workspace");
@@ -1154,7 +1154,7 @@ mod tests {
             &project,
             &NativeBuildOptions {
                 output_directory: workspace.path().join("native-output"),
-                target: tachyon_contracts::NativeTarget::Macos,
+                target: yckr_contracts::NativeTarget::Macos,
                 package: false,
                 ..Default::default()
             },

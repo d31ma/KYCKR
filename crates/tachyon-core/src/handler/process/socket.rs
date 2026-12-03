@@ -19,10 +19,10 @@ use command_group::AsyncGroupChild;
 use socket_reader::SocketReader;
 use socket_writer::SocketWriter;
 use std::time::Duration;
-use tachyon_contracts::HandlerRequest;
 use tokio::process::{ChildStderr, ChildStdin, ChildStdout};
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::{Instant, sleep_until, timeout_at};
+use yckr_contracts::HandlerRequest;
 
 pub(super) struct SocketProcess {
     child: AsyncGroupChild,
@@ -225,11 +225,11 @@ mod tests {
     use command_group::AsyncCommandGroup as _;
     use std::process::Stdio;
     use std::time::Duration;
-    use tachyon_contracts::{HandlerRequest, HttpMethod};
     use tokio::process::Command;
     use tokio::sync::{mpsc, oneshot};
     use tokio::task::JoinHandle;
     use tokio::time::Instant;
+    use yckr_contracts::{HandlerRequest, HttpMethod};
 
     fn handler_message(size: usize) -> serde_json::Value {
         serde_json::json!({

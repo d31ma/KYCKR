@@ -1,8 +1,8 @@
 use super::{Input, Marker};
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn environment_name(name: &str) -> bool {
     if name.is_empty() || name.len() > 256 {
@@ -410,7 +410,7 @@ fn validate_fields(
     let mut names = BTreeSet::new();
     for (field, descriptor) in SortedJson::entries(fields) {
         let name = descriptor["name"].as_str().unwrap_or_default();
-        if !dyckr::identifier::identifier(field) || !exact_environment_name(name) {
+        if !yckr_core::identifier::identifier(field) || !exact_environment_name(name) {
             return Err(input.failure(
                 at,
                 format!("The Settings field '{field}' needs a plain name; its environment name '{name}' must use capitals, digits and underscores"),

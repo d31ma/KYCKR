@@ -4,12 +4,12 @@ use super::{
 };
 use crate::Failure;
 use axum::Router;
-use dyckr::failure::diagnostic;
 use std::future::Future;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokio::net::TcpListener;
+use yckr_core::failure::diagnostic;
 
 #[derive(Debug)]
 pub struct PreviewServer {

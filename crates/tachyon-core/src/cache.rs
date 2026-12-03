@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CacheStatus {

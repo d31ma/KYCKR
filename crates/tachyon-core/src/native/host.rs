@@ -1,7 +1,5 @@
 use super::routes::NativeRouteIndex;
 use crate::Failure;
-use dyckr::external_command::{ToolOutput, run as supervise_tool};
-use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -9,6 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::{ToolOutput, run as supervise_tool};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct NativeHost;
 
@@ -156,7 +156,7 @@ impl NativeHost {
 
 pub(super) fn native_shim(
     window: &super::config::WindowConfiguration,
-    target: tachyon_contracts::NativeTarget,
+    target: yckr_contracts::NativeTarget,
 ) -> String {
     let mut quoted = Vec::new();
     for control in &window.controls {
@@ -441,7 +441,7 @@ mod tests {
             controls: vec![String::from("minimize"), String::from("title")],
             ..crate::native::config::WindowConfiguration::default()
         };
-        let shim = native_shim(&window, tachyon_contracts::NativeTarget::Linux);
+        let shim = native_shim(&window, yckr_contracts::NativeTarget::Linux);
         assert!(
             shim.contains(
                 "globalThis.__tachyonWindowControls = Object.freeze(['minimize', 'title'])"
@@ -454,7 +454,7 @@ mod tests {
         );
         let nothing = native_shim(
             &crate::native::config::WindowConfiguration::default(),
-            tachyon_contracts::NativeTarget::Ios,
+            yckr_contracts::NativeTarget::Ios,
         );
         assert!(
             nothing.contains("globalThis.__tachyonWindowControls = Object.freeze([])"),

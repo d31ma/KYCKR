@@ -10,7 +10,7 @@ impl ServiceChecks {
     pub(super) fn validate_all(
         snapshot_root: &Path,
         services: &ServiceRegistry,
-        target: Option<tachyon_contracts::NativeTarget>,
+        target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         services
             .iter()
@@ -56,7 +56,7 @@ impl ServiceChecks {
     fn validate(
         snapshot_root: &Path,
         service: &ServiceDefinition,
-        target: Option<tachyon_contracts::NativeTarget>,
+        target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         Self::validate_native_companions(snapshot_root, service.native_companions(), target)?;
         service.go_path().map_or(Ok(()), |path| {
@@ -67,7 +67,7 @@ impl ServiceChecks {
     fn validate_native_companions(
         snapshot_root: &Path,
         companions: &[(NativeCompanion, PathBuf)],
-        target: Option<tachyon_contracts::NativeTarget>,
+        target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         companions
             .iter()
@@ -77,7 +77,7 @@ impl ServiceChecks {
     fn validate_source_file(
         snapshot_root: &Path,
         path: &Path,
-        target: Option<tachyon_contracts::NativeTarget>,
+        target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         let relative = path.strip_prefix(snapshot_root).unwrap_or(path);
         fs::read_to_string(path).map_or(Ok(()), |source| {
@@ -89,7 +89,7 @@ impl ServiceChecks {
         snapshot_root: &Path,
         relative: &Path,
         source: &str,
-        target: Option<tachyon_contracts::NativeTarget>,
+        target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         let roles = crate::behavior::ServiceRoles::read(relative, source)?;
         crate::behavior::NativeApplicationLifetime::target(relative, roles.application, target)?;

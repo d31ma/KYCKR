@@ -20,13 +20,13 @@ pub(crate) use required_args::prepare as prepare_required_args;
 pub(crate) use required_args::required_fields;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::groovy_source::GroovySource;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::groovy_source::GroovySource;
 
 pub(crate) struct Lowered {
     pub source: String,
-    pub routes: Vec<dyckr::plan::Route>,
+    pub routes: Vec<yckr_core::plan::Route>,
     pub topics: crate::events::TopicUse,
 }
 
@@ -184,7 +184,7 @@ fn lower_plan(
     source: &Path,
     extension: &str,
     stripped: &str,
-    plan: &dyckr::plan::Plan,
+    plan: &yckr_core::plan::Plan,
     events: Option<&crate::events::EventModule>,
 ) -> Result<String, String> {
     if let Some(events) = events {

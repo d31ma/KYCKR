@@ -5,11 +5,11 @@ use std::fs;
 use std::path::Path;
 use std::process::Command as StdCommand;
 use std::time::Duration;
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     ApplicationConfig, EnvironmentPolicy, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct Programs;
 

@@ -1,9 +1,9 @@
 use super::python_provider_source::PythonProviderSource;
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct PythonGraphGuard;
 

@@ -1,8 +1,8 @@
 use super::{CppAttribute, CppClass, CppFailure, CppInjection, CppMember, CppMemberKind};
 use crate::Failure;
-use dyckr::realm::Realm;
 use serde_json::Value;
 use std::path::Path;
+use yckr_core::realm::Realm;
 
 pub(crate) struct CppLifetime;
 

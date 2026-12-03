@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::page_peers::PagePeers;
-use dyckr::node_driver::NodeDriver;
 use serde_json::{Value, json};
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct PeersDriver;
 
@@ -533,7 +533,7 @@ fn only_a_build_that_grants_peers_ships_the_module_and_the_server_list() {
             .enable_all()
             .build()
             .expect("runtime");
-        let target = native.then_some(tachyon_contracts::NativeTarget::Android);
+        let target = native.then_some(yckr_contracts::NativeTarget::Android);
         let result = runtime.block_on(super::WebCompiler::build_project_with_target(
             &project, &options, target,
         ));

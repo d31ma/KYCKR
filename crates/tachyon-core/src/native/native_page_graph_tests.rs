@@ -228,20 +228,26 @@ fn main() {
             .arg(source)
             .arg("-o")
             .arg(&executable);
-        let compiled =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
-                .await
-                .expect("Rust compile");
+        let compiled = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_mins(2),
+            65536,
+        )
+        .await
+        .expect("Rust compile");
         assert!(
             compiled.status.success(),
             "{}",
             String::from_utf8_lossy(&compiled.stderr)
         );
         let mut command = tokio::process::Command::new(&executable);
-        let executed =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
-                .await
-                .expect("Rust execute");
+        let executed = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_secs(30),
+            65536,
+        )
+        .await
+        .expect("Rust execute");
         assert!(
             executed.status.success(),
             "{}",

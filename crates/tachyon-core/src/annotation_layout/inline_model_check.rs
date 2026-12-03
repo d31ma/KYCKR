@@ -1,8 +1,8 @@
 use crate::Failure;
 use crate::model_layout::{ModelBlock, ModelBlocks};
-use dyckr::failure::{diagnostic, source_span};
 use std::ffi::OsStr;
 use std::path::{Component, Path};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

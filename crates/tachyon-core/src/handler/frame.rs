@@ -5,13 +5,13 @@ pub(super) use frame_limits::FrameLimits;
 pub(super) use frame_prefix::FramePrefix;
 
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use serde::Serialize;
 use std::cmp::Ordering;
-use tachyon_contracts::{
+use yckr_contracts::{
     HandlerBody, HandlerCancel, HandlerHeaders, HandlerProtocolError, HandlerRequest,
     HandlerResponse,
 };
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct HandlerFrame;
 
@@ -276,7 +276,7 @@ impl HandlerFrame {
 #[cfg(test)]
 mod tests {
     use super::{FrameLimits, HandlerFrame};
-    use tachyon_contracts::{
+    use yckr_contracts::{
         HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerRequest, HandlerResponse,
         HttpMethod,
     };
@@ -381,7 +381,7 @@ mod tests {
 
     #[test]
     fn check_rejection_frames_must_be_well_formed() {
-        use tachyon_contracts::{HandlerProtocolError, HandlerViolation};
+        use yckr_contracts::{HandlerProtocolError, HandlerViolation};
         let violations = vec![HandlerViolation::new("items[2].name", "NotEmpty")];
         let accepted = HandlerResponse::error(
             "req",

@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::lua_source::LuaView;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 mod annotation_validation;
 mod authored_dom_guard;
@@ -123,7 +123,7 @@ pub(crate) fn validate_transformed(path: &Path, source: &str) -> Result<(), Fail
 }
 
 fn check_topics(path: &Path, source: &str) -> Result<(), Failure> {
-    if dyckr::topics::Topics::markers(source).is_empty() {
+    if yckr_core::topics::Topics::markers(source).is_empty() {
         return Ok(());
     }
     let extension = path
@@ -490,7 +490,7 @@ impl<'a> Input<'a> {
         }
         typed_members::TypedMembers::check(path, source)?;
         check_topics(path, source)?;
-        let blanked = dyckr::topics::Topics::blanked(source);
+        let blanked = yckr_core::topics::Topics::blanked(source);
         let source = &blanked;
         if is_error_source(path) {
             crate::yon_cpp::CppYonErrorTypes::either(
@@ -1019,7 +1019,7 @@ fn quoted_end(bytes: &[u8], start: usize) -> usize {
 mod tests {
     use super::{behaviour_types, declaration_names, validate};
     use std::path::{Path, PathBuf};
-    use tachyon_diagnostics::Diagnostic;
+    use yckr_diagnostics::Diagnostic;
 
     fn assert_valid(path: &str, source: &str) {
         validate(Path::new(path), source).unwrap_or_else(|error| panic!("{path}: {error}"));

@@ -2,9 +2,9 @@ use super::LuaConverterProviders;
 use crate::Failure;
 use crate::behavior::LuaBehaviorPlan;
 use crate::lua_source::LuaFields;
-use dyckr::failure::{diagnostic, source_span};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct LuaHelperFields {
     helpers: Vec<(String, PathBuf, String)>,
@@ -151,7 +151,7 @@ impl LuaHelperFields {
         Some((
             name,
             relative.to_owned(),
-            dyckr::without_bom::without_bom(&text).to_owned(),
+            yckr_core::without_bom::without_bom(&text).to_owned(),
         ))
     }
 }

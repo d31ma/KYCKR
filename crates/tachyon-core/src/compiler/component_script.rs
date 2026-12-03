@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::events::EventModule;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ComponentScript;
 

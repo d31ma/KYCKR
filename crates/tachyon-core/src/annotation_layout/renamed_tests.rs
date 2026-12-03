@@ -1,7 +1,7 @@
 use super::validate;
 use crate::behavior::RenamedAnnotation;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 struct Spelling;
 

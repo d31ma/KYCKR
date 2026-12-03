@@ -3,9 +3,9 @@ use crate::Failure;
 use crate::annotation_layout::{BrowserInteropCheck, CohesionCheck, RuleSwitch};
 use crate::compiler::shared_scripts::SharedScripts;
 use crate::native::SiteSettings;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Default)]
 pub(super) struct CaptureVendor {

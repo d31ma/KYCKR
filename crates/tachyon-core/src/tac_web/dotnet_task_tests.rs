@@ -93,11 +93,13 @@ await TaskBridgeChecks.run()
         let root = tempfile::tempdir().expect("bridge source fixture");
         let script = root.path().join("TaskBridgeChecks.mjs");
         std::fs::write(&script, source).expect("actual emitted Task bridge");
-        let mut command = dyckr::node_driver::NodeDriver::command();
+        let mut command = yckr_core::node_driver::NodeDriver::command();
         command.arg(script);
-        let output =
-            dyckr::node_driver::NodeDriver::output_within(&mut command, Duration::from_secs(20))
-                .expect("supervised bridge unit");
+        let output = yckr_core::node_driver::NodeDriver::output_within(
+            &mut command,
+            Duration::from_secs(20),
+        )
+        .expect("supervised bridge unit");
         assert!(
             output.status.success(),
             "{}\n{}",

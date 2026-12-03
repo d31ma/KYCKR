@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::ffi::OsStr;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum EgressEnforcement {

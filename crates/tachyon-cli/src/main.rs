@@ -29,10 +29,6 @@ use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::time::Duration;
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerProtocolError, HandlerRequest, HandlerResponse,
-    HttpMethod, NativeTarget,
-};
 use tachyon_core::{
     ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServer,
     DevServerOptions, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
@@ -40,7 +36,11 @@ use tachyon_core::{
     NativeBuildOptions, NativeCompiler, PreviewServer, PreviewServerOptions, RouteInvocation,
     ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
 };
-use tachyon_diagnostics::{Diagnostic, DiagnosticCode, Severity};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerProtocolError, HandlerRequest, HandlerResponse,
+    HttpMethod, NativeTarget,
+};
+use yckr_diagnostics::{Diagnostic, DiagnosticCode, Severity};
 
 use add_command::AddCommand;
 use add_what::AddWhat;
@@ -107,7 +107,7 @@ impl BuildTarget {
 #[derive(Debug, Parser)]
 #[command(
     name = "ty",
-    version = tachyon_contracts::PRODUCT_VERSION,
+    version = yckr_contracts::PRODUCT_VERSION,
     about = "Tachyon CLI",
     disable_version_flag = true,
     disable_help_subcommand = true,
@@ -610,7 +610,7 @@ async fn main() {
     tachyon_core::EgressLaunch::run_if_requested();
     let cli = Cli::parse();
     if cli.version || cli.version_upper {
-        println!("{}", tachyon_contracts::PRODUCT_VERSION);
+        println!("{}", yckr_contracts::PRODUCT_VERSION);
         return;
     }
     let Some(command) = &cli.command else {

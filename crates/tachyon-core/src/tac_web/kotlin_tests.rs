@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use std::path::{Path, PathBuf};
+use yckr_core::node_driver::NodeDriver;
 
 struct KotlinFixtures;
 
@@ -177,7 +177,7 @@ pub(super) fn kotlin_web_ready() -> bool {
     let library = std::env::var_os("TAC_KOTLIN_WASM_STDLIB").map(PathBuf::from);
     let has_library = library.is_some_and(|path| path.is_file());
     let ready = has_library
-        && dyckr::program_probe::ProgramProbe::answers("kotlinc-js", "-version")
+        && yckr_core::program_probe::ProgramProbe::answers("kotlinc-js", "-version")
         && NodeDriver::available();
     assert!(
         ready || std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),

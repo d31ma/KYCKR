@@ -2,12 +2,12 @@ use super::super::mapper::Plan;
 use super::super::testing::Unit;
 use super::java_test_construction::JavaTestConstruction;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
-use dyckr::sorted_json::SortedJson;
 pub(crate) use java_page_runtime::JavaPageRuntime;
 pub(crate) use java_runtime_sections::JavaRuntimeSections;
 use java_typed_client::JavaTypedClient;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::sorted_json::SortedJson;
 
 mod java_page_runtime;
 mod java_runtime_section;

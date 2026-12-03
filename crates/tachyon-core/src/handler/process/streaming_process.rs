@@ -1,7 +1,7 @@
 use super::{HandlerCancellation, HandlerEvent};
 use crate::handler::HandlerSource;
-use tachyon_contracts::HandlerRequest;
 use tokio::time::Instant;
+use yckr_contracts::HandlerRequest;
 
 pub(super) struct StreamingProcess<'a> {
     pub(super) source: &'a HandlerSource,

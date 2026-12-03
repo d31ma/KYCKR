@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

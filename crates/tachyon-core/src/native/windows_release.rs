@@ -4,9 +4,9 @@ use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct WindowsRelease {
     certificate: Option<PathBuf>,

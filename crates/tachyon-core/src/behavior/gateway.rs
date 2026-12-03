@@ -1,8 +1,8 @@
 use super::{Input, Marker};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use serde_json::{Map, Value};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct GatewayLimits;
 
@@ -338,7 +338,9 @@ fn class_target(
         ));
     }
     if let Some(method) = object.get("method")
-        && !method.as_str().is_some_and(dyckr::identifier::identifier)
+        && !method
+            .as_str()
+            .is_some_and(yckr_core::identifier::identifier)
     {
         return Err(input.failure(at, "Gateway.method must be a method name"));
     }

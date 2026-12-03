@@ -7,8 +7,8 @@ use crate::AppTarget;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
-use tachyon_contracts::NativeTarget;
-use tachyon_diagnostics::DiagnosticCode;
+use yckr_contracts::NativeTarget;
+use yckr_diagnostics::DiagnosticCode;
 
 struct TargetSupportTests;
 

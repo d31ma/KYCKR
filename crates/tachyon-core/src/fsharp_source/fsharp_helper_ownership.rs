@@ -1,8 +1,8 @@
 use super::{AttributeLine, FsharpConstructorProps, FsharpView, LineKind, TypeHeader};
 use crate::Failure;
-use dyckr::helper_new_call::HelperNewCall;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::helper_new_call::HelperNewCall;
 
 pub(super) struct FsharpHelperOwnership<'a> {
     path: &'a Path,
@@ -223,11 +223,11 @@ impl<'a> FsharpHelperOwnership<'a> {
     }
 
     fn failure(&self, at: usize) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1308,
             Self::LIMIT,
             None,
-            dyckr::failure::source_span(&self.path.to_string_lossy(), at, at + 1),
+            yckr_core::failure::source_span(&self.path.to_string_lossy(), at, at + 1),
         ))
     }
 }

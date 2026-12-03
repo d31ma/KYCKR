@@ -1,6 +1,6 @@
 use super::script_named_needs_tests::ScriptNamedNeeds;
-use dyckr::one_test_per_case;
 use serde_json::{Value, json};
+use yckr_core::one_test_per_case;
 
 struct ScriptPageServices;
 

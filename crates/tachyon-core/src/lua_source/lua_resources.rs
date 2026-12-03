@@ -1,5 +1,5 @@
-use dyckr::plan::Plan;
 use std::path::Path;
+use yckr_core::plan::Plan;
 
 pub(super) struct LuaResources;
 

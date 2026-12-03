@@ -2,8 +2,8 @@ use super::{
     AttributeLine, FieldNeed, FsharpLexer, FsharpParameters, FsharpType, LineKind, TypeHeader,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct FieldNeeds {
     marker: &'static str,

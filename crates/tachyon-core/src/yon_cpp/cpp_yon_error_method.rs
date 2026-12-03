@@ -2,8 +2,8 @@ use super::{CppYonController, CppYonParameter, CppYonStatus};
 use crate::Failure;
 use crate::tac_cpp::{CppFailure, CppMember, CppMemberKind, CppTypeText};
 use crate::yon::built_in_error::BuiltInError;
-use dyckr::plan::ErrorResponse;
 use std::path::{Path, PathBuf};
+use yckr_core::plan::ErrorResponse;
 
 pub(crate) struct CppYonErrorMethod {
     pub(crate) owner: String,
@@ -44,7 +44,7 @@ impl CppYonErrorMethod {
             status: self.status,
             returns: self.returns.clone(),
             documentation: String::new(),
-            return_shape: dyckr::shape::Shape::Any,
+            return_shape: yckr_core::shape::Shape::Any,
         }
     }
 

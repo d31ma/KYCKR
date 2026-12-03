@@ -26,15 +26,15 @@ impl NativeMenuConfig {
         self.require_shortcuts()
     }
 
-    const CTRL_TARGETS: [tachyon_contracts::NativeTarget; 3] = [
-        tachyon_contracts::NativeTarget::Linux,
-        tachyon_contracts::NativeTarget::Windows,
-        tachyon_contracts::NativeTarget::Android,
+    const CTRL_TARGETS: [yckr_contracts::NativeTarget; 3] = [
+        yckr_contracts::NativeTarget::Linux,
+        yckr_contracts::NativeTarget::Windows,
+        yckr_contracts::NativeTarget::Android,
     ];
 
     pub(super) fn validate_for(
         &self,
-        target: tachyon_contracts::NativeTarget,
+        target: yckr_contracts::NativeTarget,
         index: &NativeRouteIndex,
     ) -> Result<(), Failure> {
         self.require_desktop_shortcuts(target)?;
@@ -108,7 +108,7 @@ impl NativeMenuConfig {
 
     fn require_desktop_shortcuts(
         &self,
-        target: tachyon_contracts::NativeTarget,
+        target: yckr_contracts::NativeTarget,
     ) -> Result<(), Failure> {
         if !Self::CTRL_TARGETS.contains(&target) {
             return Ok(());

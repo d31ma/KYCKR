@@ -1,7 +1,7 @@
 use super::{Input, ManagedType, add_resources, routes, validate_graph, words};
 use crate::Failure;
 use crate::yon::WorkerRoot;
-use dyckr::plan::Plan;
+use yckr_core::plan::Plan;
 
 pub(super) struct WorkerPlan;
 

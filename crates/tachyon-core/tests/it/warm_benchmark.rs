@@ -3,11 +3,11 @@
 use std::fs;
 use std::path::Path;
 use std::time::{Duration, Instant};
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, WarmSettings,
     YonIsolationPolicy,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 struct WarmBenchmark {
     language: &'static str,

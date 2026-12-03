@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct ScaffoldFailure;
 

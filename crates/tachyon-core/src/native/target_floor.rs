@@ -1,7 +1,7 @@
 use super::system_version::SystemVersion;
 use crate::Failure;
 use std::collections::BTreeSet;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct TargetFloor {
@@ -301,7 +301,7 @@ impl TargetFloor {
 mod tests {
     use super::TargetFloor;
     use std::collections::BTreeSet;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn every_target_has_its_own_floor() {

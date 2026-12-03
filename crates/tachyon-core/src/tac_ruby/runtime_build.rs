@@ -122,7 +122,7 @@ impl RubyRuntimeBuild {
     }
 
     fn build_folder(work: &Path) -> String {
-        dyckr::portable_path::PortablePath::file(&work.join("build"))
+        yckr_core::portable_path::PortablePath::file(&work.join("build"))
     }
 
     fn jobs() -> usize {

@@ -1,9 +1,9 @@
 use crate::server::RouteGuard;
 use crate::{Failure, RouteGraph};
-use dyckr::route_access::RouteAccess;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::PathBuf;
+use yckr_core::route_access::RouteAccess;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct ApiReference;
 
@@ -24,7 +24,7 @@ impl ApiReference {
         let models = Self::referenced_models(&routes, &models);
         let document = Self::document(&routes, &models);
         let bytes = serde_json::to_vec_pretty(&SortedJson::value(&document)).map_err(|_| {
-            Failure::one(dyckr::failure::diagnostic(
+            Failure::one(yckr_core::failure::diagnostic(
                 2005,
                 "Cannot encode the declared API reference.",
                 None,
@@ -51,7 +51,7 @@ impl ApiReference {
     fn document(routes: &[Value], models: &Map<String, Value>) -> Value {
         serde_json::json!({
             "contract_version": 1,
-            "version": tachyon_contracts::PRODUCT_VERSION,
+            "version": yckr_contracts::PRODUCT_VERSION,
             "routes": routes,
             "models": models,
         })

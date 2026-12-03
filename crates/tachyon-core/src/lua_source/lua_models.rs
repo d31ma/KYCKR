@@ -1,5 +1,5 @@
 use crate::route_types::{ModelField, Record};
-use dyckr::shape::Shape;
+use yckr_core::shape::Shape;
 
 pub(crate) struct LuaModels;
 

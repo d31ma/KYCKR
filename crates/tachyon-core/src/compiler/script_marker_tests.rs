@@ -1,6 +1,6 @@
 use super::script_named_needs_tests::ScriptNamedNeeds;
 use super::{BuildOptions, WebCompiler};
-use dyckr::one_test_per_case;
+use yckr_core::one_test_per_case;
 
 struct ScriptMarkers;
 
@@ -147,7 +147,7 @@ async fn needs_all_field_that_the_page_leaves_out_fails_the_build_in(extension: 
 
 #[tokio::test]
 async fn a_typescript_service_needs_converters_and_runs_their_mappings() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }

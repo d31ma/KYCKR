@@ -3,7 +3,7 @@
 use super::DuplicationCheck;
 use super::RuleSwitch;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 fn javascript_service(name: &str, subject: &str, value: &str) -> String {
     let lines = (0..10)

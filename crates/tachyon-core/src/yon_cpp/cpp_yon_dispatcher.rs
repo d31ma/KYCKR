@@ -1,6 +1,6 @@
 use super::{CppYonController, CppYonErrors, CppYonMiddleware, CppYonSocketCalls};
 use crate::yon::built_in_error::BuiltInError;
-use dyckr::plan::{ParameterSource, Route};
+use yckr_core::plan::{ParameterSource, Route};
 
 pub(crate) struct CppYonDispatcher;
 
@@ -84,7 +84,7 @@ impl CppYonDispatcher {
         arguments.join(", ")
     }
 
-    fn argument(index: usize, parameter: &dyckr::plan::RouteParameter) -> String {
+    fn argument(index: usize, parameter: &yckr_core::plan::RouteParameter) -> String {
         let read = format!("frame.argument<{}>({index})", parameter.type_text);
         let request = String::from("tachyon::yon::YonRequest::of(frame)");
         [read, request][usize::from(parameter.source == ParameterSource::Request)].clone()

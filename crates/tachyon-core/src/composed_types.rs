@@ -14,10 +14,10 @@ mod realm_types;
 use crate::Failure;
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;
-use dyckr::failure::diagnostic;
 use realm_types::RealmTypes;
 use std::io::ErrorKind;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ComposedTypes;

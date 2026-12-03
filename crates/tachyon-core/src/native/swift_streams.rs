@@ -2,9 +2,9 @@ use crate::Failure;
 use crate::behavior::HttpClientSource;
 use crate::events::{EventModule, EventStream, EventType};
 use crate::project::NativeCompanion;
-use dyckr::event_method::{EventMethod, EventParameter};
-use dyckr::sorted_json::SortedJson;
 use std::path::Path;
+use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct SwiftStreams {
     pub(super) module: Option<EventModule>,

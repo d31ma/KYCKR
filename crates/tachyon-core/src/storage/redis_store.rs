@@ -9,10 +9,10 @@ use tokio::sync::Mutex;
 
 use super::{ManagedStorage, failure, object_keys, text};
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use redis_channel::RedisChannel;
 use redis_reply::RedisReply;
 use redis_target::RedisTarget;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct RedisStore {
     target: RedisTarget,

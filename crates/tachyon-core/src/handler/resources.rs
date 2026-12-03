@@ -18,16 +18,16 @@ use super::process::HandlerCancellation;
 use super::topic_bus::TopicOutbox;
 use crate::Failure;
 use access::Access;
-use dyckr::failure::diagnostic;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
 use std::sync::Arc;
 use store_deadline::StoreDeadline;
-use tachyon_contracts::HandlerResources;
 use tokio::net::TcpListener;
 use tokio::process::Command;
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
+use yckr_contracts::HandlerResources;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct ResourceAccess {
     endpoint: String,

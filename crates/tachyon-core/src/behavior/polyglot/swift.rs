@@ -3,10 +3,10 @@ use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
 use swift_client_answer::SwiftClientAnswer;
+use yckr_core::sorted_json::SortedJson;
 
 mod swift_client_answer;
 
@@ -451,9 +451,9 @@ mod tests {
         std::fs::write(&path, emitted).expect("emitted Swift source");
         let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../scripts/behavior-native-runtime-test.mjs");
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.arg(script).arg("swift").arg("--emitted").arg(path);
-        let result = dyckr::node_driver::NodeDriver::run_within(
+        let result = yckr_core::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_mins(4),
         )

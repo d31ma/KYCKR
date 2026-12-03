@@ -2,8 +2,8 @@
 
 use super::kotlin_tests::kotlin_web_ready;
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use std::path::{Path, PathBuf};
+use yckr_core::node_driver::NodeDriver;
 
 struct KotlinHelpers;
 

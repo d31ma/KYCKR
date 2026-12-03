@@ -1,5 +1,5 @@
 use super::config::NativeApplication;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct WindowsWebEngineCheck;
 
@@ -17,7 +17,7 @@ mod tests {
     use super::WindowsWebEngineCheck;
     use crate::native::config::NativeApplication;
     use crate::native::system_version::SystemVersion;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn the_windows_host_checks_the_webview2_floor_before_it_opens_a_window() {

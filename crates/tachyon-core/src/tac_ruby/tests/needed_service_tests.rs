@@ -1,8 +1,8 @@
 use super::{Page, write};
 use crate::tac_ruby::{NeededServices, RubyWebServices};
 use crate::tac_web::{BuildJobs, WebLanguage};
-use dyckr::one_test_per_case;
 use std::path::Path;
+use yckr_core::one_test_per_case;
 
 struct NeededServicePage;
 

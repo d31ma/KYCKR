@@ -6,8 +6,8 @@ use super::repository_base::RepositoryBase;
 use crate::Failure;
 use crate::annotation_rules::Messages;
 use crate::behavior::HttpClientSource;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct ContractCheck<'a> {
     path: &'a Path,

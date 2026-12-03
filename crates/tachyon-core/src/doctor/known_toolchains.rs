@@ -86,7 +86,7 @@ impl KnownToolchains {
     }
 
     pub(super) fn binaryen() -> Toolchain {
-        let installed = dyckr::wasm_optimizer::WasmOptimizer::is_installed();
+        let installed = yckr_core::wasm_optimizer::WasmOptimizer::is_installed();
         Toolchain {
             requirement: String::from("smaller release WebAssembly"),
             command: String::from("wasm-opt"),
@@ -131,7 +131,7 @@ impl KnownToolchains {
         let has_library = library.is_some_and(|path| path.is_file());
         let state = match (
             has_library,
-            dyckr::wasm_optimizer::WasmOptimizer::is_installed(),
+            yckr_core::wasm_optimizer::WasmOptimizer::is_installed(),
         ) {
             (false, _) => ToolchainState::Missing,
             (true, false) => ToolchainState::Incomplete(String::from(
@@ -184,7 +184,7 @@ impl KnownToolchains {
         let compiler = compiler.to_string_lossy();
         let state = match (
             crate::native::SwiftWebServices::sdk_installed(),
-            dyckr::wasm_optimizer::WasmOptimizer::is_installed(),
+            yckr_core::wasm_optimizer::WasmOptimizer::is_installed(),
         ) {
             (false, _) => ToolchainState::Missing,
             (true, false) => ToolchainState::Incomplete(String::from(

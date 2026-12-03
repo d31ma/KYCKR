@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 use crate::support::one_test_per_case::one_test_per_case;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 fn bun_available() -> bool {
     std::process::Command::new("bun")
@@ -738,7 +738,7 @@ async fn a_dart_unit_reaches_the_services_its_service_injects() {
     assert_eq!(report.cases.len(), 2);
 }
 
-fn assert_javascript_report(response: tachyon_contracts::HandlerResponse) {
+fn assert_javascript_report(response: yckr_contracts::HandlerResponse) {
     assert!(response.error.is_none(), "{:?}", response.error);
     let body = response.body.expect("body").data;
     let value: serde_json::Value = serde_json::from_str(&body).expect("JSON report");
@@ -861,7 +861,7 @@ async fn a_lua_test_unit_runs_its_cases_through_the_supervisor() {
     );
 }
 
-fn assert_python_report(response: tachyon_contracts::HandlerResponse) {
+fn assert_python_report(response: yckr_contracts::HandlerResponse) {
     assert!(response.error.is_none(), "{:?}", response.error);
     let body = response.body.expect("body").data;
     let value: serde_json::Value = serde_json::from_str(&body).expect("JSON report");
@@ -878,7 +878,7 @@ fn assert_python_report(response: tachyon_contracts::HandlerResponse) {
     );
 }
 
-fn assert_java_report(response: tachyon_contracts::HandlerResponse) {
+fn assert_java_report(response: yckr_contracts::HandlerResponse) {
     assert!(response.error.is_none(), "{:?}", response.error);
     let body = response.body.expect("body").data;
     let value: serde_json::Value = serde_json::from_str(&body).expect("JSON report");

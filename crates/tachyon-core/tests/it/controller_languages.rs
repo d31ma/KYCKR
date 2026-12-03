@@ -3,10 +3,10 @@
 use crate::support::json_http::JsonHttp;
 use crate::support::program_probe::ProgramProbe;
 use std::path::Path;
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct OrderProject {
     extension: &'static str,

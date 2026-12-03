@@ -2,7 +2,7 @@ use super::SourceLocation;
 use crate::Failure;
 use serde::Serialize;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(in crate::server) struct DiagnosticEntry {
@@ -60,7 +60,7 @@ mod tests {
 
     use super::DiagnosticEntry;
     use crate::Failure;
-    use dyckr::failure::{diagnostic, source_span};
+    use yckr_core::failure::{diagnostic, source_span};
 
     #[test]
     fn entries_carry_the_message_the_line_and_the_help() {

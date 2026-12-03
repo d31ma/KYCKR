@@ -4,10 +4,10 @@ use crate::support::one_test_per_case::one_test_per_case;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, MigrationFix,
 };
+use yckr_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 
 struct OldMiddleware {
     extension: &'static str,

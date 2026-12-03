@@ -1,6 +1,6 @@
 use crate::route_types::{Model, ModelField, ModelTable, WebEventModels};
-use dyckr::unicode_name::UnicodeName;
 use std::fmt::Write as _;
+use yckr_core::unicode_name::UnicodeName;
 
 pub(super) struct KotlinModelReaders {
     reads: String,

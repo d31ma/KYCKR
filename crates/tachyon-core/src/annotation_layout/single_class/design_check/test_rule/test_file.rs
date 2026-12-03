@@ -8,8 +8,8 @@ use super::super::design_problem::DesignProblem;
 use super::super::design_rule::DesignRule;
 use super::test_language::TestLanguage;
 use crate::annotation_layout::ClassFileName;
-use dyckr::groovy_source::GroovySource;
 use std::path::Path;
+use yckr_core::groovy_source::GroovySource;
 
 pub(super) struct TestFile<'a> {
     pub(super) path: &'a str,

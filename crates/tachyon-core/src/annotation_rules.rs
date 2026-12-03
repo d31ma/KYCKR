@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::realm::{LANGUAGES, Realm, TAC, YON};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::realm::{LANGUAGES, Realm, TAC, YON};
 
 mod field_case;
 mod field_declaration;

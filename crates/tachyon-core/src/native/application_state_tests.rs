@@ -2,11 +2,11 @@
 
 use super::registry::NativeCompanionInput;
 use crate::project::NativeCompanion;
-use dyckr::node_driver::NodeDriver;
-use dyckr::web_event_sources::WebEventSources;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::Duration;
+use yckr_core::node_driver::NodeDriver;
+use yckr_core::web_event_sources::WebEventSources;
 
 struct ApplicationStateTests;
 
@@ -56,7 +56,7 @@ console.log(JSON.stringify({ heard, states }))
         let window = super::config::WindowConfiguration::default();
         std::fs::write(
             root.path().join("shim.js"),
-            super::host::native_shim(&window, tachyon_contracts::NativeTarget::Linux),
+            super::host::native_shim(&window, yckr_contracts::NativeTarget::Linux),
         )
         .expect("shim");
         std::fs::write(root.path().join("tac-web.js"), Self::RUNTIME).expect("runtime");

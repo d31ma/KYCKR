@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::events::{EventModule, EventStream, EventType};
 use crate::ruby_source::RubyNeeds;
-use dyckr::event_method::{EventMethod, EventParameter};
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RubyHeldStreams<'a> {
     module: &'a EventModule,

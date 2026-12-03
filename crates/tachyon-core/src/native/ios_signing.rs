@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct IosSigning {

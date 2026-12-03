@@ -1,8 +1,8 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::project::NativeCompanion;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct CsharpBrowserFactory;
 

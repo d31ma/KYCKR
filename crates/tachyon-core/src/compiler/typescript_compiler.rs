@@ -1,11 +1,11 @@
 use super::WebCompiler;
 use super::typescript_cache::TypeScriptCache;
 use crate::Failure;
-use dyckr::external_command::{ToolError, ToolOutput, run as run_tool};
-use dyckr::failure::diagnostic;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::external_command::{ToolError, ToolOutput, run as run_tool};
+use yckr_core::failure::diagnostic;
 
 #[cfg(test)]
 mod tests;

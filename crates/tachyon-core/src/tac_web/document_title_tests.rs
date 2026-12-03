@@ -139,8 +139,8 @@ console.log('document-title-plain-owner-lifecycle-qualified');
         let root = tempfile::tempdir().expect("fixture");
         let script = root.path().join("document-title.mjs");
         std::fs::write(&script, program).expect("program");
-        let output = dyckr::node_driver::NodeDriver::output_within(
-            dyckr::node_driver::NodeDriver::command().arg(script),
+        let output = yckr_core::node_driver::NodeDriver::output_within(
+            yckr_core::node_driver::NodeDriver::command().arg(script),
             Duration::from_secs(20),
         )
         .expect("supervised Node");

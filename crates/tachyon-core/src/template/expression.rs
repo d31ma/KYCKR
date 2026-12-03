@@ -1,9 +1,9 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Number, Value};
 use std::collections::BTreeMap;
 use std::str::FromStr;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) type Scope = BTreeMap<String, Value>;
 

@@ -2,7 +2,7 @@ use super::{BudgetLimit, LoadedFiles, RouteBudgetSettings, RouteRuntimes, RouteS
 use crate::Failure;
 use crate::tac_python::{RuntimeInventory, RuntimeProfile};
 use std::collections::{BTreeMap, BTreeSet};
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct PageBudget<'a> {
     settings: RouteBudgetSettings,

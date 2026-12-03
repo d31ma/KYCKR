@@ -1,8 +1,8 @@
 use super::ruby::RubyLowering;
 use super::{LuaBehaviorMethod, Method, Module, Prepared, render};
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct LuaBehaviorPlan {
     pub(crate) records: String,

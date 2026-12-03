@@ -334,7 +334,7 @@ impl Sample {
 
 #[test]
 fn every_registry_marker_has_exactly_one_rule() {
-    let registry: Vec<&str> = dyckr::framework_marker::framework_marker_names().collect();
+    let registry: Vec<&str> = yckr_core::framework_marker::framework_marker_names().collect();
     for name in &registry {
         let count = AnnotationRules::rules()
             .filter(|rule| rule.name == *name)
@@ -350,7 +350,7 @@ fn every_registry_marker_has_exactly_one_rule() {
         for realm in Sample::REALMS {
             for language in rule.languages(realm) {
                 assert!(
-                    dyckr::realm::LANGUAGES.contains(language),
+                    yckr_core::realm::LANGUAGES.contains(language),
                     "{} names the unknown language {language}",
                     rule.name
                 );
@@ -364,7 +364,7 @@ fn every_registry_marker_has_exactly_one_rule() {
 
 #[test]
 fn every_language_has_rules_in_some_realm() {
-    for language in dyckr::realm::LANGUAGES {
+    for language in yckr_core::realm::LANGUAGES {
         let used = AnnotationRules::rules().any(|rule| {
             Sample::REALMS
                 .iter()

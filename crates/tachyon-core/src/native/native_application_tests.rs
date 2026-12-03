@@ -2,8 +2,8 @@
 
 use super::registry::NativeCompanionInput;
 use crate::project::NativeCompanion;
-use dyckr::one_test_per_case;
 use std::path::{Path, PathBuf};
+use yckr_core::one_test_per_case;
 
 pub(super) struct ApplicationLifetimeTests;
 
@@ -119,7 +119,7 @@ fn request(owner: &str, operation: &str, method: &str) -> String {
 
 #[test]
 fn native_application_lifetime_is_located_and_target_scoped() {
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
     let path = Path::new("client/services/native/CollectorService.rs");
     let roles = crate::behavior::ServiceRoles::read(path, ApplicationLifetimeTests::COLLECTOR)
         .expect("roles");
@@ -276,7 +276,7 @@ fn an_application_lifetime_service_is_refused((path, source): (&str, &str)) {
     let application_provider = super::native_application_inputs::NativeApplicationInputs::provider(
         root.path(),
         service,
-        tachyon_contracts::NativeTarget::Macos,
+        yckr_contracts::NativeTarget::Macos,
         false,
     )
     .expect("provider check");

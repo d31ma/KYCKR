@@ -202,7 +202,7 @@ fn stage_reaching_companion(
     };
     let prelude = AndroidHostGenerator::kotlin_companion_prelude();
     let built_in =
-        dyckr::web_event_sources::WebEventSources::native_application_state("kt", &authored);
+        yckr_core::web_event_sources::WebEventSources::native_application_state("kt", &authored);
     let model_order = companions
         .first()
         .map(|first| super::kotlin_model_order::KotlinModelOrder::text(&first.snapshot_root))
@@ -363,7 +363,7 @@ tasks.withType<AbstractArchiveTask>().configureEach {{
         compile_sdk = AndroidHostGenerator::COMPILE_SDK,
         min_sdk = application
             .minimum_system
-            .floor(tachyon_contracts::NativeTarget::Android)
+            .floor(yckr_contracts::NativeTarget::Android)
             .major(),
         version = application.version,
         build = application.build,
@@ -664,10 +664,7 @@ impl AndroidHostGenerator {
 
     fn page_shim(application: &NativeApplication) -> String {
         [
-            super::host::native_shim(
-                &application.window,
-                tachyon_contracts::NativeTarget::Android,
-            ),
+            super::host::native_shim(&application.window, yckr_contracts::NativeTarget::Android),
             String::from(application.window.title_bar.mobile_page_script()),
             AndroidFilePicker::page_script(&application.native_capabilities),
             String::from(application.media.page_script()),
@@ -1575,7 +1572,7 @@ mod tests {
         let source = catalog_java_source(false);
         let shim = crate::native::host::native_shim(
             &application().window,
-            tachyon_contracts::NativeTarget::Android,
+            yckr_contracts::NativeTarget::Android,
         );
         let written = format!(
             "{shim}{}{}",
@@ -1781,7 +1778,7 @@ mod tests {
 
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
-            tachyon_contracts::NativeTarget::Android,
+            yckr_contracts::NativeTarget::Android,
             crate::native::system_version::SystemVersion::new(30, 0),
         );
         let raised_gradle = app_gradle(

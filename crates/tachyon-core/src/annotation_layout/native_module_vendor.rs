@@ -1,7 +1,7 @@
 use super::NativePackageFolder;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

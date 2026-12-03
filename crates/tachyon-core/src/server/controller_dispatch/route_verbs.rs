@@ -1,6 +1,6 @@
-use dyckr::plan::Route;
-use dyckr::routing::RouteMethod;
-use tachyon_contracts::HttpMethod;
+use yckr_contracts::HttpMethod;
+use yckr_core::plan::Route;
+use yckr_core::routing::RouteMethod;
 
 pub(in crate::server) struct RouteVerbs;
 

@@ -8,9 +8,9 @@ pub use warm_settings::WarmSettings;
 use super::readiness::YonLanguage;
 use crate::Failure;
 use crate::handler::HandlerLanguage;
-use dyckr::failure::diagnostic;
 use environment_names::EnvironmentNames;
 use std::ffi::{OsStr, OsString};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum YonIsolationPolicy {
@@ -467,7 +467,7 @@ mod tests {
         use crate::{
             HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
         };
-        use tachyon_contracts::{HandlerRequest, HttpMethod};
+        use yckr_contracts::{HandlerRequest, HttpMethod};
 
         let directory = tempfile::tempdir().expect("temporary directory");
         let workers = directory.path().join("server/workers");
@@ -514,16 +514,16 @@ mod tests {
     #[cfg(unix)]
     fn framed_driver_script(request_length: usize) -> String {
         use std::fmt::Write as _;
-        use tachyon_contracts::{HandlerBody, HandlerBodyEncoding};
+        use yckr_contracts::{HandlerBody, HandlerBodyEncoding};
 
         let body = HandlerBody {
             encoding: HandlerBodyEncoding::Utf8,
             data: String::from("isolated"),
         };
-        let response = tachyon_contracts::HandlerResponse::success(
+        let response = yckr_contracts::HandlerResponse::success(
             String::from("firecracker_test"),
             200,
-            tachyon_contracts::HandlerHeaders::new(),
+            yckr_contracts::HandlerHeaders::new(),
             body,
         );
         let response_bytes = serde_json::to_vec(&response).expect("response JSON");
@@ -572,7 +572,7 @@ mod tests {
         use crate::{
             HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
         };
-        use tachyon_contracts::{HandlerRequest, HttpMethod};
+        use yckr_contracts::{HandlerRequest, HttpMethod};
 
         let directory = tempfile::tempdir().expect("temporary directory");
         write_gateway_caller(directory.path());
@@ -616,7 +616,7 @@ mod tests {
         use crate::{
             HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
         };
-        use tachyon_contracts::{HandlerRequest, HttpMethod};
+        use yckr_contracts::{HandlerRequest, HttpMethod};
 
         let directory = tempfile::tempdir().expect("temporary directory");
         let marker = directory.path().join("driver-invoked");

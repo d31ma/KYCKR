@@ -116,14 +116,14 @@ mod tests {
         ];
         for (extension, text) in written {
             assert_eq!(
-                dyckr::identifier::class_reference(extension, text),
+                yckr_core::identifier::class_reference(extension, text),
                 Some("Order"),
                 "{extension} {text}"
             );
         }
         for (extension, text) in [("js", "\"Order\""), ("ts", "Order.class"), ("py", "{}")] {
             assert_eq!(
-                dyckr::identifier::class_reference(extension, text),
+                yckr_core::identifier::class_reference(extension, text),
                 None,
                 "{extension} {text}"
             );

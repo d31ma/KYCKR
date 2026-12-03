@@ -1,8 +1,8 @@
 use super::dynamic::SocketCalls;
 use super::route_calls::RouteCalls;
-use dyckr::plan::{Plan, Provider, Route, Scope};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use yckr_core::plan::{Plan, Provider, Route, Scope};
 
 pub(crate) fn lower(extension: &str, stripped: &str, plan: &Plan) -> Result<String, String> {
     let controller = provider_index(plan, &plan.controller)?;
@@ -24,7 +24,7 @@ pub(crate) fn socket(
     extension: &str,
     stripped: &str,
     plan: &Plan,
-    methods: &dyckr::plan::SocketMethods,
+    methods: &yckr_core::plan::SocketMethods,
 ) -> Result<String, String> {
     let controller = provider_index(plan, &plan.controller)?;
     let dependencies = dependency_indices(plan)?;
@@ -54,7 +54,7 @@ fn dart_socket(
     plan: &Plan,
     dependencies: &[Vec<usize>],
     controller: usize,
-    methods: &dyckr::plan::SocketMethods,
+    methods: &yckr_core::plan::SocketMethods,
 ) -> String {
     let target = &plan.controller;
     let mut generated = dart_providers(plan, dependencies);
@@ -115,7 +115,7 @@ fn rust_socket(
     plan: &Plan,
     dependencies: &[Vec<usize>],
     controller: usize,
-    methods: &dyckr::plan::SocketMethods,
+    methods: &yckr_core::plan::SocketMethods,
 ) -> String {
     let target = &plan.controller;
     let mut generated = rust_providers(plan, dependencies);
@@ -171,7 +171,7 @@ fn csharp_socket(
     plan: &Plan,
     dependencies: &[Vec<usize>],
     controller: usize,
-    methods: &dyckr::plan::SocketMethods,
+    methods: &yckr_core::plan::SocketMethods,
 ) -> String {
     let target = &plan.controller;
     let mut generated = managed_providers("cs", plan, dependencies);
@@ -224,7 +224,7 @@ fn kotlin_socket(
     plan: &Plan,
     dependencies: &[Vec<usize>],
     controller: usize,
-    methods: &dyckr::plan::SocketMethods,
+    methods: &yckr_core::plan::SocketMethods,
 ) -> String {
     let target = &plan.controller;
     let mut generated = kotlin_providers(plan, dependencies);
@@ -277,7 +277,7 @@ fn java_socket(
     plan: &Plan,
     dependencies: &[Vec<usize>],
     controller: usize,
-    methods: &dyckr::plan::SocketMethods,
+    methods: &yckr_core::plan::SocketMethods,
 ) -> String {
     let target = &plan.controller;
     let mut generated = managed_providers("java", plan, dependencies);
@@ -954,7 +954,7 @@ fn rust_resolver(
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use dyckr::plan::{Role, Route};
+    use yckr_core::plan::{Role, Route};
 
     fn provider(name: &str, role: Role, scope: Scope, dependencies: &[&str]) -> Provider {
         Provider {
@@ -1205,11 +1205,11 @@ mod tests {
     fn a_go_container_assigns_injected_fields_and_answers_route_results() {
         let mut plan = plan();
         plan.providers[0].injections = vec![
-            dyckr::plan::Injection {
+            yckr_core::plan::Injection {
                 field: "store".into(),
                 pointer: true,
             },
-            dyckr::plan::Injection {
+            yckr_core::plan::Injection {
                 field: "fresh".into(),
                 pointer: false,
             },

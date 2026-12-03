@@ -317,7 +317,7 @@ fn names_a_model(language: &str, type_text: &str) -> bool {
         .next()
         .is_some_and(|first| first.is_ascii_uppercase());
     capitalized
-        && dyckr::identifier::identifier(name)
+        && yckr_core::identifier::identifier(name)
         && !MappingLimits::JSON_TYPE_NAMES.contains(&name)
 }
 

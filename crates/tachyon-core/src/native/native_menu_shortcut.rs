@@ -51,7 +51,7 @@ impl NativeMenuShortcut {
 
     pub(super) fn require_desktop_available(
         &self,
-        target: tachyon_contracts::NativeTarget,
+        target: yckr_contracts::NativeTarget,
     ) -> Result<(), Failure> {
         let identity = self.desktop_identity();
         let reserved = Self::reserved_on(target).contains(&identity.as_str());
@@ -69,8 +69,8 @@ impl NativeMenuShortcut {
         }
     }
 
-    fn reserved_on(target: tachyon_contracts::NativeTarget) -> Vec<&'static str> {
-        let extra: &[&'static str] = if target == tachyon_contracts::NativeTarget::Windows {
+    fn reserved_on(target: yckr_contracts::NativeTarget) -> Vec<&'static str> {
+        let extra: &[&'static str] = if target == yckr_contracts::NativeTarget::Windows {
             &Self::WINDOWS_RESERVED
         } else {
             &[]

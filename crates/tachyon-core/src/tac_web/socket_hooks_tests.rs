@@ -251,7 +251,7 @@ impl JavaScriptHooks {
 
 #[test]
 fn a_javascript_service_hears_its_socket_and_runs_its_every_method() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }

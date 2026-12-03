@@ -1,10 +1,10 @@
 use super::{CaptureProblem, EntryMetadata};
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt as _};
 use cap_std::fs::{Dir, Metadata, OpenOptions};
-use dyckr::portable_path::PortablePath;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug)]
 pub(super) struct CapturedFile {

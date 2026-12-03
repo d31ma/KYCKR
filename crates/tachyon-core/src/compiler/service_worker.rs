@@ -1,13 +1,13 @@
 use super::WebCompiler;
 use super::content_digest::ContentDigest;
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::portable_path::PortablePath;
-use dyckr::routing::MountPath;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_core::routing::MountPath;
 
 pub(super) struct ServiceWorker;
 

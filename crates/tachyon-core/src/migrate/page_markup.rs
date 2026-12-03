@@ -5,7 +5,7 @@ use crate::template::ComponentRegistry;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct PageMarkup;
 

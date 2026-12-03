@@ -3,9 +3,9 @@ use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
 use super::{Edit, Method, Module, Type, render};
 use crate::go_source::GoFile;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::sorted_json::SortedJson;
 
 struct GoNames;
 

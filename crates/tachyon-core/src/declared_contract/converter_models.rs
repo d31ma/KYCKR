@@ -2,10 +2,10 @@ use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
 use super::contract_member::ContractMember;
 use crate::behavior::HttpClientSource;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct ConverterModels<'a> {
     form: ContractForm,

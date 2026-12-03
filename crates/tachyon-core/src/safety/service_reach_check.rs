@@ -1,7 +1,7 @@
 use super::{CodeText, NetworkRefusal, SafetyUtils};
 use std::ops::Range;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct ServiceReachCheck;
 

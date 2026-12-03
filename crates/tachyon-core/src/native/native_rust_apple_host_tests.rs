@@ -74,10 +74,13 @@ struct ApplePlatformMain {
     }
 
     async fn run(mut command: tokio::process::Command, label: &str) -> String {
-        let output =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(3), 262_144)
-                .await
-                .expect(label);
+        let output = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_mins(3),
+            262_144,
+        )
+        .await
+        .expect(label);
         let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
         assert!(
             output.status.success(),

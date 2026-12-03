@@ -1,9 +1,9 @@
 use super::{EventModule, Plan, Write, index, quote};
 use crate::events::{EventListener, EventType};
 use crate::yon::route_calls::RouteCalls;
-use dyckr::event_method::{EventMethod, EventParameter};
-use dyckr::plan::Route;
-use dyckr::sorted_json::SortedJson;
+use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::plan::Route;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn lower(extension: &str, plan: &Plan, events: &EventModule) -> Result<String, String> {
     match extension {
@@ -945,7 +945,7 @@ fn rust_provider_getter(
     out: &mut String,
     plan: &Plan,
     i: usize,
-    provider: &dyckr::plan::Provider,
+    provider: &yckr_core::plan::Provider,
 ) -> Result<(), String> {
     let _ = writeln!(
         out,
@@ -1117,7 +1117,7 @@ fn go_provider_getter(
     out: &mut String,
     plan: &Plan,
     i: usize,
-    provider: &dyckr::plan::Provider,
+    provider: &yckr_core::plan::Provider,
 ) -> Result<(), String> {
     let name = &provider.name;
     let _ = writeln!(

@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::{CppFile, CppMemberKind, CppService};
-use dyckr::one_test_per_case;
 use std::path::Path;
+use yckr_core::one_test_per_case;
 
 struct Sources;
 

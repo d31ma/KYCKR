@@ -38,8 +38,8 @@ impl HandlerNode {
         &self.source
     }
 
-    pub(super) fn manifest_handler(&self) -> tachyon_contracts::RouteHandler {
-        tachyon_contracts::RouteHandler {
+    pub(super) fn manifest_handler(&self) -> yckr_contracts::RouteHandler {
+        yckr_contracts::RouteHandler {
             source: self.source_path.clone(),
             language: String::from(self.language.name()),
             runtime: String::from(self.language.adapter()),

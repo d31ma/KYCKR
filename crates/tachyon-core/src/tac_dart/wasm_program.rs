@@ -1,8 +1,8 @@
 use super::failure;
 use crate::Failure;
-use dyckr::external_command::{ToolOutput, run as run_tool};
 use std::path::Path;
 use std::time::Duration;
+use yckr_core::external_command::{ToolOutput, run as run_tool};
 
 pub(super) struct WasmProgram {
     binary: Vec<u8>,

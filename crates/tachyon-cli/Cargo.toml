@@ -16,9 +16,9 @@ path = "src/main.rs"
 [dependencies]
 clap = { version = "4.6.4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
 serde_json.workspace = true
-tachyon-contracts = { path = "../../../DYCKR/crates/tachyon-contracts" }
+yckr-contracts = { path = "../../../DYCKR/crates/yckr-contracts" }
 tachyon-core.workspace = true
-tachyon-diagnostics = { path = "../../../DYCKR/crates/tachyon-diagnostics" }
+yckr-diagnostics = { path = "../../../DYCKR/crates/yckr-diagnostics" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync"] }
 
 [features]

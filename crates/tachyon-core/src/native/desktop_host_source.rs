@@ -7,7 +7,7 @@ pub(super) struct DesktopHostSource {
     pub(super) tray: &'static str,
     pub(super) quit: &'static str,
     pub(super) mnemonic: char,
-    pub(super) target: tachyon_contracts::NativeTarget,
+    pub(super) target: yckr_contracts::NativeTarget,
 }
 
 impl DesktopHostSource {

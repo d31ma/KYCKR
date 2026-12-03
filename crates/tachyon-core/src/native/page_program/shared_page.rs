@@ -86,11 +86,11 @@ impl<'page> SharedPage<'page> {
     }
 
     fn conflicting_source(path: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             Self::FAILURE_CODE,
             Self::CONFLICT,
             None,
-            dyckr::failure::source_span(path, 0, 1),
+            yckr_core::failure::source_span(path, 0, 1),
         ))
     }
 }

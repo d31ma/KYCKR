@@ -2,9 +2,9 @@ use super::{LuaModels, LuaSource};
 use crate::events::{EventListener, EventModule, EventType};
 use crate::route_types::TypeText;
 use crate::yon::route_calls::RouteCalls;
-use dyckr::event_method::{EventMethod, EventParameter};
-use dyckr::plan::Plan;
 use std::fmt::Write as _;
+use yckr_core::event_method::{EventMethod, EventParameter};
+use yckr_core::plan::Plan;
 
 pub(super) struct LuaEvents<'p> {
     plan: &'p Plan,

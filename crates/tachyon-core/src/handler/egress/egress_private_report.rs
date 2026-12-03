@@ -1,7 +1,7 @@
-use dyckr::sorted_json::SortedJson;
 use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::Mutex;
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Debug, Default)]
 pub(super) struct EgressPrivateReport {

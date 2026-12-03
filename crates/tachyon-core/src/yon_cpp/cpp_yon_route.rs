@@ -1,10 +1,10 @@
 use super::{CppYonAccess, CppYonController, CppYonParameter, CppYonPath, CppYonStatus};
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember};
-use dyckr::plan::{ParameterSource, Route};
-use dyckr::route_access::RouteAccess;
-use dyckr::routing::RoutePath;
 use std::path::Path;
+use yckr_core::plan::{ParameterSource, Route};
+use yckr_core::route_access::RouteAccess;
+use yckr_core::routing::RoutePath;
 
 pub(crate) struct CppYonRoute<'a> {
     path: &'a Path,

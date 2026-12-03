@@ -3,10 +3,10 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, MigrationFix,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 use crate::support::authored_behaviors;
 

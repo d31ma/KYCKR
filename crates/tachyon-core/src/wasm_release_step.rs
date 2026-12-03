@@ -1,6 +1,6 @@
 use crate::wasm_release_note::WasmReleaseNote;
-use dyckr::wasm_optimizer::WasmOptimizer;
 use std::path::Path;
+use yckr_core::wasm_optimizer::WasmOptimizer;
 
 pub(crate) struct WasmReleaseStep {
     profile: crate::BuildProfile,

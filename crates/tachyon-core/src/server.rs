@@ -94,7 +94,6 @@ use cross_origin::CrossOrigin;
 use diagnostic_entry::DiagnosticEntry;
 use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
-use dyckr::failure::diagnostic;
 use error_page::ErrorPage;
 use event_stream::EventStream;
 use forwarded_headers::ForwardedHeaders;
@@ -137,6 +136,7 @@ use topic_tailer::TopicTailer;
 use watch_task::WatchTask;
 use watch_wait::WatchWait;
 use worker_runner::WorkerRunner;
+use yckr_core::failure::diagnostic;
 
 pub struct DevServer {
     listener: Option<TcpListener>,
@@ -546,7 +546,6 @@ mod tests {
     use crate::{Failure, Project, ProjectDiscovery};
     use axum::body::{Body, Bytes, to_bytes};
     use axum::http::{Request, StatusCode};
-    use dyckr::failure::diagnostic;
     use sha2::{Digest, Sha256};
     use std::fs;
     use std::io::Write as _;
@@ -558,6 +557,7 @@ mod tests {
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
     use tower_http::services::ServeDir;
+    use yckr_core::failure::diagnostic;
 
     fn topic_project(root: &Path) -> Arc<cap_std::fs::Dir> {
         Arc::new(
@@ -1366,10 +1366,10 @@ mod tests {
         .expect("handler");
         let source =
             crate::handler::HandlerSource::discover(root.path(), relative).expect("source");
-        let request = tachyon_contracts::HandlerRequest::route(
+        let request = yckr_contracts::HandlerRequest::route(
             "0ABC123DEFG",
             "/items/{id}",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
         let failure = Failure::one(diagnostic(2110, "secret-canary", None, None));
         let event = InvocationLog::handler_failure_event("handler", &request, &source, &failure);

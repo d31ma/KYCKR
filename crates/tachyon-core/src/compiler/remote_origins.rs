@@ -87,16 +87,18 @@ impl RemoteOrigins {
             return Ok(());
         }
         let written = super::portable_path(file.strip_prefix(root).unwrap_or(file));
-        Err(dyckr::failure::Failure::one(dyckr::failure::diagnostic(
-            1308,
-            format!(
-                "{written} names origin \"{name}\", but client/manifest.json has no tac.yon.origins.{name}."
+        Err(yckr_core::failure::Failure::one(
+            yckr_core::failure::diagnostic(
+                1308,
+                format!(
+                    "{written} names origin \"{name}\", but client/manifest.json has no tac.yon.origins.{name}."
+                ),
+                Some(format!(
+                    "Add the origin and its host, for example {{\"tac\": {{\"yon\": {{\"origins\": {{\"{name}\": \"https://rt.example.com\"}}}}, \"outgoing\": {{\"hosts\": [\"rt.example.com\"]}}}}}}."
+                )),
+                None,
             ),
-            Some(format!(
-                "Add the origin and its host, for example {{\"tac\": {{\"yon\": {{\"origins\": {{\"{name}\": \"https://rt.example.com\"}}}}, \"outgoing\": {{\"hosts\": [\"rt.example.com\"]}}}}}}."
-            )),
-            None,
-        )))
+        ))
     }
 }
 

@@ -36,7 +36,7 @@ impl CsharpModelType {
             !Self::is_foreign(kind),
             !Self::SCALARS.contains(&kind),
             !Self::names_runtime(kind),
-            !dyckr::web_api_clients::WebApiClients::is_client_type(kind),
+            !yckr_core::web_api_clients::WebApiClients::is_client_type(kind),
         ];
         checks == [true; 4]
     }

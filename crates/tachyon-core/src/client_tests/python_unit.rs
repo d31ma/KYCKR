@@ -1,9 +1,9 @@
 use super::{fail, stage_failure};
 use crate::Failure;
-use dyckr::external_command::ToolOutput;
 use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
+use yckr_core::external_command::ToolOutput;
 
 pub(super) struct PythonUnit;
 
@@ -54,7 +54,7 @@ impl PythonUnit {
     fn execute(directory: &Path, portable: &str) -> Result<String, Failure> {
         let mut command = Self::command(directory);
         let output =
-            dyckr::external_command::run_sync(&mut command, Self::TIMEOUT, Self::OUTPUT_LIMIT)
+            yckr_core::external_command::run_sync(&mut command, Self::TIMEOUT, Self::OUTPUT_LIMIT)
                 .map_err(|error| {
                     fail(
                         portable,

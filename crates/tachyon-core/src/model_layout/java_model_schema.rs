@@ -13,7 +13,7 @@ impl JavaModelSchema {
         code.text.match_indices('@').find_map(|(at, _)| {
             let name = Piece::last_segment(code.from(at + 1).path());
             let refused = [
-                dyckr::framework_marker::is_framework_marker(name),
+                yckr_core::framework_marker::is_framework_marker(name),
                 !allowed.contains(&name),
             ] == [true, true];
             refused.then_some(code.at + at)

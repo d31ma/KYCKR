@@ -1,6 +1,6 @@
 use crate::handler::frame::FramePrefix;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum SocketInput {

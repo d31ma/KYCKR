@@ -6,10 +6,10 @@ use crate::Failure;
 use crate::handler::OwnedSourceRoot;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
-use dyckr::failure::diagnostic;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProjectDiscovery;

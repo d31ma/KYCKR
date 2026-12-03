@@ -4,12 +4,12 @@ use crate::support::yon_layout;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     TopicDeliveries,
 };
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 struct TopicFixture;
 

@@ -1,11 +1,11 @@
 use super::{HandlerNode, ViewKind, ViewSource};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::plan::Route;
-use dyckr::routing::{RouteMethod, RoutePath};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::{HttpMethod, RouteContext, RouteEntry, RouteKind};
+use yckr_contracts::{HttpMethod, RouteContext, RouteEntry, RouteKind};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::plan::Route;
+use yckr_core::routing::{RouteMethod, RoutePath};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RouteNode {

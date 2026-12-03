@@ -3,11 +3,11 @@ use super::{
     CppLowering, CppModel, CppPrelude, CppService, CppServiceGraph, CppSetup, CppStore,
 };
 use crate::Failure;
-use dyckr::realm::Realm;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::realm::Realm;
 
 pub(crate) struct CppProgram {
     models: Vec<CppModel>,
@@ -230,7 +230,7 @@ impl CppProgram {
 
     fn web_events(written: &[CppModel]) -> Result<Vec<CppModel>, Failure> {
         let names: Vec<&str> = written.iter().map(CppModel::name).collect();
-        dyckr::web_event_sources::WebEventSources::cpp()
+        yckr_core::web_event_sources::WebEventSources::cpp()
             .into_iter()
             .filter(|(name, _)| !names.contains(&name.as_str()))
             .map(|(name, source)| CppModel::read(&Self::web_event_path(&name), &source))

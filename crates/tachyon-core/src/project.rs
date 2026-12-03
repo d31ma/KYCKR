@@ -58,9 +58,9 @@ pub struct Project {
     capability: Arc<Dir>,
     middleware: Option<HandlerSource>,
     identity: Option<HandlerSource>,
-    topics: dyckr::topic_table::TopicTable,
+    topics: yckr_core::topic_table::TopicTable,
     workers: Vec<ScheduledWorker>,
-    mount: dyckr::routing::MountPath,
+    mount: yckr_core::routing::MountPath,
 }
 
 impl PartialEq for Project {
@@ -100,7 +100,7 @@ impl Project {
         self.identity.as_ref()
     }
 
-    pub(crate) fn topics(&self) -> &dyckr::topic_table::TopicTable {
+    pub(crate) fn topics(&self) -> &yckr_core::topic_table::TopicTable {
         &self.topics
     }
 
@@ -108,7 +108,7 @@ impl Project {
         &self.workers
     }
 
-    pub(crate) const fn mount(&self) -> &dyckr::routing::MountPath {
+    pub(crate) const fn mount(&self) -> &yckr_core::routing::MountPath {
         &self.mount
     }
 
@@ -454,7 +454,7 @@ mod tests {
         use cap_std::ambient_authority;
         use cap_std::fs::Dir;
         use std::os::unix::fs::symlink;
-        use tachyon_contracts::{HandlerRequest, HttpMethod};
+        use yckr_contracts::{HandlerRequest, HttpMethod};
 
         let workspace = tempfile::tempdir().expect("workspace");
         let root = workspace.path().join("project");
@@ -671,9 +671,9 @@ mod tests {
         );
 
         let manifest = project.route_graph().manifest();
-        assert_eq!(manifest.routes[0].kind, tachyon_contracts::RouteKind::Api);
+        assert_eq!(manifest.routes[0].kind, yckr_contracts::RouteKind::Api);
         assert_eq!(manifest.routes[0].methods.len(), 3);
-        assert_eq!(manifest.routes[1].kind, tachyon_contracts::RouteKind::Page);
+        assert_eq!(manifest.routes[1].kind, yckr_contracts::RouteKind::Page);
         assert_eq!(manifest.routes[1].methods.len(), 4);
         assert_eq!(manifest.routes[1].handlers[0].runtime, "python.v1");
     }

@@ -1,7 +1,7 @@
 use super::LuaLowering;
 use crate::behavior::UnitTable;
-use dyckr::sorted_json::SortedJson;
 use std::fmt::Write as _;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct LuaTestUnit<'u> {
     unit: &'u UnitTable,

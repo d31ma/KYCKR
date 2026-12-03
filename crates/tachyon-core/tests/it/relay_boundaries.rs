@@ -3,11 +3,11 @@
 use std::fs;
 use std::path::Path;
 use std::time::{Duration, Instant};
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     ApplicationConfig, EnvironmentPolicy, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct Delegate;
 
@@ -405,7 +405,7 @@ fn loaded_timing_options() -> HandlerSupervisorOptions {
     }
 }
 
-fn body(response: &tachyon_contracts::HandlerResponse) -> serde_json::Value {
+fn body(response: &yckr_contracts::HandlerResponse) -> serde_json::Value {
     let data = &response.body.as_ref().expect("response body").data;
     serde_json::from_str(data).expect("JSON body")
 }

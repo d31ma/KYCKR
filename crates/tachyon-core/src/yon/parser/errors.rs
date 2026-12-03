@@ -4,8 +4,8 @@ use super::{
 };
 use crate::Failure;
 use crate::yon::built_in_error::BuiltInError;
-use dyckr::plan::{ErrorMethod, Role};
 use std::collections::BTreeSet;
+use yckr_core::plan::{ErrorMethod, Role};
 
 pub(super) fn is_method(declaration: &Declaration) -> bool {
     declaration

@@ -1,11 +1,11 @@
 use crate::Failure;
 use crate::safety::NetworkRefusal;
-use dyckr::failure::{diagnostic, source_span};
 use interop_finder::InteropFinder;
 use interop_rules::InteropRules;
 use std::ops::Range;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 mod browser_provider;
 mod browser_providers;

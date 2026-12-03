@@ -3,7 +3,7 @@
 use super::DevelopmentOrigin;
 use super::compiler::{NativeBuildOptions, NativeCompiler};
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct DevelopmentPreviewProject;
 

@@ -1,8 +1,8 @@
 use super::{EnvironmentPolicy, HandlerRuntimePrograms};
 use crate::Failure;
 use crate::handler::YonIsolationPolicy;
-use dyckr::failure::diagnostic;
 use std::time::Duration;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HandlerSupervisorOptions {

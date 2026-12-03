@@ -2,9 +2,9 @@ use super::{
     after_declaration_keyword, class_body_named, closing_parenthesis, rust_field_declarations,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 pub(crate) struct KotlinHeader;
 

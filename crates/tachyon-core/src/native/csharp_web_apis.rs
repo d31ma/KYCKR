@@ -1,5 +1,5 @@
 use super::file_picker_sources::FilePickerSources;
-use dyckr::web_event_sources::WebEventSources;
+use yckr_core::web_event_sources::WebEventSources;
 
 pub(crate) struct CsharpWebApis;
 

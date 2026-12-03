@@ -2,7 +2,7 @@ use super::yon_reach::YonReach;
 use crate::ProjectDiscovery;
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 fn write(root: &Path, relative: &str, contents: &str) {
     let path = root.join(relative);

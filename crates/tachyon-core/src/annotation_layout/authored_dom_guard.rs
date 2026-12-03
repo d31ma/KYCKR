@@ -1,7 +1,7 @@
 use crate::Failure;
 use dom_scan::DomScan;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 mod dom_bindings;
 mod dom_expression;
