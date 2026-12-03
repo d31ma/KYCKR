@@ -270,13 +270,13 @@ client/models/Invoice.js	/**\n * @typedef {Object} Invoice\n * @property {intege
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\napplicationEventPublisher;\ncount = 0;\n_seen = 0;\nbump() { this.count += 1; /** @type {Counter} */ const counter = { value: this.count }; this.applicationEventPublisher.publishEvent(counter, true); }\n/**\n * @param {Counter} counter\n * @returns {Invoice}\n */\n@OnEvent({"condition":"value.value >= 0"})\n@Order(2)\nchanged(counter) { this._seen = counter.value; return { value: counter.value }; }\n/** @param {Invoice} invoice */\n@OnEvent\ninvoiced(invoice) { this._seen = invoice.value; }\n/** @param {Counter} counter */\n@OnEvent\n@InBackground()\nasync audit(counter) { this._seen = counter.value; }\n}
 EOF
 
-  check_message "string event names are refused with a migrate hint" "KY1308" "OnEvent takes no event names" <<EOF
+  check_message "string event names are refused with a migrate hint" "YC1308" "OnEvent takes no event names" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\n_seen = 0;\n@OnEvent({"event":"counter"})\nchanged(value) { this._seen = value; }\n}
 EOF
 
-  check "retired EventPublisher marker in a service" "KY1308" <<EOF
+  check "retired EventPublisher marker in a service" "YC1308" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\ncount = 0;\n@EventPublisher({"event":"counter"})\nbump() { this.count += 1; return this.count; }\n}
@@ -487,7 +487,7 @@ server/models/Invoice.js	/**\n * @typedef {Object} Invoice\n * @property {intege
 server/services/ProductsService.js	@Service()\n@NeedsAll()\nclass ProductsService {\napplicationEventPublisher;\n_seen = 0;\nall() { /** @type {OrderPlaced} */ const order = { total: 12 }; this.applicationEventPublisher.publishEvent(order, true); return this._seen; }\n/**\n * @param {OrderPlaced} order\n * @returns {Invoice}\n */\n@OnEvent({"condition":"value.total >= 10"})\n@Order(2)\nrecord(order) { this._seen = order.total; return { total: 0 }; }\n/** @param {Invoice} invoice */\n@OnEvent\ninvoiced(invoice) { this._seen = invoice.total; }\n/** @param {OrderPlaced} order */\n@OnEvent\n@InBackground()\nasync audit(order) { this._seen = order.total; }\n}
 EOF
 
-  check "retired EventPublisher marker in a Yon service" "KY1308" <<EOF
+  check "retired EventPublisher marker in a Yon service" "YC1308" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\n@EventPublisher({"event":"order.placed"})\nplace() { return 1 }\n}
 EOF
