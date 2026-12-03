@@ -1,7 +1,7 @@
 [
   {
     "question": "What do I install?",
-    "answer": "The ty binary, and the toolchains of the languages you use."
+    "answer": "The yckr binary, and the toolchains of the languages you use."
   },
   {
     "question": "Is there a configuration file?",

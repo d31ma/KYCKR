@@ -2,9 +2,10 @@ Options every command understands
 
   --diagnostic-format human|json   machine-readable diagnostics on stderr
   -v, --version                    the product version
-  ty <command> --help              the options of one command
+  yckr --kw <command> --help       the options of one frontend command
+  yckr --k <command> --help        the options of one backend command
 
-ty init [directory]                 asks questions in a terminal; each one is also an option
+yckr --kw init [directory]                 asks questions in a terminal; each one is also an option
   --name <name>                    the app name (alias --app-name; TAC_APP_NAME also works)
   --realm client|server|both       the parts to create (both)
   --tac <l>[,<l>]                  js, ts, dart, rs, cs, fs, go, rb, lua, cpp, swift, kt, java,
@@ -19,12 +20,13 @@ ty init [directory]                 asks questions in a terminal; each one is al
   --interactive                    ask even when the input is not a terminal
   --skip-tools                     do not check or install tools
 
-ty add language client|server <l>  add a language with its example and test
-ty add target <t>                  add a build target and check its tools
-ty add feature <f>                 add an example with its tests
+yckr --kw add language client <l>   add a language with its example and test
+yckr --kw add language server <l>  add a language with its example and test
+yckr --kw add target <t>              add a build target and check its tools
+yckr --kw add feature <f>           add an example with its tests
   --project <dir>, -y/--yes, --skip-tools
 
-ty preview [project]                development server for Tac and Yon (port 3000)
+yckr --kw preview [project]          development frontend for Tac (port 3000)
   --static                         serve existing files; no build, no Yon
   --watch                          rebuild the selected target on change
                                    (alias --bundle-watch)
@@ -35,19 +37,21 @@ ty preview [project]                development server for Tac and Yon (port 300
                                    binds 127.0.0.1)
   --port <port>                    0 picks a free port
   --allow-non-loopback             allow an address outside this machine
-  --no-self-restart                keep the old ty running when the ty file changes
+  --no-self-restart                keep the old yckr running when the yckr file changes
 
-ty serve [project]                  compatibility development server (alias ty dev;
-                                   port 8080)
+yckr --kw serve [project]            frontend development server (port 8080)
+yckr --k serve [project]             backend server (a free port unless --port)
   --no-watch                       do not rebuild on change
   --no-bundle                      serve the existing bundle as is
-  --no-self-restart                keep the old ty running when the ty file changes
+  --no-self-restart                keep the old yckr running when the yckr file changes
   --host, --port, --allow-non-loopback, --out-dir (dist/web)
 
-ty start [project]                  serve a built bundle; never builds (port 8080)
+yckr --kw start [project]            serve a built bundle; never builds (port 8080)
+  --backend <url>, --key-file <file>  the running backend to link to (both required)
+yckr --k serve --production --key-file <file>  the backend that yckr --kw start links to
   --host, --port, --allow-non-loopback, --out-dir (dist/web)
 
-ty bundle [project]                 the release build
+yckr --kw bundle [project]              the release build
   --target <t>[,<t>]|all           web, macos, ios, android, linux, windows
                                    (alias --targets)
   --native                         stage one native host, skip the packager
@@ -61,34 +65,37 @@ ty bundle [project]                 the release build
   --no-incremental                 disable verified incremental route reuse
   --watch                          rebuild when sources change (alias --bundle-watch)
   --out-dir <dir>                  defaults to dist/web, or dist for native
-ty native-bundle --target <t>       the same as ty bundle --native --target <t>
+yckr --kw native-bundle --target <t>  generate the native host for one target
 
 Target names also accept browser (web), mac, darwin, osx (macos),
 and win, win32 (windows).
 
-ty test [project]                   run every Test unit in client/tests and server/tests
+yckr --kw test [project]             run every Test unit in client/tests
+yckr --k test [project]              run every Test unit in server/tests
   --coverage                       fail when no test* case called a public method
-                                   of an annotated class (ty preview reports the
+                                   of an annotated class (yckr --kw preview reports the
                                    same condition in its error box;
                                    TAC_ALLOW_UNTESTED=1 releases one run)
 
-ty types [project]                  write .tachyon/types/client/composed.d.ts and
+yckr --kw types [project]                  write .tachyon/types/client/composed.d.ts and
                                    .tachyon/types/server/composed.d.ts
-ty api freeze [project]             save the API in server/api-baseline.json
-ty doctor [project]                 the toolchains this project needs
+yckr --kw api freeze [project]       save the API in server/api-baseline.json
+yckr --kw doctor [project]           the client toolchains this project needs
+yckr --k doctor [project]            the backend toolchains this project needs
   --json                           machine-readable report
   --install                        offer to install each missing tool (-y/--yes: all)
   --release                        also the tools that build and sign a release
                                    of each declared native target
-ty cache status | clean             where the cache is, or remove its runtime and build entries
+yckr --kw cache status | clean       where the cache is, or remove its runtime and build entries
+yckr --k cache status | clean        the same for the backend cache
 
-ty migrate check [project]          every construct that ty does not support
+yckr --kw migrate check [project]    every construct that yckr does not support
   --json                           machine-readable report
   --allow-unsupported              exit 0 even when something is found
-ty migrate fix [project]            print the automatic fixes and the manual steps
+yckr --kw migrate fix [project]      print the automatic fixes and the manual steps
   --write                          write the printed fixes
 
-ty handler invoke <source>          run one controller or worker file, no server
+yckr --k handler invoke <source>       run one controller or worker file, no server
   --project <dir>                  the project root (.)
   --route <route> (/), --method <METHOD> (GET), --request-id <id>
   --body <text>, --header name=value (repeat for more headers)
@@ -97,26 +104,26 @@ ty handler invoke <source>          run one controller or worker file, no server
   --timeout-ms <ms>                complete invocation deadline (30000)
   --allow-env <NAME>               one inherited environment variable; TAC_*,
                                    TACHYON_*, YON_* and the proxy variables
-                                   stay with ty (KY2006)
+                                   stay with yckr (KY2006)
   --javascript-runtime (node), --python-runtime, --ruby-runtime
 
-ty --help lists the commands, doctor and migrate among them. handler is
-left out of that list, but ty handler --help still works.
+yckr --kw --help lists the commands, doctor and migrate among them. handler is
+left out of that list, but yckr --k handler --help still works.
 
 Environment variables
   TAC_BUNDLE_TARGET, TAC_PREVIEW_TARGET  the target when there is no --target;
                                    TAC_TARGET is the fallback for both
   TAC_DIST_PATH                    the output directory when there is no --out-dir
-  YON_SKIP_BUNDLE=1 (or true)      ty serve serves without building
-  YON_EGRESS_ENFORCEMENT=proxy     ty start without the operating-system egress
+  YON_SKIP_BUNDLE=1 (or true)      yckr --k serve serves without building
+  YON_EGRESS_ENFORCEMENT=proxy     yckr --k serve --production without the operating-system egress
                                    confinement, where the platform limits egress
                                    (default os; KY2113 when os cannot apply)
-  NODE_ENV=production              ty serve neither builds nor watches
+  NODE_ENV=production              yckr --kw serve neither builds nor watches
   TAC_BUILD_JOBS                   how many service languages build at the same time
                                    (default: CPU cores / 3, from 1 to 4)
   TAC_JAVASCRIPT_RUNTIME           the program that runs JavaScript and TypeScript
                                    test units (default: node, then bun, then deno)
-  TAC_ALLOW_UNTESTED=1             ty preview skips the coverage check once
+  TAC_ALLOW_UNTESTED=1             yckr --kw preview skips the coverage check once
   TAC_CACHE_DIR                    the Tachyon cache folder
 
 Nothing here selects a rendering mode: --render-mode and TAC_RENDER_MODE
