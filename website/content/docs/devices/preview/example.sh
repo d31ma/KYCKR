@@ -1,3 +1,3 @@
-ty preview --target web
-ty preview --target macos
-ty preview --target android
+yckr --kw preview --target web
+yckr --kw preview --target macos
+yckr --kw preview --target android

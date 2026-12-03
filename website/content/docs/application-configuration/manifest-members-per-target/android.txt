@@ -241,7 +241,7 @@ tac.types
   honored: the same build check
 
 tac.tests
-  honored: the same build check; ty test runs on the build machine
+  honored: the same build check; yckr --kw --k test runs on the build machine
 
 tac.simplify
   honored: the same build check
@@ -301,13 +301,13 @@ development code signing
   honored: a debug APK is signed with the build machine's Android debug keystore
 
 release packaging
-  honored: ty bundle --release builds an APK and an AAB signed with the keystore that TAC_ANDROID_KEYSTORE names, shrunk by R8 with keep rules for the host, bridge and service classes; other builds are a debug APK
+  honored: yckr --kw bundle --release builds an APK and an AAB signed with the keystore that TAC_ANDROID_KEYSTORE names, shrunk by R8 with keep rules for the host, bridge and service classes; other builds are a debug APK
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off
 
-development preview (ty preview)
-  honored: ty preview --target android installs the app on the emulator through adb, forwards the port with adb reverse and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reinstalls the app (run on an API 35 emulator by scripts/android/dev-loop-test.mjs, NET5)
+development preview (yckr --kw --k preview)
+  honored: yckr --kw preview --target android installs the app on the emulator through adb, forwards the port with adb reverse and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reinstalls the app (run on an API 35 emulator by scripts/android/dev-loop-test.mjs, NET5)
 
 byte-identical rebuilds
   honored: the Android build turns on Gradle's reproducible archives and drops Gradle's build folders from the output; the debug APK is signed with the build machine's debug key, so it matches only on the same machine; a_packaged_android_app_is_byte_identical_when_built_twice passed on a Mac (RM3)

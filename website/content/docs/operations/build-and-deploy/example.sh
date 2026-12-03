@@ -1,10 +1,10 @@
-ty bundle --target all
-ty preview --target web
-ty preview --target macos
-TAC_BUILD_JOBS=1 ty bundle
-ty cache status
-ty bundle --target windows --arch arm64
-ty bundle --target windows --arch x64
-ty bundle --target macos --arch universal
-ty bundle --target ios --device
-ty bundle --target ios --release
+yckr --kw bundle --target all
+yckr --kw preview --target web
+yckr --kw preview --target macos
+TAC_BUILD_JOBS=1 yckr --kw bundle
+yckr --kw cache status
+yckr --kw bundle --target windows --arch arm64
+yckr --kw bundle --target windows --arch x64
+yckr --kw bundle --target macos --arch universal
+yckr --kw bundle --target ios --device
+yckr --kw bundle --target ios --release

@@ -1,6 +1,6 @@
 {
   "title": "Preview and build",
-  "summary": "`ty preview` runs your app while you work, and it builds the app again when you save a file. `ty bundle` builds the files that you publish. `ty start` serves those files.",
+  "summary": "`yckr --kw --k preview` runs your app while you work, and it builds the app again when you save a file. `yckr --kw bundle` builds the files that you publish. `yckr --kw start --backend <url> --key-file <file>` serves those files.",
   "before": [
     "first-app"
   ],
