@@ -770,7 +770,7 @@ describe('house style', () => {
     const dark = block(':root[w-theme="dark"]')
     expect(dark).toContain('--w-surface: var(--tachyon-night);')
     expect(css).toContain(`@media (prefers-color-scheme: dark) {\n:root[w-theme="auto"] {\n${dark}\n}\n}`)
-    expect(css).toContain(':root[w-theme="light"],\n:root[w-theme="auto"] {\n--tachyon-from: #0891b2;')
+    expect(css).toContain(':root[w-theme="light"],\n:root[w-theme="auto"] {\n--tachyon-from: #7c3aed;')
     expect(css).toContain('--w-text-very-subtle: #5f6b70;')
     for (const theme of ['light', 'dark', 'auto']) {
       expect(css).toContain(`:root[w-theme="${theme}"] {\n--theme-icon: `)
