@@ -4,18 +4,18 @@
 /** @typedef {{ realmLanguages: Record<Realm, string[]>, browserHeld: string[], rules: AnnotationRule[] }} RuleTable */
 
 export class RuleTableParser {
-  static listConstant = /const (\w+): &'static \[&'static str\]\s*=\s*&\[([^\]]*)\]/g
-  static listAlias = /const (\w+): &'static \[&'static str\]\s*=\s*Self::(\w+);/g
+  static listConstant = /const (\w+): &(?:'static )?\[&(?:'static )?str\]\s*=\s*&\[([^\]]*)\]/g
+  static listAlias = /const (\w+): &'static \[&'static str\]\s*=\s*(?:Self::)?(\w+);/g
   static quoted = /"([^"]*)"/g
   static ruleList = /const \w+: &'static \[Rule\] = &\[([\s\S]*?)\n {4}\];/g
   static ruleStart = /Rule::(?=new\(|retired\()/
   static retiredRule = 'retired('
   static builderCall = /\.(\w+)\(([^()]*)\)/g
   static presetBuilder = /const fn (\w+)\(self\) -> Self \{\s*Self \{([\s\S]*?)\.\.self/g
-  static presetTac = /tac: AnnotationRules::(\w+)/
-  static presetYon = /yon: AnnotationRules::(\w+)/
+  static presetTac = /tac: (?:AnnotationRules::)?(\w+)/
+  static presetYon = /yon: (?:AnnotationRules::)?(\w+)/
   static presetCode = /code: (\d+)/
-  static reachArguments = /Self::(\w+),\s*Self::(\w+)/
+  static reachArguments = /(?:Self::)?(\w+),\s*(?:Self::)?(\w+)/
   static reachBuilder = 'reach'
   static codeBuilder = 'code'
   static realmLists = { tac: 'TAC', yon: 'YON' }
@@ -88,7 +88,7 @@ export class RuleTableParser {
    */
   static listNamed(lists, name) {
     const list = lists.get(name)
-    if (!list) throw new Error(`annotation_rules.rs has no language list named ${name}`)
+    if (!list) throw new Error(`the annotation rule table has no language list named ${name}`)
     return list
   }
 
@@ -98,7 +98,7 @@ export class RuleTableParser {
    */
   static ruleTexts(source) {
     const lists = [...source.matchAll(RuleTableParser.ruleList)].map(match => match[1])
-    if (lists.length === 0) throw new Error('annotation_rules.rs has no rule list')
+    if (lists.length === 0) throw new Error('the annotation rule table has no rule list')
     return lists.flatMap(list => list.split(RuleTableParser.ruleStart).slice(1))
   }
 
@@ -148,7 +148,7 @@ export class RuleTableParser {
    */
   static reachOf(argumentText) {
     const match = argumentText.match(RuleTableParser.reachArguments)
-    if (!match) throw new Error(`annotation_rules.rs has a reach call that names no lists: ${argumentText}`)
+    if (!match) throw new Error(`the annotation rule table has a reach call that names no lists: ${argumentText}`)
     return { tac: match[1], yon: match[2] }
   }
 }
