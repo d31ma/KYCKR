@@ -301,7 +301,7 @@ development code signing
   honored: a simulator app is signed ad hoc, and a --device build with the Apple Development certificate that its provisioning profile names
 
 release packaging
-  run owed: yckr --kw bundle --release builds an .ipa for App Store Connect, signed with the App Store profile that TAC_IOS_PROVISIONING_PROFILE names and its keychain certificate, and --device builds one for a registered iPhone or iPad; the team comes from TAC_APPLE_TEAM_ID. Other builds run in the simulator; still to run: a --release build with an App Store profile and an install on an iOS 17.4 or later device; a --device build was signed and checked on a Mac, and the App Store Connect upload is outside yckr (ADR 0104)
+  run owed: yckr --kw bundle --release builds an .ipa for App Store Connect, signed with the App Store profile that TAC_IOS_PROVISIONING_PROFILE names and its keychain certificate, and --device builds one for a registered iPhone or iPad; the team comes from TAC_APPLE_TEAM_ID. Other builds run in the simulator; still to run: a --release build with an App Store profile and an install on an iOS 17.4 or later device; a --device build was signed and checked on a Mac, and the App Store Connect upload is outside ty (ADR 0104)
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off
