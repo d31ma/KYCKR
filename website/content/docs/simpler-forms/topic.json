@@ -1,6 +1,6 @@
 {
   "title": "Simpler forms",
-  "summary": "When a piece of code has a simpler form that reads more plainly, `yckr --kw --k preview` and `yckr --kw --k test` suggest it with codes TY1340 to TY1355. A suggestion never stops the build, and `yckr --kw migrate fix --write` applies it.",
+  "summary": "When a piece of code has a simpler form that reads more plainly, `yckr --kw --k preview` and `yckr --kw --k test` suggest it with codes KY1340 to KY1355. A suggestion never stops the build, and `yckr --kw migrate fix --write` applies it.",
   "before": ["public-only-when-used", "cohesive-services"],
   "sections": [
     {

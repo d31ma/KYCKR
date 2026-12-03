@@ -196,7 +196,7 @@
     },
     "project-folders": {
       "title": "Project folders and roles",
-      "summary": "Tachyon finds your code by its folder and its file name, so you write no setup code. A role is the job of a class, such as service or controller. The role decides the folder. A file in the wrong folder fails with `TY1310` before the app runs. Role types for `Allow`, such as `Admin`, are empty classes in `server/roles`.",
+      "summary": "Tachyon finds your code by its folder and its file name, so you write no setup code. A role is the job of a class, such as service or controller. The role decides the folder. A file in the wrong folder fails with `KY1310` before the app runs. Role types for `Allow`, such as `Admin`, are empty classes in `server/roles`.",
       "before": [
         "first-app"
       ]
@@ -437,7 +437,7 @@
     },
     "cohesive-services": {
       "title": "Cohesive services",
-      "summary": "A public method of a service or a controller only coordinates. Each private method holds at most one decision or one loop. The build checks this with TY1314.",
+      "summary": "A public method of a service or a controller only coordinates. Each private method holds at most one decision or one loop. The build checks this with KY1314.",
       "before": [
         "services",
         "controllers"
@@ -445,7 +445,7 @@
     },
     "utilities": {
       "title": "Utilities",
-      "summary": "Tachyon refuses a block of code that repeats (TY1315). Move it into a static method of a utility class in client/shared/utils (Tac) or server/utils (Yon), and call it from both places.",
+      "summary": "Tachyon refuses a block of code that repeats (KY1315). Move it into a static method of a utility class in client/shared/utils (Tac) or server/utils (Yon), and call it from both places.",
       "before": [
         "cohesive-services"
       ]
@@ -459,35 +459,35 @@
     },
     "dependency-direction": {
       "title": "Dependencies point down",
-      "summary": "A class needs only the classes below it, and no chain of classes loops back. The build checks this with TY1327.",
+      "summary": "A class needs only the classes below it, and no chain of classes loops back. The build checks this with KY1327.",
       "before": [
         "utilities"
       ]
     },
     "plain-english-names": {
       "title": "Plain-English names",
-      "summary": "Every word of a class, method, field or parameter name is an English word, a short technical word or a word of your domain. The build checks this with TY1328.",
+      "summary": "Every word of a class, method, field or parameter name is an English word, a short technical word or a word of your domain. The build checks this with KY1328.",
       "before": [
         "dependency-direction"
       ]
     },
     "small-signatures": {
       "title": "Small signatures",
-      "summary": "A method takes at most four parameters, and a class needs at most five other classes. The build checks this with TY1329.",
+      "summary": "A method takes at most four parameters, and a class needs at most five other classes. The build checks this with KY1329.",
       "before": [
         "plain-english-names"
       ]
     },
     "named-values": {
       "title": "Named values",
-      "summary": "A text or number used twice, or a number in a condition, gets a name: a class constant. The build checks this with TY1330.",
+      "summary": "A text or number used twice, or a number in a condition, gets a name: a class constant. The build checks this with KY1330.",
       "before": [
         "small-signatures"
       ]
     },
     "public-only-when-used": {
       "title": "Public only when used",
-      "summary": "A method or field of a class is public only when a view, another class or Tachyon uses it. Everything else is private. The build checks this with TY1333.",
+      "summary": "A method or field of a class is public only when a view, another class or Tachyon uses it. Everything else is private. The build checks this with KY1333.",
       "before": [
         "cohesive-services",
         "named-values"
@@ -495,14 +495,14 @@
     },
     "types-in-every-language": {
       "title": "Types in every language",
-      "summary": "Every field, parameter and return value of a class states its type: a type comment where the language has no type syntax, the native type where it has one. The build checks this with TY1356.",
+      "summary": "Every field, parameter and return value of a class states its type: a type comment where the language has no type syntax, the native type where it has one. The build checks this with KY1356.",
       "before": [
         "public-only-when-used"
       ]
     },
     "simpler-forms": {
       "title": "Simpler forms",
-      "summary": "When a piece of code has a simpler form that reads more plainly, `yckr --kw --k preview` and `yckr --kw --k test` suggest it with codes TY1340 to TY1355. A suggestion never stops the build, and `yckr --kw migrate fix --write` applies it.",
+      "summary": "When a piece of code has a simpler form that reads more plainly, `yckr --kw --k preview` and `yckr --kw --k test` suggest it with codes KY1340 to KY1355. A suggestion never stops the build, and `yckr --kw migrate fix --write` applies it.",
       "before": [
         "public-only-when-used",
         "cohesive-services"
@@ -550,7 +550,7 @@
     },
     "error-codes": {
       "title": "Error codes",
-      "summary": "Every error from `yckr` has a stable code, such as `TY1310`. The code stays the same when the message text changes, so you can search for it. This page lists every code, and the codes that a running page can get."
+      "summary": "Every error from `yckr` has a stable code, such as `KY1310`. The code stays the same when the message text changes, so you can search for it. This page lists every code, and the codes that a running page can get."
     },
     "glossary": {
       "title": "Glossary",

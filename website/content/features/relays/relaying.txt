@@ -23,7 +23,7 @@ Yon::relay(command) forwards the current request.
   Ruby        relay(["perl", "server/relays/report.pl"], request)
   C++         return relay({"perl", "server/relays/report.pl"}, request);
 
-Lua refuses relay (TY2015).
+Lua refuses relay (KY2015).
 
 The program reads the request as JSON on its standard input: route
 (the path and query), method, headers and body. It answers with JSON

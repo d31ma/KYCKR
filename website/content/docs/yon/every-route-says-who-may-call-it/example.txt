@@ -9,7 +9,7 @@ Who may call a route (ADR 0068)
 
 - Write the rule on the controller class, on a route method, or on both.
   The rule on the method wins.
-- A route with no rule stops the build with TY1322. There is no switch to
+- A route with no rule stops the build with KY1322. There is no switch to
   turn this off.
 - A role is a type: an empty class in server/roles/<Role>.<ext>.
   Java writes Admin.class, Kotlin and PHP Admin::class, C# typeof(Admin).

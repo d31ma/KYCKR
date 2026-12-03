@@ -1,6 +1,6 @@
 Store(Entity, {fields, defaultSize, maxSize}) is a contract with no
 implementation, like a Spring Data repository interface. A Store without
-an Entity is refused (TY1308). Referenced Entity/Table and query classes
+an Entity is refused (KY1308). Referenced Entity/Table and query classes
 use exact role filenames in their realm's shared role folder. Methods
 without a body become find/count/exists commands; derived
 findByStatus/countByStatus/existsByStatus are supported.

@@ -8,13 +8,13 @@ server.hosts
   Extra names that a loopback server answers, such as
   ["preview.example.com", "*.tunnel.example"]: names without
   scheme, port or path. Localhost names, IP addresses and the
-  tac.origin host always work; other names get 403 (TY1366).
+  tac.origin host always work; other names get 403 (KY1366).
 
 server.origins
   App origins that may call Yon from another origin with CORS,
   such as ["tachyon-app://bundle", "https://app.example.com"]:
   scheme://host[:port], no path. *, null, paths, trailing slashes
-  and uppercase hosts are refused (TY2010). yckr --kw init and yckr --kw add
+  and uppercase hosts are refused (KY2010). yckr --kw init and yckr --kw add
   target write the native app origins (ADR 0103).
 
 server.proxies
@@ -28,7 +28,7 @@ server.environment
   PATH, LANG, LC_ALL and TMPDIR: names or prefix patterns, such as
   ["HOME", "AWS_*", "HD_*"]. Empty unless set. "*" and entries
   that cover yckr's own TAC_*, TACHYON_*, YON_* or proxy variables
-  are refused (TY2010).
+  are refused (KY2010).
 
 server.maxbody
   The largest request body that a route reads, in bytes: 1 MiB
