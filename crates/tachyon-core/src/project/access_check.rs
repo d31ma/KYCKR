@@ -1,10 +1,10 @@
-use dyckr::failure::{diagnostic, source_span};
 use crate::handler::HandlerSource;
-use dyckr::routing::RoutePath;
-use dyckr::topic_table::TopicTable;
+use cap_std::fs::Dir;
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::plan::{ParameterSource, Route};
 use dyckr::route_access::RouteAccess;
-use cap_std::fs::Dir;
+use dyckr::routing::RoutePath;
+use dyckr::topic_table::TopicTable;
 use std::collections::BTreeMap;
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;

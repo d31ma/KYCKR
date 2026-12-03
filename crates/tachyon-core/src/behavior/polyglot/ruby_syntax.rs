@@ -1,7 +1,7 @@
 use super::{Field, Input, Method, Parameter, Type, is_reserved_type_name};
 use crate::Failure;
-use dyckr::ascii_name::AsciiName;
 use crate::ruby_source::Yard;
+use dyckr::ascii_name::AsciiName;
 use std::collections::BTreeSet;
 use std::ops::Range;
 
@@ -82,7 +82,8 @@ impl RubySyntax {
         let rest = rest.strip_prefix("self.").unwrap_or(rest);
         let name = AsciiName::leading(rest);
         let after_name = line_end - (rest.len() - name.len());
-        if !dyckr::identifier::identifier(name) || input.code[after_name..].starts_with(['?', '!', '='])
+        if !dyckr::identifier::identifier(name)
+            || input.code[after_name..].starts_with(['?', '!', '='])
         {
             return Err(input.failure(at, "Behavior methods must be named concrete declarations"));
         }

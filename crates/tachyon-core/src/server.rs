@@ -79,7 +79,6 @@ pub use preview_server_options::PreviewServerOptions;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
-use dyckr::failure::diagnostic;
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
 use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project, ProjectDiscovery, WebCompiler};
@@ -95,6 +94,7 @@ use cross_origin::CrossOrigin;
 use diagnostic_entry::DiagnosticEntry;
 use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
+use dyckr::failure::diagnostic;
 use error_page::ErrorPage;
 use event_stream::EventStream;
 use forwarded_headers::ForwardedHeaders;
@@ -542,11 +542,11 @@ mod tests {
         TopicFailure, TopicHub, TopicState, TopicStream, TopicTailer,
     };
     use crate::compiler::hex_digest;
-    use dyckr::failure::diagnostic;
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};
     use axum::body::{Body, Bytes, to_bytes};
     use axum::http::{Request, StatusCode};
+    use dyckr::failure::diagnostic;
     use sha2::{Digest, Sha256};
     use std::fs;
     use std::io::Write as _;

@@ -4,9 +4,9 @@ use super::{
     RouteGraph, SnapshotContext, ViewKind, ViewRoute, ViewSource,
 };
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
-use dyckr::failure::{diagnostic, source_span};
 use crate::handler::HandlerSource;
+use dyckr::failure::{diagnostic, source_span};
+use dyckr::portable_path::PortablePath;
 use dyckr::route_access::RouteAccess;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;

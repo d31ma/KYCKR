@@ -14,7 +14,6 @@ use super::page_module::PageModule;
 use super::page_peers::PagePeers;
 use super::page_recorder::PageRecorder;
 use super::page_state::PageState;
-use dyckr::portable_path::PortablePath;
 use super::precompression::CompressedFiles;
 use super::route_build_state::RouteBuildState;
 use super::script_assets::ScriptAssets;
@@ -29,14 +28,15 @@ use super::web_artifact_manifest::WebArtifactManifest;
 use super::web_push::WebPush;
 use super::yon_reads::YonReads;
 use super::{BuildOptions, BuildProfile, BuildResult, WebCompiler};
-use dyckr::failure::diagnostic;
-use dyckr::routing::MountPath;
 use crate::tac_web::{BuildJobs, BuiltServices};
 use crate::template::{
     ClientViewRenderer, ComponentRegistry, ServiceDefinition, ServiceRegistry, TemplateFrontend,
     TemplateProgram, client_route_context,
 };
 use crate::{Failure, Project, RouteNode};
+use dyckr::failure::diagnostic;
+use dyckr::portable_path::PortablePath;
+use dyckr::routing::MountPath;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1087,8 +1087,8 @@ mod tests {
     use crate::compiler::BuildOptions;
     use crate::compiler::build_state::BuildState;
     use crate::compiler::content_digest::ContentDigest;
-    use dyckr::portable_path::PortablePath;
     use crate::compiler::tests::{build_default, write_styled_home_and_about};
+    use dyckr::portable_path::PortablePath;
 
     #[test]
     fn a_changed_ty_build_stops_route_reuse() {

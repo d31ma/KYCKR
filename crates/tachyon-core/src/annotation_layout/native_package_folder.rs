@@ -134,7 +134,8 @@ impl NativePackageFolder {
 
     fn check_go_file(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
         let text = Self::text(path, bytes)?;
-        let annotated = super::has_framework_annotation(path, dyckr::without_bom::without_bom(&text))?;
+        let annotated =
+            super::has_framework_annotation(path, dyckr::without_bom::without_bom(&text))?;
         annotated
             .then(|| Self::failure(path, "Native Go code in server/packages/ cannot carry a Tachyon annotation; an annotated type belongs in its role folder"))
             .map_or(Ok(()), Err)

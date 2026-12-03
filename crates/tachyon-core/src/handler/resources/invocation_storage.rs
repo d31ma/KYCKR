@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use crate::storage::ManagedStorage;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -95,8 +95,8 @@ mod tests {
 
     use super::InvocationStorage;
     use crate::Failure;
-    use dyckr::failure::diagnostic;
     use crate::storage::ManagedStorage;
+    use dyckr::failure::diagnostic;
     use serde_json::json;
     use std::sync::Arc;
 
@@ -149,7 +149,8 @@ mod tests {
         let path = root.display().to_string().replace('\\', "/");
         let path = path.strip_prefix("//?/").unwrap_or(&path).to_owned();
         let url = format!("/{}", path.trim_start_matches('/'));
-        let datasource = json!({"driver": "byckr", "url": url, "timeout": 1000, "startup": startup});
+        let datasource =
+            json!({"driver": "byckr", "url": url, "timeout": 1000, "startup": startup});
         ManagedStorage::connect(&json!({"yon": {"datasource": datasource}}))
             .await
             .expect("fylo storage")

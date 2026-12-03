@@ -1,7 +1,7 @@
 use super::{CaptureProblem, EntryMetadata};
-use dyckr::portable_path::PortablePath;
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::{Dir, Metadata};
+use dyckr::portable_path::PortablePath;
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 use tachyon_diagnostics::Diagnostic;

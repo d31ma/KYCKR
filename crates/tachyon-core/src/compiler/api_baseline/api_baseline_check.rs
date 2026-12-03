@@ -1,7 +1,7 @@
 use super::{ApiDifference, ApplicationVersion};
+use crate::{Failure, ProjectDiscovery};
 use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
-use crate::{Failure, ProjectDiscovery};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use tachyon_diagnostics::Diagnostic;

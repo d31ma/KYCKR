@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::LuaView;
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 mod annotation_validation;

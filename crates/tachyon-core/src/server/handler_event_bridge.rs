@@ -1,9 +1,9 @@
 use super::{Dispatch, DispatchRoute, EventStream, InvocationLog, ServerResponse};
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerEvent, HandlerSource, HandlerSupervisor};
-use dyckr::sorted_json::SortedJson;
 use axum::body::Body;
 use axum::http::Response;
+use dyckr::sorted_json::SortedJson;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;

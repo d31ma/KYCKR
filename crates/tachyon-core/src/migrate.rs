@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
+use dyckr::failure::{diagnostic, source_span};
 use html5gum::{Token, Tokenizer};
 use serde::Serialize;
 use serde_json::Value;

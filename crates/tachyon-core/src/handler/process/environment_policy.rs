@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::safety::EnvironmentAllowlist;
+use dyckr::failure::diagnostic;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use tokio::process::Command;

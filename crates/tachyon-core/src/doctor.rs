@@ -17,9 +17,9 @@ pub use toolchain::Toolchain;
 pub use toolchain_state::ToolchainState;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::handler::{HandlerSupervisorOptions, RuntimeProbe, RuntimeRequirements};
 use crate::template::ServiceRegistry;
+use dyckr::failure::{diagnostic, source_span};
 use known_toolchains::KnownToolchains;
 use serde::Serialize;
 use service_toolchains::ServiceToolchains;

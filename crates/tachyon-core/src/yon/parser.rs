@@ -1,6 +1,6 @@
-use dyckr::plan::{Injection, Plan, Provider, Role, Route, Scope};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::plan::{Injection, Plan, Provider, Role, Route, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;

@@ -1,7 +1,7 @@
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::realm::{LANGUAGES, Realm, TAC, YON};
 use std::path::Path;
-use dyckr::realm::{Realm, LANGUAGES, TAC, YON};
 
 mod field_case;
 mod field_declaration;
@@ -49,7 +49,6 @@ pub(crate) enum Arguments {
     Optional,
     Required,
 }
-
 
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug)]

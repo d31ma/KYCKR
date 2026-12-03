@@ -3,8 +3,8 @@ use super::{
     CppMemberKind, CppProgram, CppSetup, CppSource, CppTestCase,
 };
 use crate::Failure;
-use dyckr::realm::Realm;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
+use dyckr::realm::Realm;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};

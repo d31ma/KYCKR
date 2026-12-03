@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::model_sources::ModelSources;
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::sorted_json::SortedJson;
 use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};

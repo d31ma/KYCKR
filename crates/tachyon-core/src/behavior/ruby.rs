@@ -1,8 +1,8 @@
 use super::Input;
 use crate::Failure;
+use crate::ruby_source::RubyMembers;
 use dyckr::ascii_name::AsciiName;
 use dyckr::event_method::{EventMethod, EventParameter};
-use crate::ruby_source::RubyMembers;
 
 pub(super) struct RubyBehaviors;
 

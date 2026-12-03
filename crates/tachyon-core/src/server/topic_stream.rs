@@ -2,9 +2,9 @@ use super::{
     Dispatch, EventStream, ForwardedHeaders, RouteGuard, ServerResponse, TopicAdmission,
     TopicFailure, TopicHub, TopicRecord, TopicReplay, TopicState,
 };
-use dyckr::route_access::RouteAccess;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
+use dyckr::route_access::RouteAccess;
 use std::sync::Arc;
 use tokio::io::DuplexStream;
 use tokio::sync::broadcast;

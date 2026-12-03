@@ -1,7 +1,7 @@
 use super::{ProducerTasks, ServerRuntime, TopicAdmission, TopicFiles, TopicState, TopicTailer};
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::handler::TopicFolder;
+use dyckr::failure::diagnostic;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};

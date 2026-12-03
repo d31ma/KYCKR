@@ -1,6 +1,6 @@
 use super::CaptureProblem;
-use dyckr::portable_path::PortablePath;
 use cap_std::fs::{Dir, Metadata};
+use dyckr::portable_path::PortablePath;
 use std::io::ErrorKind;
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;

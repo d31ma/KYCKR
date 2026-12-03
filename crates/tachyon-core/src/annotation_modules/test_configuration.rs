@@ -2,9 +2,9 @@ use super::{
     Module, erase_exports, open_parent, read_module_text, register_names, validate_imports,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::LuaView;
 use cap_std::fs::Dir;
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
 

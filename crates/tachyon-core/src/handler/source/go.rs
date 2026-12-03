@@ -7,9 +7,9 @@ use super::{
     names_a_missing_program, prepare_cached_artifact, valid_owned_artifact, write_compiler_file,
     write_model_files,
 };
-use dyckr::failure::{diagnostic, source_span};
 use crate::go_source::{GoFile, GoMethod};
 use crate::yon::go_container::GoRouteResult;
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -107,7 +107,10 @@ impl GoHandler {
         if code.split_whitespace().next() == Some("package") {
             return Ok(authored.to_owned());
         }
-        Ok(format!("package main; {}", dyckr::without_bom::without_bom(authored)))
+        Ok(format!(
+            "package main; {}",
+            dyckr::without_bom::without_bom(authored)
+        ))
     }
 
     fn program_files(

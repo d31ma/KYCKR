@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::external_command::{ToolOutput, run as run_tool};
 use crate::wasm_release_note::WasmReleaseNote;
+use dyckr::external_command::{ToolOutput, run as run_tool};
 use std::ffi::OsStr;
 use std::path::Path;
 use std::time::Duration;

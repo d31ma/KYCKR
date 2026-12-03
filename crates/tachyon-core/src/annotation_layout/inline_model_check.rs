@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::model_layout::{ModelBlock, ModelBlocks};
+use dyckr::failure::{diagnostic, source_span};
 use std::ffi::OsStr;
 use std::path::{Component, Path};
 

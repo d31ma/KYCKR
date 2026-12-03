@@ -12,9 +12,9 @@ use super::routes::NativeRouteIndex;
 use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
+use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
 use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
-use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io;
@@ -765,9 +765,9 @@ mod tests {
     use super::super::host::NativeHost;
     use super::super::{android, ios, linux, macos, rust, windows};
     use super::{NativeBuildOptions, NativeCompiler, chosen_companion};
-    use dyckr::one_test_per_case;
     use crate::project::NativeCompanion;
     use crate::template::ServiceRegistry;
+    use dyckr::one_test_per_case;
     use std::fs;
     use tachyon_contracts::NativeTarget;
 

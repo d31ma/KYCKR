@@ -1,6 +1,5 @@
 use super::cache::{CacheDirectory, CacheLock};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::handler::readiness::RuntimeRequirement;
 use crate::model_sources::ModelSources;
 use crate::yon_cpp::CppYon;
@@ -8,6 +7,7 @@ use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _};
 use cap_std::ambient_authority;
 use cap_std::fs::{Dir, OpenOptions};
 use command_group::CommandGroup as _;
+use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest as _, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;

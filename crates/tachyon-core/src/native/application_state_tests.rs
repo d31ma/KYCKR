@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use dyckr::node_driver::NodeDriver;
 use crate::project::NativeCompanion;
+use dyckr::node_driver::NodeDriver;
 use dyckr::web_event_sources::WebEventSources;
 use std::path::PathBuf;
 use std::process::Command;

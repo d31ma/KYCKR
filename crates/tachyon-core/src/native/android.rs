@@ -201,7 +201,8 @@ fn stage_reaching_companion(
         return Ok(false);
     };
     let prelude = AndroidHostGenerator::kotlin_companion_prelude();
-    let built_in = dyckr::web_event_sources::WebEventSources::native_application_state("kt", &authored);
+    let built_in =
+        dyckr::web_event_sources::WebEventSources::native_application_state("kt", &authored);
     let model_order = companions
         .first()
         .map(|first| super::kotlin_model_order::KotlinModelOrder::text(&first.snapshot_root))

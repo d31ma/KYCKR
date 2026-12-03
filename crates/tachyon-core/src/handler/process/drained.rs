@@ -2,8 +2,8 @@ use super::{
     HandlerCallLabel, HandlerLogLevel, HandlerLogRecord, HandlerLogRecords, ProcessFailure,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::handler::frame::HandlerFrame;
+use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::process::ExitStatus;

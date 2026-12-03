@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::portable_path::PortablePath;
 use std::path::Path;
 
 pub(crate) struct BehaviorsImport;

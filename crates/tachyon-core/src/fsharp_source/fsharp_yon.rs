@@ -4,8 +4,8 @@ use super::{
 };
 use crate::Failure;
 use crate::behavior::DetachedCsharp;
-use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 pub(crate) struct FsharpYon;

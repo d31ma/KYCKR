@@ -1,7 +1,7 @@
 use super::{EventModule, EventType};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{WebEventModels, WebEventSender};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 pub(crate) struct BuiltInNameClash<'a> {

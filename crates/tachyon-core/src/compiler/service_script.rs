@@ -1,9 +1,9 @@
 use super::build_stage::BuildStage;
 use super::component_script::ComponentScript;
-use dyckr::portable_path::PortablePath;
 use super::setup_sharing::SetupSharing;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;
+use dyckr::portable_path::PortablePath;
 use std::fs;
 use std::path::{Path, PathBuf};
 

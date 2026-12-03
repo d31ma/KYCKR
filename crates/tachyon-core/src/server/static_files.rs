@@ -1,7 +1,7 @@
-use dyckr::routing::{RouteMatch, match_route};
 use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, Response, StatusCode, Uri};
+use dyckr::routing::{RouteMatch, match_route};
 use serde_json::Value;
 use std::path::Path;
 use tower::ServiceExt as _;

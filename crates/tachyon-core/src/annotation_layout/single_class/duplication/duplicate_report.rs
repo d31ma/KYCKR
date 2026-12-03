@@ -1,7 +1,7 @@
 use super::project_source::ProjectSource;
 use super::utility_name::UtilityName;
-use dyckr::failure::{diagnostic, source_span};
 use crate::migrate::{MigrationFinding, MigrationStatus};
+use dyckr::failure::{diagnostic, source_span};
 use tachyon_diagnostics::Diagnostic;
 use tachyon_duplication::Duplicate;
 

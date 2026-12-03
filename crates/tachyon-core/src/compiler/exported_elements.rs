@@ -1,11 +1,11 @@
 use super::element_declaration::ElementDeclaration;
 use super::element_events::ElementEvents;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use crate::template::{
     ClientViewRenderer, ComponentDefinition, ComponentRegistry, ServiceRegistry,
 };
+use dyckr::failure::{diagnostic, source_span};
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

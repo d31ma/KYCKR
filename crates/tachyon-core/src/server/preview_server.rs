@@ -3,8 +3,8 @@ use super::{
     ServerResponse, StaticFiles,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use axum::Router;
+use dyckr::failure::diagnostic;
 use std::future::Future;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};

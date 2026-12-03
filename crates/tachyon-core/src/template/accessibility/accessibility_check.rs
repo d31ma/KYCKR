@@ -1,8 +1,8 @@
 use super::ViewAudit;
 use crate::annotation_layout::RuleSwitch;
-use dyckr::portable_path::PortablePath;
 use crate::template::{TemplateFrontend, TemplateProgram};
 use cap_std::fs::Dir;
+use dyckr::portable_path::PortablePath;
 use std::collections::BTreeSet;
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;

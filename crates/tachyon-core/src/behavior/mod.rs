@@ -49,11 +49,11 @@ mod queries;
 mod query_frontend;
 pub(crate) use dyckr::reconnect_policy::ReconnectPolicy;
 pub(crate) use dyckr::remote_origin::RemoteOrigin;
+pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 pub(crate) use dyckr::stream_event_name::StreamEventName;
 pub(crate) use dyckr::stream_query::StreamQuery;
 pub(crate) use http_client::HttpClientSource;
 pub(crate) use queries::derives_name as is_derived_query;
-pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 mod call_style;
 mod resilience;
 mod ruby;
@@ -898,15 +898,12 @@ fn regular_expression_end(code: &[u8], mut at: usize) -> Option<usize> {
     None
 }
 
-
-
 pub(crate) fn is_parameter_marker(name: &str) -> bool {
     let normalized = name.replace('_', "").to_ascii_lowercase();
     parameters::ParameterMarkers::NAMES
         .iter()
         .any(|marker| marker.to_ascii_lowercase() == normalized)
 }
-
 
 fn words(source: &str) -> impl Iterator<Item = &str> {
     source
@@ -999,7 +996,10 @@ fn line_marker(
     if at != line_start || !line.trim_start().starts_with('@') {
         return Err(input.failure(at, "Place behavior annotations on their own line in JavaScript or TypeScript; other language forms are not supported yet"));
     }
-    let Some(canonical) = dyckr::framework_marker::MARKER_NAMES.iter().find(|marker| **marker == name) else {
+    let Some(canonical) = dyckr::framework_marker::MARKER_NAMES
+        .iter()
+        .find(|marker| **marker == name)
+    else {
         return Err(input.failure(at, "Behavior annotation names are case-sensitive"));
     };
     let line_end = offset + line.trim_end().len();
@@ -2481,7 +2481,9 @@ fn string_list(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Failur
     let mut values = Vec::new();
     let mut unique = BTreeSet::new();
     for value in marker.arguments.split(',') {
-        let Some(name) = quoted_text(value.trim()).filter(|name| dyckr::identifier::identifier(name)) else {
+        let Some(name) =
+            quoted_text(value.trim()).filter(|name| dyckr::identifier::identifier(name))
+        else {
             return Err(input.failure(
                 marker.span.start,
                 "Required field/table names must be simple quoted identifiers",

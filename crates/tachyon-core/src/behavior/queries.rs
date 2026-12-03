@@ -197,7 +197,9 @@ fn validate_predicate(input: &Input<'_>, at: usize, predicate: &Value) -> Result
         "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" => &["field", "operator", "argument"],
         _ => return Err(input.failure(at, "Unsupported Query predicate operator")),
     };
-    let safe_field = predicate["field"].as_str().is_some_and(dyckr::identifier::identifier);
+    let safe_field = predicate["field"]
+        .as_str()
+        .is_some_and(dyckr::identifier::identifier);
     let needs_argument = keys.len() == 3;
     let missing_argument = needs_argument && argument(&predicate["argument"]).is_none();
     if !exact_keys(predicate, keys) || !safe_field || missing_argument {
@@ -516,8 +518,12 @@ fn exact_binding(
         && repository["entity"].as_str() == Some(entity_name)
         && dyckr::identifier::identifier(entity_name)
         && dyckr::identifier::identifier(table)
-        && entity["adapter"].as_str().is_some_and(dyckr::identifier::identifier)
-        && entity["id"].as_str().is_some_and(dyckr::identifier::identifier)
+        && entity["adapter"]
+            .as_str()
+            .is_some_and(dyckr::identifier::identifier)
+        && entity["id"]
+            .as_str()
+            .is_some_and(dyckr::identifier::identifier)
 }
 
 fn check_bindings(

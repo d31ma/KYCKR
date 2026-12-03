@@ -1,10 +1,10 @@
 use super::RouteAnswer;
-use crate::route_types::{ModelTable};
-use dyckr::shape::Shape;
-use dyckr::sorted_json::SortedJson;
-use dyckr::plan::{ErrorResponse, Route};
+use crate::route_types::ModelTable;
 use axum::body::Body;
 use axum::http::{Response, StatusCode};
+use dyckr::plan::{ErrorResponse, Route};
+use dyckr::shape::Shape;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use tachyon_contracts::HandlerResponse;
 

@@ -1,5 +1,5 @@
+use crate::route_types::TypeText;
 use dyckr::plan::{Plan, Route};
-use crate::route_types::{TypeText};
 use dyckr::shape::Shape;
 
 mod csharp;

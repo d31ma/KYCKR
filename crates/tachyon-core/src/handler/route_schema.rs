@@ -1,7 +1,7 @@
-use crate::route_types::{ModelTable};
-use dyckr::shape::Shape;
-use dyckr::routing::RoutePath;
+use crate::route_types::ModelTable;
 use dyckr::plan::{ParameterSource, Route};
+use dyckr::routing::RoutePath;
+use dyckr::shape::Shape;
 use serde_json::{Map, Value, json};
 
 pub(crate) struct RouteSchema;
@@ -114,9 +114,9 @@ impl RouteSchema {
 #[cfg(test)]
 mod tests {
     use super::RouteSchema;
-    use crate::route_types::{ModelTable};
-use dyckr::shape::Shape;
+    use crate::route_types::ModelTable;
     use dyckr::plan::Route;
+    use dyckr::shape::Shape;
 
     fn route(streaming: bool) -> Route {
         Route {

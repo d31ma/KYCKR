@@ -1,7 +1,7 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use super::{CppClass, CppFailure, CppMember, CppMemberKind, CppTypeText};
 use crate::Failure;
 use crate::events::{StreamArguments, StreamOptions};
+use dyckr::event_method::{EventMethod, EventParameter};
 use std::path::Path;
 
 pub(crate) struct CppStreamRequest {

@@ -443,8 +443,9 @@ impl WebAppManifest {
 
     fn from_source(source: &str) -> Result<WebAppManifest, Failure> {
         let manifest_name = WebAppManifest::SOURCE_PATH;
-        let manifest: WebAppManifest = serde_json::from_str(dyckr::without_bom::without_bom(source))
-            .map_err(|error| config_failure(&format!("{manifest_name} is invalid: {error}")))?;
+        let manifest: WebAppManifest =
+            serde_json::from_str(dyckr::without_bom::without_bom(source))
+                .map_err(|error| config_failure(&format!("{manifest_name} is invalid: {error}")))?;
         validate_manifest(&manifest)?;
         Ok(manifest)
     }

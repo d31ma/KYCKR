@@ -1,10 +1,10 @@
-use dyckr::portable_path::PortablePath;
 use super::script_import::ScriptImport;
 use super::script_imports::ScriptImports;
 use super::shared_assets::SharedAssets;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::portable_path::PortablePath;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};

@@ -1,6 +1,6 @@
 use super::dynamic::SocketCalls;
-use dyckr::plan::{Plan, Provider, Route, Scope};
 use super::route_calls::RouteCalls;
+use dyckr::plan::{Plan, Provider, Route, Scope};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
@@ -953,8 +953,8 @@ fn rust_resolver(
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use dyckr::plan::{Role, Route};
     use super::*;
+    use dyckr::plan::{Role, Route};
 
     fn provider(name: &str, role: Role, scope: Scope, dependencies: &[&str]) -> Provider {
         Provider {

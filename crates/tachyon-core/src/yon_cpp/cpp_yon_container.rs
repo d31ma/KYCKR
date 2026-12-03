@@ -1,7 +1,7 @@
 use super::{CppYonGraph, CppYonProvider};
-use dyckr::sorted_json::SortedJson;
 use crate::tac_cpp::CppListener;
 use dyckr::plan::Scope;
+use dyckr::sorted_json::SortedJson;
 use serde_json::json;
 use std::fmt::Write as _;
 

@@ -1,8 +1,8 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::events::{EventModule, EventStream, HeldStreams};
 use crate::project::NativeCompanion;
-use dyckr::sorted_json::SortedJson;
 use crate::template::RequiredFields;
+use dyckr::event_method::{EventMethod, EventParameter};
+use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 
 pub(super) struct KotlinHeldStreams;

@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
+use dyckr::failure::diagnostic;
 use std::path::{Path, PathBuf};
 
 pub(super) struct IncludedFolders {

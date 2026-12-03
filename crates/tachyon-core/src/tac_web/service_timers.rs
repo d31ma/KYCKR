@@ -1,10 +1,10 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
 use crate::events::{EventModule, EventTimer};
-use dyckr::failure::diagnostic;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMember};
+use dyckr::event_method::{EventMethod, EventParameter};
+use dyckr::failure::diagnostic;
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};

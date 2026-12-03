@@ -1,10 +1,10 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use super::java_code::JavaCode;
 use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use crate::Failure;
 use crate::events::{EventModule, EventStream, HeldStreams};
+use dyckr::event_method::{EventMethod, EventParameter};
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 

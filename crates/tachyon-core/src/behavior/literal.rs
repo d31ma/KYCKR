@@ -60,7 +60,6 @@ pub(crate) fn parse(source: &str) -> Result<Value, serde_json::Error> {
     serde_json::from_str::<Literal>(source).map(|literal| literal.0)
 }
 
-
 pub(crate) fn reference_and_options(arguments: &str) -> (&str, Option<&str>) {
     let Some(comma) = top_level_comma(arguments) else {
         return (arguments.trim(), None);

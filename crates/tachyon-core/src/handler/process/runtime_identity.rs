@@ -1,9 +1,9 @@
 use super::HandlerRuntimePrograms;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::handler::HandlerSource;
 use crate::handler::readiness::{RuntimeRequirement, YonLanguage};
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
+use dyckr::failure::diagnostic;
 use std::path::Path;
 use tokio::process::Command;
 

@@ -7,8 +7,8 @@ pub use warm_settings::WarmSettings;
 
 use super::readiness::YonLanguage;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::handler::HandlerLanguage;
+use dyckr::failure::diagnostic;
 use environment_names::EnvironmentNames;
 use std::ffi::{OsStr, OsString};
 

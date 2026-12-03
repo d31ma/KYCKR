@@ -99,8 +99,8 @@ mod tests {
 
     use super::StoreCallLine;
     use crate::Failure;
-    use dyckr::failure::diagnostic;
     use crate::storage::StoreCallLog;
+    use dyckr::failure::diagnostic;
 
     fn log(settings: &Value) -> StoreCallLog {
         StoreCallLog::from_configuration(&json!({ "datasource": settings }))

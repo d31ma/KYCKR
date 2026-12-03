@@ -1,7 +1,7 @@
 use crate::annotation_layout::{brace_depth_after, masked_source};
-use dyckr::failure::{Failure, diagnostic, source_span};
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};
+use dyckr::failure::{Failure, diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;

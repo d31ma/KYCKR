@@ -1,5 +1,5 @@
-use dyckr::wasm_optimizer::WasmOptimizer;
 use crate::wasm_release_note::WasmReleaseNote;
+use dyckr::wasm_optimizer::WasmOptimizer;
 use std::path::Path;
 
 pub(crate) struct WasmReleaseStep {

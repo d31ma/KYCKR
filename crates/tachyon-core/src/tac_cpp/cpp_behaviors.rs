@@ -135,8 +135,7 @@ impl CppBehaviors {
     }
 
     fn shape(path: &Path, class: &CppClass) -> usize {
-        let tac =
-            dyckr::realm::Realm::of(path) != Some(dyckr::realm::Realm::Yon);
+        let tac = dyckr::realm::Realm::of(path) != Some(dyckr::realm::Realm::Yon);
         let client = class
             .markers
             .iter()

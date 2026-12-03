@@ -1,8 +1,8 @@
 use super::page_state::PageState;
-use dyckr::portable_path::PortablePath;
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
 use dyckr::failure::diagnostic;
+use dyckr::portable_path::PortablePath;
 use std::collections::BTreeSet;
 use std::fs::{self, DirEntry, FileType, Metadata};
 use std::path::{Path, PathBuf};

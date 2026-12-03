@@ -1,7 +1,7 @@
 use super::content_digest::ContentDigest;
-use dyckr::portable_path::PortablePath;
 use crate::Failure;
 use dyckr::failure::diagnostic;
+use dyckr::portable_path::PortablePath;
 use sha2::{Digest, Sha256};
 use std::fs::{self, Metadata};
 use std::io;

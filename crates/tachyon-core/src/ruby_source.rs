@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::ascii_name::AsciiName;
 use crate::go_source::GoMarkerName;
+use dyckr::ascii_name::AsciiName;
 use dyckr::lexical_mask::LexicalMask;
 pub(crate) use needed_field::NeededField;
 pub(crate) use ruby_needs::RubyNeeds;

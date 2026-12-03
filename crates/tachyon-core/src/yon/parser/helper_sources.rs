@@ -3,8 +3,8 @@ use super::{
     masked_code, rust_type_bodies, type_body,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::yon::manual_helpers::HelperSource;
+use dyckr::failure::diagnostic;
 use dyckr::plan::{Provider, Role, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;

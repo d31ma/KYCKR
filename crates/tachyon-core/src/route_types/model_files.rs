@@ -280,7 +280,6 @@ impl ModelParser {
     }
 }
 
-
 #[derive(Default)]
 struct Quotes {
     open: Option<u8>,

@@ -1,6 +1,6 @@
 use super::{AppFeature, AppName, BaseFiles, Choice, PageFile, ProjectChoices, TacLanguage};
-use dyckr::sorted_json::SortedJson;
 use crate::tac_python::RuntimeAssets;
+use dyckr::sorted_json::SortedJson;
 use std::collections::BTreeMap;
 
 pub(crate) struct ClientFiles;

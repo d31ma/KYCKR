@@ -1,7 +1,7 @@
 use super::{Field, Input, Method, Type};
 use crate::Failure;
 use crate::model_sources::{ModelMetadata, ModelSources};
-use crate::route_types::{TypeText};
+use crate::route_types::TypeText;
 use dyckr::shape::Shape;
 use serde_json::{Value, json};
 use std::path::Path;

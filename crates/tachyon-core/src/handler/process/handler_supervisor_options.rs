@@ -1,7 +1,7 @@
 use super::{EnvironmentPolicy, HandlerRuntimePrograms};
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::handler::YonIsolationPolicy;
+use dyckr::failure::diagnostic;
 use std::time::Duration;
 
 #[derive(Clone, Debug, Eq, PartialEq)]

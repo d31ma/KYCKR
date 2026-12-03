@@ -121,7 +121,8 @@ impl ManifestMigration {
         let Some(written) = written else {
             return Some(Value::Object(Map::new()));
         };
-        let parsed: Option<Value> = serde_json::from_str(dyckr::without_bom::without_bom(written)).ok();
+        let parsed: Option<Value> =
+            serde_json::from_str(dyckr::without_bom::without_bom(written)).ok();
         let step = parsed.is_none().then(|| {
             ManualStep::new(
                 Self::MANIFEST,
@@ -223,7 +224,8 @@ impl PlannedManifest {
 
     fn take_legacy_identity(&mut self, text: &str) -> bool {
         let source = ManifestMigration::LEGACY_IDENTITY;
-        let document: Option<Value> = serde_json::from_str(dyckr::without_bom::without_bom(text)).ok();
+        let document: Option<Value> =
+            serde_json::from_str(dyckr::without_bom::without_bom(text)).ok();
         let application = document
             .as_ref()
             .and_then(|value| value.get("application"))

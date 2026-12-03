@@ -1,10 +1,10 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use super::held_service::HeldService;
 use super::registry::NativeCompanionInput;
 use super::swift_streams::SwiftStreams;
 use crate::Failure;
 use crate::events::{EventModule, EventStream, HeldStreams};
 use crate::project::NativeCompanion;
+use dyckr::event_method::{EventMethod, EventParameter};
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 

@@ -1,6 +1,6 @@
 use super::target_support::TargetSupport;
-use dyckr::failure::diagnostic;
 use crate::{AppTarget, Failure};
+use dyckr::failure::diagnostic;
 use tachyon_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug, Default)]

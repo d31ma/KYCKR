@@ -37,10 +37,6 @@ impl GoTacHelpers {
     fn client_path(path: &Path) -> bool {
         let extension = path.extension().and_then(|value| value.to_str());
         let realm = dyckr::realm::Realm::of(path);
-        (extension, realm)
-            == (
-                Some(Self::LANGUAGE),
-                Some(dyckr::realm::Realm::Tac),
-            )
+        (extension, realm) == (Some(Self::LANGUAGE), Some(dyckr::realm::Realm::Tac))
     }
 }

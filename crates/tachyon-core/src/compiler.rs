@@ -160,7 +160,6 @@ pub(crate) use route_budget::BudgetCheck;
 pub(crate) use split_styles::SplitStyles;
 pub(crate) use tool_build::ToolBuild;
 
-use dyckr::failure::diagnostic;
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
@@ -168,6 +167,7 @@ pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
 pub(crate) use content_digest::ContentDigest;
 pub(crate) use content_security_policy::ContentSecurityPolicy;
+use dyckr::failure::diagnostic;
 pub(crate) use output_path::OutputPath;
 pub(crate) use page_head::PageHead;
 use service_worker::ServiceWorker;

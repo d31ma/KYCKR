@@ -153,10 +153,7 @@ mod tests {
         let datasource =
             json!({"driver": "byckr", "url": "/data", "slowcall": 5, "logcalls": true});
         let stripped = StoreCallLog::without_its_settings(Some(datasource));
-        assert_eq!(
-            stripped,
-            Some(json!({"driver": "byckr", "url": "/data"}))
-        );
+        assert_eq!(stripped, Some(json!({"driver": "byckr", "url": "/data"})));
         assert_eq!(StoreCallLog::without_its_settings(None), None);
     }
 }

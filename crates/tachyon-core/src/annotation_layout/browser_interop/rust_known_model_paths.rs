@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::model_sources::ModelSources;
 use crate::route_types::ModelTable;
+use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
 use std::path::Path;
 

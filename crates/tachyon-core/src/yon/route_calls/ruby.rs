@@ -1,8 +1,8 @@
 use super::RouteCalls;
-use crate::route_types::{TypeText};
-use dyckr::shape::Shape;
+use crate::route_types::TypeText;
 use crate::yon::built_in_errors::BuiltInErrors;
 use dyckr::plan::{ParameterSource, Plan, Route};
+use dyckr::shape::Shape;
 use std::fmt::Write as _;
 
 pub(super) struct RubyRoutes;

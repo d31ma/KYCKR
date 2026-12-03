@@ -22,9 +22,9 @@ use serde_json::Value;
 use tokio::sync::Semaphore;
 
 use crate::Failure;
-use dyckr::failure::diagnostic;
 pub(crate) use busy_clock::BusyClock;
 use drivers::SqlStore;
+use dyckr::failure::diagnostic;
 use fylo::FyloStore;
 #[cfg(feature = "storage-redis")]
 use redis_store::RedisStore;

@@ -1,7 +1,7 @@
 use super::converter_models::ConverterModels;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{MappingModels, ModelTable};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 pub(crate) struct ConverterModelTable<'a> {

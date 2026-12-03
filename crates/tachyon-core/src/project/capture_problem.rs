@@ -1,5 +1,5 @@
-use dyckr::portable_path::PortablePath;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::portable_path::PortablePath;
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;
 

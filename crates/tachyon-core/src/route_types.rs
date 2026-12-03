@@ -1,7 +1,7 @@
-use dyckr::plan::{ParameterSource, Route};
-use serde::Serialize;
-use dyckr::shape::Shape;
 pub(crate) use dyckr::model::{Model, ModelField, Record};
+use dyckr::plan::{ParameterSource, Route};
+use dyckr::shape::Shape;
+use serde::Serialize;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -30,14 +30,13 @@ mod declared_name_tests;
 
 pub(crate) use client_model_names::ClientModelNames;
 pub(crate) use converters::{Converters, DartValues};
-pub(crate) use mapping_models::MappingModels;
-pub(crate) use model_files::RustField;
 pub(crate) use dyckr::php_doc::PhpDoc;
 pub(crate) use dyckr::type_text::TypeText;
 pub(crate) use dyckr::web_event_models::WebEventModels;
 pub(crate) use dyckr::web_event_sender::WebEventSender;
 pub(crate) use dyckr::web_event_sources::WebEventSources;
-
+pub(crate) use mapping_models::MappingModels;
+pub(crate) use model_files::RustField;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ModelTable {

@@ -1,7 +1,7 @@
 use super::{PreparedProbe, ProbeKind, RuntimeRequirementKey};
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use crate::handler::{FirecrackerIsolation, HandlerRuntimePrograms};
+use dyckr::failure::diagnostic;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command as StdCommand;

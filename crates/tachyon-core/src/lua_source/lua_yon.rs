@@ -4,9 +4,9 @@ use super::{
 use crate::Failure;
 use crate::behavior::{HttpClientSource, LuaBehaviorPlan};
 use crate::events::EventModule;
-use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::plan::{Plan, Route};
 use std::path::Path;
 
