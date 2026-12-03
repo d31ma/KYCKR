@@ -1,4 +1,5 @@
-$ ty doctor
+$ yckr --kw doctor
+$ yckr --k doctor
 ready     TypeScript services            node_modules/.bin/tsc                  Version 6.0.3
 ready     Rust services on the web       rustc --target wasm32-unknown-unknown  wasm32-unknown-unknown
 ready     C# services on the web         dotnet workload wasm-tools             wasm-tools
