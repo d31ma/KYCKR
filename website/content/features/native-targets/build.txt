@@ -1,8 +1,8 @@
-ty bundle --target macos     ->  dist/macos/     AppKit host + WKWebView
-ty bundle --target windows   ->  dist/windows/   Win32 host + WebView2
-ty bundle --target linux     ->  dist/linux/     GTK host + WebKitGTK
-ty bundle --target android   ->  dist/android/   Android host + WebView
-ty bundle --target ios       ->  dist/ios/       UIKit host + WKWebView
+yckr --kw bundle --target macos     ->  dist/macos/     AppKit host + WKWebView
+yckr --kw bundle --target windows   ->  dist/windows/   Win32 host + WebView2
+yckr --kw bundle --target linux     ->  dist/linux/     GTK host + WebKitGTK
+yckr --kw bundle --target android   ->  dist/android/   Android host + WebView
+yckr --kw bundle --target ios       ->  dist/ios/       UIKit host + WKWebView
 
 The WebView renders the application's HTML, CSS and JavaScript.
 Tac elements are not translated into platform-native widgets.
@@ -22,7 +22,7 @@ prompt for that architecture (on Windows on Arm: arm64 for ARM64,
 arm64_amd64 for x64). The host compiles with warnings as errors
 (/W4 /WX).
 
-ty bundle --target android --release builds a signed APK and an
+yckr --kw bundle --target android --release builds a signed APK and an
 Android App Bundle (.aab) for Google Play. Set TAC_ANDROID_KEYSTORE
 to the keystore file, TAC_ANDROID_KEYSTORE_PASSWORD to its password
 and TAC_ANDROID_KEYSTORE_ALIAS to the upload key's alias. A missing
@@ -33,7 +33,7 @@ release; its keep rules keep the host, bridge and service classes.
 cache holds the pinned Android Gradle plugin and libraries, Gradle
 runs with --offline; until then a note says what it downloads.
 
-ty bundle --target macos --release builds a .dmg for Macs outside
+yckr --kw bundle --target macos --release builds a .dmg for Macs outside
 the App Store. The app gets the hardened runtime and a Developer ID
 signature, then the .dmg is notarized and stapled. Set
 TAC_APPLE_TEAM_ID to your team ID and TAC_APPLE_NOTARY_PROFILE to a
@@ -41,19 +41,19 @@ notarytool keychain profile, and keep the Developer ID Application
 certificate in the keychain. TAC_MACOS_SIGNING_IDENTITY=- signs ad
 hoc for a test on the build Mac.
 
-ty bundle --target linux --release builds an AppImage and a .deb in
+yckr --kw bundle --target linux --release builds an AppImage and a .deb in
 dist/linux/. Both install the app, its command, a desktop file,
 AppStream metainfo and the manifest icons, and use the system's
 GTK 4 and WebKitGTK 6. The build needs dpkg-deb and mksquashfs
 (squashfs-tools).
 
-ty bundle --target windows --release builds an MSIX package signed
+yckr --kw bundle --target windows --release builds an MSIX package signed
 with signtool. Set TAC_WINDOWS_CERTIFICATE to a .pfx file (and
 TAC_WINDOWS_CERTIFICATE_PASSWORD), or TAC_WINDOWS_CERTIFICATE_THUMBPRINT
 to a certificate in your store, and TAC_WINDOWS_CERTIFICATE_PUBLISHER
 to the certificate's subject.
 
-ty bundle --target ios --release builds an .ipa for App Store
+yckr --kw bundle --target ios --release builds an .ipa for App Store
 Connect and TestFlight, and --device builds one for a registered
 iPhone or iPad. Both run on a Mac with Xcode: set TAC_APPLE_TEAM_ID
 to your team ID and TAC_IOS_PROVISIONING_PROFILE to the profile (an

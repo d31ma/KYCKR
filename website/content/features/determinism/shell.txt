@@ -1,5 +1,5 @@
-$ ty bundle
+$ yckr --kw bundle
 Built 8 routes to dist/web (d4dc3128…) compiled=5 reused=3
 
-$ ty bundle
+$ yckr --kw bundle
 Built 8 routes to dist/web (d4dc3128…) compiled=0 reused=8

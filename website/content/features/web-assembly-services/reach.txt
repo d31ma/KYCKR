@@ -23,10 +23,10 @@ carry a data file of up to 1 MiB. A method call carries up to 64 KiB.
 A bigger request fails with an error that names the size and the limit:
   Web service documentation: The request is 1072202 bytes.
   The limit is 1048576 bytes. Pass less data to the service.
-ty doctor checks for the
+yckr --kw doctor checks for the
 wasm32-unknown-unknown target, Go 1.27, the wasm-tools workload,
 and, for Ruby, Emscripten 6.0.10 or newer and a C compiler; for Lua,
 Emscripten 6.0.10 or newer and the lua program for test units; for
 C++, em++ and the C++ test compiler.
 A release build also writes Brotli copies, so a browser downloads about
-a quarter to a third of these sizes (ty start sends them).
+a quarter to a third of these sizes (`yckr --kw start` sends them).

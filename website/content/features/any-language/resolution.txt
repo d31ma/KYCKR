@@ -13,9 +13,9 @@ How a controller is started
 
 Runtime selection belongs to the deployment:
 
-  YON_JAVASCRIPT_RUNTIME=/usr/bin/node ty start
-  YON_PYTHON_RUNTIME=/usr/bin/python3.13 ty start
-  YON_RUBY_RUNTIME=/usr/local/bin/ruby ty start
+  YON_JAVASCRIPT_RUNTIME=/usr/bin/node yckr --k serve --production --key-file <file>
+  YON_PYTHON_RUNTIME=/usr/bin/python3.13 yckr --k serve --production --key-file <file>
+  YON_RUBY_RUNTIME=/usr/local/bin/ruby yckr --k serve --production --key-file <file>
 
 Node is the default JavaScript runtime. Overrides must support the
 authored JavaScript or TypeScript syntax and pass the capability probe.

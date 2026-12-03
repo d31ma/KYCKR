@@ -1,7 +1,7 @@
 {
   "id": "offline",
   "title": "Offline assets",
-  "summary": "Tachyon generates a service worker (a browser script that can answer requests from a cache). For known public assets in the package, it uses cache-first: it tries the cache before the network. For page documents in the package, it uses network-first: it tries the network before the cache. It does not cache any other response that carries credentials. When the browser is idle, it loads service modules early for view branches that have not run yet. Storage and response sizes have limits. `ty start` and `ty preview --static` send these package files with `Cache-Control: no-cache`, so the worker can keep them and the browser checks them again on each load. Every other answer stays `no-store`.",
+  "summary": "Tachyon generates a service worker (a browser script that can answer requests from a cache). For known public assets in the package, it uses cache-first: it tries the cache before the network. For page documents in the package, it uses network-first: it tries the network before the cache. It does not cache any other response that carries credentials. When the browser is idle, it loads service modules early for view branches that have not run yet. Storage and response sizes have limits. `yckr --kw start` and `yckr --kw preview --static` send these package files with `Cache-Control: no-cache`, so the worker can keep them and the browser checks them again on each load. Every other answer stays `no-store`.",
   "group": "Browser storage",
   "files": [
     {
