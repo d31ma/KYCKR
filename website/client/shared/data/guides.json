@@ -203,7 +203,7 @@
     },
     "preview-and-build": {
       "title": "Preview and build",
-      "summary": "`yckr --kw --k preview` runs your app while you work, and it builds the app again when you save a file. `yckr --kw bundle` builds the files that you publish. `yckr --kw start --backend <url> --key-file <file>` serves those files.",
+      "summary": "`yckr --kw --k preview` runs your app while you work, and it builds the app again when you save a file. `yckr --kw bundle` builds the files that you publish. `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` serves those files.",
       "before": [
         "first-app"
       ]
@@ -517,7 +517,7 @@
     },
     "build-and-deploy": {
       "title": "Build and deploy",
-      "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
+      "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
       "before": [
         "preview-and-build"
       ]

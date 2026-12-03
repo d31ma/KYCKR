@@ -1,6 +1,6 @@
 {
   "title": "Build and deploy",
-  "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
+  "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
   "before": [
     "preview-and-build"
   ],

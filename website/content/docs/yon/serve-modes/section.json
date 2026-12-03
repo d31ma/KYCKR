@@ -1,5 +1,5 @@
 {
   "heading": "One program for pages and server",
-  "body": "Tac and Yon do not run as two servers. One process builds the client and serves the routes. A project may have only client/pages, only server/controllers, or both. `yckr --kw --k preview` builds again when a source file changes. `yckr --kw start --backend <url> --key-file <file>` serves what you published and never builds again.",
+  "body": "Tac and Yon do not run as two servers. One process builds the client and serves the routes. A project may have only client/pages, only server/controllers, or both. `yckr --kw --k preview` builds again when a source file changes. `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` serves what you published and never builds again.",
   "code": { "file": "example.sh" }
 }
