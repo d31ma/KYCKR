@@ -1,4 +1,4 @@
-$ ty bundle
+$ yckr --kw bundle
 Built 4 routes to dist (3f9c…) compiled=4 reused=0
 Rust: rustc tuned for size (opt-level z, LTO, one codegen unit), then Binaryen wasm-opt -Oz
 Go: TinyGo (the smallest download), then Binaryen wasm-opt

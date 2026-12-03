@@ -1,6 +1,6 @@
 Moving from YonRequest and YonResponse (ADR 0062)
 
-1. Run ty migrate fix to see the plan, then ty migrate fix --write.
+1. Run yckr --kw migrate fix to see the plan, then yckr --kw migrate fix --write.
    It removes every YonRequest parameter that the method does not read,
    and lists every other use with the native type to write.
 2. Change each listed use by hand:

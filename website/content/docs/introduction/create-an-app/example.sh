@@ -1,13 +1,13 @@
 # Answer the questions in a terminal:
-ty init my-app
+yckr --kw init my-app
 
 # Or give every answer as an option:
-ty init my-app --realm both --tac ts --yon py,go --target web,ios --features sockets,http-client
+yckr --kw init my-app --realm both --tac ts --yon py,go --target web,ios --features sockets,http-client
 
 # Install every missing tool without asking:
-ty init my-app --tac rs --yes
+yckr --kw init my-app --tac rs --yes
 
 # Grow the app later:
-ty add language server java
-ty add target android
-ty add feature topics
+yckr --kw add language server java
+yckr --kw add target android
+yckr --kw add feature topics

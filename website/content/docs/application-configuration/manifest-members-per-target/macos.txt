@@ -241,7 +241,7 @@ tac.types
   honored: the same build check
 
 tac.tests
-  honored: the same build check; ty test runs on the build machine
+  honored: the same build check; yckr --kw --k test runs on the build machine
 
 tac.simplify
   honored: the same build check
@@ -301,13 +301,13 @@ development code signing
   honored: a build without --release signs the app and its helper programs ad hoc (codesign --sign -)
 
 release packaging
-  honored: ty bundle --release builds a .dmg whose app is signed with the team's Developer ID certificate and the hardened runtime, then notarizes and staples it; the team and notary profile come from TAC_APPLE_TEAM_ID and TAC_APPLE_NOTARY_PROFILE. Other builds are an ad hoc signed .app
+  honored: yckr --kw bundle --release builds a .dmg whose app is signed with the team's Developer ID certificate and the hardened runtime, then notarizes and staples it; the team and notary profile come from TAC_APPLE_TEAM_ID and TAC_APPLE_NOTARY_PROFILE. Other builds are an ad hoc signed .app
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off
 
-development preview (ty preview)
-  honored: ty preview --target macos builds the app, opens it and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reopens the app (run on macOS 26.6.2 by scripts/native/dev-loop-macos-test.mjs, NET5)
+development preview (yckr --kw --k preview)
+  honored: yckr --kw preview --target macos builds the app, opens it and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reopens the app (run on macOS 26.6.2 by scripts/native/dev-loop-macos-test.mjs, NET5)
 
 byte-identical rebuilds
   honored: the macOS build passes SOURCE_DATE_EPOCH and ZERO_AR_DATE to swiftc and compiles from the source folder; a --release .dmg differs between builds, because its secure timestamp and notarization ticket change

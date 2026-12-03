@@ -241,7 +241,7 @@ tac.types
   honored: the same build check
 
 tac.tests
-  honored: the same build check; ty test runs on the build machine
+  honored: the same build check; yckr --kw --k test runs on the build machine
 
 tac.simplify
   honored: the same build check
@@ -301,13 +301,13 @@ development code signing
   adapted: a Windows build without --release is a folder with an unsigned .exe. It runs on this machine, but SmartScreen may warn when it is copied to another one. Build with --release for an MSIX package signed with the certificate that TAC_WINDOWS_CERTIFICATE or TAC_WINDOWS_CERTIFICATE_THUMBPRINT names.
 
 release packaging
-  honored: ty bundle --target windows --release builds an MSIX package, <Name>.msix, with makeappx and signs it with signtool and the certificate that TAC_WINDOWS_CERTIFICATE (a .pfx file) or TAC_WINDOWS_CERTIFICATE_THUMBPRINT (a certificate in the store) names; TAC_WINDOWS_CERTIFICATE_PUBLISHER is the package publisher. Other builds are a folder with the .exe
+  honored: yckr --kw bundle --target windows --release builds an MSIX package, <Name>.msix, with makeappx and signs it with signtool and the certificate that TAC_WINDOWS_CERTIFICATE (a .pfx file) or TAC_WINDOWS_CERTIFICATE_THUMBPRINT (a certificate in the store) names; TAC_WINDOWS_CERTIFICATE_PUBLISHER is the package publisher. Other builds are a folder with the .exe
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off
 
-development preview (ty preview)
-  honored: ty preview --target windows builds the app, opens it and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reopens the app (run in WebView2 on a signed-in Windows 11 ARM64 desktop by scripts/windows/dev-loop-test.mjs, SW2)
+development preview (yckr --kw --k preview)
+  honored: yckr --kw preview --target windows builds the app, opens it and loads its pages from the development server, so edits arrive as hot updates; a manifest or linked service edit reopens the app (run in WebView2 on a signed-in Windows 11 ARM64 desktop by scripts/windows/dev-loop-test.mjs, SW2)
 
 byte-identical rebuilds
   honored: the Windows build compiles and links with /Brepro and keeps .obj files out of the output; two packaged builds give the same artifact-manifest.json digests
