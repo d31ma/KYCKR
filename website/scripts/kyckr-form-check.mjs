@@ -3,6 +3,7 @@ import { KyckrFormScan } from './kyckr-form-scan.mjs'
 
 /** @typedef {{file:string, line:number, reason:string}} KyckrFormFailure */
 /** @typedef {{checked:number, failures:KyckrFormFailure[]}} KyckrFormReport */
+/** @typedef {{status:number | null, text:string}} HelpResult */
 
 export class KyckrFormCheck {
   static helpTimeoutMs = 20_000
@@ -33,18 +34,40 @@ export class KyckrFormCheck {
    * @returns {KyckrFormFailure[]}
    */
   static failuresOf(form, engine) {
-    const help = KyckrFormCheck.helpOf(form.subcommand, engine)
-    if (help.status !== 0) return [KyckrFormCheck.failure(form, `help ${form.subcommand} exited ${help.status}`)]
-    return form.flags.filter(flag => !help.text.includes(flag)).map(flag => KyckrFormCheck.failure(form, `the help of ${form.subcommand} does not name ${flag}`))
+    const top = KyckrFormCheck.helpOf([form.subcommand], engine)
+    if (top.status !== 0) return [KyckrFormCheck.failure(form, `help ${form.subcommand} exited ${top.status}`)]
+    const command = KyckrFormCheck.commandPath(form, top.text)
+    const help = command.length === 1 ? top : KyckrFormCheck.helpOf(command, engine)
+    if (help.status !== 0) return [KyckrFormCheck.failure(form, `help ${command.join(' ')} exited ${help.status}`)]
+    return form.flags.filter(flag => !help.text.includes(flag)).map(flag => KyckrFormCheck.failure(form, `the help of ${command.join(' ')} does not name ${flag}`))
   }
 
   /**
-   * @param {string} subcommand
-   * @param {string} engine
-   * @returns {{status: number | null, text: string}}
+   * @param {import('./kyckr-form-scan.mjs').KyckrForm} form
+   * @param {string} topHelp
+   * @returns {string[]}
    */
-  static helpOf(subcommand, engine) {
-    const result = spawnSync(engine, ['help', subcommand], { encoding: 'utf8', timeout: KyckrFormCheck.helpTimeoutMs })
+  static commandPath(form, topHelp) {
+    if (!form.nested) return [form.subcommand]
+    return KyckrFormCheck.listsCommand(topHelp, form.nested) ? [form.subcommand, form.nested] : [form.subcommand]
+  }
+
+  /**
+   * @param {string} help
+   * @param {string} command
+   * @returns {boolean}
+   */
+  static listsCommand(help, command) {
+    return new RegExp(`^\\s+${command}\\s`, 'm').test(help)
+  }
+
+  /**
+   * @param {string[]} command
+   * @param {string} engine
+   * @returns {HelpResult}
+   */
+  static helpOf(command, engine) {
+    const result = spawnSync(engine, ['help', ...command], { encoding: 'utf8', timeout: KyckrFormCheck.helpTimeoutMs })
     return { status: result.status, text: `${result.stdout ?? ''}${result.stderr ?? ''}` }
   }
 

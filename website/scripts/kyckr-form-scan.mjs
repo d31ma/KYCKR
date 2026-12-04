@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-/** @typedef {{file:string, line:number, subcommand:string, flags:string[]}} KyckrForm */
-/** @typedef {{subcommand:string, flags:string[]}} ParsedForm */
+/** @typedef {{file:string, line:number, subcommand:string, nested?:string, flags:string[]}} KyckrForm */
+/** @typedef {{subcommand:string, nested?:string, flags:string[]}} ParsedForm */
 
 export class KyckrFormScan {
-  static formPattern = /yckr (?:--kw )?--k ([a-z][a-z-]*)(.*)$/
+  static formPattern = /yckr --k ([a-z][a-z-]*)(.*)$/
+  static plainWord = /^[a-z][a-z-]*$/
   static flagPattern = /^--[a-z][a-z-]*$/
+  static wordStart = /^[a-z]/
 
   /**
    * @param {string} root
@@ -23,7 +25,30 @@ export class KyckrFormScan {
   static parse(line) {
     const match = KyckrFormScan.formPattern.exec(line)
     if (!match) return undefined
-    return { subcommand: match[1], flags: KyckrFormScan.flagsIn(match[2]) }
+    const words = match[2].split(/\s+/).filter(word => word.length > 0)
+    return KyckrFormScan.shape(match[1], words)
+  }
+
+  /**
+   * @param {string} subcommand
+   * @param {string[]} words
+   * @returns {ParsedForm}
+   */
+  static shape(subcommand, words) {
+    const nested = KyckrFormScan.plainWord.test(words[0] ?? '') ? words[0] : undefined
+    const rest = nested ? words.slice(1) : words
+    const flags = KyckrFormScan.flagsIn(rest)
+    return nested ? { subcommand, nested, flags } : { subcommand, flags }
+  }
+
+  /**
+   * @param {string[]} words
+   * @returns {string[]}
+   */
+  static flagsIn(words) {
+    const stop = words.findIndex(word => KyckrFormScan.wordStart.test(word) && !KyckrFormScan.flagPattern.test(word))
+    const considered = stop < 0 ? words : words.slice(0, stop)
+    return considered.filter(word => KyckrFormScan.flagPattern.test(word))
   }
 
   /**
@@ -65,13 +90,5 @@ export class KyckrFormScan {
     const parsed = KyckrFormScan.parse(text)
     if (!parsed) return []
     return [{ file, line, ...parsed }]
-  }
-
-  /**
-   * @param {string} text
-   * @returns {string[]}
-   */
-  static flagsIn(text) {
-    return text.split(/\s+/).filter(token => KyckrFormScan.flagPattern.test(token))
   }
 }
