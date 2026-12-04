@@ -1,8 +1,9 @@
 use super::{EnvironmentPolicy, HandlerRuntimePrograms};
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::YonIsolationPolicy;
 use std::time::Duration;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HandlerSupervisorOptions {
@@ -75,7 +76,7 @@ impl HandlerSupervisorOptions {
 
     fn invalid_limits() -> Failure {
         Failure::one(diagnostic(
-            2007,
+            KyckrCode::of(2007),
             "Handler supervisor resource limits are invalid.",
             Some(String::from(
                 "Use 1..=300 seconds, positive concurrency/stderr limits, and at most 5 seconds cancellation grace.",

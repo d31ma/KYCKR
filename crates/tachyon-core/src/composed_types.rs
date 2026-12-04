@@ -12,12 +12,13 @@ mod native_declarations;
 mod realm_types;
 
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;
 use realm_types::RealmTypes;
 use std::io::ErrorKind;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ComposedTypes;
@@ -72,7 +73,7 @@ impl ComposedTypes {
 
     fn write_failure(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            1410,
+            KyckrCode::of(1410),
             format!("Cannot write the composed TypeScript types in .tachyon/types: {error}"),
             Some(String::from(
                 "Keep .tachyon/types a regular directory inside the project, not a symlink.",

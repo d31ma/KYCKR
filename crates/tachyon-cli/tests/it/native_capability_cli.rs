@@ -118,7 +118,7 @@ fn a_lua_window_controls_field_is_refused_at_build_time() {
     let output = project.bundle(&[]);
     let message = PickerProject::stderr(&output);
     assert!(!output.status.success(), "{message}");
-    assert!(message.contains("TY2015"), "{message}");
+    assert!(message.contains("KY2015"), "{message}");
     assert!(
         message.contains("Lua services do not support WindowControls"),
         "{message}"

@@ -1,5 +1,5 @@
-use dyckr::lexical_mask::LexicalMask;
 use std::ops::Range;
+use yckr_core::lexical_mask::LexicalMask;
 
 pub(crate) struct LuaLexer<'a> {
     bytes: &'a [u8],

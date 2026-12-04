@@ -3,11 +3,11 @@
 use std::fs;
 use std::path::Path;
 use std::time::{Duration, Instant};
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     ApplicationConfig, EnvironmentPolicy, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct Delegate;
 
@@ -405,7 +405,7 @@ fn loaded_timing_options() -> HandlerSupervisorOptions {
     }
 }
 
-fn body(response: &tachyon_contracts::HandlerResponse) -> serde_json::Value {
+fn body(response: &yckr_contracts::HandlerResponse) -> serde_json::Value {
     let data = &response.body.as_ref().expect("response body").data;
     serde_json::from_str(data).expect("JSON body")
 }
@@ -695,7 +695,7 @@ fn php_worker_files_reject_top_level_setup_outside_the_class() {
         let Err(failure) = HandlerSource::discover(root.path(), relative) else {
             panic!("authored setup was accepted: {setup}");
         };
-        assert!(failure.to_string().contains("TY1310"), "{failure}");
+        assert!(failure.to_string().contains("KY1310"), "{failure}");
     }
 }
 
@@ -954,7 +954,7 @@ async fn cancelling_an_invocation_reaps_its_relay_program() {
             .invoke(&source, &hold, &cancellation)
             .await
             .expect_err("cancelled invocation");
-        assert!(failure.to_string().contains("TY2111"), "{failure}");
+        assert!(failure.to_string().contains("KY2111"), "{failure}");
         canceller.await.expect("canceller");
         assert_process_gone(&pid_file).await;
     }

@@ -151,7 +151,7 @@ fn a_release_without_a_keystore_stops_before_gradle_builds() {
     let output = command.output().expect("ty starts");
     assert!(!output.status.success());
     let message = String::from_utf8_lossy(&output.stderr);
-    assert!(message.contains("TY1605"), "{message}");
+    assert!(message.contains("KY1605"), "{message}");
     assert!(
         message.contains("missing: TAC_ANDROID_KEYSTORE, TAC_ANDROID_KEYSTORE_PASSWORD, TAC_ANDROID_KEYSTORE_ALIAS."),
         "{message}"
@@ -210,7 +210,7 @@ fn a_release_publishes_the_signed_apk_and_app_bundle() {
 fn a_windows_release_without_a_certificate_stops_before_the_host_is_compiled() {
     let project = ReleaseCli::project();
     let message = ReleaseCli::refusal(project.path(), &["--target", "windows", "--release"]);
-    assert!(message.contains("TY1605"), "{message}");
+    assert!(message.contains("KY1605"), "{message}");
     assert!(
         message.contains("TAC_WINDOWS_CERTIFICATE_PUBLISHER is missing or has no CN= part"),
         "{message}"
@@ -233,7 +233,7 @@ fn a_signed_windows_release_passes_the_signing_check_and_reaches_the_windows_too
         .expect("ty starts");
     assert!(!output.status.success());
     let message = String::from_utf8_lossy(&output.stderr);
-    assert!(message.contains("TY1605"), "{message}");
+    assert!(message.contains("KY1605"), "{message}");
     assert!(!message.contains("TAC_WINDOWS_CERTIFICATE"), "{message}");
     assert!(!message.contains("secret-value"), "{message}");
 }

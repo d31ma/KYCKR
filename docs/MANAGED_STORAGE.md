@@ -103,11 +103,11 @@ How the server runs FYLO:
   root as busy: it waits and sends the same request again, first after 10 ms,
   then after twice as long each time, at most 200 ms, for at most 2 seconds
   in all (ADR 0128). If the root is still busy after 2 seconds, the call fails
-  as before, with `TY2160` "FYLO operation failed (EROOTLOCKED)." These
+  as before, with `KY2160` "FYLO operation failed (EROOTLOCKED)." These
   limits are fixed; no setting changes them. Every other FYLO error fails at
   once.
 - When a store call passes its deadline, the server stops its FYLO process
-  and fails the call with `TY2160` "Managed storage operation deadline
+  and fails the call with `KY2160` "Managed storage operation deadline
   exceeded during FYLO putData; ..." (naming the real operation, also for a
   call that only waited behind the stuck one). It stops the process gently:
   it closes the process's input at once, so `fylo exec --loop` can finish
@@ -129,7 +129,7 @@ How the server runs FYLO:
   invocation ended) still writes its line, with `"result":"cancelled"`.
 - A FYLO request is sent only when at least 100 ms of the store deadline is
   left (for a start-up request, counting the start-up allowance). With less,
-  the call fails at once with `TY2160` "Managed storage operation deadline
+  the call fails at once with `KY2160` "Managed storage operation deadline
   exceeded before the FYLO request was sent; nothing was written." and the
   FYLO process keeps running, because it never got the request.
 - When `ty` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
@@ -232,11 +232,11 @@ Collection names:
   `hd-events` works.
 - Tachyon refuses `..`, `/`, `\`, `_`, upper case and the FYLO reserved words
   (`sql`, `as`, `then`, `db`, `engine`, `cache`, `queue`, `startup`, `join`,
-  `ready`, `close`) before it calls FYLO (`TY2160`). Store tables follow the
+  `ready`, `close`) before it calls FYLO (`KY2160`). Store tables follow the
   same rule.
 
 Documents, collections and the queue (FYLO only; the SQL drivers refuse these
-commands with `TY2160`). Every Yon language with a DataSource has the methods
+commands with `KY2160`). Every Yon language with a DataSource has the methods
 below; Python, Ruby and Rust write them in snake case, C# and Go in Pascal case:
 
 | DataSource method | FYLO | Answer |
@@ -329,7 +329,7 @@ class CatalogService {
 - This service is a managed provider, like a Spring service that asks for a
   `JdbcTemplate`. The example method contains explicit parameterized SQL.
 - A Store cannot hold this code: a Store is a contract that names its Entity,
-  and Tachyon writes each of its queries (`TY1308`). It takes `fields`,
+  and Tachyon writes each of its queries (`KY1308`). It takes `fields`,
   pagination options and an optional `setup`, and provides derived query
   methods.
 - The entity adapter of a Store can pass the generated command object to
@@ -377,7 +377,7 @@ Redis:
   amendment). That wait (the grace, a kill, and a disk read the kill must
   wait for) counts as start-up time: it shows in `wait_ms` and `startup_ms`,
   and it may use the start-up allowance (`startup`), so a call still fails
-  with `TY2160` at that cap instead of waiting forever. A process stuck in a slow disk write still
+  with `KY2160` at that cap instead of waiting forever. A process stuck in a slow disk write still
   holds the root until it exits; starting a second one earlier made every
   call fail with `EROOTLOCKED`.
 - Results: at most 100 rows, 64 columns per row and 1 MiB of serialized JSON.
@@ -400,7 +400,7 @@ Redis:
 - When a storage command of a Yon handler fails, the supervisor writes one
   JSON line to the standard error of `ty`, next to `http.access` and
   `handler.log` (ADR 0128):
-  `{"diagnostics":[{"code":"TY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","request_id":"..."}`.
+  `{"diagnostics":[{"code":"KY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","request_id":"..."}`.
   It holds only the diagnostic code and Tachyon's own fixed message, which
   for FYLO names FYLO's error code. It never holds the command, stored data,
   SQL text, FYLO's own message (which names the root path) or the capability
@@ -409,7 +409,7 @@ Redis:
 - When a storage command of a Yon handler takes 1 second or more, the
   supervisor also writes one `handler.storage_slow` line (ADR 0128,
   amendment 4):
-  `{"call_ms":40,"collection":null,"datasource":"fylo","event":"handler.storage_slow","operation":"document.insert","request_id":"...","result":"ok","startup_ms":7100,"wait_ms":7200}`.
+  `{"call_ms":40,"collection":null,"datasource":"byckr","event":"handler.storage_slow","operation":"document.insert","request_id":"...","result":"ok","startup_ms":7100,"wait_ms":7200}`.
   - `wait_ms` is the time the call waited: for the FYLO process lock, for an
     old FYLO process to exit, for a busy root (`EROOTLOCKED`), and for
     start-up requests. `startup_ms` is the part of `wait_ms` spent in
@@ -421,7 +421,7 @@ Redis:
     digits, `-`, `_`, `.`). It is `null` for document, queue and SQL
     commands, whose collection or topic names handler code passes at run
     time. `datasource` is the driver, or `redis`. `result` is `ok` or the
-    diagnostic code, such as `TY2160`.
+    diagnostic code, such as `KY2160`.
   - The line never holds stored data, SQL text, Redis keys or the token.
   - `datasource.slowcall` sets the threshold in milliseconds (1 to 60000,
     default 1000). `datasource.logcalls: true` also writes a
@@ -512,7 +512,7 @@ Which drivers a build has:
   Release builds use the `shipped` feature set of `tachyon-cli`, which turns
   on `storage-all`; a default `cargo build` has none of them.
 - A `ty` built without a driver refuses a datasource or Redis setting that
-  needs it at startup with `TY2160`, and the message names the feature.
+  needs it at startup with `KY2160`, and the message names the feature.
 - Without the network drivers, `ty` links no rustls, ring, sqlx network
   driver, Redis client, TDS driver or native TLS stack. Without
   `storage-sqlserver`, a Linux build needs no OpenSSL headers and does not
@@ -556,7 +556,7 @@ SQL Server:
   other Docker fixtures, so CI's Linux storage job runs it too.
 - On 2026-10-27 (MA10) the same contract passed from macOS, where the TDS
   adapter uses Apple's TLS library (Security.framework), against SQL Server
-  2022 in Docker Desktop under Rosetta. It first failed with `TY2160`:
+  2022 in Docker Desktop under Rosetta. It first failed with `KY2160`:
   Apple's TLS library flushes after every TLS record, and the driver sent
   each flush as its own PRELOGIN message, which SQL Server drops. Tachyon
   now sends a handshake flight as one PRELOGIN message on every platform.

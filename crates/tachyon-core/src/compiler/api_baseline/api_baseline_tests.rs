@@ -64,7 +64,7 @@ fn assert_break(change: impl FnOnce(&mut Value), part: &str) {
     assert!(
         found
             .iter()
-            .any(|problem| problem.starts_with("TY1338") && problem.contains(part)),
+            .any(|problem| problem.starts_with("KY1338") && problem.contains(part)),
         "{part}: {found:?}"
     );
 }

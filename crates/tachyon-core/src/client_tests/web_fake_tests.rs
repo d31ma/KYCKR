@@ -123,7 +123,7 @@ impl Units {
 
 #[test]
 fn a_javascript_unit_fakes_the_browser_apis_of_a_service() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }
@@ -134,7 +134,7 @@ fn a_javascript_unit_fakes_the_browser_apis_of_a_service() {
 
 #[test]
 fn a_kotlin_web_service_gets_the_window_controls_fake() {
-    if dyckr::kotlin_home::KotlinHome::command("kotlinc")
+    if yckr_core::kotlin_home::KotlinHome::command("kotlinc")
         .arg("-version")
         .output()
         .is_err()
@@ -394,7 +394,7 @@ fn a_unit_fakes_the_files_browser_api_in_javascript_typescript_fsharp_and_kotlin
         let results = Units::passed(extension, files);
         assert_eq!(results.len(), 1, "{extension}: {results:?}");
     }
-    if dyckr::kotlin_home::KotlinHome::command("kotlinc")
+    if yckr_core::kotlin_home::KotlinHome::command("kotlinc")
         .arg("-version")
         .output()
         .is_err()

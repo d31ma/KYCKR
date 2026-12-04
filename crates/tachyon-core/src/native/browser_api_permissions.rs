@@ -2,7 +2,7 @@ use super::config::config_failure;
 use super::host::xml_escape;
 use crate::Failure;
 use std::collections::BTreeMap;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(super) struct BrowserApiPermissions {
@@ -210,7 +210,7 @@ mod tests {
 
     use super::BrowserApiPermissions;
     use std::collections::BTreeMap;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn permissions(granted: &[&str], usage: &[(&str, &str)]) -> BrowserApiPermissions {
         let granted: Vec<String> = granted.iter().map(|grant| String::from(*grant)).collect();
@@ -234,7 +234,7 @@ mod tests {
             NativeTarget::Android,
         ] {
             let error = message(&located.validate_for(target).expect_err("refused"));
-            assert!(error.contains("TY1601"), "{error}");
+            assert!(error.contains("KY1601"), "{error}");
             assert!(
                 error.contains("tac.application.permissions.geolocation"),
                 "{error}"
@@ -271,7 +271,7 @@ mod tests {
                 .validate_for(NativeTarget::Ios)
                 .expect_err("refused"),
         );
-        assert!(error.contains("TY1601"), "{error}");
+        assert!(error.contains("KY1601"), "{error}");
         assert!(
             error.contains("tac.application.permissions.peers"),
             "{error}"
@@ -305,7 +305,7 @@ mod tests {
             NativeTarget::Android,
         ] {
             let error = message(&unexplained.validate_for(target).expect_err("refused"));
-            assert!(error.contains("TY1601"), "{error}");
+            assert!(error.contains("KY1601"), "{error}");
             assert!(
                 error.contains("tac.application.permissions.camera"),
                 "{error}"
@@ -380,7 +380,7 @@ mod tests {
                     .validate()
                     .expect_err("refused"),
             );
-            assert!(error.contains("TY1601"), "{error}");
+            assert!(error.contains("KY1601"), "{error}");
             assert!(error.contains(expected), "{error}");
         }
         let long = "x".repeat(201);
@@ -446,7 +446,7 @@ mod tests {
             NativeTarget::Android,
         ] {
             let error = message(&unexplained.validate_for(target).expect_err("refused"));
-            assert!(error.contains("TY1601"), "{error}");
+            assert!(error.contains("KY1601"), "{error}");
             assert!(
                 error.contains("tac.application.permissions.microphone"),
                 "{error}"

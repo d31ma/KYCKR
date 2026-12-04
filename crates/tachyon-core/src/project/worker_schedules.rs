@@ -1,10 +1,11 @@
 use super::{CapturedFile, CapturedSources, ScheduledWorker, SnapshotContext};
+use crate::KyckrCode;
 use crate::Workers;
-use dyckr::failure::{diagnostic, source_span};
 use crate::schedule::Schedule;
 use std::collections::BTreeMap;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct WorkerSchedules;
 
@@ -89,7 +90,7 @@ impl WorkerSchedules {
 
     fn scheduled_twice(relative: &str) -> Diagnostic {
         diagnostic(
-            1502,
+            KyckrCode::of(1502),
             format!("Worker '{relative}' declares Schedule and a .tachyonrc interval; keep one"),
             Some(String::from(
                 "Delete the .tachyonrc entry or the Schedule marker.",
@@ -126,7 +127,7 @@ impl WorkerSchedules {
 
     fn missing_worker(relative: &str) -> Diagnostic {
         diagnostic(
-            2001,
+            KyckrCode::of(2001),
             format!("Cannot inspect handler source '{relative}': source does not exist"),
             None,
             source_span(relative, 0, relative.len()),

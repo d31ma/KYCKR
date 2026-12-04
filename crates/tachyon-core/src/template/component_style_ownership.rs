@@ -3,11 +3,12 @@ use super::{
     TemplateNodeKind, TemplateProgram,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct ComponentStyleOwnership;
 
@@ -113,7 +114,7 @@ impl ComponentStyleOwnership {
 
     fn failure(node: &TemplateNode, message: &str) -> Diagnostic {
         diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             source_span(&node.source_path, node.range.start, node.range.end),

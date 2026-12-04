@@ -58,8 +58,8 @@ impl fmt::Display for FormSuggestion {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(
             formatter,
-            "suggestion[TY{}]: {}",
-            self.pattern.code(),
+            "suggestion[{}]: {}",
+            crate::KyckrCode::of(self.pattern.code()),
             self.pattern.message()
         )?;
         writeln!(formatter, "  --> {}:{}", self.path, self.line)?;

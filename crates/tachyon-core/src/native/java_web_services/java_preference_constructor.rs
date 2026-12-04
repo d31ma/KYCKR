@@ -3,8 +3,9 @@ use super::java_constructor_provider::JavaConstructorProvider;
 use super::java_declaration::JavaDeclaration;
 use super::java_need_owner::JavaNeedOwner;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaPreferenceConstructor<'a> {
     path: &'a Path,
@@ -108,7 +109,7 @@ impl<'a> JavaPreferenceConstructor<'a> {
             .declaration("class", self.class)
             .unwrap_or_default();
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(&self.path.to_string_lossy(), at, at + 1),
@@ -202,7 +203,7 @@ mod tests {
             )
             .expect_err("unsupported constructor");
             let rendered = failure.to_string();
-            assert!(rendered.contains("TY1405"), "{rendered}");
+            assert!(rendered.contains("KY1405"), "{rendered}");
             assert!(rendered.contains("ChoiceService.java"), "{rendered}");
             assert!(rendered.contains(message), "{rendered}");
         }

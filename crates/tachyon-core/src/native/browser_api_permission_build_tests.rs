@@ -3,7 +3,7 @@
 use super::compiler::{NativeBuildOptions, NativeCompiler};
 use super::config::NativeApplication;
 use std::fs;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct AskingProject;
 
@@ -48,7 +48,7 @@ fn a_reason_for_an_api_the_app_does_not_grant_stops_the_build() {
         "tac": { "application": { "permissions": { "geolocation": "Shows stores near you" } } },
     }));
     let error = NativeApplication::discover(root.path()).expect_err("refused");
-    assert!(error.to_string().contains("TY1601"), "{error}");
+    assert!(error.to_string().contains("KY1601"), "{error}");
     assert!(
         error.to_string().contains(
             "tac.application.permissions.geolocation explains an API the app does not use"
@@ -70,7 +70,7 @@ fn an_ios_build_that_asks_for_location_without_a_reason_stops_before_any_tool_ru
     };
     let error = NativeCompiler::build(root.path(), &options).expect_err("refused");
     let text = error.to_string();
-    assert!(text.contains("TY1601"), "{text}");
+    assert!(text.contains("KY1601"), "{text}");
     assert!(
         text.contains("add tac.application.permissions.geolocation"),
         "{text}"

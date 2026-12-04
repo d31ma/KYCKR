@@ -32,9 +32,9 @@ An authored file with a framework-annotated type holds exactly one class and
 its imports (ADR 0044). The rule also covers plain Yon handlers, workers and
 root middleware. A controller has the Controller suffix; a worker class is `Handler`. The class
 of the root middleware file is `Middleware`, with `before(request)` and
-`after(request)`; a `Handler` class there fails with `TY1310`. An extra
+`after(request)`; a `Handler` class there fails with `KY1310`. An extra
 top-level type, function, variable, constant or statement fails with
-`TY1310`, even when that extra declaration has no marker.
+`KY1310`, even when that extra declaration has no marker.
 Nested types belong to their containing class. Rust may declare the type and
 the `impl` blocks for that same type in one file.
 
@@ -180,7 +180,7 @@ The role folders mirror each other:
 Utility classes are the one place where the folders differ. A Tac utility
 class lives in `client/shared/utils/`, and nested topic folders such as
 `client/shared/utils/text/` are allowed. A Yon utility class lives in
-`server/utils/`. A file in `client/utils/` fails with TY1310, and
+`server/utils/`. A file in `client/utils/` fails with KY1310, and
 `ty migrate fix --write` moves it to `client/shared/utils/` (ADR 0064).
 
 Every Yon entry composes the shared roles of its language and its own
@@ -198,7 +198,7 @@ methods. Shared files are found with the same limits as role files: the same
 folder depth, file size, duplicate-type check and refusal of symbolic links.
 Shared classes are never injected as providers and never register routes.
 
-A role file beside a route fails with TY1310, "@Service type 'X' sits outside
+A role file beside a route fails with KY1310, "@Service type 'X' sits outside
 its realm's shared role folder". The message names its shared destination.
 `ty migrate` reports it as `role.route` Changed, with the same destination.
 
@@ -208,7 +208,7 @@ in stable path order. Behavior-only annotations do not register DI providers.
 
 Services are files directly below client/services. Each one is named
 `<Name>Service.<ext>` and has a class with the same name. These cases fail
-with TY1310:
+with KY1310:
 
 - a subdirectory;
 - a file with the wrong name;
@@ -388,7 +388,7 @@ class Guide:
     pages: int = 0
 ```
 
-These cases fail with TY1310:
+These cases fail with KY1310:
 
 - A role annotation, such as `@Service`. The message names the role folder
   that the type belongs in, for example `client/services/GuideService.ts`.
@@ -405,7 +405,7 @@ Role annotations trigger validation and registration within their entry scope.
 
 - Project discovery checks annotated files in its captured source trees before
   build or execution. This includes interpreted Yon languages.
-- A wrong type suffix, file name or folder produces TY1310 without running the
+- A wrong type suffix, file name or folder produces KY1310 without running the
   application.
 - A direct handler invocation also validates the source before it starts its
   runtime.
@@ -444,7 +444,7 @@ configuration.
 3. Move each type into the exact plural folder, with the matching file name.
 4. Move role folders out of route directories into client/<role> or
    server/<role>. Leave controllers beside their route. Remove old
-   tac.modules.json and yon.modules.json files, because they fail with TY2101.
+   tac.modules.json and yon.modules.json files, because they fail with KY2101.
 5. Keep the route or page entry point, and rebuild to validate discovery.
 6. Split helper declarations out of annotated and handler files. Keep nested
    types inside their owning class; move independent data into models and

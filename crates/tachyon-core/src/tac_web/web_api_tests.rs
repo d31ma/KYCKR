@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::WebLanguage;
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 use std::process::Command;
+use yckr_core::node_driver::NodeDriver;
 
 struct WebApis;
 
@@ -1433,7 +1433,7 @@ process.exit(0)
     }
 
     fn cpp_available() -> bool {
-        dyckr::program_probe::ProgramProbe::answers("em++", "--version")
+        yckr_core::program_probe::ProgramProbe::answers("em++", "--version")
     }
 
     fn assert_stamp(report: &serde_json::Value) {

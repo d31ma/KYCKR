@@ -34,10 +34,10 @@ impl GroovyMemberCheck {
         let response = supervisor
             .invoke(
                 &source,
-                &tachyon_contracts::HandlerRequest::route(
+                &yckr_contracts::HandlerRequest::route(
                     "bare_members",
                     "/",
-                    tachyon_contracts::HttpMethod::Post,
+                    yckr_contracts::HttpMethod::Post,
                 ),
                 &crate::HandlerCancellation::default(),
             )

@@ -111,7 +111,7 @@ impl RoleClass {
         FsharpView::of(relative, source).map_or_else(
             || {
                 Ok(PublicMethods::find(
-                    dyckr::groovy_source::GroovySource::syntax(language),
+                    yckr_core::groovy_source::GroovySource::syntax(language),
                     source,
                     masked,
                 ))

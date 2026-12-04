@@ -1,7 +1,6 @@
 use super::routes::NativeRouteIndex;
 use crate::Failure;
-use dyckr::external_command::{ToolOutput, run as supervise_tool};
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -9,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::{ToolOutput, run as supervise_tool};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct NativeHost;
 
@@ -156,7 +157,7 @@ impl NativeHost {
 
 pub(super) fn native_shim(
     window: &super::config::WindowConfiguration,
-    target: tachyon_contracts::NativeTarget,
+    target: yckr_contracts::NativeTarget,
 ) -> String {
     let mut quoted = Vec::new();
     for control in &window.controls {
@@ -318,7 +319,7 @@ fn refuse_oversized_file(path: &Path, size: u64) -> Result<(), Failure> {
     }
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     Err(Failure::one(diagnostic(
-        1605,
+        KyckrCode::of(1605),
         format!("Web bundle file '{name}' is {size} bytes. Native hosts serve files up to 16 MiB."),
         Some(String::from(
             "Make the file smaller, or split it into several files.",
@@ -353,7 +354,7 @@ pub(super) fn native_io<T>(result: io::Result<T>, path: &Path) -> Result<T, Fail
 
 pub(super) fn native_tool_failure(number: u16, message: &str) -> Failure {
     Failure::one(diagnostic(
-        number,
+        KyckrCode::of(number),
         message,
         Some(String::from(
             "Install the selected platform toolchain and keep the previous output intact.",
@@ -441,7 +442,7 @@ mod tests {
             controls: vec![String::from("minimize"), String::from("title")],
             ..crate::native::config::WindowConfiguration::default()
         };
-        let shim = native_shim(&window, tachyon_contracts::NativeTarget::Linux);
+        let shim = native_shim(&window, yckr_contracts::NativeTarget::Linux);
         assert!(
             shim.contains(
                 "globalThis.__tachyonWindowControls = Object.freeze(['minimize', 'title'])"
@@ -454,7 +455,7 @@ mod tests {
         );
         let nothing = native_shim(
             &crate::native::config::WindowConfiguration::default(),
-            tachyon_contracts::NativeTarget::Ios,
+            yckr_contracts::NativeTarget::Ios,
         );
         assert!(
             nothing.contains("globalThis.__tachyonWindowControls = Object.freeze([])"),
@@ -485,7 +486,7 @@ mod tests {
             .expect("one byte over");
         let error = copy_tree(bundle.path(), copied.path()).expect_err("too large");
         let message = error.to_string();
-        assert!(message.contains("TY1605"), "{message}");
+        assert!(message.contains("KY1605"), "{message}");
         assert!(message.contains("services.wasm"), "{message}");
         assert!(message.contains("16 MiB"), "{message}");
     }

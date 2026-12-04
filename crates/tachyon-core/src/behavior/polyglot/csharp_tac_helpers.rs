@@ -1,9 +1,9 @@
 use super::super::{Input, Marker};
 use super::{Field, Type};
 use crate::Failure;
-use dyckr::helper_new_call::HelperNewCall;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::helper_new_call::HelperNewCall;
 
 pub(super) struct CsharpTacHelpers;
 
@@ -84,8 +84,8 @@ impl CsharpTacHelpers {
 
     fn client_path(path: &Path) -> bool {
         let extension = path.extension().and_then(|value| value.to_str());
-        let realm = dyckr::realm::Realm::of(path);
-        (extension, realm) == (Some("cs"), Some(dyckr::realm::Realm::Tac))
+        let realm = yckr_core::realm::Realm::of(path);
+        (extension, realm) == (Some("cs"), Some(yckr_core::realm::Realm::Tac))
     }
 
     fn source_if(path: &Path, source: &str) -> Result<(), Failure> {

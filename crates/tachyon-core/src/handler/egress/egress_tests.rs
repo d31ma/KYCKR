@@ -252,7 +252,7 @@ async fn a_node_older_than_24_5_is_refused_before_it_runs_a_handler_outside_the_
             .check(&runtimes, &EnvironmentPolicy::default())
             .await;
         let rendered = refused.expect_err(identity).to_string();
-        assert!(rendered.contains("TY2101"), "{identity}: {rendered}");
+        assert!(rendered.contains("KY2101"), "{identity}: {rendered}");
         assert!(
             rendered.contains(
                 "Required configured Yon JavaScript runtime (YON_JAVASCRIPT_RUNTIME) is not usable."
@@ -290,7 +290,7 @@ async fn a_missing_javascript_runtime_is_refused() {
         .check(&runtimes, &EnvironmentPolicy::default())
         .await;
     let rendered = refused.expect_err("missing runtime").to_string();
-    assert!(rendered.contains("TY2112"), "{rendered}");
+    assert!(rendered.contains("KY2112"), "{rendered}");
 }
 
 #[tokio::test]
@@ -326,7 +326,7 @@ fn the_enforcement_setting_accepts_only_os_or_proxy() {
     );
     for value in ["", "off", "OS", "none"] {
         let refused = EgressEnforcement::parse(Some(OsStr::new(value))).expect_err(value);
-        assert!(refused.to_string().contains("TY2113"), "{value}: {refused}");
+        assert!(refused.to_string().contains("KY2113"), "{value}: {refused}");
     }
 }
 
@@ -355,7 +355,7 @@ async fn the_operating_system_confines_handlers_or_the_server_refuses_to_start()
                 Ok("1"),
                 "this host cannot confine handlers: {failure}"
             );
-            assert!(failure.to_string().contains("TY2113"), "{failure}");
+            assert!(failure.to_string().contains("KY2113"), "{failure}");
         }
     }
 }
@@ -367,7 +367,7 @@ async fn a_platform_without_a_confinement_layer_refuses_to_start_a_production_se
         .await
         .expect_err("no layer");
     let rendered = refused.to_string();
-    assert!(rendered.contains("TY2113"), "{rendered}");
+    assert!(rendered.contains("KY2113"), "{rendered}");
     assert!(
         rendered.contains("YON_EGRESS_ENFORCEMENT=proxy"),
         "{rendered}"
@@ -379,7 +379,7 @@ fn a_production_server_refuses_to_run_handlers_it_cannot_confine() {
     let refused =
         EgressConfinement::settle(Err(String::from("no layer")), true).expect_err("refused");
     let rendered = refused.to_string();
-    assert!(rendered.contains("TY2113"), "{rendered}");
+    assert!(rendered.contains("KY2113"), "{rendered}");
     assert!(rendered.contains("no layer"), "{rendered}");
 }
 

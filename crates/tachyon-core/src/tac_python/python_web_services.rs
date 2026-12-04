@@ -9,11 +9,11 @@ use crate::Failure;
 use crate::annotation_modules::Module;
 use crate::model_sources::ModelSources;
 use crate::route_types::{ModelTable, WebEventModels, WebEventSources};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct PythonWebServices;
 

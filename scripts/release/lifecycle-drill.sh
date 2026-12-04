@@ -292,9 +292,9 @@ serve_and_check() {
     tries=0
     until body="$(curl -fsS "http://127.0.0.1:${port}/" 2> /dev/null)"; do
       if ! kill -0 "${server}" 2> /dev/null; then
-        if [ "${attempt}" = 1 ] && [ -z "${YON_EGRESS_ENFORCEMENT:-}" ] && grep -q TY2113 "${logs}/start-${label}.log"; then
+        if [ "${attempt}" = 1 ] && [ -z "${YON_EGRESS_ENFORCEMENT:-}" ] && grep -q KY2113 "${logs}/start-${label}.log"; then
           show_server_log "${logs}/start-${label}.log"
-          echo "    note ${label}: this host cannot confine handler egress (TY2113), so ty start runs again with YON_EGRESS_ENFORCEMENT=proxy"
+          echo "    note ${label}: this host cannot confine handler egress (KY2113), so ty start runs again with YON_EGRESS_ENFORCEMENT=proxy"
           export YON_EGRESS_ENFORCEMENT=proxy
           attempt=2
           continue 2

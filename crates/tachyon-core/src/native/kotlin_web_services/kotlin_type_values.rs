@@ -1,6 +1,6 @@
-use crate::route_types::{TypeText};
-use dyckr::shape::Shape;
+use crate::route_types::TypeText;
 use std::collections::BTreeSet;
+use yckr_core::shape::Shape;
 
 pub(super) struct KotlinTypeValues {
     names: BTreeSet<String>,

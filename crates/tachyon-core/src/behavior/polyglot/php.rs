@@ -1,8 +1,8 @@
 use super::super::testing::{Unit, polyglot_unit};
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn lower(module: &Module) -> Result<String, String> {
     let mut edits = Vec::new();

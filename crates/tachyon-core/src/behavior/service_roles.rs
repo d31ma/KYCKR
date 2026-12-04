@@ -1,5 +1,6 @@
 use super::{Input, Marker};
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 
 pub(crate) struct ServiceRoles {
@@ -48,13 +49,13 @@ impl ServiceRoles {
 
     fn require_supported_peer_lifetime(&self, path: &Path) -> Result<(), Failure> {
         if let Some(at) = self.explicit_prototype {
-            return Err(Failure::one(dyckr::failure::diagnostic(
-                1406,
+            return Err(Failure::one(yckr_core::failure::diagnostic(
+                KyckrCode::of(1406),
                 "Explicit prototype lifetime on a native Rust dependency is not supported yet.",
                 Some(String::from(
                     "The current typed native graph shares Arc providers within one owner. Prototype overrides need separate provider instances and lifecycle registration; remove the override only if owner-local sharing is the intended contract.",
                 )),
-                dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+                yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
             )));
         }
         Ok(())

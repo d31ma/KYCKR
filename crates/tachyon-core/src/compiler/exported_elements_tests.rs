@@ -71,7 +71,7 @@ fn an_element_name_without_a_hyphen_fails_the_build() {
     let message = build_message(r#"["counter"]"#);
 
     assert!(
-        message.starts_with("TY1358 `counter` cannot be a custom element"),
+        message.starts_with("KY1358 `counter` cannot be a custom element"),
         "{message}"
     );
 }
@@ -82,7 +82,7 @@ fn an_element_that_names_no_component_fails_the_build() {
 
     assert_eq!(
         message,
-        "TY1358 tac.elements names `shop-basket`, but no component has that tag."
+        "KY1358 tac.elements names `shop-basket`, but no component has that tag."
     );
 }
 
@@ -108,7 +108,7 @@ fn a_project_without_pages_or_elements_still_asks_for_a_page() {
     let root = project_without_pages("[]");
     let failure = WebCompiler::build(root.path(), &BuildOptions::default()).expect_err("fails");
 
-    assert_eq!(failure.diagnostics()[0].code.to_string(), "TY1002");
+    assert_eq!(failure.diagnostics()[0].code.to_string(), "KY1002");
 }
 
 fn publishing_project() -> tempfile::TempDir {

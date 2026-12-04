@@ -1,12 +1,13 @@
 use super::{ServiceDefinition, ServiceRegistry};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::companion::go::GoTable;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use crate::tac_web::WebLanguage;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct ViewMemberCheck;
 
@@ -117,7 +118,7 @@ impl ViewMemberCheck {
             crate::go_source::upper_first(suggestion)
         );
         Some(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(source_path, 0, 0),

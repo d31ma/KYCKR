@@ -170,9 +170,9 @@ impl RustCompanion {
                 "{authored}\nconst TAC_APPLICATION_ID: &str = {application_id:?};\n\
                  const TAC_YON_ORIGIN: &str = {yon_origin:?};\n{}{}",
                 Self::PRELUDE,
-                dyckr::web_event_sources::WebEventSources::rust(&super::registry::own_model_names(
-                    companions, "rs"
-                ))
+                yckr_core::web_event_sources::WebEventSources::rust(
+                    &super::registry::own_model_names(companions, "rs")
+                )
             )
             .as_bytes(),
         )?;
@@ -400,7 +400,7 @@ impl RustCompanion {
     }
 
     fn output_native_libraries(
-        compiled: &dyckr::external_command::ToolOutput,
+        compiled: &yckr_core::external_command::ToolOutput,
         report_native_libraries: bool,
     ) -> Result<RustNativeLibraries, Failure> {
         if report_native_libraries {

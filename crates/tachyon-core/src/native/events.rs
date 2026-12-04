@@ -1,7 +1,4 @@
 use super::kotlin_held_streams::KotlinHeldStreams;
-use dyckr::event_method::EventMethod;
-use dyckr::sorted_json::SortedJson;
-use dyckr::unicode_name::UnicodeName;
 use crate::{
     Failure,
     companion::CompanionLanguage,
@@ -10,6 +7,9 @@ use crate::{
 };
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::event_method::EventMethod;
+use yckr_core::sorted_json::SortedJson;
+use yckr_core::unicode_name::UnicodeName;
 
 pub(super) struct Prepared {
     pub source: String,
@@ -848,7 +848,7 @@ fn rust_conversion(kind: &str, value: &str) -> Option<String> {
 fn is_model_type(language: &str, kind: &str) -> bool {
     matches!(
         crate::route_types::TypeText::shape(language, kind),
-        Ok(dyckr::shape::Shape::Model(_))
+        Ok(yckr_core::shape::Shape::Model(_))
     )
 }
 
@@ -1413,7 +1413,7 @@ mod tests {
                 NativeCompanion::Rust,
                 include_str!("../../tests/fixtures/native-events/tac.rs"),
                 super::super::rust::companion_prelude().to_owned()
-                    + &dyckr::web_event_sources::WebEventSources::rust(&[]),
+                    + &yckr_core::web_event_sources::WebEventSources::rust(&[]),
             ),
         ]
     }

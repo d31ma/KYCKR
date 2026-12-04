@@ -1,9 +1,9 @@
 use super::{Input, Marker};
 use crate::Failure;
-use dyckr::ascii_name::AsciiName;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
+use yckr_core::ascii_name::AsciiName;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ParameterMarkers;
 
@@ -226,9 +226,9 @@ fn checked(
         if arguments.is_empty() {
             return Err(input.failure(marker.span.start, json_check_advice(language)));
         }
-        dyckr::identifier::class_reference(language, arguments).unwrap_or("")
+        yckr_core::identifier::class_reference(language, arguments).unwrap_or("")
     };
-    if !dyckr::identifier::identifier(type_name) {
+    if !yckr_core::identifier::identifier(type_name) {
         let advice = if ParameterMarkers::TYPED_BY_DECLARATION.contains(&language) {
             typed_check_advice(language)
         } else {

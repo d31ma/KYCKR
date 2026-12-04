@@ -1,8 +1,9 @@
 use super::Input;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::path::{Component, Path, PathBuf};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -102,7 +103,7 @@ impl ImportBoundary {
         let portable = path.to_string_lossy().replace('\\', "/");
         let imported = target.to_string_lossy().replace('\\', "/");
         Some(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "'{portable}' imports '{imported}', a file of the {} realm",
                 other.1

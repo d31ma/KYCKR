@@ -1,11 +1,12 @@
 use super::{PreparedProbe, ProbeKind, RuntimeRequirementKey};
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::{FirecrackerIsolation, HandlerRuntimePrograms};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command as StdCommand;
 use std::time::Duration;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone)]
 pub(crate) struct RuntimeRequirement {
@@ -198,7 +199,7 @@ impl RuntimeRequirement {
     }
 
     pub(super) fn prepare(&self) -> Result<PreparedProbe, Failure> {
-        let mut command = dyckr::kotlin_home::KotlinHome::command(&self.program);
+        let mut command = yckr_core::kotlin_home::KotlinHome::command(&self.program);
         let workspace = self.prepare_arguments(&mut command)?;
         Ok(PreparedProbe { command, workspace })
     }
@@ -364,7 +365,7 @@ impl RuntimeRequirement {
 
     fn readiness_internal(message: &str) -> Failure {
         Failure::one(diagnostic(
-            2101,
+            KyckrCode::of(2101),
             message,
             Some(String::from("Check temporary storage and retry startup.")),
             None,

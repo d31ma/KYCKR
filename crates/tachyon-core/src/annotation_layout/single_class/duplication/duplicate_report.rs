@@ -1,9 +1,10 @@
 use super::project_source::ProjectSource;
 use super::utility_name::UtilityName;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::migrate::{MigrationFinding, MigrationStatus};
-use tachyon_diagnostics::Diagnostic;
 use tachyon_duplication::Duplicate;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct DuplicateReport<'d> {
     duplicate: &'d Duplicate,
@@ -26,7 +27,12 @@ impl<'d> DuplicateReport<'d> {
     pub(super) fn diagnostic(&self) -> Diagnostic {
         let (start, end) = self.byte_range();
         let span = source_span(&self.duplicate.second.path, start, end);
-        diagnostic(Self::CODE, self.message(), Some(self.help()), span)
+        diagnostic(
+            KyckrCode::of(Self::CODE),
+            self.message(),
+            Some(self.help()),
+            span,
+        )
     }
 
     pub(super) fn finding(&self) -> MigrationFinding {

@@ -1,7 +1,7 @@
 use crate::NativeCompanion;
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub struct NativeAppSources;
 
@@ -68,7 +68,7 @@ mod tests {
 
     use super::NativeAppSources;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn only_the_manifest_and_linked_sources_change_the_app() {

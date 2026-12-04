@@ -79,7 +79,7 @@ impl DocumentTitleBrowserFixture {
     }
 
     fn browser_command(&self) -> tokio::process::Command {
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.arg(Self::repository().join("scripts/document-title-browser-gate.mjs"));
         command
             .env("TAC_BIN", &self.binary)
@@ -89,7 +89,7 @@ impl DocumentTitleBrowserFixture {
     }
 
     async fn execute(mut command: tokio::process::Command, deadline: Duration) {
-        let captured = dyckr::external_command::run(&mut command, deadline, 262_144)
+        let captured = yckr_core::external_command::run(&mut command, deadline, 262_144)
             .await
             .unwrap_or_else(|error| panic!("supervised DocumentTitle fixture command: {error}"));
         let stdout = String::from_utf8_lossy(&captured.stdout);

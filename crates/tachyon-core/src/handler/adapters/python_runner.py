@@ -34,7 +34,7 @@ class ProtocolLimits:
 
 
 class CheckRejection:
-    CODE = "TY2205"
+    CODE = "KY2205"
     MESSAGE = "Input breaks a Checked rule."
     STATUS = 422
 
@@ -259,12 +259,12 @@ def check_rejected(request_id, violations):
 
 def serialization_failure(envelope, message):
     response = {
-        "protocol_version": 1,
+        "protocol_version": 2,
         "kind": "response",
         "request_id": envelope.get("request_id", "adapter_error"),
         "status": 500,
         "headers": {},
-        "error": {"code": "TY2203", "message": message, "retryable": False},
+        "error": {"code": "KY2203", "message": message, "retryable": False},
     }
     return json.dumps(response, separators=(",", ":")).encode("utf-8")
 
@@ -283,7 +283,7 @@ def write_frame(envelope):
 
 def failure(request_id, code, message, status=500):
     return {
-        "protocol_version": 1,
+        "protocol_version": 2,
         "kind": "response",
         "request_id": request_id,
         "status": status,
@@ -607,7 +607,7 @@ class SocketConnection:
         self.sessions = None
 
     def write(self, frame):
-        frame = {"protocol_version": 1, "request_id": self.request_id, **frame}
+        frame = {"protocol_version": 2, "request_id": self.request_id, **frame}
         payload = json.dumps(frame, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(payload) > ProtocolLimits.MAX_FRAME_BYTES:
             raise ValueError("The socket message is too large.")
@@ -781,7 +781,7 @@ def response_body(body):
 def write_event(request_id, value):
     payload = json.dumps(
         {
-            "protocol_version": 1,
+            "protocol_version": 2,
             "kind": "event",
             "request_id": request_id,
             "body": {
@@ -794,7 +794,7 @@ def write_event(request_id, value):
         write_frame(
             failure(
                 request_id,
-                "TY2203",
+                "KY2203",
                 "Streamed event exceeds the protocol frame limit.",
             )
         )
@@ -810,7 +810,7 @@ def stream_events(request_id, iterator):
             if not write_event(request_id, event):
                 os._exit(0)
     except BaseException:
-        write_frame(failure(request_id, "TY2204", "The handler stream failed."))
+        write_frame(failure(request_id, "KY2204", "The handler stream failed."))
         RunnerState.protocol_output.flush()
         os._exit(0)
     if RunnerState.warm:
@@ -821,21 +821,21 @@ def stream_events(request_id, iterator):
 
 
 def end_frame(request_id):
-    return {"protocol_version": 1, "kind": "end", "request_id": request_id}
+    return {"protocol_version": 2, "kind": "end", "request_id": request_id}
 
 
 def result_response(request, result):
     if YonHttp.is_answer(result):
         answer = YonHttp.answer(result)
         return {
-            "protocol_version": 1,
+            "protocol_version": 2,
             "kind": "response",
             "request_id": request["request_id"],
             **answer,
         }
     data = json.dumps(YonModels.plain(result), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     return {
-        "protocol_version": 1,
+        "protocol_version": 2,
         "kind": "response",
         "request_id": request["request_id"],
         "status": 200,
@@ -860,14 +860,14 @@ def invoke_middleware(middleware, request, phase):
         return
     if not isinstance(descriptor, staticmethod):
         message = f"Middleware does not define static {phase}()."
-        RunnerState.completed.put(failure(request["request_id"], "TY2202", message))
+        RunnerState.completed.put(failure(request["request_id"], "KY2202", message))
         return
     result = call_handler_method(descriptor.__func__, YonHttp.request(request))
     if result is None:
         result = (http.HTTPStatus.NO_CONTENT, {}, "")
     if not YonHttp.is_answer(result):
         message = f"Middleware {phase}() must return {YonHttp.ANSWER_ADVICE}, or None to let the request pass."
-        RunnerState.completed.put(failure(request["request_id"], "TY2201", message))
+        RunnerState.completed.put(failure(request["request_id"], "KY2201", message))
         return
     RunnerState.completed.put(result_response(request, result))
 
@@ -881,7 +881,7 @@ def invoke(handler, request):
         if request.get("operation") == "event.deliver":
             deliver = inspect.getattr_static(handler, "_yon_deliver", None)
             if not isinstance(deliver, staticmethod):
-                RunnerState.completed.put(failure(request["request_id"], "TY2202", "Handler has no topic listeners.", 404))
+                RunnerState.completed.put(failure(request["request_id"], "KY2202", "Handler has no topic listeners.", 404))
                 return
             call_handler_method(deliver.__func__, json.loads((request.get("body") or {}).get("data") or "{}"))
             RunnerState.completed.put(result_response(request, None))
@@ -889,7 +889,7 @@ def invoke(handler, request):
         descriptor = inspect.getattr_static(handler, request["method"], None)
         if not isinstance(descriptor, staticmethod):
             message = f"Handler does not define static {request['method']}()."
-            RunnerState.completed.put(failure(request["request_id"], "TY2202", message, 405))
+            RunnerState.completed.put(failure(request["request_id"], "KY2202", message, 405))
             return
         argument = request if getattr(handler, "__yon_frames__", False) else YonHttp.request(request)
         result = call_handler_method(descriptor.__func__, argument)
@@ -909,8 +909,8 @@ def error_response(request_id, error):
     if violations is not None:
         return check_rejected(request_id, violations)
     if isinstance(error, (TypeError, ValueError)):
-        return failure(request_id, "TY2203", public_message(error))
-    return failure(request_id, "TY2201", public_message(error))
+        return failure(request_id, "KY2203", public_message(error))
+    return failure(request_id, "KY2201", public_message(error))
 
 
 def check_violations(error):
@@ -934,7 +934,7 @@ class YonChecks:
 def is_request(envelope):
     return (
         isinstance(envelope, dict)
-        and envelope.get("protocol_version") == 1
+        and envelope.get("protocol_version") == 2
         and envelope.get("kind") == "request"
         and isinstance(envelope.get("request_id"), str)
     )
@@ -976,7 +976,7 @@ def wait_for_result(request_id):
             finish(response)
             return
         if cancel_requested(request_id):
-            write_frame(failure(request_id, "TY2111", "Handler invocation was cancelled.", 499))
+            write_frame(failure(request_id, "KY2111", "Handler invocation was cancelled.", 499))
             os._exit(0)
 
 
@@ -1008,7 +1008,7 @@ def serve_warm_request(request, environment, handlers):
     try:
         handler = warm_handler(relay_program, entry_class_name(request), handlers)
     except BaseException as error:
-        finish(failure(request["request_id"], "TY2201", public_message(error)))
+        finish(failure(request["request_id"], "KY2201", public_message(error)))
         return
     threading.Thread(target=invoke, args=(handler, request), daemon=True).start()
     wait_for_result(request["request_id"])
@@ -1016,7 +1016,7 @@ def serve_warm_request(request, environment, handlers):
 
 def serve_warm(environment):
     handlers = {}
-    write_frame({"protocol_version": 1, "kind": "ready"})
+    write_frame({"protocol_version": 2, "kind": "ready"})
     while True:
         request = RunnerState.incoming.get()
         if request is None:
@@ -1041,7 +1041,7 @@ def main():
     try:
         handler = load_handler(relay_program, entry_class_name(request))
     except BaseException as error:
-        finish(failure(request["request_id"], "TY2201", public_message(error)))
+        finish(failure(request["request_id"], "KY2201", public_message(error)))
     if request.get("operation") == "socket.open":
         invoke(handler, request)
         finish(RunnerState.completed.get())

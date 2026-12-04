@@ -24,8 +24,8 @@ fn stderr(output: &Output) -> String {
 
 #[cfg(target_os = "macos")]
 fn assert_contract(name: &str, instance: &serde_json::Value) {
-    let contract = tachyon_contracts::find(name).expect("registered contract");
-    let schema = tachyon_contracts::parse_schema(contract).expect("canonical schema");
+    let contract = yckr_contracts::find(name).expect("registered contract");
+    let schema = yckr_contracts::parse_schema(contract).expect("canonical schema");
     let validator = jsonschema::validator_for(&schema).expect("schema validator");
     assert!(
         validator.is_valid(instance),
@@ -702,7 +702,7 @@ fn macos_native_failures_preserve_the_last_complete_application() {
         .arg(project.path())
         .args(["--target", "macos"]));
     assert!(!failed.status.success());
-    assert!(stderr(&failed).contains("TY1601"), "{}", stderr(&failed));
+    assert!(stderr(&failed).contains("KY1601"), "{}", stderr(&failed));
     assert_eq!(
         fs::read(executable).expect("preserved executable"),
         published

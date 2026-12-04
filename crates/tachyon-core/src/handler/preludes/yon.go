@@ -879,7 +879,7 @@ func (session *SocketSession) write(frame map[string]any) error {
 }
 
 func yonWriteFrame(frame map[string]any, requestID string) error {
-	frame["protocol_version"] = 1
+	frame["protocol_version"] = 2
 	frame["request_id"] = requestID
 	payload, failure := json.Marshal(frame)
 	if failure != nil {
@@ -1012,7 +1012,7 @@ func (stream *yonEventStream) answer() bool {
 		"kind":    "response",
 		"status":  500,
 		"headers": map[string][]string{},
-		"error":   map[string]any{"code": "TY2204", "message": "The handler stream failed.", "retryable": false},
+		"error":   map[string]any{"code": "KY2204", "message": "The handler stream failed.", "retryable": false},
 	}, yoninvocation.RequestID())
 	return false
 }
@@ -1057,7 +1057,7 @@ func main() {
 		yonServe(yoninvocation.Request())
 		return
 	}
-	os.Stdout.Write(yonFramed([]byte(`{"protocol_version":1,"kind":"ready"}`)))
+	os.Stdout.Write(yonFramed([]byte(`{"protocol_version":2,"kind":"ready"}`)))
 	for yoninvocation.Next() {
 		if !yonServe(yoninvocation.Request()) {
 			return

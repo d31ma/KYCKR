@@ -23,6 +23,7 @@ mod go_source;
 mod groovy_home;
 mod handler;
 mod hot_update;
+mod kyckr_code;
 mod lexical;
 mod lua_source;
 pub mod method_coverage;
@@ -65,12 +66,12 @@ pub use compiler::{
     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
 };
 pub use composed_types::ComposedTypes;
-pub use dyckr::failure::Failure;
 pub use handler::{
     EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
+pub use kyckr_code::KyckrCode;
 pub use migrate::{
     MigrationAnalysis, MigrationFinding, MigrationFix, MigrationFixPlan, MigrationReport,
     MigrationStatus,
@@ -85,7 +86,6 @@ pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,
     ViewKind,
 };
-pub use dyckr::routing::{RouteMatch, match_route};
 pub use safety::{LocalHostName, ServerHost};
 pub use scaffold::{
     AdditionResult, AppFeature, AppTarget, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt,
@@ -97,5 +97,6 @@ pub use server::{
     PreviewServerOptions, RouteInvocation, ServerKind,
 };
 pub use tool_restart::ToolRestart;
-pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
-
+pub use yckr_core::failure::Failure;
+pub use yckr_core::routing::{RouteMatch, match_route};
+pub use yckr_core::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};

@@ -112,7 +112,7 @@ impl HostGuard {
 
     fn refusal(name: &str) -> Response<Body> {
         let message = format!(
-            "TY1366: Tachyon refused this request because its Host name {name} is not a localhost name, an IP address, the tac.origin host or a name in server.hosts. To allow it, add the name to server.hosts in server/application.json (ADR 0094)."
+            "KY1366: Tachyon refused this request because its Host name {name} is not a localhost name, an IP address, the tac.origin host or a name in server.hosts. To allow it, add the name to server.hosts in server/application.json (ADR 0094)."
         );
         ServerResponse::text(StatusCode::FORBIDDEN, &message)
     }

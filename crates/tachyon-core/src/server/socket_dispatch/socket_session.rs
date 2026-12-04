@@ -4,7 +4,6 @@ use crate::handler::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, SocketChannels, SocketInput,
     SocketOutput,
 };
-use dyckr::routing::RouteMatch;
 use crate::server::{Dispatch, DispatchRoute, InvocationLog, ProtocolRequest, ServerResponse};
 use axum::body::Body;
 use axum::extract::FromRequestParts as _;
@@ -15,19 +14,20 @@ use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
 use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tokio::sync::mpsc;
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::error::Elapsed;
 use tokio::time::{Instant, sleep_until, timeout};
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::{HandlerRequest, HttpMethod};
+use yckr_core::routing::RouteMatch;
 
 type HeldSocket = Result<Result<(), Failure>, JoinError>;
 
 pub(in crate::server) struct SocketSession {
     supervisor: Arc<HandlerSupervisor>,
     handler: HandlerSource,
-    mapping: Arc<dyckr::plan::Route>,
+    mapping: Arc<yckr_core::plan::Route>,
     request: HandlerRequest,
     seat: SocketSeat,
     cancellation: CancellationToken,

@@ -22,7 +22,7 @@ orientation
   adapted: orientation sets the iOS supported interface orientations: portrait and landscape allow both turns of the device, the -primary and -secondary values one, natural means portrait, and any (or no value) allows all four. iPhones without a Home button never turn upside down. A locked orientation also asks iPadOS for full screen, because iPad windows that share the screen turn freely.
 
 tachyon (top-level)
-  refused with TY1601: The top-level tachyon member is gone. Move its values into tac (ADR 0052).
+  refused with KY1601: The top-level tachyon member is gone. Move its values into tac (ADR 0052).
 
 other standard manifest members
   adapted: The iOS app does not use the standard members scope, id, description, lang, shortcuts, share_target, file_handlers, protocol_handlers or display_override. They are published only for browsers.
@@ -34,13 +34,13 @@ tac.application.id
   honored: CFBundleIdentifier
 
 tac.application.version
-  honored: CFBundleShortVersionString; a version that is not one to three numbers stops the build (TY1601)
+  honored: CFBundleShortVersionString; a version that is not one to three numbers stops the build (KY1601)
 
 tac.application.build
   honored: CFBundleVersion
 
 tac.application.minimumSystem
-  honored: MinimumOSVersion and the swiftc target (17.4 unless set, the first with CSS @scope for component styles; 18.2 with a Kotlin web service; 18.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag; ADR 0108, ADR 0083, ADR 0033); a value below that floor stops the build (TY1601). On the iOS 17.4 and 18.2 simulator runtimes (MA5) the main gate passed and Go and linked Rust services kept their component style inside the component; a Kotlin app at 18.2 answered on 18.2 and was refused at install on 17.4, a Java app at 18.4 was refused on 18.2, and a Dart app found no WebAssembly.JSTag on 18.2, which moved Dart to 18.4. Java and Dart page programs built at 18.4 ran on the iOS 26.5 simulator (MA8); no iOS 18.4 runtime can be fetched, so a run at the 18.4 floor itself is left to the developer
+  honored: MinimumOSVersion and the swiftc target (17.4 unless set, the first with CSS @scope for component styles; 18.2 with a Kotlin web service; 18.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag; ADR 0108, ADR 0083, ADR 0033); a value below that floor stops the build (KY1601). On the iOS 17.4 and 18.2 simulator runtimes (MA5) the main gate passed and Go and linked Rust services kept their component style inside the component; a Kotlin app at 18.2 answered on 18.2 and was refused at install on 17.4, a Java app at 18.4 was refused on 18.2, and a Dart app found no WebAssembly.JSTag on 18.2, which moved Dart to 18.4. Java and Dart page programs built at 18.4 ran on the iOS 26.5 simulator (MA8); no iOS 18.4 runtime can be fetched, so a run at the 18.4 floor itself is left to the developer
 
 tac.application.links
   adapted: tac.application.links: the iOS app claims the listed schemes in Info.plist and opens their links at their route, or at start_url when the route is unknown. With TAC_APPLE_TEAM_ID set, the app claims the listed hosts with applinks: entries and opens their universal links at their route: a simulator build opened links from a hosted domain on a cold start and while running (LINKS). A --device or --release build needs a profile with the Associated Domains capability; no signed build has opened one on a device yet.
@@ -64,7 +64,7 @@ tac.application.menus
   adapted: iPad menu bar / iPhone shortcuts: route items join the File, View and Help menus of the iPad menu bar, and on iPhone only items with a shortcut are reachable, from a hardware keyboard. Action items call a method of an application service and are enabled only while the page listens for their event (MN1b). iPadOS keeps some Command shortcuts, such as Command-G, for its own menus, so such an item never fires from the keyboard on iPad.
 
 tac.application.tray
-  refused with TY1601: iOS has no status area. Put these controls in the page instead (ADR 0107).
+  refused with KY1601: iOS has no status area. Put these controls in the page instead (ADR 0107).
 
 tac.application.tray.template
   not applicable: tac.application.tray.template has no meaning on iOS, which refuses tac.application.tray.
@@ -79,7 +79,7 @@ tac.application.rust
   honored: vendored crates linked into the app's Rust services, built for aarch64-apple-ios or the simulator; platformDependencies.ios applies only here. A Rust service using a vendored crate answered the page on the iOS 26.5 simulator (RM2)
 
 tac.application.rust.executables
-  refused with TY1601: An iOS app may not start other programs. Do the work in a service, or remove tac.application.rust.executables for this target.
+  refused with KY1601: An iOS app may not start other programs. Do the work in a service, or remove tac.application.rust.executables for this target.
 
 tac.origin
   not applicable: tac.origin is for search engines and the web server. The iOS app bundle still holds sitemap.xml and robots.txt, but nothing reads them there.
@@ -145,13 +145,13 @@ tac.storage.blobs
   run owed: the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134); still to run: a Blobs service that passes the quota in the built app
 
 tac.browserApis microphone
-  adapted: The reason becomes NSMicrophoneUsageDescription; a microphone grant without a reason stops the build (TY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds, and the web view plays media inline (ADR 0129). WKWebView's secure context and capture on iOS are not probed yet: simulator boots are held on this Mac, so a run on a phone is still owed.
+  adapted: The reason becomes NSMicrophoneUsageDescription; a microphone grant without a reason stops the build (KY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds, and the web view plays media inline (ADR 0129). WKWebView's secure context and capture on iOS are not probed yet: simulator boots are held on this Mac, so a run on a phone is still owed.
 
 tac.browserApis screen
   adapted: The iOS WKWebView has no getDisplayMedia, so Media.supported("screen") answers false and captureScreen answers MediaFailed with reason unsupported; phones share screens later (ADR 0129).
 
 tac.browserApis camera
-  adapted: The host answers CodeScanner itself with AVFoundation and the Vision framework in a full-screen native view (ADR 0130). The reason becomes NSCameraUsageDescription; a camera grant without a reason stops the build (TY1601). The simulator has no camera, so supported answers false there.
+  adapted: The host answers CodeScanner itself with AVFoundation and the Vision framework in a full-screen native view (ADR 0130). The reason becomes NSCameraUsageDescription; a camera grant without a reason stops the build (KY1601). The simulator has no camera, so supported answers false there.
 
 tac.browserApis peers
   run owed: the page uses the web view's own RTCPeerConnection; Peers.supported answers whether the WKWebView has it on the tachyon-app:// scheme, and open refuses with unsupported where it does not (ADR 0140); still to run: a Peers connection between two data channels in the iOS app
@@ -175,10 +175,10 @@ tac.elements
   adapted: tac.elements are bundled into the iOS app for its own pages only. Other sites cannot load them from the app.
 
 tac.mount
-  refused with TY1601: A page app with tac.mount is not built alone for iOS. Build its shell's app instead (ADR 0138).
+  refused with KY1601: A page app with tac.mount is not built alone for iOS. Build its shell's app instead (ADR 0138).
 
 tac.apps
-  refused with TY1601: A native app of a site with tac.apps is not built yet (ADR 0139).
+  refused with KY1601: A native app of a site with tac.apps is not built yet (ADR 0139).
 
 tac.include
   honored: the listed folders are built into the app like its own client files

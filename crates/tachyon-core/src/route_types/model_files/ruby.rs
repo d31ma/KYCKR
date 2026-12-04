@@ -270,8 +270,8 @@ impl RubyModels {
 #[cfg(test)]
 mod tests {
     use super::RubyModels;
-    use crate::route_types::{Model};
-use dyckr::shape::Shape;
+    use crate::route_types::Model;
+    use yckr_core::shape::Shape;
 
     fn fields(source: &str, name: &str) -> Vec<(String, Shape, bool)> {
         let models = RubyModels::read(source);

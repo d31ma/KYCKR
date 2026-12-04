@@ -1,7 +1,7 @@
 use super::{JsonFields, ModelDifference, RequestFields, SchemaChange};
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ApiDifference;
 

@@ -188,7 +188,7 @@ fn refused_patterns_stop_the_invocation_and_name_the_entry_but_no_value() {
         let stderr = String::from_utf8_lossy(&output.stderr);
 
         assert!(!output.status.success(), "{allowlist}");
-        assert!(stderr.contains("TY2010"), "{stderr}");
+        assert!(stderr.contains("KY2010"), "{stderr}");
         assert!(stderr.contains(entry), "{stderr}");
         assert!(stderr.contains(reason), "{stderr}");
         HandlerEnvironment::assert_no_value_in(&stderr);

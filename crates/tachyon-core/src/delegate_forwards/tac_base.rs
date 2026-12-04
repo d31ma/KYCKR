@@ -1,7 +1,8 @@
 use super::{DelegateBase, DelegateForwards};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct TacBase;
 
@@ -40,7 +41,7 @@ impl TacBase {
         );
         let end = (base.field_at + base.field.len()).min(source.len());
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(Self::HELP.to_owned()),
             source_span(&portable, base.field_at, end),

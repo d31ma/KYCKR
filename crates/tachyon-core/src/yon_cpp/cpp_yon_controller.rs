@@ -4,9 +4,9 @@ use super::{
 };
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppFile, CppMarkerCheck, CppSetup};
-use dyckr::plan::Route;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::plan::Route;
 
 pub(crate) struct CppYonController {
     pub(crate) file: CppFile,

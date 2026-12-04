@@ -105,7 +105,7 @@ impl WindowsHostGenerator {
             tray: include_str!("windows_tray.c"),
             quit: "Exit",
             mnemonic: '&',
-            target: tachyon_contracts::NativeTarget::Windows,
+            target: yckr_contracts::NativeTarget::Windows,
         };
     pub(super) const PACKAGE_DATA: &str = include_str!("windows_package_data.c");
     const TASK_RESUME: &str = include_str!("windows_task_resume.c");

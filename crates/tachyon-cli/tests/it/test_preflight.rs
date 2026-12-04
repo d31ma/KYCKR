@@ -47,7 +47,7 @@ fn test_preflight_requires_the_programs_that_gateways_name() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(!output.status.success());
     assert!(
-        stderr.contains("TY2112") && stderr.contains("tachyon-missing-gateway-program"),
+        stderr.contains("KY2112") && stderr.contains("tachyon-missing-gateway-program"),
         "{stderr}{}",
         String::from_utf8_lossy(&output.stdout)
     );
@@ -101,7 +101,7 @@ fn go_handlers_without_go_fail_with_the_missing_toolchain_error() {
         run_with_an_empty_path(project.path(), &["serve", "--port", "0", "--no-watch"]);
     assert!(!served, "{printed}");
     assert!(
-        printed.contains("TY2112")
+        printed.contains("KY2112")
             && printed.contains("Required Yon Go compiler 'go' was not found."),
         "{printed}"
     );
@@ -194,7 +194,7 @@ fn compiled_handlers_without_their_compiler_fail_with_the_missing_toolchain_erro
         let (served, printed) =
             run_with_an_empty_path(project.path(), &["serve", "--port", "0", "--no-watch"]);
         assert!(!served, "{route}: {printed}");
-        assert!(printed.contains("TY2112"), "{route}: {printed}");
+        assert!(printed.contains("KY2112"), "{route}: {printed}");
         assert!(printed.contains(message), "{route}: {printed}");
         assert!(printed.contains(help), "{route}: {printed}");
     }
@@ -290,10 +290,10 @@ fn a_crashing_test_unit_fails_alone_and_the_run_still_reports_every_unit() {
     );
     assert!(!output.status.success(), "{printed}");
     assert!(
-        printed.contains("FAIL server/tests/ACrashTest.js: TY2104"),
+        printed.contains("FAIL server/tests/ACrashTest.js: KY2104"),
         "{printed}"
     );
     assert!(printed.contains("ok  BOkTest.testPasses"), "{printed}");
     assert!(printed.contains("1 passed, 1 failed."), "{printed}");
-    assert!(printed.contains("TY2020"), "{printed}");
+    assert!(printed.contains("KY2020"), "{printed}");
 }

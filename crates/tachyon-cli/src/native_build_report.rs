@@ -1,5 +1,5 @@
-use tachyon_contracts::NativeTarget;
 use tachyon_core::{NativeBuildResult, native_target_directory};
+use yckr_contracts::NativeTarget;
 
 pub(crate) struct NativeBuildReport;
 

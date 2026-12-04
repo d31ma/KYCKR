@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::web_api_clients::WebApiClients;
+use crate::KyckrCode;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::web_api_clients::WebApiClients;
 
 pub(crate) struct PythonBrowserApis;
 
@@ -70,11 +71,11 @@ impl PythonBrowserApis {
 
     fn failure(path: &Path, source: &str, range: Range<usize>) -> Failure {
         let name = &source[range.clone()];
-        Failure::one(dyckr::failure::diagnostic(
-            1605,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(1605),
             format!("Python Tac services cannot use `{name}`: it belongs to the page."),
             Some(String::from(Self::HELP)),
-            dyckr::failure::source_span(&path.to_string_lossy(), range.start, range.end),
+            yckr_core::failure::source_span(&path.to_string_lossy(), range.start, range.end),
         ))
     }
 

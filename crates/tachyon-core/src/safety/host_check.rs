@@ -1,6 +1,6 @@
 use super::{CodeText, DeclaredHosts, OutgoingUrl, SafetyUtils};
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct HostCheck<'h> {
     tac: &'h DeclaredHosts,

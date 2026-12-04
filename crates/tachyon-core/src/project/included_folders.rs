@@ -1,8 +1,9 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct IncludedFolders {
     folders: Vec<(String, Dir)>,
@@ -91,7 +92,7 @@ impl IncludedFolders {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

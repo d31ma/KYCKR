@@ -2,6 +2,7 @@
 
 use super::cohesion::UtilityShape;
 use super::{Failure, Input, Parser, Tokens};
+use crate::KyckrCode;
 use crate::annotation_layout::ClassFileName;
 use std::path::Path;
 
@@ -45,15 +46,15 @@ impl UtilityLayout {
             .join(tail)
             .to_string_lossy()
             .replace('\\', "/");
-        Failure::one(dyckr::failure::diagnostic(
-            Self::FOLDER_CODE,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(Self::FOLDER_CODE),
             format!(
                 "'{portable}' is inside client/utils; Tac utility classes live only in client/shared/utils"
             ),
             Some(format!(
                 "Move the file to {target}; nested folders are allowed, and Yon keeps server/utils (ADR 0064). `ty migrate fix --write` moves every file in client/utils and changes the paths that import them."
             )),
-            dyckr::failure::source_span(&portable, 0, 0),
+            yckr_core::failure::source_span(&portable, 0, 0),
         ))
     }
 
@@ -137,7 +138,7 @@ impl UtilityLayout {
         Err(input.failure(0, message, help))
     }
 
-    fn require_none(problems: Vec<tachyon_diagnostics::Diagnostic>) -> Result<(), Failure> {
+    fn require_none(problems: Vec<yckr_diagnostics::Diagnostic>) -> Result<(), Failure> {
         if problems.is_empty() {
             return Ok(());
         }

@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use dom_scan::DomScan;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 mod dom_bindings;
 mod dom_expression;
@@ -65,7 +66,7 @@ impl AuthoredDomGuard {
     fn failure(path: &Path, start: usize, end: usize, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(Self::HELP.to_owned()),
             source_span(&portable, start, end),

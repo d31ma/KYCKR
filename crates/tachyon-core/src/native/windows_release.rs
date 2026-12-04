@@ -4,9 +4,10 @@ use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct WindowsRelease {
     certificate: Option<PathBuf>,
@@ -241,7 +242,7 @@ impl WindowsRelease {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             message,
             Some(String::from(Self::HELP)),
             None,

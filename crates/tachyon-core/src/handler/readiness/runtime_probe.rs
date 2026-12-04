@@ -2,12 +2,12 @@ use super::{
     DotnetVersionOutcome, ProbeKind, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirement,
 };
 use crate::Failure;
-use dyckr::external_command::{ToolError, ToolOutput, run, run_sync};
 use crate::handler::EnvironmentPolicy;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::{ToolError, ToolOutput, run, run_sync};
 
 pub(crate) struct RuntimeProbe;
 

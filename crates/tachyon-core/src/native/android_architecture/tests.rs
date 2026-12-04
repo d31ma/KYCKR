@@ -2,7 +2,7 @@ use super::AndroidArchitecture;
 use crate::native::MacOsArchitecture;
 use crate::native::ios_destination::IosDestination;
 use crate::native::windows_architecture::WindowsArchitecture;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct AndroidArchitectureTests;
 

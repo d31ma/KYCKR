@@ -38,7 +38,7 @@ link, or the name of the local run) when the gate runs on the release commit.
 | Rust suite on macOS, Linux and Windows | `tachyon-ci --vms develop`: fmt, clippy `-D warnings` (all features, default features and `--features shipped`), the full nextest suite with `--features shipped`, the storage tests with default features, on Linux also every test with all features, and rustdoc `-D warnings` in every lane | **Passed** 2026-11-10 on `2741f2597` (local run `ci-20261109-2017`): macOS 5,607 of 5,607 tests, Linux 5,585 of 5,585 (5,586 of 5,586 with all features), Windows 5,461 of 5,461, and the storage tests 39 of 39 in each lane, with FYLO 26.45.07. No test was FLAKY. On `c6dca9483`, `cargo nextest run -p tachyon-contracts --test repository_policy --locked`: 42 of 42 |
 | Website typing | `ty types website`, `bun run typecheck` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, website group), with the server realm's own `website/server/jsconfig.json` |
 | Website content, styles and language coverage | `website/scripts/build-content.mjs --check`, `build-styles.mjs --check`, `language-coverage.mjs --strict` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
-| Page size budget (TY1337) and responsive widths | `ty build website`, `ty preview --static`, `website/scripts/check-responsive.mjs` | **Passed** 2026-11-10: responsive widths on `c6dca9483` (`ci-20261109-2050`); the size budget and the migration check on `afed4bb7d`, which expects the new `YonOrigin.js` page script (local run `release-26.46.02/gate-expect-size`) |
+| Page size budget (KY1337) and responsive widths | `ty build website`, `ty preview --static`, `website/scripts/check-responsive.mjs` | **Passed** 2026-11-10: responsive widths on `c6dca9483` (`ci-20261109-2050`); the size budget and the migration check on `afed4bb7d`, which expects the new `YonOrigin.js` page script (local run `release-26.46.02/gate-expect-size`) |
 | Browser gates | the `bun run test:*-browser` steps of the `rust-ci.yml` browser job, and `bun run test:website-browser` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, browser group), and `website-lua-browser` on `afed4bb7d`, which compares the name and code a snippet shows (local run `release-26.46.02/gate-expect-lua`). Branded Safari 27.2: 9 of 9 on `afed4bb7d` (`ci-20261110-0456`) |
 | Website acceptance | `bun run test:website` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
 | Published snippets | `website/scripts/verify-snippets.mjs --no-cache` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`). The 712 recorded runs it made match `website/runs` exactly |
@@ -78,7 +78,7 @@ Passed before the release commit was chosen, on `develop` at `e5c2fc8d4`
   - the gateway runtime text test passes in that run;
   - `ty test` reports a unit that does not answer as failed and runs the other
     units;
-  - a C# contract interface that is not public is refused (TY1308);
+  - a C# contract interface that is not public is refused (KY1308);
   - the website lists Java and Ruby on the browser HTTP transport.
 
 Not passed, and not claimed by this release:

@@ -1,16 +1,16 @@
 use super::{Dispatch, DispatchRoute, EventStream, InvocationLog, ServerResponse};
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerEvent, HandlerSource, HandlerSupervisor};
-use dyckr::sorted_json::SortedJson;
 use axum::body::Body;
 use axum::http::Response;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
-use tachyon_contracts::HandlerRequest;
 use tokio::io::DuplexStream;
 use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::HandlerRequest;
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::server) struct HandlerEventBridge;
 
@@ -215,7 +215,7 @@ impl HandlerEventBridge {
             return Self::END_FRAME.to_vec();
         }
         let data = serde_json::json!({
-            "code": "TY2107",
+            "code": "KY2107",
             "message": "The handler stream ended unexpectedly.",
             "request_id": request_id,
         });

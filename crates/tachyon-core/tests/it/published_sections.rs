@@ -5,13 +5,13 @@ use crate::support::published_files::PublishedFiles;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     ApplicationConfig, ComposedTypes, DevServer, DevServerOptions, HandlerCancellation,
     HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, ProjectDiscovery,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Language {
@@ -359,7 +359,7 @@ impl Section {
             .map(|failure| failure.to_string())
             .unwrap_or_default();
         assert!(
-            refusal.contains("TY1374"),
+            refusal.contains("KY1374"),
             "{}: a Delegate method with the name of a base method and other parameters must fail the build: {refusal}",
             language.extension
         );

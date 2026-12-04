@@ -1,6 +1,6 @@
-use dyckr::plan::{Plan, Provider, Route, Scope, SocketMethod, SocketMethods};
-use dyckr::sorted_json::SortedJson;
 use std::fmt::Write;
+use yckr_core::plan::{Plan, Provider, Route, Scope, SocketMethod, SocketMethods};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) fn lower(extension: &str, stripped: &str, plan: &Plan) -> Result<String, String> {
     match extension {
@@ -702,7 +702,7 @@ impl RubyLowering {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use dyckr::plan::{Role, Route};
+    use yckr_core::plan::{Role, Route};
 
     fn plan() -> Plan {
         Plan {

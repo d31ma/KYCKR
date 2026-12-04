@@ -4,11 +4,11 @@ use crate::support::one_test_per_case::one_test_per_case;
 use crate::support::program_probe::ProgramProbe;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     DevServer, DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, ProjectDiscovery,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct Worker {
     extension: &'static str,

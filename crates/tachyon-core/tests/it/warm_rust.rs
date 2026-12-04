@@ -3,12 +3,12 @@
 use std::fs;
 use std::process::{Command, Stdio};
 use std::time::Duration;
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tachyon_core::{
     Failure, HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     WarmSettings, YonIsolationPolicy,
+};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
 
 struct WarmRust;
@@ -161,7 +161,7 @@ async fn a_crash_replaces_the_warm_rust_process() {
         )
         .await
         .expect_err("crash");
-    assert!(crashed.to_string().contains("TY2104"), "{crashed}");
+    assert!(crashed.to_string().contains("KY2104"), "{crashed}");
     let (after, count) = WarmRust::answer(&supervisor, &source, "rust_after_crash").await;
     assert_ne!(before, after, "a new Rust process replaced the crashed one");
     assert_eq!(count, 1, "the new Rust process started with fresh state");

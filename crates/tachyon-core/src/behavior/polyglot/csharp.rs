@@ -1,8 +1,8 @@
 use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn lower(module: &Module) -> Result<String, String> {
     let mut edits = Vec::new();
@@ -565,9 +565,9 @@ mod tests {
         std::fs::write(&path, emitted).expect("emitted C# source");
         let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../scripts/behavior-native-runtime-test.mjs");
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.arg(script).arg("cs").arg("--emitted").arg(path);
-        let result = dyckr::node_driver::NodeDriver::run_within(
+        let result = yckr_core::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_mins(4),
         )
@@ -623,7 +623,7 @@ mod tests {
         )
         .expect_err("typed parameter");
         let message = failure.to_string();
-        assert!(message.contains("TY1312"), "{message}");
+        assert!(message.contains("KY1312"), "{message}");
         assert!(
             message.contains("must take BehaviorJSON parameters"),
             "{message}"

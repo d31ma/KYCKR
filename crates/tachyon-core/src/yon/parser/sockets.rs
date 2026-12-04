@@ -3,8 +3,8 @@ use super::{
     Annotation, Declaration, Input, ManagedType, declared_type, method_owner, method_signature,
 };
 use crate::Failure;
-use dyckr::routing::RoutePath;
-use dyckr::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
+use yckr_core::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
+use yckr_core::routing::RoutePath;
 
 pub(super) struct SocketMarker;
 
@@ -135,7 +135,7 @@ impl SocketMarker {
             name: code_name.clone(),
             code_name,
             type_text,
-            shape: dyckr::shape::Shape::Any,
+            shape: yckr_core::shape::Shape::Any,
         })
     }
 

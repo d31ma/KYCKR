@@ -31,10 +31,10 @@ impl CsharpHelperInterfaces {
         matches!(
             (
                 language,
-                dyckr::realm::Realm::of(path),
+                yckr_core::realm::Realm::of(path),
                 ty.policies.contains_key("helper")
             ),
-            ("cs", Some(dyckr::realm::Realm::Tac), true)
+            ("cs", Some(yckr_core::realm::Realm::Tac), true)
         )
     }
 

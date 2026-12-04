@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::node_driver::NodeDriver;
 
 struct SwiftFixtures;
 
@@ -372,7 +372,7 @@ async fn a_swift_service_runs_in_the_page_as_webassembly() {
 
 #[tokio::test]
 async fn a_swift_release_build_is_made_smaller_by_binaryen() {
-    if !swift_web_ready() || !dyckr::wasm_optimizer::WasmOptimizer::is_installed() {
+    if !swift_web_ready() || !yckr_core::wasm_optimizer::WasmOptimizer::is_installed() {
         eprintln!(
             "skipping: the Swift SDK for WebAssembly, swiftc, node or wasm-opt is unavailable"
         );

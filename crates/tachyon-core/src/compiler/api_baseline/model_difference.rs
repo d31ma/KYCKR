@@ -1,6 +1,6 @@
 use super::JsonFields;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ModelDifference;
 

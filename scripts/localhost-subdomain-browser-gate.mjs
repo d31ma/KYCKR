@@ -40,7 +40,7 @@ class LocalhostSubdomainGate {
       const port = await LocalhostSubdomainGate.readyPort(server)
       const foreign = await LocalhostSubdomainGate.foreignHost(port)
       assert.equal(foreign.status, 403, foreign.body)
-      assert.match(foreign.body, /TY1366/)
+      assert.match(foreign.body, /KY1366/)
       /** @type {BrowserResult[]} */
       const results = []
       for (const [name, type] of LocalhostSubdomainGate.browsers) {

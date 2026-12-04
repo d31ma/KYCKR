@@ -4,12 +4,12 @@ use crate::support::program_probe::ProgramProbe;
 use crate::support::toolchain::Toolchain;
 use std::fs;
 use std::time::Duration;
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tachyon_core::{
     ApplicationConfig, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, WarmSettings, YonIsolationPolicy,
+};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
 
 const DART_COUNTER: &str = r"import 'dart:io';
@@ -144,7 +144,7 @@ async fn a_dart_crash_replaces_the_warm_process() {
         )
         .await
         .expect_err("crash");
-    assert!(crashed.to_string().contains("TY2104"), "{crashed}");
+    assert!(crashed.to_string().contains("KY2104"), "{crashed}");
     let (after, count) = answer(&supervisor, &source, "dart_after_crash").await;
     assert_ne!(before, after, "a new process answered after the crash");
     assert_eq!(count, 1, "the new process started with fresh state");

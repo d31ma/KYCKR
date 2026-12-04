@@ -59,7 +59,7 @@ class WritesController:
             r#"{ "server": { "host": "127.0.0.1" } }"#,
         );
         let environment = format!(
-            "YON_DATASOURCE_DRIVER=fylo\nYON_DATASOURCE_URL={}\n",
+            "YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL={}\n",
             project.root_url()
         );
         project.write(".env", &environment);
@@ -101,8 +101,14 @@ class WritesController:
         format!("/{}", url.trim_start_matches('/'))
     }
 
+    fn fylo_command() -> Command {
+        let mut command = Command::new("fylo");
+        command.env("FYLO_ALLOW_SYSTEM_DISK", "1");
+        command
+    }
+
     fn hold_root(&self) -> Child {
-        let mut holder = Command::new("fylo")
+        let mut holder = Self::fylo_command()
             .args(["exec", "--loop", "--root"])
             .arg(self.root())
             .stdin(Stdio::piped())
@@ -151,6 +157,7 @@ class WritesController:
         if let Some(profile) = profile {
             command.env("YON_PROFILE", profile);
         }
+        command.env("FYLO_ALLOW_SYSTEM_DISK", "1");
         WindowsEgress::proxied_where_unconfinable(&mut command);
         let mut server = command.spawn().expect("ty start");
         let origin = Self::origin(server.stdout.take().expect("stdout"));
@@ -213,11 +220,11 @@ class WritesController:
         let slow = Self::events(stderr, "handler.storage_slow");
         assert_eq!(slow.len(), 1, "{stderr}");
         let line = &slow[0];
-        assert_eq!(line["datasource"], "fylo", "{line}");
+        assert_eq!(line["datasource"], "byckr", "{line}");
         assert_eq!(line["operation"], "document.collectionExists", "{line}");
         assert_eq!(line["collection"], serde_json::Value::Null, "{line}");
         assert!(line["startup_ms"].as_u64().is_some(), "{line}");
-        assert_eq!(line["result"], "TY2160", "{line}");
+        assert_eq!(line["result"], "KY2160", "{line}");
         assert!(
             line["request_id"].as_str().is_some_and(|id| !id.is_empty()),
             "{line}"
@@ -347,7 +354,7 @@ impl Signals {
     }
 
     fn stored_events(root: &std::path::Path) -> usize {
-        let output = Command::new("fylo")
+        let output = TimedProject::fylo_command()
             .args([
                 "exec",
                 "--request",
@@ -365,7 +372,7 @@ impl Signals {
     }
 
     fn create_collection(root: &std::path::Path) {
-        let created = Command::new("fylo")
+        let created = TimedProject::fylo_command()
             .args([
                 "exec",
                 "--request",

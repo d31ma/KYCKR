@@ -1,5 +1,5 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
 use html5gum::{Token, Tokenizer};
@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 mod built_client;
 #[cfg(test)]
@@ -130,7 +131,7 @@ impl MigrationReport {
             return None;
         }
         Some(Failure::one(diagnostic(
-            1702,
+            KyckrCode::of(1702),
             format!(
                 "{} construct(s) have no equivalent in this implementation.",
                 self.unsupported
@@ -216,7 +217,7 @@ impl MigrationAnalysis {
                 relative,
                 "view.removed_controls",
                 MigrationStatus::Changed,
-                "The <if>, <else> and <for> elements were removed (TY1367). Conditionals use <logic :if>, <logic :else-if> and <logic else>; loops use <loop :for=\"item of items\">.",
+                "The <if>, <else> and <for> elements were removed (KY1367). Conditionals use <logic :if>, <logic :else-if> and <logic else>; loops use <loop :for=\"item of items\">.",
                 Some("Run 'ty migrate fix --write' to rewrite them."),
             )
         }));
@@ -617,7 +618,7 @@ fn classify_file(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    if dyckr::realm::LANGUAGES.contains(&language) || language == "fs" {
+    if yckr_core::realm::LANGUAGES.contains(&language) || language == "fs" {
         let source = read_source(root, relative, "role source")?;
         if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, &source) {
             for item in failure.diagnostics().iter().filter(|item| {
@@ -1114,7 +1115,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             relative,
             "handler.supervised",
             MigrationStatus::Supported,
-            "RequestRoute controllers run under Handler Protocol v1 with their language runtime or compiler.",
+            "RequestRoute controllers run under Handler Protocol v2 with their language runtime or compiler.",
             None,
         ));
     }
@@ -1240,7 +1241,7 @@ fn portable_path(path: &Path) -> String {
 
 fn migration_failure(message: &str) -> Failure {
     Failure::one(diagnostic(
-        1701,
+        KyckrCode::of(1701),
         message,
         Some(String::from(
             "Point `ty migrate check` at a readable Tachyon project directory.",
@@ -1307,7 +1308,7 @@ fn view_sources(root: &Path) -> Vec<PathBuf> {
     sources
 }
 
-fn compiler_finding(diagnostic: &tachyon_diagnostics::Diagnostic) -> MigrationFinding {
+fn compiler_finding(diagnostic: &yckr_diagnostics::Diagnostic) -> MigrationFinding {
     let source = match diagnostic.spans.first() {
         Some(span) => span.file.clone(),
         None => String::from("(project)"),
@@ -2330,6 +2331,6 @@ mod tests {
     fn a_missing_project_fails_closed() {
         let error = MigrationAnalysis::check(Path::new("/nonexistent/tachyon/project"))
             .expect_err("missing project");
-        assert!(error.to_string().contains("TY1701"));
+        assert!(error.to_string().contains("KY1701"));
     }
 }

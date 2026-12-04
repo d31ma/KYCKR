@@ -1,8 +1,8 @@
 use super::RouteCalls;
 use crate::route_types::{DartValues, TypeText};
 use crate::yon::built_in_errors::BuiltInErrors;
-use dyckr::plan::{ParameterSource, Plan, Route};
 use std::fmt::Write as _;
+use yckr_core::plan::{ParameterSource, Plan, Route};
 
 pub(super) struct DartRoutes;
 

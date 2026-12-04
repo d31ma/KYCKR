@@ -161,7 +161,7 @@ pub(super) fn service_body(
     imports: &mut BTreeSet<String>,
 ) -> Result<String, Failure> {
     let captured = read_captured_source(&item.source)?;
-    let captured = dyckr::without_bom::without_bom(&captured);
+    let captured = yckr_core::without_bom::without_bom(&captured);
     item.refuse_preferences(captured)?;
     super::fsharp_service::FsharpService::body_or((item, needs), captured, || {
         let service = compiled_service(language, item, captured)?;
@@ -176,7 +176,7 @@ pub(super) fn page_service(
     item: &NativeCompanionInput,
 ) -> Result<CompiledService, Failure> {
     let captured = read_captured_source(&item.source)?;
-    let captured = dyckr::without_bom::without_bom(&captured);
+    let captured = yckr_core::without_bom::without_bom(&captured);
     item.refuse_preferences(captured)?;
     compiled_service(language, item, captured)
 }

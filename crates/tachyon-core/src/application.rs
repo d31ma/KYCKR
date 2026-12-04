@@ -1,9 +1,8 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::safety::{
     AppOrigins, DeclaredHosts, EnvironmentAllowlist, PrivateHosts, ServerHost, TrustedProxies,
 };
-use dyckr::sorted_json::SortedJson;
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt, OpenOptionsSyncExt};
 use cap_std::fs::{Dir, File, Metadata, OpenOptions};
 use serde_json::{Map, Value};
@@ -12,6 +11,8 @@ use std::fmt;
 use std::io::{ErrorKind, Read};
 use std::net::IpAddr;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 mod declared_type;
 mod name_refusal;
@@ -598,7 +599,7 @@ fn invalid(message: impl Into<String>) -> Failure {
     let help = String::from(
         "Use only tac/yon namespaces in application.json and profiles; put server secrets only in project-root .env using YON_ names. Underscores map to nested lowercase keys. Values are omitted from diagnostics.",
     );
-    Failure::one(diagnostic(2010, message, Some(help), None))
+    Failure::one(diagnostic(KyckrCode::of(2010), message, Some(help), None))
 }
 
 fn read_environment(name: &str) -> Result<Option<String>, Failure> {

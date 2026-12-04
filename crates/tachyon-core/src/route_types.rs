@@ -1,10 +1,9 @@
-use dyckr::plan::{ParameterSource, Route};
-use serde::Serialize;
-use dyckr::shape::Shape;
-pub(crate) use dyckr::model::{Model, ModelField, Record};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+pub(crate) use yckr_core::model::{Model, ModelField, Record};
+use yckr_core::plan::{ParameterSource, Route};
+use yckr_core::shape::Shape;
 
 mod client_model_names;
 mod converters;
@@ -32,12 +31,11 @@ pub(crate) use client_model_names::ClientModelNames;
 pub(crate) use converters::{Converters, DartValues};
 pub(crate) use mapping_models::MappingModels;
 pub(crate) use model_files::RustField;
-pub(crate) use dyckr::php_doc::PhpDoc;
-pub(crate) use dyckr::type_text::TypeText;
-pub(crate) use dyckr::web_event_models::WebEventModels;
-pub(crate) use dyckr::web_event_sender::WebEventSender;
-pub(crate) use dyckr::web_event_sources::WebEventSources;
-
+pub(crate) use yckr_core::php_doc::PhpDoc;
+pub(crate) use yckr_core::type_text::TypeText;
+pub(crate) use yckr_core::web_event_models::WebEventModels;
+pub(crate) use yckr_core::web_event_sender::WebEventSender;
+pub(crate) use yckr_core::web_event_sources::WebEventSources;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ModelTable {
@@ -66,13 +64,13 @@ impl ModelTable {
     fn from_files(files: &[(String, String)]) -> Self {
         let mut table = Self::default();
         for (path, source) in files {
-            let blanked = dyckr::topics::Topics::blanked(source);
+            let blanked = yckr_core::topics::Topics::blanked(source);
             let language = model_files::ModelFolder::language(path);
             let models = model_files::ModelParser::models(language, &blanked);
             let declared: Vec<String> = models.iter().map(|(name, _)| name.clone()).collect();
             table
                 .topics
-                .extend(dyckr::topics::Topics::named(source, &declared));
+                .extend(yckr_core::topics::Topics::named(source, &declared));
             for (name, model) in models {
                 table.paths.insert(name.clone(), path.clone());
                 table.models.insert(name, model);
@@ -121,7 +119,7 @@ impl ModelTable {
         let models = model_files::ModelParser::jsdoc_models(source);
         let declared: Vec<String> = models.iter().map(|(name, _)| name.clone()).collect();
         self.topics
-            .extend(dyckr::topics::Topics::named(source, &declared));
+            .extend(yckr_core::topics::Topics::named(source, &declared));
         for (name, model) in models {
             self.models.insert(name, model);
         }
@@ -155,7 +153,7 @@ impl ModelTable {
     }
 
     pub(crate) fn declared_models(extension: &str, source: &str) -> Vec<(String, Model)> {
-        let blanked = dyckr::topics::Topics::blanked(source);
+        let blanked = yckr_core::topics::Topics::blanked(source);
         model_files::ModelParser::models(extension, &blanked)
     }
 
@@ -510,7 +508,7 @@ impl RouteTypes {
             models.add_documented(source);
         }
         models.check_all()?;
-        let extension = dyckr::groovy_source::GroovySource::syntax(extension);
+        let extension = yckr_core::groovy_source::GroovySource::syntax(extension);
         let extension = crate::fsharp_source::FsharpSource::syntax(extension);
         let extension = crate::lua_source::LuaSource::syntax(extension);
         for route in routes.iter_mut() {

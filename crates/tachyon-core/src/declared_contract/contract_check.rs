@@ -4,10 +4,11 @@ use super::contract_member::ContractMember;
 use super::contract_role::ContractRole;
 use super::repository_base::RepositoryBase;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::Messages;
 use crate::behavior::HttpClientSource;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct ContractCheck<'a> {
     path: &'a Path,
@@ -296,7 +297,7 @@ impl<'a> ContractCheck<'a> {
     fn failure(&self, at: usize, message: String, role: ContractRole) -> Failure {
         let portable = self.path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(role.help.to_owned()),
             source_span(&portable, at, (at + 1).min(self.source.len())),

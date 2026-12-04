@@ -2,12 +2,12 @@
 
 use std::fs;
 use std::process::{Command, Stdio};
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tachyon_core::{
     EnvironmentPolicy, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
+};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
 
 struct RubyProject {
@@ -152,20 +152,20 @@ end
     );
     let missing = invoke(&worker, &request("missing", HttpMethod::Delete, None)).await;
     assert_eq!(missing.status, 405);
-    assert_eq!(error_code(&missing), "TY2202");
+    assert_eq!(error_code(&missing), "KY2202");
     let failed = invoke(&worker, &request("failed", HttpMethod::Get, None)).await;
-    assert_eq!(error_code(&failed), "TY2201");
+    assert_eq!(error_code(&failed), "KY2201");
     assert_eq!(failed.error.expect("error").message, "bounded failure");
     let instance = invoke(&worker, &request("instance", HttpMethod::Post, None)).await;
-    assert_eq!(error_code(&instance), "TY2202");
+    assert_eq!(error_code(&instance), "KY2202");
     let unserializable = invoke(&worker, &request("object", HttpMethod::Put, None)).await;
-    assert_eq!(error_code(&unserializable), "TY2203");
+    assert_eq!(error_code(&unserializable), "KY2203");
     let broken = project.worker(
         "broken",
         "class Handler\n  def self.GET(request)\n    return +\n  end\nend\n",
     );
     let syntax = invoke(&broken, &request("syntax", HttpMethod::Get, None)).await;
-    assert_eq!(error_code(&syntax), "TY2201");
+    assert_eq!(error_code(&syntax), "KY2201");
 }
 
 #[tokio::test]
@@ -275,7 +275,7 @@ async fn a_missing_ruby_runtime_is_ty2112_without_its_path() {
         .await
         .expect_err("missing runtime");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY2112"), "{rendered}");
+    assert!(rendered.contains("KY2112"), "{rendered}");
     assert!(!rendered.contains(canary), "{rendered}");
 }
 

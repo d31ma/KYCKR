@@ -7,7 +7,7 @@ use crate::Failure;
 use cap_std::{ambient_authority, fs::Dir};
 use sha2::{Digest, Sha256};
 use std::path::Path;
-use tachyon_contracts::{ArtifactManifest, ArtifactOutput};
+use yckr_contracts::{ArtifactManifest, ArtifactOutput};
 
 pub(super) struct NativeUiArtifact {
     capture: NativeUiCapture,

@@ -28,7 +28,7 @@ impl StreamEvents {
         [
             kind == Some("end"),
             owner == Some(request_id),
-            version == Some(1),
+            version == Some(2),
         ] == [true, true, true]
     }
 
@@ -62,9 +62,9 @@ impl StreamEvents {
     fn check_owner(frame: &Value, request_id: &str) -> Result<(), Failure> {
         let protocol_version = frame.get("protocol_version").and_then(Value::as_u64);
         let frame_request_id = frame.get("request_id").and_then(Value::as_str);
-        if protocol_version != Some(1) || frame_request_id != Some(request_id) {
+        if protocol_version != Some(2) || frame_request_id != Some(request_id) {
             return Err(ProcessFailure::stream(
-                "A streamed frame violates Handler Protocol v1.",
+                "A streamed frame violates Handler Protocol v2.",
             ));
         }
         Ok(())

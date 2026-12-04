@@ -5,11 +5,11 @@ use std::fs;
 use std::path::Path;
 use std::process::Command as StdCommand;
 use std::time::Duration;
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     ApplicationConfig, EnvironmentPolicy, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct Programs;
 
@@ -857,16 +857,16 @@ async fn an_undeclared_key_is_invalid() {
 #[test]
 fn command_files_must_be_captured_helpers() {
     for (command, expected) in [
-        (r#"["python3","server/helpers/missing.py"]"#, "TY1312"),
+        (r#"["python3","server/helpers/missing.py"]"#, "KY1312"),
         (
             r#"["python3","server/helpers/../application.json"]"#,
-            "TY1312",
+            "KY1312",
         ),
         (
             r#"["python3","server/controllers/ReportController.js"]"#,
-            "TY1312",
+            "KY1312",
         ),
-        (r#"["./report"]"#, "TY1308"),
+        (r#"["./report"]"#, "KY1308"),
     ] {
         let client = format!(
             "@HTTPClient\nclass ReportClient {{\n  @Gateway({{\"command\":{command}}})\n  async summarize() {{}}\n}}\n"

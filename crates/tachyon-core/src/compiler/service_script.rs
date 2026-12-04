@@ -1,11 +1,11 @@
 use super::build_stage::BuildStage;
 use super::component_script::ComponentScript;
-use dyckr::portable_path::PortablePath;
 use super::setup_sharing::SetupSharing;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct ServiceScript {
     pub(super) bytes: Vec<u8>,

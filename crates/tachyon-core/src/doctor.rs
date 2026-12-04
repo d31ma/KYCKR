@@ -11,13 +11,13 @@ mod toolchain;
 mod toolchain_state;
 mod yon_discovery;
 
+use crate::KyckrCode;
 pub(crate) use command_probe::CommandProbe;
 pub(crate) use target_toolchains::TargetToolchains;
 pub use toolchain::Toolchain;
 pub use toolchain_state::ToolchainState;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::handler::{HandlerSupervisorOptions, RuntimeProbe, RuntimeRequirements};
 use crate::template::ServiceRegistry;
 use known_toolchains::KnownToolchains;
@@ -25,6 +25,7 @@ use serde::Serialize;
 use service_toolchains::ServiceToolchains;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 use yon_discovery::YonDiscovery;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -117,7 +118,7 @@ impl DoctorReport {
 
     fn project_missing(root: &Path) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             format!("Cannot inspect project '{}'.", root.display()),
             Some(String::from("Point ty doctor at a project directory.")),
             source_span("doctor", 0, 6),
@@ -283,7 +284,7 @@ mod tests {
         assert!(web.install.contains("TAC_SWIFT_WASM_SDK"), "{web:?}");
         assert!(report.to_text().contains("swiftc + TAC_SWIFT_WASM_SDK"));
         if !crate::tac_web::swift_tests::swift_web_ready()
-            || !dyckr::wasm_optimizer::WasmOptimizer::is_installed()
+            || !yckr_core::wasm_optimizer::WasmOptimizer::is_installed()
         {
             eprintln!(
                 "skipping the ready check: the Swift SDK for WebAssembly, swiftc, node or wasm-opt is unavailable"
@@ -323,7 +324,7 @@ mod tests {
         );
         let library = std::env::var_os("TAC_KOTLIN_WASM_STDLIB").map(PathBuf::from);
         let installed = library.is_some_and(|path| path.is_file())
-            && dyckr::wasm_optimizer::WasmOptimizer::is_installed();
+            && yckr_core::wasm_optimizer::WasmOptimizer::is_installed();
         assert!(
             installed || std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
             "the Kotlin Wasm stdlib and wasm-opt are required on this runner"
@@ -946,6 +947,6 @@ mod tests {
     #[test]
     fn a_missing_project_fails_closed() {
         let error = check("/definitely/not/a/project").expect_err("missing");
-        assert!(error.to_string().contains("TY1601"), "{error}");
+        assert!(error.to_string().contains("KY1601"), "{error}");
     }
 }

@@ -14,7 +14,6 @@ use super::page_module::PageModule;
 use super::page_peers::PagePeers;
 use super::page_recorder::PageRecorder;
 use super::page_state::PageState;
-use dyckr::portable_path::PortablePath;
 use super::precompression::CompressedFiles;
 use super::route_build_state::RouteBuildState;
 use super::script_assets::ScriptAssets;
@@ -29,8 +28,7 @@ use super::web_artifact_manifest::WebArtifactManifest;
 use super::web_push::WebPush;
 use super::yon_reads::YonReads;
 use super::{BuildOptions, BuildProfile, BuildResult, WebCompiler};
-use dyckr::failure::diagnostic;
-use dyckr::routing::MountPath;
+use crate::KyckrCode;
 use crate::tac_web::{BuildJobs, BuiltServices};
 use crate::template::{
     ClientViewRenderer, ComponentRegistry, ServiceDefinition, ServiceRegistry, TemplateFrontend,
@@ -43,7 +41,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::diagnostic;
+use yckr_core::portable_path::PortablePath;
+use yckr_core::routing::MountPath;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct SiteBuild<'a> {
     project: &'a Project,
@@ -74,7 +75,7 @@ pub(super) struct SiteBuild<'a> {
     crypto_tag: &'static str,
     peers_tag: String,
     blobs_tag: String,
-    app_budgets: Vec<(&'a Path, dyckr::routing::MountPath)>,
+    app_budgets: Vec<(&'a Path, yckr_core::routing::MountPath)>,
     locks_tag: &'static str,
     layout: ShellLayout,
     phase_started: Instant,
@@ -95,7 +96,7 @@ impl<'a> SiteBuild<'a> {
     pub(super) fn discover(
         project: &'a Project,
         options: &BuildOptions,
-        native_target: Option<tachyon_contracts::NativeTarget>,
+        native_target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<Self, Failure> {
         let phase_started = Instant::now();
         let output_directory = OutputPath::resolve(project.root(), &options.output_directory)?;
@@ -252,7 +253,7 @@ impl<'a> SiteBuild<'a> {
     pub(super) fn add_apps(
         &mut self,
         apps: Vec<SiteBuild<'a>>,
-        manifest: &mut tachyon_contracts::RouteManifest,
+        manifest: &mut yckr_contracts::RouteManifest,
     ) -> Result<(), Failure> {
         self.merge_apps(apps, manifest)
     }
@@ -277,7 +278,7 @@ impl<'a> SiteBuild<'a> {
     fn merge_apps(
         &mut self,
         apps: Vec<SiteBuild<'a>>,
-        manifest: &mut tachyon_contracts::RouteManifest,
+        manifest: &mut yckr_contracts::RouteManifest,
     ) -> Result<(), Failure> {
         for app in apps {
             manifest.routes.extend(Self::view_routes(app.project));
@@ -286,7 +287,7 @@ impl<'a> SiteBuild<'a> {
         Ok(())
     }
 
-    fn view_routes(project: &Project) -> Vec<tachyon_contracts::RouteEntry> {
+    fn view_routes(project: &Project) -> Vec<yckr_contracts::RouteEntry> {
         project
             .route_graph()
             .manifest()
@@ -320,7 +321,7 @@ impl<'a> SiteBuild<'a> {
 
     fn repeated_file(path: &Path) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             format!(
                 "Two apps of the site write the file {}. Rename the file in one of them.",
                 PortablePath::of(path)
@@ -425,7 +426,7 @@ impl<'a> SiteBuild<'a> {
         let compressed = CompressedFiles::create(&files, &self.output_directory, self.compress)?;
         self.finish_compression_phase();
         let sent_bytes = |path: &str| compressed.sent_bytes(path);
-        let mounts: Vec<&dyckr::routing::MountPath> =
+        let mounts: Vec<&yckr_core::routing::MountPath> =
             self.app_budgets.iter().map(|(_, mount)| mount).collect();
         self.service_notes
             .extend(super::route_budget::BudgetCheck::check_pages(
@@ -469,7 +470,7 @@ impl<'a> SiteBuild<'a> {
         })
     }
 
-    fn in_any_app(mounts: &[&dyckr::routing::MountPath], page: &str) -> bool {
+    fn in_any_app(mounts: &[&yckr_core::routing::MountPath], page: &str) -> bool {
         mounts.iter().any(|mount| mount.contains_file(page))
     }
 
@@ -777,7 +778,7 @@ impl<'a> SiteBuild<'a> {
     fn check_page_bindings(route: &str, page_bindings: bool) -> Result<(), Failure> {
         if page_bindings {
             return Err(Failure::one(diagnostic(
-                1306,
+                KyckrCode::of(1306),
                 format!("Route '{route}' binds on:<event> but has no client module."),
                 Some(String::from(
                     "Add a colocated tac.js or tac.ts exporting the bound handlers.",
@@ -916,7 +917,7 @@ impl<'a> SiteBuild<'a> {
         }
         let bytes = fs::read(&manifest_source).map_err(|error| {
             Failure::one(diagnostic(
-                1201,
+                KyckrCode::of(1201),
                 format!(
                     "Cannot read {}: {error}",
                     crate::native::WebAppManifest::SOURCE_PATH
@@ -1068,7 +1069,7 @@ impl<'a> SiteBuild<'a> {
     fn pretty_json(value: &impl Serialize, name: &str) -> Result<Vec<u8>, Failure> {
         let mut bytes = serde_json::to_vec_pretty(value).map_err(|error| {
             Failure::one(diagnostic(
-                1201,
+                KyckrCode::of(1201),
                 format!("Cannot serialize {name}: {error}"),
                 None,
                 None,
@@ -1087,8 +1088,8 @@ mod tests {
     use crate::compiler::BuildOptions;
     use crate::compiler::build_state::BuildState;
     use crate::compiler::content_digest::ContentDigest;
-    use dyckr::portable_path::PortablePath;
     use crate::compiler::tests::{build_default, write_styled_home_and_about};
+    use yckr_core::portable_path::PortablePath;
 
     #[test]
     fn a_changed_ty_build_stops_route_reuse() {

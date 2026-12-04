@@ -1,6 +1,6 @@
-use dyckr::plan::{Plan, Route};
-use crate::route_types::{TypeText};
-use dyckr::shape::Shape;
+use crate::route_types::TypeText;
+use yckr_core::plan::{Plan, Route};
+use yckr_core::shape::Shape;
 
 mod csharp;
 mod dart;

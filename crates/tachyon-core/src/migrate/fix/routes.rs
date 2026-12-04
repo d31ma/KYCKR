@@ -4,10 +4,10 @@ use super::markers::{Marker, MarkerLine};
 use super::scan::SourceText;
 use super::{ManualStep, MigrationFix};
 use crate::Failure;
-use dyckr::routing::RoutePath;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::routing::RoutePath;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct RouteFile {

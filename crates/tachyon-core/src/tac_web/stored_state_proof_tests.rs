@@ -1,5 +1,5 @@
-use dyckr::one_test_per_case;
 use serde_json::json;
+use yckr_core::one_test_per_case;
 
 struct StoredStateProof;
 

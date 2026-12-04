@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 struct FsharpNeeds;
 
@@ -99,7 +99,7 @@ fn an_fsharp_role_taken_twice_is_refused() {
         refusal.contains("StockController takes StockService twice"),
         "{refusal}"
     );
-    assert!(refusal.contains("TY2015"), "{refusal}");
+    assert!(refusal.contains("KY2015"), "{refusal}");
 }
 
 #[tokio::test]

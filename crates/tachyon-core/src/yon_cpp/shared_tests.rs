@@ -170,7 +170,7 @@ fn two_cpp_shared_classes_with_one_name_are_refused_with_ty1310() {
         "#pragma once\n\nclass OrderNames {};\n",
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(
         failure.contains("already declares a class with this name"),
         "{failure}"
@@ -184,7 +184,7 @@ fn a_cpp_shared_class_named_like_a_service_is_refused_with_ty1310() {
         "#pragma once\n\nclass LabelService {};\n",
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(
         failure.contains("has the name of a controller"),
         "{failure}"
@@ -198,7 +198,7 @@ fn a_cpp_shared_class_that_uses_a_service_is_refused_with_ty1310() {
         &Shared::PRICE_TEXT.replace("return \"/EUR\";", "return LabelService().suffix();"),
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(failure.contains("does not use a controller"), "{failure}");
 }
 
@@ -210,7 +210,7 @@ fn a_cpp_shared_file_name_with_a_quote_is_refused_with_ty1310() {
         "#pragma once\n\nclass OddName {};\n",
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(
         failure.contains("without quotes or control characters"),
         "{failure}"
@@ -224,7 +224,7 @@ fn a_cpp_shared_class_with_a_tachyon_marker_is_refused_with_ty1310() {
         &Shared::PRICE_TEXT.replace("class PriceText", "class [[Service]] PriceText"),
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(failure.contains("without a Tachyon marker"), "{failure}");
     assert!(
         failure.contains("server/shared/money/PriceText.hpp"),
@@ -239,7 +239,7 @@ fn a_cpp_shared_method_marker_is_refused_with_ty1310() {
         &Shared::PRICE_TEXT.replace("static std::string", "[[Cached]] static std::string"),
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
 }
 
 #[test]
@@ -265,7 +265,7 @@ fn cpp_shared_classes_that_use_each_other_are_refused_with_ty1310() {
         ),
     )]);
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(failure.contains("in a circle"), "{failure}");
 }
 
@@ -286,7 +286,7 @@ fn the_layout_check_refuses_a_marked_cpp_shared_class_with_ty1310() {
     )
     .expect_err("a marked shared class is refused")
     .to_string();
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
 }
 
 #[test]
@@ -312,7 +312,7 @@ fn a_symlinked_cpp_shared_file_is_refused_with_ty1310() {
     )
     .expect("file link");
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(failure.contains("symlink"), "{failure}");
 }
 
@@ -326,7 +326,7 @@ fn a_symlinked_cpp_shared_folder_is_refused_with_ty1310() {
     std::os::unix::fs::symlink(outside.path(), root.path().join("server/shared/money"))
         .expect("folder link");
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(failure.contains("(server/shared/money)"), "{failure}");
 }
 
@@ -384,6 +384,6 @@ fn a_cpp_shared_folder_that_links_back_to_itself_is_refused_with_ty1310() {
     )
     .expect("loop link");
     let failure = Shared::refusal(root.path());
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(failure.contains("(server/shared/again)"), "{failure}");
 }

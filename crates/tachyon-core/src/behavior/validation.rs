@@ -153,7 +153,7 @@ pub(super) fn field_name(
     }
     let declaration = before_assignment.trim().trim_end_matches([';', ',']);
     let name = declared_name(declaration, language);
-    if !dyckr::identifier::identifier(name) {
+    if !yckr_core::identifier::identifier(name) {
         return Err(input.failure(
             marker.target,
             "Field annotations require a safe named declaration",

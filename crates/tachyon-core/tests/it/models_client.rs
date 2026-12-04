@@ -163,7 +163,7 @@ fn a_go_client_model_with_behavior_fails_project_discovery() {
     let failure =
         tachyon_core::ProjectDiscovery::discover(root.path()).expect_err("a Go model method");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1310"), "{rendered}");
+    assert!(rendered.contains("KY1310"), "{rendered}");
     assert!(
         rendered.contains("A Go models file declares only"),
         "{rendered}"

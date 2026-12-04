@@ -7,9 +7,9 @@ use crate::behavior::{GatewayDeclaration, TargetSignature};
 use crate::events::TopicUse;
 use crate::tac_cpp::{CppProgram, CppSource, CppTestUnit};
 use crate::yon::Lowered;
-use dyckr::plan::Route;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use yckr_core::plan::Route;
 
 pub(crate) struct CppYon;
 

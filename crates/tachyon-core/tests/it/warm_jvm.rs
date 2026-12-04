@@ -5,12 +5,12 @@ use crate::support::toolchain::Toolchain;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, WarmSettings,
     YonIsolationPolicy,
+};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
 
 struct JvmHandler {
@@ -219,7 +219,7 @@ async fn a_crash_replaces_the_warm_jvm_process() {
             )
             .await
             .expect_err("crash");
-        assert!(crashed.to_string().contains("TY2104"), "{crashed}");
+        assert!(crashed.to_string().contains("KY2104"), "{crashed}");
         let (after, count) = answer(&supervisor, &source, "after_crash").await;
         let extension = handler.extension;
         assert_ne!(before, after, "{extension} started a new process");

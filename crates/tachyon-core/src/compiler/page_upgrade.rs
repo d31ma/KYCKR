@@ -6,7 +6,7 @@ use super::page_state::PageState;
 use super::split_styles::SplitStyles;
 use crate::template::TemplateFrontend;
 use std::collections::BTreeSet;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct PageUpgrade;
 
@@ -23,7 +23,7 @@ impl PageUpgrade {
     }
 
     pub(crate) fn split_styles(source: &str) -> Option<SplitStyles> {
-        let body = dyckr::without_bom::without_bom(source);
+        let body = yckr_core::without_bom::without_bom(source);
         let offset = source.len() - body.len();
         let tokens = CssTokens::read(body).ok()?;
         let rules = CssRules::read(&tokens).ok()?;

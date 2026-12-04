@@ -1,8 +1,8 @@
 use super::runtime_assets::RuntimeAssets;
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde::Deserialize;
 use serde_json::Value;
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

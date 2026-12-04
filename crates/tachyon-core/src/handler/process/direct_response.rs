@@ -2,14 +2,14 @@ use crate::Failure;
 use crate::check_rejection::CheckProblem;
 use crate::handler::frame::{FrameLimits, HandlerFrame};
 use crate::handler::topic_bus::TopicOutbox;
-use dyckr::sorted_json::SortedJson;
 use futures_util::future::OptionFuture;
 use serde_json::Value;
 use std::sync::Arc;
-use tachyon_contracts::{
+use yckr_contracts::{
     HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerProtocolError, HandlerResponse,
     HandlerResponseKind, HandlerViolation,
 };
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,7 +49,7 @@ impl DirectBody {
 impl DirectResponse {
     const PUBLICATION_STOPPED: &'static str = "Topic publication stopped before it finished.";
     const NO_TOPICS: &'static str = "This handler has no topic models.";
-    const UNHANDLED_CODE: &'static str = "TY2201";
+    const UNHANDLED_CODE: &'static str = "KY2201";
     const UNHANDLED_MESSAGE: &'static str = "Handler execution failed.";
 
     pub(super) async fn parse(
@@ -154,7 +154,7 @@ impl DirectResponse {
         }
         let error = Self::unhandled_error(self.unhandled);
         HandlerResponse {
-            protocol_version: 1,
+            protocol_version: HandlerResponse::PROTOCOL_VERSION,
             kind: HandlerResponseKind::Response,
             request_id: String::from(request_id),
             status: self.status,
@@ -209,7 +209,7 @@ mod tests {
             response.body.ok_or("no body")?.data,
             r#"{"error":"Handler failed."}"#
         );
-        assert_eq!(response.error.ok_or("no mark")?.code, "TY2201");
+        assert_eq!(response.error.ok_or("no mark")?.code, "KY2201");
         Ok(())
     }
 

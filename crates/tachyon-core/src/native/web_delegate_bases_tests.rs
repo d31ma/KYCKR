@@ -58,7 +58,7 @@ fn a_rust_browser_delegate_that_takes_on_a_service_is_refused_at_its_field() {
         true,
     )
     .unwrap_or_else(|| panic!("CountDelegate takes on CounterService and must be refused"));
-    assert!(text.contains("TY1406"), "{text}");
+    assert!(text.contains("KY1406"), "{text}");
     assert!(
         text.contains("CountDelegate takes on CounterService, but a Rust browser service cannot need another service"),
         "{text}"

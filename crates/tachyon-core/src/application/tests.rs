@@ -372,10 +372,10 @@ fn authoring_errors_for_credentials_and_placeholders_omit_the_value() {
 
 #[test]
 fn v3_schema_examples_match_the_runtime_authoring_boundary() {
-    let valid = include_str!("../../../../api/application-config/v3/examples/valid.json");
-    let invalid = include_str!("../../../../api/application-config/v3/examples/invalid.json");
-    assert!(configured(valid, "").is_ok());
-    assert!(configured(invalid, "").is_err());
+    let contract = yckr_contracts::find("application-config").unwrap_or_else(|| unreachable!());
+    assert_eq!(contract.major_version, 3);
+    assert!(configured(contract.valid_example, "").is_ok());
+    assert!(configured(contract.invalid_example, "").is_err());
 }
 
 #[test]
@@ -755,7 +755,7 @@ fn handler_environment_refuses_everything_and_ty_internal_variables() {
             .map(|failure| failure.to_string())
             .unwrap_or_default();
 
-        assert!(message.contains("TY2010"), "{entries}: {message}");
+        assert!(message.contains("KY2010"), "{entries}: {message}");
         assert!(message.contains(expected), "{entries}: {message}");
     }
 }
@@ -814,7 +814,7 @@ fn an_outgoing_private_host_missing_from_outgoing_hosts_stops_the_server() {
     .map(|failure| failure.to_string())
     .unwrap_or_default();
 
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(failure.contains("yon.outgoing.hosts"), "{failure}");
 }
 
@@ -828,7 +828,7 @@ fn an_outgoing_private_network_outside_the_private_ranges_stops_the_server() {
     .map(|failure| failure.to_string())
     .unwrap_or_default();
 
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(failure.contains("10.0.0.0/8"), "{failure}");
 }
 
@@ -851,7 +851,7 @@ fn an_outgoing_private_entry_in_a_profile_is_checked_too() {
         .map(|failure| failure.to_string())
         .unwrap_or_default();
 
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(failure.contains("yon.outgoing.private"), "{failure}");
 }
 
@@ -913,7 +913,7 @@ fn a_workers_value_that_is_not_true_or_false_stops_loading() {
         .err()
         .map(|failure| failure.to_string())
         .unwrap_or_default();
-    assert!(failure.contains("TY2010"), "{failure}");
+    assert!(failure.contains("KY2010"), "{failure}");
     assert!(
         failure.contains("yon.server.workers must be true or false"),
         "{failure}"

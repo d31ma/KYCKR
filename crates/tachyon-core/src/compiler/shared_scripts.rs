@@ -1,9 +1,10 @@
 use super::shared_assets::SharedAssets;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_layout::AuthoredDomGuard;
-use dyckr::failure::{diagnostic, source_span};
 use crate::native::SiteSettings;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct SharedScripts;
 
@@ -131,6 +132,6 @@ impl SharedScripts {
 
     fn failure(path: &Path, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
-        Failure::one(diagnostic(Self::CODE, message, Some("Declare only exact pinned third-party resource paths in tac.scripts and tac.scriptSources; keep authored app markup and styles in component files.".to_owned()), source_span(&portable, 0, 0)))
+        Failure::one(diagnostic(KyckrCode::of(Self::CODE), message, Some("Declare only exact pinned third-party resource paths in tac.scripts and tac.scriptSources; keep authored app markup and styles in component files.".to_owned()), source_span(&portable, 0, 0)))
     }
 }

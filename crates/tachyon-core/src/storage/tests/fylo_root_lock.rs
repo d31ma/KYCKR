@@ -80,7 +80,7 @@ async fn a_root_held_by_another_fylo_loop_waits_and_then_fails_as_before() {
     let waited = started.elapsed();
     let failure = answer.expect_err("a held root fails").to_string();
     assert!(
-        failure.contains("TY2160") && failure.contains("FYLO operation failed (EROOTLOCKED)."),
+        failure.contains("KY2160") && failure.contains("FYLO operation failed (EROOTLOCKED)."),
         "{failure}"
     );
     assert!(waited >= Duration::from_secs(2), "{waited:?}");
@@ -121,7 +121,7 @@ async fn a_fylo_error_other_than_a_held_root_fails_without_waiting() {
         .expect_err("no collection")
         .to_string();
     assert!(
-        failure.contains("TY2160") && !failure.contains("EROOTLOCKED"),
+        failure.contains("KY2160") && !failure.contains("EROOTLOCKED"),
         "{failure}"
     );
 }
@@ -179,7 +179,7 @@ async fn a_fylo_stalled_past_the_deadline_is_stopped_before_the_next_call_starts
     for answer in [inserted, waited] {
         let failure = answer.expect_err("a stalled fylo passes the deadline");
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY2160");
+        assert_eq!(diagnostic.code.to_string(), "KY2160");
         assert_eq!(
             diagnostic.message,
             "Managed storage operation deadline exceeded during FYLO putData; the store-time budget is spent and writes may have committed. Tachyon stops that FYLO process, and the next call waits until it has exited."

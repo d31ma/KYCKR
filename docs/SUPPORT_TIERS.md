@@ -96,7 +96,7 @@ macOS release packages (2026-10-19, ADR 0104 amendment): `ty bundle --target
 macos --release` signs the app and its helpers with the hardened runtime,
 builds a `.dmg`, then signs, notarizes, staples and assesses it. Checked in an
 x86_64 Linux cloud container: the signing variables are checked before the
-build (`TY1605`), the certificate is chosen from `security find-identity`
+build (`KY1605`), the certificate is chosen from `security find-identity`
 output, the codesign, hdiutil, notarytool, stapler and spctl arguments, the
 entitlements from the manifest grants, and the notarization answer. On
 2026-10-19 the macOS tests in `crates/tachyon-cli/tests/it/macos_release_cli.rs`
@@ -143,7 +143,7 @@ needs a trusted code-signing certificate.
 iOS device and App Store packages (2026-10-19, ADR 0104 amendment): in an
 x86_64 Linux cloud container, unit tests covered the profile checks (team, app
 ID, kind), the certificate choice, the entitlements, the Xcode build keys and
-the device `Info.plist`, and CLI tests covered the `TY1001` and `TY1605`
+the device `Info.plist`, and CLI tests covered the `KY1001` and `KY1605`
 refusals. On the macOS test machine (macOS 26.6, Xcode 27.1 27A9275, iphoneos SDK 27.1, develop
 fd0384ad), `scripts/ios/native-test.mjs` passed without signing variables
 (iPhone SE simulator, iOS 26.5) and again with `TAC_APPLE_TEAM_ID` and a
@@ -572,7 +572,7 @@ ran the rest of the Linux desktop work on the same WSL Ubuntu 24.04
   WebAssembly page services, the WindowControls and FilePicker callers and
   the stored field, with `page-steps-probe.py` focusing the portal's file
   dialog each time. The first whole run ran out of time on a cold `swiftc`
-  start (`TY1605`), probably because WSL drops its page cache when idle; with
+  start (`KY1605`), probably because WSL drops its page cache when idle; with
   `swiftc` warmed in the same job the second run passed.
 - `lightdm` is disabled in WSL (D34, `systemctl disable --now lightdm`),
   since xrdp gives the desktop. After `systemctl reset-failed lightdm`, WSL
@@ -819,7 +819,7 @@ user gesture in WebKitGTK, so the driver clicks the browser API buttons with
 `xdotool` at their AT-SPI screen position.
 
 The C# held-clients, yon-http, async-listener and page-program cells first
-failed to build for `--target linux` with TY1308 (`C# declared WebCall methods
+failed to build for `--target linux` with KY1308 (`C# declared WebCall methods
 require async Task<BehaviorJSON>`), because the native build's service check
 lowered C# without the model table. ADR 0103 supports `Task<Model>` task
 members on native targets; the check now lowers C# as the web build does, so
@@ -831,7 +831,7 @@ The same day, on the same container:
   --check=shared-setup` ran two linked Rust services of one page that share
   one Setup in the Linux app: the reader saw the writer's identity and a count
   of 1. The Rust Setup builds its identity from the clock and process id,
-  because linked Rust cannot use SecureRandom (TY1317).
+  because linked Rust cannot use SecureRandom (KY1317).
 - `TAC_LINUX_DISPLAY=wayland scripts/linux/dev-loop-native-test.mjs` passed
   under headless mutter 46.2 on Wayland: a Yon call reached the development
   server, a style edit arrived without a reload, a page edit reached the app,
@@ -871,7 +871,7 @@ any tier.
 | page-program | Swift, Dart, C#, F#, C++, and Java on Android 17 | two services of one page read one program: the same identity, both counts at 1, and the reader's Store found the writer's record |
 
 The first run of the 16 cells on Android 15 passed 15 in 12 min 43 s. The C#
-yon-http cell failed with TY1605 (`Directory not empty`), because an iOS
+yon-http cell failed with KY1605 (`Directory not empty`), because an iOS
 run of the same gate built the same C# services at the same moment into the
 shared .NET web cache. Each build now stages its cache entry in its own
 folder, and a lost race is fine once the entry exists; the cell then passed.
@@ -1174,7 +1174,7 @@ handler. Each item below names its command.
 - Universal build:
   `native_rust_crate_tests::the_universal_macos_bundle_holds_both_architectures_and_its_helper_runs`
   passed once `rustup target add x86_64-apple-darwin` had installed the
-  x86_64 standard library. Without it the build stops with `TY1605` and
+  x86_64 standard library. Without it the build stops with `KY1605` and
   names that command. `ty bundle --target macos --arch universal` of the
   same Greeter project gave `lipo -archs` `x86_64 arm64` for the app and
   its `probe-helper`, and `codesign --verify --strict` passed. Started with
@@ -1340,7 +1340,7 @@ built for Windows on Windows 11 ARM64 over SSH (MSVC 14.44, .NET 10.0.302):
 an ARM64 `YonReach.exe`, a NativeAOT `TachyonCompanion.dll` (no CLR header;
 it exports the `tac_native_*` entry points) and `TachyonRustCompanion.dll`.
 The app was not launched. The run found two faults, now fixed: the
-fixture's linked services broke the Tac method rule (`TY1314`), and the
+fixture's linked services broke the Tac method rule (`KY1314`), and the
 build left the Rust companion's `.dll.lib` and `.dll.exp` in `bin`.
 
 `scripts/windows/yon-reach.ps1` runs every path from the packaged app on a
@@ -1558,7 +1558,7 @@ promote any tier.
 `ty preview --target <native>` builds the app, opens it, and has its scheme
 handler load each page from the development server, so edits reach the
 running app as hot updates (ADR 0110). Release builds refuse the development
-origin (TY1601). This evidence does not promote any tier.
+origin (KY1601). This evidence does not promote any tier.
 
 | Host | Implemented | Validated |
 | --- | --- | --- |
@@ -2411,7 +2411,7 @@ ran (none is left out for Chromium browsers), with every language:
 - `scaffold` failed: Edge asks for `/favicon.ico` itself and logs the 404 as
   a console error, as Chrome does.
 - `window-controls` failed to build its fixture: with every language its
-  route loaded 4070 KB of WebAssembly against the 3584 KB budget (TY1337),
+  route loaded 4070 KB of WebAssembly against the 3584 KB budget (KY1337),
   because `ty` did not find Binaryen and shipped the WebAssembly
   unoptimized.
 
@@ -2615,7 +2615,7 @@ of `rust-ci.yml` install .NET SDK 10.0.302 and select JDK 21. This evidence does
 
 Open finding: on Windows (Ruby 4.0.6, `aarch64-mingw-ucrt`) a warm Ruby handler's
 second relay never starts. While it was due, `ruby.exe` was the only
-process, with no Python child, and the supervisor timed out (`TY2110`) in
+process, with no Python child, and the supervisor timed out (`KY2110`) in
 every run (3 of 3 alone, and 3 more tries in the full `tests/it`). RT1
 traced it to the `Process.spawn` hang that WG1 fixed with `IO.select` (the
 runner's frame reader leaving a read pending on standard input), which a
@@ -2655,7 +2655,7 @@ past the deadline. The test now uses a 3 s grace and a 4 s deadline.
   warm-up passed 3 of 3 (88.7, 76.5 and 76.5 s), `go_streams` passed 3 of 3
   (about 1.6 s each), and two full `tests/it` runs passed 746 each with 1
   skipped and no retries. With develop's old runner the new test fails at
-  its second relay (`TY2110`). No handler process was left.
+  its second relay (`KY2110`). No handler process was left.
 - macOS (the macOS test machine): fmt, clippy, `tests/it` (769 passed, 1 skipped) and
   `repository_policy` (25 of 25) passed, and fmt, clippy and
   `repository_policy` passed again on the tree merged onto `dadbc877`.
@@ -2673,11 +2673,11 @@ amendment) fixed the deadline left open above. The supervisor wrote a warm
 request's `deadline_ms` before it started the warm process, and the
 Python, Ruby, JavaScript, PHP, Rust and C++ runners measured it from when
 they read the request, so a slow start was granted twice and ended in a
-supervisor timeout (`TY2110`) instead of the handler's own answer. The Go,
+supervisor timeout (`KY2110`) instead of the handler's own answer. The Go,
 JVM, .NET and Dart runners measured the first request from their own start,
 but no runner can count the interpreter or VM start before its clock
 begins. Samuel chose (2026-10-28) that a runner says when it is ready:
-every warm runner now writes one `{"protocol_version":1,"kind":"ready"}`
+every warm runner now writes one `{"protocol_version":2,"kind":"ready"}`
 frame before it reads its first request; the supervisor waits for it within
 the request's deadline and cancellation, then builds the request frame, so
 `deadline_ms` is what is left once the process is ready. Any other first
@@ -2686,7 +2686,7 @@ when it reads it.
 
 `relay_boundaries::a_slow_warm_runtime_start_counts_against_the_relay_deadline`
 (new) starts the Python and Ruby runtimes 3 s late. On the macOS test machine it failed
-before the fix (`TY2110`, 8.1 s) and passed after it, 4 of 4 (about 12 s
+before the fix (`KY2110`, 8.1 s) and passed after it, 4 of 4 (about 12 s
 each). `relay_boundaries::sequential_relays_and_a_longer_request_deadline_share_one_budget`
 now starts its handler before the timed relays, because its budget counts
 from when the process is ready and a loaded Windows start left the first
@@ -2733,13 +2733,13 @@ Failed, and fixed on develop `fb4d5e56` to `f5cfc838`:
   workaround is unconfirmed until a later `macos-latest` run.
 - Phase 3 Chromium component and service behavior, and the Phase 5 Android
   native gate: the Yon origin tests ran on the runner's Node 22.23, which
-  JavaScript Yon handlers refuse (`TY2101`, they need 24.5 or newer). Both
+  JavaScript Yon handlers refuse (`KY2101`, they need 24.5 or newer). Both
   jobs now install Node 24.18.0.
 - Phase 4 macOS native and mobile-web parity: `behavior_jvm` needs `groovyc`
   under `CI`, and the job did not install it. It now installs the pinned
   Groovy.
 - Phase 5 Linux GTK4 native gate: `mksquashfs` was missing at the release
-  packages step (`TY1605`). The gate image (`scripts/linux/Dockerfile`) now
+  packages step (`KY1605`). The gate image (`scripts/linux/Dockerfile`) now
   installs `squashfs-tools`; on WSL the Docker run of `native-test.sh`
   passed with the AppImage and the `.deb`.
 - Phase 6 legacy compatibility differential: the `ty init` scaffold had
@@ -2804,7 +2804,7 @@ Failed, left for iteration 12:
   gate chained on the arm64 emulator" below).
 - The Native Rust gate on Windows 11 ARM64: two
   `crates/tachyon-cli/tests/it/fylo_datasource` tests (Python and Go) fail
-  with `TY2110` even alone. FY1 found the cause: each write of the pinned
+  with `KY2110` even alone. FY1 found the cause: each write of the pinned
   FYLO starts `powershell.exe` on Windows, not x64 emulation (see the FYLO
   paragraph under the Windows native gate); with FY1's fix both passed on
   the Windows test machine, twice, in about 13 s. The
@@ -2987,7 +2987,7 @@ gates above.
 
 FYLO writes are slow on Windows with the pinned FYLO v26.33.02: each write
 starts `powershell.exe` and takes about 0.8 s (FY1, 2026-10-29). The two
-`fylo_datasource` CLI tests failed with `TY2110` on the Windows test machine for this
+`fylo_datasource` CLI tests failed with `KY2110` on the Windows test machine for this
 reason, not because of x64 emulation, which costs about 1.6 times on macOS
 under Rosetta. The tests now seed 12 documents instead of 120 and give
 Windows a 240 s deadline. Since 2026-11-10 the pin is FYLO v26.45.07, which
@@ -3083,7 +3083,7 @@ The same day, on the same Mac:
 On the macOS test machine, with SQL Server 2022 (the digest-pinned image, `linux/amd64`
 under Rosetta) in Docker Desktop, `scripts/test-managed-storage.mjs
 --drivers=sqlserver` first failed: the storage tests passed, but
-`storage::tests::sql_real_repository_nullable_columns` failed with `TY2160`
+`storage::tests::sql_real_repository_nullable_columns` failed with `KY2160`
 because the connection closed during the TLS handshake. The host name in
 the server name extension, Docker's port forward and the cipher suites were
 ruled out: a small TDS client written with OpenSSL completed the same
@@ -3172,7 +3172,7 @@ with its WebAssembly SDK:
 The Android `tac.application.rust`, `tac.dotnet` and `tac.go` cells are
 `honored`, and the window controls and reaching Yon notes name these runs.
 An app whose only HTTP client uses a page adapter still needs a
-`tac.yon.origin` to build (TY1601), so the shared Setup fixture declares one
+`tac.yon.origin` to build (KY1601), so the shared Setup fixture declares one
 it never calls.
 
 ### Page checks on macOS, iOS and Android (2026-10-25, MA3)
@@ -3316,13 +3316,13 @@ tier.
 
 MK4 also found that with Homebrew Groovy 6.0.0 on the macOS test machine, `GroovyHome`
 found no Groovy library from the `groovyc` launcher, so 29 tests failed with
-`TY2112` unless `GROOVY_HOME` was set. Homebrew's `bin/groovyc` is a wrapper
+`KY2112` unless `GROOVY_HOME` was set. Homebrew's `bin/groovyc` is a wrapper
 script, and the library is under `libexec/lib`. GH1 (2026-10-27, `c384dab5`)
 fixed this: the `groovyc` route on `PATH` also looks in `<home>/libexec`
 when `<home>/lib` is missing, and `GROOVY_HOME` keeps priority (iteration 7,
 D23). On the macOS test machine with Homebrew Groovy 6.0.0 and no `GROOVY_HOME`, `tests/it`
 passed 768 tests with none failing (1 ignored, the warm handler benchmark),
-with no `TY2112`, along with the `groovy_home` unit tests, fmt, clippy and
+with no `KY2112`, along with the `groovy_home` unit tests, fmt, clippy and
 `repository_policy`.
 
 ### Windows runs over SSH (2026-10-27, SW4)
@@ -3332,7 +3332,7 @@ over SSH with a debug `ty` from this branch. This evidence does not promote
 any tier.
 
 - `YON_ISOLATION=firecracker` with a complete policy and an existing driver
-  file now fails with `TY2010` (`... is refused on Windows`) when `ty serve`
+  file now fails with `KY2010` (`... is refused on Windows`) when `ty serve`
   starts, and no page is served; `ty serve` then shows its problems page, as
   for any other start-up failure. Before, a `ty` from develop `2aeb2de6`
   served the page with no warning, because the driver's permission checks
@@ -3599,7 +3599,7 @@ routes. The differential corpus still decides browser semantic parity.
 | Eight-language Yon handler boundary | implemented milestone | plain `Handler` convention; explicit `relay(...)`; native generator streaming in JavaScript, TypeScript, Python, PHP, Kotlin, and C#; Java and Rust return one response |
 | Tac client rendering, components, mount schedules, and incremental builds | implemented milestone | evidence recorded in `docs/PHASE_3_EVIDENCE.md`; Yon remains a separate REST boundary |
 | HTTP handler dispatch | implemented milestone | exact and dynamic routes, methods, parameters, bodies, middleware, and bounded topic streams execute through the supervised handler boundary |
-| Environment-selected Yon isolation transport | implemented milestone | tested: warm handler processes, the default (ADR 0111; macOS, Windows ARM64 and Linux aarch64 runs under "Warm Yon handlers"), process mode, and a fail-closed Firecracker control-driver transport for JavaScript and Python. TypeScript and prepared direct-language artifacts are rejected before the driver starts, until an artifact-transfer contract exists. The driver and the Linux/KVM host are not qualified yet, so this is not a claim of hardware-isolation support. On Windows the Firecracker mode is refused at startup with `TY2010` (SW4, 2026-10-27) |
+| Environment-selected Yon isolation transport | implemented milestone | tested: warm handler processes, the default (ADR 0111; macOS, Windows ARM64 and Linux aarch64 runs under "Warm Yon handlers"), process mode, and a fail-closed Firecracker control-driver transport for JavaScript and Python. TypeScript and prepared direct-language artifacts are rejected before the driver starts, until an artifact-transfer contract exists. The driver and the Linux/KVM host are not qualified yet, so this is not a claim of hardware-isolation support. On Windows the Firecracker mode is refused at startup with `KY2010` (SW4, 2026-10-27) |
 | macOS SwiftUI native vertical slice | native-tested development milestone | evidence recorded in `docs/PHASE_4_EVIDENCE.md`; ad-hoc development signing only |
 | Android, iOS, Windows, and Linux native renderers | implemented | see the Phase 5 table above |
 

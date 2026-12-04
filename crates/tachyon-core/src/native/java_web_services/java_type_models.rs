@@ -5,10 +5,11 @@ use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaTypeModels {
     models: Vec<JavaModel>,
@@ -68,7 +69,7 @@ impl JavaTypeModels {
     fn register_name(&mut self, path: &Path, name: &str) -> Result<(), Failure> {
         if self.paths.contains_key(name) {
             return Err(Failure::one(diagnostic(
-                1405,
+                KyckrCode::of(1405),
                 format!("The Java browser model '{name}' is declared more than once."),
                 None,
                 source_span(&path.to_string_lossy(), 0, 1),
@@ -79,7 +80,7 @@ impl JavaTypeModels {
     }
 
     fn read_file(path: &Path, source: &str) -> Result<Vec<JavaModel>, Failure> {
-        let source = &dyckr::topics::Topics::blanked(source);
+        let source = &yckr_core::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let plain = crate::model_layout::JavaModelSchema::blanked(path, source)?;
         let compiled = JavaEnclosure::model_source(&plain);
@@ -102,7 +103,7 @@ impl JavaTypeModels {
             .paths
             .get(name)
             .and_then(|path| source_span(&path.to_string_lossy(), 0, 1));
-        Failure::one(diagnostic(1405, message, None, span))
+        Failure::one(diagnostic(KyckrCode::of(1405), message, None, span))
     }
 
     fn names(&self) -> Vec<String> {
@@ -188,7 +189,7 @@ impl JavaTypeModels {
     fn check_service_name(&self, path: &Path, name: &str) -> Result<(), Failure> {
         if self.models.iter().any(|model| model.name == name) {
             return Err(Failure::one(diagnostic(
-                1405,
+                KyckrCode::of(1405),
                 format!("The Java model '{name}' conflicts with its service class"),
                 None,
                 source_span(&path.to_string_lossy(), 0, 1),

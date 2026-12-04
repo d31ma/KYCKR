@@ -7,7 +7,7 @@ use super::linux_package_sources::LinuxPackageSources;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct LinuxPackages;
 

@@ -115,7 +115,7 @@ describe('the annotation rule table parser', () => {
     expect(reach.rule('stream_route')?.yon).toEqual(reach.realmLanguages.yon)
     expect(reach.refusal('yon', 'groovy', ['StreamRoute'], ['js'])).toBeUndefined()
     expect(reach.refusal('tac', 'java', ['StreamRequest'], ['js', 'ts'])).toBeUndefined()
-    expect(reach.refusal('tac', 'js', ['Public'], [])).toEqual({ annotation: 'Public', code: 'TY2015' })
+    expect(reach.refusal('tac', 'js', ['Public'], [])).toEqual({ annotation: 'Public', code: 'KY2015' })
   })
 })
 
@@ -139,15 +139,15 @@ describe('the language coverage audit', () => {
     const quiet = Samples.audit().audit([Samples.unit('Streaming', [stream])])[0]
     const stated = Samples.audit().audit([Samples.unit('Streaming', [stream], 'Java stays single-response.')])[0]
     expect(Samples.kinds(quiet, 'yon')).toEqual({ py: CoverageAudit.kinds.missing, java: CoverageAudit.kinds.unsupported })
-    expect(quiet.realms[0].gaps[1]).toMatchObject({ code: 'TY2015', stated: false })
-    expect(stated.realms[0].gaps[1]).toMatchObject({ code: 'TY2015', stated: true })
+    expect(quiet.realms[0].gaps[1]).toMatchObject({ code: 'KY2015', stated: false })
+    expect(stated.realms[0].gaps[1]).toMatchObject({ code: 'KY2015', stated: true })
   })
 
   test('an annotation that only the browser JavaScript holds refuses the languages the rule table does not check', () => {
     const client = { name: 'client/clients/TicksClient.js', code: '@HTTPClient("/ticks")\nexport default class TicksClient {\n  @StreamRequest\n  streamTicks(tick) {}\n}\n' }
     const coverage = Samples.audit().audit([Samples.unit('Streams', [client], 'Rust and F# refuse StreamRequest.')])[0]
     expect(Samples.kinds(coverage, 'tac')).toEqual({ rs: CoverageAudit.kinds.unsupported, fs: CoverageAudit.kinds.unsupported })
-    expect(coverage.realms[0].gaps[1]).toMatchObject({ code: 'TY1308', stated: true })
+    expect(coverage.realms[0].gaps[1]).toMatchObject({ code: 'KY1308', stated: true })
   })
 
   test('an annotation that a shown language cannot use explains no gap', () => {

@@ -102,7 +102,7 @@ fn the_types_command_reports_a_missing_project() {
     let output = run(ty().arg("types").arg(workspace.path().join("missing")));
     assert!(!output.status.success());
     assert!(
-        text(&output.stderr).contains("TY1410"),
+        text(&output.stderr).contains("KY1410"),
         "{}",
         text(&output.stderr)
     );

@@ -24,8 +24,8 @@ fn write(path: &Path, contents: &str) {
 
 #[cfg(target_os = "macos")]
 fn assert_contract(name: &str, instance: &serde_json::Value) {
-    let contract = tachyon_contracts::find(name).expect("registered contract");
-    let schema = tachyon_contracts::parse_schema(contract).expect("canonical schema");
+    let contract = yckr_contracts::find(name).expect("registered contract");
+    let schema = yckr_contracts::parse_schema(contract).expect("canonical schema");
     let validator = jsonschema::validator_for(&schema).expect("schema validator");
     assert!(
         validator.is_valid(instance),
@@ -209,7 +209,7 @@ fn native_targets_reject_an_unreachable_entry_route_before_any_toolchain() {
             "{target} accepted an unreachable entry route"
         );
         let text = stderr(&output);
-        assert!(text.contains("TY1601"), "{target} diagnostic was {text}");
+        assert!(text.contains("KY1601"), "{target} diagnostic was {text}");
     }
 }
 

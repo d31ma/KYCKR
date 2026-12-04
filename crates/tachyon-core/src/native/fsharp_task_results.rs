@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::companion::FsharpTaskMembers;
 use crate::fsharp_source::FsharpView;
 use crate::route_types::ModelTable;
@@ -149,11 +150,11 @@ impl FsharpTaskResults {
 
     fn failure(view: &FsharpView, source: &str, line: &str) -> Failure {
         let at = source.find(line).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
-            1405,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(1405),
             Self::REFUSAL,
             None,
-            dyckr::failure::source_span(&view.path().to_string_lossy(), at, at + line.len()),
+            yckr_core::failure::source_span(&view.path().to_string_lossy(), at, at + line.len()),
         ))
     }
 }

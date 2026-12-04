@@ -1,8 +1,8 @@
 use super::host::{NativeHost, native_io, run_tool_with};
 use crate::Failure;
-use dyckr::external_command::ToolOutput;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::external_command::ToolOutput;
 
 pub(super) struct NativeReproducibility;
 

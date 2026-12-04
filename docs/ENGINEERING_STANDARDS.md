@@ -88,8 +88,9 @@ authored-source rules, not restrictions on compiler-generated composition
 
 - Build vertical slices.
 - Add a crate only when it has production behavior and tests.
-- Keep public contracts under `api/`. Generated output names its source. Never
-  edit generated output by hand.
+- Keep public contracts in YCKR's `api/`
+  (https://github.com/d31ma/YCKR/tree/develop/api). Generated output names its
+  source. Never edit generated output by hand.
 - Record hard-to-reverse decisions in ADRs (architecture decision records).
   Record proposed public behavior in RFCs (requests for comments).
 - Do not create empty placeholder directories.
@@ -284,7 +285,7 @@ the project-local `.tachyon/handlers` cache.
 - Authored module manifests fail with migration guidance. See
   [ADR 0027](adr/0027-scoped-discovery-and-managed-resources.md).
 - Machine fields use `snake_case`.
-- Diagnostic codes use `TY` plus four digits.
+- Diagnostic codes use `KY` plus four digits.
 - Identifiers are opaque. Consumers do not infer security or type from the
   shape of an identifier.
 

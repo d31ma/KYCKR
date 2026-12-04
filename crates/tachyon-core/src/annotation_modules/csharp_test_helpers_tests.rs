@@ -105,11 +105,11 @@ impl CsharpOwnershipProject {
         assert_eq!(failure.diagnostics().len(), 1, "{failure}");
         let diagnostic = &failure.diagnostics()[0];
         assert_eq!(diagnostic.code.number(), code, "{failure}");
-        assert_eq!(diagnostic.severity, tachyon_diagnostics::Severity::Error);
+        assert_eq!(diagnostic.severity, yckr_diagnostics::Severity::Error);
         assert_eq!(diagnostic.message, message, "{failure}");
         assert_eq!(
             diagnostic.spans,
-            [tachyon_diagnostics::SourceSpan {
+            [yckr_diagnostics::SourceSpan {
                 file: Self::HELPER_PATH.to_owned(),
                 start,
                 end: start + 1,
@@ -489,7 +489,7 @@ fn csharp_caller_lookup_preserves_unrelated_failure_diagnostics() {
     assert_eq!(failure.diagnostics().len(), 1);
     let diagnostic = &failure.diagnostics()[0];
     assert_eq!(diagnostic.code.number(), 2015);
-    assert_eq!(diagnostic.severity, tachyon_diagnostics::Severity::Error);
+    assert_eq!(diagnostic.severity, yckr_diagnostics::Severity::Error);
     assert_eq!(
         diagnostic.message,
         "Delegate LeafDelegate uses caller-owned construction; lifecycle and event hooks require a declared Needs or NeedsAll provider"
@@ -500,7 +500,7 @@ fn csharp_caller_lookup_preserves_unrelated_failure_diagnostics() {
     let start = u64::try_from(start).unwrap_or_else(|failure| panic!("hook offset: {failure}"));
     assert_eq!(
         diagnostic.spans,
-        [tachyon_diagnostics::SourceSpan {
+        [yckr_diagnostics::SourceSpan {
             file: CsharpOwnershipProject::ENTRY.to_owned(),
             start,
             end: start + 1,

@@ -89,7 +89,7 @@ impl FieldRename {
 
     fn note(text: &SourceText<'_>, at: usize, from: &str, to: &str) -> String {
         format!(
-            "Renamed the injected field `{from}` on line {} to `{to}`, and its uses in this class: an injected field uses the language's field case (TY1332).",
+            "Renamed the injected field `{from}` on line {} to `{to}`, and its uses in this class: an injected field uses the language's field case (KY1332).",
             text.line_number(at)
         )
     }

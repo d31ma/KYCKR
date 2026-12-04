@@ -3,8 +3,9 @@ use super::host::{native_io, run_tool, write};
 use super::ios_launch_screen::IosLaunchScreen;
 use super::system_version::SystemVersion;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(super) struct IosAppIcon;
 
@@ -153,7 +154,7 @@ impl IosAppIcon {
 
     fn refusal(message: &str) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             message,
             Some(String::from(
                 "Add a square PNG icon of at least 1024x1024 pixels without transparency to icons in client/manifest.json, or build with --device instead of --release.",
@@ -178,7 +179,7 @@ mod tests {
         let text = IosAppIcon::require_for_store(None, true)
             .expect_err("no icon")
             .to_string();
-        assert!(text.contains("TY1601"), "{text}");
+        assert!(text.contains("KY1601"), "{text}");
         assert!(text.contains("needs an app icon"), "{text}");
 
         let transparent = "/tmp/AppIcon.png\n  hasAlpha: yes\n";

@@ -3,17 +3,18 @@ use super::{
     Drained, HandlerCallLabel, HandlerCancellation, ProcessFailure, ProcessOutcome, ProcessReaper,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::frame::HandlerFrame;
 use crate::handler::topic_bus::TopicOutbox;
 use command_group::AsyncGroupChild;
 use std::process::ExitStatus;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::HandlerResponse;
 use tokio::process::ChildStdin;
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
+use yckr_contracts::HandlerResponse;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct RunningProcess {
     pub(super) child: AsyncGroupChild,
@@ -116,7 +117,7 @@ impl RunningProcess {
     ) -> Result<(ExitStatus, Drained, Drained), Failure> {
         match (status, settled) {
             (Err(error), _) => Err(Failure::one(diagnostic(
-                2104,
+                KyckrCode::of(2104),
                 format!("Cannot observe handler process exit: {error}"),
                 None,
                 None,

@@ -1,7 +1,7 @@
 use super::{BuildOptions, WebCompiler};
-use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::{Path, PathBuf};
+use yckr_core::node_driver::NodeDriver;
 
 struct ScriptMarkerProofs;
 

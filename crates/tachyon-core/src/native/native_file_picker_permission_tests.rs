@@ -126,9 +126,12 @@ impl FilePickerPermissionCheck {
             .arg(companion)
             .arg("-o")
             .arg(self.root.join("picker-check"));
-        let result =
-            dyckr::external_command::run(&mut command, Duration::from_mins(1), Self::OUTPUT_LIMIT)
-                .await;
+        let result = yckr_core::external_command::run(
+            &mut command,
+            Duration::from_mins(1),
+            Self::OUTPUT_LIMIT,
+        )
+        .await;
         self.receipt("compile", result);
     }
 
@@ -143,8 +146,12 @@ impl FilePickerPermissionCheck {
         let mut selector = Command::new("/usr/bin/osascript");
         selector.arg(script).arg(&self.root).arg(selected);
         let (native, ui) = tokio::join!(
-            dyckr::external_command::run(&mut picker, Duration::from_secs(45), Self::OUTPUT_LIMIT),
-            dyckr::external_command::run(
+            yckr_core::external_command::run(
+                &mut picker,
+                Duration::from_secs(45),
+                Self::OUTPUT_LIMIT
+            ),
+            yckr_core::external_command::run(
                 &mut selector,
                 Duration::from_secs(30),
                 Self::OUTPUT_LIMIT
@@ -160,7 +167,10 @@ impl FilePickerPermissionCheck {
     fn receipt(
         &self,
         label: &str,
-        result: Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>,
+        result: Result<
+            yckr_core::external_command::ToolOutput,
+            yckr_core::external_command::ToolError,
+        >,
     ) -> String {
         self.save(label, &result);
         let output = result.expect("supervised fixture tool");
@@ -179,7 +189,10 @@ impl FilePickerPermissionCheck {
     fn save(
         &self,
         label: &str,
-        result: &Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>,
+        result: &Result<
+            yckr_core::external_command::ToolOutput,
+            yckr_core::external_command::ToolError,
+        >,
     ) {
         let receipt = Self::tool_receipt(result);
         std::fs::write(self.root.join(format!("{label}.log")), receipt)
@@ -187,7 +200,10 @@ impl FilePickerPermissionCheck {
     }
 
     fn tool_receipt(
-        result: &Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>,
+        result: &Result<
+            yckr_core::external_command::ToolOutput,
+            yckr_core::external_command::ToolError,
+        >,
     ) -> String {
         match result {
             Ok(output) => format!(

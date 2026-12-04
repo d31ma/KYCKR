@@ -157,5 +157,5 @@ fn a_target_that_no_route_answers_is_an_invalid_request() {
     );
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("TY2005"), "{stderr}");
+    assert!(stderr.contains("KY2005"), "{stderr}");
 }

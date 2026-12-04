@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::groovy_source::GroovySource;
+use crate::KyckrCode;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::groovy_source::GroovySource;
 
 pub(crate) struct TypedMembers;
 
@@ -64,7 +65,7 @@ impl TypedMembers {
     fn failure(path: &Path, at: usize) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!("A Groovy class member in '{portable}' uses def; give it a declared type"),
             Some(String::from(Self::HELP)),
             source_span(&portable, at, Self::UNTYPED.len()),
@@ -92,7 +93,7 @@ mod tests {
         ] {
             let source = format!("@Service\nclass OrderService {{\n    {member}\n}}\n");
             let failure = checked(&source).err().unwrap_or_default();
-            assert!(failure.contains("TY1334"), "{member}: {failure}");
+            assert!(failure.contains("KY1334"), "{member}: {failure}");
         }
     }
 

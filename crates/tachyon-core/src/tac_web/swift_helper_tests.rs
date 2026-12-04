@@ -2,8 +2,8 @@
 
 use super::swift_tests::swift_web_ready;
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct SwiftHelpers;
 
@@ -117,5 +117,5 @@ async fn a_swift_helper_has_no_lifecycle_hooks() {
     let Err(failure) = SwiftHelpers::built(root.path()).await else {
         panic!("a Swift Delegate hook is refused");
     };
-    assert!(failure.to_string().contains("TY1405"), "{failure}");
+    assert!(failure.to_string().contains("KY1405"), "{failure}");
 }

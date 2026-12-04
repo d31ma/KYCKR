@@ -54,7 +54,7 @@ impl PrivateMembers {
         let (_, class) = owner;
         let edits = Self::edits(text, owner, member)?;
         let note = format!(
-            "Made `{}` on line {} private: nothing outside {class} uses it (TY1333).",
+            "Made `{}` on line {} private: nothing outside {class} uses it (KY1333).",
             member.name,
             text.line_number(member.start)
         );

@@ -1,7 +1,8 @@
 use super::{RuntimeProbeState, RuntimeRequirement};
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use tachyon_diagnostics::Diagnostic;
+use crate::KyckrCode;
+use yckr_core::failure::diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone)]
 pub(crate) struct RuntimeProbeResult {
@@ -33,13 +34,13 @@ impl RuntimeProbeResult {
         match self.state {
             RuntimeProbeState::Ready => None,
             RuntimeProbeState::Missing => Some(diagnostic(
-                2112,
+                KyckrCode::of(2112),
                 format!("Required {label} was not found."),
                 Some(help.to_owned()),
                 None,
             )),
             RuntimeProbeState::Incomplete => Some(diagnostic(
-                2101,
+                KyckrCode::of(2101),
                 format!("Required {label} is not usable."),
                 Some(help.to_owned()),
                 None,

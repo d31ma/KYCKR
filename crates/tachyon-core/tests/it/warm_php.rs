@@ -2,12 +2,12 @@
 
 use std::fs;
 use std::time::Duration;
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, WarmSettings,
     YonIsolationPolicy,
+};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
 
 const PHP_COUNTER: &str = r"<?php
@@ -167,7 +167,7 @@ async fn a_php_crash_replaces_the_warm_process() {
         )
         .await
         .expect_err("crash");
-    assert!(crashed.to_string().contains("TY2104"), "{crashed}");
+    assert!(crashed.to_string().contains("KY2104"), "{crashed}");
     let (after, count) = answer(&supervisor, &source, "php_after_crash").await;
     assert_ne!(before, after, "PHP started a new process");
     assert_eq!(count, 1, "PHP started with fresh state");

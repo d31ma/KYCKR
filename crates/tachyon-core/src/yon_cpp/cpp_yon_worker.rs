@@ -2,8 +2,8 @@ use super::CppYonController;
 use crate::Failure;
 use crate::schedule::Schedule;
 use crate::tac_cpp::{CppClass, CppFailure, CppFile, CppMarkerCheck, CppMemberKind};
-use dyckr::plan::Route;
 use std::path::Path;
+use yckr_core::plan::Route;
 
 pub(crate) struct CppYonWorker;
 

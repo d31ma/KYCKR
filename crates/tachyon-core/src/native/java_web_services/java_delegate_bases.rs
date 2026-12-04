@@ -228,7 +228,7 @@ mod tests {
         );
         let failure = BaseFixture::filled(&tax).expect_err("prototype base");
         let message = failure.to_string();
-        assert!(message.contains("TY1406"), "{message}");
+        assert!(message.contains("KY1406"), "{message}");
         assert!(
             message.contains("one instance for each component"),
             "{message}"

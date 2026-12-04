@@ -1,6 +1,7 @@
 use super::BudgetLimit;
-use dyckr::failure::diagnostic;
-use tachyon_diagnostics::Diagnostic;
+use crate::KyckrCode;
+use yckr_core::failure::diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct RouteSize {
     route: String,
@@ -45,7 +46,7 @@ impl RouteSize {
             self.biggest_files(),
             self.limit.setting
         );
-        diagnostic(Self::CODE, message, Some(help), None)
+        diagnostic(KyckrCode::of(Self::CODE), message, Some(help), None)
     }
 
     fn total(&self) -> u64 {

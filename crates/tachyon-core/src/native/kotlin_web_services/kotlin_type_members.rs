@@ -1,8 +1,9 @@
 use super::kotlin_type_values::KotlinTypeValues;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::companion::KotlinMember;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct KotlinTypeMembers;
 
@@ -174,7 +175,7 @@ impl KotlinTypeMembers {
 
     fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(&path.to_string_lossy(), 0, 1),

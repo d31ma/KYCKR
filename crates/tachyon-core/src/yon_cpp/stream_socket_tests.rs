@@ -1,7 +1,7 @@
 use super::{CppYon, CppYonController};
-use dyckr::plan::{ParameterSource, SocketMethod};
-use dyckr::route_access::RouteAccess;
 use std::path::Path;
+use yckr_core::plan::{ParameterSource, SocketMethod};
+use yckr_core::route_access::RouteAccess;
 
 struct Samples;
 
@@ -93,7 +93,7 @@ fn a_stream_route_names_its_shape_when_it_is_wrong() {
     ];
     for (from, to, expected) in cases {
         let failure = Samples::refusal(Samples::TICKS_PATH, Samples::TICKS, from, to);
-        assert!(failure.contains("TY2015"), "{to}: {failure}");
+        assert!(failure.contains("KY2015"), "{to}: {failure}");
         assert!(failure.contains(expected), "{to}: {failure}");
     }
 }
@@ -161,7 +161,7 @@ fn a_socket_route_refuses_shapes_it_cannot_run() {
     ];
     for (from, to, expected) in cases {
         let failure = Samples::refusal(Samples::CHAT_PATH, Samples::CHAT, from, to);
-        assert!(failure.contains("TY2015"), "{to}: {failure}");
+        assert!(failure.contains("KY2015"), "{to}: {failure}");
         assert!(failure.contains(expected), "{to}: {failure}");
     }
 }

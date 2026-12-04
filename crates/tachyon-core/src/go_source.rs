@@ -1,10 +1,11 @@
 mod go_function_results;
+use crate::KyckrCode;
 pub(crate) use go_function_results::GoFunctionResults;
 
 use crate::Failure;
-use dyckr::ascii_name::AsciiName;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::ascii_name::AsciiName;
 
 pub(crate) fn validate_markers(path: &Path, source: &str, code: &str) -> Result<(), Failure> {
     if let Some(at) = code.find("#[") {
@@ -76,10 +77,10 @@ impl GoMarkerName {
             .iter()
             .find_map(|namespace| name.strip_prefix(namespace))
             .unwrap_or(name);
-        if dyckr::framework_marker::framework_marker_names().any(|marker| marker == plain) {
+        if yckr_core::framework_marker::framework_marker_names().any(|marker| marker == plain) {
             return true;
         }
-        if dyckr::framework_marker::framework_marker_names()
+        if yckr_core::framework_marker::framework_marker_names()
             .any(|marker| marker.eq_ignore_ascii_case(plain))
         {
             return false;
@@ -92,7 +93,7 @@ impl GoMarkerName {
     pub(crate) fn suggestion(name: &str) -> Option<&'static str> {
         let bounded: String = name.chars().take(Self::MAX_NAME).collect();
         let limit = if bounded.len() <= 5 { 1 } else { 2 };
-        dyckr::framework_marker::framework_marker_names()
+        yckr_core::framework_marker::framework_marker_names()
             .map(|candidate| (marker_distance(&bounded, candidate), candidate))
             .filter(|(distance, _)| *distance <= limit)
             .min_by_key(|(distance, _)| *distance)
@@ -125,13 +126,13 @@ impl GoMarkerName {
 }
 
 fn marker_failure(path: &Path, source: &str, at: usize, message: impl Into<String>) -> Failure {
-    Failure::one(dyckr::failure::diagnostic(
-        1308,
+    Failure::one(yckr_core::failure::diagnostic(
+        KyckrCode::of(1308),
         message,
         Some(String::from(
             "Write each Go annotation as `// @Name` on its own line before the declaration.",
         )),
-        dyckr::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
+        yckr_core::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
     ))
 }
 
@@ -681,9 +682,13 @@ mod tests {
 
         fn run(
             command: &mut std::process::Command,
-        ) -> Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>
+        ) -> Result<yckr_core::external_command::ToolOutput, yckr_core::external_command::ToolError>
         {
-            dyckr::external_command::run_sync(command, std::time::Duration::from_mins(3), 64 * 1024)
+            yckr_core::external_command::run_sync(
+                command,
+                std::time::Duration::from_mins(3),
+                64 * 1024,
+            )
         }
     }
 
@@ -868,11 +873,11 @@ mod tests {
         let files = GoFile::split(&program);
         assert_eq!(files[1].path, "client/delegates/StepDelegate.go");
         let marker = program.find("@Delegate").expect("marker");
-        let failure = Failure::one(dyckr::failure::diagnostic(
-            1308,
+        let failure = Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(1308),
             "refused",
             None,
-            dyckr::failure::source_span("client/services/TallyService.go", marker, marker + 1),
+            yckr_core::failure::source_span("client/services/TallyService.go", marker, marker + 1),
         ));
         let located = GoFile::locate(&failure, &program);
         let span = &located.diagnostics()[0].spans[0];

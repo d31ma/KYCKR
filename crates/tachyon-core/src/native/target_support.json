@@ -104,7 +104,7 @@
     "paths": ["tac.application.id"],
     "web": {"reach": "notApplicable", "note": "tac.application is read only by native builds. A web build checks its shape and then ignores it."},
     "macos": {"reach": "honored", "how": "CFBundleIdentifier"},
-    "windows": {"reach": "adapted", "note": "tac.application.id becomes the Windows assembly identity name with each dot changed to a hyphen. A --release build also makes it the MSIX package name, with every character other than a letter, digit, dot or hyphen changed to a hyphen; an id that is then shorter than 3 or longer than 50 characters stops the release build (TY1601). C# service storage and the telemetry file use it as written."},
+    "windows": {"reach": "adapted", "note": "tac.application.id becomes the Windows assembly identity name with each dot changed to a hyphen. A --release build also makes it the MSIX package name, with every character other than a letter, digit, dot or hyphen changed to a hyphen; an id that is then shorter than 3 or longer than 50 characters stops the release build (KY1601). C# service storage and the telemetry file use it as written."},
     "linux": {"reach": "adapted", "note": "tac.application.id names the .desktop file as written. The GTK application id changes each hyphen to an underscore, and release packages use that id for their desktop file, AppStream metainfo and icon."},
     "ios": {"reach": "honored", "how": "CFBundleIdentifier"},
     "android": {"reach": "adapted", "note": "tac.application.id becomes the Android applicationId after characters that Android refuses are replaced."}
@@ -113,10 +113,10 @@
     "member": "tac.application.version",
     "paths": ["tac.application.version"],
     "web": {"reach": "honored", "how": "the version in api.json, which the API baseline check compares by major version"},
-    "macos": {"reach": "honored", "how": "CFBundleShortVersionString; a version that is not one to three numbers stops the build (TY1601)"},
-    "windows": {"reach": "honored", "how": "the executable's file and product version, the manifest assemblyIdentity and, with --release, the MSIX package version; a version that is not one to three numbers up to 65535 stops the build (TY1601)"},
-    "linux": {"reach": "adapted", "note": "A Linux .desktop file has no application version key, so tac.application.version is written as X-Tachyon-Version. Release packages also use it as the AppStream release and the .deb version, so a release needs a version that starts with a digit (TY1601)."},
-    "ios": {"reach": "honored", "how": "CFBundleShortVersionString; a version that is not one to three numbers stops the build (TY1601)"},
+    "macos": {"reach": "honored", "how": "CFBundleShortVersionString; a version that is not one to three numbers stops the build (KY1601)"},
+    "windows": {"reach": "honored", "how": "the executable's file and product version, the manifest assemblyIdentity and, with --release, the MSIX package version; a version that is not one to three numbers up to 65535 stops the build (KY1601)"},
+    "linux": {"reach": "adapted", "note": "A Linux .desktop file has no application version key, so tac.application.version is written as X-Tachyon-Version. Release packages also use it as the AppStream release and the .deb version, so a release needs a version that starts with a digit (KY1601)."},
+    "ios": {"reach": "honored", "how": "CFBundleShortVersionString; a version that is not one to three numbers stops the build (KY1601)"},
     "android": {"reach": "honored", "how": "versionName"}
   },
   {
@@ -124,19 +124,19 @@
     "paths": ["tac.application.build"],
     "web": {"reach": "notApplicable", "note": "tac.application is read only by native builds. A web build checks its shape and then ignores it."},
     "macos": {"reach": "honored", "how": "CFBundleVersion"},
-    "windows": {"reach": "honored", "how": "the fourth number of the executable's file version and, with --release, of the MSIX package version; a build above 65535 stops the build (TY1601)"},
+    "windows": {"reach": "honored", "how": "the fourth number of the executable's file version and, with --release, of the MSIX package version; a build above 65535 stops the build (KY1601)"},
     "linux": {"reach": "adapted", "note": "A Linux .desktop file has no build number key, so tac.application.build is written as X-Tachyon-Build. Release packages use it as the .deb revision, after the version."},
     "ios": {"reach": "honored", "how": "CFBundleVersion"},
-    "android": {"reach": "honored", "how": "versionCode; a build above 2100000000 stops the build (TY1601)"}
+    "android": {"reach": "honored", "how": "versionCode; a build above 2100000000 stops the build (KY1601)"}
   },
   {
     "member": "tac.application.minimumSystem",
     "paths": ["tac.application.minimumSystem"],
     "web": {"reach": "notApplicable", "note": "tac.application is read only by native builds. A web build checks its shape and then ignores it."},
-    "macos": {"reach": "honored", "how": "LSMinimumSystemVersion and the swiftc target (13.0 unless set; 15.2 with a Kotlin web service; 15.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, ADR 0083, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag, ADR 0033); a value below that floor stops the build (TY1601). Component styles need Safari 17.4 or newer for CSS @scope, and the build notes it (ADR 0108). Dart and Java page services built at 15.4 and a Kotlin one at 15.2 answered a click in the macOS app on macOS 27.2, and a component style stayed inside its component there (MA7)"},
+    "macos": {"reach": "honored", "how": "LSMinimumSystemVersion and the swiftc target (13.0 unless set; 15.2 with a Kotlin web service; 15.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, ADR 0083, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag, ADR 0033); a value below that floor stops the build (KY1601). Component styles need Safari 17.4 or newer for CSS @scope, and the build notes it (ADR 0108). Dart and Java page services built at 15.4 and a Kotlin one at 15.2 answered a click in the macOS app on macOS 27.2, and a component style stayed inside its component there (MA7)"},
     "windows": {"reach": "adapted", "note": "On Windows, tac.application.minimumSystem.windows is the WebView2 Runtime version (118.0 unless set, the first with CSS @scope for component styles; 119.0 with a Dart or Kotlin web service, which WebView2 119 runs with the JavaScript exception tag Dart imports; 137.0 with a Java web service, whose TeaVM WebAssembly also needs exception references; ADR 0108, ADR 0083). The app checks it when it starts and explains a missing or older runtime instead of opening a blank window."},
     "linux": {"reach": "adapted", "note": "On Linux, tac.application.minimumSystem.linux is the WebKitGTK version (2.40 unless set; 2.46 with a Kotlin web service; 2.48 with a Java web service, whose TeaVM WebAssembly also needs exception references, ADR 0083, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag, ADR 0033). The app checks it when it starts and explains an older WebKitGTK instead of opening a blank window. Component styles need WebKitGTK 2.44 or newer for CSS @scope, the first release that ran it in GP1; WebKitGTK comes with the distribution, so the floor stays 2.40 and the build notes it (ADR 0108)."},
-    "ios": {"reach": "honored", "how": "MinimumOSVersion and the swiftc target (17.4 unless set, the first with CSS @scope for component styles; 18.2 with a Kotlin web service; 18.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag; ADR 0108, ADR 0083, ADR 0033); a value below that floor stops the build (TY1601). On the iOS 17.4 and 18.2 simulator runtimes (MA5) the main gate passed and Go and linked Rust services kept their component style inside the component; a Kotlin app at 18.2 answered on 18.2 and was refused at install on 17.4, a Java app at 18.4 was refused on 18.2, and a Dart app found no WebAssembly.JSTag on 18.2, which moved Dart to 18.4. Java and Dart page programs built at 18.4 ran on the iOS 26.5 simulator (MA8); no iOS 18.4 runtime can be fetched, so a run at the 18.4 floor itself is left to the developer"},
+    "ios": {"reach": "honored", "how": "MinimumOSVersion and the swiftc target (17.4 unless set, the first with CSS @scope for component styles; 18.2 with a Kotlin web service; 18.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag; ADR 0108, ADR 0083, ADR 0033); a value below that floor stops the build (KY1601). On the iOS 17.4 and 18.2 simulator runtimes (MA5) the main gate passed and Go and linked Rust services kept their component style inside the component; a Kotlin app at 18.2 answered on 18.2 and was refused at install on 17.4, a Java app at 18.4 was refused on 18.2, and a Dart app found no WebAssembly.JSTag on 18.2, which moved Dart to 18.4. Java and Dart page programs built at 18.4 ran on the iOS 26.5 simulator (MA8); no iOS 18.4 runtime can be fetched, so a run at the 18.4 floor itself is left to the developer"},
     "android": {"reach": "adapted", "note": "On Android, tac.application.minimumSystem.android is the minSdk API level (26 to 35). Dart web services need Android System WebView 119 (WebAssembly garbage collection and the JavaScript exception tag), Java web services need WebView 137 (exception references, ADR 0083), and component styles need WebView 118 for CSS @scope; Google Play updates the web view apart from Android, so neither need raises the API level (ADR 0108). The host bridge needs a System WebView with WEB_MESSAGE_LISTENER; the app checks for it at startup and shows a refusal page naming the installed WebView instead of loading a page without native calls. scripts/android/web-view-refusal-test.mjs saw the refusal on an Android 8.0 (API 26) emulator with WebView 58.0.3029.125, and the app opened normally on an API 35 emulator with WebView 124 (GP2). A Java page service and a Java page program ran on an Android 17 (API 37) emulator with WebView 145 (MA9)."}
   },
   {
@@ -472,7 +472,7 @@
   {
     "member": "tac.storage.blobs",
     "paths": ["tac.storage.blobs.maxBytes", "tac.storage.blobs.maxBlobBytes"],
-    "web": {"reach": "honored", "how": "the build checks the limits (TY1601) and writes them into a tachyon-blobs meta tag; the page refuses a save over maxBytes with BlobFailed reason quota and a blob over maxBlobBytes with reason size, before it writes (ADR 0134)"},
+    "web": {"reach": "honored", "how": "the build checks the limits (KY1601) and writes them into a tachyon-blobs meta tag; the page refuses a save over maxBytes with BlobFailed reason quota and a blob over maxBlobBytes with reason size, before it writes (ADR 0134)"},
     "macos": {"reach": "runOwed", "how": "the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134)", "run": "a Blobs service that passes the quota in the built app"},
     "windows": {"reach": "runOwed", "how": "the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134)", "run": "a Blobs service that passes the quota in the built app"},
     "linux": {"reach": "runOwed", "how": "the page reads the limits from its tachyon-blobs meta tag and checks maxBytes and maxBlobBytes in the same IndexedDB transaction as the write, as on the web (ADR 0134)", "run": "a Blobs service that passes the quota in the built app"},
@@ -483,11 +483,11 @@
     "member": "tac.browserApis microphone",
     "paths": ["tac.browserApis[microphone]"],
     "web": {"reach": "honored", "how": "navigator.mediaDevices.getUserMedia for the microphone and enumerateDevices in a secure page (ADR 0129): a Media track by name, echo cancellation and noise suppression on by default, a track that moves to a new default device, MediaFailed reason words; checked in node with fake devices (compiler::page_media_tests)"},
-    "macos": {"reach": "adapted", "note": "WKWebView on tachyon-app://bundle is a secure context (probe on macOS 27.2). The reason becomes NSMicrophoneUsageDescription, which also makes WebKit show navigator.mediaDevices, and the build adds the hardened-runtime audio-input entitlement; a microphone grant without a reason stops the build (TY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds (ADR 0129). A capture in a built app on a Mac with a microphone is still to run."},
+    "macos": {"reach": "adapted", "note": "WKWebView on tachyon-app://bundle is a secure context (probe on macOS 27.2). The reason becomes NSMicrophoneUsageDescription, which also makes WebKit show navigator.mediaDevices, and the build adds the hardened-runtime audio-input entitlement; a microphone grant without a reason stops the build (KY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds (ADR 0129). A capture in a built app on a Mac with a microphone is still to run."},
     "windows": {"reach": "adapted", "note": "The WebView2 host allows the microphone permission only for the app's own page when microphone is granted, and an MSIX app declares the microphone capability; Windows privacy settings can still deny it (ADR 0129). A capture on a Windows PC with a microphone is still to run."},
     "linux": {"reach": "adapted", "note": "The WebKitGTK page captures the microphone with getUserMedia; the host turns media capture on only with a media grant and allows the microphone only for the app's own pages when microphone is granted, while a request that also asks for the camera or the screen needs those grants too (ADR 0131). WebKitGTK reaches devices through PipeWire or directly. Sending a track on a connection waits for a WebKitGTK with WebRTC (2.56 is planned with it); until then the call parts of Media answer unsupported."},
-    "ios": {"reach": "adapted", "note": "The reason becomes NSMicrophoneUsageDescription; a microphone grant without a reason stops the build (TY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds, and the web view plays media inline (ADR 0129). WKWebView's secure context and capture on iOS are not probed yet: simulator boots are held on this Mac, so a run on a phone is still owed."},
-    "android": {"reach": "adapted", "note": "The build adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; a microphone grant without a reason stops the build (TY1601). The WebView host grants RESOURCE_AUDIO_CAPTURE only to the app's own pages and only after the runtime permission, with the reason as its rationale (ADR 0129). A capture on the emulator is still to run."}
+    "ios": {"reach": "adapted", "note": "The reason becomes NSMicrophoneUsageDescription; a microphone grant without a reason stops the build (KY1601). The host's WKUIDelegate allows a capture request only for tachyon-app://bundle and only for the granted kinds, and the web view plays media inline (ADR 0129). WKWebView's secure context and capture on iOS are not probed yet: simulator boots are held on this Mac, so a run on a phone is still owed."},
+    "android": {"reach": "adapted", "note": "The build adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; a microphone grant without a reason stops the build (KY1601). The WebView host grants RESOURCE_AUDIO_CAPTURE only to the app's own pages and only after the runtime permission, with the reason as its rationale (ADR 0129). A capture on the emulator is still to run."}
   },
   {
     "member": "tac.browserApis screen",
@@ -503,10 +503,10 @@
     "member": "tac.browserApis camera",
     "paths": ["tac.browserApis[camera]", "tac.application.permissions.camera"],
     "web": {"reach": "honored", "how": "CodeScanner.scan opens the camera with getUserMedia in a view that Tachyon draws, reads one QR code with BarcodeDetector or the shipped jsQR decoder, and answers CodeScanned or ScanFailed (ADR 0130); the reason shows in the view; checked in Chromium, Firefox and WebKit with a canvas camera (scripts/code-scanner-browser-test.mjs)"},
-    "macos": {"reach": "adapted", "note": "The host answers CodeScanner itself with AVFoundation and the Vision framework in a native sheet over the window (ADR 0130). The reason becomes NSCameraUsageDescription and the build adds the hardened-runtime camera entitlement; a camera grant without a reason stops the build (TY1601). Without a camera, supported answers false."},
+    "macos": {"reach": "adapted", "note": "The host answers CodeScanner itself with AVFoundation and the Vision framework in a native sheet over the window (ADR 0130). The reason becomes NSCameraUsageDescription and the build adds the hardened-runtime camera entitlement; a camera grant without a reason stops the build (KY1601). Without a camera, supported answers false."},
     "windows": {"reach": "honored", "how": "the WebView2 page runs the same camera view and decoder as the web; the host's PermissionRequested decision allows the camera only for the app's own pages when camera is granted, and the microphone stays denied (ADR 0130)"},
     "linux": {"reach": "honored", "how": "the WebKitGTK page runs the same camera view and decoder as the web; media capture is on only when a media grant exists, and the host's permission-request decision allows the camera only for the app's own pages when camera is granted, while the microphone and the screen need their own grants; WebKitGTK reaches the camera through the Camera portal and PipeWire, or opens it directly where neither runs, and supported answers false when no camera is listed (ADR 0130, ADR 0131)"},
-    "ios": {"reach": "adapted", "note": "The host answers CodeScanner itself with AVFoundation and the Vision framework in a full-screen native view (ADR 0130). The reason becomes NSCameraUsageDescription; a camera grant without a reason stops the build (TY1601). The simulator has no camera, so supported answers false there."},
+    "ios": {"reach": "adapted", "note": "The host answers CodeScanner itself with AVFoundation and the Vision framework in a full-screen native view (ADR 0130). The reason becomes NSCameraUsageDescription; a camera grant without a reason stops the build (KY1601). The simulator has no camera, so supported answers false there."},
     "android": {"reach": "honored", "how": "the WebView page runs the same camera view and decoder as the web; onPermissionRequest grants only video capture, only for the app's own pages, after the CAMERA runtime permission with the manifest reason as its rationale; the manifest adds android.permission.CAMERA and an optional android.hardware.camera.any feature (ADR 0130)"}
   },
   {
@@ -632,7 +632,7 @@
   {
     "member": "tac.budgets",
     "paths": ["tac.budgets"],
-    "web": {"reach": "honored", "how": "each route's size is checked in a release build (TY1337)"},
+    "web": {"reach": "honored", "how": "each route's size is checked in a release build (KY1337)"},
     "macos": {"reach": "notApplicable", "note": "tac.budgets is checked only by web release builds. The macOS app loads its bundle from disk, so route sizes are not measured (ADR 0074)."},
     "windows": {"reach": "notApplicable", "note": "tac.budgets is checked only by web release builds. The Windows app loads its bundle from disk, so route sizes are not measured (ADR 0074)."},
     "linux": {"reach": "notApplicable", "note": "tac.budgets is checked only by web release builds. The Linux app loads its bundle from disk, so route sizes are not measured (ADR 0074)."},
@@ -657,7 +657,7 @@
     "windows": {"reach": "notApplicable", "note": "A desktop app keeps running when its window is in the background, so tac.media.background changes nothing; Media.callActive only answers MediaCallActive with background false (ADR 0129)."},
     "linux": {"reach": "notApplicable", "note": "A desktop app keeps running when its window is in the background, so tac.media.background changes nothing; Media.callActive only answers MediaCallActive with background false (ADR 0129)."},
     "ios": {"reach": "runOwed", "how": "tac.media.background adds UIBackgroundModes audio to Info.plist; Media.callActive sets the audio session to playAndRecord in voiceChat mode with Bluetooth, and the host lists and chooses the earpiece, the speaker and connected headsets (ADR 0129)", "run": "a call on an iPhone with the screen locked"},
-    "android": {"reach": "runOwed", "how": "tac.media.background adds a foreground service of type microphone (and camera when granted) with FOREGROUND_SERVICE permissions, and tac.media.callNotice becomes its ongoing notification (required, TY1601); Media.callActive sets MODE_IN_COMMUNICATION and starts or stops the service, and the host lists and chooses communication devices (ADR 0129)", "run": "a call on an Android phone with the screen off"}
+    "android": {"reach": "runOwed", "how": "tac.media.background adds a foreground service of type microphone (and camera when granted) with FOREGROUND_SERVICE permissions, and tac.media.callNotice becomes its ongoing notification (required, KY1601); Media.callActive sets MODE_IN_COMMUNICATION and starts or stops the service, and the host lists and chooses communication devices (ADR 0129)", "run": "a call on an Android phone with the screen off"}
   },
   {
     "member": "tac.recorder",
@@ -702,7 +702,7 @@
   {
     "member": "tac.accessibility",
     "paths": ["tac.accessibility"],
-    "web": {"reach": "honored", "how": "the accessible-view check (TY1336)"},
+    "web": {"reach": "honored", "how": "the accessible-view check (KY1336)"},
     "macos": {"reach": "honored", "how": "the same build check"},
     "windows": {"reach": "honored", "how": "the same build check"},
     "linux": {"reach": "honored", "how": "the same build check"},
@@ -864,10 +864,10 @@
     "paths": [],
     "web": {"reach": "notApplicable", "note": "A browser tab has no native menu bar."},
     "macos": {"reach": "honored", "how": "the Control key"},
-    "windows": {"reach": "adapted", "note": "A shortcut with control gets Ctrl on Windows, like command. Shortcuts that then collide stop the build (TY1601)."},
-    "linux": {"reach": "adapted", "note": "A shortcut with control gets Ctrl on Linux, like command. Shortcuts that then collide stop the build (TY1601)."},
+    "windows": {"reach": "adapted", "note": "A shortcut with control gets Ctrl on Windows, like command. Shortcuts that then collide stop the build (KY1601)."},
+    "linux": {"reach": "adapted", "note": "A shortcut with control gets Ctrl on Linux, like command. Shortcuts that then collide stop the build (KY1601)."},
     "ios": {"reach": "honored", "how": "the Control key"},
-    "android": {"reach": "adapted", "note": "A shortcut with control gets Ctrl on Android, like command. Shortcuts that then collide stop the build (TY1601)."}
+    "android": {"reach": "adapted", "note": "A shortcut with control gets Ctrl on Android, like command. Shortcuts that then collide stop the build (KY1601)."}
   },
   {
     "member": "page accessibility (roles and names through the system accessibility API)",

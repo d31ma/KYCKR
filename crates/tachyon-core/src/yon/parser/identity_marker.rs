@@ -2,7 +2,7 @@ use super::access_marker::AccessMarker;
 use super::routes::{MappedRoutes, identity_route};
 use super::{Declaration, Input, ManagedType, named_methods};
 use crate::Failure;
-use dyckr::plan::Route;
+use yckr_core::plan::Route;
 
 pub(super) struct IdentityMarker;
 

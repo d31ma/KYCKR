@@ -11,7 +11,7 @@ Topic log subscriptions have these controls:
 
 - They follow the access rule of the topic's server model (`@Public`,
   `@SignedIn` or `@Allow(Role)`, ADR 0061 amended 2026-10-31). A server
-  topic without a rule fails the build (`TY1322`). The server runs the same
+  topic without a rule fails the build (`KY1322`). The server runs the same
   `RouteGuard` as for a route before it opens a topic: 401 without an
   identity, 403 without one of the roles, 500 when the identity provider
   fails. A refused caller reads no log line and takes no subscriber slot.
@@ -27,7 +27,7 @@ Topic log subscriptions have these controls:
   showing filesystem details.
 - Topic errors use a named `topic-error` SSE (server-sent events) event with
   canonical, sanitized JSON. They never reuse the handler-stream
-  `error`/`TY2107` contract, and they never include raw log content.
+  `error`/`KY2107` contract, and they never include raw log content.
 
 ## Scope
 
@@ -139,13 +139,13 @@ operator-owned Firecracker driver qualify as production isolation.
 | Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*` and `ty`'s own `TAC_*`, `TACHYON_*`, `YON_*` and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `YON_APPLICATION_JSON` or `YON_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
 | Cross-language call confusion (`@Gateway`) | build-declared keys only, per-invocation bearer capability on a loopback endpoint, bounded JSON (1 MiB, depth 32, 10,000 values, 32 arguments), 64 calls and 4 concurrent calls per invocation, separate process pool, one hop, fixed error kinds with no target messages, refusal under Firecracker |
 | Client address spoofing through forwarding headers | `ty` is the first proxy: it removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from any peer that is not in `server.proxies` (empty by default, loopback included) and writes the peer address itself; from a trusted proxy it appends its own hop and resolves `X-Real-IP` to the nearest untrusted address; native peer fields (Go `RemoteAddr`, `HttpExchange.getRemoteAddress()`, PHP `REMOTE_ADDR`) come from that value (ADR 0096) |
-| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `ty start` refuses to start with `TY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
+| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `ty start` refuses to start with `KY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
 | Native bridge escalation | declared capabilities; bounded per-route registry; operation/member/payload checks; trusted main-frame local origin only |
 | Native origin confusion | canonical bundle resource mapping; frame and navigation guards; no remote bridge; no arbitrary file URLs |
 | Cache poisoning or path replacement | versioned cache keys include compiler, contract, target, config, and source digests; directory capabilities that do not follow links; cleanup that checks identity; verified atomic writes; private runtime copies |
 | Malicious archive | bounded extraction, path and symlink validation, explicit manifest, digest verification |
 | Supply-chain compromise | locked dependencies, advisory/license/source policy, pinned actions, minimal release permissions, SBOM, provenance, signatures |
-| Application Go module download or substitution | Go handlers build offline with `GOPROXY=off` and `GOFLAGS=-mod=vendor`, so modules come only from the committed `server/packages/vendor/`; a missing or inconsistent vendor folder fails with `TY1368`; every vendored file is in the handler digest. Vendored code is not scanned and not verified against `go.sum` (ADR 0095 amendment) |
+| Application Go module download or substitution | Go handlers build offline with `GOPROXY=off` and `GOFLAGS=-mod=vendor`, so modules come only from the committed `server/packages/vendor/`; a missing or inconsistent vendor folder fails with `KY1368`; every vendored file is in the handler digest. Vendored code is not scanned and not verified against `go.sum` (ADR 0095 amendment) |
 | Compromised release job | protected environments, tag/version verification, native builders, attestations, post-upload verification |
 | Diagnostic data leakage | allowlisted structured fields, bounded snippets, no secrets or full environment dumps |
 | Development hot-update injection or stale execution | versioned typed messages, JSON serialization, text-only diagnostic rendering, same-origin generated modules, compiler-owned island boundaries, last-good output, and reload on ambiguity |
@@ -186,7 +186,7 @@ separate cybersecurity review for this reconciliation.
   the models those routes name. A guarded route and a model that only
   guarded routes use are left out. A signed-in caller reads a guarded
   route's schema from `OPTIONS`, after the guard. A project whose routes are
-  all guarded publishes neither file. `ty api freeze` and the `TY1338` check
+  all guarded publishes neither file. `ty api freeze` and the `KY1338` check
   still compare every route, guarded or not, in `server/api-baseline.json`,
   which is not published. The repository policy test
   `the_published_api_reference_shows_only_what_the_route_guard_allows_anonymously`
@@ -351,7 +351,7 @@ separate cybersecurity review for this reconciliation.
   language of the discovered source. It rejects arbitrary interpreter
   registration, shebang execution, executable-handler fallback and guessing
   from class names.
-- **Missing runtime.** A missing runtime is `TY2112`, both during startup
+- **Missing runtime.** A missing runtime is `KY2112`, both during startup
   preflight and if the runtime disappears later, just before spawn (a race).
   Terminal and JSON diagnostics name only the logical runtime or the relevant
   configuration variable. Structured failure events add only the runtime
@@ -392,7 +392,7 @@ separate cybersecurity review for this reconciliation.
   answers `401` to a token it does not know (ADR 0113). Node.js follows the proxy variables only from version
   24.5, with `NODE_USE_ENV_PROXY=1`; an older Node.js connects directly. While
   the guard is active, the supervisor therefore refuses every JavaScript
-  runtime that is not Bun or Node.js 24.5 or newer, with `TY2101`, at startup
+  runtime that is not Bun or Node.js 24.5 or newer, with `KY2101`, at startup
   and before it starts a JavaScript handler (ADR 0068 amendment). Go's
   standard client never sends loopback addresses to a proxy, so the Go
   prelude points `http.DefaultTransport` at the guard
@@ -416,7 +416,7 @@ separate cybersecurity review for this reconciliation.
   place. Both are inherited by every child. When the platform layer cannot be
   applied (Windows, an older Linux kernel, gVisor, no working `sandbox-exec`,
   no `ty` launcher),
-  `ty start` refuses to start with `TY2113`, and `ty serve` and `ty preview`
+  `ty start` refuses to start with `KY2113`, and `ty serve` and `ty preview`
   start with a `handler.egress_unenforced` warning. `YON_EGRESS_ENFORCEMENT=proxy`, an
   environment variable of `ty` only, keeps the advisory guard for a platform
   that enforces egress itself and logs `handler.egress_unenforced`. The
@@ -454,9 +454,9 @@ separate cybersecurity review for this reconciliation.
   accepting after an accept error.
 - **Gateways (ADR 0042).** A caller reaches another language only through its
   invocation's resource endpoint, with a key that the build declared and
-  checked (`TY1312`). A class target runs as a generated unit under
+  checked (`KY1312`). A class target runs as a generated unit under
   `server/gateways/` inside the owned snapshot (authored files there fail with
-  `TY1310`). The unit is project code: it runs like a route, with its own
+  `KY1310`). The unit is project code: it runs like a route, with its own
   storage capability and no Gateway table, so only one hop is possible. A
   command target runs without a shell, with the arguments on stdin and never
   on the command line, and files only from `server/delegates/`. It gets the
@@ -553,7 +553,7 @@ Go handlers may import third-party modules that the app vendors in
 `server/packages/vendor/` (ADR 0095 amendment, 2026-10-03). `ty` never
 downloads them: builds set `GOPROXY=off` and `GOFLAGS=-mod=vendor`, Go checks
 `vendor/modules.txt` against `go.mod`, and a missing or stale vendor folder
-fails with `TY1368`. Vendored code runs with the handler's full privileges.
+fails with `KY1368`. Vendored code runs with the handler's full privileges.
 Tachyon skips it in the secret and code safety checks, because the author
 cannot edit it and SDKs carry example keys and their own service addresses.
 Tachyon also cannot prove that `vendor/` matches upstream: `go.sum` hashes
@@ -567,12 +567,12 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 - `process` stays the default, for compatibility. `firecracker` requires a
   complete environment policy and an absolute control-program path that
   Tachyon runs directly. An invalid mode, path, pool, CPU, memory or egress
-  setting fails as `TY2010`.
-- The control program receives a length-prefixed Handler Protocol v1 request,
+  setting fails as `KY2010`.
+- The control program receives a length-prefixed Handler Protocol v2 request,
   bounded policy arguments that are not secret, a cleared environment, and the
   existing deadline and cancellation supervision.
 - Only JavaScript and Python source reach the current driver contract.
-  TypeScript and the prepared direct-language paths fail with `TY2010` before
+  TypeScript and the prepared direct-language paths fail with `KY2010` before
   the driver starts. Tachyon does not treat private runtime-workspace paths as
   artifacts that can be transferred.
 - Egress (outgoing network traffic) is deny-only. An allowlist cannot be
@@ -681,7 +681,7 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 
 ## Semantic Hot-Update Evidence
 
-- Hot Update Protocol v1 allows only `css`, `island`, `reload` and
+- Hot Update Protocol v2 allows only `css`, `island`, `reload` and
   `diagnostics`. It cannot carry source text or an instruction to evaluate
   code.
 - `--no-watch` turns off the development endpoint. The endpoint is

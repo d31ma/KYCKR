@@ -32,4 +32,4 @@ tac.html, client/services and the role folders are framework contracts:
 a role-annotated type is found by the folder it sits in and the file name
 that matches its type (ADR 0031). models/ holds data types only
 (ADR 0041, ADR 0043), and tests/ is where ty test looks. Tachyon no
-longer reads server/routes/ (TY1310).
+longer reads server/routes/ (KY1310).

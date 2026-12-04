@@ -1,8 +1,9 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::route_types::ModelTable;
 use serde_json::Value;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct TopicStreams;
 
@@ -29,7 +30,12 @@ impl TopicStreams {
     }
 
     fn unreadable(message: &str) -> Failure {
-        Failure::one(diagnostic(Self::UNREADABLE_MODELS, message, None, None))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::UNREADABLE_MODELS),
+            message,
+            None,
+            None,
+        ))
     }
 
     fn paths(names: &[String]) -> Value {
@@ -43,7 +49,7 @@ impl TopicStreams {
     }
 
     fn entry(name: &str) -> Option<(String, Value)> {
-        let slug = dyckr::topics::Topics::slug(name)?;
+        let slug = yckr_core::topics::Topics::slug(name)?;
         let path = format!("{}{slug}", Self::TOPIC_PATH);
         Some((name.to_owned(), Value::String(path)))
     }

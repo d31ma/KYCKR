@@ -1,5 +1,5 @@
 use super::config::NativeApplication;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct AppleIcons;
 
@@ -37,7 +37,7 @@ mod tests {
     use super::AppleIcons;
     use crate::native::config::NativeApplication;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn application(manifest: &str) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");

@@ -2,13 +2,14 @@ use super::{
     LuaBehaviorEdits, LuaInput, LuaLowering, LuaResources, LuaSockets, LuaTestUnit, LuaView,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::{HttpClientSource, LuaBehaviorPlan};
 use crate::events::EventModule;
-use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
-use dyckr::plan::{Plan, Route};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::plan::{Plan, Route};
 
 type Lowering = fn(&LuaInput<'_>) -> Result<Option<Lowered>, Failure>;
 
@@ -178,7 +179,7 @@ impl LuaYon {
     fn failure(source: &Path, contents: &str, message: &str) -> Failure {
         let portable = source.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             format!("Cannot lower Yon annotations in '{portable}': {message}"),
             None,
             source_span(&portable, 0, contents.len()),

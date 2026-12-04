@@ -14,8 +14,8 @@ impl SimplerFormsFix {
 
     fn edit(form: &SimplerForm) -> (TextEdit, String) {
         let note = format!(
-            "A simpler form (TY{}): {}",
-            form.pattern.code(),
+            "A simpler form ({}): {}",
+            crate::KyckrCode::of(form.pattern.code()),
             form.pattern.message()
         );
         (

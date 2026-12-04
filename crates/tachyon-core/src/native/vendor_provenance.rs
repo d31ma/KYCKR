@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -82,7 +83,7 @@ impl VendorProvenance {
     fn require(valid: bool, path: &str, message: &str) -> Result<(), Failure> {
         if !valid {
             return Err(Failure::one(diagnostic(
-                1403,
+                KyckrCode::of(1403),
                 message,
                 Some(String::from(
                     "Pin the exact vendor package, version, license and source-file SHA-256 in client/manifest.json.",

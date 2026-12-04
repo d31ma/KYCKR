@@ -29,10 +29,6 @@ use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::time::Duration;
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerProtocolError, HandlerRequest, HandlerResponse,
-    HttpMethod, NativeTarget,
-};
 use tachyon_core::{
     ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServer,
     DevServerOptions, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
@@ -40,7 +36,11 @@ use tachyon_core::{
     NativeBuildOptions, NativeCompiler, PreviewServer, PreviewServerOptions, RouteInvocation,
     ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
 };
-use tachyon_diagnostics::{Diagnostic, DiagnosticCode, Severity};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerProtocolError, HandlerRequest, HandlerResponse,
+    HttpMethod, NativeTarget,
+};
+use yckr_diagnostics::{Diagnostic, Severity};
 
 use add_command::AddCommand;
 use add_what::AddWhat;
@@ -107,7 +107,7 @@ impl BuildTarget {
 #[derive(Debug, Parser)]
 #[command(
     name = "ty",
-    version = tachyon_contracts::PRODUCT_VERSION,
+    version = yckr_contracts::PRODUCT_VERSION,
     about = "Tachyon CLI",
     disable_version_flag = true,
     disable_help_subcommand = true,
@@ -503,8 +503,8 @@ enum MigrateCommand {
 #[derive(Debug, Subcommand)]
 enum HandlerCommand {
     #[command(
-        about = "Invoke one Yon handler through Handler Protocol v1",
-        long_about = "Invoke one Yon handler through Handler Protocol v1.\n\nFor an annotated controller, the command binds @FromPath, @FromQuery, @FromHeader, @FromCookie and @FromBody arguments with the same code as the server, from --target (or --route when there is no --target), --header and --body. A value that does not match its model gets the same 400 answer as the server, and the controller does not run. A plain Handler gets the request without arguments.\n\nThis is a local operator tool. It does not run the identity provider, the route access rules (@Public, @SignedIn, @Allow) or the root middleware, so it can call routes that the server would refuse. It has no identity to give, so a route method with a @FromIdentity parameter does not run here: the command answers 400 with the part `identity`."
+        about = "Invoke one Yon handler through Handler Protocol v2",
+        long_about = "Invoke one Yon handler through Handler Protocol v2.\n\nFor an annotated controller, the command binds @FromPath, @FromQuery, @FromHeader, @FromCookie and @FromBody arguments with the same code as the server, from --target (or --route when there is no --target), --header and --body. A value that does not match its model gets the same 400 answer as the server, and the controller does not run. A plain Handler gets the request without arguments.\n\nThis is a local operator tool. It does not run the identity provider, the route access rules (@Public, @SignedIn, @Allow) or the root middleware, so it can call routes that the server would refuse. It has no identity to give, so a route method with a @FromIdentity parameter does not run here: the command answers 400 with the part `identity`."
     )]
     Invoke {
         #[arg(help = "Project-relative controller or worker source file")]
@@ -610,7 +610,7 @@ async fn main() {
     tachyon_core::EgressLaunch::run_if_requested();
     let cli = Cli::parse();
     if cli.version || cli.version_upper {
-        println!("{}", tachyon_contracts::PRODUCT_VERSION);
+        println!("{}", yckr_contracts::PRODUCT_VERSION);
         return;
     }
     let Some(command) = &cli.command else {
@@ -1475,7 +1475,7 @@ fn resolve_port(
 
 fn cli_failure(number: u16, message: impl Into<String>, help: impl Into<String>) -> Failure {
     Failure::one(Diagnostic {
-        code: DiagnosticCode::from_number(number).unwrap_or_else(|| unreachable!()),
+        code: tachyon_core::KyckrCode::of(number),
         severity: Severity::Error,
         message: message.into(),
         help: Some(help.into()),

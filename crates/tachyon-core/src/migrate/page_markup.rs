@@ -5,7 +5,7 @@ use crate::template::ComponentRegistry;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct PageMarkup;
 
@@ -50,7 +50,7 @@ impl PageMarkup {
             "view.page_markup",
             MigrationStatus::Changed,
             &format!(
-                "ty bundle refuses this page (TY1309): {}",
+                "ty bundle refuses this page (KY1309): {}",
                 diagnostic.message
             ),
             Some(&action),

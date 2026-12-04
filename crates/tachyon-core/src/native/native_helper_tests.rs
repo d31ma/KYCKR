@@ -94,20 +94,26 @@ fn main() {
             .arg(source)
             .arg("-o")
             .arg(executable);
-        let build =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
-                .await
-                .expect("Rust compile");
+        let build = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_mins(2),
+            65536,
+        )
+        .await
+        .expect("Rust compile");
         assert!(
             build.status.success(),
             "{}",
             String::from_utf8_lossy(&build.stderr)
         );
         let mut command = tokio::process::Command::new(executable);
-        let executed =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
-                .await
-                .expect("Rust execute");
+        let executed = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_secs(30),
+            65536,
+        )
+        .await
+        .expect("Rust execute");
         assert!(
             executed.status.success(),
             "{}",
@@ -224,7 +230,7 @@ fn main() {
         .arg("-o")
         .arg(&executable);
     let build =
-        dyckr::external_command::run(&mut compiler, std::time::Duration::from_mins(2), 65536)
+        yckr_core::external_command::run(&mut compiler, std::time::Duration::from_mins(2), 65536)
             .await
             .expect("compile");
     assert!(
@@ -234,7 +240,7 @@ fn main() {
     );
     let mut caller = tokio::process::Command::new(&executable);
     let executed =
-        dyckr::external_command::run(&mut caller, std::time::Duration::from_secs(30), 65536)
+        yckr_core::external_command::run(&mut caller, std::time::Duration::from_secs(30), 65536)
             .await
             .expect("execute");
     assert!(
@@ -291,7 +297,7 @@ fn main() {
         .arg("-o")
         .arg(&executable);
     let build =
-        dyckr::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
+        yckr_core::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
             .await
             .expect("compile");
     assert!(
@@ -301,7 +307,7 @@ fn main() {
     );
     let mut command = tokio::process::Command::new(&executable);
     let executed =
-        dyckr::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
+        yckr_core::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
             .await
             .expect("execute");
     assert!(

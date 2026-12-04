@@ -1,7 +1,7 @@
 use super::ManualStep;
 use crate::Failure;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct OneClassReport<'a> {
     relative: &'a str,

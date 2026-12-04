@@ -1,6 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::ffi::OsStr;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum EgressEnforcement {
@@ -32,7 +33,7 @@ impl EgressEnforcement {
 
     fn invalid() -> Failure {
         Failure::one(diagnostic(
-            2113,
+            KyckrCode::of(2113),
             format!(
                 "{} must be '{}' or '{}'.",
                 Self::NAME,

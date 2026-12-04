@@ -5,6 +5,7 @@ pub(crate) mod dynamic;
 mod error_calls;
 pub(crate) mod go_container;
 mod go_imports;
+use crate::KyckrCode;
 pub(crate) use go_imports::GoImports;
 mod go_stream_result;
 pub(crate) use go_stream_result::GoStreamResult;
@@ -20,13 +21,13 @@ pub(crate) use required_args::prepare as prepare_required_args;
 pub(crate) use required_args::required_fields;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::groovy_source::GroovySource;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::groovy_source::GroovySource;
 
 pub(crate) struct Lowered {
     pub source: String,
-    pub routes: Vec<dyckr::plan::Route>,
+    pub routes: Vec<yckr_core::plan::Route>,
     pub topics: crate::events::TopicUse,
 }
 
@@ -63,7 +64,7 @@ pub(crate) fn lower_with_routes(
     let Some(parsed) = parsed else {
         if event_module.is_some() {
             return Err(Failure::one(diagnostic(
-                2015,
+                KyckrCode::of(2015),
                 "Yon local events and lifecycle hooks require managed provider roles",
                 None,
                 None,
@@ -184,7 +185,7 @@ fn lower_plan(
     source: &Path,
     extension: &str,
     stripped: &str,
-    plan: &dyckr::plan::Plan,
+    plan: &yckr_core::plan::Plan,
     events: Option<&crate::events::EventModule>,
 ) -> Result<String, String> {
     if let Some(events) = events {
@@ -199,7 +200,7 @@ fn lower_plan(
 fn lowering_failure(source: &Path, contents: &str, message: &str) -> Failure {
     let portable = source.to_string_lossy().replace('\\', "/");
     Failure::one(diagnostic(
-        2015,
+        KyckrCode::of(2015),
         format!("Cannot lower Yon annotations in '{portable}': {message}"),
         Some(String::from(
             "See docs/YON_ANNOTATIONS.md for supported declaration forms.",

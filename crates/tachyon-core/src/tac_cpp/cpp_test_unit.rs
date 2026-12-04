@@ -3,11 +3,11 @@ use super::{
     CppMemberKind, CppProgram, CppSetup, CppSource, CppTestCase,
 };
 use crate::Failure;
-use dyckr::realm::Realm;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
+use yckr_core::realm::Realm;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppTestUnit {
     pub(crate) name: String,

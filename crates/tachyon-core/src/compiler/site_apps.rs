@@ -1,9 +1,10 @@
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::native::SiteSettings;
-use dyckr::routing::MountPath;
 use crate::{Failure, Project, ProjectDiscovery};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
+use yckr_core::routing::MountPath;
 
 pub(super) struct SiteApps {
     apps: Vec<(MountPath, PathBuf)>,
@@ -30,7 +31,7 @@ impl SiteApps {
 
     pub(super) fn refuse_native(
         &self,
-        target: Option<tachyon_contracts::NativeTarget>,
+        target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         Self::check_native([target.is_some(), !self.is_empty()] == [true, true])
     }
@@ -174,7 +175,7 @@ impl SiteApps {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

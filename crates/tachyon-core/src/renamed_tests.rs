@@ -1,7 +1,7 @@
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use dyckr::renamed::RenamedAnnotation;
+    use yckr_core::renamed::RenamedAnnotation;
 
     #[test]
     fn every_spelling_of_an_old_name_finds_the_new_name() {
@@ -88,7 +88,7 @@ mod tests {
 
     #[test]
     fn an_old_route_or_client_name_explains_the_new_one() {
-        use dyckr::renamed::RoutingRename;
+        use yckr_core::renamed::RoutingRename;
         let controller = RoutingRename::message("Controller").unwrap_or_default();
         assert!(
             controller.starts_with(

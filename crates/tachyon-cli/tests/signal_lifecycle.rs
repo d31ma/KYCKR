@@ -527,10 +527,10 @@ mod unix {
 
         replace_executable(
             &executable,
-            b"#!/bin/sh\ncase \"$*\" in *--check-project*) echo 'error[TY1333]: this project breaks a new rule' >&2; exit 1;; esac\nexit 0\n",
+            b"#!/bin/sh\ncase \"$*\" in *--check-project*) echo 'error[KY1333]: this project breaks a new rule' >&2; exit 1;; esac\nexit 0\n",
         );
         let notice = read_until(&mut updates, "keeps running the previous version");
-        assert!(notice.contains("TY1333"), "{notice}");
+        assert!(notice.contains("KY1333"), "{notice}");
         assert!(page_status(&address).contains("200"));
         assert!(server.child.try_wait().expect("preview status").is_none());
     }

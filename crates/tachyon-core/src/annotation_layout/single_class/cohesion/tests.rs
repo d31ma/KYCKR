@@ -634,7 +634,7 @@ fn discovery_refuses_a_branching_service_when_the_check_is_on() {
         "client/manifest.json",
         r#"{"tac":{"cohesion":{"check":true},"visibility":{"check":false}}}"#,
     );
-    let refused = crate::ProjectDiscovery::discover(root.path()).expect_err("TY1314");
+    let refused = crate::ProjectDiscovery::discover(root.path()).expect_err("KY1314");
     assert!(
         refused
             .diagnostics()

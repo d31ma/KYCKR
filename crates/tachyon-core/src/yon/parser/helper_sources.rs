@@ -3,12 +3,13 @@ use super::{
     masked_code, rust_type_bodies, type_body,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::yon::manual_helpers::HelperSource;
-use dyckr::plan::{Provider, Role, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
+use yckr_core::plan::{Provider, Role, Scope};
 
 pub(in crate::yon) struct HelperSources;
 
@@ -30,7 +31,7 @@ impl HelperSources {
             path,
             source,
             code: masked_code(source, mask.code),
-            extension: dyckr::groovy_source::GroovySource::syntax(extension),
+            extension: yckr_core::groovy_source::GroovySource::syntax(extension),
             manual_helpers: BTreeSet::new(),
         };
         Self::helper_mask_error(&input, mask.error)?;
@@ -40,7 +41,7 @@ impl HelperSources {
     fn helper_source_limit(source: &str) -> Result<(), Failure> {
         if source.len() > Input::MAX_SOURCE {
             return Err(Failure::one(diagnostic(
-                2015,
+                KyckrCode::of(2015),
                 "Yon helper source exceeds 1 MiB",
                 None,
                 None,

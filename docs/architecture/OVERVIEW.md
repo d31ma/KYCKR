@@ -124,7 +124,7 @@ into one of three kinds:
 - a client render-plan update;
 - a safe fallback to a full reload.
 
-It publishes the change with Hot Update Protocol v1 over SSE. Diagnostics do
+It publishes the change with Hot Update Protocol v2 over SSE. Diagnostics do
 not replace the running page. The server injects the hot-update client only
 while it serves. That client does not enter production artifacts. See ADR 0013.
 
@@ -263,9 +263,9 @@ The supervisor starts its child process or control client without a shell.
   reused only by the same handler snapshot, and only after a clean terminal
   frame.
 
-A missing runtime has its own mapping: `TY2112`. The startup probe and the
+A missing runtime has its own mapping: `KY2112`. The startup probe and the
 later process spawn use the same logical runtime identity. So if an executable
-is removed between them, the result is still `TY2112`, not a generic spawn
+is removed between them, the result is still `KY2112`, not a generic spawn
 failure. Human diagnostics, JSON diagnostics, and structured invocation events
 show only a fixed label for the runtime family or configuration. Raw
 executable paths and operating-system errors stay private.

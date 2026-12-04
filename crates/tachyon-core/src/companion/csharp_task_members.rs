@@ -3,9 +3,10 @@ use super::{
     csharp_parameters, declared_service, lower_first, without_type_first_modifiers,
 };
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::route_types::ModelTable;
-use dyckr::unicode_name::UnicodeName;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 pub(crate) struct CsharpTaskMembers;
 
@@ -129,7 +130,7 @@ impl CsharpTaskMembers {
     fn failure(origin: (&str, &str), line: &str, message: String) -> Failure {
         let at = origin.0.find(line).unwrap_or(0);
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(origin.1, at, at + line.len()),

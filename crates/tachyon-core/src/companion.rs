@@ -1,8 +1,9 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
+use crate::KyckrCode;
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 mod constructor_field_policy;
 mod csharp_browser_members;
@@ -62,7 +63,7 @@ pub(crate) fn owner_name(
 
 fn exposes_nothing(source_path: &str, name: &str) -> Failure {
     Failure::one(diagnostic(
-        1406,
+        KyckrCode::of(1406),
         format!("Native service type '{name}' exposes no members."),
         Some(String::from(
             "Give the type a stored property or a method, or remove the service. A native \
@@ -77,7 +78,7 @@ fn unnamed_service(source_path: &str, wanted: Option<&str>, keyword: &str) -> Fa
         return missing_type("Companion", source_path, "native");
     };
     Failure::one(diagnostic(
-        1406,
+        KyckrCode::of(1406),
         format!("Native service '{source_path}' declares no {keyword} named '{wanted}'."),
         Some(format!(
             "A service file owns the type named after it (ADR 0030). Name the {keyword} \
@@ -89,7 +90,7 @@ fn unnamed_service(source_path: &str, wanted: Option<&str>, keyword: &str) -> Fa
 
 fn authored_table(source_path: &str) -> Failure {
     Failure::one(diagnostic(
-        1405,
+        KyckrCode::of(1405),
         "Native companions require an owned class or struct, not an authored member table.",
         None,
         source_span(source_path, 0, source_path.len()),
@@ -98,7 +99,7 @@ fn authored_table(source_path: &str) -> Failure {
 
 fn missing_constructor(source_path: &str, name: &str) -> Failure {
     Failure::one(diagnostic(
-        1406,
+        KyckrCode::of(1406),
         format!("Companion struct '{name}' needs a constructor."),
         Some("Add fn new() -> Self or implement Default.".into()),
         source_span(source_path, 0, source_path.len()),
@@ -140,7 +141,7 @@ pub(crate) fn owner_table(
     extra: &str,
     needs_all: bool,
 ) -> Result<String, Failure> {
-    let source = dyckr::without_bom::without_bom(source);
+    let source = yckr_core::without_bom::without_bom(source);
     if declares_table(language, source) {
         return Err(authored_table(source_path));
     }
@@ -156,7 +157,7 @@ pub(crate) fn with_required_constructor(
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let source = dyckr::without_bom::without_bom(source);
+    let source = yckr_core::without_bom::without_bom(source);
     let wanted = declared_service(source_path, source);
     let Some((name, body)) = class_body_named(source, wanted.as_deref()) else {
         return source.to_owned();
@@ -466,7 +467,7 @@ impl Member {
     }
 
     fn is_resource_type(name: &str) -> bool {
-        name == "BehaviorContext" || dyckr::web_api_clients::WebApiClients::is_client_type(name)
+        name == "BehaviorContext" || yckr_core::web_api_clients::WebApiClients::is_client_type(name)
     }
 
     const BEHAVIOR_JSON: &'static str = "BehaviorJSON";
@@ -793,7 +794,7 @@ fn rust_field(line: &str) -> Option<Member> {
         || declared.contains(['&', '\''])
         || (declared.contains('<') && !RustModelType::is_model(declared))
         || RustModelType::is_runtime(declared)
-        || dyckr::web_api_clients::WebApiClients::is_client_type(declared)
+        || yckr_core::web_api_clients::WebApiClients::is_client_type(declared)
         || !RustModelType::crosses(declared)
     {
         return None;
@@ -1138,7 +1139,7 @@ fn type_first(line: &str) -> Option<Member> {
     let after = rest[name.len()..].trim_start();
     let method = after.starts_with('(');
     let hidden_type = CsharpModelType::is_runtime(&declared_type)
-        || dyckr::web_api_clients::WebApiClients::is_client_type(&declared_type);
+        || yckr_core::web_api_clients::WebApiClients::is_client_type(&declared_type);
     if !method && hidden_type {
         return None;
     }
@@ -1248,7 +1249,7 @@ fn after_keyword(rest: &str) -> Option<&str> {
 
 fn missing_type(name: &str, source_path: &str, language: &str) -> Failure {
     Failure::one(diagnostic(
-        1405,
+        KyckrCode::of(1405),
         format!("Companion field '{name}' needs a declared type."),
         Some(format!(
             "Write it as a typed declaration, so the generated setter knows what \

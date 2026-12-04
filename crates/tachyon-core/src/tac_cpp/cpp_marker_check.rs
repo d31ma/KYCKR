@@ -3,8 +3,8 @@ use super::{
 };
 use crate::Failure;
 use crate::annotation_rules::{AnnotationRules, PlacedMarker, Target};
-use dyckr::realm::Realm;
 use std::path::Path;
+use yckr_core::realm::Realm;
 
 pub(crate) struct CppMarkerCheck<'a> {
     path: &'a Path,

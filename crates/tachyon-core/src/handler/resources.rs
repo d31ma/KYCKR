@@ -8,6 +8,7 @@ mod store_call_line;
 mod store_deadline;
 mod unfinished_store_call;
 
+use crate::KyckrCode;
 use door_route::DoorRoute;
 pub(super) use invocation_storage::InvocationStorage;
 pub(super) use piped_resources::PipedResources;
@@ -17,17 +18,17 @@ use super::gateway::GatewayCalls;
 use super::process::HandlerCancellation;
 use super::topic_bus::TopicOutbox;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use access::Access;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
 use std::sync::Arc;
 use store_deadline::StoreDeadline;
-use tachyon_contracts::HandlerResources;
 use tokio::net::TcpListener;
 use tokio::process::Command;
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
+use yckr_contracts::HandlerResources;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct ResourceAccess {
     endpoint: String,
@@ -179,7 +180,7 @@ impl ResourceAccess {
 
     fn unavailable() -> Failure {
         Failure::one(diagnostic(
-            2010,
+            KyckrCode::of(2010),
             "Cannot initialize Yon managed resource access.",
             None,
             None,

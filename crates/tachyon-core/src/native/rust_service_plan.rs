@@ -1,3 +1,4 @@
+use crate::KyckrCode;
 use crate::{Failure, events::EventModule};
 use std::path::{Path, PathBuf};
 
@@ -114,7 +115,7 @@ impl RustServicePlan {
         self.hook_result(&call, &method.return_type)
     }
 
-    fn method(&self, name: &str) -> Result<&dyckr::event_method::EventMethod, Failure> {
+    fn method(&self, name: &str) -> Result<&yckr_core::event_method::EventMethod, Failure> {
         self.events
             .as_ref()
             .and_then(|module| {
@@ -127,7 +128,7 @@ impl RustServicePlan {
             })
     }
 
-    fn validate_hook(method: &dyckr::event_method::EventMethod) -> Result<(), Failure> {
+    fn validate_hook(method: &yckr_core::event_method::EventMethod) -> Result<(), Failure> {
         if method.asynchronous || !method.parameters.is_empty() {
             return Err(super::host::native_tool_failure(
                 1406,
@@ -162,11 +163,11 @@ impl RustServicePlan {
 
     pub(super) fn failure(&self, message: &str) -> Failure {
         let at = self.source.find(&self.name).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
-            1406,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(1406),
             message,
             None,
-            dyckr::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
+            yckr_core::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
         ))
     }
 

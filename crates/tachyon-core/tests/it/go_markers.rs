@@ -415,7 +415,7 @@ fn go_native_packages_that_require_modules_without_vendor_fail_with_ty1368() {
     let failure = ProjectDiscovery::discover(project.path()).expect_err("no vendor list");
 
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1368"), "{rendered}");
+    assert!(rendered.contains("KY1368"), "{rendered}");
     assert!(rendered.contains("go mod vendor"), "{rendered}");
 }
 
@@ -435,5 +435,5 @@ fn go_native_packages_outside_vendor_keep_the_secret_check() {
 
     let failure = ProjectDiscovery::discover(project.path()).expect_err("authored secret");
 
-    assert!(failure.to_string().contains("TY1324"), "{failure}");
+    assert!(failure.to_string().contains("KY1324"), "{failure}");
 }

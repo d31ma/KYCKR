@@ -564,7 +564,7 @@ abstract final class _YonWarm {
   static bool enabled() => yon_io.Platform.environment['YON_HANDLER_WARM'] == '1';
 
   static yon_async.Future<void> serve() async {
-    await YonSocket._write(yon_convert.jsonEncode({'protocol_version': 1, 'kind': 'ready'}));
+    await YonSocket._write(yon_convert.jsonEncode({'protocol_version': 2, 'kind': 'ready'}));
     while (true) {
       final request = await _nextRequest();
       final response = await _answer(request);
@@ -694,7 +694,7 @@ final class SocketSession {
   }
 
   yon_async.Future<void> _write(Map<String, Object?> fields) => YonSocket._write(
-      yon_convert.jsonEncode({...fields, 'protocol_version': 1, 'request_id': id}));
+      yon_convert.jsonEncode({...fields, 'protocol_version': 2, 'request_id': id}));
 }
 
 abstract final class YonSocket {
@@ -786,20 +786,20 @@ final class YonStream {
   static const _maxFrameBytes = 16 * 1024 * 1024;
 
   static yon_async.Future<bool> event(String requestId, Object? value) => _frame(requestId, {
-        'protocol_version': 1,
+        'protocol_version': 2,
         'kind': 'event',
         'request_id': requestId,
         'body': {'encoding': 'utf8', 'data': yon_convert.jsonEncode(value)},
       });
 
   static yon_async.Future<void> failure(String requestId) =>
-      _frame(requestId, _error(requestId, 'TY2204', 'The handler stream failed.'));
+      _frame(requestId, _error(requestId, 'KY2204', 'The handler stream failed.'));
 
   static yon_async.Future<void> end(String requestId) =>
-      _frame(requestId, {'protocol_version': 1, 'kind': 'end', 'request_id': requestId});
+      _frame(requestId, {'protocol_version': 2, 'kind': 'end', 'request_id': requestId});
 
   static Map<String, Object?> _error(String requestId, String code, String message) => {
-        'protocol_version': 1,
+        'protocol_version': 2,
         'kind': 'response',
         'request_id': requestId,
         'status': 500,
@@ -811,7 +811,7 @@ final class YonStream {
     final payload = yon_convert.utf8.encode(yon_convert.jsonEncode(frame));
     if (payload.length > _maxFrameBytes) {
       await _write(yon_convert.utf8.encode(yon_convert.jsonEncode(
-          _error(requestId, 'TY2203', 'Streamed event exceeds the protocol frame limit.'))));
+          _error(requestId, 'KY2203', 'Streamed event exceeds the protocol frame limit.'))));
       return false;
     }
     await _write(payload);

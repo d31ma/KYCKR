@@ -5,7 +5,7 @@ use super::{
 };
 use cap_std::{ambient_authority, fs::Dir};
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct NativeUiBuildFixture;
 

@@ -1,18 +1,16 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{ModelTable, RouteTypes, TypeText};
-use dyckr::shape::Shape;
-use serde::Serialize;
-pub(crate) use dyckr::event_stream::EventStream;
-pub(crate) use dyckr::event_type::{EventType, failure};
-pub(crate) use dyckr::event_timer::EventTimer;
-pub(crate) use dyckr::event_listener::EventListener;
-pub(crate) use dyckr::event_resource::EventResource;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
-use dyckr::event_method::{EventMethod, EventParameter};
 use std::path::Path;
+pub(crate) use yckr_core::event_listener::EventListener;
+use yckr_core::event_method::EventMethod;
+pub(crate) use yckr_core::event_resource::EventResource;
+pub(crate) use yckr_core::event_stream::EventStream;
+pub(crate) use yckr_core::event_timer::EventTimer;
+pub(crate) use yckr_core::event_type::{EventType, failure};
+use yckr_core::shape::Shape;
 
 #[cfg(test)]
 mod app_model_name_tests;
@@ -67,7 +65,7 @@ impl EventModule {
                 let Some(model) = listener.events.first() else {
                     continue;
                 };
-                let Some(slug) = dyckr::topics::Topics::slug(model) else {
+                let Some(slug) = yckr_core::topics::Topics::slug(model) else {
                     continue;
                 };
                 let path = format!("/.tachyon/topics/{slug}");
@@ -184,8 +182,6 @@ pub(crate) fn describe(
     Ok(())
 }
 
-
-
 struct Marker {
     span: Range<usize>,
     name: String,
@@ -213,7 +209,6 @@ struct SourceContext<'a> {
     environment: &'a str,
     language: &'a str,
 }
-
 
 fn add_client_web_events(models: &mut ModelTable, realm: &str) -> Vec<String> {
     if realm != "client" {

@@ -1,9 +1,9 @@
 use super::{CppYon, CppYonController, CppYonModels};
 use crate::route_types::{Model, TypeText};
-use dyckr::shape::Shape;
-use dyckr::plan::ParameterSource;
-use dyckr::route_access::RouteAccess;
 use std::path::Path;
+use yckr_core::plan::ParameterSource;
+use yckr_core::route_access::RouteAccess;
+use yckr_core::shape::Shape;
 
 struct Sample;
 
@@ -174,7 +174,7 @@ fn a_cpp_route_reads_one_identity_parameter() {
 #[test]
 fn a_browser_only_marker_is_refused_in_yon_code() {
     let failure = Sample::refusal("[[Public]]\n", "[[Public]] [[LocalState]]\n");
-    assert!(failure.contains("TY1308"), "{failure}");
+    assert!(failure.contains("KY1308"), "{failure}");
     assert!(
         failure.contains("[[LocalState]] is not used in Yon code"),
         "{failure}"

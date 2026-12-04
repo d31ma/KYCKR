@@ -5,10 +5,11 @@ use super::foundation_rules::FoundationRules;
 use super::style_file::StyleFile;
 use super::style_path::StylePath;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::native::{SiteSettings, StyleSource};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct StyleSources<'a> {
     snapshot: &'a Path,
@@ -72,7 +73,7 @@ impl<'a> StyleSources<'a> {
         )?;
         let source = std::str::from_utf8(&bytes)
             .map_err(|_| Self::failure(path, 0, "Stylesheets must be UTF-8."))?;
-        let tokens = CssTokens::read(dyckr::without_bom::without_bom(source))
+        let tokens = CssTokens::read(yckr_core::without_bom::without_bom(source))
             .map_err(|detail| Self::failure(path, 0, detail))?;
         self.validate_source(path, &bytes, &tokens)?;
         let imports = CssImports::read(&tokens).map_err(|detail| Self::failure(path, 0, detail))?;
@@ -115,7 +116,7 @@ impl<'a> StyleSources<'a> {
     fn failure(path: &str, position: usize, detail: &str) -> Failure {
         let path = format!("client{path}");
         Failure::one(diagnostic(
-            1403,
+            KyckrCode::of(1403),
             format!("Cannot publish global stylesheet '{path}': {detail}"),
             Some(String::from(
                 "Keep shared foundation CSS to colors, fonts and resets; move application layout into the owning component's tac.css. Declare exact pinned vendors in tac.styleSources.",

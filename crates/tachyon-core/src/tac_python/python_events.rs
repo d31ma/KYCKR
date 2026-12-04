@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::events::{EventListener, EventModule, EventStream, EventType};
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::route_types::ModelTable;
 use serde_json::{Map, Value, json};
 use std::path::Path;
+use yckr_core::event_method::EventMethod;
 
 pub(super) struct PythonEvents {
     owner: Option<EventType>,

@@ -147,7 +147,7 @@ fn a_delegate_with_two_services_is_refused() {
         ("server/delegates/TaxDelegate.js", Project::TWO_BASES),
     ];
     let refusal = Project::refusal(&files, "server/delegates/TaxDelegate.js");
-    assert!(refusal.contains("TY1373"), "{refusal}");
+    assert!(refusal.contains("KY1373"), "{refusal}");
     assert!(
         refusal.contains("TaxDelegate needs two services, TaxService and PriceService"),
         "{refusal}"
@@ -189,7 +189,7 @@ fn a_tac_ruby_delegate_cannot_take_on_a_service() {
         ("client/delegates/TaxDelegate.rb", Project::RUBY_DELEGATE),
     ];
     let refusal = Project::refusal(&files, "client/delegates/TaxDelegate.rb");
-    assert!(refusal.contains("TY1406"), "{refusal}");
+    assert!(refusal.contains("KY1406"), "{refusal}");
     assert!(
         refusal.contains("a Ruby browser service cannot need another service"),
         "{refusal}"

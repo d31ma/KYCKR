@@ -3,13 +3,13 @@
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     DevServer, DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, ProjectDiscovery,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 pub(super) struct CppProject;
 
@@ -243,7 +243,7 @@ fn a_marked_cpp_class_in_server_shared_is_refused_with_ty1310() {
     let failure = ProjectDiscovery::discover(root.path())
         .expect_err("a marked shared class is refused")
         .to_string();
-    assert!(failure.contains("TY1310"), "{failure}");
+    assert!(failure.contains("KY1310"), "{failure}");
     assert!(
         failure.contains("server/shared/OrderNames.hpp"),
         "{failure}"
@@ -257,7 +257,7 @@ fn a_browser_only_cpp_marker_is_refused_by_name() {
         "[[GetRoute(\"/{id}\")]] [[LocalState]]",
     );
     let failure = CppProject::refusal(&controller);
-    assert!(failure.contains("TY1308"), "{failure}");
+    assert!(failure.contains("KY1308"), "{failure}");
     assert!(
         failure.contains("[[LocalState]] is not used in Yon code"),
         "{failure}"
@@ -268,7 +268,7 @@ fn a_browser_only_cpp_marker_is_refused_by_name() {
 fn a_cpp_route_parameter_without_a_source_marker_is_refused() {
     let controller = CppProject::CONTROLLER.replace("[[FromPath]] int id)", "int id)");
     let failure = CppProject::refusal(&controller);
-    assert!(failure.contains("TY2015"), "{failure}");
+    assert!(failure.contains("KY2015"), "{failure}");
     assert!(failure.contains("[[FromPath]], [[FromQuery]]"), "{failure}");
 }
 
@@ -279,7 +279,7 @@ fn a_cpp_socket_controller_is_a_socket_route() {
         "class [[SocketRoute(\"/orders\")]] [[Public]] OrderController",
     );
     let failure = CppProject::refusal(&controller);
-    assert!(failure.contains("TY2015"), "{failure}");
+    assert!(failure.contains("KY2015"), "{failure}");
     assert!(
         failure.contains("belongs in a class marked [[RequestRoute]]"),
         "{failure}"
@@ -539,7 +539,7 @@ fn a_cpp_needs_field_names_a_class_in_the_role_folders() {
     let failure = ProjectDiscovery::discover(root.path())
         .expect_err("a missing provider is refused")
         .to_string();
-    assert!(failure.contains("TY2015"), "{failure}");
+    assert!(failure.contains("KY2015"), "{failure}");
     assert!(
         failure.contains("there is no LedgerAmountsDelegate.hpp"),
         "{failure}"

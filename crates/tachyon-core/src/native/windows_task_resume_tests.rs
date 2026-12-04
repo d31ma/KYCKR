@@ -169,9 +169,10 @@ async fn windows_task_resume_posts_one_message_per_wake_burst() {
         .arg(&executable)
         .env("WINEPREFIX", &prefix)
         .env("WINEDEBUG", "-all");
-    let ran = dyckr::external_command::run(&mut command, std::time::Duration::from_mins(5), 65536)
-        .await
-        .expect("Wine runs the harness");
+    let ran =
+        yckr_core::external_command::run(&mut command, std::time::Duration::from_mins(5), 65536)
+            .await
+            .expect("Wine runs the harness");
     let printed = String::from_utf8_lossy(&ran.stdout);
     assert!(
         ran.status.success(),

@@ -214,7 +214,7 @@ fun main() {
     }
 
     fn printed(command: &mut Command, limit: std::time::Duration) -> String {
-        let output = dyckr::external_command::run_sync(command, limit, 65_536)
+        let output = yckr_core::external_command::run_sync(command, limit, 65_536)
             .expect("supervised .NET page program");
         let printed = format!(
             "{}{}",

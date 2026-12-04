@@ -117,7 +117,7 @@ fn file_profile_and_cli_resolve_before_server_binding() {
         .env("YON_PORT", "0");
     let output = environment.output().expect("ignored parent endpoints");
     assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("TY2010"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("KY2010"));
 
     let mut explicit = command(project.path());
     explicit
@@ -139,7 +139,7 @@ fn configuration_cannot_enable_public_binding_or_leak_invalid_values() {
         .output()
         .expect("public binding rejection");
     assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("TY1301"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("KY1301"));
 
     fs::write(
         project.path().join("server/application.json"),
@@ -160,7 +160,7 @@ fn configuration_cannot_enable_public_binding_or_leak_invalid_values() {
         .output()
         .expect("secret boundary rejection");
     assert!(!output.status.success());
-    assert!(String::from_utf8_lossy(&output.stderr).contains("TY2010"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("KY2010"));
     assert!(!String::from_utf8_lossy(&output.stderr).contains("secret-canary"));
     assert!(!String::from_utf8_lossy(&output.stdout).contains("secret-canary"));
 }
@@ -188,7 +188,7 @@ fn a_name_under_localhost_binds_loopback_and_prints_the_name() {
             .expect("host rejection");
         assert!(!output.status.success(), "{host}");
         let diagnostic = String::from_utf8_lossy(&output.stderr);
-        assert!(diagnostic.contains("TY1302"), "{host}: {diagnostic}");
+        assert!(diagnostic.contains("KY1302"), "{host}: {diagnostic}");
         assert!(
             diagnostic.contains("a name under .localhost"),
             "{diagnostic}"

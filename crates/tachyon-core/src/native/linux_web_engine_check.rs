@@ -1,5 +1,5 @@
 use super::config::NativeApplication;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct LinuxWebEngineCheck;
 
@@ -19,7 +19,7 @@ mod tests {
     use super::LinuxWebEngineCheck;
     use crate::native::config::NativeApplication;
     use crate::native::system_version::SystemVersion;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn the_linux_host_checks_the_webkitgtk_floor_before_it_shows_a_page() {

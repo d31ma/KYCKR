@@ -1,11 +1,12 @@
 use super::SourceChanges;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher as _};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::mpsc;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct SourceWatcher {
     _watcher: RecommendedWatcher,
@@ -92,7 +93,7 @@ impl SourceWatcher {
 
     fn watcher_failure(error: &notify::Error) -> Failure {
         Failure::one(diagnostic(
-            1305,
+            KyckrCode::of(1305),
             format!("Cannot watch project sources: {error}"),
             Some(String::from(
                 "Check source-directory permissions or run the development server with --no-watch.",

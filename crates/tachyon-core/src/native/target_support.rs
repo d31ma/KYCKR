@@ -1,11 +1,12 @@
 use super::target_support_entry::TargetSupportEntry;
 use crate::AppTarget;
-use dyckr::failure::{Failure, diagnostic};
+use crate::KyckrCode;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
-use tachyon_diagnostics::Diagnostic;
+use yckr_contracts::NativeTarget;
+use yckr_core::failure::{Failure, diagnostic};
+use yckr_diagnostics::Diagnostic;
 
 pub struct TargetSupport {
     entries: Vec<TargetSupportEntry>,
@@ -131,7 +132,7 @@ impl TargetSupport {
         let platform = Self::platform(target);
         entry.reach(target).refusal().map(|(code, alternative)| {
             diagnostic(
-                code,
+                KyckrCode::of(code),
                 format!(
                     "client/manifest.json declares {}, which the {platform} target does not support.",
                     entry.member()
@@ -145,7 +146,9 @@ impl TargetSupport {
     fn manifest(project_root: &Path) -> Value {
         std::fs::read_to_string(project_root.join(super::config::WebAppManifest::SOURCE_PATH))
             .ok()
-            .and_then(|source| serde_json::from_str(dyckr::without_bom::without_bom(&source)).ok())
+            .and_then(|source| {
+                serde_json::from_str(yckr_core::without_bom::without_bom(&source)).ok()
+            })
             .unwrap_or(Value::Null)
     }
 
@@ -165,7 +168,7 @@ impl TargetSupport {
 
     fn broken_table(error: &serde_json::Error) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             format!("The built-in per-target support table is invalid: {error}"),
             None,
             None,

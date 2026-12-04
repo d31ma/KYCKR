@@ -42,7 +42,7 @@ impl KotlinHttpStatusProject {
 
 #[test]
 fn kotlin_http_adapters_pass_an_error_status_only_when_it_is_a_valid_one() {
-    if dyckr::kotlin_home::KotlinHome::command("kotlinc")
+    if yckr_core::kotlin_home::KotlinHome::command("kotlinc")
         .arg("-version")
         .output()
         .is_err()

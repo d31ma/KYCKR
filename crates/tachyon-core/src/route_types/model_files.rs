@@ -1,7 +1,7 @@
-use super::{Model, ModelField, Record, Shape, TypeText};
-use dyckr::ascii_name::AsciiName;
+use super::{Model, Record, Shape, TypeText};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use yckr_core::ascii_name::AsciiName;
 
 mod alias_models;
 mod ruby;
@@ -177,7 +177,7 @@ impl ModelParser {
         let typed = Self::with_typed_arrays(extension, source);
         let source = typed.as_str();
         let code = Self::without_comments(extension, source);
-        let syntax = dyckr::groovy_source::GroovySource::syntax(extension);
+        let syntax = yckr_core::groovy_source::GroovySource::syntax(extension);
         Self::language_models(syntax, source, &code)
     }
 
@@ -279,7 +279,6 @@ impl ModelParser {
         }
     }
 }
-
 
 #[derive(Default)]
 struct Quotes {

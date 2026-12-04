@@ -71,6 +71,7 @@ mod watch_task;
 mod watch_wait;
 mod worker_runner;
 
+use crate::KyckrCode;
 pub use dev_server_options::DevServerOptions;
 pub use error_page_server::ErrorPageServer;
 pub use error_page_wait::ErrorPageWait;
@@ -79,7 +80,6 @@ pub use preview_server_options::PreviewServerOptions;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
-use dyckr::failure::diagnostic;
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
 use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project, ProjectDiscovery, WebCompiler};
@@ -137,6 +137,7 @@ use topic_tailer::TopicTailer;
 use watch_task::WatchTask;
 use watch_wait::WatchWait;
 use worker_runner::WorkerRunner;
+use yckr_core::failure::diagnostic;
 
 pub struct DevServer {
     listener: Option<TcpListener>,
@@ -412,7 +413,7 @@ impl DevServer {
             return Ok(());
         }
         Err(Failure::one(diagnostic(
-            1304,
+            KyckrCode::of(1304),
             format!(
                 "Cannot serve missing bundle directory {}.",
                 output_directory.display()
@@ -437,7 +438,7 @@ impl DevServer {
             .shutdown_until(Instant::now() + ServerRuntime::SHUTDOWN)
             .await;
         Err(Failure::one(diagnostic(
-            1303,
+            KyckrCode::of(1303),
             "Development server ownership was already consumed.",
             Some(String::from(
                 "Bind a new development server before serving.",
@@ -473,7 +474,7 @@ impl DevServer {
         match served {
             Some(Ok(())) | None => Ok(()),
             Some(Err(error)) => Err(Failure::one(diagnostic(
-                1303,
+                KyckrCode::of(1303),
                 format!("Development server stopped unexpectedly: {error}"),
                 Some(String::from(
                     "Restart the server and inspect the reported I/O error.",
@@ -542,7 +543,6 @@ mod tests {
         TopicFailure, TopicHub, TopicState, TopicStream, TopicTailer,
     };
     use crate::compiler::hex_digest;
-    use dyckr::failure::diagnostic;
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};
     use axum::body::{Body, Bytes, to_bytes};
@@ -558,6 +558,7 @@ mod tests {
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
     use tower_http::services::ServeDir;
+    use yckr_core::failure::diagnostic;
 
     fn topic_project(root: &Path) -> Arc<cap_std::fs::Dir> {
         Arc::new(
@@ -664,7 +665,7 @@ mod tests {
         assert_eq!(body.len(), 6821);
         assert_eq!(
             hex_digest(Sha256::digest(&body)),
-            "34e8cfaff35d657e684686421cddf4a69c2b231fd7b9fd6e0de7bb1e847d3f80"
+            "0bc65c3435c07205b7a9b2f55dc38b21878302493ff98b21796b129e39f3bd0a"
         );
     }
 
@@ -902,7 +903,7 @@ mod tests {
         );
         assert!(error.starts_with("event: topic-error\ndata: "));
         assert!(!error.starts_with("event: error\n"));
-        assert!(!error.contains("TY2107"));
+        assert!(!error.contains("KY2107"));
         let payload = error
             .lines()
             .find_map(|line| line.strip_prefix("data: "))
@@ -1332,7 +1333,7 @@ mod tests {
     #[test]
     fn invocation_failure_events_are_correlatable_and_redacted() {
         let failure = Failure::one(diagnostic(
-            2101,
+            crate::KyckrCode::of(2101),
             "secret-canary from process stderr",
             Some(String::from("secret-canary recovery detail")),
             None,
@@ -1347,7 +1348,7 @@ mod tests {
             assert!(event.contains(r#""event":"handler.invocation_failed""#));
             assert!(event.contains(&format!(r#""operation":"{operation}""#)));
             assert!(event.contains(r#""request_id":"0ABC123DEFG""#));
-            assert!(event.contains(r#""diagnostic_codes":["TY2101"]"#));
+            assert!(event.contains(r#""diagnostic_codes":["KY2101"]"#));
             assert!(!event.contains("runtime_family"));
             assert!(!event.contains("failure_kind"));
             assert!(!event.contains("secret-canary"));
@@ -1366,18 +1367,23 @@ mod tests {
         .expect("handler");
         let source =
             crate::handler::HandlerSource::discover(root.path(), relative).expect("source");
-        let request = tachyon_contracts::HandlerRequest::route(
+        let request = yckr_contracts::HandlerRequest::route(
             "0ABC123DEFG",
             "/items/{id}",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
-        let failure = Failure::one(diagnostic(2110, "secret-canary", None, None));
+        let failure = Failure::one(diagnostic(
+            crate::KyckrCode::of(2110),
+            "secret-canary",
+            None,
+            None,
+        ));
         let event = InvocationLog::handler_failure_event("handler", &request, &source, &failure);
         let event: serde_json::Value = serde_json::from_str(&event).expect("JSON event");
         assert_eq!(event["route"], "/items/{id}");
         assert_eq!(event["handler"], relative);
         assert_eq!(event["request_id"], "0ABC123DEFG");
-        assert_eq!(event["diagnostic_codes"][0], "TY2110");
+        assert_eq!(event["diagnostic_codes"][0], "KY2110");
         assert!(!event.to_string().contains("secret-canary"));
     }
 
@@ -1385,7 +1391,12 @@ mod tests {
     async fn invocation_failure_responses_are_correlatable_and_redacted() {
         for kind in ["Handler execution", "Middleware execution"] {
             let request_id = "0ABC123DEFG";
-            let failure = Failure::one(diagnostic(2104, "secret-canary", None, None));
+            let failure = Failure::one(diagnostic(
+                crate::KyckrCode::of(2104),
+                "secret-canary",
+                None,
+                None,
+            ));
             let response = ServerResponse::failure_answer(kind, request_id, &failure);
             assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
             let header = response
@@ -1406,7 +1417,7 @@ mod tests {
     #[test]
     fn missing_runtime_events_are_typed_and_never_disclose_runtime_paths() {
         let failure = Failure::one(diagnostic(
-            2112,
+            crate::KyckrCode::of(2112),
             "Required configured Yon JavaScript runtime was not found.",
             Some(String::from(
                 "Correct YON_JAVASCRIPT_RUNTIME or --javascript-runtime.",
@@ -1415,7 +1426,7 @@ mod tests {
         ));
         let event =
             InvocationLog::failure_event("handler", "0ABC123DEFG", Some("javascript"), &failure);
-        assert!(event.contains(r#""diagnostic_codes":["TY2112"]"#));
+        assert!(event.contains(r#""diagnostic_codes":["KY2112"]"#));
         assert!(event.contains(r#""runtime_family":"javascript""#));
         assert!(event.contains(r#""failure_kind":"not_found""#));
         assert!(!event.contains("YON_JAVASCRIPT_RUNTIME"));
@@ -1525,8 +1536,8 @@ mod tests {
         .await
         .expect_err("readiness fails before missing output is inspected");
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2112"), "{rendered}");
-        assert!(!rendered.contains("TY1304"), "{rendered}");
+        assert!(rendered.contains("KY2112"), "{rendered}");
+        assert!(!rendered.contains("KY1304"), "{rendered}");
         assert!(!rendered.contains(missing_runtime), "{rendered}");
 
         let (_static_root, static_project) = static_output_project();
@@ -1569,7 +1580,7 @@ mod tests {
         let unsafe_failure = DevServer::bind(root.path(), &unsafe_options)
             .await
             .expect_err("unsafe bind");
-        assert!(unsafe_failure.to_string().contains("TY1301"));
+        assert!(unsafe_failure.to_string().contains("KY1301"));
 
         write_page_project(root.path());
         let occupied = StandardTcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
@@ -1580,6 +1591,6 @@ mod tests {
         let occupied_failure = DevServer::bind(root.path(), &options)
             .await
             .expect_err("occupied");
-        assert!(occupied_failure.to_string().contains("TY1302"));
+        assert!(occupied_failure.to_string().contains("KY1302"));
     }
 }

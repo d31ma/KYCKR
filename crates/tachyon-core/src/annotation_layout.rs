@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::lua_source::LuaView;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 mod annotation_validation;
 mod authored_dom_guard;
@@ -123,7 +124,7 @@ pub(crate) fn validate_transformed(path: &Path, source: &str) -> Result<(), Fail
 }
 
 fn check_topics(path: &Path, source: &str) -> Result<(), Failure> {
-    if dyckr::topics::Topics::markers(source).is_empty() {
+    if yckr_core::topics::Topics::markers(source).is_empty() {
         return Ok(());
     }
     let extension = path
@@ -158,7 +159,7 @@ pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<()
         let portable = path.to_string_lossy().replace('\\', "/");
         if let Some(message) = crate::behavior::RenamedAnnotation::message(name) {
             return Err(Failure::one(diagnostic(
-                1308,
+                KyckrCode::of(1308),
                 message,
                 Some(String::from(
                     "Tachyon annotations have plain English names (ADR 0047). `ty migrate fix --write` renames them in every language.",
@@ -168,7 +169,7 @@ pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<()
         }
         if let Some(message) = crate::behavior::RoutingRename::message(name) {
             return Err(Failure::one(diagnostic(
-                1308,
+                KyckrCode::of(1308),
                 message,
                 Some(String::from(
                     "Routes and HTTP clients use annotation names close to Spring, and each one is explained in plain words (ADR 0048). `ty migrate fix --write` converts the old forms in every language.",
@@ -212,7 +213,7 @@ impl RenamedFolder {
         };
         let portable = path.to_string_lossy().replace('\\', "/");
         Err(Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             format!(
                 "'{portable}' is inside {realm}/{folder}, which was renamed to {realm}/{new_folder}"
             ),
@@ -265,7 +266,7 @@ impl RetiredRoutes {
 
     fn failure(portable: &str, message: String, help: &str) -> Failure {
         Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             Some(String::from(help)),
             source_span(portable, 0, 0),
@@ -282,7 +283,7 @@ pub(crate) fn reject_reserved_folder(path: &Path) -> Result<(), Failure> {
     }
     let portable = path.to_string_lossy().replace('\\', "/");
     Err(Failure::one(diagnostic(
-        1310,
+        KyckrCode::of(1310),
         format!(
             "'{portable}' is inside server/gateways, which Tachyon reserves for generated gateway units"
         ),
@@ -490,7 +491,7 @@ impl<'a> Input<'a> {
         }
         typed_members::TypedMembers::check(path, source)?;
         check_topics(path, source)?;
-        let blanked = dyckr::topics::Topics::blanked(source);
+        let blanked = yckr_core::topics::Topics::blanked(source);
         let source = &blanked;
         if is_error_source(path) {
             crate::yon_cpp::CppYonErrorTypes::either(
@@ -526,7 +527,7 @@ impl<'a> Input<'a> {
     fn failure(&self, at: usize, message: impl Into<String>, help: impl Into<String>) -> Failure {
         let path = self.path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             Some(help.into()),
             source_span(&path, at, (at + 1).min(self.source.len())),
@@ -1019,7 +1020,7 @@ fn quoted_end(bytes: &[u8], start: usize) -> usize {
 mod tests {
     use super::{behaviour_types, declaration_names, validate};
     use std::path::{Path, PathBuf};
-    use tachyon_diagnostics::Diagnostic;
+    use yckr_diagnostics::Diagnostic;
 
     fn assert_valid(path: &str, source: &str) {
         validate(Path::new(path), source).unwrap_or_else(|error| panic!("{path}: {error}"));

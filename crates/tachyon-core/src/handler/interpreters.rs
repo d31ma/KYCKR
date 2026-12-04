@@ -2,12 +2,13 @@ mod raw_configuration;
 mod raw_worker;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use raw_configuration::RawConfiguration;
 use raw_worker::RawWorker;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Workers {
@@ -136,7 +137,7 @@ impl Workers {
     fn config_failure(message: &str) -> Failure {
         let config_path = Self::CONFIG_PATH;
         Failure::one(diagnostic(
-            1502,
+            KyckrCode::of(1502),
             format!("{config_path} is invalid. {message}"),
             Some(String::from(
                 "Keep only bounded worker schedules here. Yon runs its eight owned languages; \
@@ -170,7 +171,7 @@ mod tests {
         .expect("configuration");
         let error = Workers::discover(root.path()).expect_err("removed interpreter field");
         let rendered = error.to_string();
-        assert!(rendered.contains("TY1502"), "{rendered}");
+        assert!(rendered.contains("KY1502"), "{rendered}");
         assert!(rendered.contains("relay("), "{rendered}");
     }
 
@@ -206,7 +207,7 @@ mod tests {
             let root = tempfile::tempdir().expect("root");
             fs::write(root.path().join(".tachyonrc"), source).expect("configuration");
             let error = Workers::discover(root.path()).expect_err(source);
-            assert!(error.to_string().contains("TY1502"), "{source}: {error}");
+            assert!(error.to_string().contains("KY1502"), "{source}: {error}");
         }
     }
 }

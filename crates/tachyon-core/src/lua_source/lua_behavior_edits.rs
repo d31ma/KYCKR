@@ -1,8 +1,8 @@
 use super::LuaSource;
 use crate::behavior::{LuaBehaviorMethod, LuaBehaviorPlan};
-use dyckr::sorted_json::SortedJson;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct LuaBehaviorEdits<'p> {
     plan: &'p LuaBehaviorPlan,

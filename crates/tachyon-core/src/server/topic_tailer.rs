@@ -1,11 +1,11 @@
 use super::{TopicFailure, TopicFiles, TopicHub, TopicState};
-use dyckr::sorted_json::SortedJson;
 use futures_util::future::OptionFuture;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt as _, BufReader};
 use tokio::task::JoinError;
 use tokio_util::sync::CancellationToken;
+use yckr_core::sorted_json::SortedJson;
 
 type BlockingTopicOpen = Result<Result<Option<std::fs::File>, String>, JoinError>;
 

@@ -1,4 +1,4 @@
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct BrowserApiBridge;
 
@@ -116,7 +116,7 @@ impl BrowserApiBridge {
 #[cfg(test)]
 mod tests {
     use super::BrowserApiBridge;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn every_target_lists_only_known_browser_apis_once() {

@@ -14,7 +14,7 @@ impl DomGuardFixture {
             .err()
             .unwrap_or_else(|| panic!("accepted {source}"));
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1364");
+        assert_eq!(diagnostic.code.to_string(), "KY1364");
         let span = &diagnostic.spans[0];
         assert_eq!(span.file, path);
         let start =

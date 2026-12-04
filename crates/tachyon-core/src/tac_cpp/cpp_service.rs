@@ -4,12 +4,12 @@ use super::{
     CppStore,
 };
 use crate::Failure;
-use dyckr::realm::Realm;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::realm::Realm;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppService {
     pub(crate) file: CppFile,

@@ -1,6 +1,6 @@
 use crate::compiler::TypeScriptCompiler;
-use dyckr::program_probe::ProgramProbe;
 use std::path::{Path, PathBuf};
+use yckr_core::program_probe::ProgramProbe;
 
 pub(crate) struct RequiredToolchain;
 

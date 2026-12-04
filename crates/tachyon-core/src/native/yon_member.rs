@@ -101,7 +101,7 @@ impl YonMember {
     }
 
     fn check_name(name: &str) -> Result<(), Failure> {
-        dyckr::remote_origin::RemoteOrigin::is_name(name)
+        yckr_core::remote_origin::RemoteOrigin::is_name(name)
             .then_some(())
             .ok_or_else(|| config_failure(Self::NAME_MESSAGE))
     }
@@ -214,7 +214,7 @@ mod tests {
             "tachyon-app://bundle",
         ] {
             let text = checked(origin).expect_err(origin).to_string();
-            assert!(text.contains("TY1601"), "{text}");
+            assert!(text.contains("KY1601"), "{text}");
             assert!(text.contains("tac.yon.origin"), "{text}");
         }
     }
@@ -292,7 +292,7 @@ mod tests {
             ),
         ] {
             let text = named(origins, hosts).expect_err(origins).to_string();
-            assert!(text.contains("TY1601"), "{text}");
+            assert!(text.contains("KY1601"), "{text}");
             assert!(text.contains(expected), "{origins}: {text}");
         }
     }

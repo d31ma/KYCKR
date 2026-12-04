@@ -3,9 +3,9 @@ use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
 use super::{Edit, Method, Module, Type, render};
 use crate::go_source::GoFile;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::sorted_json::SortedJson;
 
 struct GoNames;
 
@@ -1030,7 +1030,7 @@ mod tests {
         )
         .expect_err("typed parameter");
         let message = failure.to_string();
-        assert!(message.contains("TY1312"), "{message}");
+        assert!(message.contains("KY1312"), "{message}");
         assert!(
             message.contains("must take BehaviorValue parameters"),
             "{message}"

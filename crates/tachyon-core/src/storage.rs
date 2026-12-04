@@ -15,6 +15,7 @@ mod store_operation;
 #[cfg(not(feature = "storage-redis"))]
 mod unbuilt_redis_store;
 
+use crate::KyckrCode;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -22,7 +23,6 @@ use serde_json::Value;
 use tokio::sync::Semaphore;
 
 use crate::Failure;
-use dyckr::failure::diagnostic;
 pub(crate) use busy_clock::BusyClock;
 use drivers::SqlStore;
 use fylo::FyloStore;
@@ -35,6 +35,7 @@ pub(crate) use store_call_log::StoreCallLog;
 pub(crate) use store_operation::StoreOperation;
 #[cfg(not(feature = "storage-redis"))]
 use unbuilt_redis_store::UnbuiltRedisStore as RedisStore;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct ManagedStorage {
     sql: Option<SqlStore>,
@@ -339,7 +340,7 @@ impl ManagedStorage {
 }
 
 fn failure(message: &'static str) -> Failure {
-    Failure::one(diagnostic(2160, message, None, None))
+    Failure::one(diagnostic(KyckrCode::of(2160), message, None, None))
 }
 
 fn check_size(value: &Value) -> Result<(), Failure> {

@@ -90,7 +90,6 @@ pub(crate) use cpp_model::CppModel;
 pub(crate) use cpp_parameter::CppParameter;
 pub(crate) use cpp_prelude::CppPrelude;
 pub(crate) use cpp_program::CppProgram;
-pub(crate) use dyckr::cpp_raw_text::CppRawText;
 pub(crate) use cpp_remote::CppRemote;
 pub(crate) use cpp_roles::CppRoles;
 pub(crate) use cpp_service::CppService;

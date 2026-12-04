@@ -1,7 +1,7 @@
 use super::{Input, Registration};
 use crate::Failure;
-use dyckr::event_method::{EventMethod, EventParameter};
 use std::path::Path;
+use yckr_core::event_method::{EventMethod, EventParameter};
 
 pub(crate) fn event_target(
     path: &Path,
@@ -15,7 +15,7 @@ pub(crate) fn event_target(
         source,
         code: code.to_owned(),
     };
-    let language = dyckr::groovy_source::GroovySource::syntax(
+    let language = yckr_core::groovy_source::GroovySource::syntax(
         path.extension()
             .and_then(|value| value.to_str())
             .unwrap_or(""),
@@ -57,7 +57,7 @@ fn field_target(
     let declaration = super::without_instance_field_modifiers(input, at, "Resource", declaration)?;
     let text_before_type = declaration.split(':').next().unwrap_or("");
     let name = text_before_type.trim().trim_end_matches(['!', '?']);
-    if !dyckr::identifier::identifier(name) || declaration.contains(['=', '(', ')']) {
+    if !yckr_core::identifier::identifier(name) || declaration.contains(['=', '(', ')']) {
         return Err(input.failure(
             at,
             "Resource requires an uninitialized named instance field",
@@ -90,7 +90,7 @@ fn method_target(
     let mut parameters = Vec::new();
     for parameter in super::polyglot::split_parameters(parameter_source) {
         let (name, type_source) = parameter.split_once(':').unwrap_or((parameter, ""));
-        if !dyckr::identifier::identifier(name.trim()) || parameter.contains('=') {
+        if !yckr_core::identifier::identifier(name.trim()) || parameter.contains('=') {
             return Err(input.failure(at, "Event methods require simple positional parameters"));
         }
         parameters.push(EventParameter {

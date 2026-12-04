@@ -8,10 +8,10 @@ use axum::http::{Request, Response};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
-use tachyon_contracts::{HotUpdate, HotUpdateKind};
 use tokio::io::DuplexStream;
 use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::{HotUpdate, HotUpdateKind};
 
 #[derive(Clone, Debug)]
 pub(in crate::server) struct HotUpdateHub {
@@ -183,11 +183,11 @@ impl HotUpdateHub {
         build_id: Option<String>,
         paths: Vec<String>,
         boundaries: Vec<String>,
-        diagnostics: Option<tachyon_diagnostics::DiagnosticReport>,
+        diagnostics: Option<yckr_diagnostics::DiagnosticReport>,
     ) {
         self.remember_build_id(build_id.as_ref());
         let sequence = self.sequence.fetch_add(1, Ordering::AcqRel) + 1;
-        let update = HotUpdate::v1(
+        let update = HotUpdate::v2(
             sequence,
             kind,
             build_id.or_else(|| self.build_id()),
@@ -240,7 +240,7 @@ impl HotUpdateHub {
         if sequence == 0 {
             return None;
         }
-        let update = HotUpdate::v1(
+        let update = HotUpdate::v2(
             sequence,
             HotUpdateKind::Reload,
             self.build_id(),

@@ -1,9 +1,10 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
+use crate::KyckrCode;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 mod model_metadata;
 pub(crate) use model_metadata::ModelMetadata;
 
@@ -236,7 +237,7 @@ impl ModelSources {
 
     fn groovy_program(&self, program: &str) -> String {
         let (header, program, bodies) = self.java_parts(program);
-        let program = dyckr::groovy_source::GroovySource::before_java_part(&program, &bodies);
+        let program = yckr_core::groovy_source::GroovySource::before_java_part(&program, &bodies);
         format!("{header}{program}")
     }
 
@@ -329,9 +330,9 @@ impl FolderReader<'_> {
         }
         let source = String::from_utf8(bytes)
             .map_err(|_| read_failure(relative, "a models file must be UTF-8"))?;
-        let source = dyckr::without_bom::without_bom(&source).to_owned();
+        let source = yckr_core::without_bom::without_bom(&source).to_owned();
         crate::annotation_layout::validate(relative, &source)?;
-        let source = dyckr::topics::Topics::blanked(&source);
+        let source = yckr_core::topics::Topics::blanked(&source);
         let schema = crate::behavior::ModelSchema::plain(relative, &source)?;
         crate::behavior::ModelSchema::require_realm(relative, &source, schema.is_some())?;
         let marked = schema.is_some();
@@ -360,7 +361,7 @@ impl FolderReader<'_> {
 fn read_failure(relative: &Path, detail: &str) -> Failure {
     let portable = relative.to_string_lossy().replace('\\', "/");
     Failure::one(diagnostic(
-        1310,
+        KyckrCode::of(1310),
         format!("Cannot add the models file '{portable}': {detail}"),
         Some(String::from(
             "A models folder holds small data-type files; see docs/adr/0043-models-hold-data-types.md.",

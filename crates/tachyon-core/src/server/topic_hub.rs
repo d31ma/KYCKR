@@ -1,6 +1,6 @@
 use super::{ProducerTasks, ServerRuntime, TopicAdmission, TopicFiles, TopicState, TopicTailer};
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::TopicFolder;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone)]
 pub(in crate::server) struct TopicHub {
@@ -66,7 +67,7 @@ impl TopicHub {
         )
         .map_err(|message| {
             Failure::one(diagnostic(
-                1303,
+                KyckrCode::of(1303),
                 message,
                 Some(String::from(
                     "Keep the topic log folder (topics.directory, data/topics unless set) a regular folder that no symbolic link leads out of the project.",

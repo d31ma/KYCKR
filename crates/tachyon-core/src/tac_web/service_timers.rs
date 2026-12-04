@@ -1,13 +1,13 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventModule, EventTimer};
-use dyckr::failure::diagnostic;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMember};
 use serde_json::{Value, json};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct ServiceTimers;
 
@@ -117,6 +117,11 @@ impl ServiceTimers {
             "{}: the service source cannot be read: {error}",
             path.display()
         );
-        Failure::one(diagnostic(Self::UNREADABLE_SOURCE, &message, None, None))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::UNREADABLE_SOURCE),
+            &message,
+            None,
+            None,
+        ))
     }
 }

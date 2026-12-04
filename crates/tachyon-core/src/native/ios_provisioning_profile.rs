@@ -261,7 +261,7 @@ mod tests {
             .check(&signing("Z9Y8X7W6V5"), "dev.tachyon.catalog", false)
             .expect_err("other team")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("belongs to team 'A1B2C3D4E5'"), "{text}");
 
         let text = development
@@ -336,7 +336,7 @@ mod tests {
             .require_associated_domains(true)
             .expect_err("no capability")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("no Associated Domains capability"), "{text}");
 
         let with = IosProvisioningProfile::from_plist(profile("A1B2C3D4E5.*", true, true).replace(

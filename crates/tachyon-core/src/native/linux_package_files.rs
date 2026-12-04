@@ -1,7 +1,7 @@
 use super::config::NativeApplication;
 use super::host::xml_escape;
 use super::linux_package_names::LinuxPackageNames;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct LinuxPackageFiles;
 

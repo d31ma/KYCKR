@@ -1,9 +1,10 @@
 use super::RoleFiles;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+use yckr_core::failure::diagnostic;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct RecordedCalls {
@@ -108,7 +109,7 @@ impl RecordedCalls {
 
     fn write_failure(path: &Path, error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            Self::WRITE_FAILURE,
+            KyckrCode::of(Self::WRITE_FAILURE),
             format!(
                 "Cannot write the recorded test calls to {}: {error}",
                 path.display()

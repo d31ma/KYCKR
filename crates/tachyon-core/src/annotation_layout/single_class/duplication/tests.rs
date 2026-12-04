@@ -3,7 +3,7 @@
 use super::DuplicationCheck;
 use super::RuleSwitch;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 fn javascript_service(name: &str, subject: &str, value: &str) -> String {
     let lines = (0..10)
@@ -338,7 +338,7 @@ fn discovery_refuses_duplicated_code_until_the_realm_opts_out() {
         "client/services/ItemService.js",
         &javascript_service("ItemService", "item", "b"),
     );
-    let refused = crate::ProjectDiscovery::discover(root.path()).expect_err("TY1315");
+    let refused = crate::ProjectDiscovery::discover(root.path()).expect_err("KY1315");
     assert!(
         refused
             .diagnostics()

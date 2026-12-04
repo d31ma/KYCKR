@@ -78,7 +78,7 @@ RUN case "$(dpkg --print-architecture)" in arm64) bun_arch=aarch64 ;; *) bun_arc
  && bun --version
 
 # Node.js from nodejs.org, the version the CI workflows set up: Yon runs JavaScript handlers with Node.js only from
-# 24.5 (TY2101), and Debian trixie's nodejs is 20.
+# 24.5 (KY2101), and Debian trixie's nodejs is 20.
 ARG NODE_VERSION=24.22.2
 ARG NODE_SHA256_ARM64=eb187837a2230d4047161ac0be008584e16b46f726e9c9490ee35dc6b17d9ba8
 ARG NODE_SHA256_X64=48cc0e21e048790e54c0cf5749c2725005313d652651c40b7a21feb9697aaf75

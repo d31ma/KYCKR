@@ -1,10 +1,10 @@
 use super::{Field, Input, Method, Type};
 use crate::Failure;
 use crate::model_sources::{ModelMetadata, ModelSources};
-use crate::route_types::{TypeText};
-use dyckr::shape::Shape;
+use crate::route_types::TypeText;
 use serde_json::{Value, json};
 use std::path::Path;
+use yckr_core::shape::Shape;
 
 pub(crate) struct PythonMembers;
 

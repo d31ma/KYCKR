@@ -4,10 +4,10 @@ use super::edits::TextEdit;
 use super::markers::{Marker, MarkerLine};
 use super::scan::SourceText;
 use crate::route_types::{ModelTable, TypeText};
-use dyckr::shape::Shape;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::Path;
+use yckr_core::shape::Shape;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct EventConversion<'a> {
     relative: &'a str,

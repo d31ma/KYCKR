@@ -318,7 +318,7 @@ fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepar
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let mask = crate::lexical::code_mask(language, source);
-    let language = dyckr::groovy_source::GroovySource::syntax(language);
+    let language = yckr_core::groovy_source::GroovySource::syntax(language);
     let mut input = Input {
         path,
         source,
@@ -383,10 +383,11 @@ fn python_plain(input: &Input<'_>, language: &str) -> Option<(String, String)> {
     if language != "py" {
         return None;
     }
-    let found =
-        dyckr::python_parameters::PythonAnnotated::markers(&input.code, input.source, |written| {
-            python_marker(written).is_some()
-        });
+    let found = yckr_core::python_parameters::PythonAnnotated::markers(
+        &input.code,
+        input.source,
+        |written| python_marker(written).is_some(),
+    );
     if found.markers.is_empty() {
         return None;
     }
@@ -659,7 +660,7 @@ impl HelperRole {
             .and_then(|value| value.to_str())
             .unwrap_or("");
         let mask = crate::lexical::code_mask(language, source);
-        let language = dyckr::groovy_source::GroovySource::syntax(language);
+        let language = yckr_core::groovy_source::GroovySource::syntax(language);
         let input = Input {
             path,
             source,
@@ -729,7 +730,7 @@ pub(super) fn gateway_policies(path: &Path, source: &str) -> Result<Vec<Value>, 
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let mask = crate::lexical::code_mask(language, source);
-    let language = dyckr::groovy_source::GroovySource::syntax(language);
+    let language = yckr_core::groovy_source::GroovySource::syntax(language);
     let input = Input {
         path,
         source,
@@ -763,7 +764,7 @@ pub(super) fn target_signatures(
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let mask = crate::lexical::code_mask(language, source);
-    let language = dyckr::groovy_source::GroovySource::syntax(language);
+    let language = yckr_core::groovy_source::GroovySource::syntax(language);
     let input = Input {
         path,
         source,
@@ -1196,7 +1197,7 @@ fn qualify_field(
     name: String,
 ) -> Result<(), Failure> {
     let provider = marker.arguments.trim().trim_matches(['"', '\'']).trim();
-    if !dyckr::identifier::identifier(provider) {
+    if !yckr_core::identifier::identifier(provider) {
         return Err(input.failure(marker.span.start, "Named names one provider type"));
     }
     let qualifiers = ty
@@ -1308,7 +1309,7 @@ fn normalized_marker_name(qualified: &str) -> String {
 }
 
 fn known_marker(name: &str) -> Option<&'static &'static str> {
-    dyckr::framework_marker::MARKER_NAMES
+    yckr_core::framework_marker::MARKER_NAMES
         .iter()
         .find(|marker| marker.to_ascii_lowercase() == name)
 }
@@ -1354,10 +1355,11 @@ pub(super) fn annotations(
 }
 
 fn python_annotated(input: &Input<'_>) -> Vec<Marker> {
-    let found =
-        dyckr::python_parameters::PythonAnnotated::markers(&input.code, input.source, |written| {
-            python_marker(written).is_some()
-        });
+    let found = yckr_core::python_parameters::PythonAnnotated::markers(
+        &input.code,
+        input.source,
+        |written| python_marker(written).is_some(),
+    );
     found
         .markers
         .into_iter()
@@ -1835,7 +1837,7 @@ fn declarations_with_runtime(
         if skip_runtime && is_reserved_type_name(name) {
             continue;
         }
-        if !dyckr::identifier::identifier(name) || is_reserved_type_name(name) {
+        if !yckr_core::identifier::identifier(name) || is_reserved_type_name(name) {
             return Err(input.failure(at, "Behavior type requires a safe explicit name outside the reserved Behavior API namespace"));
         }
         let ty = parse_type(input, language, declaration, at, word, name)?;
@@ -2000,7 +2002,7 @@ pub(super) fn event_field(
     input: &Input<'_>,
     language: &str,
     at: usize,
-) -> Result<dyckr::event_method::EventMethod, Failure> {
+) -> Result<yckr_core::event_method::EventMethod, Failure> {
     let types = declarations_with_runtime(input, language, true)?;
     let owner = innermost_type(&types, at)
         .ok_or_else(|| input.failure(at, "Resource requires a named class instance field"))?;
@@ -2018,10 +2020,10 @@ pub(super) fn event_field(
     let Some((name, _)) = declaration_pair(language, declaration) else {
         return Err(input.failure(at, field_error));
     };
-    if !dyckr::identifier::identifier(name) {
+    if !yckr_core::identifier::identifier(name) {
         return Err(input.failure(at, field_error));
     }
-    Ok(dyckr::event_method::EventMethod {
+    Ok(yckr_core::event_method::EventMethod {
         owner: types[owner].name.clone(),
         name: name.to_owned(),
         parameters: Vec::new(),
@@ -2036,7 +2038,7 @@ pub(super) fn event_target(
     input: &Input<'_>,
     language: &str,
     at: usize,
-) -> Result<dyckr::event_method::EventMethod, Failure> {
+) -> Result<yckr_core::event_method::EventMethod, Failure> {
     let types = declarations_with_runtime(input, language, true)?;
     let owner = method_owner(input, language, &types, at).ok_or_else(|| {
         input.failure(
@@ -2050,12 +2052,12 @@ pub(super) fn event_target(
     }
     let mut parameters = Vec::new();
     for parameter in method.parameters {
-        parameters.push(dyckr::event_method::EventParameter {
+        parameters.push(yckr_core::event_method::EventParameter {
             name: parameter.name,
             type_source: parameter.type_source,
         });
     }
-    Ok(dyckr::event_method::EventMethod {
+    Ok(yckr_core::event_method::EventMethod {
         owner: types[owner].name.clone(),
         name: method.name,
         parameters,
@@ -2094,7 +2096,7 @@ fn test_cases(input: &Input<'_>, language: &str, ty: &Type) -> Vec<String> {
     let indent = minimum_indentation(&input.code[body.clone()]);
     let mut names = Vec::new();
     for (at, word) in tokens(&input.code[body.clone()]) {
-        if !word.starts_with("test") || !dyckr::identifier::identifier(word) {
+        if !word.starts_with("test") || !yckr_core::identifier::identifier(word) {
             continue;
         }
         let name_end = body.start + at + word.len();
@@ -2157,7 +2159,7 @@ fn field_delimiter(language: &str) -> char {
 
 fn fields(input: &Input<'_>, language: &str, body: Range<usize>) -> Vec<Field> {
     let mut result = Vec::new();
-    let delimiter = if dyckr::groovy_source::GroovySource::is_groovy(input.path) {
+    let delimiter = if yckr_core::groovy_source::GroovySource::is_groovy(input.path) {
         '\n'
     } else {
         field_delimiter(language)
@@ -2211,7 +2213,7 @@ fn parse_field(language: &str, source: &str) -> Option<Field> {
         None => (text.trim(), None),
     };
     let (name, type_source) = declaration_pair(language, declaration)?;
-    if !dyckr::identifier::identifier(name) {
+    if !yckr_core::identifier::identifier(name) {
         return None;
     }
     let is_static = declaration
@@ -2467,7 +2469,7 @@ fn parse_method(
     let prefix = input.code[at..open].trim();
     let words = prefix.split_whitespace().collect::<Vec<_>>();
     let name = words.last().copied().unwrap_or("");
-    if !dyckr::identifier::identifier(name) || prefix.contains(['\n', ';', '{', '}']) {
+    if !yckr_core::identifier::identifier(name) || prefix.contains(['\n', ';', '{', '}']) {
         return Err(input.failure(at, "Behavior methods must be named concrete declarations"));
     }
     let (body, declared) = method_body(input, language, at, close, ty)?;
@@ -2647,7 +2649,7 @@ fn method_parameters(
                 "Behavior parameters require explicit names and native types",
             ));
         };
-        if !dyckr::identifier::identifier(name) {
+        if !yckr_core::identifier::identifier(name) {
             return Err(input.failure(at, "Invalid behavior parameter name"));
         }
         if is_reserved_parameter(language, name) {
@@ -2677,7 +2679,7 @@ fn validate_type(input: &Input<'_>, language: &str, ty: &Type) -> Result<(), Fai
         return Err(input.failure(ty.declaration, "Entity and Table must be declared together"));
     }
     if let Some(table) = &ty.table
-        && !dyckr::identifier::identifier(table)
+        && !yckr_core::identifier::identifier(table)
     {
         return Err(input.failure(ty.declaration, "Table requires a bounded identifier"));
     }

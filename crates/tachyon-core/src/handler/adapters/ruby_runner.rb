@@ -665,7 +665,7 @@ class YonRunnerJson
   end
 
   def self.failure_payload(envelope, message)
-    JSON.generate(YonRunnerFailures.build(envelope["request_id"], "TY2203", message))
+    JSON.generate(YonRunnerFailures.build(envelope["request_id"], "KY2203", message))
   end
 
   def self.parse(payload)
@@ -680,7 +680,7 @@ end
 class YonRunnerFailures
   def self.build(request_id, code, message, status = 500)
     {
-      "protocol_version" => 1,
+      "protocol_version" => 2,
       "kind" => "response",
       "request_id" => request_id,
       "status" => status,
@@ -699,12 +699,12 @@ class YonRunnerFailures
   def self.for_error(request_id, error)
     broken = violations(error)
     return rejected(request_id, broken) unless broken.nil?
-    return build(request_id, "TY2203", error.message) if shape_error?(error)
-    build(request_id, "TY2201", error.message)
+    return build(request_id, "KY2203", error.message) if shape_error?(error)
+    build(request_id, "KY2201", error.message)
   end
 
   def self.rejected(request_id, violations)
-    response = build(request_id, "TY2205", YonRunnerLimits::CHECK_REJECTED, YonRunnerLimits::CHECK_REJECTED_STATUS)
+    response = build(request_id, "KY2205", YonRunnerLimits::CHECK_REJECTED, YonRunnerLimits::CHECK_REJECTED_STATUS)
     response["error"]["violations"] = violations
     response
   end
@@ -917,7 +917,7 @@ class YonRunnerResponses
   end
 
   def self.envelope(request_id, status, headers)
-    { "protocol_version" => 1, "kind" => "response", "request_id" => request_id, "status" => status, "headers" => headers }
+    { "protocol_version" => 2, "kind" => "response", "request_id" => request_id, "status" => status, "headers" => headers }
   end
 
   def self.headers(raw_headers)
@@ -1048,7 +1048,7 @@ class YonRunnerInvocation
     return deliver(handler, request) if request["operation"] == "event.deliver"
     name = request["method"].to_s
     unless public_class_method?(handler, name)
-      return YonRunnerFailures.build(request["request_id"], "TY2202", "Handler does not define self.#{name}().", 405)
+      return YonRunnerFailures.build(request["request_id"], "KY2202", "Handler does not define self.#{name}().", 405)
     end
     argument = handler.const_defined?(:YON_FRAMES, false) ? request : YonHttp.request(request)
     result = call(handler, name, argument)
@@ -1058,7 +1058,7 @@ class YonRunnerInvocation
 
   def self.deliver(handler, request)
     unless public_class_method?(handler, "yon_deliver")
-      return YonRunnerFailures.build(request["request_id"], "TY2202", "Handler has no topic listeners.", 404)
+      return YonRunnerFailures.build(request["request_id"], "KY2202", "Handler has no topic listeners.", 404)
     end
     handler.yon_deliver(JSON.parse(request.dig("body", "data") || "{}"))
     YonRunnerResponses.for_result(request["request_id"], nil)
@@ -1068,13 +1068,13 @@ class YonRunnerInvocation
     passed = [204, {}, []]
     return YonRunnerResponses.for_result(request["request_id"], passed) unless phase_present?(handler, phase)
     unless public_class_method?(handler, phase)
-      return YonRunnerFailures.build(request["request_id"], "TY2202", "Middleware does not define self.#{phase}().")
+      return YonRunnerFailures.build(request["request_id"], "KY2202", "Middleware does not define self.#{phase}().")
     end
     result = call(handler, phase, YonHttp.request(request)) || passed
     return YonRunnerResponses.for_result(request["request_id"], result) if YonHttp.answer?(result)
 
     message = "Middleware #{phase}() must return #{YonHttp::ANSWER_ADVICE}, or nil to let the request pass."
-    YonRunnerFailures.build(request["request_id"], "TY2201", message)
+    YonRunnerFailures.build(request["request_id"], "KY2201", message)
   end
 
   def self.call(handler, name, request)
@@ -1098,24 +1098,24 @@ class YonRunnerInvocation
     begin
       events.each { |event| write_event(request_id, event) }
     rescue Exception
-      YonRunnerFrames.write(YonRunnerFailures.build(request_id, "TY2204", "The handler stream failed."))
+      YonRunnerFrames.write(YonRunnerFailures.build(request_id, "KY2204", "The handler stream failed."))
       exit!(0)
     end
     exit!(0) unless YonRunner.warm?
-    { "protocol_version" => 1, "kind" => "end", "request_id" => request_id }
+    { "protocol_version" => 2, "kind" => "end", "request_id" => request_id }
   end
 
   def self.write_event(request_id, event)
     data = YonRunnerJson.value(YonModels.plain(event))
     body = { "encoding" => "utf8", "data" => data }
-    envelope = { "protocol_version" => 1, "kind" => "event", "request_id" => request_id, "body" => body }
+    envelope = { "protocol_version" => 2, "kind" => "event", "request_id" => request_id, "body" => body }
     payload = JSON.generate(envelope, strict: true)
     oversized_event(request_id) if payload.bytesize > YonRunnerLimits::MAX_FRAME_BYTES
     YonRunnerFrames.write_payload(payload)
   end
 
   def self.oversized_event(request_id)
-    YonRunnerFrames.write(YonRunnerFailures.build(request_id, "TY2203", YonRunnerLimits::EVENT_TOO_LARGE))
+    YonRunnerFrames.write(YonRunnerFailures.build(request_id, "KY2203", YonRunnerLimits::EVENT_TOO_LARGE))
     exit!(0)
   end
 end
@@ -1191,7 +1191,7 @@ class SocketSession
   end
 
   def write(frame)
-    YonRunnerFrames.write({ "protocol_version" => 1, "request_id" => @id }.merge(frame))
+    YonRunnerFrames.write({ "protocol_version" => 2, "request_id" => @id }.merge(frame))
   end
 end
 
@@ -1272,7 +1272,7 @@ class YonRunner
 
   def self.request?(envelope)
     return false unless envelope.is_a?(Hash)
-    return false unless envelope["protocol_version"] == 1 && envelope["kind"] == "request"
+    return false unless envelope["protocol_version"] == 2 && envelope["kind"] == "request"
     envelope["request_id"].is_a?(String)
   end
 
@@ -1290,7 +1290,7 @@ class YonRunner
   def self.load_handler(arguments, relay_program, deadline, request)
     YonRunnerLoader.entry(arguments[0], arguments[1], relay_program, deadline, class_name(request))
   rescue Exception => error
-    finish(YonRunnerFailures.build(request["request_id"], "TY2201", error.message))
+    finish(YonRunnerFailures.build(request["request_id"], "KY2201", error.message))
     nil
   end
 
@@ -1302,7 +1302,7 @@ class YonRunner
         return
       end
       next unless cancel_requested?(request_id)
-      YonRunnerFrames.write(YonRunnerFailures.build(request_id, "TY2111", "Handler invocation was cancelled.", 499))
+      YonRunnerFrames.write(YonRunnerFailures.build(request_id, "KY2111", "Handler invocation was cancelled.", 499))
       exit!(0)
     end
   end
@@ -1348,7 +1348,7 @@ class YonRunner
 
   def self.serve_warm(arguments, environment)
     handlers = {}
-    YonRunnerFrames.write({ "protocol_version" => 1, "kind" => "ready" })
+    YonRunnerFrames.write({ "protocol_version" => 2, "kind" => "ready" })
     loop do
       request = @incoming.pop
       exit!(0) if request == :closed

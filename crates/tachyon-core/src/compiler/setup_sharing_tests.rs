@@ -2,8 +2,8 @@
 
 use super::setup_sharing::SetupSharing;
 use super::{BuildOptions, WebCompiler};
-use dyckr::one_test_per_case;
 use std::path::Path;
+use yckr_core::one_test_per_case;
 
 #[test]
 fn one_setup_text_moves_out_of_every_service_module() {
@@ -207,11 +207,11 @@ impl SetupModuleFixture {
 
     async fn invoke(root: &Path, language: &SharedSetup) {
         Self::write(root, "dist/package.json", "{\"type\":\"module\"}");
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command
             .args(["--input-type=module", "--eval", &Self::driver(language)])
             .current_dir(root.join("dist"));
-        let output = dyckr::node_driver::NodeDriver::run_within(
+        let output = yckr_core::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_secs(30),
         )

@@ -60,7 +60,7 @@ fn a_javascript_overload_is_renamed_and_a_dispatcher_picks_it_by_argument_count(
 #[test]
 fn a_javascript_method_whose_argument_counts_overlap_its_base_is_refused() {
     let refusal = Dispatch::refusal("js", (Dispatch::JS_SERVICE, Dispatch::JS_OVERLAP));
-    assert!(refusal.contains("TY1374"), "{refusal}");
+    assert!(refusal.contains("KY1374"), "{refusal}");
     assert!(
         refusal.contains("TaxDelegate.rate takes 1 to 2 arguments and TaxService.rate takes 1, so a call could match both."),
         "{refusal}"
@@ -128,7 +128,7 @@ fn a_php_dispatcher_counts_its_arguments() {
 #[test]
 fn a_ruby_rest_parameter_overlaps_every_longer_call() {
     let refusal = Dispatch::refusal("rb", (Dispatch::RUBY_SERVICE, Dispatch::RUBY_REST));
-    assert!(refusal.contains("TY1374"), "{refusal}");
+    assert!(refusal.contains("KY1374"), "{refusal}");
     assert!(
         refusal.contains("TaxDelegate.rate takes 1 or more arguments and TaxService.rate takes 1"),
         "{refusal}"

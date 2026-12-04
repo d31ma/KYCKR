@@ -25,7 +25,7 @@ impl<'a> CppServiceGraph<'a> {
 
     pub(crate) fn new(root: &'a Path) -> Result<Self, Failure> {
         let mut graph = Self::within(root, &Self::FOLDERS, Self::missing_tac)?;
-        graph.built_in = &dyckr::web_api_clients::WebApiClients::TYPE_NAMES;
+        graph.built_in = &yckr_core::web_api_clients::WebApiClients::TYPE_NAMES;
         Ok(graph)
     }
 

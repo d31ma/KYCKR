@@ -122,7 +122,7 @@ fn a_listener_of_an_app_model_fails_when_the_granted_api_sends_the_built_in_even
             ShadowingProject::TS_SERVICE,
         )
         .expect_err("the files grant also sends UploadFinished");
-    assert!(error.contains("TY1376"), "{error}");
+    assert!(error.contains("KY1376"), "{error}");
     assert!(error.contains("'UploadFinished'"), "{error}");
     assert!(error.contains("NoteService.finished"), "{error}");
     assert!(error.contains("grants \"files\""), "{error}");
@@ -159,7 +159,7 @@ fn a_listener_of_an_app_model_fails_when_the_page_always_sends_the_built_in_even
     let error = project
         .described("client/services/NoteService.ts", &source)
         .expect_err("the page always sends ConnectivityChanged");
-    assert!(error.contains("TY1376"), "{error}");
+    assert!(error.contains("KY1376"), "{error}");
     assert!(error.contains("the page always sends it"), "{error}");
 }
 

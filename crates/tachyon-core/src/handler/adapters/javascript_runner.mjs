@@ -256,14 +256,14 @@ class WarmRequest {
   }
 
   static announceReady() {
-    const payload = Buffer.from(JSON.stringify({ protocol_version: 1, kind: 'ready' }), 'utf8')
+    const payload = Buffer.from(JSON.stringify({ protocol_version: 2, kind: 'ready' }), 'utf8')
     const prefix = Buffer.allocUnsafe(4)
     prefix.writeUInt32BE(payload.length)
     void writeOutput(Buffer.concat([prefix, payload])).catch(() => process.exit(74))
   }
 
   static endFrame(requestId) {
-    const payload = Buffer.from(JSON.stringify({ protocol_version: 1, kind: 'end', request_id: requestId }), 'utf8')
+    const payload = Buffer.from(JSON.stringify({ protocol_version: 2, kind: 'end', request_id: requestId }), 'utf8')
     const prefix = Buffer.allocUnsafe(4)
     prefix.writeUInt32BE(payload.length)
     return Buffer.concat([prefix, payload])
@@ -342,12 +342,12 @@ function writeOutput(chunk) {
 
 function serializationFailure(message) {
   return Buffer.from(JSON.stringify({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'response',
     request_id: RunnerState.activeRequest?.request_id ?? 'adapter_error',
     status: 500,
     headers: {},
-    error: { code: 'TY2203', message, retryable: false },
+    error: { code: 'KY2203', message, retryable: false },
   }), 'utf8')
 }
 
@@ -380,17 +380,17 @@ async function writeEvent(requestId, value) {
   try {
     data = JSON.stringify(value === undefined ? null : value)
   } catch {
-    failure(requestId, 'TY2203', 'Streamed event is not JSON-serializable.')
+    failure(requestId, 'KY2203', 'Streamed event is not JSON-serializable.')
     return false
   }
   const payload = Buffer.from(JSON.stringify({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'event',
     request_id: requestId,
     body: { encoding: 'utf8', data },
   }), 'utf8')
   if (payload.length > ProtocolLimits.maxFrameBytes) {
-    failure(requestId, 'TY2203', 'Streamed event exceeds the protocol frame limit.')
+    failure(requestId, 'KY2203', 'Streamed event exceeds the protocol frame limit.')
     return false
   }
   const prefix = Buffer.allocUnsafe(4)
@@ -418,7 +418,7 @@ async function streamEvents(requestId, iterable) {
       if (!await writeEvent(requestId, event)) return
     }
   } catch {
-    failure(requestId, 'TY2204', 'The handler stream failed.')
+    failure(requestId, 'KY2204', 'The handler stream failed.')
     return
   }
   if (RunnerState.warm) {
@@ -437,7 +437,7 @@ async function streamEvents(requestId, iterable) {
 
 function failure(requestId, code, message, status = 500) {
   writeFrame({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'response',
     request_id: requestId,
     status,
@@ -452,7 +452,7 @@ function failure(requestId, code, message, status = 500) {
 
 class CheckRejection {
   static status = 422
-  static code = 'TY2205'
+  static code = 'KY2205'
   static message = 'Input breaks a Checked rule.'
   static maxCauseDepth = 8
 
@@ -467,7 +467,7 @@ class CheckRejection {
 
   static answer(requestId, violations) {
     writeFrame({
-      protocol_version: 1,
+      protocol_version: 2,
       kind: 'response',
       request_id: requestId,
       status: CheckRejection.status,
@@ -674,7 +674,7 @@ class SocketConnection {
   }
 
   async write(frame) {
-    const payload = Buffer.from(JSON.stringify({ protocol_version: 1, request_id: this.requestId, ...frame }), 'utf8')
+    const payload = Buffer.from(JSON.stringify({ protocol_version: 2, request_id: this.requestId, ...frame }), 'utf8')
     if (payload.length > ProtocolLimits.maxFrameBytes) throw new Error('The socket message is too large.')
     const prefix = Buffer.allocUnsafe(4)
     prefix.writeUInt32BE(payload.length)
@@ -756,7 +756,7 @@ globalThis.YonSocket = Object.freeze({ run: YonSocket.run })
 async function writeResult(request, result) {
   if (result instanceof Response) {
     writeFrame({
-      protocol_version: 1,
+      protocol_version: 2,
       kind: 'response',
       request_id: request.request_id,
       ...await YonHttp.frame(result),
@@ -768,11 +768,11 @@ async function writeResult(request, result) {
     data = JSON.stringify(result === undefined ? null : result)
     if (typeof data !== 'string') throw new TypeError('Unsupported JSON value.')
   } catch {
-    failure(request.request_id, 'TY2203', 'Handler returned a value that is not JSON-serializable.')
+    failure(request.request_id, 'KY2203', 'Handler returned a value that is not JSON-serializable.')
     return
   }
   writeFrame({
-    protocol_version: 1,
+    protocol_version: 2,
     kind: 'response',
     request_id: request.request_id,
     status: 200,
@@ -784,7 +784,7 @@ async function writeResult(request, result) {
 async function invokeMiddleware(module, request, phase) {
   const Middleware = module.Middleware
   if (typeof Middleware !== 'function') {
-    failure(request.request_id, 'TY2201', 'Module must export a class named Middleware.')
+    failure(request.request_id, 'KY2201', 'Module must export a class named Middleware.')
     return
   }
   const method = Middleware[phase]
@@ -792,7 +792,7 @@ async function invokeMiddleware(module, request, phase) {
     ? await method.call(Middleware, YonHttp.request(request))
     : undefined
   if (result !== undefined && result !== null && !(result instanceof Response)) {
-    failure(request.request_id, 'TY2201', `Middleware ${phase}() must return a Fetch Response, or nothing to let the request pass.`)
+    failure(request.request_id, 'KY2201', `Middleware ${phase}() must return a Fetch Response, or nothing to let the request pass.`)
     return
   }
   await writeResult(request, result ?? new Response(null, { status: 204 }))
@@ -809,12 +809,12 @@ async function invoke(request) {
     }
     const Handler = module.Handler
     if (typeof Handler !== 'function') {
-      failure(request.request_id, 'TY2201', 'Module must export a class named Handler.')
+      failure(request.request_id, 'KY2201', 'Module must export a class named Handler.')
       return
     }
     if (request.operation === 'event.deliver') {
       if (typeof Handler.__yonDeliver !== 'function') {
-        failure(request.request_id, 'TY2202', 'Handler has no topic listeners.', 404)
+        failure(request.request_id, 'KY2202', 'Handler has no topic listeners.', 404)
         return
       }
       await Handler.__yonDeliver(JSON.parse(request.body?.data ?? '{}'))
@@ -823,7 +823,7 @@ async function invoke(request) {
     }
     const method = Handler[request.method]
     if (typeof method !== 'function') {
-      failure(request.request_id, 'TY2202', `Handler does not define static ${request.method}().`, 405)
+      failure(request.request_id, 'KY2202', `Handler does not define static ${request.method}().`, 405)
       return
     }
     const argument = Handler.__yon_frames__ === true ? request : YonHttp.request(request)
@@ -844,16 +844,16 @@ async function invoke(request) {
       CheckRejection.answer(RunnerState.activeRequest.request_id, violations)
       return
     }
-    failure(RunnerState.activeRequest.request_id, 'TY2201', publicMessage(error))
+    failure(RunnerState.activeRequest.request_id, 'KY2201', publicMessage(error))
   }
 }
 
 function accept(envelope) {
-  if (!envelope || envelope.protocol_version !== 1) process.exit(70)
+  if (!envelope || envelope.protocol_version !== 2) process.exit(70)
   if (envelope.kind === 'cancel') {
     if (RunnerState.activeRequest && envelope.request_id === RunnerState.activeRequest.request_id) {
       RunnerState.cancelled = true
-      failure(envelope.request_id, 'TY2111', 'Handler invocation was cancelled.', 499)
+      failure(envelope.request_id, 'KY2111', 'Handler invocation was cancelled.', 499)
     }
     return
   }

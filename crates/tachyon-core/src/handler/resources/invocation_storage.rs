@@ -1,10 +1,10 @@
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use crate::storage::ManagedStorage;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::sorted_json::SortedJson;
+use yckr_diagnostics::Diagnostic;
 
 use super::store_call_line::StoreCallLine;
 use super::store_deadline::StoreDeadline;
@@ -95,10 +95,10 @@ mod tests {
 
     use super::InvocationStorage;
     use crate::Failure;
-    use dyckr::failure::diagnostic;
     use crate::storage::ManagedStorage;
     use serde_json::json;
     use std::sync::Arc;
+    use yckr_core::failure::diagnostic;
 
     async fn invocation_storage() -> InvocationStorage {
         let storage = ManagedStorage::connect(
@@ -113,7 +113,7 @@ mod tests {
     async fn the_failure_event_names_the_request_and_the_diagnostic() {
         let storage = invocation_storage().await;
         let failure = Failure::one(diagnostic(
-            2160,
+            crate::KyckrCode::of(2160),
             "FYLO operation failed (EROOTLOCKED).",
             None,
             None,
@@ -124,7 +124,7 @@ mod tests {
             json!({
                 "event": "handler.storage_failed",
                 "request_id": "request-7",
-                "diagnostics": [{"code": "TY2160", "message": "FYLO operation failed (EROOTLOCKED)."}],
+                "diagnostics": [{"code": "KY2160", "message": "FYLO operation failed (EROOTLOCKED)."}],
             })
         );
     }
@@ -149,7 +149,8 @@ mod tests {
         let path = root.display().to_string().replace('\\', "/");
         let path = path.strip_prefix("//?/").unwrap_or(&path).to_owned();
         let url = format!("/{}", path.trim_start_matches('/'));
-        let datasource = json!({"driver": "byckr", "url": url, "timeout": 1000, "startup": startup});
+        let datasource =
+            json!({"driver": "byckr", "url": url, "timeout": 1000, "startup": startup});
         ManagedStorage::connect(&json!({"yon": {"datasource": datasource}}))
             .await
             .expect("fylo storage")

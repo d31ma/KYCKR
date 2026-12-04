@@ -1,10 +1,11 @@
 use super::YonIsolationPolicy;
 use super::environment_names::EnvironmentNames;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FirecrackerIsolation {
@@ -77,7 +78,7 @@ impl FirecrackerIsolation {
     fn check_host() -> Result<(), Failure> {
         if cfg!(windows) {
             return Err(Failure::one(diagnostic(
-                2010,
+                KyckrCode::of(2010),
                 format!(
                     "{}=firecracker is refused on Windows: Tachyon cannot check there that the driver is executable only by its owner, and Firecracker needs a Linux host with KVM.",
                     EnvironmentNames::ISOLATION

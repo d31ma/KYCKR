@@ -1,10 +1,11 @@
 use crate::Failure;
-use dyckr::external_command::ToolOutput;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::ToolOutput;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy)]
 pub(crate) struct WebRuntimeStep {
@@ -27,7 +28,7 @@ impl WebRuntimeStep {
         limit: Duration,
     ) -> Result<(), Failure> {
         command.stdin(Stdio::null());
-        let result = dyckr::external_command::run(command, limit, Self::OUTPUT_LIMIT)
+        let result = yckr_core::external_command::run(command, limit, Self::OUTPUT_LIMIT)
             .await
             .map_err(|error| self.failure(&format!("Cannot run {label}: {error}.")))?;
         self.require_success(&result, label)
@@ -75,7 +76,7 @@ impl WebRuntimeStep {
 
     pub(crate) fn failure(&self, message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             message,
             Some(format!(
                 "Tac {0} services run on a WebAssembly {0} runtime that Tachyon builds once per machine. Run `ty doctor` to see which tools it needs.",

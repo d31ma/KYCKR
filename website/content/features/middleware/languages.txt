@@ -22,4 +22,4 @@ request is the language's own request (PHP reads $_SERVER, $_GET,
 $_COOKIE and php://input). Answering nothing, or a 204, continues or
 adds its headers to the response; any other status answers or
 replaces the response. The answer is the language's own response.
-A class named Handler in a middleware file fails with TY1310.
+A class named Handler in a middleware file fails with KY1310.

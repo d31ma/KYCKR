@@ -133,7 +133,7 @@ const updateIslands = async (message) => {
 }
 
 const apply = async (message) => {
-  if (message.contract_version !== 1) { location.reload(); return }
+  if (message.contract_version !== 2) { location.reload(); return }
   if (message.kind === 'diagnostics' && errorPage) { location.reload(); return }
   if (message.kind === 'diagnostics') { await showDiagnostics(message.diagnostics); return }
   clearDiagnostics()

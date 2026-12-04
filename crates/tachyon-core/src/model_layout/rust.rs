@@ -22,7 +22,7 @@ pub(super) fn first_refused(code: Piece<'_>) -> Option<usize> {
 fn first_framework_attribute(code: Piece<'_>) -> Option<usize> {
     for (index, _) in code.text.match_indices("#[") {
         let name = code.from(index + 2).path();
-        if dyckr::framework_marker::is_framework_marker(name) {
+        if yckr_core::framework_marker::is_framework_marker(name) {
             return Some(code.at + index);
         }
     }

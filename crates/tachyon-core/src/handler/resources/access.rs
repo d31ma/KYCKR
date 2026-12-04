@@ -4,7 +4,6 @@ use super::resource_request::ResourceRequest;
 use crate::handler::gateway::GatewayCalls;
 use crate::handler::process::HandlerCancellation;
 use crate::handler::topic_bus::TopicOutbox;
-use dyckr::sorted_json::SortedJson;
 use axum::http::{HeaderMap, StatusCode, header};
 use serde_json::Value;
 use std::net::SocketAddr;
@@ -13,6 +12,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::task::{JoinError, JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep_until};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone)]
 pub(super) struct Access {

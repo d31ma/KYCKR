@@ -108,7 +108,7 @@ fn csharp_pure_test_model_context_omits_ambient_browser_events() -> Result<(), S
     let context = crate::route_types::Converters::csharp_tac_test_text(root.path())?;
     assert!(context.contains("typeof(Models.Greeting)"));
     assert!(context.contains("typeof(Models.NullableGreeting)"));
-    for event in dyckr::web_event_models::WebEventModels::names() {
+    for event in yckr_core::web_event_models::WebEventModels::names() {
         assert!(!context.contains(&format!("typeof({event})")));
     }
     Ok(())

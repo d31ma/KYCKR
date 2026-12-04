@@ -56,7 +56,7 @@ fn a_child_for_a_slot_the_component_does_not_declare_fails_the_build() {
 
     assert_eq!(
         build_message(root.path()),
-        "TY1404 Component '<site-shell>' received children for slot 'footer' but declares no <slot name=\"footer\">."
+        "KY1404 Component '<site-shell>' received children for slot 'footer' but declares no <slot name=\"footer\">."
     );
 }
 
@@ -74,7 +74,7 @@ fn a_slot_name_must_be_fixed_and_not_empty() {
         );
 
         assert!(
-            build_message(root.path()).starts_with("TY1302 "),
+            build_message(root.path()).starts_with("KY1302 "),
             "{template}"
         );
     }

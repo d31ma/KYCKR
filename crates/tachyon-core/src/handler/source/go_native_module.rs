@@ -1,9 +1,10 @@
 use super::staged_files::StagedFiles;
 use super::{CompilerOutput, Failure, invalid_source};
+use crate::KyckrCode;
 use crate::annotation_layout::{NativeModuleVendor, NativePackageFolder};
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest as _, Sha256};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -144,7 +145,7 @@ impl GoNativeModule {
         let portable = relative.to_string_lossy().replace('\\', "/");
         let bytes = std::fs::read(source_root.join(relative)).map_err(|error| {
             Failure::one(diagnostic(
-                Self::CODE,
+                KyckrCode::of(Self::CODE),
                 format!("Cannot read '{portable}': {error}"),
                 None,
                 source_span(&portable, 0, 0),

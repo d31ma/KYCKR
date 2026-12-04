@@ -2,12 +2,12 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind, CppParameter, CppStreamRequest,
 };
 use crate::Failure;
-use dyckr::realm::Realm;
-use dyckr::remote_origin::RemoteOrigin;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::realm::Realm;
+use yckr_core::remote_origin::RemoteOrigin;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppRemote<'a> {
     class: &'a CppClass,

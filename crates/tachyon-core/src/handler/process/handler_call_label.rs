@@ -1,6 +1,6 @@
 use crate::handler::HandlerSource;
 use serde_json::Value;
-use tachyon_contracts::HandlerRequest;
+use yckr_contracts::HandlerRequest;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(in crate::handler) struct HandlerCallLabel {

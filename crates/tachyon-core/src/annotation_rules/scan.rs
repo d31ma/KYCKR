@@ -3,9 +3,9 @@ use super::injected_field::InjectedField;
 use super::needed_field::NeededField;
 use super::nullable_field::NullableField;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
-use dyckr::ascii_name::AsciiName;
 use crate::template::required_fields::RequiredFields;
 use std::ops::Range;
+use yckr_core::ascii_name::AsciiName;
 
 struct Found {
     rule: &'static Rule,
@@ -171,7 +171,7 @@ impl Scan {
 
     fn python_annotated(&mut self, source: &str) {
         let found =
-            dyckr::python_parameters::PythonAnnotated::markers(&self.code, source, |name| {
+            yckr_core::python_parameters::PythonAnnotated::markers(&self.code, source, |name| {
                 self.rule(name).is_some()
             });
         for marker in found.markers {

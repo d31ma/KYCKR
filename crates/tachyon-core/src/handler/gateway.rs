@@ -3,7 +3,6 @@ use super::process::{Drained, HandlerCancellation, HandlerSupervisor, ProcessRea
 use super::source::GatewaySnapshot;
 use crate::Failure;
 use crate::behavior::{GatewayDeclaration, GatewayLimits, GatewayTarget, gateway_target_failure};
-use dyckr::sorted_json::SortedJson;
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -11,13 +10,14 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tokio::io::AsyncWriteExt;
 use tokio::process::{ChildStdin, Command};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
+};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug)]
 enum GatewayRoute {
@@ -780,7 +780,7 @@ mod tests {
         ];
         for (methods, expected) in cases {
             let failure = go_target_failure(&methods).expect("refused Go target");
-            assert!(failure.contains("TY1312"), "{methods}: {failure}");
+            assert!(failure.contains("KY1312"), "{methods}: {failure}");
             assert!(failure.contains(expected), "{methods}: {failure}");
         }
     }

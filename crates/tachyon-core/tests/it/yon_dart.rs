@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 fn write(root: &std::path::Path, relative: &str, source: &str) {
     let path = root.join(relative);
@@ -15,7 +15,7 @@ fn dart_available() -> bool {
     crate::support::toolchain::Toolchain::checked("dart", found)
 }
 
-async fn invoke(root: &std::path::Path, method: HttpMethod) -> tachyon_contracts::HandlerResponse {
+async fn invoke(root: &std::path::Path, method: HttpMethod) -> yckr_contracts::HandlerResponse {
     let source = HandlerSource::discover(root, "server/controllers/GreetController.dart")
         .expect("a Dart controller is a supported source");
     HandlerSupervisor::new(HandlerSupervisorOptions::default())

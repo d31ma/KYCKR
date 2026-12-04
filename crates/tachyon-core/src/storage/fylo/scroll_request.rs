@@ -1,5 +1,5 @@
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
+use yckr_core::sorted_json::SortedJson;
 
 use super::identifier;
 use crate::Failure;

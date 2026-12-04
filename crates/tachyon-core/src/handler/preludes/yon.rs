@@ -1583,9 +1583,9 @@ pub struct YonSocket;
 
 impl YonSocket {
     const MAX_FRAME_BYTES: usize = 16 * 1024 * 1024;
-    const STREAM_FAILED: (&'static str, &'static str) = ("TY2204", "The handler stream failed.");
+    const STREAM_FAILED: (&'static str, &'static str) = ("KY2204", "The handler stream failed.");
     const FRAME_TOO_LARGE: (&'static str, &'static str) =
-        ("TY2203", "Streamed event exceeds the protocol frame limit.");
+        ("KY2203", "Streamed event exceeds the protocol frame limit.");
 
     fn framed() -> bool {
         std::env::var("YON_SOCKET_FRAMES").is_ok_and(|value| value == "1")
@@ -1614,7 +1614,7 @@ impl YonSocket {
     }
 
     fn payload(request_id: &str, mut fields: Vec<(String, Json)>) -> Vec<u8> {
-        fields.push((String::from("protocol_version"), Json::from(1_i64)));
+        fields.push((String::from("protocol_version"), Json::from(2_i64)));
         fields.push((String::from("request_id"), Json::from(request_id)));
         Json::Map(fields).write().into_bytes()
     }
@@ -1750,7 +1750,7 @@ impl YonWarm {
     fn serve(
         environment: &std::collections::BTreeMap<std::ffi::OsString, std::ffi::OsString>,
     ) -> ! {
-        let _ = YonSocket::write_payload(br#"{"protocol_version":1,"kind":"ready"}"#);
+        let _ = YonSocket::write_payload(br#"{"protocol_version":2,"kind":"ready"}"#);
         while let Some(raw) = Self::read_request() {
             Self::answer(&raw, environment.clone());
         }

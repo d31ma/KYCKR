@@ -1,9 +1,9 @@
 use super::dynamic::SocketCalls;
-use dyckr::plan::{Injection, Plan, Provider, Route, Scope, SocketMethods};
 use super::route_calls::RouteCalls;
 use crate::go_source::GoFile;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::plan::{Injection, Plan, Provider, Route, Scope, SocketMethods};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum GoRouteResult {

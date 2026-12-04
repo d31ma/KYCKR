@@ -2,7 +2,7 @@ use super::SourceLocation;
 use crate::Failure;
 use serde::Serialize;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(in crate::server) struct DiagnosticEntry {
@@ -60,14 +60,14 @@ mod tests {
 
     use super::DiagnosticEntry;
     use crate::Failure;
-    use dyckr::failure::{diagnostic, source_span};
+    use yckr_core::failure::{diagnostic, source_span};
 
     #[test]
     fn entries_carry_the_message_the_line_and_the_help() {
         let project = tempfile::tempdir().expect("project");
         std::fs::write(project.path().join("tac.html"), "<main>\n<p>\n").expect("source");
         let failure = Failure::one(diagnostic(
-            1002,
+            crate::KyckrCode::of(1002),
             "The paragraph is not closed.",
             Some(String::from("Close it with </p>.")),
             source_span("tac.html", 7, 10),
@@ -75,7 +75,7 @@ mod tests {
         let entries = DiagnosticEntry::list(project.path(), &failure);
         assert_eq!(
             DiagnosticEntry::text(&entries),
-            "TY1002: The paragraph is not closed.\n  at tac.html:2\n  help: Close it with </p>."
+            "KY1002: The paragraph is not closed.\n  at tac.html:2\n  help: Close it with </p>."
         );
     }
 }

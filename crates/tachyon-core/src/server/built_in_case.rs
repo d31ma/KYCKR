@@ -3,7 +3,7 @@ use crate::yon::built_in_error::BuiltInError;
 use axum::body::Body;
 use axum::http::Response;
 use serde_json::{Map, Value, json};
-use tachyon_contracts::HandlerViolation;
+use yckr_contracts::HandlerViolation;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::server) struct BuiltInCase {
@@ -86,7 +86,7 @@ mod tests {
     use crate::yon::built_in_error::BuiltInError;
     use axum::body::Body;
     use axum::http::Response;
-    use tachyon_contracts::HandlerViolation;
+    use yckr_contracts::HandlerViolation;
 
     #[test]
     fn a_plain_case_carries_its_type_status_and_reference() {

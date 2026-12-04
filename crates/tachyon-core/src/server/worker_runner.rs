@@ -5,9 +5,9 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 use tokio::task::JoinSet;
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 
 pub(in crate::server) struct WorkerRunner {
     supervisor: Arc<HandlerSupervisor>,
@@ -71,7 +71,7 @@ impl WorkerRunner {
 
     async fn invoke(&self) -> bool {
         let mut request = HandlerRequest::route(
-            dyckr::ttid::generate(),
+            yckr_core::ttid::generate(),
             format!("/{}", self.relative),
             HttpMethod::Post,
         );

@@ -4,13 +4,13 @@ use super::{
 };
 use crate::Failure;
 use crate::compiler::BuildStage;
-use dyckr::portable_path::PortablePath;
 use std::collections::BTreeMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
+use yckr_core::portable_path::PortablePath;
 
 pub(crate) struct CompressedFiles {
     variants: BTreeMap<PathBuf, Vec<u8>>,

@@ -23,7 +23,7 @@ impl StoreCallLog {
         "mariadb",
         "sqlserver",
         "sqlite",
-        "fylo",
+        "byckr",
     ];
     const NO_DATASOURCE: &'static str = "none";
     const REDIS: &'static str = "redis";
@@ -138,7 +138,7 @@ mod tests {
     #[test]
     fn the_datasource_is_named_by_its_known_driver_or_redis() {
         let log = log(&json!({"driver": "byckr"}));
-        assert_eq!(log.datasource_of(&json!({"operation": "save"})), "fylo");
+        assert_eq!(log.datasource_of(&json!({"operation": "save"})), "byckr");
         assert_eq!(log.datasource_of(&json!({"operation": "redis"})), "redis");
         let unknown = log_without_datasource();
         assert_eq!(unknown.datasource_of(&json!({"operation": "sql"})), "none");
@@ -153,10 +153,7 @@ mod tests {
         let datasource =
             json!({"driver": "byckr", "url": "/data", "slowcall": 5, "logcalls": true});
         let stripped = StoreCallLog::without_its_settings(Some(datasource));
-        assert_eq!(
-            stripped,
-            Some(json!({"driver": "byckr", "url": "/data"}))
-        );
+        assert_eq!(stripped, Some(json!({"driver": "byckr", "url": "/data"})));
         assert_eq!(StoreCallLog::without_its_settings(None), None);
     }
 }

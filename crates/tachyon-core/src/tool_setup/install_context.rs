@@ -1,7 +1,8 @@
 use super::HostPlatform;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InstallContext {
@@ -59,7 +60,7 @@ impl InstallContext {
 
     fn no_home() -> Failure {
         Failure::one(diagnostic(
-            1409,
+            KyckrCode::of(1409),
             "Tachyon cannot find your home folder, so it cannot install tools there.",
             Some(String::from(
                 "Set HOME (or USERPROFILE on Windows) and try again.",

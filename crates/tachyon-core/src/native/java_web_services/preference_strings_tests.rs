@@ -163,8 +163,9 @@ impl PreferenceFixture {
     }
 
     fn execute(command: &mut Command) -> String {
-        let output = dyckr::external_command::run_sync(command, Duration::from_mins(1), 262_144)
-            .expect("supervised JDK");
+        let output =
+            yckr_core::external_command::run_sync(command, Duration::from_mins(1), 262_144)
+                .expect("supervised JDK");
         assert!(
             output.status.success(),
             "{}",

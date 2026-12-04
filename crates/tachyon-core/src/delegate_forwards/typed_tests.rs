@@ -160,7 +160,7 @@ fn a_tac_delegate_cannot_take_on_a_service_where_browser_services_do_not_share()
             (delegate_path.as_str(), delegate),
         ];
         let refusal = Project::refusal(&files, &delegate_path);
-        assert!(refusal.contains("TY1406"), "{language}: {refusal}");
+        assert!(refusal.contains("KY1406"), "{language}: {refusal}");
         assert!(
             refusal.contains(&format!(
                 "TaxDelegate takes on TaxService, but a {name} browser service cannot need another service"

@@ -2,8 +2,8 @@ use super::inline_model::InlineModel;
 use crate::annotation_layout::InlineModelCheck;
 use crate::model_layout::{ModelBlock, ModelBlocks};
 use crate::route_types::{Model, ModelTable};
-use dyckr::shape::Shape;
 use std::path::Path;
+use yckr_core::shape::Shape;
 
 pub(super) struct InlineModels<'a> {
     pub(super) relative: &'a str,

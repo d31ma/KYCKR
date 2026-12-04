@@ -5,7 +5,7 @@ use super::{
     native_ui_profile::NativeUiProfile,
 };
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct NativeUiProfileFixture;
 
@@ -71,10 +71,10 @@ impl NativeUiProfileFixture {
     }
 
     async fn consumer(build: &NativeBuildResult) {
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         let shim = super::host::native_shim(
             &super::config::WindowConfiguration::default(),
-            tachyon_contracts::NativeTarget::Macos,
+            yckr_contracts::NativeTarget::Macos,
         );
         let prefix = "globalThis.addEventListener = () => {}; globalThis.location = { hostname: 'bundle' }; let registered = 0, unregistered = 0; Object.defineProperty(globalThis, 'navigator', { value: { serviceWorker: { register() { registered++; throw new Error('native must not register a worker'); }, getRegistrations() { return Promise.resolve([{ unregister() { unregistered++; return Promise.resolve(true); } }]); } } }, configurable: true });";
         let check = "await import('./tachyon-runtime/register-sw.js'); await new Promise((resolve) => setTimeout(resolve, 0)); if (registered !== 0 || unregistered !== 1) throw new Error('wrong native registration behavior'); console.log('native cache inactive; unregistered=1; registered=0');";
@@ -82,7 +82,7 @@ impl NativeUiProfileFixture {
         command
             .args(["--input-type=module", "--eval", &source])
             .current_dir(build.output_directory().join("web"));
-        let output = dyckr::node_driver::NodeDriver::run_within(
+        let output = yckr_core::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_secs(15),
         )

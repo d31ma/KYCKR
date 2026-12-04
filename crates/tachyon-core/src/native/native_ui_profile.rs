@@ -2,7 +2,7 @@ use super::{native_ui_capture::NativeUiCapture, native_ui_problem::NativeUiProbl
 use crate::{Failure, WebCompiler};
 use cap_std::{ambient_authority, fs::Dir};
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub(super) struct NativeUiProfile;
 

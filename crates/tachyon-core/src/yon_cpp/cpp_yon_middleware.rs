@@ -1,9 +1,9 @@
 use super::{CppYonController, CppYonParameter};
 use crate::Failure;
-use dyckr::shape::Shape;
 use crate::tac_cpp::{CppClass, CppFailure, CppFile, CppMember, CppMemberKind, CppParameter};
-use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use std::path::Path;
+use yckr_core::plan::{ParameterSource, Route, RouteParameter};
+use yckr_core::shape::Shape;
 
 pub(crate) struct CppYonMiddleware;
 

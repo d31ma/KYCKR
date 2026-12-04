@@ -1,10 +1,10 @@
 use super::ClassFileName;
 use crate::Failure;
-use crate::annotation_rules::AnnotationRules;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::model_layout::ModelBlocks;
 use std::ffi::OsStr;
 use std::path::{Component, Path};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -67,7 +67,7 @@ impl<'a> FileNameCheck<'a> {
             Self::REALMS.contains(&self.realm),
             !self.folder.is_empty(),
             !Self::FREE_FOLDERS.contains(&self.folder),
-            dyckr::realm::LANGUAGES.contains(&self.extension),
+            yckr_core::realm::LANGUAGES.contains(&self.extension),
         ];
         !checks.contains(&false)
     }
@@ -143,7 +143,7 @@ impl<'a> FileNameCheck<'a> {
     fn failure(&self, message: String, help: String) -> Failure {
         let file = self.path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&file, 0, 0),

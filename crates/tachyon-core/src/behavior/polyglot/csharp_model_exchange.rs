@@ -1,5 +1,5 @@
 use super::{Method, Type};
-use dyckr::sorted_json::SortedJson;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct CsharpModelExchange;
 

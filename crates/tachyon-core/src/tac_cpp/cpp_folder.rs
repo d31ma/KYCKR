@@ -30,7 +30,10 @@ impl CppFolder {
         let source = std::fs::read_to_string(path).map_err(|error| {
             CppFailure::unreadable(&relative, 0, &format!("Cannot read it: {error}"))
         })?;
-        Ok((relative, dyckr::without_bom::without_bom(&source).to_owned()))
+        Ok((
+            relative,
+            yckr_core::without_bom::without_bom(&source).to_owned(),
+        ))
     }
 
     fn walk(start: PathBuf) -> Vec<PathBuf> {

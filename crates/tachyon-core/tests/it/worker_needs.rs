@@ -4,11 +4,11 @@ use crate::support::program_probe::ProgramProbe;
 use crate::support::published_files::PublishedFiles;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     ProjectDiscovery,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 struct NeedingWorker {
     extension: &'static str,

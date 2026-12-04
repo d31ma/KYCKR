@@ -1,10 +1,11 @@
 use super::LuaConverterProviders;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::LuaBehaviorPlan;
-use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::LuaFields;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct LuaHelperFields {
     helpers: Vec<(String, PathBuf, String)>,
@@ -113,7 +114,7 @@ impl LuaHelperFields {
             "Move the hook from {portable} to the service that needs the Delegate, and let it call plain Delegate methods."
         );
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&portable, at, at + hook.len()),
@@ -151,7 +152,7 @@ impl LuaHelperFields {
         Some((
             name,
             relative.to_owned(),
-            dyckr::without_bom::without_bom(&text).to_owned(),
+            yckr_core::without_bom::without_bom(&text).to_owned(),
         ))
     }
 }

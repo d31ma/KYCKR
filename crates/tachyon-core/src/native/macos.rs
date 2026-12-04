@@ -123,7 +123,7 @@ pub(super) fn stage_swift_companion(
     let prelude = MacOsHostGenerator::SWIFT_COMPANION_PRELUDE;
     let authored = super::swift_yon_http::SwiftYonHttp::linked(&authored, yon_origin);
     let built_in =
-        dyckr::web_event_sources::WebEventSources::native_application_state("swift", &authored);
+        yckr_core::web_event_sources::WebEventSources::native_application_state("swift", &authored);
     write(
         &staged,
         format!("{authored}\n{built_in}{prelude}").as_bytes(),
@@ -259,7 +259,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
         build = application.build,
         minimum = application
             .minimum_system
-            .floor(tachyon_contracts::NativeTarget::Macos),
+            .floor(yckr_contracts::NativeTarget::Macos),
         icon = icon,
         location = [
             application.permissions.location_plist_entries(
@@ -367,7 +367,7 @@ pub(super) fn swift_source_serving(
         )
         .replace(
             "__NATIVE_SHIM__",
-            &super::host::native_shim(&application.window, tachyon_contracts::NativeTarget::Macos),
+            &super::host::native_shim(&application.window, yckr_contracts::NativeTarget::Macos),
         )
         .replace("__TACHYON_COMPANION_CALL__", companion_call)
         .replace("__TACHYON_COMPANION_EMIT__", companion_emit(companion_call))
@@ -1271,7 +1271,7 @@ mod tests {
     fn a_raised_floor_reaches_the_plist_and_the_compiler_target() {
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
-            tachyon_contracts::NativeTarget::Macos,
+            yckr_contracts::NativeTarget::Macos,
             crate::native::system_version::SystemVersion::new(15, 2),
         );
         let plist = info_plist(&raised, None);

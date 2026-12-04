@@ -3,9 +3,10 @@ use super::model_files::ModelParser;
 use super::rust_model_traversal::RustModelTraversal;
 use super::{Model, ModelTable, RustField, WebEventModels};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RustTacModels {
     files: Vec<(String, String)>,
@@ -345,7 +346,7 @@ impl RustTacModels {
             return failure;
         }
         let mut item = diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(path, field.type_range.start, field.type_range.end),
@@ -360,7 +361,7 @@ impl RustTacModels {
 
     fn unsupported(kind: &str) -> Failure {
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             format!(
                 "Rust Tac wire type '{kind}' requires a supported primitive, Vec/Option, or registered codec-eligible model (ADR0035). Map/set/tuple wire serialization is not supported."
             ),
@@ -371,7 +372,7 @@ impl RustTacModels {
 
     fn failure(path: &Path, range: std::ops::Range<usize>, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             None,
             source_span(&path.to_string_lossy(), range.start, range.end),

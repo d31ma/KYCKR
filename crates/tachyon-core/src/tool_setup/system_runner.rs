@@ -1,7 +1,8 @@
 use super::{ToolCommand, ToolRunner};
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::process::Command;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SystemRunner;
@@ -20,7 +21,7 @@ impl SystemRunner {
 
     fn failure(tool: &ToolCommand, reason: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!("'{}' did not finish: {reason}", tool.text()),
             Some(String::from(
                 "Read the output above, fix the problem, and run the command again.",

@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
-use dyckr::sorted_json::SortedJson;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct Interruption {
     operation: String,

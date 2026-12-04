@@ -1,6 +1,6 @@
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ModelMapping<'a> {
     models: &'a Map<String, Value>,

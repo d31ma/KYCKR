@@ -3,7 +3,7 @@
 use super::{NativeBuildOptions, NativeCompiler};
 use std::fs;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct LinuxPackageTests {
     workspace: tempfile::TempDir,
@@ -238,7 +238,7 @@ async fn a_release_with_a_version_debian_cannot_hold_stops_before_the_build() {
         .await
         .expect_err("refused")
         .to_string();
-    assert!(text.contains("TY1601"), "{text}");
+    assert!(text.contains("KY1601"), "{text}");
     assert!(
         text.contains("'v0.0.1' cannot be a Debian package version"),
         "{text}"

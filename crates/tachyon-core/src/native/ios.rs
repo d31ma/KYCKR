@@ -17,7 +17,7 @@ use super::swift_compile_inputs::SwiftCompileInputs;
 use super::system_version::SystemVersion;
 use crate::Failure;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct IosHostGenerator;
@@ -304,7 +304,7 @@ pub(super) fn swift_source_serving(
                 "{}{}",
                 super::host::native_shim(
                     &IosWindowControls::page_window(&application.window),
-                    tachyon_contracts::NativeTarget::Ios,
+                    yckr_contracts::NativeTarget::Ios,
                 ),
                 application.window.title_bar.mobile_page_script()
             ),
@@ -909,7 +909,7 @@ mod tests {
     use super::{SystemVersion, info_plist, swift_source};
     use crate::native::config::NativeApplication;
     use crate::native::ios_destination::IosDestination;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn application() -> NativeApplication {
         NativeApplication {

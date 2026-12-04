@@ -1,4 +1,4 @@
-use dyckr::plan::{Route, SocketMethod, SocketMethods};
+use yckr_core::plan::{Route, SocketMethod, SocketMethods};
 
 pub(crate) struct CppYonSocketCalls;
 

@@ -1,8 +1,7 @@
 use super::{EgressResolver, EgressRules, EgressTunnel};
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::safety::DeclaredHosts;
-use dyckr::sorted_json::SortedJson;
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::net::SocketAddr;
@@ -11,6 +10,8 @@ use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::process::Command;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct EgressProxy;
 
@@ -122,7 +123,7 @@ impl EgressProxy {
 
     fn failure(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            1326,
+            KyckrCode::of(1326),
             format!("Cannot start the outgoing request guard: {error}"),
             Some(String::from(
                 "Tachyon sends Yon's outgoing HTTP requests through a local guard that allows only the hosts in outgoing.hosts (ADR 0068).",

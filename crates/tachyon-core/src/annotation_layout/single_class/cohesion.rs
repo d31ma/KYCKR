@@ -12,9 +12,9 @@ pub(super) use method::Method;
 use scanned::Scanned;
 pub(super) use spelling::Spelling;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
 use verdict::Verdict;
 pub(super) use words::Words;
+use yckr_diagnostics::Diagnostic;
 
 mod body;
 mod braced;

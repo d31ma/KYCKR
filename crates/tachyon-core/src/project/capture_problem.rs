@@ -1,13 +1,14 @@
-use dyckr::portable_path::PortablePath;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct CaptureProblem;
 
 impl CaptureProblem {
     pub(super) fn error(message: String) -> Diagnostic {
-        diagnostic(1001, message, None, None)
+        diagnostic(KyckrCode::of(1001), message, None, None)
     }
 
     pub(super) fn check(
@@ -23,7 +24,7 @@ impl CaptureProblem {
     pub(super) fn unsafe_symlink(relative: &Path) -> Diagnostic {
         let path = PortablePath::of(relative);
         diagnostic(
-            1004,
+            KyckrCode::of(1004),
             format!("Symlinked project source '{path}' is not allowed."),
             Some(String::from(
                 "Replace the symlink with a regular file or directory.",

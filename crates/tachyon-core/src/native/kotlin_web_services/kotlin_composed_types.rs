@@ -72,7 +72,7 @@ impl KotlinComposedTypes {
         if !needed {
             return Vec::new();
         }
-        let providers = dyckr::web_api_clients::WebApiClients::companion_resources();
+        let providers = yckr_core::web_api_clients::WebApiClients::companion_resources();
         crate::template::RequiredFields::props(path, source, class, &providers)
     }
 }

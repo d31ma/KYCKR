@@ -1,7 +1,8 @@
 use super::NativePackageFolder;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -37,7 +38,7 @@ impl NativeModuleVendor {
 
     pub(crate) fn failure(path: &str, message: String) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             source_span(path, 0, 0),

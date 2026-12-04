@@ -1,11 +1,12 @@
 use super::{HandlerNode, ViewKind, ViewSource};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::routing::{RouteMethod, RoutePath};
-use dyckr::plan::Route;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::{HttpMethod, RouteContext, RouteEntry, RouteKind};
+use yckr_contracts::{HttpMethod, RouteContext, RouteEntry, RouteKind};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::plan::Route;
+use yckr_core::routing::{RouteMethod, RoutePath};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RouteNode {
@@ -171,7 +172,7 @@ impl RouteNode {
     fn answered_twice(&self, verb: &str, first: &str, handler: &HandlerNode) -> Failure {
         let path = RoutePath::template(&self.route);
         Failure::one(diagnostic(
-            1003,
+            KyckrCode::of(1003),
             format!(
                 "Two controllers answer {verb} {path}: '{first}' and '{}'.",
                 handler.source_path

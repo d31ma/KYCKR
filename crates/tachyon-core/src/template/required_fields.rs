@@ -243,7 +243,7 @@ impl RequiredFields {
     }
 
     fn injected_by_name(name: &str, injectable: &BTreeSet<String>) -> bool {
-        let type_name = dyckr::web_api_clients::WebApiClients::is_client_type(name);
+        let type_name = yckr_core::web_api_clients::WebApiClients::is_client_type(name);
         injectable.contains(name) && !type_name
     }
 

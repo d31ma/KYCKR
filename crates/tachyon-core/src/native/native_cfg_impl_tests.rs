@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct NativeCfgImplTests;
 

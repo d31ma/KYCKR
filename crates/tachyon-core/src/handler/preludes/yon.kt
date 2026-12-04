@@ -786,7 +786,7 @@ object YonStream {
     fun event(requestId: String, value: Any?): Boolean = frame(
         requestId,
         mapOf(
-            "protocol_version" to 1,
+            "protocol_version" to 2,
             "kind" to "event",
             "request_id" to requestId,
             "body" to mapOf("encoding" to "utf8", "data" to Json.write(value)),
@@ -794,20 +794,20 @@ object YonStream {
     )
 
     fun end(requestId: String) {
-        frame(requestId, mapOf("protocol_version" to 1, "kind" to "end", "request_id" to requestId))
+        frame(requestId, mapOf("protocol_version" to 2, "kind" to "end", "request_id" to requestId))
     }
 
     fun failure(requestId: String) {
         frame(
             requestId,
             mapOf(
-                "protocol_version" to 1,
+                "protocol_version" to 2,
                 "kind" to "response",
                 "request_id" to requestId,
                 "status" to 500,
                 "headers" to emptyMap<String, List<String>>(),
                 "error" to mapOf(
-                    "code" to "TY2204",
+                    "code" to "KY2204",
                     "message" to "The handler stream failed.",
                     "retryable" to false,
                 ),
@@ -820,13 +820,13 @@ object YonStream {
         if (payload.size > MAX_FRAME_BYTES) {
             val refusal = Json.write(
                 mapOf(
-                    "protocol_version" to 1,
+                    "protocol_version" to 2,
                     "kind" to "response",
                     "request_id" to requestId,
                     "status" to 500,
                     "headers" to emptyMap<String, List<String>>(),
                     "error" to mapOf(
-                        "code" to "TY2203",
+                        "code" to "KY2203",
                         "message" to "Streamed event exceeds the protocol frame limit.",
                         "retryable" to false,
                     ),
@@ -914,7 +914,7 @@ class SocketSession internal constructor(val id: String) {
     }
 
     private fun write(fields: Map<String, Any?>) {
-        YonSocket.writeFrame(Json.stringify(fields + mapOf("protocol_version" to 1, "request_id" to id)))
+        YonSocket.writeFrame(Json.stringify(fields + mapOf("protocol_version" to 2, "request_id" to id)))
     }
 }
 
@@ -999,7 +999,7 @@ private object YonWarm {
     fun enabled(): Boolean = System.getenv("YON_HANDLER_WARM") == "1"
 
     fun serve() {
-        YonSocket.writeFrame("{\"protocol_version\":1,\"kind\":\"ready\"}")
+        YonSocket.writeFrame("{\"protocol_version\":2,\"kind\":\"ready\"}")
         while (true) {
             val text = YonSocket.readRequestFrame() ?: kotlin.system.exitProcess(0)
             Yon.beginRequest()

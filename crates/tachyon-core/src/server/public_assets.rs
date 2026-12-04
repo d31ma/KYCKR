@@ -1,9 +1,9 @@
 use super::StaticFiles;
-use dyckr::routing::MountPath;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+use yckr_core::routing::MountPath;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(in crate::server) struct PublicAssets {

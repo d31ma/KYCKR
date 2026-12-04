@@ -4,14 +4,15 @@ use super::{
     RouteGraph, SnapshotContext, ViewKind, ViewRoute, ViewSource,
 };
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::handler::HandlerSource;
-use dyckr::route_access::RouteAccess;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
+use yckr_core::route_access::RouteAccess;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Debug, Default)]
 pub(super) struct Discovered {
@@ -30,7 +31,7 @@ impl Discovered {
         self.add_topics(context, &captured.server);
     }
 
-    pub(super) fn topic_table(&self) -> dyckr::topic_table::TopicTable {
+    pub(super) fn topic_table(&self) -> yckr_core::topic_table::TopicTable {
         self.access.topic_table()
     }
 
@@ -42,7 +43,7 @@ impl Discovered {
     pub(super) fn into_route_graph(
         self,
         exports_elements: bool,
-        mount: &dyckr::routing::MountPath,
+        mount: &yckr_core::routing::MountPath,
     ) -> Result<RouteGraph, Failure> {
         let checked = self.checked(exports_elements)?;
         let views = Self::mounted_views(checked.views, mount);
@@ -51,7 +52,7 @@ impl Discovered {
 
     fn mounted_views(
         views: Vec<(String, ViewSource)>,
-        mount: &dyckr::routing::MountPath,
+        mount: &yckr_core::routing::MountPath,
     ) -> Vec<(String, ViewSource)> {
         views
             .into_iter()
@@ -88,7 +89,7 @@ impl Discovered {
         }
         let extension = relative.extension().and_then(OsStr::to_str).unwrap_or("");
         let declared = crate::route_types::ModelTable::declared_names(extension, text);
-        dyckr::topics::Topics::rules(relative, text, &declared)
+        yckr_core::topics::Topics::rules(relative, text, &declared)
     }
 
     fn cpp_rule(relative: &Path, text: &str) -> Vec<(String, RouteAccess)> {
@@ -245,13 +246,18 @@ impl Discovered {
     }
 
     fn not_unicode() -> Diagnostic {
-        diagnostic(1005, "Source paths must be valid Unicode.", None, None)
+        diagnostic(
+            KyckrCode::of(1005),
+            "Source paths must be valid Unicode.",
+            None,
+            None,
+        )
     }
 
     fn companion_beside_page(relative: &Path, name: &str) -> Diagnostic {
         let path = PortablePath::of(relative);
         diagnostic(
-            1309,
+            KyckrCode::of(1309),
             format!("Pages compose components: '{path}' cannot sit beside a page."),
             Some(String::from(
                 "A page directory holds only tac.html. Move this file into a component under client/components/<name>/ and place <name /> in the page.",
@@ -263,7 +269,7 @@ impl Discovered {
     fn companion_without_adapter(relative: &Path, name: &str) -> Diagnostic {
         let path = PortablePath::of(relative);
         diagnostic(
-            1008,
+            KyckrCode::of(1008),
             format!("Companion source '{path}' has no available adapter."),
             Some(String::from(
                 "Supported Tac companions are tac.css, tac.js, tac.ts, tac.rs, tac.swift, tac.kt, and tac.cs.",
@@ -274,7 +280,7 @@ impl Discovered {
 
     fn no_routes(path: &str) -> Diagnostic {
         diagnostic(
-            1310,
+            KyckrCode::of(1310),
             format!("The controller '{path}' has no routes."),
             Some(String::from(
                 "Mark the controller class with @RequestRoute(\"/path\") and each route method with @GetRoute, @PostRoute, @PutRoute, @PatchRoute or @DeleteRoute. @GetRoute means the method answers GET requests.",
@@ -285,7 +291,7 @@ impl Discovered {
 
     fn nothing_found() -> Failure {
         Failure::one(diagnostic(
-            1002,
+            KyckrCode::of(1002),
             "No Tachyon view or handler source was found.",
             Some(String::from(
                 "Add a client/pages/tac.html view, a controller in server/controllers/, or a component to tac.elements in client/manifest.json.",

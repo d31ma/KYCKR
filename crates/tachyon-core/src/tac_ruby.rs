@@ -6,19 +6,20 @@ mod runtime_build;
 mod runtime_sources;
 mod runtime_tools;
 
+use crate::KyckrCode;
 pub(crate) use needed_services::NeededServices;
 pub(crate) use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
 use crate::events::EventModule;
-use dyckr::failure::diagnostic;
 use crate::ruby_source::RubyMembers;
-use dyckr::sorted_json::SortedJson;
 use browser_api_fields::BrowserApiFields;
 pub(crate) use ruby_held_streams::RubyHeldStreams;
 use ruby_model_readers::RubyModelReaders;
 use runtime_sources::RubyRuntimeSources;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct RubyWebServices;
 
@@ -84,7 +85,7 @@ impl RubyWebServices {
     ) -> Result<String, Failure> {
         let mut program = String::from(Self::PRELUDE);
         let own = crate::route_types::ClientModelNames::read(snapshot_root, "rb");
-        program.push_str(&dyckr::web_event_sources::WebEventSources::ruby(&own));
+        program.push_str(&yckr_core::web_event_sources::WebEventSources::ruby(&own));
         program.push_str(&Self::models_program(snapshot_root)?);
         for (instance, class, source) in services {
             program.push_str(&Self::service(snapshot_root, instance, class, source)?);
@@ -103,7 +104,7 @@ impl RubyWebServices {
             .map_err(|message| Self::failure(&message))?;
         let mut described = serde_json::Map::new();
         for name in table.record_names() {
-            table.shape_description(&dyckr::shape::Shape::Model(name), &mut described);
+            table.shape_description(&yckr_core::shape::Shape::Model(name), &mut described);
         }
         Ok(SortedJson::text(&serde_json::Value::Object(described)))
     }
@@ -117,7 +118,7 @@ impl RubyWebServices {
             let text = std::fs::read_to_string(&path).map_err(|error| {
                 Self::failure(&format!("Cannot read {}: {error}", path.display()))
             })?;
-            models.push(String::from(dyckr::without_bom::without_bom(&text)));
+            models.push(String::from(yckr_core::without_bom::without_bom(&text)));
         }
         Ok(models)
     }
@@ -148,7 +149,7 @@ impl RubyWebServices {
         let text = std::fs::read_to_string(source).map_err(|error| {
             Self::failure(&format!("Cannot read {}: {error}", source.display()))
         })?;
-        let text = dyckr::without_bom::without_bom(&text);
+        let text = yckr_core::without_bom::without_bom(&text);
         let identity = PathBuf::from(format!("client/services/{class}.rb"));
         let relative = source.strip_prefix(snapshot_root).unwrap_or(&identity);
         NeededServices::RUBY.refuse(snapshot_root, relative, text)?;
@@ -276,7 +277,7 @@ impl RubyWebServices {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             message,
             Some(String::from(
                 "Keep each Ruby service and model a readable UTF-8 file in its client folder.",
@@ -475,7 +476,7 @@ mod tests {
              process.exit(0)\n";
 
         fn node_available() -> bool {
-            let found = dyckr::node_driver::NodeDriver::available();
+            let found = yckr_core::node_driver::NodeDriver::available();
             assert!(
                 found || std::env::var_os("CI").is_none(),
                 "CI must provide node"
@@ -531,8 +532,8 @@ mod tests {
                 format!("{}{driver}", Self::FILE_FETCH),
             )
             .expect("driver");
-            let output = dyckr::node_driver::NodeDriver::output(
-                dyckr::node_driver::NodeDriver::command()
+            let output = yckr_core::node_driver::NodeDriver::output(
+                yckr_core::node_driver::NodeDriver::command()
                     .arg("drive.mjs")
                     .current_dir(root),
             )

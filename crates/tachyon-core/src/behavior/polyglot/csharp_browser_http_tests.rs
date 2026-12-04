@@ -40,7 +40,7 @@ impl CsharpBrowserHttpFixture {
         let mut command = std::process::Command::new("dotnet");
         command.args(["run", "--project"]).arg(project);
         let result =
-            dyckr::external_command::run_sync(&mut command, Duration::from_mins(2), 65_536)
+            yckr_core::external_command::run_sync(&mut command, Duration::from_mins(2), 65_536)
                 .expect("supervised .NET Context fixture");
         assert!(
             result.status.success(),

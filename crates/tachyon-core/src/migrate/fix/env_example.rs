@@ -44,7 +44,7 @@ impl EnvExample {
             NameAdvice::Rename(renamed) => Some((
                 TextEdit::replace(name.name_start, name.name_end(), renamed),
                 format!(
-                    "Renamed {} to {renamed}; the server reads it as {} (TY2010).",
+                    "Renamed {} to {renamed}; the server reads it as {} (KY2010).",
                     name.name,
                     EnvNames::config_path(renamed)
                 ),
@@ -60,7 +60,7 @@ impl EnvExample {
                     ),
                 ),
                 format!(
-                    "Commented out {}, which .env cannot set (TY2010); {setting}.",
+                    "Commented out {}, which .env cannot set (KY2010); {setting}.",
                     name.name
                 ),
             )),
@@ -72,7 +72,7 @@ impl EnvExample {
         ManualStep::new(
             &format!("{relative}:{}", name.line),
             format!(
-                "ty start refuses the name '{}' in .env (TY2010).",
+                "ty start refuses the name '{}' in .env (KY2010).",
                 name.name
             ),
             EnvNames::action(relative, name),

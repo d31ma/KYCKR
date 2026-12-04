@@ -109,9 +109,9 @@ fn an_invalid_structure_fails_before_any_output_or_toolchain_and_lists_every_pro
     let shown = text(&output);
     assert!(!output.status.success(), "{shown}");
     for (code, file) in [
-        ("TY1363", "client/services/billing/BillingThing.js"),
-        ("TY1369", "client/services/link/LinkService.dart"),
-        ("TY1310", "client/stores/Cart.js"),
+        ("KY1363", "client/services/billing/BillingThing.js"),
+        ("KY1369", "client/services/link/LinkService.dart"),
+        ("KY1310", "client/stores/Cart.js"),
     ] {
         assert!(shown.contains(code), "{code}: {shown}");
         assert!(shown.contains(file), "{file}: {shown}");

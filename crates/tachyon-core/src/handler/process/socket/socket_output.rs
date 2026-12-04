@@ -1,6 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use serde_json::Value;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum SocketOutput {
@@ -20,7 +21,7 @@ impl SocketOutput {
 
     pub(super) fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            2107,
+            KyckrCode::of(2107),
             format!("Socket handler failed: {message}"),
             Some(String::from(
                 "Fix the @SocketRoute class or its protocol adapter, then open the socket again.",
@@ -32,8 +33,8 @@ impl SocketOutput {
     fn check_owner(frame: &Value, request_id: &str) -> Result<(), Failure> {
         let version = frame.get("protocol_version").and_then(Value::as_u64);
         let owner = frame.get("request_id").and_then(Value::as_str);
-        if version != Some(1) || owner != Some(request_id) {
-            return Err(Self::failure("A socket frame breaks Handler Protocol v1."));
+        if version != Some(2) || owner != Some(request_id) {
+            return Err(Self::failure("A socket frame breaks Handler Protocol v2."));
         }
         Ok(())
     }

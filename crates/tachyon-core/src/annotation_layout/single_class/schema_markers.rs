@@ -40,8 +40,11 @@ impl SchemaMarkers {
 
     fn python_marked(input: &Input<'_>) -> Result<bool, Failure> {
         let code = input.masked_code()?;
-        let found =
-            dyckr::python_parameters::PythonAnnotated::markers(&code, input.source, Self::matches);
+        let found = yckr_core::python_parameters::PythonAnnotated::markers(
+            &code,
+            input.source,
+            Self::matches,
+        );
         Ok(![input.extension == "py", !found.markers.is_empty()].contains(&false))
     }
 }

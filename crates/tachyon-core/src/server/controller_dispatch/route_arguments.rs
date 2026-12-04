@@ -1,12 +1,12 @@
 use super::{Rejection, RouteRequest};
 use crate::route_types::{ModelTable, TextValue};
-use dyckr::shape::Shape;
-use dyckr::sorted_json::SortedJson;
-use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use axum::http::HeaderMap;
 use axum::http::header::COOKIE;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use yckr_core::plan::{ParameterSource, Route, RouteParameter};
+use yckr_core::shape::Shape;
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::server) struct RouteArguments;
 

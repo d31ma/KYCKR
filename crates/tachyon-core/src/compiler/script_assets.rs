@@ -1,13 +1,14 @@
-use dyckr::portable_path::PortablePath;
 use super::script_import::ScriptImport;
 use super::script_imports::ScriptImports;
 use super::shared_assets::SharedAssets;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct ScriptAssets<'a> {
     tools_root: &'a Path,
@@ -304,7 +305,7 @@ impl<'a> ScriptAssets<'a> {
 
     fn failure(path: &Path, detail: &str) -> Failure {
         Failure::one(diagnostic(
-            1201,
+            KyckrCode::of(1201),
             format!("Cannot publish client script dependency: {detail}."),
             Some(String::from(
                 "Use existing bounded JavaScript or TypeScript modules under client/shared.",

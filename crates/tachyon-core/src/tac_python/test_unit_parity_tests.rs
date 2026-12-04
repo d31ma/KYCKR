@@ -80,9 +80,10 @@ impl PyodideTestParity {
             .env("YON_PYTHON_RUNTIME", Self::launcher(scratch))
             .env("TAC_PYTHON_UNIT_PROJECT", project)
             .env("TAC_PYTHON_UNIT_RECEIPT", scratch.join("receipt.json"));
-        let output = dyckr::external_command::run(&mut command, Duration::from_mins(2), 1_048_576)
-            .await
-            .unwrap_or_else(|error| panic!("supervised Pyodide test unit: {error}"));
+        let output =
+            yckr_core::external_command::run(&mut command, Duration::from_mins(2), 1_048_576)
+                .await
+                .unwrap_or_else(|error| panic!("supervised Pyodide test unit: {error}"));
         let printed = String::from_utf8_lossy(&output.stdout).into_owned();
         assert!(
             output.status.success(),

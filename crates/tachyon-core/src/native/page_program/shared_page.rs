@@ -1,5 +1,6 @@
 use super::PageProgram;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::native::registry::NativeCompanionInput;
 use std::collections::BTreeMap;
 
@@ -86,11 +87,11 @@ impl<'page> SharedPage<'page> {
     }
 
     fn conflicting_source(path: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
-            Self::FAILURE_CODE,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(Self::FAILURE_CODE),
             Self::CONFLICT,
             None,
-            dyckr::failure::source_span(path, 0, 1),
+            yckr_core::failure::source_span(path, 0, 1),
         ))
     }
 }

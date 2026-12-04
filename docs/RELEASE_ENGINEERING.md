@@ -253,14 +253,14 @@ Run it in these three places:
   `lifecycle-drill-<asset>` artifact.
 
 `ty start` refuses to serve Yon handlers on a host that cannot confine their
-egress (TY2113, ADR 0113), such as Linux without Landlock. When that happens,
+egress (KY2113, ADR 0113), such as Linux without Landlock. When that happens,
 the drill logs the refusal and starts the server again with
 `YON_EGRESS_ENFORCEMENT=proxy`. Each run logs which enforcement it used.
 
 `--from` defaults to `TAC_DRILL_FROM`, or else to the latest published
 release. The drill needs `node` 24.5 or later on `PATH` for the sample app's
 route, and `bun`, because `ty start` runs the sample app's JavaScript with Bun
-(TY2112 when it is missing). Every job that runs the drill installs both at the
+(KY2112 when it is missing). Every job that runs the drill installs both at the
 pinned versions. The drill also needs `git` to revert the migration.
 `TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from` release.
 

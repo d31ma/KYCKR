@@ -1,6 +1,6 @@
 use super::{HandlerCallLabel, HandlerLogLevel, HandlerLogRecord};
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
+use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::handler) struct HandlerLogRecords {
     events: Vec<Value>,

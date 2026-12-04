@@ -1,7 +1,7 @@
 use super::event_options::EventOptions;
 use super::expression::Expression;
 use std::collections::BTreeMap;
-use tachyon_contracts::{ViewIr, ViewNode};
+use yckr_contracts::{ViewIr, ViewNode};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct SourceRange {
@@ -65,7 +65,7 @@ pub(crate) enum TemplateNodeKind {
     CountedIteration {
         binding: String,
         from: Expression,
-        comparison: tachyon_contracts::CountedComparison,
+        comparison: yckr_contracts::CountedComparison,
         to: Expression,
         step: Expression,
         children: Vec<TemplateNode>,

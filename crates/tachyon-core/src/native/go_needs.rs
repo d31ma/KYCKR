@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::go_source::GoTypeKind;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -353,11 +354,11 @@ impl GoNeeds {
 
     fn refused(need: &Need, message: &str) -> Failure {
         let (_, path, field, _, at) = need;
-        Failure::one(dyckr::failure::diagnostic(
-            Self::CODE,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(Self::CODE),
             message,
             None,
-            dyckr::failure::source_span(path, *at, at + field.len()),
+            yckr_core::failure::source_span(path, *at, at + field.len()),
         ))
     }
 }
@@ -389,7 +390,7 @@ mod tests {
         fn refusal(services: &[(&str, &str, &str)]) -> (String, String, u64) {
             let failure = Self::page(services).resolve().expect_err("refused");
             let diagnostic = &failure.diagnostics()[0];
-            assert_eq!(diagnostic.code.to_string(), "TY1406");
+            assert_eq!(diagnostic.code.to_string(), "KY1406");
             let span = &diagnostic.spans[0];
             (diagnostic.message.clone(), span.file.clone(), span.start)
         }

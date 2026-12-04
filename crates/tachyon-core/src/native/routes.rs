@@ -1,8 +1,9 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use serde::Serialize;
 use std::cmp::Ordering;
 use std::fmt::Write as _;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub(super) struct NativeRouteIndexEntry {
@@ -50,7 +51,7 @@ impl NativeRouteIndex {
             }
         }
         Err(Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             format!("Native entry route '{entry_route}' has no document to open."),
             Some(String::from(
                 "Point start_url in client/manifest.json at a route with a \
@@ -140,7 +141,7 @@ mod tests {
     #[test]
     fn an_entry_route_without_a_document_is_a_diagnostic() {
         let failure = NativeRouteIndex::build(&[], "/").expect_err("no routes");
-        assert!(failure.to_string().contains("TY1601"), "{failure}");
+        assert!(failure.to_string().contains("KY1601"), "{failure}");
     }
 
     #[cfg(unix)]

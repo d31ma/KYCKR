@@ -1,14 +1,15 @@
 use super::element_declaration::ElementDeclaration;
 use super::element_events::ElementEvents;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
+use crate::KyckrCode;
 use crate::template::{
     ClientViewRenderer, ComponentDefinition, ComponentRegistry, ServiceRegistry,
 };
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ExportedElements<'a> {
     renderer: ClientViewRenderer<'a>,
@@ -148,7 +149,7 @@ impl<'a> ExportedElements<'a> {
 
     fn failure(message: String, help: String) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(Self::MANIFEST, 0, 0),

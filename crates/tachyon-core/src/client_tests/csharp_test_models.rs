@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::route_types::{Converters, ModelTable};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -51,11 +52,11 @@ impl CsharpTestModels {
     }
 
     fn failure(path: &Path, message: String) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
-            1310,
+        Failure::one(yckr_core::failure::diagnostic(
+            KyckrCode::of(1310),
             message,
             None,
-            dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
+            yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),
         ))
     }
 }

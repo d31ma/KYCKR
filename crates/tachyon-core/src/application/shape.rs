@@ -1,6 +1,6 @@
 use super::{Failure, bounded_value, invalid};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) fn validate(document: &Value) -> Result<(), Failure> {
     let root = document

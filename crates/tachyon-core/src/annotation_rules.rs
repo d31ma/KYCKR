@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::path::Path;
-use dyckr::realm::{Realm, LANGUAGES, TAC, YON};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::realm::{LANGUAGES, Realm, TAC, YON};
 
 mod field_case;
 mod field_declaration;
@@ -49,7 +50,6 @@ pub(crate) enum Arguments {
     Optional,
     Required,
 }
-
 
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug)]
@@ -982,7 +982,7 @@ impl AnnotationRules {
         let portable = path.to_string_lossy().replace('\\', "/");
         let line = source[..at.min(source.len())].matches('\n').count() + 1;
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             format!("{} ({portable}:{line})", message.trim_end_matches('.')),
             Some(String::from(
                 "Each annotation checks the class, method, field or parameter it is written on (ADR 0056). docs/BEHAVIOR_ANNOTATIONS.md lists where each one goes.",

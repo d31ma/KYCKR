@@ -1,11 +1,12 @@
 use super::HandlerRuntimePrograms;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::HandlerSource;
 use crate::handler::readiness::{RuntimeRequirement, YonLanguage};
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
 use std::path::Path;
 use tokio::process::Command;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum RuntimeIdentity {
@@ -74,7 +75,7 @@ impl RuntimeIdentity {
             return self.missing();
         }
         Failure::one(diagnostic(
-            2101,
+            KyckrCode::of(2101),
             "Cannot start the selected handler runtime.",
             Some(String::from(
                 "Check the runtime installation, permissions, and deployment policy.",
@@ -86,7 +87,7 @@ impl RuntimeIdentity {
     fn missing(self) -> Failure {
         let (name, help) = self.name_and_help();
         Failure::one(diagnostic(
-            2112,
+            KyckrCode::of(2112),
             format!("Required {name} was not found."),
             Some(String::from(help)),
             None,

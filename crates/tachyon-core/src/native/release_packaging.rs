@@ -1,7 +1,8 @@
 use super::target_support::TargetSupport;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::{AppTarget, Failure};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ReleasePackaging;
@@ -45,7 +46,7 @@ impl ReleasePackaging {
             .map(TargetSupport::native_platform)
             .join(", ");
         Failure::one(diagnostic(
-            1601,
+            KyckrCode::of(1601),
             format!(
                 "The {platform} target has no release packaging yet, so --release cannot build it."
             ),
@@ -62,7 +63,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::ReleasePackaging;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     #[test]
     fn every_native_target_builds_a_release_package() {

@@ -1,9 +1,10 @@
 use super::slotted_children::SlottedChildren;
 use super::{TemplateNode, TemplateNodeKind};
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct ComponentSlots {
     unnamed: bool,
@@ -107,7 +108,7 @@ impl ComponentSlots {
 
     fn failure(node: &TemplateNode, message: String) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             None,
             source_span(&node.source_path, node.range.start, node.range.end),

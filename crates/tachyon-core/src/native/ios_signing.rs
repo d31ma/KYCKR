@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct IosSigning {
@@ -96,7 +97,7 @@ impl IosSigning {
 
     pub(super) fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             message,
             Some(String::from(Self::HELP)),
             None,
@@ -125,7 +126,7 @@ mod tests {
         let text = IosSigning::from_environment(lookup(&values), root.path())
             .expect_err("missing")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(
             text.contains("missing: TAC_APPLE_TEAM_ID, TAC_IOS_PROVISIONING_PROFILE."),
             "{text}"

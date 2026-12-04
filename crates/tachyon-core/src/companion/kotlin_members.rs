@@ -3,10 +3,11 @@ use super::{
     declared_service, members, parameter_type, unnamed_service,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::EventModule;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct KotlinMembers;
 
@@ -159,7 +160,7 @@ impl KotlinMembers {
     fn failure(path: &Path, source: &str, member: &Member, message: &str) -> Failure {
         let at = Self::member_at(source, member);
         Failure::one(diagnostic(
-            1405,
+            KyckrCode::of(1405),
             message,
             Some(String::from(
                 "Declare the Kotlin member's return or property type explicitly before using composed type generation.",

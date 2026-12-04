@@ -807,7 +807,7 @@ impl MigrationFixPlan {
             Err(problem) => self.manual_steps.push(ManualStep::new(
                 relative,
                 problem,
-                String::from("Declare the HTTPClient or Store as a contract without bodies (TY1308), then run 'ty migrate fix --write' again."),
+                String::from("Declare the HTTPClient or Store as a contract without bodies (KY1308), then run 'ty migrate fix --write' again."),
             )),
         }
     }
@@ -825,7 +825,7 @@ impl MigrationFixPlan {
             .map(|(range, text)| TextEdit::replace(range.start, range.end, text))
             .collect();
         let note = (!contract.is_empty()).then(|| String::from(
-            "Declared the HTTPClient or Store as a contract without an implementation: Tachyon generates each request and query (TY1308). Inject a Store with Needs instead of building it.",
+            "Declared the HTTPClient or Store as a contract without an implementation: Tachyon generates each request and query (KY1308). Inject a Store with Needs instead of building it.",
         ));
         let contract_notes = note.into_iter().collect();
         self.add_or_report_overlap(relative, contract, contract_notes, edits, notes);
@@ -996,9 +996,8 @@ impl MigrationFixPlan {
         notes: &mut Vec<String>,
     ) {
         let extension = Self::extension(relative);
-        let supported = extension.filter(|extension| {
-            dyckr::realm::LANGUAGES.contains(extension)
-        });
+        let supported =
+            extension.filter(|extension| yckr_core::realm::LANGUAGES.contains(extension));
         let text = supported.and_then(|extension| scan::SourceText::read(extension, source));
         let planned = text
             .map(|text| Self::needs_all_edits(&text))
@@ -1244,14 +1243,14 @@ impl MigrationFixPlan {
             &mut edits,
             &mut notes,
             bound,
-            "The view reads each renamed injected field by its new name (TY1332).",
+            "The view reads each renamed injected field by its new name (KY1332).",
         );
         let controls = RemovedControlEdits::plan_view(&source).edits;
         Self::add_view_edits(
             &mut edits,
             &mut notes,
             controls,
-            "The removed <if>, <else> and <for> elements become <logic :if>, <logic else> and <loop :for> (TY1367).",
+            "The removed <if>, <else> and <for> elements become <logic :if>, <logic else> and <loop :for> (KY1367).",
         );
         let braced = BracedAttributeEdits::plan_view(&source);
         let braced_steps = braced
@@ -1263,7 +1262,7 @@ impl MigrationFixPlan {
             &mut edits,
             &mut notes,
             braced.edits,
-            "A plain attribute with a value in braces becomes a `:` attribute, because braces work only in text (TY1313).",
+            "A plain attribute with a value in braces becomes a `:` attribute, because braces work only in text (KY1313).",
         );
         let updated = TextEdit::apply(&source, &edits);
         self.add_change(&relative, source, updated, &edits, notes);

@@ -125,7 +125,7 @@ fn inferred_kotlin_members_remain_runtime_valid_but_new_metadata_refuses_them() 
             .expect_err("explicit type required by new metadata path");
         let text = failure.to_string();
         assert!(
-            text.contains("TY1405") && text.contains(Fixtures::PATH) && text.contains("explicit"),
+            text.contains("KY1405") && text.contains(Fixtures::PATH) && text.contains("explicit"),
             "{text}"
         );
     }
@@ -216,7 +216,7 @@ fn kotlin_getter_metadata_never_infers_the_expression_return_type() {
             .expect_err("no inferred getter types")
             .to_string();
         assert!(
-            text.contains("TY1405") && text.contains(Fixtures::PATH),
+            text.contains("KY1405") && text.contains(Fixtures::PATH),
             "{text}"
         );
     }

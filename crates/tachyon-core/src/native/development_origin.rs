@@ -1,10 +1,10 @@
 use super::config::{WebAppManifest, config_failure};
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct DevelopmentOrigin {
@@ -86,12 +86,13 @@ impl DevelopmentOrigin {
 
     fn read(path: &Path) -> Result<Value, Failure> {
         match fs::read_to_string(path) {
-            Ok(source) => serde_json::from_str(dyckr::without_bom::without_bom(&source)).map_err(|error| {
-                config_failure(&format!(
-                    "{} is invalid: {error}",
-                    WebAppManifest::SOURCE_PATH
-                ))
-            }),
+            Ok(source) => serde_json::from_str(yckr_core::without_bom::without_bom(&source))
+                .map_err(|error| {
+                    config_failure(&format!(
+                        "{} is invalid: {error}",
+                        WebAppManifest::SOURCE_PATH
+                    ))
+                }),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 Ok(Value::Object(Map::new()))
             }
@@ -154,7 +155,7 @@ mod tests {
 
     use super::DevelopmentOrigin;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn manifest(root: &std::path::Path) -> serde_json::Value {
         let source = fs::read_to_string(root.join("client/manifest.json")).expect("manifest");

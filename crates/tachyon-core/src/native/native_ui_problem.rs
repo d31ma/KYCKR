@@ -1,5 +1,6 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
+use yckr_core::failure::diagnostic;
 
 pub(super) struct NativeUiProblem;
 
@@ -16,7 +17,7 @@ impl NativeUiProblem {
     }
 
     pub(super) fn failure(message: &str) -> Failure {
-        Failure::one(diagnostic(1605, message, None, None))
+        Failure::one(diagnostic(KyckrCode::of(1605), message, None, None))
     }
 
     pub(super) fn io(error: &std::io::Error) -> Failure {

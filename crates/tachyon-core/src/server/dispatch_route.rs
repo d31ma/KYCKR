@@ -7,7 +7,7 @@ use std::sync::Arc;
 pub(in crate::server) struct DispatchRoute {
     pub(in crate::server) route: String,
     pub(in crate::server) handler: HandlerSource,
-    pub(in crate::server) mapping: Arc<dyckr::plan::Route>,
+    pub(in crate::server) mapping: Arc<yckr_core::plan::Route>,
 }
 
 impl DispatchRoute {

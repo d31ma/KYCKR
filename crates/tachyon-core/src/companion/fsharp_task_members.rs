@@ -2,7 +2,7 @@ use super::{
     CsharpTaskMembers, Member, csharp_arguments, csharp_parameters, lower_first,
     without_type_first_modifiers,
 };
-use dyckr::unicode_name::UnicodeName;
+use yckr_core::unicode_name::UnicodeName;
 
 pub(crate) struct FsharpTaskMembers;
 

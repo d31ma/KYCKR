@@ -1,6 +1,6 @@
 use crate::model_layout::validate;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 fn assert_accepted(paths: &[&str], source: &str) {
     for path in paths {

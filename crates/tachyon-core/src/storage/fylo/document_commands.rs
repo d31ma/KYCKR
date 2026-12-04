@@ -1,5 +1,5 @@
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
+use yckr_core::sorted_json::SortedJson;
 
 use super::collection_name::CollectionName;
 use super::scroll_request::ScrollRequest;

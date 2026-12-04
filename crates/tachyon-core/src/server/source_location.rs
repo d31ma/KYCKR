@@ -1,5 +1,5 @@
 use std::path::Path;
-use tachyon_diagnostics::SourceSpan;
+use yckr_diagnostics::SourceSpan;
 
 pub(in crate::server) struct SourceLocation;
 
@@ -21,7 +21,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SourceLocation;
-    use tachyon_diagnostics::SourceSpan;
+    use yckr_diagnostics::SourceSpan;
 
     #[test]
     fn a_span_is_shown_as_file_and_line() {

@@ -54,7 +54,7 @@ impl PageSources {
         ManualStep::new(
             view,
             String::from(
-                "A page only composes components (TY1309), and this page's folder names are not component tag names, so the fix cannot name a component for it.",
+                "A page only composes components (KY1309), and this page's folder names are not component tag names, so the fix cannot name a component for it.",
             ),
             String::from(
                 "Move the page's markup and companions into a component under client/components/<name>/ by hand, and place <name /> in the page.",

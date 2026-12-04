@@ -10,10 +10,10 @@ use name_rule::NameRule;
 use project_words::ProjectWords;
 use signature_rule::SignatureRule;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
 use test_rule::TestRule;
 use type_rule::TypeRule;
 use visibility_rule::VisibilityRule;
+use yckr_diagnostics::Diagnostic;
 
 mod access_scan;
 mod annotation_marks;

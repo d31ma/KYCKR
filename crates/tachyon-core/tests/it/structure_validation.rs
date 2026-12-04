@@ -181,7 +181,7 @@ fn one_run_reports_every_structure_problem_in_nested_role_folders_and_languages(
             found
                 .iter()
                 .any(|(found_code, file, _)| *found_code == code && *file == path),
-            "TY{code} for {path} is missing: {found:#?}"
+            "code {code} for {path} is missing: {found:#?}"
         );
     }
 }

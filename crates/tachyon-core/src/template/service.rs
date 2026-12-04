@@ -1,8 +1,8 @@
 use super::ClientViewRenderer;
 use super::required_fields::RequiredFields;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::compiler::hex_digest;
-use dyckr::failure::{diagnostic, source_span};
 use crate::fsharp_source::FsharpConstructorProps;
 use crate::project::NativeCompanion;
 use crate::tac_web::WebLanguage;
@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ServiceRegistry {
@@ -36,7 +37,7 @@ pub(crate) struct ServiceDefinition {
     required: Vec<String>,
     injected: Vec<String>,
     stored: BTreeMap<String, String>,
-    target: Option<tachyon_contracts::NativeTarget>,
+    target: Option<yckr_contracts::NativeTarget>,
     services_folder: Option<String>,
 }
 
@@ -69,7 +70,7 @@ impl ServiceDefinition {
         &self,
         language: NativeCompanion,
         relative: &str,
-        diagnostics: &mut Vec<tachyon_diagnostics::Diagnostic>,
+        diagnostics: &mut Vec<yckr_diagnostics::Diagnostic>,
     ) -> bool {
         let languages = self
             .native
@@ -123,7 +124,7 @@ impl ServiceDefinition {
         if script {
             return BTreeSet::new();
         }
-        dyckr::web_api_clients::WebApiClients::browser_resources()
+        yckr_core::web_api_clients::WebApiClients::browser_resources()
     }
 
     fn inject_native_capabilities(&mut self) {
@@ -147,7 +148,7 @@ impl ServiceDefinition {
     }
 
     fn classify_native_capabilities(&self, path: &Path, source: &str) -> Vec<String> {
-        let types = dyckr::web_api_clients::WebApiClients::native_capabilities();
+        let types = yckr_core::web_api_clients::WebApiClients::native_capabilities();
         let fields = RequiredFields::injected_fields(path, source, &self.class, &types);
         self.required
             .iter()
@@ -418,7 +419,7 @@ impl ServiceRegistry {
             return crate::annotation_modules::Module::declared_type(project_root, path);
         }
         Ok(Some(
-            dyckr::class_name_from_file::ClassNameFromFile::class_of(path),
+            yckr_core::class_name_from_file::ClassNameFromFile::class_of(path),
         ))
     }
 
@@ -435,7 +436,7 @@ impl ServiceRegistry {
         })
     }
 
-    pub(crate) fn for_target(mut self, target: Option<tachyon_contracts::NativeTarget>) -> Self {
+    pub(crate) fn for_target(mut self, target: Option<yckr_contracts::NativeTarget>) -> Self {
         self.services
             .values_mut()
             .for_each(|service| service.target = target);
@@ -450,7 +451,7 @@ impl ServiceRegistry {
         self.remotes.get(view_name).map(String::as_str)
     }
 
-    pub(crate) fn mounted(mut self, mount: &dyckr::routing::MountPath) -> Self {
+    pub(crate) fn mounted(mut self, mount: &yckr_core::routing::MountPath) -> Self {
         let folder = mount.services_folder();
         self.services
             .values_mut()
@@ -477,7 +478,7 @@ impl ServiceRegistry {
     fn has_registered_source(
         relative: &str,
         source: &str,
-        diagnostics: &mut Vec<tachyon_diagnostics::Diagnostic>,
+        diagnostics: &mut Vec<yckr_diagnostics::Diagnostic>,
     ) -> bool {
         let path = Path::new(relative);
         if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, source) {
@@ -495,7 +496,7 @@ fn add_service_file(
     path: &Path,
     relative: &str,
     services: &mut BTreeMap<String, ServiceDefinition>,
-    diagnostics: &mut Vec<tachyon_diagnostics::Diagnostic>,
+    diagnostics: &mut Vec<yckr_diagnostics::Diagnostic>,
 ) -> bool {
     let Ok(metadata) = fs::symlink_metadata(path) else {
         return false;
@@ -596,7 +597,7 @@ fn add_browser_file(
     relative: &str,
     class: &str,
     extension: &str,
-    diagnostics: &mut Vec<tachyon_diagnostics::Diagnostic>,
+    diagnostics: &mut Vec<yckr_diagnostics::Diagnostic>,
 ) -> bool {
     if definition.script.is_some() {
         diagnostics.push(service_diagnostic(
@@ -613,7 +614,7 @@ fn add_browser_file(
     true
 }
 
-fn view_root(relative: &str, instance: &str) -> Option<tachyon_diagnostics::Diagnostic> {
+fn view_root(relative: &str, instance: &str) -> Option<yckr_diagnostics::Diagnostic> {
     if !ClientViewRenderer::VIEW_ROOTS.contains(&instance) {
         return None;
     }
@@ -788,7 +789,7 @@ fn inspect_script(
     relative: &str,
     class: &str,
     extension: &str,
-    diagnostics: &mut Vec<tachyon_diagnostics::Diagnostic>,
+    diagnostics: &mut Vec<yckr_diagnostics::Diagnostic>,
 ) -> Option<bool> {
     let source = read_service_source(path, relative, diagnostics)?;
     let is_dart = extension == "dart";
@@ -817,7 +818,7 @@ fn inspect_script(
 fn read_service_source(
     path: &Path,
     relative: &str,
-    diagnostics: &mut Vec<tachyon_diagnostics::Diagnostic>,
+    diagnostics: &mut Vec<yckr_diagnostics::Diagnostic>,
 ) -> Option<String> {
     let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
@@ -886,13 +887,9 @@ fn hash_file(hasher: &mut Sha256, relative: &str, path: &Path) {
     hasher.update([0]);
 }
 
-fn service_diagnostic(
-    relative: &str,
-    message: &str,
-    help: &str,
-) -> tachyon_diagnostics::Diagnostic {
+fn service_diagnostic(relative: &str, message: &str, help: &str) -> yckr_diagnostics::Diagnostic {
     diagnostic(
-        1310,
+        KyckrCode::of(1310),
         format!("Components use services: {message}"),
         Some(String::from(help)),
         source_span(relative, 0, relative.len()),
@@ -903,8 +900,8 @@ fn service_diagnostic(
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use dyckr::one_test_per_case;
     use tempfile::TempDir;
+    use yckr_core::one_test_per_case;
 
     fn project(files: &[(&str, &str)]) -> TempDir {
         let root = tempfile::tempdir().expect("project");
@@ -1030,7 +1027,7 @@ mod tests {
 
     #[test]
     fn a_rust_only_service_is_webassembly_wherever_no_host_links_it() {
-        use tachyon_contracts::NativeTarget;
+        use yckr_contracts::NativeTarget;
         let root = project(&[
             (
                 "client/services/ClockService.rs",
@@ -1070,7 +1067,7 @@ mod tests {
 
     #[test]
     fn a_linked_service_entry_names_the_topic_streams_the_page_holds_for_it() {
-        use tachyon_contracts::NativeTarget;
+        use yckr_contracts::NativeTarget;
         let root = project(&[
             (
                 "client/services/OrderFeedService.rs",
@@ -1130,7 +1127,7 @@ mod tests {
 
     #[test]
     fn a_go_only_service_is_webassembly_on_every_target() {
-        use tachyon_contracts::NativeTarget;
+        use yckr_contracts::NativeTarget;
         let root = project(&[(
             "client/services/BasketService.go",
             "// @Service\n// @Lifetime({\"value\":\"prototype\"})\ntype BasketService struct{ Count int }\n",
@@ -1153,10 +1150,9 @@ mod tests {
     }
 
     fn ruby_basket_falls_back_on(target: &str) {
-        let native = serde_json::from_value::<tachyon_contracts::NativeTarget>(
-            serde_json::Value::from(target),
-        )
-        .ok();
+        let native =
+            serde_json::from_value::<yckr_contracts::NativeTarget>(serde_json::Value::from(target))
+                .ok();
         assert_eq!(native.is_some(), target != "web", "{target}");
         let root = project(&[(
             "client/services/BasketService.rb",
@@ -1241,7 +1237,7 @@ mod tests {
         assert_eq!(clock.web_assembly().expect("clock").0, WebLanguage::Rust);
         let tally = registry.get("tally").expect("tally");
         assert_eq!(tally.web_assembly().expect("tally").0, WebLanguage::Go);
-        let windows = registry.for_target(Some(tachyon_contracts::NativeTarget::Windows));
+        let windows = registry.for_target(Some(yckr_contracts::NativeTarget::Windows));
         assert!(
             windows
                 .get("tally")
@@ -1407,7 +1403,7 @@ mod tests {
 
     #[test]
     fn a_native_capability_is_injected_instead_of_a_component_prop() {
-        use tachyon_contracts::NativeTarget;
+        use yckr_contracts::NativeTarget;
         let variants = [
             (
                 "client/services/PickerService.swift",

@@ -269,7 +269,7 @@ end
             "{language}: {} is set, but this host cannot confine handlers: {refusal}",
             Self::REQUIRED
         );
-        assert!(refusal.contains("TY2113"), "{language}: {refusal}");
+        assert!(refusal.contains("KY2113"), "{language}: {refusal}");
         assert!(
             refusal.contains("cannot confine the network access of handler processes: "),
             "{language}: the refusal names no reason: {refusal}"

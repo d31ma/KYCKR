@@ -1,9 +1,9 @@
 use super::NativeModuleVendor;
 use crate::Failure;
-use crate::annotation_rules::AnnotationRules;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::ffi::OsStr;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -116,7 +116,7 @@ impl NativePackageFolder {
 
     fn check_other_file(path: &Path) -> Result<(), Failure> {
         let extension = Self::extension(path);
-        let source = dyckr::realm::LANGUAGES.contains(&extension);
+        let source = yckr_core::realm::LANGUAGES.contains(&extension);
         source.then(|| Self::failure(path, &format!("server/packages/ holds native Go code; a .{extension} file belongs in a role folder or in server/shared"))).map_or(Ok(()), Err)
     }
 
@@ -134,7 +134,8 @@ impl NativePackageFolder {
 
     fn check_go_file(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
         let text = Self::text(path, bytes)?;
-        let annotated = super::has_framework_annotation(path, dyckr::without_bom::without_bom(&text))?;
+        let annotated =
+            super::has_framework_annotation(path, yckr_core::without_bom::without_bom(&text))?;
         annotated
             .then(|| Self::failure(path, "Native Go code in server/packages/ cannot carry a Tachyon annotation; an annotated type belongs in its role folder"))
             .map_or(Ok(()), Err)
@@ -157,7 +158,7 @@ impl NativePackageFolder {
     fn failure(path: &Path, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!("'{portable}': {message}."),
             Some(String::from(Self::HELP)),
             source_span(&portable, 0, 0),

@@ -10,10 +10,10 @@ fn preference_strings_browser_providers_remain_allowed() {
         BrowserInteropCheck::check_file(Path::new(&path), b"PreferenceStrings preferences;")
             .expect("implemented browser provider");
     }
-    assert!(dyckr::web_api_clients::WebApiClients::is_client_type(
+    assert!(yckr_core::web_api_clients::WebApiClients::is_client_type(
         "PreferenceStrings"
     ));
-    assert!(dyckr::web_api_clients::WebApiClients::is_client_type(
+    assert!(yckr_core::web_api_clients::WebApiClients::is_client_type(
         "Preferences"
     ));
 }
@@ -30,7 +30,7 @@ fn preference_strings_unsupported_browser_languages_have_exact_source_locations(
         let diagnostics = failure.diagnostics();
         assert_eq!(diagnostics.len(), 1, "{extension}");
         let problem = &diagnostics[0];
-        assert_eq!(problem.code.to_string(), "TY1317");
+        assert_eq!(problem.code.to_string(), "KY1317");
         assert!(problem.message.contains("no supported provider"));
         assert!(problem.message.contains("browser language"));
         assert_eq!(problem.spans[0].file, path);
@@ -52,7 +52,7 @@ fn preference_strings_linked_native_providers_are_refused_on_every_companion() {
         let failure = NativeWebApis::refuse(Path::new(&path), "  PreferenceStrings preferences;")
             .expect_err("native adapter is not implemented");
         let problem = &failure.diagnostics()[0];
-        assert_eq!(problem.code.to_string(), "TY1317");
+        assert_eq!(problem.code.to_string(), "KY1317");
         assert!(problem.message.contains("linked native platform"));
         assert_eq!(problem.spans[0].file, path);
         assert_eq!(problem.spans[0].start, 2);

@@ -89,7 +89,7 @@ mod tests {
         let text = MacOsKeychainIdentity::developer_id(listing(), "Z9Y8X7W6V5")
             .expect_err("only a development certificate")
             .to_string();
-        assert!(text.contains("TY1605"), "{text}");
+        assert!(text.contains("KY1605"), "{text}");
         assert!(text.contains("no valid Developer ID Application certificate for team Z9Y8X7W6V5"));
     }
 

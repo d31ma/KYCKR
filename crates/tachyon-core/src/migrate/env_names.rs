@@ -62,7 +62,7 @@ impl EnvNames {
     fn finding(relative: &str, refused: &RefusedName) -> MigrationFinding {
         let read = Self::READS[usize::from(relative == Self::SECRETS)];
         let detail = format!(
-            "{read} the name '{}' (TY2010): {}.",
+            "{read} the name '{}' (KY2010): {}.",
             refused.name,
             Self::reason(&refused.advice)
         );

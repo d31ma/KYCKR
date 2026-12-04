@@ -3,11 +3,11 @@ use super::{
     CppSettings, CppSetup, CppStore,
 };
 use crate::Failure;
-use dyckr::route_access::RouteAccess;
 use crate::yon_cpp::CppYonAccess;
 use serde_json::Value;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::route_access::RouteAccess;
 
 pub(crate) struct CppModel {
     pub(crate) file: CppFile,
@@ -37,7 +37,7 @@ impl CppModel {
         named
             .then_some(())
             .ok_or_else(|| CppFailure::unreadable(relative, file.class.name_at, Self::NAMED))?;
-        dyckr::realm::Realm::of(relative)
+        yckr_core::realm::Realm::of(relative)
             .ok_or_else(|| CppFailure::pending(relative, 0, Self::REALM))?;
         CppMarkerCheck::check(relative, &file.class)?;
         CppSetup::refuse_elsewhere(relative, &file.class)?;
@@ -81,8 +81,8 @@ impl CppModel {
             .iter()
             .find(|marker| marker.name == Self::TOPIC);
         let server = matches!(
-            dyckr::realm::Realm::of(relative),
-            Some(dyckr::realm::Realm::Yon)
+            yckr_core::realm::Realm::of(relative),
+            Some(yckr_core::realm::Realm::Yon)
         );
         let missing = CppYonAccess::read(&file.class.markers).is_missing();
         topic

@@ -1,6 +1,6 @@
 use super::DoorRoute;
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use futures_util::future::OptionFuture;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -10,6 +10,7 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+use yckr_core::failure::diagnostic;
 
 #[derive(Debug)]
 pub(in crate::handler) struct ResourceDoor {
@@ -160,7 +161,7 @@ impl ResourceDoor {
 
     fn unavailable(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            2010,
+            KyckrCode::of(2010),
             format!("Cannot open the Yon managed resource door: {error}"),
             None,
             None,

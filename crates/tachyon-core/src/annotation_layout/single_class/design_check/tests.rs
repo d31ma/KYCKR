@@ -4,7 +4,7 @@ use super::DesignCheck;
 use super::DesignSwitches;
 use super::project_words::ProjectWords;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 fn found(code: u16, files: &[(&str, &str)]) -> Vec<Diagnostic> {
     found_with(code, files, ProjectWords::default())

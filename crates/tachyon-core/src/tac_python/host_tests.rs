@@ -10,9 +10,9 @@ impl PythonHostFixture {
             .unwrap_or_else(|error| panic!("ownership fixture: {error}"));
         std::fs::write(&host, include_str!("python_host.js"))
             .unwrap_or_else(|error| panic!("production host: {error}"));
-        let mut command = dyckr::node_driver::NodeDriver::async_command();
+        let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.arg(&script).arg(&host);
-        let output = dyckr::node_driver::NodeDriver::run_within(
+        let output = yckr_core::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_secs(10),
         )

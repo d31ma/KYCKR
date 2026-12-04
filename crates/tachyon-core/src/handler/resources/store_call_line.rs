@@ -99,8 +99,8 @@ mod tests {
 
     use super::StoreCallLine;
     use crate::Failure;
-    use dyckr::failure::diagnostic;
     use crate::storage::StoreCallLog;
+    use yckr_core::failure::diagnostic;
 
     fn log(settings: &Value) -> StoreCallLog {
         StoreCallLog::from_configuration(&json!({ "datasource": settings }))
@@ -121,7 +121,7 @@ mod tests {
             Duration::from_millis(1_500),
         );
         let failure = Failure::one(diagnostic(
-            2160,
+            crate::KyckrCode::of(2160),
             "FYLO operation failed (EROOTLOCKED).",
             None,
             None,
@@ -132,13 +132,13 @@ mod tests {
             Some(json!({
                 "event": "handler.storage_slow",
                 "request_id": "request-1",
-                "datasource": "fylo",
+                "datasource": "byckr",
                 "operation": "document.insert",
                 "collection": null,
                 "wait_ms": 1200,
                 "startup_ms": 0,
                 "call_ms": 300,
-                "result": "TY2160",
+                "result": "KY2160",
             }))
         );
         assert!(

@@ -1,10 +1,11 @@
 use super::{LuaConverterProviders, LuaHelperFields, LuaWebServices};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::LuaBehaviorPlan;
-use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct LuaClientUnit;
 
@@ -89,7 +90,7 @@ impl LuaClientUnit {
     fn lowering_failure(relative: &Path, source: &str, message: &str) -> Failure {
         let portable = relative.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             format!("Cannot build the Lua test unit '{portable}': {message}"),
             None,
             source_span(&portable, 0, source.len()),
@@ -99,7 +100,7 @@ impl LuaClientUnit {
     fn failure(relative: &Path, source: &str) -> Failure {
         let portable = relative.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            2015,
+            KyckrCode::of(2015),
             Self::NO_UNIT,
             None,
             source_span(&portable, 0, source.len()),

@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::template::TemplateFrontend;
 use std::collections::BTreeSet;
-use tachyon_contracts::{HandlerResponse, NativeTarget};
+use yckr_contracts::{HandlerResponse, NativeTarget};
 
 pub fn compile_template(source: &str, source_path: &str) -> Result<(), Failure> {
     TemplateFrontend::compile(source, source_path, &BTreeSet::new()).map(|_| ())

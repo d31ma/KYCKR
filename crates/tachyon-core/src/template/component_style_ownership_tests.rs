@@ -217,7 +217,7 @@ fn component_style_ownership_native_build_reuses_same_component_diagnostic() {
         ..NativeBuildOptions::default()
     };
     let error = NativeCompiler::build(root.path(), &options).expect_err("native source ownership");
-    assert!(error.to_string().contains("TY1403"), "{error}");
+    assert!(error.to_string().contains("KY1403"), "{error}");
     assert!(
         error
             .to_string()
@@ -304,5 +304,5 @@ fn component_style_ownership_registry_reports_without_route_reach() {
         "<link rel=\"stylesheet\" href=\"/shared/hidden.css\">",
     );
     let error = ComponentRegistry::discover(root.path()).expect_err("registry style ownership");
-    assert!(error.to_string().contains("TY1403"), "{error}");
+    assert!(error.to_string().contains("KY1403"), "{error}");
 }

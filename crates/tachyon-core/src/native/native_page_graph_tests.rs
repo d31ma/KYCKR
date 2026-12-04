@@ -228,20 +228,26 @@ fn main() {
             .arg(source)
             .arg("-o")
             .arg(&executable);
-        let compiled =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
-                .await
-                .expect("Rust compile");
+        let compiled = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_mins(2),
+            65536,
+        )
+        .await
+        .expect("Rust compile");
         assert!(
             compiled.status.success(),
             "{}",
             String::from_utf8_lossy(&compiled.stderr)
         );
         let mut command = tokio::process::Command::new(&executable);
-        let executed =
-            dyckr::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
-                .await
-                .expect("Rust execute");
+        let executed = yckr_core::external_command::run(
+            &mut command,
+            std::time::Duration::from_secs(30),
+            65536,
+        )
+        .await
+        .expect("Rust execute");
         assert!(
             executed.status.success(),
             "{}",
@@ -706,7 +712,7 @@ fn native_rust_page_graph_rejects_duplicate_imports_inside_one_utility() {
         .expect("invalid imports");
     let error = NativePageGraphCheck::stage(root.path(), NativePageGraphCheck::PROVIDER)
         .expect_err("same-file conflicting imports remain invalid");
-    assert!(error.to_string().contains("TY1406"), "{error}");
+    assert!(error.to_string().contains("KY1406"), "{error}");
 }
 
 #[test]
@@ -716,5 +722,5 @@ fn native_rust_page_graph_rejects_duplicate_imports_inside_one_service() {
         + NativePageGraphCheck::PROVIDER;
     let error = NativePageGraphCheck::stage(root.path(), &provider)
         .expect_err("same-file conflicting imports remain invalid");
-    assert!(error.to_string().contains("TY1406"), "{error}");
+    assert!(error.to_string().contains("KY1406"), "{error}");
 }

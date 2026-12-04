@@ -4,10 +4,10 @@ use super::{
 };
 use crate::Failure;
 use crate::tac_cpp::{CppBehaviors, CppFile, CppLifetime, CppLowering, CppProgram, CppService};
-use dyckr::plan::Scope;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::plan::Scope;
 
 type CppYonKnown<'a> = (&'a CppProgram, &'a CppYonStores, bool);
 

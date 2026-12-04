@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct NativeDeclarations {
     language: &'static str,
@@ -182,7 +183,7 @@ impl NativeDeclarations {
 
     fn collision(&self, path: &Path, name: &str) -> Failure {
         Failure::one(diagnostic(
-            1410,
+            KyckrCode::of(1410),
             format!(
                 "The composed {} browser type '{name}' conflicts with an existing composed name.",
                 self.language

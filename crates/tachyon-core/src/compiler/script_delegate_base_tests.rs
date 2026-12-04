@@ -80,7 +80,7 @@ impl ScriptDelegateBase {
 
 #[tokio::test]
 async fn a_javascript_delegate_overrides_and_overloads_the_service_that_the_page_shares() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }
@@ -90,7 +90,7 @@ async fn a_javascript_delegate_overrides_and_overloads_the_service_that_the_page
 
 #[tokio::test]
 async fn a_typescript_delegate_overrides_and_overloads_the_service_that_the_page_shares() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }

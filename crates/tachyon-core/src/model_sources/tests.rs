@@ -1,14 +1,14 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::node_driver::NodeDriver;
 use crate::tac_web::WebLanguage;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::node_driver::NodeDriver;
 
 #[tokio::test]
 async fn rust_private_field_model_roundtrips_through_the_owned_handler() {
     use crate::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
-    use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
+    use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
     let root = tempfile::tempdir().expect("project");
     write(
         root.path(),
@@ -50,7 +50,7 @@ async fn rust_private_field_model_roundtrips_through_the_owned_handler() {
 #[tokio::test]
 async fn rust_model_that_imports_json_itself_compiles_with_yon_codecs() {
     use crate::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
-    use tachyon_contracts::{HandlerRequest, HttpMethod};
+    use yckr_contracts::{HandlerRequest, HttpMethod};
     let root = tempfile::tempdir().expect("project");
     write(
         root.path(),
@@ -258,7 +258,7 @@ impl Sources {
 }
 
 fn available(program: &str, flag: &str) -> bool {
-    dyckr::program_probe::ProgramProbe::answers(program, flag)
+    yckr_core::program_probe::ProgramProbe::answers(program, flag)
 }
 
 fn web_assembly_target_installed() -> bool {

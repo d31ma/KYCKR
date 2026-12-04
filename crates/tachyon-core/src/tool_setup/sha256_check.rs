@@ -1,7 +1,8 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct Sha256Check;
 
@@ -66,7 +67,7 @@ impl Sha256Check {
 
     fn failure(file: &Path, reason: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             format!(
                 "The download {} cannot be trusted: {reason}.",
                 file.display()

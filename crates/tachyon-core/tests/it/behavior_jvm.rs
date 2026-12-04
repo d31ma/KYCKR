@@ -2,10 +2,10 @@
 
 use std::fs;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 use crate::support::behavior_layout;
 
@@ -110,7 +110,7 @@ fn jvm_behavior_signatures_fail_before_execution() {
             failure
                 .diagnostics()
                 .iter()
-                .any(|diagnostic| diagnostic.code.to_string() == "TY1308"),
+                .any(|diagnostic| diagnostic.code.to_string() == "KY1308"),
             "{extension}: {failure:?}"
         );
     }

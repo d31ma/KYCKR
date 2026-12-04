@@ -3,7 +3,7 @@ use super::{
     ViewElement,
 };
 use crate::template::{TemplateNode, TemplateProgram};
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct ViewAudit {
     labels: FieldLabel,

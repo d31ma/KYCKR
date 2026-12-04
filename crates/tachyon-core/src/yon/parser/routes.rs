@@ -3,11 +3,11 @@ use super::{
     method_owner, method_signature, parameters, reject_python_static, validate_streaming_method,
 };
 use crate::Failure;
-use dyckr::python_parameters::PythonAnnotated;
-use dyckr::routing::RoutePath;
-use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use std::collections::BTreeSet;
 use std::ops::Range;
+use yckr_core::plan::{ParameterSource, Route, RouteParameter};
+use yckr_core::python_parameters::PythonAnnotated;
+use yckr_core::routing::RoutePath;
 
 pub(super) struct MappedRoutes {
     pub routes: Vec<Route>,
@@ -213,10 +213,10 @@ impl MappedRoutes {
             parameters,
             returns,
             documentation,
-            return_shape: dyckr::shape::Shape::Any,
+            return_shape: yckr_core::shape::Shape::Any,
             error_responses: Vec::new(),
             dispatcher: false,
-            access: dyckr::route_access::RouteAccess::Missing,
+            access: yckr_core::route_access::RouteAccess::Missing,
         })
     }
 
@@ -317,7 +317,7 @@ impl MappedRoutes {
             name,
             code_name: annotated.name,
             type_text: annotated.type_text,
-            shape: dyckr::shape::Shape::Any,
+            shape: yckr_core::shape::Shape::Any,
         };
         Ok((parameter, Vec::from(annotated.erased)))
     }
@@ -350,7 +350,7 @@ impl MappedRoutes {
             name,
             code_name,
             type_text,
-            shape: dyckr::shape::Shape::Any,
+            shape: yckr_core::shape::Shape::Any,
         };
         Ok((parameter, erased))
     }
@@ -553,7 +553,7 @@ impl RouteMarker {
     }
 
     fn simple_name(text: &str) -> Option<String> {
-        let valid = [dyckr::identifier::identifier(text), text == "request"].contains(&true);
+        let valid = [yckr_core::identifier::identifier(text), text == "request"].contains(&true);
         valid.then(|| text.to_owned())
     }
 
@@ -984,7 +984,7 @@ impl ReturnType {
     ) -> String {
         match extension {
             "rb" => super::ruby::RubyMethod::read_types(documentation, parameters),
-            "php" => dyckr::php_doc::PhpDoc::read_types(documentation, parameters, written),
+            "php" => yckr_core::php_doc::PhpDoc::read_types(documentation, parameters, written),
             _ => written,
         }
     }
@@ -1170,8 +1170,8 @@ impl ParameterMarker {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::MethodMarkers;
-    use dyckr::plan::{ParameterSource, Route};
     use std::path::Path;
+    use yckr_core::plan::{ParameterSource, Route};
 
     struct Sample;
 

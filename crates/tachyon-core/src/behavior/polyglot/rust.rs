@@ -1,9 +1,9 @@
 use super::rust_async_client::RustAsyncClient;
 use super::rust_test_construction::RustTestConstruction;
 use super::{Edit, Method, Module, Type, block, context_type, render};
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
+use yckr_core::sorted_json::SortedJson;
 
 struct RustNames;
 
@@ -1091,9 +1091,9 @@ fn property_statements(unit: &super::super::testing::Unit) -> String {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use dyckr::external_command::ToolOutput;
     use std::path::{Path, PathBuf};
     use std::time::Duration;
+    use yckr_core::external_command::ToolOutput;
 
     fn executable_path(directory: &Path, name: &str) -> PathBuf {
         if cfg!(windows) {
@@ -1107,7 +1107,7 @@ mod tests {
         command: &mut tokio::process::Command,
         description: &str,
     ) -> ToolOutput {
-        let output = dyckr::external_command::run(command, Duration::from_mins(2), 65_536)
+        let output = yckr_core::external_command::run(command, Duration::from_mins(2), 65_536)
             .await
             .expect(description);
         assert!(
@@ -1271,7 +1271,7 @@ fn main() {{
         )
         .expect_err("typed parameter");
         let message = failure.to_string();
-        assert!(message.contains("TY1312"), "{message}");
+        assert!(message.contains("KY1312"), "{message}");
         assert!(
             message.contains("must take BehaviorValue parameters"),
             "{message}"

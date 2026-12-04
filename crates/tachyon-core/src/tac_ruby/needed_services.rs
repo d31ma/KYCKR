@@ -1,9 +1,10 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::ruby_source::{NeededField, RubyNeeds, UntypedField};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct NeededServices {
     language: &'static str,
@@ -76,7 +77,12 @@ impl NeededServices {
     fn failure(path: &Path, span: &Range<usize>, message: String, help: String) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         let located = source_span(&portable, span.start, span.end);
-        Failure::one(diagnostic(Self::CODE, message, Some(help), located))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::CODE),
+            message,
+            Some(help),
+            located,
+        ))
     }
 
     fn message(&self, field: &NeededField) -> String {

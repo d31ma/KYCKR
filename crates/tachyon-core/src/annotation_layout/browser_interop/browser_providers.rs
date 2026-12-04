@@ -1,6 +1,6 @@
 use super::browser_provider::BrowserProvider;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 pub(super) struct BrowserProviders;
 

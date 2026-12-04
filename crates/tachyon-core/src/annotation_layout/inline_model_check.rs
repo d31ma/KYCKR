@@ -1,8 +1,9 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::model_layout::{ModelBlock, ModelBlocks};
 use std::ffi::OsStr;
 use std::path::{Component, Path};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -73,7 +74,7 @@ impl InlineModelCheck {
             Self::RULE
         );
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(help),
             source_span(&file, block.start, block.start + 1),

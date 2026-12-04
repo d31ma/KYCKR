@@ -55,7 +55,7 @@ fun main() {
         )
         .expect("program");
         Self::execute(
-            dyckr::kotlin_home::KotlinHome::command("kotlinc")
+            yckr_core::kotlin_home::KotlinHome::command("kotlinc")
                 .arg(source)
                 .arg("-include-runtime")
                 .arg("-d")
@@ -65,7 +65,7 @@ fun main() {
     }
 
     fn execute(command: &mut Command) -> String {
-        let output = dyckr::external_command::run_sync(command, Duration::from_mins(2), 65_536)
+        let output = yckr_core::external_command::run_sync(command, Duration::from_mins(2), 65_536)
             .expect("supervised SDK");
         assert!(
             output.status.success(),

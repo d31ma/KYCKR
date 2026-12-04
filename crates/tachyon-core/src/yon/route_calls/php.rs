@@ -1,8 +1,8 @@
 use super::RouteCalls;
-use dyckr::php_doc::PhpDoc;
 use crate::yon::built_in_errors::BuiltInErrors;
-use dyckr::plan::{ParameterSource, Plan, Route};
 use std::fmt::Write as _;
+use yckr_core::php_doc::PhpDoc;
+use yckr_core::plan::{ParameterSource, Plan, Route};
 
 pub(super) struct PhpRoutes;
 

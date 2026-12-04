@@ -3,7 +3,7 @@
 use super::{NativeBuildOptions, NativeBuildResult, NativeCompiler, native_target_directory};
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct NativeReproducibleBuildTests {
     workspace: tempfile::TempDir,

@@ -1,11 +1,11 @@
 use super::{Rejection, RouteArguments, RouteRequest};
-use crate::route_types::{ModelTable};
-use dyckr::shape::Shape;
-use dyckr::plan::{ParameterSource, Route, RouteParameter};
+use crate::route_types::ModelTable;
 use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use yckr_core::plan::{ParameterSource, Route, RouteParameter};
+use yckr_core::shape::Shape;
 
 fn parameter(source: ParameterSource, name: &str, shape: Shape) -> RouteParameter {
     RouteParameter {
@@ -32,7 +32,7 @@ fn route(parameters: Vec<RouteParameter>) -> Route {
         return_shape: Shape::Any,
         error_responses: Vec::new(),
         dispatcher: false,
-        access: dyckr::route_access::RouteAccess::Public,
+        access: yckr_core::route_access::RouteAccess::Public,
     }
 }
 

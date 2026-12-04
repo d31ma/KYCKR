@@ -1,9 +1,9 @@
 use super::{Input, Marker, WrittenField, WrittenMarker, WrittenQuery};
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct WrittenPolicies<'a> {
     input: Input<'a>,

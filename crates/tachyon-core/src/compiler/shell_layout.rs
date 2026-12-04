@@ -1,13 +1,14 @@
 use super::WebCompiler;
 use super::page_head::PageHead;
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::routing::MountPath;
-use dyckr::sorted_json::SortedJson;
+use crate::KyckrCode;
 use crate::template::{ClientViewRenderer, ComponentDefinition, ComponentRegistry};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
+use yckr_core::failure::diagnostic;
+use yckr_core::routing::MountPath;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ShellLayout {
     plan: Option<Value>,
@@ -205,7 +206,7 @@ impl ShellLayout {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

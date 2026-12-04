@@ -196,9 +196,9 @@ impl SourceChanges {
 #[cfg(test)]
 mod tests {
     use super::{SourceAction, SourceChanges};
-    use dyckr::one_test_per_case;
     use notify::{Event, EventKind};
     use std::path::Path;
+    use yckr_core::one_test_per_case;
 
     struct ReloadingBrowserLanguages;
 

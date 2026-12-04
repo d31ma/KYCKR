@@ -151,7 +151,7 @@ return results.join(',');";
     fn ios_triple() -> String {
         let deployment = BrowserApiHostTests::application(&["crypto"])
             .minimum_system
-            .floor(tachyon_contracts::NativeTarget::Ios);
+            .floor(yckr_contracts::NativeTarget::Ios);
         super::ios_destination::IosDestination::SIMULATOR.triple(deployment)
     }
 

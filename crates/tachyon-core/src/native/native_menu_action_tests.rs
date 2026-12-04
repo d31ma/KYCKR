@@ -360,7 +360,7 @@ fn native_menu_actions_require_an_application_rust_service_method_and_a_rust_mod
         let failure =
             MenuActionFixture::check(&menus(action), &inputs).expect_err("invalid action");
         let text = failure.to_string();
-        assert!(text.contains("TY1370"), "{text}");
+        assert!(text.contains("KY1370"), "{text}");
         assert!(text.contains(expected), "{text}");
     }
     let swift = inputs
@@ -406,7 +406,7 @@ async fn windows_menu_actions_enable_with_a_live_listener_and_tell_the_page_unde
         .arg("-o")
         .arg(bin.join("TachyonRustCompanion.dll"));
     let compiled =
-        dyckr::external_command::run(&mut rustc, std::time::Duration::from_mins(3), 65536)
+        yckr_core::external_command::run(&mut rustc, std::time::Duration::from_mins(3), 65536)
             .await
             .expect("Rust compile");
     assert!(
@@ -449,13 +449,13 @@ async fn windows_menu_actions_enable_with_a_live_listener_and_tell_the_page_unde
         .env("WINEPREFIX", &prefix)
         .env("WINEDLLOVERRIDES", "mscoree,mshtml=");
     let executed =
-        dyckr::external_command::run(&mut wine, std::time::Duration::from_mins(5), 65536)
+        yckr_core::external_command::run(&mut wine, std::time::Duration::from_mins(5), 65536)
             .await
             .expect("wine execute");
     let mut stop = tokio::process::Command::new("wineserver");
     stop.arg("-k").env("WINEPREFIX", &prefix);
-    let _ =
-        dyckr::external_command::run(&mut stop, std::time::Duration::from_secs(30), 65536).await;
+    let _ = yckr_core::external_command::run(&mut stop, std::time::Duration::from_secs(30), 65536)
+        .await;
     let stdout = String::from_utf8_lossy(&executed.stdout);
     assert!(
         stdout.contains("windows menu actions passed"),

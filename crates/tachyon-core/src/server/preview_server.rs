@@ -3,13 +3,14 @@ use super::{
     ServerResponse, StaticFiles,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use axum::Router;
 use std::future::Future;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokio::net::TcpListener;
+use yckr_core::failure::diagnostic;
 
 #[derive(Debug)]
 pub struct PreviewServer {
@@ -70,7 +71,7 @@ impl PreviewServer {
             .await
             .map_err(|error| {
                 Failure::one(diagnostic(
-                    1303,
+                    KyckrCode::of(1303),
                     format!("Preview server stopped unexpectedly: {error}"),
                     Some(String::from("Restart the preview server.")),
                     None,
@@ -83,7 +84,7 @@ impl PreviewServer {
             return Ok(());
         }
         Err(Failure::one(diagnostic(
-            1304,
+            KyckrCode::of(1304),
             format!(
                 "Cannot preview missing bundle directory {}.",
                 root.display()

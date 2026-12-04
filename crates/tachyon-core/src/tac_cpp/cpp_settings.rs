@@ -1,9 +1,9 @@
 use super::{CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind, CppSetup};
 use crate::Failure;
 use crate::behavior::{WrittenField, WrittenMarker, WrittenPolicies};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::path::Path;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct CppSettings;
 

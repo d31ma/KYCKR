@@ -112,14 +112,14 @@ fn implicit_members_is_off_by_default_and_explicitly_enabled_per_realm() {
     let source =
         "class CounterService {\n int count = 0;\n void increment() { this.count++; }\n}\n";
     std::fs::write(root.path().join(relative), source).expect("receiver acceptance fixture");
-    assert!(!SimplerForms::report(root.path()).contains("TY1362"));
+    assert!(!SimplerForms::report(root.path()).contains("KY1362"));
     assert!(SimplerForms::edits(root.path(), relative, source).is_empty());
     std::fs::write(
         root.path().join("client/manifest.json"),
         r#"{"tac":{"implicitmembers":{"suggest":true}}}"#,
     )
     .expect("receiver acceptance fixture");
-    assert!(SimplerForms::report(root.path()).contains("TY1362"));
+    assert!(SimplerForms::report(root.path()).contains("KY1362"));
     assert_eq!(SimplerForms::edits(root.path(), relative, source).len(), 1);
     assert!(
         SimplerForms::edits(root.path(), "server/services/CounterService.java", source).is_empty()
@@ -187,7 +187,7 @@ fn implicit_members_opt_in_loads_as_framework_configuration() {
         &std::collections::BTreeMap::new(),
     )
     .expect("receiver acceptance fixture");
-    assert!(SimplerForms::report(root.path()).contains("TY1362"));
+    assert!(SimplerForms::report(root.path()).contains("KY1362"));
 }
 
 #[test]

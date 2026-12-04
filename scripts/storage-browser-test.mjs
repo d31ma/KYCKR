@@ -40,14 +40,14 @@ class StorageGate {
         encoding: 'utf8', timeout: 120_000, killSignal: 'SIGKILL', maxBuffer: 4 * 1024 * 1024,
       })
       const output = `${built.stdout ?? ''}${built.stderr ?? ''}`
-      const diagnostics = output.match(/error\[TY[0-9]+\]/g) ?? []
+      const diagnostics = output.match(/error\[(?:KW|KY|YC|BY)[0-9]+\]/g) ?? []
       if (built.error || built.signal || built.status === null || built.status === 0
-          || diagnostics.length !== 1 || diagnostics[0] !== 'error[TY1337]'
+          || diagnostics.length !== 1 || diagnostics[0] !== 'error[KY1337]'
           || !output.includes("Route '/' loads") || !output.includes('budget is 200 KB')
           || !output.includes('BudgetPadding.js')) {
         throw new Error(`the oversized script must fail only the default route budget: ${built.error?.message || built.signal || output}`)
       }
-      console.log('budget control: oversized script refused with TY1337 at the default 200 KB limit')
+      console.log('budget control: oversized script refused with KY1337 at the default 200 KB limit')
     } finally {
       rmSync(project, { recursive: true, force: true })
     }

@@ -1,9 +1,10 @@
 use super::runtime_asset::RuntimeAsset;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RuntimeAssets;
 
@@ -75,7 +76,7 @@ impl RuntimeAssets {
 
     pub(crate) fn failure(path: &str, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1605,
+            KyckrCode::of(1605),
             format!("Cannot use the pinned Python browser runtime: {message}"),
             Some(format!(
                 "Copy the five core files from the official Pyodide {} release archive {} into '{}'. ty checks the size and SHA-256 hash of each file. It never downloads Python or Python packages.",

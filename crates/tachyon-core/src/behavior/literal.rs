@@ -60,7 +60,6 @@ pub(crate) fn parse(source: &str) -> Result<Value, serde_json::Error> {
     serde_json::from_str::<Literal>(source).map(|literal| literal.0)
 }
 
-
 pub(crate) fn reference_and_options(arguments: &str) -> (&str, Option<&str>) {
     let Some(comma) = top_level_comma(arguments) else {
         return (arguments.trim(), None);
@@ -117,14 +116,14 @@ mod tests {
         ];
         for (extension, text) in written {
             assert_eq!(
-                dyckr::identifier::class_reference(extension, text),
+                yckr_core::identifier::class_reference(extension, text),
                 Some("Order"),
                 "{extension} {text}"
             );
         }
         for (extension, text) in [("js", "\"Order\""), ("ts", "Order.class"), ("py", "{}")] {
             assert_eq!(
-                dyckr::identifier::class_reference(extension, text),
+                yckr_core::identifier::class_reference(extension, text),
                 None,
                 "{extension} {text}"
             );

@@ -226,7 +226,7 @@ fn a_read_only_output_directory_fails_closed() {
 
         if !blocked.status.success() {
             let stderr = String::from_utf8_lossy(&blocked.stderr);
-            assert!(stderr.contains("TY"), "failure carried no diagnostic code");
+            assert!(stderr.contains("KY"), "failure carried no diagnostic code");
             assert!(!stderr.contains("panicked"), "the build panicked: {stderr}");
         }
     }

@@ -1,11 +1,12 @@
 use super::component_style_boundary::ComponentStyleBoundary;
-use dyckr::portable_path::PortablePath;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::template::{ComponentDefinition, ComponentRegistry};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct ComponentStyles;
 
@@ -67,7 +68,7 @@ impl ComponentStyles {
     fn read(name: &str, style: &Path, source_path: &str) -> Result<String, Failure> {
         let source = fs::read_to_string(style).map_err(|error| {
             Failure::one(diagnostic(
-                1403,
+                KyckrCode::of(1403),
                 format!("Cannot read component stylesheet for '{name}': {error}"),
                 Some(String::from(
                     "Check the stylesheet's permissions and encoding.",
@@ -77,7 +78,7 @@ impl ComponentStyles {
         })?;
         if source.len() > Self::MAX_STYLE_BYTES {
             return Err(Failure::one(diagnostic(
-                1403,
+                KyckrCode::of(1403),
                 format!("Component stylesheet for '{name}' exceeds the 1 MiB limit."),
                 Some(String::from("Split the component or trim its stylesheet.")),
                 source_span(source_path, 0, 0),

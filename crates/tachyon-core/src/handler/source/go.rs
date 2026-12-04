@@ -7,12 +7,13 @@ use super::{
     names_a_missing_program, prepare_cached_artifact, valid_owned_artifact, write_compiler_file,
     write_model_files,
 };
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::go_source::{GoFile, GoMethod};
 use crate::yon::go_container::GoRouteResult;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct GoHandler;
 
@@ -107,7 +108,10 @@ impl GoHandler {
         if code.split_whitespace().next() == Some("package") {
             return Ok(authored.to_owned());
         }
-        Ok(format!("package main; {}", dyckr::without_bom::without_bom(authored)))
+        Ok(format!(
+            "package main; {}",
+            yckr_core::without_bom::without_bom(authored)
+        ))
     }
 
     fn program_files(
@@ -176,7 +180,7 @@ impl GoHandler {
 
     fn failure(code: u16, portable: &str, message: String, help: &str) -> Failure {
         Failure::one(diagnostic(
-            code,
+            KyckrCode::of(code),
             message,
             Some(String::from(help)),
             source_span(portable, 0, portable.len()),
@@ -408,7 +412,7 @@ impl GoSharedCode {
                 format!("'{portable}' must be UTF-8."),
             ));
         };
-        let source = dyckr::without_bom::without_bom(&source);
+        let source = yckr_core::without_bom::without_bom(&source);
         if crate::annotation_layout::has_framework_annotation(relative, source)? {
             return Err(Self::failure(
                 &portable,
@@ -432,7 +436,7 @@ impl GoSharedCode {
 
     fn failure(portable: &str, message: String) -> Failure {
         Failure::one(diagnostic(
-            1310,
+            KyckrCode::of(1310),
             message,
             Some(String::from(Self::HELP)),
             source_span(portable, 0, 0),
@@ -498,7 +502,7 @@ mod tests {
         let failure = GoHandler::runtime_file(source, EntryClass::Handler, "server/routes/yon.go")
             .expect_err("three results");
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2015"), "{rendered}");
+        assert!(rendered.contains("KY2015"), "{rendered}");
         assert!(rendered.contains("Handler.GET does not"), "{rendered}");
     }
 

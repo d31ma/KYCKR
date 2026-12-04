@@ -3,9 +3,9 @@ use super::apple_team::AppleTeam;
 use super::config::NativeApplication;
 use super::windows_package_family::WindowsPackageFamily;
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use serde_json::json;
 use std::path::{Path, PathBuf};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct SiteAssociation;
 

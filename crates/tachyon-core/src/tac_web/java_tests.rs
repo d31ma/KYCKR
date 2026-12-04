@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::node_driver::NodeDriver;
 
 struct JavaFixtures;
 
@@ -245,7 +245,7 @@ async fn a_java_service_runs_in_the_page_as_webassembly() {
 
 #[tokio::test]
 async fn a_java_release_build_is_made_smaller_by_binaryen() {
-    if !java_web_ready() || !dyckr::wasm_optimizer::WasmOptimizer::is_installed() {
+    if !java_web_ready() || !yckr_core::wasm_optimizer::WasmOptimizer::is_installed() {
         eprintln!("skipping: TeaVM, javac, node or wasm-opt is unavailable");
         return;
     }
@@ -295,7 +295,7 @@ async fn a_java_service_names_the_annotation_it_cannot_use() {
         panic!("an unsupported annotation is refused");
     };
     let text = failure.to_string();
-    assert!(text.contains("TY1405"), "{text}");
+    assert!(text.contains("KY1405"), "{text}");
     assert!(
         text.contains("@SafeVarargs does not work in a Java web service."),
         "{text}"

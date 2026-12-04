@@ -106,7 +106,7 @@ fn invalid_or_nonterminating_counted_declarations_are_rejected() {
             "<main><loop :for=\"{declaration}\"><p>{{i}}</p></loop></main>"
         ));
         assert!(!output.status.success(), "accepted {declaration}");
-        assert!(String::from_utf8_lossy(&output.stderr).contains("TY1302"));
+        assert!(String::from_utf8_lossy(&output.stderr).contains("KY1302"));
     }
 }
 

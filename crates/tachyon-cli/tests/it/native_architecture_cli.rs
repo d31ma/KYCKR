@@ -129,7 +129,7 @@ fn an_architecture_that_no_built_target_honors_is_refused() {
             message.contains("--arch universal cannot be honored by any target being built"),
             "{target}: {message}"
         );
-        assert!(message.contains("TY1001"), "{target}: {message}");
+        assert!(message.contains("KY1001"), "{target}: {message}");
     }
     let output =
         NativeArchitectureCli::bundle(project.path(), &["--target", "web", "--arch", "x64"]);

@@ -1,4 +1,4 @@
-use tachyon_contracts::NativeTarget::{self, Android, Ios, Linux, Macos, Windows};
+use yckr_contracts::NativeTarget::{self, Android, Ios, Linux, Macos, Windows};
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum NativeCompanion {

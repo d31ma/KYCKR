@@ -61,7 +61,7 @@ impl WebNeedsFixture {
             .err()
             .unwrap_or_else(|| panic!("TallyService needs CounterService and must be refused"));
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1406", "{failure}");
+        assert_eq!(diagnostic.code.to_string(), "KY1406", "{failure}");
         assert!(
             diagnostic
                 .message
@@ -118,7 +118,7 @@ fn a_rust_browser_service_that_takes_another_service_in_its_constructor_is_refus
         (WebNeedsFixture::RUST_COUNTER, tally),
     );
     assert!(
-        failure.contains("TY1406") && failure.contains("its own copy of that service"),
+        failure.contains("KY1406") && failure.contains("its own copy of that service"),
         "{failure}"
     );
 }
@@ -152,7 +152,7 @@ fn a_kotlin_refusal_says_the_services_of_a_page_share_one_runtime() {
         (WebNeedsFixture::KOTLIN_COUNTER, tally),
     );
     assert!(
-        failure.contains("TY1406")
+        failure.contains("KY1406")
             && failure.contains("the Kotlin services of a page share one runtime")
             && !failure.contains("on its own"),
         "{failure}"
@@ -188,7 +188,7 @@ fn a_csharp_browser_service_that_needs_another_service_is_refused_with_ty1308() 
         (WebNeedsFixture::CSHARP_COUNTER, tally),
     );
     assert!(
-        failure.contains("TY1308")
+        failure.contains("KY1308")
             && failure.contains("C# browser Needs dependency CounterService requires an assembled canonical HTTPClient"),
         "{failure}"
     );
@@ -252,7 +252,7 @@ fn a_rust_browser_delegate_cannot_take_on_a_service() {
         .err()
         .unwrap_or_else(|| panic!("CountDelegate takes on CounterService and must be refused"));
     let text = failure.to_string();
-    assert!(text.contains("TY1406"), "{text}");
+    assert!(text.contains("KY1406"), "{text}");
     assert!(
         text.contains("CountDelegate takes on CounterService, but a Rust browser service cannot need another service"),
         "{text}"

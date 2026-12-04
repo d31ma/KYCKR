@@ -96,8 +96,9 @@ fn a_linked_csharp_service_hears_the_page_and_sends_on_its_socket_through_it() {
     .expect("driver");
     let mut command = std::process::Command::new("dotnet");
     command.arg("run").arg("--project").arg(&project);
-    let output = dyckr::external_command::run_sync(&mut command, Duration::from_mins(4), 65_536)
-        .expect("supervised .NET held client fixture");
+    let output =
+        yckr_core::external_command::run_sync(&mut command, Duration::from_mins(4), 65_536)
+            .expect("supervised .NET held client fixture");
     let printed = format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),

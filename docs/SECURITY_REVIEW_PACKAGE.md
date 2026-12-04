@@ -22,8 +22,11 @@ Qualification includes these tests:
 Review these:
 
 - the Rust implementation under `crates/`;
-- the generated native hosts under `crates/tachyon-core/src/native/`;
-- the public contracts under `api/`.
+- the generated native hosts under `crates/tachyon-core/src/native/`.
+
+The public contracts live in YCKR's `api/`
+(https://github.com/d31ma/YCKR/tree/develop/api). They are outside this
+package's review scope.
 
 The archived JavaScript release is **not** in scope. It is not present in this
 branch. CI downloads its v26.30.04 executable, after verifying the checksum,
@@ -93,7 +96,7 @@ We list these here so a reviewer does not spend time finding them again.
   Since 2026-10-31 the operating system confines their network access to the
   outgoing request guard and the resource endpoint on macOS and Linux
   ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). `ty start` refuses to start where it cannot apply
-  that layer (`TY2113`), unless the operator sets
+  that layer (`KY2113`), unless the operator sets
   `YON_EGRESS_ENFORCEMENT=proxy`.
   - Their public error responses must not expose process diagnostics.
   - Startup binds the initial build, routes, middleware, schedules, and worker

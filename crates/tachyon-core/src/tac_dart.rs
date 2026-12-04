@@ -1,8 +1,6 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventModule, EventStream};
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
 use dart_model_shape::DartModelShape;
@@ -13,6 +11,8 @@ use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 #[cfg(test)]
 mod dart_behavior_tests;
@@ -70,10 +70,9 @@ pub(crate) async fn build_all(
         Bridge::PEERS,
         Bridge::RECORDER,
         Bridge::BLOBS,
-        dyckr::web_event_sources::WebEventSources::dart(&crate::route_types::ClientModelNames::read(
-            snapshot_root,
-            "dart"
-        ))
+        yckr_core::web_event_sources::WebEventSources::dart(
+            &crate::route_types::ClientModelNames::read(snapshot_root, "dart")
+        )
     );
     let mut libraries = vec![("tachyon.dart".to_owned(), shared)];
     let mut published = Vec::new();
@@ -258,7 +257,7 @@ fn event_plan(
 
 fn failure(portable: &str, detail: impl std::fmt::Display) -> Failure {
     Failure::one(diagnostic(
-        1009,
+        KyckrCode::of(1009),
         format!("Cannot compile Dart service '{portable}': {detail}"),
         Some(String::from(
             "Tachyon compiles a Dart service with `dart compile wasm` from the Dart SDK 3.13 or newer on PATH; \
@@ -1299,7 +1298,7 @@ fn constructor_argument(
             Bridge::PUBLISHER
         ));
     }
-    if dyckr::web_api_clients::WebApiClients::is_client_type(type_name) {
+    if yckr_core::web_api_clients::WebApiClients::is_client_type(type_name) {
         return Ok(format!("const {type_name}()"));
     }
     let is_class = classes.iter().any(|candidate| candidate.name == type_name);
@@ -2009,8 +2008,8 @@ class CounterService {
              globalThis.fetch = async (url) => new Response(await readFile(url))\n",
         )
         .expect("file fetch");
-        let output = dyckr::node_driver::NodeDriver::output(
-            dyckr::node_driver::NodeDriver::command()
+        let output = yckr_core::node_driver::NodeDriver::output(
+            yckr_core::node_driver::NodeDriver::command()
                 .args(["--import", "./fetch-files.js", "drive.js"])
                 .current_dir(root),
         )

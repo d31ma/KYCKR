@@ -1,9 +1,10 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
+use crate::KyckrCode;
 use serde_json::{Number, Value};
 use std::collections::BTreeMap;
 use std::str::FromStr;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) type Scope = BTreeMap<String, Value>;
 
@@ -90,7 +91,7 @@ impl Expression {
 
     fn failure(source_path: &str, start: usize, end: usize, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1303,
+            KyckrCode::of(1303),
             message,
             Some(String::from(
                 "Use bounded JSON paths, literals, comparisons, and boolean operators.",

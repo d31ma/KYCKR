@@ -2,15 +2,16 @@ use super::{
     HandlerCallLabel, HandlerLogLevel, HandlerLogRecord, HandlerLogRecords, ProcessFailure,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::frame::HandlerFrame;
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::process::ExitStatus;
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::error::Elapsed;
 use tokio::time::{Instant, timeout_at};
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Debug)]
 pub(in crate::handler) struct Drained {
@@ -91,7 +92,7 @@ impl Drained {
     pub(super) fn exit_failure(&self, status: ExitStatus) -> Failure {
         let suffix = Self::sideband_suffix(&Self::bounded_sideband(&self.bytes));
         Failure::one(diagnostic(
-            2104,
+            KyckrCode::of(2104),
             format!("Handler process exited unsuccessfully ({status}).{suffix}"),
             Some(String::from(
                 "Fix the handler crash; a later invocation will start a clean process.",
@@ -337,7 +338,7 @@ impl Drained {
     fn check_stderr_complete(&self) -> Result<(), Failure> {
         if self.read_error {
             return Err(Failure::one(diagnostic(
-                2107,
+                KyckrCode::of(2107),
                 "Cannot read the complete handler stderr stream.",
                 Some(String::from("Retry with a healthy language runtime.")),
                 None,

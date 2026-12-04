@@ -244,7 +244,7 @@ fn an_unreachable_runtime_does_not_consume_the_unchanged_route_budget() {
         failure
             .diagnostics()
             .iter()
-            .any(|problem| problem.code.to_string() == "TY1337")
+            .any(|problem| problem.code.to_string() == "KY1337")
     );
 }
 

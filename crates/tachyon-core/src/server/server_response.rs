@@ -9,8 +9,8 @@ use axum::http::header::{
 use axum::http::response::Builder;
 use axum::http::{Response, StatusCode};
 use base64::Engine as _;
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 use tower_http::set_header::SetResponseHeaderLayer;
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 
 pub(in crate::server) struct ServerResponse;
 
@@ -204,11 +204,11 @@ impl ServerResponse {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use tachyon_contracts::HandlerResponseKind;
+    use yckr_contracts::HandlerResponseKind;
 
     fn answer(data: &str) -> HandlerResponse {
         HandlerResponse {
-            protocol_version: 1,
+            protocol_version: 2,
             kind: HandlerResponseKind::Response,
             request_id: String::from("binary"),
             status: 200,
@@ -233,7 +233,12 @@ mod tests {
     }
 
     fn failure(code: u16) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(code, "canary", None, None))
+        Failure::one(yckr_core::failure::diagnostic(
+            crate::KyckrCode::of(code),
+            "canary",
+            None,
+            None,
+        ))
     }
 
     #[test]
@@ -245,12 +250,12 @@ mod tests {
         ] {
             let response =
                 ServerResponse::failure_answer("Handler execution", "0ABC", &failure(code));
-            assert_eq!(response.status(), status, "TY{code}");
+            assert_eq!(response.status(), status, "KY{code}");
             let retry_after = response
                 .headers()
                 .get(RETRY_AFTER)
                 .and_then(|value| value.to_str().ok());
-            assert_eq!(retry_after, retry, "TY{code}");
+            assert_eq!(retry_after, retry, "KY{code}");
             assert!(response.headers().contains_key(HeaderNames::REQUEST_ID));
         }
     }

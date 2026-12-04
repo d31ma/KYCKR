@@ -73,7 +73,7 @@ impl JavaWebApis {
     }
 
     pub(super) fn events(authored: &str, own: &[String]) -> Option<(PathBuf, String)> {
-        let records = dyckr::web_event_sources::WebEventSources::java_used_by(authored, own);
+        let records = yckr_core::web_event_sources::WebEventSources::java_used_by(authored, own);
         (!records.is_empty()).then(|| (PathBuf::from(Self::EVENTS_FILE), records))
     }
 

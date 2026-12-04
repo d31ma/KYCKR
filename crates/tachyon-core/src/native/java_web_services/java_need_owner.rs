@@ -1,8 +1,9 @@
 use super::java_constructor_provider::JavaConstructorProvider;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaNeedOwner<'a> {
     page: &'a [(String, String, usize, bool)],
@@ -144,7 +145,7 @@ impl<'a> JavaNeedOwner<'a> {
     fn refused(&self, field: &str, message: &str) -> Failure {
         let at = Self::field_at(self.authored, field);
         Failure::one(diagnostic(
-            Self::CODE,
+            KyckrCode::of(Self::CODE),
             message,
             None,
             source_span(&self.path.to_string_lossy(), at, at + field.len()),

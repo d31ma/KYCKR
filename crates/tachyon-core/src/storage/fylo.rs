@@ -20,6 +20,7 @@ mod sql_statement;
 mod startup_requests;
 mod stderr_tail;
 
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -33,8 +34,6 @@ use super::dialect::{
 };
 use super::{ManagedStorage, StoreCall, failure, object_keys, scalar, text};
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use busy_operation::BusyOperation;
 pub(super) use collection_name::CollectionName;
 use document_commands::DocumentCommands;
@@ -47,6 +46,8 @@ use queue_commands::QueueCommands;
 use scroll_snapshots::ScrollSnapshots;
 pub(super) use sql_statement::SqlStatement;
 use startup_requests::StartupRequests;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct FyloStore {
     root: PathBuf,
@@ -191,7 +192,7 @@ impl FyloStore {
         let message = format!(
             "Managed storage operation deadline exceeded during FYLO {operation}; the store-time budget is spent and writes may have committed. Tachyon stops that FYLO process, and the next call waits until it has exited."
         );
-        Failure::one(diagnostic(2160, message, None, None))
+        Failure::one(diagnostic(KyckrCode::of(2160), message, None, None))
     }
 
     async fn delete(&self, command: &Value, collection: &str) -> Result<Value, Failure> {
@@ -747,8 +748,8 @@ impl FyloError {
             "ENOTSENT" => failure(
                 "Managed storage operation deadline exceeded before the FYLO request was sent; the store-time budget is spent and nothing was written.",
             ),
-            code => Failure::one(dyckr::failure::diagnostic(
-                2160,
+            code => Failure::one(yckr_core::failure::diagnostic(
+                KyckrCode::of(2160),
                 format!("FYLO operation failed ({code})."),
                 None,
                 None,

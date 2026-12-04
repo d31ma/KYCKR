@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use std::{fs, path::Path};
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{BuildOptions, HandlerSource, ProjectDiscovery, WebCompiler};
 use tachyon_core::{HandlerCancellation, HandlerSupervisor, HandlerSupervisorOptions};
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 fn write_shared_roles(root: &Path) {
     write(
@@ -233,7 +233,7 @@ fn a_role_beside_a_controller_names_its_shared_destination() {
     );
     let failure = ProjectDiscovery::discover(root.path()).expect_err("route-side role");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1310"), "{rendered}");
+    assert!(rendered.contains("KY1310"), "{rendered}");
     assert!(
         rendered
             .contains("@Service type 'OrdersService' sits outside its realm's shared role folder"),
@@ -375,7 +375,7 @@ fn a_role_annotation_in_client_models_fails_project_discovery() {
     );
     let failure = ProjectDiscovery::discover(root.path()).expect_err("role in models");
     let rendered = failure.to_string();
-    assert!(rendered.contains("TY1310"), "{rendered}");
+    assert!(rendered.contains("KY1310"), "{rendered}");
     assert!(
         rendered.contains("client/services/GuideService.ts"),
         "{rendered}"

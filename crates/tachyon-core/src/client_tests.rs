@@ -1,11 +1,12 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::model_sources::ModelSources;
-use dyckr::sorted_json::SortedJson;
 use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct TestCase {
@@ -846,7 +847,7 @@ fn kotlin(
     let support_files = kotlin_unit_files::KotlinUnitFiles::write(directory)
         .map_err(|error| stage_failure(portable, &error))?;
     execute(
-        dyckr::kotlin_home::KotlinHome::command("kotlinc")
+        yckr_core::kotlin_home::KotlinHome::command("kotlinc")
             .arg(&path)
             .args(&model_files)
             .args(&support_files)
@@ -908,7 +909,7 @@ fn csharp(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result
         format!(
             "{}{}",
             crate::native::CsharpWebApis::test_unit_library(),
-            dyckr::web_event_sources::WebEventSources::csharp(
+            yckr_core::web_event_sources::WebEventSources::csharp(
                 &crate::route_types::ClientModelNames::of_files(&[(
                     PathBuf::from("unit.cs"),
                     lowered.to_owned()
@@ -1030,7 +1031,7 @@ fn stage_failure(portable: &str, error: &std::io::Error) -> Failure {
 
 fn fail(portable: &str, message: impl Into<String>) -> Failure {
     Failure::one(diagnostic(
-        2021,
+        KyckrCode::of(2021),
         message,
         Some(String::from(
             "A Tac test unit is client/tests/<Name>Test.<ext> declaring one Test class.",

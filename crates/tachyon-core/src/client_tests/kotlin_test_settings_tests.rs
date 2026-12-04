@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::one_test_per_case;
 use std::path::Path;
+use yckr_core::one_test_per_case;
 
 struct KotlinTestSettingsProject;
 
@@ -85,7 +85,7 @@ class __NAME__ {
     }
 
     fn kotlinc_missing() -> bool {
-        let missing = dyckr::kotlin_home::KotlinHome::command("kotlinc")
+        let missing = yckr_core::kotlin_home::KotlinHome::command("kotlinc")
             .arg("-version")
             .output()
             .is_err();

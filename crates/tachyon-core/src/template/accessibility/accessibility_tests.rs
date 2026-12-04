@@ -22,7 +22,7 @@ fn assert_refused(view: &str, part: &str) {
     assert!(
         found
             .iter()
-            .any(|problem| problem.starts_with("TY1336") && problem.contains(part)),
+            .any(|problem| problem.starts_with("KY1336") && problem.contains(part)),
         "{view}: {found:?}"
     );
 }

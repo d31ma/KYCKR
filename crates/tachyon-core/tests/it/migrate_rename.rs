@@ -3,10 +3,10 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, MigrationFix,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 use crate::support::authored_behaviors;
 
@@ -289,7 +289,7 @@ fn a_project_written_with_the_old_names_migrates_back_to_the_current_fixtures() 
         assert!(
             codes
                 .iter()
-                .any(|code| code == "TY1308" || code == "TY1310"),
+                .any(|code| code == "KY1308" || code == "KY1310"),
             "{language}: {refused}"
         );
         migrate(old.path());

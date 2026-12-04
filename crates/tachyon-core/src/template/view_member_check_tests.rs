@@ -67,7 +67,7 @@ fn a_go_member_written_in_the_wrong_case_suggests_the_exposed_name() {
         "<input aria-label=\"Notice\" on:input=\"settings.oauthNotice = $event.target.value\" />",
     ] {
         let text = MemberViews::refused(panel);
-        assert!(text.contains("TY1311"), "{panel}: {text}");
+        assert!(text.contains("KY1311"), "{panel}: {text}");
         assert!(
             text.contains(
                 "The view reads settings.oauthNotice, but oauthNotice is not a member of SettingsService; did you mean oAuthNotice?"
@@ -106,7 +106,7 @@ fn a_nested_component_is_reported_once_at_its_own_view() {
 #[test]
 fn a_view_that_reads_a_private_rust_method_is_told_to_make_it_pub() {
     let text = MemberViews::refused("<button on:click=\"drawer.closeDrawer()\">Close</button>");
-    assert!(text.contains("TY1311"), "{text}");
+    assert!(text.contains("KY1311"), "{text}");
     assert!(
         text.contains(
             "The view reads drawer.closeDrawer, but close_drawer is a private method of DrawerService."

@@ -3,13 +3,14 @@ use super::{
     WorkerSchedules,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use crate::handler::OwnedSourceRoot;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProjectDiscovery;
@@ -79,7 +80,7 @@ impl ProjectDiscovery {
     fn canonical_root(root: &Path) -> Result<PathBuf, Failure> {
         let canonical = fs::canonicalize(root).map_err(|error| {
             Failure::one(diagnostic(
-                1001,
+                KyckrCode::of(1001),
                 format!("Cannot open project root '{}': {error}", root.display()),
                 Some(String::from("Pass an existing readable project directory.")),
                 None,

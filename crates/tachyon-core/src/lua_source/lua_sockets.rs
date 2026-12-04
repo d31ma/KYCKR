@@ -1,8 +1,8 @@
 use super::{LuaLowering, LuaModels};
 use crate::route_types::TypeText;
 use crate::yon::dynamic::SocketCalls;
-use dyckr::plan::{Plan, SocketMethod, SocketMethods};
 use std::fmt::Write as _;
+use yckr_core::plan::{Plan, SocketMethod, SocketMethods};
 
 pub(super) struct LuaSockets<'p> {
     plan: &'p Plan,

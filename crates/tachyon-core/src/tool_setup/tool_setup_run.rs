@@ -2,9 +2,10 @@ use super::{
     Consent, InstallPlan, InstallStep, NeededTool, PlanKind, Sha256Check, ToolCommand, ToolRunner,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::io::{BufRead, Write};
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub struct ToolSetup<'a> {
     input: &'a mut dyn BufRead,
@@ -195,6 +196,6 @@ impl<'a> ToolSetup<'a> {
     }
 
     fn failure(message: &str) -> Failure {
-        Failure::one(diagnostic(Self::CODE, message, None, None))
+        Failure::one(diagnostic(KyckrCode::of(Self::CODE), message, None, None))
     }
 }

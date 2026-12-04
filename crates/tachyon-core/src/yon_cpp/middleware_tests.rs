@@ -68,7 +68,7 @@ fn root_middleware_is_one_plain_class_with_answering_phases() {
     ];
     for (from, to, expected) in cases {
         let message = Sample::refusal(from, to);
-        assert!(message.contains("TY2015"), "{to}: {message}");
+        assert!(message.contains("KY2015"), "{to}: {message}");
         assert!(message.contains(expected), "{to}: {message}");
     }
 }

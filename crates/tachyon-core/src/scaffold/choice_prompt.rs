@@ -3,8 +3,9 @@ use super::{
     YonLanguage,
 };
 use crate::Failure;
-use dyckr::failure::diagnostic;
+use crate::KyckrCode;
 use std::io::{BufRead, Write};
+use yckr_core::failure::diagnostic;
 
 pub struct ChoicePrompt<'a> {
     input: &'a mut dyn BufRead,
@@ -164,6 +165,11 @@ impl<'a> ChoicePrompt<'a> {
     }
 
     fn failure(message: &str) -> Failure {
-        Failure::one(diagnostic(Self::IO_CODE, message, None, None))
+        Failure::one(diagnostic(
+            KyckrCode::of(Self::IO_CODE),
+            message,
+            None,
+            None,
+        ))
     }
 }

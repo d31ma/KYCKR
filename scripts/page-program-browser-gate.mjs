@@ -18,7 +18,7 @@ class PageProgramGate {
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static manifest = { tac: { duplication: { check: false } } }
   static measuring = { tac: { duplication: { check: false }, budgets: { script: 0, webassembly: 0 } } }
-  static routeSize = /TY1337\]?:? Route '\/' loads (\d+) KB of (script|WebAssembly)/g
+  static routeSize = /KY1337\]?:? Route '\/' loads (\d+) KB of (script|WebAssembly)/g
   static settleTimeout = 15_000
   static settleStep = 50
   static buildTimeout = 900_000
@@ -161,7 +161,7 @@ class PageProgramGate {
   static async language(language, launchers) {
     const program = PageProgramGate.expected(language)
     const sizes = PageProgramGate.sizes(language)
-    console.log(`size - ${language}: route '/' loads ${sizes.script} KB of script and ${sizes.WebAssembly} KB of WebAssembly (TY1337)`)
+    console.log(`size - ${language}: route '/' loads ${sizes.script} KB of script and ${sizes.WebAssembly} KB of WebAssembly (KY1337)`)
     const project = PageProgramGate.project(language, PageProgramGate.manifest)
     try {
       const built = PageProgramGate.build(project)

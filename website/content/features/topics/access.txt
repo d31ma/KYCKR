@@ -24,7 +24,7 @@ What the server answers
 
 Build errors
 
-  TY1322   a server Topic without an access marker, an unknown role, or
+  KY1322   a server Topic without an access marker, an unknown role, or
            two languages that write different rules for one topic
-  TY1323   SignedIn or Allow without an identity provider
-  TY1308   an access marker on a client topic model
+  KY1323   SignedIn or Allow without an identity provider
+  KY1308   an access marker on a client topic model

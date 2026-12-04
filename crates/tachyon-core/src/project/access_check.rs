@@ -1,13 +1,14 @@
-use dyckr::failure::{diagnostic, source_span};
+use crate::KyckrCode;
 use crate::handler::HandlerSource;
-use dyckr::routing::RoutePath;
-use dyckr::topic_table::TopicTable;
-use dyckr::plan::{ParameterSource, Route};
-use dyckr::route_access::RouteAccess;
 use cap_std::fs::Dir;
 use std::collections::BTreeMap;
 use std::path::Path;
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::plan::{ParameterSource, Route};
+use yckr_core::route_access::RouteAccess;
+use yckr_core::routing::RoutePath;
+use yckr_core::topic_table::TopicTable;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Debug, Default)]
 pub(super) struct AccessCheck {
@@ -223,7 +224,7 @@ impl AccessCheck {
 
     fn push(&mut self, code: u16, message: String, help: &str, path: &str) {
         self.diagnostics.push(diagnostic(
-            code,
+            KyckrCode::of(code),
             message,
             Some(String::from(help)),
             source_span(path, 0, path.len()),
@@ -232,7 +233,7 @@ impl AccessCheck {
 
     fn push_without_file(&mut self, message: String) {
         self.diagnostics.push(diagnostic(
-            Self::IDENTITY_CODE,
+            KyckrCode::of(Self::IDENTITY_CODE),
             message,
             Some(String::from(Self::IDENTITY_HELP)),
             None,
