@@ -38,11 +38,8 @@ pub(crate) fn with_required_constructor(
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let wanted = declared_service(source_path, source);
-    let name = class_body_named(source, wanted.as_deref())
-        .map(|(name, _)| name)
-        .unwrap_or_default();
-    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    let source = yckr_core::without_bom::without_bom(source);
+    let constructed = constructed_for(source, source_path, needs_all);
     crate::companion::required_constructor::with_required_constructor(
         language,
         source,
@@ -50,6 +47,14 @@ pub(crate) fn with_required_constructor(
         needs_all,
         &constructed,
     )
+}
+
+fn constructed_for(source: &str, source_path: &str, needs_all: bool) -> Vec<(String, String)> {
+    let wanted = declared_service(source_path, source);
+    let Some((name, _)) = class_body_named(source, wanted.as_deref()) else {
+        return Vec::new();
+    };
+    constructed_fields(source, source_path, &name, needs_all)
 }
 
 fn constructed_fields(
@@ -83,11 +88,8 @@ pub(crate) fn owner_table(
     extra: &str,
     needs_all: bool,
 ) -> Result<String, Failure> {
-    let wanted = declared_service(source_path, source);
-    let name = class_body_named(source, wanted.as_deref())
-        .map(|(name, _)| name)
-        .unwrap_or_default();
-    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    let source = yckr_core::without_bom::without_bom(source);
+    let constructed = constructed_for(source, source_path, needs_all);
     crate::companion::owner_table::owner_table(
         language,
         source,
