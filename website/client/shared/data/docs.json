@@ -58,7 +58,7 @@
   "groups": [
     {
       "title": "Get started",
-      "summary": "Install Tachyon, build your first app, learn where each file goes, and preview it.",
+      "summary": "Install KWYCKR and KYCKR, build your first app, learn where each file goes, and preview it.",
       "topics": [
         "install",
         "first-app",
@@ -68,7 +68,7 @@
     },
     {
       "title": "Pages (KWYCKR)",
-      "summary": "Tac is the frontend part of Tachyon. Make pages, show values, and keep data in the browser.",
+      "summary": "KWYCKR is the frontend part of the YCKR tools. Make pages, show values, and keep data in the browser.",
       "topics": [
         "pages",
         "templates",
@@ -80,7 +80,7 @@
     },
     {
       "title": "Server (KYCKR)",
-      "summary": "Yon is the backend part of Tachyon. Answer requests, return models, check values, and read settings and data.",
+      "summary": "KYCKR is the backend part of the YCKR tools. Answer requests, return models, check values, and read settings and data.",
       "topics": [
         "controllers",
         "models",
@@ -155,7 +155,7 @@
     },
     {
       "title": "Cookbook",
-      "summary": "Examples for real applications that use Tac (the frontend) and Yon (the backend) together.",
+      "summary": "Examples for real applications that use KWYCKR (the frontend) and KYCKR (the backend) together.",
       "topics": [
         "cookbook"
       ]
