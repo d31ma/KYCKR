@@ -27,9 +27,9 @@ configure. For connection settings and repository injection, see
 | `mysql`, `mariadb` | `mysql://host:3306/catalog` | `.env` username/password |
 | `sqlite` | `sqlite::memory:` or `sqlite:///absolute/existing.db` | None |
 | `sqlserver` | `sqlserver://host:1433/catalog` | `.env` username/password |
-| `fylo` | `/absolute/root` | None; no TLS keys either |
+| `byckr` | `/absolute/root` | None; no TLS keys either |
 
-The `fylo` driver ([ADR 0032](adr/0032-fylo-datasource.md)) has special rules:
+The `byckr` driver ([ADR 0032](adr/0032-fylo-datasource.md)) has special rules:
 
 - It takes only `driver`, `url`, `timeout` (the deadline of each store call
   in milliseconds, 1000 to 60000, default 5000), `startup` (extra time for
@@ -368,7 +368,7 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `server.environment` | The environment variables of `ty` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `ty`'s own variables (`TAC_*`, `TACHYON_*`, `YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `KY2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
 | `server.workers` | `true` or `false`. `true` unless set. `false` stops `ty start` from running the scheduled workers under `server/workers` (`@Schedule` and `.tachyonrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
 | `server.port` | Port, 0 to 65535. `8080` unless set. 0 picks a free port. `--port` overrides it. |
-| `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `fylo`. |
+| `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
 | `datasource.url` | The database location, without credentials: `postgresql://db:5432/catalog`, `sqlite:///var/lib/catalog.db`, `sqlite::memory:`, or an absolute FYLO root. |
 | `datasource.timeout` | FYLO only: the store-time budget in milliseconds of one handler answer (only the time while its store calls run counts, not outbound HTTP or other work between them), a whole number from 1000 to 60000. Default 5000. The first page of a scroll keeps 30 seconds. Under `ty test`, each store call has its own deadline. |
 | `datasource.slowcall` | The time in milliseconds after which a store call of a Yon handler writes a `handler.storage_slow` line to the standard error of `ty`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |

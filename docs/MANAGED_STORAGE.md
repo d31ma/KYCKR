@@ -59,7 +59,7 @@ TLS (Transport Layer Security):
 | `mariadb` | `mysql://host:3306/catalog` | `?`, `?` |
 | `sqlite` | `sqlite::memory:` or `sqlite:///absolute/existing.db` | `?`, `?` |
 | `sqlserver` | `sqlserver://host:1433/catalog` | `@P1`, `@P2` |
-| `fylo` | `/absolute/root` | `$1`, `$2` |
+| `byckr` | `/absolute/root` | `$1`, `$2` |
 
 - SQLite files must already exist. The configuration does not create them.
 - In-memory SQLite belongs to this server. Its data is lost on restart.
@@ -189,7 +189,7 @@ How the server runs FYLO:
 ```json
 {
   "datasource": {
-    "driver": "fylo",
+    "driver": "byckr",
     "url": "/srv/catalog"
   }
 }
@@ -335,7 +335,7 @@ class CatalogService {
 - The entity adapter of a Store can pass the generated command object to
   `dataSource.command(command)`. The entity authorization checks still apply.
 - Do not interpolate values into SQL strings.
-- The same service runs against the `fylo` driver, except for the raw SQL
+- The same service runs against the `byckr` driver, except for the raw SQL
   features that FYLO does not have.
 
 Redis:
