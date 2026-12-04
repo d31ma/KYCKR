@@ -3,6 +3,7 @@ import { AnnotationReach } from '../scripts/annotation-reach.mjs'
 import { CoverageAudit } from '../scripts/coverage-audit.mjs'
 import { CoverageTable } from '../scripts/coverage-table.mjs'
 import { RuleTableParser } from '../scripts/rule-table-parser.mjs'
+import { RuleTableSource } from '../scripts/rule-table-source.mjs'
 import { SnippetUnits } from '../scripts/snippet-units.mjs'
 
 class CoverageGate {
@@ -108,7 +109,7 @@ describe('the annotation rule table parser', () => {
     ])
   })
 
-  test('reads the real rule table of the compiler', () => {
+  test('reads the committed copy of the compiler rule table', () => {
     const reach = AnnotationReach.load()
     expect(reach.rule('Delegate')?.tac).toEqual(['js', 'ts', 'rs', 'cs', 'dart', 'go', 'swift', 'kt', 'rb', 'lua', 'py', 'java', 'fs', 'hpp'])
     expect(reach.rule('Public')?.tac).toEqual([])
@@ -116,6 +117,11 @@ describe('the annotation rule table parser', () => {
     expect(reach.refusal('yon', 'groovy', ['StreamRoute'], ['js'])).toBeUndefined()
     expect(reach.refusal('tac', 'java', ['StreamRequest'], ['js', 'ts'])).toBeUndefined()
     expect(reach.refusal('tac', 'js', ['Public'], [])).toEqual({ annotation: 'Public', code: 'KY2015' })
+  })
+
+  test.if(RuleTableSource.parse(RuleTableSource.copy().sources) !== undefined)('the committed rule table matches its sources when they are on this machine; refresh it with RuleTableSource.write', () => {
+    const copy = RuleTableSource.copy()
+    expect(RuleTableSource.parse(copy.sources)).toEqual(copy.table)
   })
 })
 

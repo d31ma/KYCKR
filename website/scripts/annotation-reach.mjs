@@ -1,13 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { RuleTableParser } from './rule-table-parser.mjs'
+import { RuleTableSource } from './rule-table-source.mjs'
 
 /** @typedef {import('./rule-table-parser.mjs').Realm} Realm */
 /** @typedef {import('./rule-table-parser.mjs').AnnotationRule} AnnotationRule */
 /** @typedef {{ annotation: string, code: string }} Refusal */
 
 export class AnnotationReach {
-  static ruleFiles = ['realm.rs', 'annotation_rule.rs'].map(name => fileURLToPath(new URL(`../../../DYCKR/crates/yckr-core/src/${name}`, import.meta.url)))
   static codePrefix = 'KY'
 
   /** @type {Record<Realm, string[]>} */
@@ -30,8 +28,8 @@ export class AnnotationReach {
 
   /** @returns {AnnotationReach} */
   static load() {
-    const sources = AnnotationReach.ruleFiles.map(file => readFileSync(file, 'utf8'))
-    return AnnotationReach.parse(sources.join('\n'))
+    const table = RuleTableSource.copy().table
+    return new AnnotationReach(table.realmLanguages, table.rules, table.browserHeld)
   }
 
   /**
