@@ -372,10 +372,10 @@ fn authoring_errors_for_credentials_and_placeholders_omit_the_value() {
 
 #[test]
 fn v3_schema_examples_match_the_runtime_authoring_boundary() {
-    let valid = include_str!("../../../../api/application-config/v3/examples/valid.json");
-    let invalid = include_str!("../../../../api/application-config/v3/examples/invalid.json");
-    assert!(configured(valid, "").is_ok());
-    assert!(configured(invalid, "").is_err());
+    let contract = yckr_contracts::find("application-config").unwrap_or_else(|| unreachable!());
+    assert_eq!(contract.major_version, 3);
+    assert!(configured(contract.valid_example, "").is_ok());
+    assert!(configured(contract.invalid_example, "").is_err());
 }
 
 #[test]

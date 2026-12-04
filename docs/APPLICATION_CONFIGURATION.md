@@ -1295,7 +1295,7 @@ These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names,
 `Setting` expressions and the `YON_APPLICATION_JSON` snapshot.
 
 See [ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md) and the
-[v3 schema](../api/application-config/v3/schema.json).
+[v3 schema](https://github.com/d31ma/YCKR/blob/develop/api/application-config/v3/schema.json).
 
 ## Migration from v1
 
@@ -1307,6 +1307,6 @@ See [ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md) and the
 6. Pass the canonical snapshot to explicit property binding.
 
 See [ADR 0026](adr/0026-json-results-and-separated-configuration.md) and the
-[v2 schema](../api/application-config/v2/schema.json). The v1 schema stays as a
+[v2 schema](https://github.com/d31ma/YCKR/blob/develop/api/application-config/v2/schema.json). The v1 schema stays as a
 historical record. Tachyon does not silently accept the old way of writing
 configuration.

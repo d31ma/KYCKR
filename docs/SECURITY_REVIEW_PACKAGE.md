@@ -23,7 +23,7 @@ Review these:
 
 - the Rust implementation under `crates/`;
 - the generated native hosts under `crates/tachyon-core/src/native/`;
-- the public contracts under `api/`.
+- the public contracts, which live in YCKR's `api/` (https://github.com/d31ma/YCKR/tree/develop/api).
 
 The archived JavaScript release is **not** in scope. It is not present in this
 branch. CI downloads its v26.30.04 executable, after verifying the checksum,

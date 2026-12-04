@@ -1,25 +1,10 @@
-# Tachyon Machine Contracts
+# KYCKR Machine Contracts
 
-This directory is the official source of Tachyon's versioned machine
-contracts. Code, generated artifacts, documentation and examples must match
-these schemas.
+KYCKR's versioned machine contracts live in YCKR, not in this repository:
 
-Each contract has:
+- schemas and examples: https://github.com/d31ma/YCKR/tree/develop/api
+- rules for a contract change: YCKR's `api/README.md`
 
-- a directory for its major version, which never changes;
-- a Draft 2020-12 JSON Schema with a stable `$id`;
-- one example that the schema accepts;
-- one example that the schema rejects, which proves that validation works.
-
-Inside one major version, a change must only add things and must stay
-backward-compatible. A breaking change needs all of these:
-
-- an accepted RFC (request for comments);
-- a migration path;
-- a deprecation period;
-- compatibility fixtures;
-- a new major-version directory.
-
-The `tachyon-contracts` crate embeds these files. Its tests check every schema
-against its meta-schema. They also run both examples through the compiled
-validator.
+KYCKR reads the contracts through the `yckr-contracts` crate, which embeds
+YCKR's `api/` files. This folder holds only this file. A change to a contract
+goes to YCKR.

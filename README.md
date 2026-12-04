@@ -57,7 +57,7 @@ layer. Both use the standalone `ty` executable.
 - Tachyon sets explicit limits on generated output, child processes, input
   sizes, build hooks, and native fallback boundaries.
 - Public manifests, schemas, diagnostics, and handler envelopes are versioned
-  contracts. They live in [api/](api/).
+  contracts. They live in YCKR's [api/](https://github.com/d31ma/YCKR/tree/develop/api).
 
 ## Quick start
 

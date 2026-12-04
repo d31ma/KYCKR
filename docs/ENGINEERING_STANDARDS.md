@@ -88,7 +88,7 @@ authored-source rules, not restrictions on compiler-generated composition
 
 - Build vertical slices.
 - Add a crate only when it has production behavior and tests.
-- Keep public contracts under `api/`. Generated output names its source. Never
+- Keep public contracts in YCKR's `api/` (https://github.com/d31ma/YCKR/tree/develop/api). Generated output names its source. Never
   edit generated output by hand.
 - Record hard-to-reverse decisions in ADRs (architecture decision records).
   Record proposed public behavior in RFCs (requests for comments).
