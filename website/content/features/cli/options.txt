@@ -97,7 +97,7 @@ ty handler invoke <source>          run one controller or worker file, no server
   --timeout-ms <ms>                complete invocation deadline (30000)
   --allow-env <NAME>               one inherited environment variable; TAC_*,
                                    TACHYON_*, YON_* and the proxy variables
-                                   stay with ty (TY2006)
+                                   stay with ty (KY2006)
   --javascript-runtime (node), --python-runtime, --ruby-runtime
 
 ty --help lists the commands, doctor and migrate among them. handler is
@@ -110,7 +110,7 @@ Environment variables
   YON_SKIP_BUNDLE=1 (or true)      ty serve serves without building
   YON_EGRESS_ENFORCEMENT=proxy     ty start without the operating-system egress
                                    confinement, where the platform limits egress
-                                   (default os; TY2113 when os cannot apply)
+                                   (default os; KY2113 when os cannot apply)
   NODE_ENV=production              ty serve neither builds nor watches
   TAC_BUILD_JOBS                   how many service languages build at the same time
                                    (default: CPU cores / 3, from 1 to 4)

@@ -24,7 +24,7 @@ Use `StorageSpace` (ADR 0123) as the smallest complete example: `git log
       Each row is `record(sender, name, fields)` in a group of rows (add a
       group if none fits). The sender is `WebEventSender::Page` when the
       event needs no grant, else `WebEventSender::Grant("<grant>")`; an app
-      model of the same name wins, and `TY1376` stops the build only when a
+      model of the same name wins, and `KY1376` stops the build only when a
       listener could hear the built-in event (ADR 0065).
 - [ ] Go: add the client and each event to `ALIASED_TYPES` in `native/go.rs`.
 

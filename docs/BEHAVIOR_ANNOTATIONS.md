@@ -58,7 +58,7 @@ runtime inside the same source file.
 
 Rules and results:
 
-- An import from `tachyon:behaviors` is refused with `TY1308`. Delete the
+- An import from `tachyon:behaviors` is refused with `KY1308`. Delete the
   line; the names are already global.
 - Tachyon installs no global runtime decorators and no reflection package. The
   markers exist only at compile time.
@@ -216,7 +216,7 @@ Rules for every declaration:
   not supported.
 - Object arguments are strict JSON literals with quoted keys. They are not
   evaluated JavaScript expressions.
-- Invalid declarations fail before execution with `TY1308`.
+- Invalid declarations fail before execution with `KY1308`.
 - Every annotation checks what it is written on (ADR 0056). One rule table,
   `crates/tachyon-core/src/annotation_rules.rs`, says for each annotation
   whether it goes on a class, a method, a field or a parameter, whether it
@@ -266,11 +266,11 @@ These restrictions fail before any adapter runs.
 | `@PageDefaults({"defaultSize":20,"maxSize":100,"sort":["id","name"]})` (on a parameter) | Before the method runs and before cache lookup, turns that parameter into `{page,size,offset,sort}`. It never fetches a collection and cuts it into pages. On a Store query, `@PageDefaults` without sizes marks the page parameter; the Store gives the sizes. |
 | `@Entity({"adapter":"data"})` with `@Id` on one field | Declares the model identity that `context.repository(Model)` uses through `configuration.entities.data`. The field marked `@Id` is the identifier; an Entity without exactly one `@Id` field fails the build. A Tac `"indexeddb"` Entity may add `"partition":"<field>"` (ADR 0125). |
 | `@Table('products')` | Gives the required table mapping for an entity. The mapping cannot change. Tachyon runs no DDL, creates no schema and runs no migration. |
-| `@Store(ProductEntity, {"fields":["id","status"],"defaultSize":20,"maxSize":100})` | Declares a Store: a contract with no implementation, like a Spring Data repository interface, in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). The first argument is the Entity class: `ProductEntity.class` in Java, `ProductEntity::class` in Kotlin and PHP, `typeof(ProductEntity)` in C#, `typeof<ProductEntity>` in F#, the bare name elsewhere. Each method is a derived query (`findBy`, `countBy`, `existsBy`, `deleteBy`) or a `@Query`, and Tachyon writes it. A Store that extends `Repository<ProductEntity, Id>` also gets `findById`, `findAll`, `save` and `deleteById` (see [The Repository base](#the-repository-base)). `{"setup":"CatalogSetup"}` in the options names the Setup that builds its behavior context; the default is the store name with `Setup` instead of `Store`. `@Needs` injects the store in Yon and in Tac. A Store without an Entity, a class form where the language has a contract form, a method body, a field, a constructor or a method that is not a query fails with `TY1308`, and so does an `@AllOrNothing` method on a Store: the transaction belongs to the service that calls the store. |
+| `@Store(ProductEntity, {"fields":["id","status"],"defaultSize":20,"maxSize":100})` | Declares a Store: a contract with no implementation, like a Spring Data repository interface, in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). The first argument is the Entity class: `ProductEntity.class` in Java, `ProductEntity::class` in Kotlin and PHP, `typeof(ProductEntity)` in C#, `typeof<ProductEntity>` in F#, the bare name elsewhere. Each method is a derived query (`findBy`, `countBy`, `existsBy`, `deleteBy`) or a `@Query`, and Tachyon writes it. A Store that extends `Repository<ProductEntity, Id>` also gets `findById`, `findAll`, `save` and `deleteById` (see [The Repository base](#the-repository-base)). `{"setup":"CatalogSetup"}` in the options names the Setup that builds its behavior context; the default is the store name with `Setup` instead of `Store`. `@Needs` injects the store in Yon and in Tac. A Store without an Entity, a class form where the language has a contract form, a method body, a field, a constructor or a method that is not a query fails with `KY1308`, and so does an `@AllOrNothing` method on a Store: the transaction belongs to the service that calls the store. |
 | `@Query({"operation":"find","where":[{"field":"status","operator":"eq","argument":0}],"orderBy":[]})` | Turns an empty method into an authorized, structured query to the entity adapter. Never SQL text. A `find` reads its page request from the parameter marked `@PageDefaults`. |
-| `@HTTPClient({"adapter":"catalog","path":"/products"})` with `@GetRequest` | Declares an outgoing call through the selected HTTP adapter. It does not register a Yon route. `GetRequest`, `PostRequest`, `PutRequest`, `PatchRequest` and `DeleteRequest` select the verb and optional method path. `PathVariable`, `RequestParam`, `RequestHeader` and `RequestBody` select argument values. An `HTTPClient` is a contract with no implementation, like a Spring `@HttpExchange` interface: declare it in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). A class form where the language has a contract form, a method body, a field, a constructor, a method without a request annotation, or another role on the same class fails with `TY1308`. `ty migrate fix --write` rewrites a class client. `{"setup":"CatalogSetup"}` names the Setup whose adapters send the requests; the default is the client name with `Setup` instead of `Client`. `{"origin":"realtime"}` sends every request, stream and socket of the client to that named origin from `tac.yon.origins` in `client/manifest.json`, instead of the page's origin or `tac.yon.origin`; a name that the manifest does not declare stops the build (`TY1308`). GET requests cannot have a body. See ADR 0048 and ADR 0123. |
+| `@HTTPClient({"adapter":"catalog","path":"/products"})` with `@GetRequest` | Declares an outgoing call through the selected HTTP adapter. It does not register a Yon route. `GetRequest`, `PostRequest`, `PutRequest`, `PatchRequest` and `DeleteRequest` select the verb and optional method path. `PathVariable`, `RequestParam`, `RequestHeader` and `RequestBody` select argument values. An `HTTPClient` is a contract with no implementation, like a Spring `@HttpExchange` interface: declare it in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). A class form where the language has a contract form, a method body, a field, a constructor, a method without a request annotation, or another role on the same class fails with `KY1308`. `ty migrate fix --write` rewrites a class client. `{"setup":"CatalogSetup"}` names the Setup whose adapters send the requests; the default is the client name with `Setup` instead of `Client`. `{"origin":"realtime"}` sends every request, stream and socket of the client to that named origin from `tac.yon.origins` in `client/manifest.json`, instead of the page's origin or `tac.yon.origin`; a name that the manifest does not declare stops the build (`KY1308`). GET requests cannot have a body. See ADR 0048 and ADR 0123. |
 | `@StreamRequest("/ticks")` on an `@HTTPClient` method in JavaScript, TypeScript, Go, Ruby, Rust, Dart, Swift, Kotlin, Java, C#, Lua, Python, F# or C++ | Tac keeps a stream of server-sent events open at the path: it opens it when a component or service first uses the client, reconnects with a growing wait (by default 1, 2, 4, 8 and 16 seconds, then it stops; see the reconnect policy below), reconnects after 60 seconds without a message, and closes it with its owner or when the server sends `end`. The method takes one parameter whose model type describes each message. A message that does not fit the model is dropped. Tac passes each message to the method and then publishes it as that model's event, so an `@OnEvent` listener in any Tac language receives it. It pairs with `@StreamRoute` on the server. In Go the method is part of the client interface (`Receive(tick Tick)`), the page holds the stream for the Go service that keeps the client in a `// @Needs` field, and the service receives each message with `// @OnEvent`. In Ruby the method is an empty `def receive(tick)` with `# @param tick [Tick]`, the page holds the stream for the Ruby service that keeps the client in a `#[Needs]` field, and that service receives each message with `#[OnEvent]`. In Rust it is a trait method (`fn receive(&self, tick: Tick);`), held by the page for the Rust service that keeps the client in a `#[Needs]` field, which receives each message with `#[OnEvent]`. In Dart it is a method of the `abstract interface class` client (`void receive(Tick tick);`), held by the page for the Dart service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. In Swift it is part of the client protocol (`func receive(_ tick: Tick)`), held by the page for the Swift web service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. C# works the same way as Go: `void Receive(Models.Tick tick);` in the interface, a `[Needs]` field in a browser C# service and `[OnEvent]` to receive. F# is the same as C#: `abstract Receive: Tick -> unit` in the client type, a `[<Needs>]` property in a browser F# service and `[<OnEvent>]` to receive. In Lua the method is an empty `function TicksClient:receive(tick)` with `---@param tick Tick` and `-- @StreamRequest`, held by the page for the Lua service that keeps the client in a typed `-- @Needs` field, which receives each message with `-- @OnEvent`. In Python it is a method of the `Protocol` client (`def receive(self, tick: Tick) -> None: ...`), held by the page for the Python service that keeps the client in a `Needs` field, which receives each message with `@on_event`. In Java it is a bodiless method of the client interface (`@StreamRequest void receive(Tick tick);`), held by the page for the Java web service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. In C++ it is a bodiless `[[StreamRequest]] void receive(const Tick& tick);` in the `[[HTTPClient]]` class, held by the page for the C++ service that keeps the client in a `[[Needs]]` field, which receives each message with `[[OnEvent]]`. See ADR 0054, ADR 0058, ADR 0083, ADR 0085, ADR 0090 and ADR 0099. |
-| `@Topic` on a model in a models folder | Makes the model a topic (ADR 0061). `publishEvent(model)` of a Topic model also appends the value to `data/topics/<kebab-name>.jsonl` (the folder is `topics.directory` in `server/application.json`), and the server calls each `@OnEvent` listener of that model in the other Yon files and languages once; the publishing request's own listeners are not called again. A Tac `@OnEvent` listener for a Topic model opens `/.tachyon/topics/<kebab-name>` by itself. Spelled `@topic` in Python, `#[Topic]` in Rust, PHP and Ruby, `[Topic]` in C#, `// @Topic` in Go, `struct [[Topic]] OrderPlaced` in C++, `/** @Topic */` in TypeScript and ` * @Topic` in a JavaScript `@typedef` block. Refused outside a models folder and when no model follows it. A server Topic model also says who may read its stream with `@Public`, `@SignedIn` or `@Allow(Role)` next to `@Topic`, or the build stops with `TY1322` (ADR 0061). |
+| `@Topic` on a model in a models folder | Makes the model a topic (ADR 0061). `publishEvent(model)` of a Topic model also appends the value to `data/topics/<kebab-name>.jsonl` (the folder is `topics.directory` in `server/application.json`), and the server calls each `@OnEvent` listener of that model in the other Yon files and languages once; the publishing request's own listeners are not called again. A Tac `@OnEvent` listener for a Topic model opens `/.tachyon/topics/<kebab-name>` by itself. Spelled `@topic` in Python, `#[Topic]` in Rust, PHP and Ruby, `[Topic]` in C#, `// @Topic` in Go, `struct [[Topic]] OrderPlaced` in C++, `/** @Topic */` in TypeScript and ` * @Topic` in a JavaScript `@typedef` block. Refused outside a models folder and when no model follows it. A server Topic model also says who may read its stream with `@Public`, `@SignedIn` or `@Allow(Role)` next to `@Topic`, or the build stops with `KY1322` (ADR 0061). |
 | `@SocketRequest({"path":"/chat","reconnect":{"maxTries":0,"delayMs":1000,"maxDelayMs":30000,"jitterMs":1000}})`, and the same object on `@StreamRequest`, in every language above | Sets how the page reconnects. `maxTries` is 0 (no limit) to 100, default 5; `delayMs` 100 to 60000, default 1000; `maxDelayMs` 100 to 600000, default 16000, not below `delayMs`; `jitterMs` 0 to 60000, default 0, or 1000 when `maxTries` is 0, and above 0 when `maxTries` is 0. The wait before try `n` is `min(maxDelayMs, delayMs * 2^n)` plus 0 to `jitterMs`. The count restarts when the connection opens or a message arrives. While the browser is offline the page does not count tries; when it is online again or the page is shown again, a connection that the server did not end opens at once. Any other key or value stops the build. See ADR 0123. |
 | `@StreamRequest({"path":"/state","event":"state"})` in every language above | The stream reads only messages of that server-sent event type (the text after `event:`), and no unnamed messages; without `event` it reads only unnamed messages. A name starts with a letter and has at most 64 letters, digits, dots, dashes and underscores; `message`, `end`, `error` and `heartbeat` are refused. `@SocketRequest` takes no `event`. Comment lines (`: ping`) never reach the page, because the browser drops them, so they do not keep a quiet stream open: send `event: heartbeat` with a `data:` line (it may be empty) at least every 30 seconds instead. A heartbeat counts as a message for the 60-second rule and reaches no method. To send two kinds of message, use one wrapper model with a kind field, or two `@StreamRequest` methods with different `event` names. See ADR 0058, amendment of 2026-11-14. |
 | `@StreamRequest({"path":"/stats/{window}","query":"StatsWindow"})` in every language above | A typed event sets the stream's parameters. The stream waits until a `StatsWindow` event is published on the page (by any service, in any Tac language), or opens at once when one was published with retain. Each value fills each `{name}` part of the path with the field of that name and sends the other fields after `?` (a `null` field is left out); a value that changes the address closes the old stream and opens the new one. Fields must be text, numbers or booleans. A path with a `{name}` part needs `query`; `@SocketRequest` takes no `query`. A stream without `query` opens at once, as before. See ADR 0058, amendment of 2026-11-14. |
@@ -290,16 +290,16 @@ These restrictions fail before any adapter runs.
 | `@Retry({"maxRetries":3,"delayMs":10,"multiplier":2,"maxDelayMs":200,"jitterMs":5})` | Runs one async method again after a bounded delay, which can grow exponentially. `maxRetries` is 1 through 8. `delayMs`, `maxDelayMs` and `jitterMs` are millisecond literals. `multiplier` is 1 through 10. Framework refusals are never retried: invalid policy, denied authorization, disposed context, expired deadline. An adapter fault or an error that the method raised is retried. |
 | `@MaxAtOnce({"limit":4,"policy":"block"})` | Limits how many calls to one method run at the same time. `limit` is 1 through 64. `block` waits for a free slot, but only until the operation deadline. `reject` refuses at once. A call that retries keeps its slot across every attempt. PHP runs one synchronous call at a time and accepts only `reject`. |
 | `@AllOrNothing({"adapter":"data"})` | Runs one async service method inside a transaction on the named `configuration.entities` adapter. It calls `begin` before the body, `commit` after the body returns, and `rollback` when the body raises an error. Every repository and `@Query` command issued while the transaction is open carries the transaction when its entity uses the same adapter, also from a Store that was injected with its own behavior context: the open transaction follows the call, like Spring's propagation REQUIRED. A nested AllOrNothing joins the open transaction; it does not nest. There are no savepoints. A method that retries opens a new transaction for each attempt. The adapter decides: an adapter that ignores the transaction key is not transactional. The managed Yon datasource answers `{"operation":"transaction","action":"begin"\|"commit"\|"rollback"}` with a bounded count and lifetime. FYLO refuses, because documents have no transaction to open. |
-| `@Converter` | The role that holds `@Convert` methods, like MapStruct's `@Mapper`. It takes no arguments and follows the role layout: a `<Name>Converter` type in `converters/`. A Converter is a contract with no implementation, in the bodiless form of its language (an abstract interface class in Dart). A method body, a field, a constructor, a class form where the language has a contract form fails with `TY1308`: "A Converter has no implementation: Tachyon generates each mapping." A Converter needs no behavior context and has no constructor argument: a controller or service asks for it with `@Needs` in Yon and in Tac (an F# constructor parameter, `#[Needs]` above a Ruby `attr_reader`). `ty migrate fix --write` rewrites a class converter, and `ty migrate` reports code that still builds one with a context. |
+| `@Converter` | The role that holds `@Convert` methods, like MapStruct's `@Mapper`. It takes no arguments and follows the role layout: a `<Name>Converter` type in `converters/`. A Converter is a contract with no implementation, in the bodiless form of its language (an abstract interface class in Dart). A method body, a field, a constructor, a class form where the language has a contract form fails with `KY1308`: "A Converter has no implementation: Tachyon generates each mapping." A Converter needs no behavior context and has no constructor argument: a controller or service asks for it with `@Needs` in Yon and in Tac (an F# constructor parameter, `#[Needs]` above a Ruby `attr_reader`). `ty migrate fix --write` rewrites a class converter, and `ty migrate` reports code that still builds one with a context. |
 | `@Convert({"fields":[{"source":"detail.id","target":"productId"},{"target":"kind","constant":"product"}]})` | Declares the whole method as a field plan over its one bounded JSON parameter. Each entry names its `target`. It also takes either a dotted `source` path or a literal `constant`. A `source` path has at most 8 names, and an absent path maps to `null`, as in MapStruct. The method takes exactly one parameter. JSON-value signatures require the field plan; model signatures infer same-named fields and may omit `@Convert`. At most 32 entries. A target written twice is refused. Like a query, it is **declared as a signature with an empty body**. Nothing else is copied: an input field without a mapping is dropped. |
 | `@Description('Charges the card and records the order')` | One bounded literal line: at most 256 characters, with no quotes, escapes or control characters. It is carried into the registration for tools. It changes no behavior. It annotates a class that already declares one. A Yon C++ build checks the line, but no runtime record carries it. |
 | `RestClient` (not an annotation) | `behaviors.restClient("catalog").get("/products").query({...}).header(name, value).body(value).retrieve()` calls a configured `http` adapter directly in code. It has the same rules as the declarative form: a bounded path relative to the origin, headers owned by the transport are refused, no body on GET or HEAD, `redirect: error`, `credentials: omit`, a 1 MiB response limit and the operation's own deadline. Python spells it `rest_client`. |
-| `@Schedule({"fixedDelaySeconds":300,"initialDelaySeconds":30})` | On a worker under `server/workers`, declares the schedule that the supervisor already follows. `fixedDelaySeconds` is 1 through 86,400. `initialDelaySeconds` is 0 through 86,400 and defaults to one full interval. A worker declares its schedule here or in `.tachyonrc.workers`, never in both (`TY1502`). There is no cron field and no Tac equivalent, because a browser page has no supervisor to run a detached timer. `"server": {"workers": false}` in the application profile turns every scheduled worker off, for a host whose own scheduler calls the routes ([ADR 0148](adr/0148-a-server-can-leave-schedule-workers-to-an-outside-scheduler.md)). |
+| `@Schedule({"fixedDelaySeconds":300,"initialDelaySeconds":30})` | On a worker under `server/workers`, declares the schedule that the supervisor already follows. `fixedDelaySeconds` is 1 through 86,400. `initialDelaySeconds` is 0 through 86,400 and defaults to one full interval. A worker declares its schedule here or in `.tachyonrc.workers`, never in both (`KY1502`). There is no cron field and no Tac equivalent, because a browser page has no supervisor to run a detached timer. `"server": {"workers": false}` in the application profile turns every scheduled worker off, for a host whose own scheduler calls the routes ([ADR 0148](adr/0148-a-server-can-leave-schedule-workers-to-an-outside-scheduler.md)). |
 
 Names are plain English words
 ([ADR 0047](adr/0047-annotation-names-are-plain-english.md)). They no longer
 copy Spring, Lombok, MapStruct or JUnit. The old spellings are refused with
-`TY1308`, and the error names the replacement.
+`KY1308`, and the error names the replacement.
 `ty migrate fix --write` renames them for you:
 
 | Old spelling | Current name |
@@ -360,7 +360,7 @@ writes a forwarding method for each one that the Delegate does not write itself,
 so a class that needs the Delegate can call the service's methods on it. The
 forwards go into the copy of the Delegate that the build reads, not into the
 file you wrote, so design checks, coverage and error locations still point at
-your own code. A Delegate that needs two services fails with `TY1373`. Every
+your own code. A Delegate that needs two services fails with `KY1373`. Every
 language's build writes the forwards. JavaScript, TypeScript, Python, PHP, Ruby
 and Lua forwards pass every argument on; the typed languages copy each base
 signature, one forward per overload where the language has overloads (ADR
@@ -369,7 +369,7 @@ because a controller and its roles share one module; a Rust Tac Delegate takes
 on only `pub` methods, because a Tac service may be compiled as its own module.
 The website section "Take on a service: override and overload" shows a base,
 an override and an overload in each Yon language. A Kotlin, Swift, C#, Ruby or Lua Tac Delegate, or a Rust Delegate in a browser
-build, cannot take on a service and fails with `TY1406`, because browser services in those languages
+build, cannot take on a service and fails with `KY1406`, because browser services in those languages
 cannot need another service, so there is no shared service to hold. In
 JavaScript, TypeScript, Go, Java, Dart, F#, Python and C++ Tac builds a Delegate's base is
 the page's shared service, so the Delegate and the page see one state. A
@@ -386,22 +386,22 @@ holds it makes it. A base with one
 instance for each component (Lifetime prototype or NeedsAll), a base that holds
 its own Delegate in a circle, and a Go Delegate `Needs` field or an F# Delegate
 `[<Needs>]` property that names anything other than a page service fail with
-`TY1406`.
+`KY1406`.
 
 In the typed languages a Delegate method with the same name and the same
 parameter types as a base method overrides it, and no forward is written for
 it. A method with the same name and other parameters is an overload in Java,
 Groovy, Kotlin, C#, F#, C++ and Swift, where the base method is still
 forwarded; Go, Rust and Dart have one method per name and refuse it with
-`TY1374`. An override that returns another type, or a Delegate field named
-like a base method, fails with `TY1375`.
+`KY1374`. An override that returns another type, or a Delegate field named
+like a base method, fails with `KY1375`.
 
 In JavaScript, TypeScript, Python, PHP, Ruby and Lua the build tells an
 override from an overload by how many arguments each method takes. The same
 range of argument counts is an override. Ranges that never meet make an
 overload: the build renames the Delegate's method to `_own_<name>` in its
 copy and writes a `<name>` that calls it or the base by the number of
-arguments. Ranges that meet but differ fail with `TY1374`, because a call
+arguments. Ranges that meet but differ fail with `KY1374`, because a call
 could match both.
 
 ## Test units
@@ -494,7 +494,7 @@ language gets:
 | Language | Declaration | Cleared before every case | Construct helper |
 | --- | --- | --- | --- |
 | JavaScript, TypeScript | yes | yes, to `undefined` | `this.construct(Role)` |
-| Python | yes, written in the field's type: `name: Annotated[Type, fake]` (a `@fake` decorator is `TY1308`) | yes, to `None` | no |
+| Python | yes, written in the field's type: `name: Annotated[Type, fake]` (a `@fake` decorator is `KY1308`) | yes, to `None` | no |
 | Ruby | yes | yes, to `nil` | `construct(Role)` |
 | Lua | yes | yes, to `nil` | `self:construct(Role)` |
 | PHP | yes | yes: a typed field is unset, an untyped field becomes `null` | no |
@@ -523,7 +523,7 @@ must have a test, and the development server enforces this:
 - A marker on the class says that the type has behavior the framework owns. So
   its public methods are the application's contract.
 - `ty preview` refuses to start while a `test*` case has not called any of
-  those methods (`TY2023`). It prints the missing ones.
+  those methods (`KY2023`). It prints the missing ones.
 - `ty start` does not check this, because production is not the place to learn
   it.
 - `TAC_ALLOW_UNTESTED=1` allows a run that really cannot wait.
@@ -610,7 +610,7 @@ file may name another Java service class of the page, in `extends`, a field
 or a local variable, and the build qualifies it. A needed service that is a prototype or
 `@NeedsAll`, a field that fits several services by type and matches none of
 them by name, a circle of services, and a `@Named` that names no Java
-service of the page fail with `TY1406` (ADR 0083 amendment of 2026-10-18).
+service of the page fail with `KY1406` (ADR 0083 amendment of 2026-10-18).
 
 `@NeedsAll` takes no arguments, like Lombok's `@RequiredArgsConstructor`
 (ADR 0056). A field list such as `@NeedsAll("a", "b")` is refused, and
@@ -635,7 +635,7 @@ On a Tac service, a bare `@NeedsAll` has the meaning of Lombok's
   `[<Lifetime({"value":"prototype"})>]`.
 - A field that Tachyon fills, a required `@NeedsAll` field or a `@Needs`
   field, is never null. The build refuses one that is declared nullable with
-  `TY1331` in both realms (ADR 0057 amendment) and shows the language's
+  `KY1331` in both realms (ADR 0057 amendment) and shows the language's
   non-null form: `open!: boolean` (TypeScript), `late final String path;`
   (Dart), `val path: String` or `lateinit var store: Store` (Kotlin),
   `let path: String` or `var store: Store!` for a `@Needs` field (Swift),
@@ -649,7 +649,7 @@ On a Tac service, a bare `@NeedsAll` has the meaning of Lombok's
   class name: `cartStore` in JavaScript, TypeScript and Dart (`_cartStore`
   is allowed in Dart), and the Yon case of the language for a `@Needs` field
   in a native service. The
-  build refuses `CartStore` with `TY1332` (ADR 0057 amendment). Only the case
+  build refuses `CartStore` with `KY1332` (ADR 0057 amendment). Only the case
   is checked, not the words; `ty migrate fix --write` renames the field, its
   uses in the class and the view bindings such as `{cart.CartStore.size}`.
 
@@ -678,7 +678,7 @@ constructor parameter `(tax: TaxDelegate)` as `let tax = new TaxDelegate()`, and
 `[<Needs>] member val Tax : TaxDelegate = Unchecked.defaultof<TaxDelegate> with get, set`
 as `member val private Tax : TaxDelegate = new TaxDelegate() with get, set`. A C#
 or F# Delegate may still be built with `new` by its caller, and it takes no
-NeedsAll, Lifetime, OnStart, OnStop or OnEvent (`TY1308`).
+NeedsAll, Lifetime, OnStart, OnStop or OnEvent (`KY1308`).
 
 **Transaction limits.** A transaction is bounded on both sides:
 
@@ -726,9 +726,9 @@ Spring's.
 An `HTTPClient` must use this form (ADR 0048). A client written as a class in a
 language that has a contract form, any method body, a field, a constructor, a
 method without a request or gateway annotation, or a client that also carries
-another role fails with `TY1308`: "An HTTPClient has no implementation:
+another role fails with `KY1308`: "An HTTPClient has no implementation:
 Tachyon generates each request. Move the logic into a service."
-A C# client, store or converter without `public` also fails with `TY1308`:
+A C# client, store or converter without `public` also fails with `KY1308`:
 C# makes it internal, and a public class that needs it would fail
 `dotnet build` with CS0051.
 `ty migrate fix --write` rewrites a class client into the contract form when
@@ -783,7 +783,7 @@ class CatalogClient {
 A `Store` uses the same form. A Store written as a class in a language that
 has a contract form, any method body, a field, a constructor, a method that is
 neither a derived query nor a `@Query`, or a Store without an Entity fails with
-`TY1308`: "A Store has no implementation: Tachyon generates each query. Move
+`KY1308`: "A Store has no implementation: Tachyon generates each query. Move
 the logic into a service." `ty migrate fix --write` rewrites a class store
 into the contract form when its methods are only queries (ADR 0059
 amendment).
@@ -908,7 +908,7 @@ the Tac Lua WebAssembly runtime. The other behavior annotations run in Tac
 Lua too, and so do `-- @HTTPClient` and `-- @Delegate`. A Tac Lua `-- @Delegate` in `client/delegates/` reaches a service or
 another Delegate through a typed `-- @Needs` field; the page builds it with the
 service, and a Lua Delegate with `-- @OnStart`, `-- @OnStop` or `-- @OnEvent`
-fails with `TY1605`. Lua resources are not available; see [ADR 0085](adr/0085-lua-is-a-yon-language.md).
+fails with `KY1605`. Lua resources are not available; see [ADR 0085](adr/0085-lua-is-a-yon-language.md).
 Swift is a Tac language only, so it has no server test.
 
 ## Adapter Contracts
@@ -1047,7 +1047,7 @@ to one partition (the rows with one value of that field).
 
 - Every derived query and `@Query` of its Store must compare the partition
   field with Equals, such as `findByConversationIdAndSentAfter`; otherwise
-  the build fails with `TY1308`. Such a Store cannot extend `Repository`.
+  the build fails with `KY1308`. Such a Store cannot extend `Repository`.
   In C++ it extends `tachyon::EntityRepository<Entity>` instead and gets
   `save`, `load`, `loaded` and `unload`; `tachyon::Repository<Entity, Id>`
   extends it.
@@ -1096,10 +1096,10 @@ instead of `Store`. The partition is the store name in lowerCamel case without
   `client/stores` for Tac and `server/stores` for Yon. A service or
   controller asks for it with `[[Needs]] ProductStore& products;`. In Yon,
   Tachyon opens the store's context from its Setup; a missing Setup fails
-  with `TY2015` and names `server/setups/ProductSetup.hpp`. A Tac C++ Store
+  with `KY2015` and names `server/setups/ProductSetup.hpp`. A Tac C++ Store
   of the built-in `"indexeddb"` adapter needs no Setup; for another adapter,
   Tachyon opens its context from `client/setups/ProductSetup.hpp`, and a
-  missing Setup fails with `TY1371`.
+  missing Setup fails with `KY1371`.
 - A Yon Lua store is a class table marked `-- @Store(ProductEntity, {...})`
   whose methods have empty bodies. Tachyon adds the provider role and an
   `-- @OnStart` method that opens its context, so a typed `-- @Needs` field
@@ -1108,7 +1108,7 @@ instead of `Store`. The partition is the store name in lowerCamel case without
   queries instead of extending `Repository` (ADR 0085). A Tac Lua store in
   `client/stores/` works the same way: each service activation builds its
   own store and opens the store's context from its Setup.
-- A Store without an Entity fails with `TY1308`. Code that only runs SQL
+- A Store without an Entity fails with `KY1308`. Code that only runs SQL
   belongs in a service that asks for a `DataSource`.
 - Do not put the Service role and the Store role on one type.
 
@@ -1140,7 +1140,7 @@ Repository<ProductEntity, number>` (TypeScript), `extends Repository` with
 writes the four methods next to the other queries; TypeScript and JavaScript
 type-check against the `Repository` class in `types/tachyon-behaviors.d.ts`.
 The Repository must name the Entity of its Store, and only a Store can extend
-it; both fail with `TY1308`. In the compiled languages the results are the
+it; both fail with `KY1308`. In the compiled languages the results are the
 runtime's JSON values (`Object`, `Any?`, `BehaviorJSON`, `BehaviorValue`), like
 every other query result.
 
@@ -1160,7 +1160,7 @@ one call (AsyncLocalStorage, ThreadLocal, AsyncLocal, a context variable, fiber
 storage, a zone, a task local, a thread local, one entry for each goroutine, or
 the PHP request, or one entry in a C++ process, which serves one request),
 keyed by the entity adapter name. An `@AllOrNothing` method on
-a Store fails with `TY1308`.
+a Store fails with `KY1308`.
 
 Entity, Store and the schemas they reference belong to the same
 explicitly assembled language unit. Each primary role is in its own matching
@@ -1551,7 +1551,7 @@ Yon. Declare it on a managed role, usually an `HTTPClient` contract, as a signat
   language at `server/gateways/<id>/yon.<ext>`, inside its own snapshot. The
   unit composes that language's role files, creates the class with its own
   dependencies, and calls only the methods that callers declared. It speaks
-  Handler Protocol v1 with the operation `gateway.invoke`. It runs like a
+  Handler Protocol v2 with the operation `gateway.invoke`. It runs like a
   route: same environment policy, its own managed storage, and no Gateway
   table of its own.
 - `{"command":["ruby","server/helpers/report.rb"]}` names a program. The
@@ -1594,10 +1594,10 @@ logs only `{"event":"handler.gateway_failed","request_id":...,"category":...}`.
 
 Only one hop is allowed. A target class that declares a Gateway is refused at
 build time, and a Gateway reached from inside a generated unit fails with
-`adapter`. Gateways are refused under Firecracker isolation (`TY2010`),
+`adapter`. Gateways are refused under Firecracker isolation (`KY2010`),
 because resource capabilities are not passed into the microVM.
 
-The build checks every target and fails with `TY1312` when:
+The build checks every target and fails with `KY1312` when:
 
 - the class file is missing, outside a `server/` role folder, or not in the
   snapshot;
@@ -1612,13 +1612,13 @@ The build checks every target and fails with `TY1312` when:
 - the target class declares a Gateway itself;
 - a command file is not a regular file under `server/helpers/`.
 
-A misused annotation fails with `TY1308`: in Tac, on an HTTP verb method, on
+A misused annotation fails with `KY1308`: in Tac, on an HTTP verb method, on
 a method with a body, together with another method annotation, or with a
 configuration that is not exactly one of the two target forms. An authored
-file under `server/gateways/` fails with `TY1310`. A missing command program
-fails the start-up preflight with `TY2112`; the program is looked up on the
+file under `server/gateways/` fails with `KY1310`. A missing command program
+fails the start-up preflight with `KY2112`; the program is looked up on the
 `PATH`, not run. A target language whose role files use local events or
-lifecycle hooks cannot host a generated unit yet (`TY1312`).
+lifecycle hooks cannot host a generated unit yet (`KY1312`).
 
 | Language | Declaration in the `HTTPClient` contract |
 | --- | --- |
@@ -1951,7 +1951,7 @@ parameter marker leads its declaration: `[[Needs]] OrderStore& orders;`,
 `Task<Order> find([[RequestParam]] int page);`. Several markers may share
 one `[[A, B(1)]]`. Lowercase spellings such as `[[service]]`, a namespace
 such as `[[tachyon::Service]]` and unknown PascalCase names fail with
-`TY1371`; standard attributes such as `[[nodiscard]]` and vendor attributes
+`KY1371`; standard attributes such as `[[nodiscard]]` and vendor attributes
 such as `[[gnu::cold]]` pass through. Tachyon removes its markers before
 `em++` compiles, so no line number changes. In Yon, C++ has route
 controllers since the

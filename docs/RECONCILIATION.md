@@ -53,7 +53,7 @@ ADR means architecture decision record (see `docs/adr/`).
   compatibility spellings. The new capabilities do not require removing a
   working spelling. Amendment 2026-10-03: by user decision, the legacy
   `<if>/<else>/<for>` elements are no longer kept. The compiler refuses them
-  with TY1367, and `ty migrate fix --write` rewrites them. New examples use preview/start,
+  with KY1367, and `ty migrate fix --write` rewrites them. New examples use preview/start,
   bundle --native, `<logic :if>`, `<logic :else-if>`, `<logic else>`, and
   `<loop :for>` with declared loop bindings. The fallback `else` is a bare
   flag. These controls belong inside components; pages compose components.

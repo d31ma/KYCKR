@@ -728,6 +728,15 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking change: KYCKR's diagnostic codes start with `KY`, and its
+  handlers and hot updates use protocol v2** (option A). Every code that KYCKR
+  raises is now `KYnnnn` instead of `TYnnnn`; the number and its meaning stay
+  the same. Handler Protocol and Hot Update Protocol frames carry version 2,
+  so a handler or a hot-update client built for v1 must move to v2. KYCKR's
+  machine contracts now live in YCKR (`api/` keeps only a README that links
+  them). The docs, the website and the code examples use the new codes and
+  versions. Older changelog entries, ADRs and phase records keep the `TY`
+  codes and v1, as history.
 - **Behavior change: Android apps fill foldable and large screens and keep
   their page across a rotation or a fold** (ADR 0052 and ADR 0097 amendments,
   TAC-FOLD-ANDROID). The generated Android activity declares

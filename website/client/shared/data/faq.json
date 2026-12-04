@@ -17,7 +17,7 @@
   },
   {
     "question": "Can I write a controller in a language that Tachyon does not support?",
-    "answer": "Yes. Yon is the backend part of Tachyon. It supports JavaScript, TypeScript, Python, Java, C#, Kotlin, PHP, Rust, Dart, Go and Ruby. A service in one of these languages calls a class in another one with `@Gateway`. For any other language, you have two choices. First, a controller can call `relay(command, request)`. This runs another program that speaks Handler Protocol v1. Second, you can name a program in a `@Gateway` command. Yon then calls it with JSON arguments. Yon never guesses which program to run from a shebang line. A shebang line is the first line of a script, which starts with #!."
+    "answer": "Yes. Yon is the backend part of Tachyon. It supports JavaScript, TypeScript, Python, Java, C#, Kotlin, PHP, Rust, Dart, Go and Ruby. A service in one of these languages calls a class in another one with `@Gateway`. For any other language, you have two choices. First, a controller can call `relay(command, request)`. This runs another program that speaks Handler Protocol v2. Second, you can name a program in a `@Gateway` command. Yon then calls it with JSON arguments. Yon never guesses which program to run from a shebang line. A shebang line is the first line of a script, which starts with #!."
   },
   {
     "question": "Is there a configuration file?",

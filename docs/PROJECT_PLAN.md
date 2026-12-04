@@ -386,7 +386,7 @@ in [`adr/0013-semantic-hot-updates.md`](adr/0013-semantic-hot-updates.md) and
 superseded for current renderer ownership by ADR 0015.
 
 In development, bounded operating-system file events start rebuilds. A
-rebuild publishes Hot Update Protocol v1 over a same-origin event stream.
+rebuild publishes Hot Update Protocol v2 over a same-origin event stream.
 
 - CSS updates keep the document.
 - Tac component boundaries that the renderer owns transfer state in a
@@ -423,7 +423,7 @@ are the default process backend or a Firecracker control driver. HTTP
 handlers, middleware, workers, and explicit invocation use that policy. Builds
 never execute Yon.
 
-Both backends keep Handler Protocol v1 framing, process-group cleanup,
+Both backends keep Handler Protocol v2 framing, process-group cleanup,
 deadlines, cancellation, concurrency, bounded output, and diagnostics. The
 Firecracker path also passes a policy to the driver: bounded pool, CPU, and
 memory values, and denied egress (no outgoing network traffic).

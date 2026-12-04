@@ -14,7 +14,7 @@ client/<role>s for Tac and server/<role>s for Yon. Controllers are
 role files too: they live in server/controllers, and RequestRoute and
 the verb annotations give their paths, so a route has no folder of its
 own (ADR 0048). Every class in a role folder carries its role marker
-(TY1363). A class without a role, such as a model in models/ or a
+(KY1363). A class without a role, such as a model in models/ or a
 utility in client/shared/utils/, is ordinary code: Tachyon does not
 register it, and there is no global container.
 See the Strict annotation layout guide for all supported languages.

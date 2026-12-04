@@ -1,4 +1,4 @@
-1  save a broken view     -> overlay appears, naming the TY code
+1  save a broken view     -> overlay appears, naming the KY code
 2  keep typing            -> overlay updates in place
 3  save a working view    -> overlay is removed, page hot-updates
 

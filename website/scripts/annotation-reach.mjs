@@ -8,7 +8,7 @@ import { RuleTableParser } from './rule-table-parser.mjs'
 
 export class AnnotationReach {
   static ruleTable = fileURLToPath(new URL('../../crates/tachyon-core/src/annotation_rules.rs', import.meta.url))
-  static codePrefix = 'TY'
+  static codePrefix = 'KY'
 
   /** @type {Record<Realm, string[]>} */
   realmLanguages

@@ -44,7 +44,7 @@ tac.application.version                                native
   Android, the Windows file and product version, and
   X-Tachyon-Version on Linux. macOS, iOS and Windows need one to
   three numbers, such as 1.4.0 (each at most 65535 on Windows),
-  or the build for them stops (TY1601).
+  or the build for them stops (KY1601).
 
 tac.application.build                                  native
   The build number, a whole number from 1 (1 when absent). It is
@@ -70,7 +70,7 @@ tac.application.permissions                            native
   "Shows stores near you", "notifications": "Order updates" }.
   Each must also be in tac.browserApis; 1 to 200 characters. iOS,
   macOS and Android builds that grant geolocation need one, and
-  Android builds that grant notifications need one (TY1601).
+  Android builds that grant notifications need one (KY1601).
 
 tac.application.menus                           native desktop
   Your items in the File, View and Help menus of a macOS, Linux
@@ -101,7 +101,7 @@ tac.application.minimumSystem                          native
   services (WebAssembly garbage collection; Dart also imports
   WebAssembly.JSTag, so 18.4, 15.4 and 2.48; Java also needs
   exception references, so 18.4, 15.4, 137.0 and 2.48) with one
-  note. A value below the floor stops the build (TY1601).
+  note. A value below the floor stops the build (KY1601).
   Windows and Linux check the web view at startup and explain an
   old one.
 
@@ -125,7 +125,7 @@ tac.origin                                              build
 tac.scripts, tac.styles                                 build
   Up to 8 local paths each, linked into every page. A style is
   foundation CSS (colors, fonts, resets) unless styleSources says
-  it is a pinned vendor file (TY1403). Each script is a deferred
+  it is a pinned vendor file (KY1403). Each script is a deferred
   module that runs after the Tac runtime.
 
 tac.blockingScripts                                     build
@@ -139,19 +139,19 @@ tac.styleSources, tac.scriptSources                     build
   { "kind": "foundation" } for your own style, or a pinned vendor
   file with package, version, license and sha256 (styleSources
   adds "kind": "vendor"). A vendor script must also be in
-  tac.scripts (TY1365). Tachyon publishes vendor files unchanged.
+  tac.scripts (KY1365). Tachyon publishes vendor files unchanged.
 
 tac.outgoing.hosts                                      build
   Other hosts that page code may send requests to, such as
   ["api.example.com", "*.cdn.example"]. The page's connect-src
   allows only these; any other request host stops the build
-  (TY1326).
+  (KY1326).
 
 tac.yon.origin                         build, browser, native
   The Yon server the pages call, such as https://api.example.com:
   https and a lowercase host, no path or trailing slash. http only
   for a local Yon (http://localhost:8080); others stop the build
-  (TY1601). Route paths go there over CORS, without cookies, and
+  (KY1601). Route paths go there over CORS, without cookies, and
   connect-src allows it. A native app needs it to reach Yon; list
   the app origin in server.origins (ADR 0103).
 

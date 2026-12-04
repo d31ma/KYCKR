@@ -1,4 +1,4 @@
-error[TY1311]: The view reads data.faqs, but client/shared/data/faqs.json does not exist.
+error[KY1311]: The view reads data.faqs, but client/shared/data/faqs.json does not exist.
   help: Add the JSON file, or correct the name: `data.<name>` reads
         client/shared/data/<name>.json.
 

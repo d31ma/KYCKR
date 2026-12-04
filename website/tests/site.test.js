@@ -429,7 +429,7 @@ describe('language coverage', () => {
       expect(code).not.toMatch(/\bfetch\s*\(/)
     }
     const worker = Found.required(features.find(feature => feature.id === 'fetch-cache'))
-    expect(worker.summary).toContain('TY1361')
+    expect(worker.summary).toContain('KY1361')
     expect(worker.summary).toContain('public read')
     for (const extension of ['js', 'ts']) {
       const client = Found.required(worker.files.find(file => file.name === `client/remotes/ProductsClient.${extension}`))
@@ -646,7 +646,7 @@ describe('feature catalogue', () => {
                          'Controller.js', 'Controller.py',
                          'Controller.php', 'Controller.kt', 'Controller.java', 'middleware', '@StreamRequest', 'async *stream',
                          'companion.invoke', 'start_url', 'ty doctor',
-                          'ty start', 'TY1307', 'static class fields',
+                          'ty start', 'KY1307', 'static class fields',
                          'ty migrate check', 'tac.sitemap', 'hotState', 'GetRoute']) {
       expect(text).toContain(probe)
     }
@@ -663,7 +663,7 @@ describe('feature catalogue', () => {
       expect(text.toLowerCase()).toContain('render')
     }
     expect(yon).toContain('yon.html')
-    expect(yon).toContain('TY1008')
+    expect(yon).toContain('KY1008')
     expect(handlers).toContain('{not-a-template}')
   })
 
@@ -885,11 +885,11 @@ describe('documentation structure', () => {
   test('the error code index gives each code one row, and an unknown tag its own code', async () => {
     const docs = await SiteData.docs()
     const rows = docs.topics['error-codes'].sections.flatMap((section) => section.body.split('\n'))
-    const codes = rows.flatMap((row) => [...row.matchAll(/^\| `(TY\d{4})` \|/g)].map((match) => match[1]))
+    const codes = rows.flatMap((row) => [...row.matchAll(/^\| `((?:KY|TY)\d{4})` \|/g)].map((match) => match[1]))
     expect(codes.length).toBeGreaterThan(100)
     expect(new Set(codes).size).toBe(codes.length)
-    const notEmpty = Found.required(rows.find((row) => row.startsWith('| `TY1402`')))
-    const unknownTag = Found.required(rows.find((row) => row.startsWith('| `TY1411`')))
+    const notEmpty = Found.required(rows.find((row) => row.startsWith('| `KY1402`')))
+    const unknownTag = Found.required(rows.find((row) => row.startsWith('| `KY1411`')))
     expect(notEmpty).not.toContain('component')
     expect(unknownTag).toContain('client/components/')
   })
@@ -938,7 +938,7 @@ describe('documentation structure', () => {
     for (const feature of catalogue.features.filter((one) => one.id === 'diagnostics')) {
       for (const file of feature.files) {
         for (const block of file.code.split(/\n\s*\n/)) {
-          const code = block.match(/error\[(TY\d{4})\]/)?.[1]
+          const code = block.match(/error\[((?:KY|TY)\d{4})\]/)?.[1]
           const help = block.split('help:')[1]
           if (code && help) quoted.push({ code, help: flatten(help).trim() })
         }

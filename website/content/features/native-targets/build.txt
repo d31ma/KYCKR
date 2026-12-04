@@ -8,12 +8,12 @@ The WebView renders the application's HTML, CSS and JavaScript.
 Tac elements are not translated into platform-native widgets.
 
 A native host serves each bundle file of at most 16 MiB. A bigger
-file stops the build with TY1605; make it smaller or split it.
+file stops the build with KY1605; make it smaller or split it.
 
 The Windows host needs the WebView2 SDK: restore the
 Microsoft.Web.WebView2 package and set TAC_WEBVIEW2_SDK to the
 extracted folder (it holds build/native/include/WebView2.h).
-Without it the Windows build stops with TY1605.
+Without it the Windows build stops with KY1605.
 
 --arch x64 or --arch arm64 chooses the Windows architecture. Without
 it, an ARM64 build machine builds for ARM64 and other machines build
@@ -26,7 +26,7 @@ ty bundle --target android --release builds a signed APK and an
 Android App Bundle (.aab) for Google Play. Set TAC_ANDROID_KEYSTORE
 to the keystore file, TAC_ANDROID_KEYSTORE_PASSWORD to its password
 and TAC_ANDROID_KEYSTORE_ALIAS to the upload key's alias. A missing
-one stops the build with TY1605 before Gradle runs. R8 shrinks the
+one stops the build with KY1605 before Gradle runs. R8 shrinks the
 release; its keep rules keep the host, bridge and service classes.
 --arch arm64 or --arch x64 builds an Android app for one ABI
 (arm64-v8a or x86_64); without --arch it holds both. Once Gradle's
