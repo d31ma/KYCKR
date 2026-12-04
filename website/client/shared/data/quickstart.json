@@ -3,7 +3,7 @@
     "number": "01",
     "title": "Install",
     "command": "curl -fsSL https://github.com/d31ma/TACHYON/releases/latest/download/install.sh | sh",
-    "note": "One binary (a single program file). You do not install a runtime first, and no background process keeps running."
+    "note": "One binary (a single program file). You do not install a runtime first, and no background process keeps running. For now the installer gives you `ty`. Until the `yckr` installer is ready, type `ty` where these steps say `yckr --k`."
   },
   {
     "number": "02",
