@@ -1,5 +1,6 @@
 @Service
 export default class AttachService {
+  /** @type {TacFiles} */
   @Needs
   files;
 

@@ -882,6 +882,7 @@ declare global {
   function Gateway(options: BehaviorGatewayOptions): BehaviorRequestMethodAnnotation;
   function Description(text: string): BehaviorClassAnnotation;
   function Retry(options: BehaviorRetryableOptions): BehaviorAsyncMethodAnnotation;
+  function Every(interval: string): BehaviorMethodAnnotation;
   function MaxAtOnce(options: BehaviorConcurrencyLimitOptions): BehaviorAsyncMethodAnnotation;
   function AllOrNothing(options: BehaviorTransactionalOptions): BehaviorAsyncMethodAnnotation;
   const Converter: BehaviorBareMarker<BehaviorClassAnnotation>;
