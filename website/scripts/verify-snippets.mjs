@@ -27,7 +27,7 @@ import { TypeCheckProjects } from './type-check-projects.mjs'
 /** @typedef {{name:string,code:string,source?:string}} Snippet */
 /** @typedef {{id:string,files:Snippet[],verify?:string,target?:string}} Feature */
 /** @typedef {{heading:string,axis?:string,code?:string,target?:string,files?:Snippet[]}} GuideSection */
-/** @typedef {{status:number,type:string,value:any}} ExpectedError */
+/** @typedef {{status:number,type:string,value:any,method?:string}} ExpectedError */
 
 class Limits {
   static outputBytes = 1024 * 1024
@@ -1101,7 +1101,7 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
         const response = await request(requestPath, options)
         const body = await readBodyWithLimit(response)
         exchanges.push(recordedExchange(requestPath, options, response, body))
-        if (expectedError) {
+        if (expectedError && (!expectedError.method || expectedError.method === method)) {
           checkHandledError(expectedError, schemas.get(routePath), method, response.status, body)
           pass(`${label} ${method} error handler`, 'http')
           continue
@@ -1427,6 +1427,9 @@ function expectedFeatureError(feature) {
 function expectedGuideError(slug, section) {
   if (slug === 'error-handlers' && section.heading.startsWith('Error handlers')) {
     return { status: 404, type: 'OrderNotFound', value: { code: 'order-not-found' } }
+  }
+  if (slug === 'error-handlers' && section.heading === 'Shape the answers Tachyon makes itself, in every Yon language') {
+    return { method: 'GET', status: 500, type: 'UnexpectedError', value: { code: 'unexpected', message: '[MS0000]: Something went wrong.' } }
   }
   return undefined
 }
