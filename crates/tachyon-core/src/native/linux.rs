@@ -47,7 +47,7 @@ impl LinuxHostGenerator {
             companions,
             stage,
             application,
-            yckr_core::linkage::Linkage::Shared,
+            crate::linkage::Linkage::Shared,
         )?;
         let source_path = stage.join("project").join("tachyon_host.c");
         let pages = super::development_pages::DevelopmentPages::serving(
@@ -92,7 +92,7 @@ async fn compile_rust_companion(
     super::rust::RustCompanion::compile_companion(
         application,
         source,
-        yckr_core::linkage::Linkage::Shared,
+        crate::linkage::Linkage::Shared,
         None,
         &bin.join("libtachyoncompanion.so"),
         &bin,

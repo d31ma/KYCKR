@@ -2,8 +2,8 @@ use super::ios_destination::IosDestination;
 use super::rust::{RustCompanion, RustCompanionOutput};
 use super::rust_standard_library::RustStandardLibrary;
 use crate::Failure;
+use crate::linkage::Linkage;
 use std::path::Path;
-use yckr_core::linkage::Linkage;
 use yckr_core::native_config::NativeApplication;
 
 pub(super) struct IosRustLibrary;

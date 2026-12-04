@@ -2,6 +2,7 @@ use super::{
     DevServerOptions, ErrorPage, ErrorPageWait, HostGuard, HotUpdateHub, ProducerTasks,
     ServerListener, WatchWait,
 };
+use crate::hot_update::{SourceChanges, SourceWatcher};
 use crate::tool_restart::ToolUpdate;
 use crate::{Failure, ToolRestart};
 use axum::Router;
@@ -11,7 +12,6 @@ use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
-use yckr_core::hot_update::{SourceChanges, SourceWatcher};
 
 pub struct ErrorPageServer {
     address: SocketAddr,

@@ -2,11 +2,11 @@ use super::host::{run_tool, write};
 use super::native_reproducibility::NativeReproducibility;
 use super::rust_web_module::RustWebModule;
 use crate::Failure;
+use crate::linkage::Linkage;
+pub(super) use crate::rust_companion_output::RustCompanionOutput;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use yckr_core::linkage::Linkage;
-pub(super) use yckr_core::rust_companion_output::RustCompanionOutput;
 use yckr_core::rust_native_libraries::RustNativeLibraries;
 use yckr_core::rust_wasm_cache::RustWasmCache;
 

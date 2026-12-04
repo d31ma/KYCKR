@@ -1,8 +1,8 @@
 use super::host::{native_io, write};
 use super::rust::RustCompanionOutput;
 use crate::Failure;
+use crate::linkage::Linkage;
 use std::path::{Path, PathBuf};
-use yckr_core::linkage::Linkage;
 use yckr_core::rust_companion_crate::RustCompanionCrate;
 use yckr_core::rust_native_libraries::RustNativeLibraries;
 

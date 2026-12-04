@@ -71,7 +71,7 @@ impl FsharpSource {
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
 
     pub(crate) fn syntax(extension: &str) -> &str {
-        yckr_core::fsharp_source_consts::SYNTAX
+        crate::fsharp_source_consts::SYNTAX
             .iter()
             .find(|(language, _)| *language == extension)
             .map_or(extension, |(_, syntax)| syntax)

@@ -1,11 +1,11 @@
 use super::{ServiceDefinition, ServiceRegistry};
 use crate::Failure;
 use crate::KyckrCode;
+use crate::go::GoTable;
 use crate::tac_web::WebLanguage;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use yckr_core::failure::{diagnostic, source_span};
-use yckr_core::go::GoTable;
 use yckr_core::sorted_json::SortedJson;
 use yckr_diagnostics::Diagnostic;
 

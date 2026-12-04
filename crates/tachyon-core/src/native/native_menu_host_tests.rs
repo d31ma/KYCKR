@@ -84,7 +84,7 @@ impl MenuHostTests {
     async fn compile(root: &Path) -> PathBuf {
         let source = MenuActionFixture::stage(root);
         let library = root.join("libmenuactioncheck.a");
-        super::rust::compile(&source, yckr_core::linkage::Linkage::Static, None, &library)
+        super::rust::compile(&source, crate::linkage::Linkage::Static, None, &library)
             .await
             .expect("actual Rust SDK");
         Self::pages(root);

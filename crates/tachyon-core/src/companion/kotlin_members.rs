@@ -1,11 +1,11 @@
 use crate::Failure;
 use crate::KyckrCode;
+pub(crate) use crate::kotlin_members::KotlinMembers;
 use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::declared_service::declared_service;
 use yckr_core::event_module::EventModule;
 use yckr_core::kotlin_member::KotlinMember;
-pub(crate) use yckr_core::kotlin_members::KotlinMembers;
 
 pub(crate) trait KotlinMembersExt {
     fn read(path: &Path, source: &str) -> Result<Vec<KotlinMember>, Failure> {

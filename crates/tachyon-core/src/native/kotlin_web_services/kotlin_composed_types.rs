@@ -58,7 +58,7 @@ impl KotlinComposedTypes {
             .and_then(|name| name.to_str())
             .unwrap_or_default();
         self.models.require_service_name(path, class)?;
-        yckr_core::kotlin_header::KotlinHeader::require_browser_constructor(path, source, class)?;
+        crate::kotlin_header::KotlinHeader::require_browser_constructor(path, source, class)?;
         Ok(class.to_owned())
     }
 

@@ -94,13 +94,12 @@ impl FsharpTaskResults {
     }
 
     fn listens(line: &str, listeners: &[String]) -> bool {
-        yckr_core::fsharp_task_members::FsharpTaskMembers::name(line)
+        crate::fsharp_task_members::FsharpTaskMembers::name(line)
             .is_some_and(|name| listeners.contains(&name))
     }
 
     fn remember(&mut self, line: &str) {
-        let Some((name, entry)) = yckr_core::fsharp_task_members::FsharpTaskMembers::entry(line)
-        else {
+        let Some((name, entry)) = crate::fsharp_task_members::FsharpTaskMembers::entry(line) else {
             return;
         };
         self.names.push(name);

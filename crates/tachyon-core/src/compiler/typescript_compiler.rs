@@ -25,7 +25,7 @@ impl TypeScriptCompiler {
         portable_source: &str,
         source_bytes: &[u8],
     ) -> Result<Vec<u8>, Failure> {
-        let program = yckr_core::typescript_program::TypeScriptProgram::program(tools_root);
+        let program = crate::typescript_program::TypeScriptProgram::program(tools_root);
         let cached = TypeScriptCache::entry(&program, source, source_bytes);
         let hit = TypeScriptCache::read(cached.as_deref());
         Self::cached_or_transpiled(
