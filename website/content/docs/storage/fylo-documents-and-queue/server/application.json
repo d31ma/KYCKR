@@ -1,6 +1,6 @@
 {
   "datasource": {
-    "driver": "fylo",
-    "url": "fylo:///srv/heimdall"
+    "driver": "byckr",
+    "url": "/srv/heimdall"
   }
 }

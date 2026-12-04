@@ -23,7 +23,7 @@ export class FyloStaging {
     const dataRoot = `${root}.fylo`
     rmSync(dataRoot, { recursive: true, force: true })
     mkdirSync(dataRoot, { recursive: true })
-    settings.datasource.url = `fylo://${realpathSync(dataRoot)}`
+    settings.datasource.url = realpathSync(dataRoot)
     writeFileSync(settingsPath, JSON.stringify(settings))
   }
 
@@ -32,6 +32,6 @@ export class FyloStaging {
    * @returns {boolean}
    */
   static isFylo(settings) {
-    return settings.datasource?.driver === 'fylo'
+    return settings.datasource?.driver === 'byckr'
   }
 }
