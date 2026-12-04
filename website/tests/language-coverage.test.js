@@ -10,6 +10,20 @@ class CoverageGate {
   static failOnUnexplainedGap = false
 }
 
+class KnownLanguages {
+  static codes = ['js', 'ts', 'py', 'php', 'java', 'groovy', 'kt', 'cs', 'rs', 'dart', 'go', 'swift', 'rb', 'lua', 'fs', 'hpp']
+}
+
+class RuleTableDrift {
+  static sourcesOnThisMachine() {
+    return RuleTableSource.parse(RuleTableSource.copy().sources) !== undefined
+  }
+
+  static skipReason() {
+    return 'the committed rule table is not compared with its sources, because a source of it is not on this machine'
+  }
+}
+
 class Samples {
   static ruleTable = `
     const TAC: &'static [&'static str] = &["js", "rs"];
@@ -119,15 +133,21 @@ describe('the annotation rule table parser', () => {
     expect(reach.refusal('tac', 'js', ['Public'], [])).toEqual({ annotation: 'Public', code: 'KY2015' })
   })
 
-  test('the committed rule table matches its sources when they are on this machine; refresh it with RuleTableSource.write', () => {
+  test('the committed rule table lists real languages in every environment', () => {
+    const { realmLanguages } = RuleTableSource.copy().table
+    expect(KnownLanguages.codes.length).toBeGreaterThan(0)
+    expect(realmLanguages.tac.length).toBeGreaterThan(0)
+    expect(realmLanguages.yon.length).toBeGreaterThan(0)
+    expect(realmLanguages.tac.filter(code => !KnownLanguages.codes.includes(code))).toEqual([])
+    expect(realmLanguages.yon.filter(code => !KnownLanguages.codes.includes(code))).toEqual([])
+  })
+
+  const sourcesOnThisMachine = RuleTableDrift.sourcesOnThisMachine()
+  if (!sourcesOnThisMachine) console.log(`skipped: ${RuleTableDrift.skipReason()}`)
+
+  test.skipIf(!sourcesOnThisMachine)('the committed rule table matches its sources when they are on this machine; refresh it with RuleTableSource.write', () => {
     const copy = RuleTableSource.copy()
-    const parsed = RuleTableSource.parse(copy.sources)
-    if (parsed === undefined) {
-      console.log('not run: a source of the committed rule table is not on this machine')
-      expect(parsed).toBeUndefined()
-      return
-    }
-    expect(parsed).toEqual(copy.table)
+    expect(RuleTableSource.parse(copy.sources)).toEqual(copy.table)
   })
 })
 
