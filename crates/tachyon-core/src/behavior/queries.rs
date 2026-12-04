@@ -701,7 +701,7 @@ mod tests {
         ] {
             let failure = resolved(name, arity).expect_err(name).to_string();
             assert!(
-                failure.contains("partition field 'status'") && failure.contains("KY1308"),
+                failure.contains("partition field 'status'") && failure.contains("YC1308"),
                 "{name}: {failure}"
             );
         }

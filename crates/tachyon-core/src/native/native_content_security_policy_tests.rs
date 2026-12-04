@@ -150,7 +150,7 @@ fn an_outgoing_host_that_is_not_a_host_name_stops_the_native_build() {
         let Err(text) = NativePolicyFixture::application(&json!({ "hosts": hosts })) else {
             panic!("{hosts} was accepted");
         };
-        assert!(text.contains("KY1601"), "{text}");
+        assert!(text.contains("YC1601"), "{text}");
         assert!(text.contains("tac.outgoing.hosts"), "{text}");
     }
 }

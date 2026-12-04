@@ -435,5 +435,5 @@ fn go_native_packages_outside_vendor_keep_the_secret_check() {
 
     let failure = ProjectDiscovery::discover(project.path()).expect_err("authored secret");
 
-    assert!(failure.to_string().contains("KY1324"), "{failure}");
+    assert!(failure.to_string().contains("YC1324"), "{failure}");
 }

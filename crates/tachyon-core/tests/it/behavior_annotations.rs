@@ -245,7 +245,7 @@ fn invalid_native_tac_behavior_policies_fail_before_native_toolchain_execution()
             failure
                 .diagnostics()
                 .iter()
-                .any(|diagnostic| diagnostic.code.to_string() == "KY1308"),
+                .any(|diagnostic| diagnostic.code.to_string() == "YC1308"),
             "{extension}: {failure:?}"
         );
         assert!(!root.path().join("dist").exists());

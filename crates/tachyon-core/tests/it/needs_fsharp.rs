@@ -99,7 +99,7 @@ fn an_fsharp_role_taken_twice_is_refused() {
         refusal.contains("StockController takes StockService twice"),
         "{refusal}"
     );
-    assert!(refusal.contains("KY2015"), "{refusal}");
+    assert!(refusal.contains("YC2015"), "{refusal}");
 }
 
 #[tokio::test]

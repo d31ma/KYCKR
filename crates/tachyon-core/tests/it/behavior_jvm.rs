@@ -110,7 +110,7 @@ fn jvm_behavior_signatures_fail_before_execution() {
             failure
                 .diagnostics()
                 .iter()
-                .any(|diagnostic| diagnostic.code.to_string() == "KY1308"),
+                .any(|diagnostic| diagnostic.code.to_string() == "YC1308"),
             "{extension}: {failure:?}"
         );
     }

@@ -177,7 +177,7 @@ fn lowercase_namespaced_and_unknown_markers_are_refused() {
         "class [[service]] TallyService {};\n",
     );
     assert!(
-        lower.contains("KY1371") && lower.contains("write [[Service]], not [[service]]"),
+        lower.contains("YC1371") && lower.contains("write [[Service]], not [[service]]"),
         "{lower}"
     );
     let spaced = Sources::refusal(
@@ -262,7 +262,7 @@ fn markers_follow_the_shared_rule_table() {
         "class [[Setup]] TallyService {};\n",
     );
     assert!(
-        elsewhere.contains("KY1371") && elsewhere.contains("client/setups/<Name>.hpp"),
+        elsewhere.contains("YC1371") && elsewhere.contains("client/setups/<Name>.hpp"),
         "{elsewhere}"
     );
     let alone = Sources::refusal(
@@ -1160,7 +1160,7 @@ fn a_symlinked_folder_in_a_cpp_role_folder_is_listed_but_not_followed() {
     let failure = super::CppFolder::read(root.path(), &services.join("again"))
         .expect_err("the folder link is not followed")
         .to_string();
-    assert!(failure.contains("KY1371"), "{failure}");
+    assert!(failure.contains("YC1371"), "{failure}");
     assert!(failure.contains("symlinked folder"), "{failure}");
 }
 

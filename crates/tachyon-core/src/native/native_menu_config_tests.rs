@@ -252,7 +252,7 @@ fn control_shortcuts_become_ctrl_on_linux_windows_and_android_and_must_not_colli
     ] {
         let failure = check(pair.clone(), target).expect_err("both become Ctrl+K");
         assert!(
-            failure.contains("must stay unique") && failure.contains("KY1601"),
+            failure.contains("must stay unique") && failure.contains("YC1601"),
             "{failure}"
         );
     }

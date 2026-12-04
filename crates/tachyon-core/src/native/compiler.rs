@@ -1121,7 +1121,7 @@ mod tests {
             };
             let error = NativeCompiler::build(root.path(), &options).expect_err("labelled version");
             let text = error.to_string();
-            assert!(text.contains("KY1601"), "{text}");
+            assert!(text.contains("YC1601"), "{text}");
             assert!(text.contains("'1.0-beta'"), "{text}");
         }
     }

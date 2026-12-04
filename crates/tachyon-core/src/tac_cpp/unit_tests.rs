@@ -196,7 +196,7 @@ fn fake_and_value_source_forms_are_checked_before_compiling() {
         ),
         (
             "class [[Test(ReportTestSetup)]] ReportServiceTest {\npublic:\n    [[Fake]] int tally = 0;\n    void testOne() { Assert::isTrue(true); }\n};\n",
-            "KY1372",
+            "YC1372",
         ),
         (
             "class [[Test(ReportTestSetup)]] ReportServiceTest {\npublic:\n    [[ValueSource([1])]]\n    void testTwo(int first, int second) { Assert::isTrue(first < second); }\n};\n",

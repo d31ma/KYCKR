@@ -95,7 +95,7 @@ fn authored_dom_guard_requires_vendor_hash_and_document_resource_declaration() {
         SharedScriptFixture::VENDOR,
     );
     SharedScriptFixture::manifest(root.path(), true, &"0".repeat(64));
-    SharedScriptFixture::refuse(root.path(), "KY1403", "client/shared/vendor/widget.js");
+    SharedScriptFixture::refuse(root.path(), "YC1403", "client/shared/vendor/widget.js");
     let digest = super::ContentDigest::sha256_bytes(SharedScriptFixture::VENDOR.as_bytes());
     SharedScriptFixture::manifest(root.path(), false, &digest);
     SharedScriptFixture::refuse(root.path(), "KY1365", "client/shared/vendor/widget.js");
@@ -219,7 +219,7 @@ async fn authored_dom_guard_ordinary_build_refuses_changed_vendor_hash() {
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted mismatched vendor"));
-    assert!(failure.to_string().contains("KY1403"), "{failure}");
+    assert!(failure.to_string().contains("YC1403"), "{failure}");
     assert!(failure.diagnostics().iter().any(|problem| {
         problem
             .spans
@@ -282,7 +282,7 @@ async fn authored_dom_guard_captured_vendor_cannot_hide_registered_role_or_eval(
         .await
         .err()
         .unwrap_or_else(|| panic!("accepted vendor eval"));
-    assert!(failure.to_string().contains("KY1325"), "{failure}");
+    assert!(failure.to_string().contains("YC1325"), "{failure}");
 }
 
 #[tokio::test]

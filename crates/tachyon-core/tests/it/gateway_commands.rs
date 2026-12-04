@@ -866,7 +866,7 @@ fn command_files_must_be_captured_helpers() {
             r#"["python3","server/controllers/ReportController.js"]"#,
             "KY1312",
         ),
-        (r#"["./report"]"#, "KY1308"),
+        (r#"["./report"]"#, "YC1308"),
     ] {
         let client = format!(
             "@HTTPClient\nclass ReportClient {{\n  @Gateway({{\"command\":{command}}})\n  async summarize() {{}}\n}}\n"

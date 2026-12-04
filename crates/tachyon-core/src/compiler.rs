@@ -750,7 +750,7 @@ mod tests {
             "\n// @Delegate\n// @Lifetime({\"value\":\"prototype\"})\ntype StepDelegate struct{}\n";
         let failure = helper_failure("// @Service\ntype TallyService struct{}\n", helper, "go");
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "KY1308");
+        assert_eq!(diagnostic.code.to_string(), "YC1308");
         assert!(
             diagnostic.message.contains("no NeedsAll or Lifetime"),
             "{failure}"
@@ -827,7 +827,7 @@ mod tests {
             "cs",
         );
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "KY1308");
+        assert_eq!(diagnostic.code.to_string(), "YC1308");
         assert!(
             diagnostic
                 .message
@@ -1527,7 +1527,7 @@ export default class Chat {
                 "resource target must fail full lowering: {declaration}"
             ));
             assert!(
-                failure.to_string().contains("KY1308"),
+                failure.to_string().contains("YC1308"),
                 "{declaration}: {failure}"
             );
             assert!(
@@ -1974,7 +1974,7 @@ export default class Chat {
                 &format!(r#"{{"tac":{{"origin":"https://shop.example","sitemap":{sitemap}}}}}"#),
             );
             let error = build_default(root.path()).expect_err(sitemap).to_string();
-            assert!(error.contains("KY1601"), "{error}");
+            assert!(error.contains("YC1601"), "{error}");
             assert!(error.contains(expected), "{sitemap}: {error}");
         }
     }

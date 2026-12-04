@@ -425,7 +425,7 @@ mod tests {
                 &javascript(annotation, method),
                 "yon",
             );
-            assert!(rendered.contains("KY1308"), "{annotation}: {rendered}");
+            assert!(rendered.contains("YC1308"), "{annotation}: {rendered}");
             assert!(rendered.contains(expected), "{annotation}: {rendered}");
         }
     }
@@ -444,7 +444,7 @@ mod tests {
             "tac",
         );
         assert!(
-            tac.contains("KY1308") && tac.contains("Yon annotation"),
+            tac.contains("YC1308") && tac.contains("Yon annotation"),
             "{tac}"
         );
     }

@@ -188,7 +188,7 @@ fn a_csharp_browser_service_that_needs_another_service_is_refused_with_ty1308() 
         (WebNeedsFixture::CSHARP_COUNTER, tally),
     );
     assert!(
-        failure.contains("KY1308")
+        failure.contains("YC1308")
             && failure.contains("C# browser Needs dependency CounterService requires an assembled canonical HTTPClient"),
         "{failure}"
     );

@@ -60,7 +60,7 @@ fn unsupported_constructs_fail_closed_with_a_stable_code() {
 
     let strict = run(ty().arg("migrate").arg("check").arg(project.path()));
     assert!(!strict.status.success());
-    assert!(String::from_utf8_lossy(&strict.stderr).contains("KY1702"));
+    assert!(String::from_utf8_lossy(&strict.stderr).contains("YC1702"));
 
     let permissive = run(ty()
         .arg("migrate")

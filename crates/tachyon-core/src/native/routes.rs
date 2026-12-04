@@ -92,7 +92,7 @@ mod tests {
     #[test]
     fn an_entry_route_without_a_document_is_a_diagnostic() {
         let failure = NativeRouteIndex::build(&[], "/").expect_err("no routes");
-        assert!(failure.to_string().contains("KY1601"), "{failure}");
+        assert!(failure.to_string().contains("YC1601"), "{failure}");
     }
 
     #[cfg(unix)]

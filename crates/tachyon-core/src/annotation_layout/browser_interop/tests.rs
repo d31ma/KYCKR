@@ -47,7 +47,7 @@ fn a_go_service_that_imports_net_http_is_refused() {
     assert_eq!(
         problems,
         [
-            "KY1361 PlaceService calls the network itself with `net/http` in 'client/services/PlaceService.go' line 2. Tac code reaches the network only through a remote: an HTTPClient in client/remotes."
+            "YC1361 PlaceService calls the network itself with `net/http` in 'client/services/PlaceService.go' line 2. Tac code reaches the network only through a remote: an HTTPClient in client/remotes."
         ]
     );
     let found = found_text("client/services/PlaceService.go", source);
@@ -63,7 +63,7 @@ fn a_go_service_that_imports_net_http_is_refused() {
 fn a_go_service_that_imports_a_net_http_package_is_refused() {
     let source = "import \"net/http/httputil\"\n\n// @Service\ntype PlaceService struct{}\n";
     let problems = codes("client/services/PlaceService.go", source);
-    assert_eq!(problems, ["KY1361"]);
+    assert_eq!(problems, ["YC1361"]);
     let found = found_text("client/services/PlaceService.go", source);
     assert!(found[0].starts_with("Remove `net/http/`."), "{found:?}");
 }
@@ -71,7 +71,7 @@ fn a_go_service_that_imports_a_net_http_package_is_refused() {
 #[test]
 fn a_go_service_that_imports_net_http_in_backquotes_is_refused() {
     let source = "import `net/http`\n\n// @Service\ntype PlaceService struct{}\n";
-    assert_eq!(codes("client/services/PlaceService.go", source), ["KY1361"]);
+    assert_eq!(codes("client/services/PlaceService.go", source), ["YC1361"]);
 }
 
 #[test]
