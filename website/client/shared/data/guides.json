@@ -67,7 +67,7 @@
       ]
     },
     {
-      "title": "Pages (Tac)",
+      "title": "Pages (KWYCKR)",
       "summary": "Tac is the frontend part of Tachyon. Make pages, show values, and keep data in the browser.",
       "topics": [
         "pages",
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "title": "Server (Yon)",
+      "title": "Server (KYCKR)",
       "summary": "Yon is the backend part of Tachyon. Answer requests, return models, check values, and read settings and data.",
       "topics": [
         "controllers",
