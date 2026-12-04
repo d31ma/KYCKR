@@ -7,7 +7,7 @@ export class RuleTableParser {
   static listConstant = /const (\w+): &(?:'static )?\[&(?:'static )?str\]\s*=\s*&\[([^\]]*)\]/g
   static listAlias = /const (\w+): &'static \[&'static str\]\s*=\s*(?:Self::)?(\w+);/g
   static quoted = /"([^"]*)"/g
-  static ruleList = /const \w+: &'static \[Rule\] = &\[([\s\S]*?)\n {4}\];/g
+  static ruleList = /const \w+: &'static \[Rule\] = &\[([\s\S]*?)(?:\n {4}\]|\)\]);/g
   static ruleStart = /Rule::(?=new\(|retired\()/
   static retiredRule = 'retired('
   static builderCall = /\.(\w+)\(([^()]*)\)/g

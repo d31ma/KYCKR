@@ -25,6 +25,25 @@ class RuleTableDrift {
 }
 
 class Samples {
+  static oneRuleList = `
+    const TAC: &'static [&'static str] = &["js", "rs"];
+    const YON: &'static [&'static str] = &["js", "py", "java"];
+    const TAC_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
+    const YON_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
+    const TAC_STREAM: &'static [&'static str] = &["js", "ts"];
+    const NOWHERE: &'static [&'static str] = &[];
+    const TIMER_RULES: &'static [Rule] = &[Rule::new(
+        "Every",
+        Self::METHOD,
+        "runs the method again and again in the page",
+    )
+    .needs_arguments()
+    .reach(TAC, Self::NOWHERE)
+    .advice(
+        "@Every runs in the page, in a Tac service",
+    )];
+  `
+
   static ruleTable = `
     const TAC: &'static [&'static str] = &["js", "rs"];
     const YON: &'static [&'static str] = &["js", "py", "java"];
@@ -121,6 +140,11 @@ describe('the annotation rule table parser', () => {
       { name: 'Component', tac: [], yon: [], code: 1308 },
       { name: 'Public', tac: [], yon: ['js', 'py', 'java'], code: 2015 },
     ])
+  })
+
+  test('reads a list of one rule that ends in )]; and reach with a bare list name', () => {
+    const table = RuleTableParser.parse(Samples.oneRuleList)
+    expect(table.rules).toEqual([{ name: 'Every', tac: ['js', 'rs'], yon: [], code: 1308 }])
   })
 
   test('reads the committed copy of the compiler rule table', () => {

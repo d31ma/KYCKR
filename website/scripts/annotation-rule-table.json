@@ -2267,6 +2267,27 @@
           "hpp"
         ],
         "code": 2015
+      },
+      {
+        "name": "Every",
+        "tac": [
+          "js",
+          "ts",
+          "rs",
+          "cs",
+          "dart",
+          "go",
+          "swift",
+          "kt",
+          "rb",
+          "lua",
+          "py",
+          "java",
+          "fs",
+          "hpp"
+        ],
+        "yon": [],
+        "code": 1308
       }
     ]
   }
