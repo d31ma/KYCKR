@@ -3,6 +3,7 @@ use super::{
     CppSettings, CppSetup, CppStore,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::yon_cpp::CppYonAccess;
 use serde_json::Value;
 use std::fmt::Write as _;
@@ -89,7 +90,7 @@ impl CppModel {
             .filter(|_| [server, missing] == [true, true])
             .map_or(Ok(()), |marker| {
                 Err(CppFailure::coded(
-                    Self::MISSING_ACCESS_CODE,
+                    KyckrCode::of(Self::MISSING_ACCESS_CODE),
                     relative,
                     marker.at,
                     Self::MISSING_ACCESS,

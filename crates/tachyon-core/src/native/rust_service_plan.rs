@@ -34,7 +34,7 @@ impl RustServicePlan {
         )
         .ok_or_else(|| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KyckrCode::of(1406),
                 "Native Rust Service must declare its filename's concrete struct.",
             )
         })?;
@@ -127,7 +127,7 @@ impl RustServicePlan {
             })
             .ok_or_else(|| {
                 yckr_core::native_tool_failure::native_tool_failure(
-                    1406,
+                    KyckrCode::of(1406),
                     "Native Rust lifecycle method is missing.",
                 )
             })
@@ -136,7 +136,7 @@ impl RustServicePlan {
     fn validate_hook(method: &yckr_core::event_method::EventMethod) -> Result<(), Failure> {
         if method.asynchronous || !method.parameters.is_empty() {
             return Err(yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KyckrCode::of(1406),
                 "Native Rust service lifecycle must be synchronous and take no injected arguments.",
             ));
         }
@@ -196,7 +196,7 @@ impl RustServicePlan {
     fn require_owned_events(listeners: bool) -> Result<(), Failure> {
         if listeners {
             return Err(yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KyckrCode::of(1406),
                 "Native peer Service event subscriptions require an exposed activation owner; only peer lifecycle hooks are supported by the page graph.",
             ));
         }

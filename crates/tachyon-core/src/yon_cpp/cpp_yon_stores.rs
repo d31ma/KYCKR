@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
 use crate::tac_cpp::{CppClass, CppFailure, CppFolder, CppProgram, CppSource, CppStore};
 use serde_json::Value;
@@ -79,7 +80,7 @@ impl CppYonStores {
 
     fn no_setup(path: &Path, at: usize, store: &str, setup: &str) -> Failure {
         CppFailure::coded(
-            CppYonController::CODE,
+            KyckrCode::of(CppYonController::CODE),
             path,
             at,
             &format!(

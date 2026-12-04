@@ -3,6 +3,7 @@ use super::{
     CppYonStores,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::GatewayDeclaration;
 use crate::tac_cpp::{
     CppClass, CppFailure, CppFile, CppFolder, CppLifetime, CppProgram, CppService, CppServiceGraph,
@@ -207,7 +208,7 @@ impl CppYonGraph {
 
     fn missing(path: &Path, at: usize, needed: &str) -> Failure {
         CppFailure::coded(
-            CppYonController::CODE,
+            KyckrCode::of(CppYonController::CODE),
             path,
             at,
             &format!(
@@ -257,7 +258,7 @@ impl CppYonGraph {
 
     fn captured(singleton: &CppYonProvider, needed: &str) -> Failure {
         CppFailure::coded(
-            CppYonController::CODE,
+            KyckrCode::of(CppYonController::CODE),
             &singleton.path,
             singleton.at,
             &format!(
@@ -279,7 +280,7 @@ impl CppYonGraph {
         let refused = transient.filter(|_| hooked);
         refused.map_or(Ok(()), |provider| {
             Err(CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 &provider.path,
                 provider.at,
                 Self::TRANSIENT_EVENTS,

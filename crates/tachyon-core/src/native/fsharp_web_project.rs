@@ -1,5 +1,6 @@
 use super::fsharp_behaviors_project::FsharpBehaviorsProject;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::fsharp_source::{FsharpMappingModels, FsharpSource};
 use crate::model_sources::ModelSources;
 use crate::route_types::{ModelTable, WebEventSources};
@@ -30,7 +31,9 @@ impl FsharpWebProject {
             "client",
             crate::fsharp_source::fsharp_source_consts::EXTENSION,
         )
-        .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))?;
+        .map_err(|message| {
+            yckr_core::native_tool_failure::native_tool_failure(KyckrCode::of(1605), &message)
+        })?;
         let attributes = models
             .record_names()
             .iter()
@@ -66,7 +69,7 @@ impl FsharpWebProject {
         )?;
         let fsharp =
             FsharpMappingModels::program(fsharp, &models.project_files()).map_err(|message| {
-                yckr_core::native_tool_failure::native_tool_failure(1605, &message)
+                yckr_core::native_tool_failure::native_tool_failure(KyckrCode::of(1605), &message)
             })?;
         let services = format!(
             "{}{fsharp}",

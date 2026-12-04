@@ -1,5 +1,6 @@
 use super::{registry::NativeCompanionInput, rust_service_plan::RustServicePlan};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::ServiceRolesExt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -28,7 +29,10 @@ impl RustPageGraph {
     fn read(inputs: &[&NativeCompanionInput]) -> Result<Self, Failure> {
         let input = inputs[0];
         let captured = std::fs::read_to_string(&input.source).map_err(|error| {
-            yckr_core::native_tool_failure::native_tool_failure(1605, &error.to_string())
+            yckr_core::native_tool_failure::native_tool_failure(
+                KyckrCode::of(1605),
+                &error.to_string(),
+            )
         })?;
         let relative = input
             .source
@@ -106,7 +110,7 @@ impl RustPageGraph {
         }
         let service = self.services.get(name).ok_or_else(|| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KyckrCode::of(1406),
                 "Native Rust required Service is not declared.",
             )
         })?;
@@ -337,7 +341,7 @@ impl RustPageGraph {
     fn table(&self, input: &NativeCompanionInput) -> Result<String, Failure> {
         let service = self.services.get(&input.class).ok_or_else(|| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KyckrCode::of(1406),
                 "Native exposed Rust root has no validated Service definition.",
             )
         })?;
@@ -377,7 +381,7 @@ impl RustPageGraph {
         )
         .map_err(|message| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1405,
+                KyckrCode::of(1405),
                 &format!("{}: {message}", service.path.display()),
             )
         })

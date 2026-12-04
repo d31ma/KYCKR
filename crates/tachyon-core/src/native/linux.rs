@@ -6,6 +6,7 @@ use super::host::{
 use super::linux_packages::LinuxPackages;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
@@ -108,7 +109,7 @@ pub(super) async fn compile_c(
 ) -> Result<String, Failure> {
     if !cfg!(target_os = "linux") {
         return Err(native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "The Linux host requires a Linux build machine with GTK4 and WebKitGTK.",
         ));
     }
@@ -125,12 +126,18 @@ pub(super) async fn compile_c(
         flags.extend(output.split_whitespace().map(String::from));
     }
     let path_maps = NativeReproducibility::c_path_maps([source]);
-    let source = source
-        .to_str()
-        .ok_or_else(|| native_tool_failure(1605, "Host source path is not valid Unicode."))?;
-    let executable = executable
-        .to_str()
-        .ok_or_else(|| native_tool_failure(1605, "Application path is not valid Unicode."))?;
+    let source = source.to_str().ok_or_else(|| {
+        native_tool_failure(
+            KyckrCode::of(1605),
+            "Host source path is not valid Unicode.",
+        )
+    })?;
+    let executable = executable.to_str().ok_or_else(|| {
+        native_tool_failure(
+            KyckrCode::of(1605),
+            "Application path is not valid Unicode.",
+        )
+    })?;
     let mut arguments = vec!["-std=gnu17", "-O2", "-Wall", "-Wextra", "-Werror", source];
     arguments.extend(path_maps.iter().map(String::as_str));
     arguments.extend(flags.iter().map(String::as_str));

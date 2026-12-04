@@ -1,5 +1,6 @@
 use super::{CppYonController, CppYonErrorMethod, CppYonErrorTypes, CppYonHandler};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppFailure, CppFile, CppFolder, CppMarkerCheck};
 use crate::yon::built_in_error::BuiltInError;
 use std::collections::BTreeSet;
@@ -137,7 +138,7 @@ impl CppYonErrors {
             let class = &handler.file.class;
             let found = CppYonErrorMethod::all(&handler.path, &class.name, &class.members)?;
             let empty = CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 &handler.path,
                 class.name_at,
                 Self::NO_METHOD,
@@ -171,7 +172,12 @@ impl CppYonErrors {
             method.error_type
         );
         let depth = types.depth(&method.error_type).ok_or_else(|| {
-            CppFailure::coded(CppYonController::CODE, &method.path, method.at, &problem)
+            CppFailure::coded(
+                KyckrCode::of(CppYonController::CODE),
+                &method.path,
+                method.at,
+                &problem,
+            )
         })?;
         let first = seen.insert(method.error_type.clone());
         let twice = format!(
@@ -179,7 +185,12 @@ impl CppYonErrors {
             method.error_type
         );
         first.then_some(()).ok_or_else(|| {
-            CppFailure::coded(CppYonController::CODE, &method.path, method.at, &twice)
+            CppFailure::coded(
+                KyckrCode::of(CppYonController::CODE),
+                &method.path,
+                method.at,
+                &twice,
+            )
         })?;
         Ok((method, depth))
     }

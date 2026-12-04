@@ -2,6 +2,7 @@ use super::held_service::HeldService;
 use super::registry::NativeCompanionInput;
 use super::swift_streams::SwiftStreams;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventStream, HeldStreams};
 use std::path::Path;
 use yckr_core::event_module::EventModule;
@@ -119,7 +120,7 @@ impl CsharpStreamClients {
 
     fn failure(path: &Path, message: &str) -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
-            1405,
+            KyckrCode::of(1405),
             &format!("{}: {message}", path.display()),
         )
     }

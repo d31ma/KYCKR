@@ -5,6 +5,7 @@ use super::java_model_table::JavaModelTable;
 use super::java_value_type::JavaValueType;
 use super::java_web_apis::JavaWebApis;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 
@@ -40,7 +41,7 @@ impl JavaModels {
     pub(super) fn behavior_source(&self, source: &str, class: &str) -> Result<String, Failure> {
         let failure = self.class_conflict(class).then(|| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1405,
+                KyckrCode::of(1405),
                 &format!("The Java model '{class}' conflicts with its service class"),
             )
         });
@@ -132,7 +133,7 @@ impl JavaModels {
         let refusal = declared.iter().find_map(|model| table.refusal(model));
         refusal.map_or(Ok(()), |message| {
             Err(yckr_core::native_tool_failure::native_tool_failure(
-                1405,
+                KyckrCode::of(1405),
                 &format!("{}: {message}", path.display()),
             ))
         })

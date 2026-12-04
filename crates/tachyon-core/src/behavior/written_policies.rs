@@ -1,5 +1,6 @@
 use super::{WrittenField, WrittenMarker, WrittenQuery};
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -206,7 +207,8 @@ impl<'a> WrittenPolicies<'a> {
     }
 
     pub(crate) fn coded_failure(&self, code: u16, at: usize, message: &str) -> Failure {
-        self.input.coded_failure(code, at, message.to_owned())
+        self.input
+            .coded_failure(KyckrCode::of(code), at, message.to_owned())
     }
 
     fn marker(written: &WrittenMarker<'_>) -> Marker {

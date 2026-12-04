@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::{GatewayDeclaration, WrittenGateway};
 use crate::tac_cpp::{CppClass, CppFailure, CppMember, CppRemote, CppService, CppTypeText};
 use std::path::Path;
@@ -26,7 +27,7 @@ impl CppYonGateway {
         let misplaced = Self::members(class).next().filter(|_| !remote);
         misplaced.map_or(Ok(()), |member| {
             Err(CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 path,
                 member.name_at,
                 Self::OUTSIDE,

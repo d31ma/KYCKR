@@ -11,6 +11,7 @@ use super::windows_architecture::WindowsArchitecture;
 use super::windows_compiler_plan::WindowsCompilerPlan;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
@@ -249,7 +250,10 @@ impl WindowsHostGenerator {
             return Ok(None);
         }
         let working_directory = std::env::current_dir().map_err(|error| {
-            native_tool_failure(1605, &format!("Cannot read the working directory: {error}"))
+            native_tool_failure(
+                KyckrCode::of(1605),
+                &format!("Cannot read the working directory: {error}"),
+            )
         })?;
         let release =
             WindowsRelease::from_environment(|name| std::env::var_os(name), &working_directory)?;
@@ -289,7 +293,7 @@ impl WindowsHostGenerator {
             .then_some(())
             .ok_or_else(|| {
                 native_tool_failure(
-                    1605,
+                    KyckrCode::of(1605),
                     &format!(
                         "This developer prompt builds for {chosen} ({variable}), but the Windows host is \
                          being built for {}. Open a developer prompt with {}, or pass --arch {chosen}.",
@@ -389,10 +393,17 @@ fn stage_companion(
     };
     let project = stage.join("project").join("companion");
     let identifier = serde_json::to_string(application_id).map_err(|_| {
-        native_tool_failure(1605, "Cannot encode the companion application identifier.")
+        native_tool_failure(
+            KyckrCode::of(1605),
+            "Cannot encode the companion application identifier.",
+        )
     })?;
-    let origin = serde_json::to_string(yon_origin.unwrap_or_default())
-        .map_err(|_| native_tool_failure(1605, "Cannot encode the companion Yon origin."))?;
+    let origin = serde_json::to_string(yon_origin.unwrap_or_default()).map_err(|_| {
+        native_tool_failure(
+            KyckrCode::of(1605),
+            "Cannot encode the companion Yon origin.",
+        )
+    })?;
     let application = format!(
         "internal static class TacApplication {{ internal const string Id = {identifier}; \
          internal const string YonOrigin = {origin}; }}\n"
@@ -441,7 +452,7 @@ pub(crate) async fn web_dotnet(
     let source = web_source(authored, fsharp, runtime, &own);
     let version = run_tool("dotnet", &["--version"]).await.map_err(|_| {
         native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "A C# web service needs the .NET SDK with the wasm-tools workload: install .NET 9 \
              or later, then run `dotnet workload install wasm-tools`.",
         )
@@ -536,7 +547,10 @@ async fn publish_web_framework(
         .prefix(".tachyon-dotnet-web-")
         .tempdir()
         .map_err(|error| {
-            native_tool_failure(1605, &format!("Cannot stage C# services: {error}"))
+            native_tool_failure(
+                KyckrCode::of(1605),
+                &format!("Cannot stage C# services: {error}"),
+            )
         })?;
     write(&staged.path().join("TachyonServices.cs"), source.as_bytes())?;
     write(
@@ -591,12 +605,17 @@ async fn publish_companion(
 ) -> Result<(), Failure> {
     if run_tool("dotnet", &["--version"]).await.is_err() {
         return Err(native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "A C# companion needs the .NET SDK on the build machine. Install .NET 9 \
              or later, which is what publishes the companion ahead of time.",
         ));
     }
-    let unicode = || native_tool_failure(1605, "Companion project path is not valid Unicode.");
+    let unicode = || {
+        native_tool_failure(
+            KyckrCode::of(1605),
+            "Companion project path is not valid Unicode.",
+        )
+    };
     let directory = project.to_str().ok_or_else(unicode)?;
     let built = WindowsHostGenerator::published_companion(project, architecture);
     let output = built.parent().and_then(Path::to_str).ok_or_else(unicode)?;
@@ -667,7 +686,7 @@ async fn compile_c(
 ) -> Result<String, Failure> {
     if !cfg!(target_os = "windows") {
         return Err(native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "The Windows host requires a Windows build machine with MSVC and the WebView2 SDK.",
         ));
     }
@@ -709,7 +728,7 @@ fn webview2_sdk() -> Result<PathBuf, Failure> {
     let variable = WindowsHostGenerator::WEBVIEW2_SDK;
     let Some(path) = std::env::var_os(variable).map(PathBuf::from) else {
         return Err(native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             &format!(
                 "The Windows host needs the WebView2 SDK. Restore Microsoft.Web.WebView2 \
                  and set {variable} to the extracted package directory."
@@ -720,7 +739,7 @@ fn webview2_sdk() -> Result<PathBuf, Failure> {
         return Ok(path);
     }
     Err(native_tool_failure(
-        1605,
+        KyckrCode::of(1605),
         &format!(
             "{variable} does not contain build/native/include/WebView2.h. \
              Point it at an extracted Microsoft.Web.WebView2 package."
@@ -729,9 +748,12 @@ fn webview2_sdk() -> Result<PathBuf, Failure> {
 }
 
 fn compiler_path(path: &Path, label: &str) -> Result<String, Failure> {
-    let value = path
-        .to_str()
-        .ok_or_else(|| native_tool_failure(1605, &format!("{label} path is not valid Unicode.")))?;
+    let value = path.to_str().ok_or_else(|| {
+        native_tool_failure(
+            KyckrCode::of(1605),
+            &format!("{label} path is not valid Unicode."),
+        )
+    })?;
     if let Some(value) = value.strip_prefix(r"\\?\UNC\") {
         Ok(format!(r"\\{value}"))
     } else {

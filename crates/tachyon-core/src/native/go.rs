@@ -663,7 +663,7 @@ fn with_authored_paths(failure: &Failure) -> Failure {
     let staged = format!("{}/client/", GoServices::PAGE_PACKAGE);
     let message = yckr_core::portable_path::PortablePath::tool_output(&first.message)
         .replace(&staged, "client/");
-    native_tool_failure(GoServices::FAILURE_CODE, &message)
+    native_tool_failure(KyckrCode::of(GoServices::FAILURE_CODE), &message)
 }
 
 #[cfg(test)]

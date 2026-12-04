@@ -1,6 +1,7 @@
 use super::csharp_browser_factory::CsharpBrowserFactory;
 use super::csharp_stream_clients::CsharpStreamClients;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_layout::NativeWebApis;
 use crate::annotation_modules::PageParts;
 use crate::behavior::ServiceRolesExt;
@@ -121,8 +122,10 @@ pub(super) fn models_source(
 ) -> Result<String, Failure> {
     let extension = language_extension(language);
     let models = crate::model_sources::ModelSources::read(snapshot_root, "client", extension)?;
-    let conversions = crate::route_types::Converters::tac_text(extension, snapshot_root)
-        .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))?;
+    let conversions =
+        crate::route_types::Converters::tac_text(extension, snapshot_root).map_err(|message| {
+            yckr_core::native_tool_failure::native_tool_failure(KyckrCode::of(1605), &message)
+        })?;
     let source = match language {
         NativeCompanion::Rust => models.rust_module(),
         NativeCompanion::CSharp => models.csharp_namespaces(),
@@ -220,7 +223,7 @@ fn compiled_service(
 pub(super) fn read_captured_source(path: &Path) -> Result<String, Failure> {
     std::fs::read_to_string(path).map_err(|error| {
         yckr_core::native_tool_failure::native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             &format!("Cannot read captured native companion: {error}"),
         )
     })

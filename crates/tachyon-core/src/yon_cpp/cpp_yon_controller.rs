@@ -3,6 +3,7 @@ use super::{
     CppYonWorker,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppFile, CppMarkerCheck, CppSetup};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -84,7 +85,12 @@ impl CppYonController {
             .iter()
             .find(|marker| marker.name == Self::ROUTE_MARKER)
             .ok_or_else(|| {
-                CppFailure::coded(Self::CODE, path, class.name_at, Self::NOT_A_CONTROLLER)
+                CppFailure::coded(
+                    KyckrCode::of(Self::CODE),
+                    path,
+                    class.name_at,
+                    Self::NOT_A_CONTROLLER,
+                )
             })
     }
 
@@ -99,7 +105,12 @@ impl CppYonController {
             .into_iter()
             .find(|(passed, _)| !passed);
         problem.map_or(Ok(()), |(_, message)| {
-            Err(CppFailure::coded(Self::CODE, path, 0, message))
+            Err(CppFailure::coded(
+                KyckrCode::of(Self::CODE),
+                path,
+                0,
+                message,
+            ))
         })
     }
 }

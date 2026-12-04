@@ -1,5 +1,6 @@
 use super::{CppYonController, CppYonParameter};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppClass, CppFailure, CppFile, CppMember, CppMemberKind, CppParameter};
 use std::path::Path;
 use yckr_core::plan::{ParameterSource, Route, RouteParameter};
@@ -60,7 +61,7 @@ impl CppYonMiddleware {
         .find(|(passed, _)| !passed);
         problem.map_or(Ok(()), |(_, message)| {
             Err(CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 path,
                 class.name_at,
                 message,
@@ -103,7 +104,7 @@ impl CppYonMiddleware {
         .find(|(passed, _)| !passed);
         refused.map_or(Ok(()), |(_, message)| {
             Err(CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 path,
                 member.name_at,
                 message,

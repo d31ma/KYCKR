@@ -3,6 +3,7 @@ use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventStream, HeldStreams};
 use std::path::Path;
 use yckr_core::event_module::EventModule;
@@ -41,7 +42,7 @@ impl<'a> JavaHeldStreams<'a> {
             })
             .ok_or_else(|| {
                 yckr_core::native_tool_failure::native_tool_failure(
-                    1405,
+                    KyckrCode::of(1405),
                     &format!("{}: {}", self.path.display(), Self::TOO_MANY),
                 )
             })

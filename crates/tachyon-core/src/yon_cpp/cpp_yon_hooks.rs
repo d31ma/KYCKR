@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppClass, CppFailure, CppListener, CppMember, CppMemberKind};
 use std::path::Path;
 
@@ -70,7 +71,7 @@ impl CppYonHooks {
         let problem = problems.into_iter().find(|(found, _)| *found);
         problem.map_or(Ok(()), |(_, message)| {
             Err(CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 path,
                 member.name_at,
                 message,

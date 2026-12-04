@@ -2,6 +2,7 @@ use super::host::{
     GeneratedHost, native_io, run_tool, stage_application, write, write_host_source,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
@@ -165,7 +166,7 @@ pub(super) fn companion_emit(companion_call: &str) -> &'static str {
 
 pub(super) fn unicode_path<'a>(path: &'a Path, message: &str) -> Result<&'a str, Failure> {
     path.to_str()
-        .ok_or_else(|| native_tool_failure(1605, message))
+        .ok_or_else(|| native_tool_failure(KyckrCode::of(1605), message))
 }
 
 pub(super) async fn sign_bundle(bundle: &Path) -> Result<(), Failure> {

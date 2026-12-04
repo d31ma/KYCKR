@@ -3,6 +3,7 @@ use super::go_compiler::GoCompiler;
 use super::go_compiler_choice::GoCompilerChoice;
 use super::host::{native_io, write};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::path::{Path, PathBuf};
 
@@ -95,7 +96,7 @@ impl GoWebBuild {
             .tempdir()
             .map_err(|error| {
                 native_tool_failure(
-                    Self::FAILURE_CODE,
+                    KyckrCode::of(Self::FAILURE_CODE),
                     &format!("Cannot stage Go services: {error}"),
                 )
             })?;

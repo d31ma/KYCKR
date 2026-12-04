@@ -1,6 +1,7 @@
 use super::go_compiler::GoCompiler;
 use super::manifest_setting::ManifestSetting;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 use yckr_core::native_tool_failure::native_tool_failure;
 
@@ -62,7 +63,7 @@ impl GoCompilerChoice {
 
     fn unknown(setting: &str) -> Failure {
         native_tool_failure(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             &format!(
                 "tac.go.compiler in client/manifest.json is \"{setting}\"; use \"tinygo\" or \"go\", or remove it to let release builds try TinyGo first"
             ),

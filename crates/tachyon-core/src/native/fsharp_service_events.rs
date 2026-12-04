@@ -3,6 +3,7 @@ use super::events::Prepared;
 use super::fsharp_service_needs::FsharpServiceNeeds;
 use super::held_service::HeldService;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::HttpClientSourceExt;
 use crate::companion::CsharpModelType;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
@@ -40,7 +41,9 @@ impl FsharpServiceEvents {
         let parameters = FsharpConstructorProps::from_shadow(view.text(), class);
         let clients = Self::clients(view, &parameters)?;
         let arguments = Self::arguments(&parameters, class, (needs_all, &clients, needs)).map_err(
-            |message| yckr_core::native_tool_failure::native_tool_failure(1405, &message),
+            |message| {
+                yckr_core::native_tool_failure::native_tool_failure(KyckrCode::of(1405), &message)
+            },
         )?;
         let publisher = parameters
             .iter()

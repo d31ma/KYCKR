@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppFailure, CppMember};
 use std::ops::RangeInclusive;
 use std::path::Path;
@@ -27,7 +28,12 @@ impl CppYonStatus {
                     .ok()
                     .filter(|status| allowed.contains(status))
                     .ok_or_else(|| {
-                        CppFailure::coded(CppYonController::CODE, path, marker.at, message)
+                        CppFailure::coded(
+                            KyckrCode::of(CppYonController::CODE),
+                            path,
+                            marker.at,
+                            message,
+                        )
                     })
             })
             .transpose()

@@ -8,6 +8,7 @@ use super::ios_signing::IosSigning;
 use super::ios_signing_identity::IosSigningIdentity;
 use super::ios_toolchain_facts::IosToolchainFacts;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
 use yckr_core::native_config::NativeApplication;
@@ -248,7 +249,7 @@ impl IosDeviceBuild {
     fn require_apple_machine() -> Result<(), Failure> {
         cfg!(target_os = "macos").then_some(()).ok_or_else(|| {
             native_tool_failure(
-                1605,
+                KyckrCode::of(1605),
                 "A device or App Store iOS build is signed with the keychain and Xcode, which only an Apple macOS build machine has.",
             )
         })

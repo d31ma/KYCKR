@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure};
 use serde_json::Value;
 use std::path::Path;
@@ -31,7 +32,14 @@ impl CppYonScope {
             .iter()
             .find(|(name, _)| Some(*name) == word)
             .map(|(_, scope)| *scope)
-            .ok_or_else(|| CppFailure::coded(CppYonController::CODE, path, marker.at, Self::FORM))
+            .ok_or_else(|| {
+                CppFailure::coded(
+                    KyckrCode::of(CppYonController::CODE),
+                    path,
+                    marker.at,
+                    Self::FORM,
+                )
+            })
     }
 
     fn word(value: &Value) -> Option<&str> {

@@ -11,6 +11,7 @@ use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::native::rust_companion_output::RustCompanionOutput;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
@@ -127,7 +128,7 @@ async fn compile_swift(
 ) -> Result<String, Failure> {
     if !cfg!(target_os = "macos") {
         return Err(native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "The iOS host requires an Apple macOS build machine with Xcode.",
         ));
     }

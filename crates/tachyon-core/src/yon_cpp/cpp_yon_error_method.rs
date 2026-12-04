@@ -1,5 +1,6 @@
 use super::{CppYonController, CppYonParameter, CppYonStatus};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppFailure, CppMember, CppMemberKind, CppTypeText};
 use crate::yon::built_in_error::BuiltInError;
 use std::path::{Path, PathBuf};
@@ -69,7 +70,12 @@ impl CppYonErrorMethod {
 
     fn read(path: &Path, owner: &str, member: &CppMember) -> Result<Self, Failure> {
         let failure = |message: &str| {
-            CppFailure::coded(CppYonController::CODE, path, member.name_at, message)
+            CppFailure::coded(
+                KyckrCode::of(CppYonController::CODE),
+                path,
+                member.name_at,
+                message,
+            )
         };
         let shaped = [
             member.is_instance(CppMemberKind::Method),

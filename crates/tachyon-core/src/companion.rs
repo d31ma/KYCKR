@@ -5,6 +5,7 @@ use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::unicode_name::UnicodeName;
 
 pub(crate) mod constructor_field_policy;
+#[cfg(test)]
 mod csharp_browser_members_tests;
 #[cfg(test)]
 mod csharp_task_model_tests;
@@ -13,9 +14,8 @@ pub(crate) mod go;
 pub(crate) mod kotlin_header;
 pub(crate) mod owner_name;
 pub(crate) mod owner_table;
+pub(crate) mod required_constructor;
 pub(crate) mod rust_graph;
-#[cfg(test)]
-pub(crate) mod with_required_constructor;
 pub(crate) use crate::companion::fsharp_task_members::FsharpTaskMembers;
 pub(crate) use yckr_core::csharp_task_answer::CsharpTaskAnswer;
 pub(crate) use yckr_core::csharp_task_members::CsharpTaskMembers;
@@ -66,7 +66,7 @@ pub(crate) fn with_required_constructor(
         .map(|(name, _)| name)
         .unwrap_or_default();
     let constructed = constructed_fields(source, source_path, &name, needs_all);
-    crate::companion::with_required_constructor::with_required_constructor(
+    crate::companion::required_constructor::with_required_constructor(
         language,
         source,
         source_path,

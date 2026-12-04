@@ -7,6 +7,7 @@ use super::native_reproducibility::NativeReproducibility;
 use super::rust::{RustCompanion, RustCompanionOutput};
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::native::rust::linkage::Linkage;
 use futures_util::{StreamExt as _, TryStreamExt as _};
 use std::path::{Path, PathBuf};
@@ -227,7 +228,10 @@ impl MacOsExecutable<'_> {
 
     fn folder_of(path: &Path) -> Result<&Path, Failure> {
         path.parent().ok_or_else(|| {
-            native_tool_failure(1605, "The macOS executable path has no parent folder.")
+            native_tool_failure(
+                KyckrCode::of(1605),
+                "The macOS executable path has no parent folder.",
+            )
         })
     }
 
@@ -236,7 +240,7 @@ impl MacOsExecutable<'_> {
             return Ok(());
         }
         Err(native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "The macOS host requires an Apple macOS build machine.",
         ))
     }

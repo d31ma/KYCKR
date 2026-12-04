@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppAttribute, CppFailure};
 use std::path::Path;
 
@@ -29,6 +30,11 @@ impl CppYonPath {
         let message = format!(
             "[[{name}]] takes one path in quotes, for example [[{name}(\"/orders\")]]. The path says which URL the code answers"
         );
-        CppFailure::coded(CppYonController::CODE, path, marker.at, &message)
+        CppFailure::coded(
+            KyckrCode::of(CppYonController::CODE),
+            path,
+            marker.at,
+            &message,
+        )
     }
 }

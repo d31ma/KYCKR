@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::wasm_release_note::WasmReleaseNote;
 use std::ffi::OsStr;
 use std::path::Path;
@@ -54,7 +55,7 @@ impl WebProgramBuild {
 
     pub(super) fn failure(&self, detail: &str) -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             &format!("Cannot build the {} web services: {detail}", self.language),
         )
     }

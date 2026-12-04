@@ -1,5 +1,6 @@
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_tool_failure::native_tool_failure;
 
@@ -64,6 +65,6 @@ impl SwiftCompileInputs {
     fn text(path: PathBuf, message: &str) -> Result<String, Failure> {
         path.into_os_string()
             .into_string()
-            .map_err(|_| native_tool_failure(1605, message))
+            .map_err(|_| native_tool_failure(KyckrCode::of(1605), message))
     }
 }

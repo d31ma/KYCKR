@@ -1,5 +1,6 @@
 use super::{CppYonController, CppYonRoute};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind};
 use std::path::Path;
 use yckr_core::plan::Route;
@@ -47,7 +48,7 @@ impl CppYonIdentity {
         });
         single.ok_or_else(|| {
             CppFailure::coded(
-                CppYonController::CODE,
+                KyckrCode::of(CppYonController::CODE),
                 path,
                 class.name_at,
                 Self::ONE_METHOD,

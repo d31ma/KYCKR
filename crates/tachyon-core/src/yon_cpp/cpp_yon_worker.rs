@@ -1,5 +1,6 @@
 use super::CppYonController;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::schedule::Schedule;
 use crate::tac_cpp::{CppClass, CppFailure, CppFile, CppMarkerCheck, CppMemberKind};
 use std::path::Path;
@@ -58,6 +59,13 @@ impl CppYonWorker {
             returns: member.plain_type(),
             ..Route::default()
         })
-        .ok_or_else(|| CppFailure::coded(CppYonController::CODE, path, class.name_at, Self::SHAPE))
+        .ok_or_else(|| {
+            CppFailure::coded(
+                KyckrCode::of(CppYonController::CODE),
+                path,
+                class.name_at,
+                Self::SHAPE,
+            )
+        })
     }
 }

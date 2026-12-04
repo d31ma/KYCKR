@@ -1,5 +1,6 @@
 use super::{CppAttribute, CppClass, CppFailure, CppInjection, CppMember, CppMemberKind};
 use crate::Failure;
+use crate::KyckrCode;
 use serde_json::Value;
 use std::path::Path;
 use yckr_core::realm::Realm;
@@ -164,7 +165,7 @@ impl CppLifetime {
             .find(|member| Self::may_be_empty(member));
         empty.map_or(Ok(()), |member| {
             Err(CppFailure::coded(
-                1331,
+                KyckrCode::of(1331),
                 path,
                 member.name_at,
                 Self::NEVER_EMPTY,

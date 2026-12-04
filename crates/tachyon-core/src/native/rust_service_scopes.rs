@@ -1,5 +1,6 @@
 use super::rust_imports::RustImports;
 use crate::Failure;
+use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -75,7 +76,7 @@ impl RustServiceScopes {
 
     fn missing() -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
-            1406,
+            KyckrCode::of(1406),
             "Native Rust service scope marker is missing.",
         )
     }

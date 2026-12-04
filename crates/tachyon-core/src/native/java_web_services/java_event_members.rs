@@ -3,6 +3,7 @@ use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::events::{EventListener, EventType};
 use std::path::Path;
 use yckr_core::event_method::EventMethod;
@@ -183,7 +184,7 @@ impl<'a> JavaEventMembers<'a> {
 
     fn failure(&self, message: &str) -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
-            1405,
+            KyckrCode::of(1405),
             &format!("{}: {message}", self.path.display()),
         )
     }

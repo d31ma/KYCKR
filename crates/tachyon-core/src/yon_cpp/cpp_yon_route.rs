@@ -1,5 +1,6 @@
 use super::{CppYonAccess, CppYonController, CppYonParameter, CppYonPath, CppYonStatus};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember};
 use std::path::Path;
 use yckr_core::plan::{ParameterSource, Route};
@@ -111,7 +112,7 @@ impl<'a> CppYonRoute<'a> {
 
     pub(crate) fn failure(&self, message: &str) -> Failure {
         CppFailure::coded(
-            CppYonController::CODE,
+            KyckrCode::of(CppYonController::CODE),
             self.path,
             self.member.name_at,
             message,

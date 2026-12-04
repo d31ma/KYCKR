@@ -4,6 +4,7 @@ use super::host::{first_line, native_io, run_tool_in};
 use super::native_build_folders::NativeBuildFolders;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
+use crate::KyckrCode;
 use std::fs;
 use std::path::Path;
 use yckr_core::native_config::NativeApplication;
@@ -58,7 +59,7 @@ impl AndroidGradleBuild {
             && std::env::var_os("ANDROID_SDK_ROOT").is_none()
         {
             return Err(native_tool_failure(
-                1605,
+                KyckrCode::of(1605),
                 "The Android host requires ANDROID_HOME or ANDROID_SDK_ROOT on the build machine.",
             ));
         }
@@ -89,7 +90,10 @@ impl AndroidGradleBuild {
         application: &NativeApplication,
     ) -> Result<(String, String), Failure> {
         let working_directory = std::env::current_dir().map_err(|error| {
-            native_tool_failure(1605, &format!("Cannot read the working directory: {error}"))
+            native_tool_failure(
+                KyckrCode::of(1605),
+                &format!("Cannot read the working directory: {error}"),
+            )
         })?;
         let signing =
             AndroidRelease::from_environment(|name| std::env::var_os(name), &working_directory)?;

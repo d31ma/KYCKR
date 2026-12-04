@@ -1,6 +1,7 @@
 use super::host::{native_io, write};
 use super::rust::RustCompanionOutput;
 use crate::Failure;
+use crate::KyckrCode;
 use crate::native::rust::linkage::Linkage;
 use std::path::{Path, PathBuf};
 use yckr_core::rust_companion_crate::RustCompanionCrate;
@@ -182,7 +183,7 @@ impl RustCrateBuild<'_> {
 
     fn missing_entry(name: &str, entry: &str, class: &str) -> Failure {
         native_tool_failure(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             &format!(
                 "The executable {name} needs client{entry} with a class {class} that has \
                  `{}`; Tachyon calls it from the executable's main function.",
@@ -195,7 +196,7 @@ impl RustCrateBuild<'_> {
         let ready = !self.declaration.has_dependencies() | self.vendor.is_dir();
         ready.then_some(()).ok_or_else(|| {
             native_tool_failure(
-                Self::FAILURE_CODE,
+                KyckrCode::of(Self::FAILURE_CODE),
                 &format!(
                     "tac.application.rust declares crates, and Tachyon builds them offline from \
                      {}, which is missing. Stage the app once with the same target and --native, \
@@ -269,7 +270,7 @@ impl RustCrateBuild<'_> {
     fn text(path: &Path) -> Result<String, Failure> {
         path.to_str().map(String::from).ok_or_else(|| {
             native_tool_failure(
-                Self::FAILURE_CODE,
+                KyckrCode::of(Self::FAILURE_CODE),
                 "A Rust build path is not valid Unicode.",
             )
         })

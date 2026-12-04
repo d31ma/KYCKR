@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use yckr_core::native_tool_failure::native_tool_failure;
@@ -89,7 +90,7 @@ impl AndroidNdk {
 
     fn missing() -> Failure {
         native_tool_failure(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             "Rust services in an Android app are linked with the Android NDK, which is not \
              installed. Install it with `sdkmanager \"ndk;<version>\"` (or the SDK Manager in \
              Android Studio), or set ANDROID_NDK_HOME to the NDK folder, then build again.",
@@ -98,7 +99,7 @@ impl AndroidNdk {
 
     fn missing_linker(bin: &Path, triple: &str, api_level: u32) -> Failure {
         native_tool_failure(
-            Self::FAILURE_CODE,
+            KyckrCode::of(Self::FAILURE_CODE),
             &format!(
                 "The Android NDK in {} has no clang for {triple} at API level {api_level} or \
                  lower. Install a newer NDK, then build again.",

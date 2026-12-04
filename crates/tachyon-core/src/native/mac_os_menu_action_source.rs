@@ -1,5 +1,6 @@
 use super::rust_page_graph::RustPageGraph;
 use crate::Failure;
+use crate::KyckrCode;
 use std::fmt::Write as _;
 use std::path::Path;
 use yckr_core::native_menu_config::NativeMenuConfig;
@@ -68,7 +69,7 @@ private func tachyonMenuPerform(_ id: String) -> Bool { false }";
             .then(|| staged.replacen(start, &services, 1) + Self::RUST_EXPORTS)
             .ok_or_else(|| {
                 yckr_core::native_tool_failure::native_tool_failure(
-                    1605,
+                    KyckrCode::of(1605),
                     "Native menu actions need the generated Rust service module.",
                 )
             })

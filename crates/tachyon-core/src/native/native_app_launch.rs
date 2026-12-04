@@ -2,6 +2,7 @@ use super::host::run_tool;
 use super::native_running_app::NativeRunningApp;
 use super::{DevelopmentOrigin, NativeBuildResult};
 use crate::Failure;
+use crate::KyckrCode;
 use command_group::AsyncCommandGroup;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -86,7 +87,7 @@ impl NativeAppLaunch {
             .map(|child| NativeRunningApp::Desktop(Box::new(child)))
             .map_err(|error| {
                 native_tool_failure(
-                    1605,
+                    KyckrCode::of(1605),
                     &format!("Cannot start the app {}: {error}", executable.display()),
                 )
             })

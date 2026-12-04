@@ -1,6 +1,7 @@
 use super::host::{NativeHost, run_tool};
 use super::macos::unicode_path;
 use crate::Failure;
+use crate::KyckrCode;
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -15,7 +16,10 @@ impl MacOsDiskImage {
             .prefix(".tachyon-disk-image-")
             .tempdir_in(parent)
             .map_err(|error| {
-                native_tool_failure(1605, &format!("Cannot stage the .dmg contents: {error}"))
+                native_tool_failure(
+                    KyckrCode::of(1605),
+                    &format!("Cannot stage the .dmg contents: {error}"),
+                )
             })?;
         let app_name = app.file_name().unwrap_or_default();
         let copied = root.path().join(app_name);

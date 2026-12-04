@@ -1,5 +1,6 @@
 use super::{CppFailure, CppProgram, CppTestUnit, CppTools};
 use crate::Failure;
+use crate::KyckrCode;
 use std::fmt::Write as _;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -74,6 +75,6 @@ impl CppClientUnit {
 
     fn failure(relative: &Path, detail: &str) -> Failure {
         let message = format!("The C++ test unit did not run: {}", detail.trim());
-        CppFailure::coded(Self::FAILED, relative, 0, &message)
+        CppFailure::coded(KyckrCode::of(Self::FAILED), relative, 0, &message)
     }
 }

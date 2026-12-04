@@ -1,5 +1,6 @@
 use super::host::{NativeHost, native_io};
 use crate::Failure;
+use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -35,7 +36,7 @@ impl LinuxAppImageRuntime {
         let named = PathBuf::from(named);
         named.is_file().then_some(named.clone()).ok_or_else(|| {
             native_tool_failure(
-                1605,
+                KyckrCode::of(1605),
                 &format!(
                     "{} names '{}', which is not an AppImage runtime file.",
                     Self::OVERRIDE,
@@ -86,7 +87,7 @@ impl LinuxAppImageRuntime {
         matches.then_some(()).ok_or_else(|| {
             let _ = std::fs::remove_file(file);
             native_tool_failure(
-                1605,
+                KyckrCode::of(1605),
                 &format!(
                     "The AppImage runtime at {} has SHA-256 {actual}, but Tachyon pins {sha256}. Tachyon deleted it; build again to download it once more.",
                     file.display()
@@ -102,7 +103,7 @@ impl LinuxAppImageRuntime {
             .map(|(_, sha256)| sha256)
             .ok_or_else(|| {
                 native_tool_failure(
-                    1605,
+                    KyckrCode::of(1605),
                     &format!(
                         "Tachyon pins no AppImage runtime for {machine}. Set {} to a runtime file.",
                         Self::OVERRIDE

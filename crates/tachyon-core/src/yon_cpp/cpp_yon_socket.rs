@@ -1,5 +1,6 @@
 use super::{CppYonAccess, CppYonController, CppYonPath};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember, CppTypeText};
 use std::path::Path;
 use yckr_core::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
@@ -145,6 +146,11 @@ impl<'a> CppYonSocket<'a> {
 
     fn failure(&self, at: usize, message: &str) -> Failure {
         let at = [at, self.class.name_at][usize::from(at == 0)];
-        CppFailure::coded(CppYonController::CODE, self.path, at, message)
+        CppFailure::coded(
+            KyckrCode::of(CppYonController::CODE),
+            self.path,
+            at,
+            message,
+        )
     }
 }

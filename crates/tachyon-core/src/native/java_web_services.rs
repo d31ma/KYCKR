@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KyckrCode;
 use crate::behavior::JavaPageRuntime;
 use crate::behavior::ServiceRolesExt;
 use java_browser_runtime::JavaBrowserRuntime;
@@ -451,7 +452,7 @@ impl JavaWebServices {
     fn read(path: &Path) -> Result<String, Failure> {
         let text = std::fs::read_to_string(path).map_err(|error| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1605,
+                KyckrCode::of(1605),
                 &format!("Cannot read the Java web service: {error}"),
             )
         })?;

@@ -2,6 +2,7 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppFile, CppMember, CppMemberKind, CppSource, CppSpelling,
 };
 use crate::Failure;
+use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRulesExt;
 use crate::annotation_rules::PlacedMarker;
 use std::path::Path;
@@ -167,7 +168,12 @@ impl<'a> CppMarkerCheck<'a> {
             .then(|| placed.problem(CppSource::EXTENSION, self.realm))
             .flatten();
         problem.map_or(Ok(()), |(code, message)| {
-            Err(CppFailure::coded(code, self.path, marker.at, &message))
+            Err(CppFailure::coded(
+                KyckrCode::of(code),
+                self.path,
+                marker.at,
+                &message,
+            ))
         })
     }
 

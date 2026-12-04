@@ -1,5 +1,6 @@
 use super::{CppYonController, CppYonGateway};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::tac_cpp::{CppFailure, CppRemote, CppService};
 use std::path::Path;
 
@@ -62,7 +63,7 @@ impl CppYonRemote {
 
     fn missing(service: &CppService, setup: &str) -> Failure {
         CppFailure::coded(
-            CppYonController::CODE,
+            KyckrCode::of(CppYonController::CODE),
             &service.path,
             service.class().name_at,
             &format!(
