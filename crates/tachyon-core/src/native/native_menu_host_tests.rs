@@ -84,9 +84,14 @@ impl MenuHostTests {
     async fn compile(root: &Path) -> PathBuf {
         let source = MenuActionFixture::stage(root);
         let library = root.join("libmenuactioncheck.a");
-        super::rust::compile(&source, crate::linkage::Linkage::Static, None, &library)
-            .await
-            .expect("actual Rust SDK");
+        super::rust::compile(
+            &source,
+            crate::native::rust::linkage::Linkage::Static,
+            None,
+            &library,
+        )
+        .await
+        .expect("actual Rust SDK");
         Self::pages(root);
         let host = Self::write(root, "MenuActionCheck.swift", &Self::host());
         let executable = root.join(format!("{}/MacOS/MenuActionCheck", Self::BUNDLE));

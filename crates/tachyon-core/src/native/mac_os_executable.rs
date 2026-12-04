@@ -7,7 +7,7 @@ use super::native_reproducibility::NativeReproducibility;
 use super::rust::{RustCompanion, RustCompanionOutput};
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
-use crate::linkage::Linkage;
+use crate::native::rust::linkage::Linkage;
 use futures_util::{StreamExt as _, TryStreamExt as _};
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;

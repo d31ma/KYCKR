@@ -74,9 +74,14 @@ pub extern "C" fn tac_fixture_application_count(event: *const std::ffi::c_char) 
         std::fs::write(&source, authored + ApplicationLifetimeTests::PROBE + export)
             .expect("test-owned count ABI");
         let library = root.join("libapplicationcheck.a");
-        super::rust::compile(&source, crate::linkage::Linkage::Static, None, &library)
-            .await
-            .expect("actual Rust SDK");
+        super::rust::compile(
+            &source,
+            crate::native::rust::linkage::Linkage::Static,
+            None,
+            &library,
+        )
+        .await
+        .expect("actual Rust SDK");
         let bundle = "ApplicationCheck.app/Contents";
         let resources = format!("{bundle}/Resources/WebBundle");
         Self::write(

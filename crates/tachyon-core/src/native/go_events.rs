@@ -1,6 +1,6 @@
 use crate::Failure;
+use crate::companion::go::{GoResults, masked_code, parameter_types};
 use crate::events::{EventListener, EventStream, EventType, HeldStreams};
-use crate::go::{GoResults, masked_code, parameter_types};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;

@@ -7,6 +7,7 @@ mod fsharp_helper_ownership;
 mod fsharp_mapping_models;
 mod fsharp_markers;
 mod fsharp_project;
+pub(crate) mod fsharp_source_consts;
 mod fsharp_spans;
 mod fsharp_style;
 #[cfg(test)]
@@ -71,7 +72,7 @@ impl FsharpSource {
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
 
     pub(crate) fn syntax(extension: &str) -> &str {
-        crate::fsharp_source_consts::SYNTAX
+        crate::fsharp_source::fsharp_source_consts::SYNTAX
             .iter()
             .find(|(language, _)| *language == extension)
             .map_or(extension, |(_, syntax)| syntax)

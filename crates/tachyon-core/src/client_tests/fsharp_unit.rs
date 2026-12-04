@@ -23,7 +23,11 @@ impl FsharpUnit {
     ) -> Result<String, Failure> {
         let assembled = crate::annotation_modules::assemble(project, relative, source, "tac")?
             .unwrap_or_else(|| source.to_owned());
-        let models = ModelSources::read(project, "client", crate::fsharp_source_consts::EXTENSION)?;
+        let models = ModelSources::read(
+            project,
+            "client",
+            crate::fsharp_source::fsharp_source_consts::EXTENSION,
+        )?;
         let metadata = models.metadata();
         let assembled = metadata.assembled(relative, &assembled)?;
         let view = FsharpView::tac(relative, &assembled);

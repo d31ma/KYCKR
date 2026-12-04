@@ -45,7 +45,7 @@ impl WindowsHostGenerator {
             companions,
             stage,
             application,
-            crate::linkage::Linkage::Shared,
+            crate::native::rust::linkage::Linkage::Shared,
         )?;
         let release = Self::prepare_release(application, web_bundle, &bundle, options)?;
         super::native_tray_icon::NativeTrayIcon::stage_for_windows(
@@ -365,7 +365,7 @@ async fn compile_rust_companion(
     super::rust::RustCompanion::compile_companion(
         application,
         source,
-        crate::linkage::Linkage::Shared,
+        crate::native::rust::linkage::Linkage::Shared,
         Some(architecture.rust_target()),
         &bin.join("TachyonRustCompanion.dll"),
         &bin,

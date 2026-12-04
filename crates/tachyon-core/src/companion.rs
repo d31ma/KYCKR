@@ -4,24 +4,32 @@ use std::fmt::Write as _;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::unicode_name::UnicodeName;
 
-#[cfg(test)]
+pub(crate) mod constructor_field_policy;
 mod csharp_browser_members_tests;
 #[cfg(test)]
 mod csharp_task_model_tests;
-pub(crate) use crate::fsharp_task_members::FsharpTaskMembers;
+pub(crate) mod fsharp_task_members;
+pub(crate) mod go;
+pub(crate) mod kotlin_header;
+pub(crate) mod owner_name;
+pub(crate) mod owner_table;
+pub(crate) mod rust_graph;
+#[cfg(test)]
+pub(crate) mod with_required_constructor;
+pub(crate) use crate::companion::fsharp_task_members::FsharpTaskMembers;
 pub(crate) use yckr_core::csharp_task_answer::CsharpTaskAnswer;
 pub(crate) use yckr_core::csharp_task_members::CsharpTaskMembers;
 pub(crate) use yckr_core::csharp_task_result::CsharpTaskResult;
-mod kotlin_members;
+pub(crate) mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
-pub(crate) use crate::kotlin_header::KotlinHeader;
+pub(crate) use crate::companion::kotlin_header::KotlinHeader;
 pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
 pub(crate) use yckr_core::kotlin_member::KotlinMember;
 mod rust_model_type;
 
-use crate::owner_name::owner_name;
-pub(crate) use crate::rust_graph::RustGraph;
+use crate::companion::owner_name::owner_name;
+pub(crate) use crate::companion::rust_graph::RustGraph;
 pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
 use yckr_core::class_table::{class_table, csharp_required_members};
 use yckr_core::companion_converters::{
@@ -58,7 +66,7 @@ pub(crate) fn with_required_constructor(
         .map(|(name, _)| name)
         .unwrap_or_default();
     let constructed = constructed_fields(source, source_path, &name, needs_all);
-    crate::with_required_constructor::with_required_constructor(
+    crate::companion::with_required_constructor::with_required_constructor(
         language,
         source,
         source_path,
@@ -81,7 +89,7 @@ fn constructed_fields(
     fields
         .into_iter()
         .filter(|(_, kind)| {
-            crate::constructor_field_policy::ConstructorFieldPolicy::accepts(
+            crate::companion::constructor_field_policy::ConstructorFieldPolicy::accepts(
                 source_path,
                 kind,
                 needs_all,
@@ -103,7 +111,7 @@ pub(crate) fn owner_table(
         .map(|(name, _)| name)
         .unwrap_or_default();
     let constructed = constructed_fields(source, source_path, &name, needs_all);
-    crate::owner_table::owner_table(
+    crate::companion::owner_table::owner_table(
         language,
         source,
         source_path,

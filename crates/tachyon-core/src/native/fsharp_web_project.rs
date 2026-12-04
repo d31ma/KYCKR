@@ -28,7 +28,7 @@ impl FsharpWebProject {
         let models = ModelTable::read_realm(
             snapshot_root,
             "client",
-            crate::fsharp_source_consts::EXTENSION,
+            crate::fsharp_source::fsharp_source_consts::EXTENSION,
         )
         .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))?;
         let attributes = models
@@ -62,7 +62,7 @@ impl FsharpWebProject {
         let models = ModelSources::read(
             snapshot_root,
             "client",
-            crate::fsharp_source_consts::EXTENSION,
+            crate::fsharp_source::fsharp_source_consts::EXTENSION,
         )?;
         let fsharp =
             FsharpMappingModels::program(fsharp, &models.project_files()).map_err(|message| {

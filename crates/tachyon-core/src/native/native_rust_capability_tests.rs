@@ -115,9 +115,14 @@ fn main() {
         let root = tempfile::tempdir().expect("project");
         let staged = Self::stage(root.path());
         let library = root.path().join("companion.a");
-        super::rust::compile(&staged, crate::linkage::Linkage::Static, None, &library)
-            .await
-            .expect("Rust static library");
+        super::rust::compile(
+            &staged,
+            crate::native::rust::linkage::Linkage::Static,
+            None,
+            &library,
+        )
+        .await
+        .expect("Rust static library");
         let mut application = yckr_core::native_config::NativeApplication::discover(root.path())
             .expect("application");
         application.window.controls = vec![String::from("title"), String::from("resize")];
@@ -172,7 +177,7 @@ fn main() {
         let staged = Self::stage(root.path());
         super::rust::compile(
             &staged,
-            crate::linkage::Linkage::Web(crate::BuildProfile::Development),
+            crate::native::rust::linkage::Linkage::Web(crate::BuildProfile::Development),
             Some("wasm32-unknown-unknown"),
             &root.path().join("companion.wasm"),
         )

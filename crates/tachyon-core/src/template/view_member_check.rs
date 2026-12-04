@@ -1,7 +1,7 @@
 use super::{ServiceDefinition, ServiceRegistry};
 use crate::Failure;
 use crate::KyckrCode;
-use crate::go::GoTable;
+use crate::companion::go::GoTable;
 use crate::tac_web::WebLanguage;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};

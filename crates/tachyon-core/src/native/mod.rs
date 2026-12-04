@@ -81,6 +81,7 @@ mod kotlin_held_streams_tests;
 mod kotlin_helper_tests;
 mod kotlin_model_order;
 mod kotlin_web_services;
+pub(crate) mod rust_companion_output;
 
 #[cfg(test)]
 mod kotlin_document_title_tests;

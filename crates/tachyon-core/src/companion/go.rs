@@ -235,7 +235,7 @@ pub fn parameter_types(code: &str, method: &GoMethod) -> Option<Vec<String>> {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use crate::go::*;
+    use crate::companion::go::*;
 
     struct Fixtures;
 

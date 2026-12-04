@@ -78,6 +78,7 @@ mod page_upgrade;
 #[allow(clippy::expect_used)]
 mod page_upgrade_tests;
 mod precompression;
+pub(crate) mod publish;
 mod remote_origins;
 mod route_budget;
 mod route_build_state;
@@ -132,6 +133,7 @@ mod tool_build;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
+pub(crate) mod typescript_program;
 pub(crate) mod utility_module;
 #[cfg(test)]
 mod utility_module_tests;
@@ -679,7 +681,7 @@ pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, F
 }
 
 pub(crate) fn publish(stage: tempfile::TempDir, destination: &Path) -> io::Result<()> {
-    crate::publish::Publish::publish(stage, destination)
+    crate::compiler::publish::Publish::publish(stage, destination)
 }
 
 #[cfg(test)]
@@ -905,8 +907,9 @@ mod tests {
     }
 
     fn typescript_available() -> bool {
-        let program =
-            crate::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
+        let program = crate::compiler::typescript_program::TypeScriptProgram::program(Path::new(
+            "/nonexistent",
+        ));
         let Ok(output) = std::process::Command::new(program)
             .arg("--version")
             .output()

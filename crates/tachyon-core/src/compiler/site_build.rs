@@ -452,7 +452,7 @@ impl<'a> SiteBuild<'a> {
             &output_directory,
         )?;
         BuildStage::output_io(
-            crate::publish::Publish::publish(stage, &output_directory),
+            crate::compiler::publish::Publish::publish(stage, &output_directory),
             &output_directory,
         )?;
         self.finish_phase("output");

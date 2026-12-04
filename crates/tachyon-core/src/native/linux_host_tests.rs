@@ -118,7 +118,7 @@ impl LinuxHostTests {
         let bundle = root.join("LinuxHostCheck");
         super::rust::compile(
             source,
-            crate::linkage::Linkage::Shared,
+            crate::native::rust::linkage::Linkage::Shared,
             None,
             &bundle.join("bin/libtachyoncompanion.so"),
         )

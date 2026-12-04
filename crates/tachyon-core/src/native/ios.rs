@@ -11,7 +11,7 @@ use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
-use crate::rust_companion_output::RustCompanionOutput;
+use crate::native::rust_companion_output::RustCompanionOutput;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
 use yckr_core::native_config::NativeApplication;
@@ -53,7 +53,7 @@ impl IosHostGenerator {
             companions,
             stage,
             application,
-            crate::linkage::Linkage::Static,
+            crate::native::rust::linkage::Linkage::Static,
         )?;
         let call = super::macos::companion_call(companion.as_deref(), rust_companion.as_deref());
         let swift_path = stage.join("project").join("TachyonHost.swift");

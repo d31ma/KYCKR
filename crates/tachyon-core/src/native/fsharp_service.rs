@@ -66,7 +66,7 @@ impl FsharpService {
         let takes_on = usize::from(assembled != written);
         let models = ModelSources::client_metadata(
             &item.snapshot_root,
-            crate::fsharp_source_consts::EXTENSION,
+            crate::fsharp_source::fsharp_source_consts::EXTENSION,
         )?;
         let with_models = models.assembled(relative, &assembled)?;
         let authored = with_models.as_str();
@@ -124,7 +124,7 @@ impl FsharpService {
         let relative = Self::relative(item);
         let models = ModelSources::client_metadata(
             &item.snapshot_root,
-            crate::fsharp_source_consts::EXTENSION,
+            crate::fsharp_source::fsharp_source_consts::EXTENSION,
         )?;
         let with_models = models.assembled(relative, assembled)?;
         let authored = with_models.as_str();
@@ -188,7 +188,7 @@ impl FsharpService {
         ModelTable::read_realm(
             &item.snapshot_root,
             "client",
-            crate::fsharp_source_consts::EXTENSION,
+            crate::fsharp_source::fsharp_source_consts::EXTENSION,
         )
         .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))
     }

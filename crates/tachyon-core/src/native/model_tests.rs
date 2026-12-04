@@ -108,9 +108,14 @@ async fn a_rust_native_companion_compiles_with_its_models() {
     let program = std::fs::read_to_string(&staged).expect("staged");
     assert!(program.contains("pub mod models"), "{program}");
     let library = root.path().join("companion.a");
-    super::rust::compile(&staged, crate::linkage::Linkage::Static, None, &library)
-        .await
-        .expect("the companion compiles with its models");
+    super::rust::compile(
+        &staged,
+        crate::native::rust::linkage::Linkage::Static,
+        None,
+        &library,
+    )
+    .await
+    .expect("the companion compiles with its models");
 }
 
 #[test]
