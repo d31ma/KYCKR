@@ -153,7 +153,7 @@ impl LuaYon {
         Ok(Lowered {
             source: program,
             routes: Self::patterned(&parsed.plan),
-            topics: events.map(|m| m.topic_use()).unwrap_or_default(),
+            topics: events.map(EventModuleExt::topic_use).unwrap_or_default(),
         })
     }
 

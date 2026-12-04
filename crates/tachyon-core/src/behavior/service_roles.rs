@@ -113,6 +113,8 @@ where
     }
 }
 
+impl ServiceRolesExt for ServiceRoles {}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -323,5 +325,3 @@ mod tests {
         );
     }
 }
-
-impl ServiceRolesExt for ServiceRoles {}

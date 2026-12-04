@@ -6,6 +6,7 @@ use crate::Failure;
 use crate::KyckrCode;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::path::{Path, PathBuf};
+use yckr_core::native_tool_failure::native_tool_failure;
 
 pub(crate) struct GoWebBuild {
     pub(crate) wasm: Vec<u8>,
@@ -219,5 +220,3 @@ mod tests {
         );
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

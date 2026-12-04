@@ -1,5 +1,6 @@
 use crate::Failure;
 use yckr_contracts::NativeTarget;
+use yckr_core::config_failure::config_failure;
 use yckr_core::native_config::NativeApplication;
 
 #[derive(Clone, Copy, Debug)]
@@ -217,5 +218,3 @@ mod tests {
         assert_eq!(release("2.5.9", 300).windows_dotted(), "2.5.9.300");
     }
 }
-
-use yckr_core::config_failure::config_failure;

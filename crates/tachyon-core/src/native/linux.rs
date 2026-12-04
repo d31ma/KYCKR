@@ -10,6 +10,7 @@ use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::native_tool_failure::native_tool_failure;
 use yckr_core::xml_escape::xml_escape;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -1062,5 +1063,3 @@ mod tests {
         assert!(entry.contains("X-Tachyon-Version=1.0.0\nX-Tachyon-Build=1\n"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

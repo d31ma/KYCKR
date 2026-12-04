@@ -3,6 +3,7 @@ use serde_json::{Map, Value};
 use std::fs;
 use std::path::Path;
 use yckr_contracts::NativeTarget;
+use yckr_core::config_failure::config_failure;
 use yckr_core::native_config::WebAppManifest;
 use yckr_core::sorted_json::SortedJson;
 
@@ -239,5 +240,3 @@ mod tests {
         assert_eq!(origin.declare_in(root.path()).expect("again"), None);
     }
 }
-
-use yckr_core::config_failure::config_failure;

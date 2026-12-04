@@ -15,6 +15,7 @@ use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct WindowsHostGenerator;
@@ -2236,5 +2237,3 @@ mod tests {
         );
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

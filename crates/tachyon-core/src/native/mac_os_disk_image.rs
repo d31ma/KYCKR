@@ -3,6 +3,7 @@ use super::macos::unicode_path;
 use crate::Failure;
 use crate::KyckrCode;
 use std::path::Path;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsDiskImage;
@@ -89,5 +90,3 @@ mod tests {
         assert_eq!(MacOsDiskImage::volume_name("Notes: A/B"), "Notes- A-B");
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

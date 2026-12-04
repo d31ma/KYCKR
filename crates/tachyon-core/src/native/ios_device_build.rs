@@ -12,6 +12,7 @@ use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
 use yckr_core::native_config::NativeApplication;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[derive(Debug)]
 pub(super) struct IosDeviceBuild {
@@ -288,5 +289,3 @@ mod tests {
         assert!(manifest.contains("<string>CA92.1</string>"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

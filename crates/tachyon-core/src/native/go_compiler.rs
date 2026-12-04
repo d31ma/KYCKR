@@ -2,6 +2,7 @@ use super::host::{NativeHost, run_tool_with};
 use crate::Failure;
 use crate::KyckrCode;
 use std::path::Path;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct GoCompiler {
@@ -179,5 +180,3 @@ mod tests {
         assert!(!GoCompiler::STANDARD.arguments.contains(&"-gc=boehm"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

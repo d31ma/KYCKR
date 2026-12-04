@@ -6,6 +6,7 @@ use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::native_tool_failure::native_tool_failure;
 use yckr_core::quoted_string_escape::quoted_string_escape;
 use yckr_core::xml_escape::xml_escape;
 
@@ -1408,5 +1409,3 @@ mod tests {
         assert!(!route.contains("?? true"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

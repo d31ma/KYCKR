@@ -4,6 +4,7 @@ use super::rust_web_module::RustWebModule;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::native::rust::linkage::Linkage;
+use yckr_core::native_tool_failure::native_tool_failure;
 pub(crate) mod linkage;
 pub(super) use crate::native::rust_companion_output::RustCompanionOutput;
 use crate::wasm_release_step::WasmReleaseStep;
@@ -507,5 +508,3 @@ mod tests {
         assert!(!source.contains("TAC_APPLICATION_ID"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

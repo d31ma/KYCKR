@@ -4,6 +4,7 @@ use crate::KyckrCode;
 use sha2::{Digest, Sha256};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::native_tool_failure::native_tool_failure;
 
 pub(super) struct LinuxAppImageRuntime;
 
@@ -167,5 +168,3 @@ mod tests {
         assert!(folder.ends_with("runtime/appimage-runtime-20251108"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;

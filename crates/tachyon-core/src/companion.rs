@@ -27,7 +27,7 @@ pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
 use yckr_core::companion_failures::unnamed_service;
 use yckr_core::companion_language::CompanionLanguage;
 pub(crate) use yckr_core::companion_names::camel_case;
-use yckr_core::companion_syntax::*;
+use yckr_core::companion_syntax::{block_named, blocks, class_body_named};
 pub(crate) use yckr_core::csharp_model_type::CsharpModelType;
 use yckr_core::declared_service::declared_service;
 pub(crate) use yckr_core::rust_model_type::rust_read;
@@ -99,7 +99,9 @@ pub(crate) fn owner_table(
     )
 }
 
-use yckr_core::companion_member::*;
+#[cfg(test)]
+use yckr_core::companion_member::{Member, members, typed_parameters};
+use yckr_core::companion_member::{rust_methods, rust_struct_fields};
 
 #[cfg(test)]
 mod tests {

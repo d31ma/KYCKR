@@ -5,12 +5,14 @@ use super::go_web_build::GoWebBuild;
 use super::host::native_io;
 use crate::Failure;
 use crate::KyckrCode;
+use crate::behavior::ServiceRolesExt;
 use crate::companion::go::{GoTable, masked_code};
 use crate::wasm_release_step::WasmReleaseStep;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use yckr_core::go_source::GoFile;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 pub(crate) struct GoServices {
     parts: BTreeMap<String, GoFile>,
@@ -1294,6 +1296,3 @@ type PageClient interface {
         );
     }
 }
-
-use crate::behavior::ServiceRolesExt;
-use yckr_core::native_tool_failure::native_tool_failure;

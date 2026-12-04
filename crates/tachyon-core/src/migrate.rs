@@ -1201,6 +1201,8 @@ fn compiler_finding(diagnostic: &yckr_diagnostics::Diagnostic) -> MigrationFindi
     }
 }
 
+impl MigrationFindingExt for MigrationFinding {}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -2213,5 +2215,3 @@ mod tests {
         assert!(error.to_string().contains("KY1701"));
     }
 }
-
-impl MigrationFindingExt for MigrationFinding {}

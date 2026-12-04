@@ -93,7 +93,7 @@ pub(crate) fn lower_with_routes(
     }
     let topics = event_module
         .as_ref()
-        .map(|m| m.topic_use())
+        .map(EventModuleExt::topic_use)
         .unwrap_or_default();
     Ok(Some(Lowered {
         source: lowered,

@@ -59,7 +59,6 @@ impl Default for NativeBuildOptions {
 }
 
 #[must_use]
-
 pub(super) fn artifact_target(
     target: NativeTarget,
     windows: WindowsArchitecture,

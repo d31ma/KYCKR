@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::native_tool_failure::native_tool_failure;
 use yckr_core::system_version::SystemVersion;
 use yckr_core::xml_escape::xml_escape;
 
@@ -1270,5 +1271,3 @@ mod tests {
         assert!(!source.contains("__MEDIA_BACKGROUND__"));
     }
 }
-
-use yckr_core::native_tool_failure::native_tool_failure;
