@@ -80,7 +80,7 @@ describe('site data is generated from website/content', () => {
 })
 
 class RunFiles {
-  static fyloSettings = { name: 'server/application.json', code: '{"datasource":{"driver":"fylo","url":"fylo:///data"}}' }
+  static fyloSettings = { name: 'server/application.json', code: '{"datasource":{"driver":"byckr","url":"/data"}}' }
   static sqliteSettings = { name: 'server/application.json', code: '{"datasource":{"driver":"sqlite","url":"sqlite://data.db"}}' }
   static controller = { name: 'server/controllers/EventsController.py', code: 'class EventsController: pass', run: '0123456789abcdef' }
   static service = { name: 'server/services/EventService.py', code: 'class EventService: pass' }
