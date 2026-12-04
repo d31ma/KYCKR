@@ -101,8 +101,14 @@ class WritesController:
         format!("/{}", url.trim_start_matches('/'))
     }
 
+    fn fylo_command() -> Command {
+        let mut command = Command::new("fylo");
+        command.env("FYLO_ALLOW_SYSTEM_DISK", "1");
+        command
+    }
+
     fn hold_root(&self) -> Child {
-        let mut holder = Command::new("fylo")
+        let mut holder = Self::fylo_command()
             .args(["exec", "--loop", "--root"])
             .arg(self.root())
             .stdin(Stdio::piped())
@@ -348,7 +354,7 @@ impl Signals {
     }
 
     fn stored_events(root: &std::path::Path) -> usize {
-        let output = Command::new("fylo")
+        let output = TimedProject::fylo_command()
             .args([
                 "exec",
                 "--request",
@@ -366,7 +372,7 @@ impl Signals {
     }
 
     fn create_collection(root: &std::path::Path) {
-        let created = Command::new("fylo")
+        let created = TimedProject::fylo_command()
             .args([
                 "exec",
                 "--request",
