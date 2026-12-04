@@ -212,11 +212,11 @@ fn an_import_from_tachyon_behaviors_is_refused_in_tac_and_yon() {
 
 #[test]
 fn invalid_native_tac_behavior_policies_fail_before_native_toolchain_execution() {
-    for (extension, registration, marker) in [
-        ("swift", "@Service", "@CacheSettings()"),
-        ("kt", "@Service", "@CacheSettings()"),
-        ("cs", "[Service]", "[Cache]"),
-        ("rs", "#[Service]", "#[tac::cache]"),
+    for (extension, registration, marker, code) in [
+        ("swift", "@Service", "@CacheSettings()", "KY1308"),
+        ("kt", "@Service", "@CacheSettings()", "KY1308"),
+        ("cs", "[Service]", "[Cache]", "YC1308"),
+        ("rs", "#[Service]", "#[tac::cache]", "YC1308"),
     ] {
         let root = tempfile::tempdir().expect("project");
         write(root.path(), "client/pages/tac.html", "<page-view />");
@@ -245,7 +245,7 @@ fn invalid_native_tac_behavior_policies_fail_before_native_toolchain_execution()
             failure
                 .diagnostics()
                 .iter()
-                .any(|diagnostic| diagnostic.code.to_string() == "YC1308"),
+                .any(|diagnostic| diagnostic.code.to_string() == code),
             "{extension}: {failure:?}"
         );
         assert!(!root.path().join("dist").exists());
