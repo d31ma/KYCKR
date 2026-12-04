@@ -1,13 +1,14 @@
 {
   "sources": [
     {
-      "repository": "d31ma/KYCKR",
-      "path": "crates/tachyon-core/src/annotation_rules.rs"
+      "repository": "d31ma/YCKR",
+      "commit": "48766a78b52d228dc9af9d351fb418a94e03c0df",
+      "path": "crates/yckr-core/src/annotation_rule.rs"
     },
     {
       "repository": "d31ma/YCKR",
-      "commit": "28374c635b654d342c9c2582677716f2ff7b61aa",
-      "path": "crates/dyckr/src/realm.rs"
+      "commit": "48766a78b52d228dc9af9d351fb418a94e03c0df",
+      "path": "crates/yckr-core/src/realm.rs"
     }
   ],
   "table": {
@@ -2248,43 +2249,6 @@
       {
         "name": "IdentityProvider",
         "tac": [],
-        "yon": [
-          "js",
-          "ts",
-          "py",
-          "php",
-          "java",
-          "groovy",
-          "kt",
-          "cs",
-          "fs",
-          "rs",
-          "dart",
-          "go",
-          "rb",
-          "lua",
-          "hpp"
-        ],
-        "code": 2015
-      },
-      {
-        "name": "Every",
-        "tac": [
-          "js",
-          "ts",
-          "rs",
-          "cs",
-          "dart",
-          "go",
-          "swift",
-          "kt",
-          "rb",
-          "lua",
-          "py",
-          "java",
-          "fs",
-          "hpp"
-        ],
         "yon": [
           "js",
           "ts",
