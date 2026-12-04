@@ -1,5 +1,4 @@
 use super::contract_role::ContractRole;
-use crate::behavior::HttpClientSourceExt;
 use serde_json::Value;
 use yckr_core::http_client_source::HttpClientSource;
 

@@ -6,7 +6,6 @@ use std::path::Path;
 pub(crate) use untyped_field::UntypedField;
 use yckr_core::ascii_name::AsciiName;
 use yckr_core::go_marker_name::GoMarkerName;
-use yckr_core::lexical_mask::LexicalMask;
 use yckr_core::ruby_lexer::RubyLexer;
 
 mod needed_field;
@@ -199,7 +198,6 @@ mod member_tests {
 #[cfg(test)]
 mod yard_tests {
     use yckr_core::ascii_name::AsciiName;
-    use yckr_core::yard::Yard;
 
     fn texts() -> Vec<String> {
         let alphabet = (0..=0x7f_u8)

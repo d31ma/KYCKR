@@ -8,16 +8,7 @@ pub(crate) struct RustWebModule {
 }
 
 impl RustWebModule {
-    pub(super) const DEVELOPMENT_ARGUMENTS: [&'static str; 8] = [
-        "-C",
-        "opt-level=s",
-        "-C",
-        "lto",
-        "-C",
-        "panic=abort",
-        "-C",
-        "strip=symbols",
-    ];
+    #[cfg(test)]
     pub(super) const RELEASE_ARGUMENTS: [&'static str; 10] = [
         "-C",
         "opt-level=z",

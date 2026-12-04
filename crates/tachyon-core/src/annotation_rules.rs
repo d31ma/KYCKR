@@ -25,7 +25,7 @@ use std::path::Path;
 use yckr_core::annotation_rule::{AnnotationRules, Rule};
 use yckr_core::annotation_target::{Arguments, Target};
 use yckr_core::failure::{diagnostic, source_span};
-use yckr_core::realm::{LANGUAGES, Realm, TAC, YON};
+use yckr_core::realm::{LANGUAGES, Realm};
 
 pub(crate) trait AnnotationRulesExt {
     fn check(path: &Path, source: &str) -> Result<(), Failure> {

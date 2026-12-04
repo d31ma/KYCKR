@@ -1,6 +1,5 @@
 use crate::Failure;
 use crate::KyckrCode;
-use crate::behavior::HttpClientSourceExt;
 use crate::events::{EventStream, EventType};
 use std::path::Path;
 use yckr_core::event_module::EventModule;

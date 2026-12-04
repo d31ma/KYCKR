@@ -71,7 +71,6 @@ pub(crate) struct DeclaredContract;
 
 impl DeclaredContract {
     pub(crate) const STORE_CONTEXT: &'static str = "tachyonContext";
-    pub(crate) const GO_NEEDS_START: &'static str = InjectedContract::GO_START;
 
     pub(crate) fn check(path: &Path, source: &str) -> Result<(), Failure> {
         ContractCheck::check(path, source)

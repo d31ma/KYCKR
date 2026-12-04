@@ -1,4 +1,3 @@
-use super::AnnotationRulesExt;
 use super::scan::Messages;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
 

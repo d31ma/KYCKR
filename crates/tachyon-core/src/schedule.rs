@@ -184,7 +184,7 @@ fn failure(relative: &str, at: usize, message: impl Into<String>) -> Failure {
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
-    use super::{Schedule, declared};
+    use super::Schedule;
 
     #[test]
     fn every_worker_language_declares_the_same_cadence() {

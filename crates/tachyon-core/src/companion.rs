@@ -1,8 +1,4 @@
 use crate::Failure;
-use std::collections::HashMap;
-use std::fmt::Write as _;
-use yckr_core::failure::{diagnostic, source_span};
-use yckr_core::unicode_name::UnicodeName;
 
 pub(crate) mod constructor_field_policy;
 #[cfg(test)]
@@ -16,44 +12,25 @@ pub(crate) mod owner_name;
 pub(crate) mod owner_table;
 pub(crate) mod required_constructor;
 pub(crate) mod rust_graph;
-pub(crate) use crate::companion::fsharp_task_members::FsharpTaskMembers;
-pub(crate) use yckr_core::csharp_task_answer::CsharpTaskAnswer;
+#[cfg(test)]
 pub(crate) use yckr_core::csharp_task_members::CsharpTaskMembers;
-pub(crate) use yckr_core::csharp_task_result::CsharpTaskResult;
 pub(crate) mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
-pub(crate) use crate::companion::kotlin_header::KotlinHeader;
 pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
-pub(crate) use yckr_core::kotlin_member::KotlinMember;
 mod rust_model_type;
 
+#[cfg(test)]
 use crate::companion::owner_name::owner_name;
 pub(crate) use crate::companion::rust_graph::RustGraph;
 pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
-use yckr_core::class_table::{class_table, csharp_required_members};
-use yckr_core::companion_converters::{
-    csharp_converter, kotlin_constructor, kotlin_value, swift_constructor,
-};
-use yckr_core::companion_failures::{
-    authored_table, exposes_nothing, missing_constructor, missing_type, unnamed_service,
-};
+use yckr_core::companion_failures::unnamed_service;
 use yckr_core::companion_language::CompanionLanguage;
 pub(crate) use yckr_core::companion_names::camel_case;
 use yckr_core::companion_syntax::*;
 pub(crate) use yckr_core::csharp_model_type::CsharpModelType;
 use yckr_core::declared_service::declared_service;
-use yckr_core::declares_table::declares_table;
-pub(crate) use yckr_core::lower_first::lower_first;
-use yckr_core::modifiers::Modifiers;
-use yckr_core::rust_arguments::rust_arguments;
-use yckr_core::rust_collaborators::RustCollaborators;
-use yckr_core::rust_construction::RustConstruction;
-pub(crate) use yckr_core::rust_model_type::{rust_read, rust_write};
-use yckr_core::rust_owner_table::{
-    rust_owner_table, write_rust_field, write_rust_members, write_rust_method,
-};
-use yckr_core::rust_task_member::RustTaskMember;
+pub(crate) use yckr_core::rust_model_type::rust_read;
 
 pub(crate) fn with_required_constructor(
     language: CompanionLanguage,
@@ -124,6 +101,7 @@ pub(crate) fn owner_table(
 
 use yckr_core::companion_member::*;
 
+#[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
 

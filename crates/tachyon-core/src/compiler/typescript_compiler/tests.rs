@@ -1,6 +1,5 @@
 #![allow(clippy::expect_used)]
 
-use super::TypeScriptCompiler;
 use std::fs;
 use std::path::{Path, PathBuf};
 

@@ -1,4 +1,3 @@
-use super::AnnotationRulesExt;
 use super::field_name::FieldName;
 use super::injected_field::InjectedField;
 use super::needed_field::NeededField;
@@ -25,7 +24,7 @@ struct Written {
     has_arguments: bool,
 }
 
-pub(super) struct Scan {
+pub(crate) struct Scan {
     language: String,
     spelling: String,
     code: String,

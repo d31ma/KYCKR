@@ -1,7 +1,6 @@
 use crate::Failure;
 use crate::KyckrCode;
 use serde_json::{Map, Value};
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::ops::Range;
@@ -9,7 +8,7 @@ use std::path::Path;
 pub(crate) use test_assert::TestAssert;
 use yckr_core::behavior_input::Input;
 use yckr_core::behavior_marker::Marker;
-use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::failure::diagnostic;
 use yckr_core::sorted_json::SortedJson;
 use yckr_core::value_source::ValueSource;
 
@@ -28,22 +27,19 @@ pub(crate) use gateway::{
     target_signature as gateway_target_signature,
 };
 pub(crate) use polyglot::{
-    CsharpHelperGraph, DetachedCsharp, DetachedCsharpExt, HelperRole, JavaBuiltins, KotlinBuiltins,
-    LuaBehaviorMethod, LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt,
-    PlannedType, ProviderQualifiers, PythonMembers, SwiftPlatform, gateway_unit_runtime,
+    CsharpHelperGraph, DetachedCsharp, DetachedCsharpExt, HelperRole, LuaBehaviorMethod,
+    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt, PlannedType,
+    ProviderQualifiers, PythonMembers, gateway_unit_runtime,
 };
 pub(crate) use written_gateway::WrittenGateway;
 pub(crate) use yckr_core::gateway::{GatewayDeclaration, GatewayTarget, TargetSignature};
-use yckr_core::gateway_limits::GatewayLimits;
 #[cfg(test)]
 mod extensions_tests;
 mod jsdoc_signature;
-use yckr_core::mapper::{mapping, plan};
 #[cfg(test)]
 mod mapper_tests;
 mod mutations;
 mod own_context;
-pub(crate) use yckr_core::native_application_lifetime::NativeApplicationLifetime;
 mod parameters;
 mod polyglot;
 pub(crate) use polyglot::ModelSchema;
@@ -2220,7 +2216,7 @@ fn exchange_policy(
     Ok(policy)
 }
 use crate::annotation_rules::AnnotationRulesExt;
-use yckr_core::safe_path::{decode_path, safe_path};
+use yckr_core::safe_path::safe_path;
 
 fn single_string(input: &Input<'_>, marker: &Marker) -> Result<String, Failure> {
     let values = string_list(input, marker)?;

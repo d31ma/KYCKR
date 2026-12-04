@@ -2,7 +2,6 @@ use super::{
     CppAttribute, CppBehaviors, CppChecks, CppClass, CppCoverage, CppFile, CppInjection,
     CppLifetime, CppMarkerCheck, CppMember, CppRemote, CppService, CppStreamRequest,
 };
-use crate::annotation_rules::AnnotationRulesExt;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

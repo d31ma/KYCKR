@@ -1,6 +1,6 @@
 use super::AnnotationRules;
 use super::AnnotationRulesExt;
-use crate::fsharp_source::{FsharpSource, FsharpView};
+use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMemberKind, CppSource};
 use std::path::Path;

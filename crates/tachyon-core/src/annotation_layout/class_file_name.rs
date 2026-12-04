@@ -18,17 +18,6 @@ impl ClassFileName {
         Self::read_name(path, source)
     }
 
-    pub(crate) fn matching_declaration(path: &Path, source: &str) -> Option<String> {
-        Self::find_declaration(path, source)
-    }
-
-    fn find_declaration(path: &Path, source: &str) -> Option<String> {
-        super::declaration_names(path, source)
-            .ok()?
-            .into_iter()
-            .find(|name| Self::matches(path, name))
-    }
-
     fn read_name(path: &Path, source: &str) -> Option<String> {
         match path.extension().and_then(|extension| extension.to_str()) {
             Some("rs") => super::single_class::Parser::declared_name(path, source)

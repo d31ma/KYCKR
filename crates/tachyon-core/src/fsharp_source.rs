@@ -39,27 +39,14 @@ pub(crate) use fsharp_view::FsharpView;
 pub(crate) use fsharp_yon::FsharpYon;
 use later_features::LaterFeatures;
 use yckr_core::fsharp_attribute_line::AttributeLine;
-use yckr_core::fsharp_block_kind::BlockKind;
-use yckr_core::fsharp_body::FsharpBody;
-use yckr_core::fsharp_field_need::FieldNeed;
 pub(crate) use yckr_core::fsharp_field_needs::FieldNeeds;
 pub(crate) use yckr_core::fsharp_lexer::FsharpLexer;
 use yckr_core::fsharp_line_kind::LineKind;
 pub(crate) use yckr_core::fsharp_lines::FsharpLines;
-use yckr_core::fsharp_member_header::MemberHeader;
 pub(crate) use yckr_core::fsharp_member_line::MemberLine;
-use yckr_core::fsharp_member_words::MemberWords;
-use yckr_core::fsharp_open_block::OpenBlock;
-use yckr_core::fsharp_parameters::FsharpParameters;
-use yckr_core::fsharp_record_fields::RecordFields;
-pub(crate) use yckr_core::fsharp_shadow::FsharpShadow;
-use yckr_core::fsharp_shadow_writer::ShadowWriter;
 use yckr_core::fsharp_source_line::SourceLine;
 use yckr_core::fsharp_type::FsharpType;
-use yckr_core::fsharp_type_form::TypeForm;
 use yckr_core::fsharp_type_header::TypeHeader;
-use yckr_core::fsharp_type_name::TypeName;
-use yckr_core::fsharp_value::FsharpValue;
 
 use std::path::{Path, PathBuf};
 
@@ -70,13 +57,6 @@ impl FsharpSource {
     const WEB_PART: &'static str = "\n//__TAC_FSHARP__\n";
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
-
-    pub(crate) fn syntax(extension: &str) -> &str {
-        crate::fsharp_source::fsharp_source_consts::SYNTAX
-            .iter()
-            .find(|(language, _)| *language == extension)
-            .map_or(extension, |(_, syntax)| syntax)
-    }
 
     pub(crate) fn refuse_unsupported(
         view: &FsharpView,

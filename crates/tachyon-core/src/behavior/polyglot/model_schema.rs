@@ -1,12 +1,10 @@
-use super::{Input, Prepared};
+use super::Input;
 use crate::Failure;
 use std::path::Path;
 
 pub(crate) struct ModelSchema;
 
 impl ModelSchema {
-    const NAMES: [&'static str; 9] = yckr_core::schema_marker_names::NAMES;
-
     pub(crate) fn plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::lua_source::LuaView::of(path, source).map_or_else(
             || Self::other_plain(path, source),

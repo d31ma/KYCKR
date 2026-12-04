@@ -393,11 +393,9 @@ pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;
 pub use windows_architecture::WindowsArchitecture;
-pub(crate) use yckr_core::blob_limits::BlobLimits;
 pub(crate) use yckr_core::browser_api_grants::BrowserApiGrants;
 pub(crate) use yckr_core::native_config::{TacMember, WebAppManifest};
 pub(crate) use yckr_core::native_site::{CacheRule, PageMetadata, SiteSettings};
-pub(crate) use yckr_core::style_source::StyleSource;
 pub(crate) use yckr_core::yon_member::YonMember;
 
 #[cfg(feature = "fuzzing")]

@@ -3,7 +3,6 @@ use super::edits::TextEdit;
 use super::markers::{Marker, MarkerLine};
 use super::python_parameters::PythonParameterEdits;
 use super::scan::SourceText;
-use crate::behavior::HttpClientSourceExt;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;

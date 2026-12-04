@@ -3,7 +3,6 @@ use super::{
 };
 use crate::Failure;
 use crate::KyckrCode;
-use crate::annotation_rules::AnnotationRulesExt;
 use crate::annotation_rules::PlacedMarker;
 use std::path::Path;
 use yckr_core::annotation_rule::AnnotationRules;

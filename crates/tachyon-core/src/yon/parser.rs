@@ -434,10 +434,6 @@ fn declarations(input: &Input<'_>) -> Result<Vec<Declaration>, Failure> {
     Ok(declarations)
 }
 
-pub(crate) fn is_yon_annotation(written: &str) -> bool {
-    framework_name(&written.replace('_', "").to_ascii_lowercase())
-}
-
 fn framework_name(name: &str) -> bool {
     matches!(
         name,

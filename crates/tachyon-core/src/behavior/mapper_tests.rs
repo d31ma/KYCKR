@@ -1,6 +1,3 @@
-use crate::behavior::lower;
-use std::path::Path;
-
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {

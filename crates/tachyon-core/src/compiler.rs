@@ -157,25 +157,20 @@ pub(crate) use split_styles::SplitStyles;
 pub(crate) use tool_build::ToolBuild;
 pub use yckr_core::build_profile::BuildProfile;
 
-use crate::behavior::ServiceRolesExt;
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
 pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
 pub(crate) use output_path::OutputPath;
-pub(crate) use page_head::PageHead;
 use service_worker::ServiceWorker;
 use site_build::SiteBuild;
 use std::io;
 use std::path::{Path, PathBuf};
 use style_sources::StyleSources;
-pub(crate) use typescript_compiler::TypeScriptCompiler;
 pub(crate) use yckr_core::content_digest::ContentDigest;
-pub(crate) use yckr_core::content_security_policy::ContentSecurityPolicy;
 use yckr_core::failure::diagnostic;
 pub(crate) use yckr_core::speculation_rules::SpeculationRules;
-pub(crate) use yckr_core::style_path::StylePath;
 pub(crate) use yckr_core::view_transition_guard::ViewTransitionGuard;
 
 #[derive(Clone, Copy, Debug, Default)]

@@ -1,4 +1,3 @@
-use super::PageHead;
 use crate::native::SiteSettings;
 
 pub(super) struct PageFiles;

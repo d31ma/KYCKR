@@ -17,12 +17,6 @@ where
             csharp::runtime(a, b, c, d, e, f)
         })
     }
-
-    fn runtime(module: &Module) -> String {
-        DetachedCsharp::runtime_with(module, &|a, b, c, d, e, f| {
-            csharp::runtime(a, b, c, d, e, f)
-        })
-    }
 }
 
 impl DetachedCsharpExt for DetachedCsharp {}

@@ -4,9 +4,6 @@ use std::path::{Component, Path};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::piece::Piece;
 
-pub(crate) use yckr_core::model_blocks::ModelBlocks;
-use yckr_core::model_blocks::model_block::ModelBlock;
-
 mod csharp;
 mod dart;
 mod go;

@@ -1,7 +1,6 @@
 use super::context_members::ContextMembers;
 use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
-use crate::behavior::HttpClientSourceExt;
 use crate::lua_source::LuaView;
 use std::path::Path;
 use yckr_core::http_client_source::HttpClientSource;

@@ -1,4 +1,3 @@
-use crate::annotation_rules::AnnotationRulesExt;
 use yckr_core::annotation_rule::AnnotationRules;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

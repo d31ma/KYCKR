@@ -20,8 +20,6 @@ pub(super) struct RustCrateBuild<'build> {
 }
 
 impl RustCrateBuild<'_> {
-    pub(super) const VENDOR_FOLDER: &'static str = "vendor/rust";
-    pub(super) const CACHE_FOLDER: &'static str = "rust-companion";
     const FAILURE_CODE: u16 = 1605;
     const PROJECT_FOLDER: &'static str = "rust-companion";
     const MANIFEST: &'static str = "Cargo.toml";

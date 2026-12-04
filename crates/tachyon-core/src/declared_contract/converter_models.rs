@@ -1,7 +1,6 @@
 use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
 use super::contract_member::ContractMember;
-use crate::behavior::HttpClientSourceExt;
 use serde_json::{Map, Value};
 use std::ops::Range;
 use std::path::Path;

@@ -1,7 +1,6 @@
 use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
 use super::contract_member::ContractMember;
-use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use yckr_core::http_client_source::HttpClientSource;
 

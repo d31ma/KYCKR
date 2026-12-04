@@ -11,7 +11,9 @@ use yckr_core::external_command::{ToolOutput, run as supervise_tool};
 use yckr_core::failure::diagnostic;
 use yckr_core::native_route_index::NativeRouteIndex;
 use yckr_core::native_tool_failure::native_tool_failure;
+#[cfg(test)]
 use yckr_core::quoted_string_escape::quoted_string_escape;
+#[cfg(test)]
 use yckr_core::xml_escape::xml_escape;
 
 pub(super) struct NativeHost;

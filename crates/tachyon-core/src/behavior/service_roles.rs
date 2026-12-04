@@ -3,7 +3,6 @@ use crate::annotation_rules::AnnotationRulesExt;
 use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 use yckr_core::behavior_input::Input;
-use yckr_core::behavior_marker::Marker;
 pub(crate) use yckr_core::service_roles::ServiceRoles;
 
 pub(crate) trait ServiceRolesExt

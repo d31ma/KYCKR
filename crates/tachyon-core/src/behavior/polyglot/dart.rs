@@ -1,11 +1,9 @@
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type};
-use crate::behavior::HttpClientSourceExt;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
 use yckr_core::call_style::CallStyle;
-use yckr_core::mapper;
 use yckr_core::polyglot::concrete_edit;
 use yckr_core::polyglot::{block, declared_fields, render};
 use yckr_core::sorted_json::SortedJson;

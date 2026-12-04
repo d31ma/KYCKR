@@ -30,28 +30,16 @@ pub(crate) use lua_style::LuaStyle;
 pub(crate) use lua_test_unit::LuaTestUnit;
 pub(crate) use lua_view::LuaView;
 pub(crate) use lua_yon::LuaYon;
-use yckr_core::lua_body_sanitizer::LuaBodySanitizer;
-pub(crate) use yckr_core::lua_lexer::LuaLexer;
-use yckr_core::lua_line::LuaLine;
 pub(crate) use yckr_core::lua_models::LuaModels;
 pub(crate) use yckr_core::lua_shadow::LuaShadow;
-use yckr_core::lua_shadow_writer::ShadowWriter;
+#[cfg(test)]
 use yckr_core::lua_types::LuaTypes;
-use yckr_core::lua_writer_mode::WriterMode;
-use yckr_core::shadow_lines::ShadowLines;
-
-use std::path::Path;
 
 pub(crate) struct LuaSource;
 
 impl LuaSource {
     pub(crate) const EXTENSION: &'static str = "lua";
     pub(crate) const RUNTIME: &'static str = "lua";
-    const SYNTAX: &'static str = "rb";
-
-    pub(crate) fn syntax(extension: &str) -> &str {
-        Self::syntax_of(extension)
-    }
 
     pub(crate) fn long_string(text: &str) -> String {
         let equals = "=".repeat(Self::closing_level(text));
@@ -63,12 +51,5 @@ impl LuaSource {
         (0..=text.len())
             .find(|level| !probe.contains(&format!("]{}]", "=".repeat(*level))))
             .unwrap_or_default()
-    }
-
-    fn syntax_of(extension: &str) -> &str {
-        if extension == yckr_core::lua_syntax::EXTENSION {
-            return "rb";
-        }
-        extension
     }
 }

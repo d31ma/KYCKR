@@ -189,13 +189,14 @@ impl GoWebBuild {
 #[cfg(test)]
 mod tests {
     use super::GoWebBuild;
+    use crate::KyckrCode;
     use crate::native::go_compiler::GoCompiler;
     use yckr_core::native_tool_failure::native_tool_failure;
 
     #[test]
     fn the_fallback_reason_keeps_the_tinygo_cause_from_a_later_line() {
         let failure = native_tool_failure(
-            1605,
+            KyckrCode::of(1605),
             "Native tool 'tinygo' failed with status exit status: 1: # services\nerror: could not open the cache directory /Users/someone/Library/Caches/tinygo: permission denied",
         );
         let reason = GoWebBuild::fallback_reason(GoCompiler::TINYGO, &failure);
@@ -208,7 +209,7 @@ mod tests {
     #[test]
     fn the_fallback_reason_bounds_a_long_cause_and_keeps_the_advice() {
         let detail = "x".repeat(10_000);
-        let failure = native_tool_failure(1605, &detail);
+        let failure = native_tool_failure(KyckrCode::of(1605), &detail);
         let reason = GoWebBuild::fallback_reason(GoCompiler::TINYGO, &failure);
         let cause_length = reason.matches('x').count();
         assert_eq!(cause_length, GoWebBuild::MAX_CAUSE_CHARACTERS);

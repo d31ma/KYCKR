@@ -2,9 +2,8 @@ use super::WebCompiler;
 use super::typescript_cache::TypeScriptCache;
 use crate::Failure;
 use crate::KyckrCode;
-use std::ffi::OsStr;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use yckr_core::external_command::{ToolError, ToolOutput, run as run_tool};
 use yckr_core::failure::diagnostic;
 

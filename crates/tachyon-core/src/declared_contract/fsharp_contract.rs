@@ -2,7 +2,6 @@ use super::contract_member::ContractMember;
 use super::contract_role::ContractRole;
 use super::fsharp_declaration::FsharpDeclaration;
 use super::fsharp_held_members::FsharpHeldMembers;
-use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 use yckr_core::http_client_source::HttpClientSource;
 

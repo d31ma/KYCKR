@@ -5,7 +5,6 @@ use serde_json::{Map, Value};
 use std::fmt::Write as _;
 use swift_client_answer::SwiftClientAnswer;
 use yckr_core::call_style::CallStyle;
-use yckr_core::mapper;
 use yckr_core::polyglot::concrete_edit;
 use yckr_core::polyglot::{block, declared_fields, render};
 use yckr_core::sorted_json::SortedJson;

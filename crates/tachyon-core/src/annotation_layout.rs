@@ -385,8 +385,6 @@ impl<'a> Input<'a> {
         Ok(blanked)
     }
 
-    const MAX_CAPTURED_SOURCE: usize = 16 * 1024 * 1024;
-
     fn new(path: &'a Path, source: &'a str) -> Self {
         let extension = path
             .extension()

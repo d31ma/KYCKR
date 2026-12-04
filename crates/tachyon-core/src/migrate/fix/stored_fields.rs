@@ -1,6 +1,6 @@
 use super::edits::TextEdit;
 use super::scan::SourceText;
-use crate::behavior::{SigilField, StoredState};
+use crate::behavior::SigilField;
 use std::path::Path;
 
 #[derive(Default)]

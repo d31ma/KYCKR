@@ -90,4 +90,5 @@ use cpp_yon_stores::CppYonStores;
 use cpp_yon_test_unit::CppYonTestUnit;
 use cpp_yon_topics::CppYonTopics;
 pub(crate) use cpp_yon_worker::CppYonWorker;
+#[cfg(test)]
 pub(crate) use yckr_core::cpp_yon_models::CppYonModels;

@@ -1,5 +1,5 @@
 #![allow(clippy::expect_used)]
-use super::{Prepared, prepare};
+use super::prepare;
 use crate::behavior::ServiceRolesExt;
 use serde_json::Value;
 use std::path::Path;

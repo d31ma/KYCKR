@@ -3,7 +3,6 @@ use crate::KyckrCode;
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
 use html5gum::{Token, Tokenizer};
-use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;

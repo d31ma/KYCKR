@@ -6,7 +6,6 @@ use super::contract_role::ContractRole;
 use super::crud_members::CrudMembers;
 use super::member_indent::MemberIndent;
 use crate::annotation_rules::Messages;
-use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use std::path::Path;
 use yckr_core::http_client_source::HttpClientSource;

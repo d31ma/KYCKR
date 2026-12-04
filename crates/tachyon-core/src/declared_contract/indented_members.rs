@@ -1,6 +1,5 @@
 use super::contract_member::ContractMember;
 use super::indented_syntax::IndentedSyntax;
-use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use yckr_core::http_client_source::HttpClientSource;
 

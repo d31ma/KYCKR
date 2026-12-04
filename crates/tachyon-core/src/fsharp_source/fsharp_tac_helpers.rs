@@ -1,4 +1,4 @@
-use super::{FsharpHelperOwnership, FsharpSource, FsharpView};
+use super::{FsharpHelperOwnership, FsharpView};
 use crate::Failure;
 use std::path::Path;
 

@@ -41,7 +41,6 @@ mod go_typed_exchange;
 mod java;
 pub(crate) use java::{JavaPageRuntime, JavaRuntimeSections};
 mod java_test_construction;
-pub(crate) use yckr_core::java_builtins::JavaBuiltins;
 mod kotlin;
 mod kotlin_test_construction;
 mod lua_behavior_method;
@@ -51,7 +50,6 @@ mod typed_test_construction;
 mod typed_test_fakes;
 pub(crate) use lua_behavior_method::LuaBehaviorMethod;
 pub(crate) use lua_behavior_plan::LuaBehaviorPlan;
-pub(crate) use yckr_core::kotlin_builtins::KotlinBuiltins;
 mod model_schema;
 pub(crate) use model_schema::ModelSchema;
 mod native_storage;
@@ -84,7 +82,6 @@ mod string_literal;
 mod swift;
 mod test_clients;
 mod typed_answer;
-pub(crate) use yckr_core::swift_platform::SwiftPlatform;
 
 pub(crate) use yckr_core::behavior_module::{Edit, Field, Method, Module, Parameter, Type};
 

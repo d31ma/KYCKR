@@ -1,4 +1,4 @@
-use super::{FsharpLexer, FsharpSource, SourceLine};
+use super::{FsharpLexer, SourceLine};
 use crate::Failure;
 use crate::KyckrCode;
 use std::path::Path;

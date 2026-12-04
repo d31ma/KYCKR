@@ -1,6 +1,5 @@
 use super::{CppFile, CppLifetime, CppMember};
 use crate::Failure;
-use crate::behavior::ServiceRolesExt;
 use std::collections::BTreeMap;
 use std::path::Path;
 

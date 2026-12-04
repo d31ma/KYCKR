@@ -1,5 +1,4 @@
 use super::{EventMethod, EventModule};
-use crate::annotation_rules::AnnotationRulesExt;
 use std::fmt::Write;
 use std::path::Path;
 use yckr_core::plan::{Plan, Scope};

@@ -1,6 +1,5 @@
 use super::command_probe::CommandProbe;
 use super::{Toolchain, ToolchainState};
-use crate::compiler::TypeScriptCompiler;
 use crate::handler::{RuntimeProbeResult, RuntimeProbeState};
 use std::fs;
 use std::path::{Path, PathBuf};

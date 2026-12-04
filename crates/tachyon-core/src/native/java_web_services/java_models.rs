@@ -6,7 +6,6 @@ use super::java_value_type::JavaValueType;
 use super::java_web_apis::JavaWebApis;
 use crate::Failure;
 use crate::KyckrCode;
-use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 
 pub(super) struct JavaModels {

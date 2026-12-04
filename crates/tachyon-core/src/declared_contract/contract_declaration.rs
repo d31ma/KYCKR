@@ -5,7 +5,6 @@ use super::indented_members::IndentedMembers;
 use super::marker_line::MarkerLine;
 use super::member_scanner::MemberScanner;
 use super::repository_base::RepositoryBase;
-use crate::behavior::HttpClientSourceExt;
 use serde_json::Value;
 use std::ops::Range;
 use yckr_core::http_client_source::HttpClientSource;

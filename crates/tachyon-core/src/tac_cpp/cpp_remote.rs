@@ -2,7 +2,6 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind, CppParameter, CppStreamRequest,
 };
 use crate::Failure;
-use crate::behavior::HttpClientSourceExt;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;

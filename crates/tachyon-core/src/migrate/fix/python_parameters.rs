@@ -1,6 +1,5 @@
 use super::edits::TextEdit;
 use super::scan::SourceText;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct PythonParameterEdits;
 

@@ -205,5 +205,3 @@ mod tests {
         assert_eq!(IosAppIcon::dictionary_keys("<plist/>"), "");
     }
 }
-
-use yckr_core::config_failure::config_failure;
