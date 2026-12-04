@@ -1,5 +1,4 @@
 use crate::Failure;
-use crate::KyckrCode;
 use std::collections::BTreeMap;
 use std::path::Path;
 use yckr_core::behavior_input::Input;

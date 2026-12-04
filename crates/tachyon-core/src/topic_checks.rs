@@ -2,7 +2,6 @@ use crate::Failure;
 use crate::KyckrCode;
 use crate::annotation_rules::AnnotationRulesExt;
 use std::path::Path;
-use yckr_core::annotation_rule::AnnotationRules;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::realm::Realm;
 use yckr_core::topics::Topics;

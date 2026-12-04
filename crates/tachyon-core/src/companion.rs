@@ -1,5 +1,4 @@
 use crate::Failure;
-use crate::KyckrCode;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use yckr_core::failure::{diagnostic, source_span};

@@ -105,6 +105,7 @@ pub use server::{
 pub use tool_restart::ToolRestart;
 pub use yckr_core::failure::Failure;
 pub use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};
+pub use yckr_core::native_companion::native_target_directory;
 pub use yckr_core::routing::{RouteMatch, match_route};
 pub use yckr_core::safety::{LocalHostName, ServerHost};
 pub use yckr_core::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
