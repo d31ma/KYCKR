@@ -409,7 +409,7 @@ Redis:
 - When a storage command of a Yon handler takes 1 second or more, the
   supervisor also writes one `handler.storage_slow` line (ADR 0128,
   amendment 4):
-  `{"call_ms":40,"collection":null,"datasource":"fylo","event":"handler.storage_slow","operation":"document.insert","request_id":"...","result":"ok","startup_ms":7100,"wait_ms":7200}`.
+  `{"call_ms":40,"collection":null,"datasource":"byckr","event":"handler.storage_slow","operation":"document.insert","request_id":"...","result":"ok","startup_ms":7100,"wait_ms":7200}`.
   - `wait_ms` is the time the call waited: for the FYLO process lock, for an
     old FYLO process to exit, for a busy root (`EROOTLOCKED`), and for
     start-up requests. `startup_ms` is the part of `wait_ms` spent in
