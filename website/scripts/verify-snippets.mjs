@@ -16,6 +16,7 @@ import { SharedModuleProbe } from './shared-module-probe.mjs'
 import { SnippetCache } from './snippet-cache.mjs'
 import { SnippetRequest } from './snippet-request.mjs'
 import { SnippetScope } from './snippet-scope.mjs'
+import { KyckrFormCheck } from './kyckr-form-check.mjs'
 import { SocketProbe } from './socket-probe.mjs'
 import { TacRubyWarmUp } from './tac-ruby-warm-up.mjs'
 import { PythonWebRuntime } from './python-web-runtime.mjs'
@@ -68,7 +69,7 @@ class SiteData {
 }
 
 class Progress {
-  static counts = { bundle: 0, browser: 0, http: 0, unit: 0, syntax: 0, types: 0, data: 0, skipped: 0, failed: 0 }
+  static counts = { bundle: 0, browser: 0, http: 0, unit: 0, syntax: 0, types: 0, data: 0, command: 0, skipped: 0, failed: 0 }
   static started = Date.now()
   static previousStepEnd = Progress.started
   /** @type {{label:string,kind:string,ms:number}[]} */
@@ -1702,7 +1703,7 @@ function printTimingSummary() {
 function printResult() {
   const counts = Progress.counts
   const status = counts.failed ? 'FAIL' : 'PASS'
-  console.log(`\n${status}: ${counts.bundle} bundles, ${counts.browser} browser probes, ${counts.http} HTTP method probes, ${counts.unit} test units, ${counts.syntax} syntax checks, ${counts.types} tsc projects, ${counts.data} JSON checks; ${counts.skipped} explicitly unexecuted examples; ${counts.failed} failures; ${Settings.cache.hits} steps passed before with the same inputs.`)
+  console.log(`\n${status}: ${counts.bundle} bundles, ${counts.browser} browser probes, ${counts.http} HTTP method probes, ${counts.unit} test units, ${counts.syntax} syntax checks, ${counts.types} tsc projects, ${counts.data} JSON checks, ${counts.command} KYCKR forms; ${counts.skipped} explicitly unexecuted examples; ${counts.failed} failures; ${Settings.cache.hits} steps passed before with the same inputs.`)
   process.exitCode = counts.failed ? 1 : 0
 }
 
@@ -1844,6 +1845,14 @@ async function verifyTypeChecks() {
   await runInParallel(projects.map(project => () => typeCheckProject(project, scaffolds.get(project.extension) ?? [])))
 }
 
+async function verifyKyckrForms() {
+  console.log('== yckr --k forms: every backend command line of the docs must name a subcommand and flags that KYCKR_BIN knows')
+  const report = await KyckrFormCheck.run(SiteContent.contentFolder, process.env.KYCKR_BIN)
+  Progress.counts.command += report.checked - report.failures.length
+  for (const line of report.unmatched) console.log(`  not a form: ${line.file}:${line.line}`)
+  for (const failure of report.failures) fail(`commands / ${failure.file}:${failure.line}`, new Error(failure.reason))
+}
+
 /**
  * @param {string} scope
  * @param {string} suite
@@ -1868,6 +1877,7 @@ async function main() {
   if (runsSingleCheck(scope, 'ruby')) await verifyRubySyntax()
   if (runsSingleCheck(scope, 'python')) await verifyPythonSyntax()
   if (scope === 'all' || scope === 'tsc') await verifyTypeChecks()
+  if (scope === 'commands') await verifyKyckrForms()
   if (scope === 'all' || scope === 'features') await verifyFeatureSnippets()
   if (scope === 'all' || scope === 'languages') await verifyLanguageSnippets()
   if (['all', 'guides', 'configuration', 'layout', 'annotations'].includes(scope)) await verifyGuideSnippets()

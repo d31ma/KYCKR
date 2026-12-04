@@ -18,6 +18,10 @@ describe('verify-snippets picks the suite that the filters name', () => {
     expect(SnippetScope.choose({ suite: 'tsc', feature: 'iteration' })).toBe('tsc')
   })
 
+  test('the commands suite runs only the command examples', () => {
+    expect(SnippetScope.choose({ suite: 'commands' })).toBe('commands')
+  })
+
   test('an unknown suite is refused', () => {
     expect(() => SnippetScope.choose({ suite: 'everything' })).toThrow('Use --suite=all|features')
   })

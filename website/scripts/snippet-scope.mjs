@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 /** @typedef {{suite?:string,feature?:string,section?:string}} ScopeOptions */
 
 export class SnippetScope {
-  static suites = ['all', 'features', 'languages', 'guides', 'configuration', 'layout', 'annotations', 'gofmt', 'ruby', 'python', 'tsc']
+  static suites = ['all', 'features', 'languages', 'guides', 'configuration', 'layout', 'annotations', 'gofmt', 'ruby', 'python', 'tsc', 'commands']
 
   /**
    * @param {ScopeOptions} options
