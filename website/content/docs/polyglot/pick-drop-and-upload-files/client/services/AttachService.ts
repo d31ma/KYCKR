@@ -3,7 +3,7 @@ export default class AttachService {
   @Needs
   files!: TacFiles;
 
-  selected = '';
+  private selected = '';
   name = '';
   digest = '';
   status = '';

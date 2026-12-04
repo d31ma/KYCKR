@@ -8,7 +8,7 @@ type OrderService struct {
 }
 
 func (service *OrderService) Send() error {
-	_, err := service.orderClient.Send(OrderInput{Name: "", Level: 12})
+	_, err := service.orderClient.Send(map[string]any{"name": "", "level": 12})
 	var problem Problem
 	BehaviorErrorBody(err, &problem)
 	service.Status = BehaviorErrorStatus(err)

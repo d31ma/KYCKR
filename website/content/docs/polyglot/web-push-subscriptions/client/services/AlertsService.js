@@ -1,6 +1,6 @@
 @Service
 export default class AlertsService {
-  static serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
+  static _serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
   /** @type {TacPush} */
   @Needs
   push;
@@ -8,7 +8,7 @@ export default class AlertsService {
   problem = '';
 
   turnOn() {
-    this.push.subscribe(AlertsService.serverKey);
+    this.push.subscribe(AlertsService._serverKey);
   }
 
   turnOff() {

@@ -4,7 +4,7 @@ export default class AttachService {
   @Needs
   files;
 
-  selected = '';
+  _selected = '';
   name = '';
   digest = '';
   status = '';
@@ -15,7 +15,7 @@ export default class AttachService {
   }
 
   upload() {
-    this.files.upload(this.selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream');
+    this.files.upload(this._selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream');
   }
 
   /** @param {FilePicked} picked */
@@ -23,7 +23,7 @@ export default class AttachService {
   picked(picked) {
     this.name = `${picked.name}, ${picked.size} bytes`;
     this.digest = picked.sha256;
-    this.selected = picked.id;
+    this._selected = picked.id;
   }
 
   /** @param {UploadFinished} finished */

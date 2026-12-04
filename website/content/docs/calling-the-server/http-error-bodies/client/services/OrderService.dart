@@ -7,13 +7,24 @@ class OrderService {
   int mistakes = 0;
 
   Future<void> send() async {
+    await _attempt();
+  }
+
+  Future<void> _attempt() async {
     try {
       await orderClient.send({'name': '', 'level': 12});
     } on BehaviorError catch (error) {
-      final problem = BehaviorErrors.body(error, tachyonReadModelProblem);
-      status = BehaviorErrors.status(error);
-      title = problem?.title ?? '';
-      mistakes = problem?.errors.length ?? 0;
+      _record(error);
     }
   }
+
+  void _record(BehaviorError error) {
+    status = BehaviorErrors.status(error);
+    title = _titleOf(error);
+    mistakes = _mistakesOf(error);
+  }
+
+  String _titleOf(BehaviorError error) => BehaviorErrors.body(error, tachyonReadModelProblem)?.title ?? '';
+
+  int _mistakesOf(BehaviorError error) => BehaviorErrors.body(error, tachyonReadModelProblem)?.errors.length ?? 0;
 }

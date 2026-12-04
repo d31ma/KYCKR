@@ -2,7 +2,7 @@
 class AttachService {
   @Needs()
   final Files files;
-  String selected = '';
+  String _selected = '';
   String name = '';
   String digest = '';
   String status = '';
@@ -10,14 +10,14 @@ class AttachService {
 
   void choose() => files.pick('.pdf,image/*', false);
 
-  void upload() => files.upload(selected, 'PUT', 'https://uploads.example.com/inbox',
+  void upload() => files.upload(_selected, 'PUT', 'https://uploads.example.com/inbox',
       'content-type: application/octet-stream');
 
   @OnEvent
   void picked(FilePicked picked) {
     name = '${picked.name}, ${picked.size} bytes';
     digest = picked.sha256;
-    selected = picked.id;
+    _selected = picked.id;
   }
 
   @OnEvent

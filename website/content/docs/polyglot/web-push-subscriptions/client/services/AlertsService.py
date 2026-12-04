@@ -2,18 +2,24 @@ from typing import Annotated, ClassVar
 
 @service
 class AlertsService:
-    SERVER_KEY: ClassVar[str] = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'
+    _SERVER_KEY: ClassVar[str] = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'
     push: Annotated[Push, needs]
     endpoint: str = ''
     problem: str = ''
 
     def turn_on(self) -> None:
+        self._subscribe()
+
+    def turn_off(self) -> None:
+        self._unsubscribe()
+
+    def _subscribe(self) -> None:
         try:
-            self.push.subscribe(self.SERVER_KEY)
+            self.push.subscribe(self._SERVER_KEY)
         except RuntimeError as refusal:
             self.problem = str(refusal)
 
-    def turn_off(self) -> None:
+    def _unsubscribe(self) -> None:
         try:
             self.push.unsubscribe()
         except RuntimeError as refusal:

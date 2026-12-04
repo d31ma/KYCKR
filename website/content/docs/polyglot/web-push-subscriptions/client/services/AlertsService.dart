@@ -1,12 +1,12 @@
 @Service
 class AlertsService {
-  static const serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
+  static const _serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
   @Needs()
   final Push push;
   String endpoint = '';
   String problem = '';
 
-  void turnOn() => _keepProblem(() => push.subscribe(serverKey));
+  void turnOn() => _keepProblem(() => push.subscribe(_serverKey));
 
   void turnOff() => _keepProblem(() => push.unsubscribe());
 

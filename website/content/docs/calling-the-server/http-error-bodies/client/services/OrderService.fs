@@ -10,20 +10,22 @@ type OrderService() =
     member val Title : string = "" with get, set
     member val Mistakes : int = 0 with get, set
 
-    member this.Send() : Task<unit> =
+    member this.Send() : Task =
         task {
-            let! failure = this.Failure(BehaviorJSON.Parse("{\"name\":\"\",\"level\":12}"))
-            let problem = TacMappingModels.errorBodyProblem failure
-            this.Status <- failure.Status
-            this.Title <- problem |> Option.map (fun found -> found.Title) |> Option.defaultValue ""
-            this.Mistakes <- problem |> Option.map (fun found -> found.Errors.Length) |> Option.defaultValue 0
+            do! this.Attempt()
         }
 
-    member private this.Failure(order) : Task<BehaviorError> =
+    member private this.Attempt() : Task =
         task {
             try
-                let! _ = this.OrderClient.send(order)
-                return BehaviorError("none")
+                let! _ = this.OrderClient.send(BehaviorJSON.Parse("{\"name\":\"\",\"level\":12}"))
+                this.Record(BehaviorError("none"))
             with :? BehaviorError as error ->
-                return error
+                this.Record(error)
         }
+
+    member private this.Record(failure: BehaviorError) : unit =
+        let problem = TacMappingModels.errorBodyProblem failure
+        this.Status <- failure.Status
+        this.Title <- problem |> Option.map (fun found -> found.Title) |> Option.defaultValue ""
+        this.Mistakes <- problem |> Option.map (fun found -> found.Errors.Length) |> Option.defaultValue 0

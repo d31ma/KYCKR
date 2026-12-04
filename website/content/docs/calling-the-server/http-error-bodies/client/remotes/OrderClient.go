@@ -3,6 +3,6 @@ type OrderClient interface {
 	// @PostRequest("/orders")
 	Send(
 		// @RequestBody
-		order OrderInput,
+		order BehaviorValue,
 	) (OrderInput, error)
 }
