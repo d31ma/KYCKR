@@ -36,8 +36,20 @@ describe('the scan finds the yckr --k forms of the docs', () => {
     }
   })
 
-  test('a line with yckr --kw before --k still gives the backend subcommand', () => {
-    expect(KyckrFormScan.parse('yckr --kw --k test --coverage')).toEqual({ subcommand: 'test', flags: ['--coverage'] })
+  test('a combined yckr --kw --k line is a launcher form, not checked here', () => {
+    expect(KyckrFormScan.parse('yckr --kw --k test --coverage')).toBeUndefined()
+  })
+
+  test('only the flags right after the form count, not the words of the prose after it', () => {
+    expect(KyckrFormScan.parse('yckr --k test --coverage fails on the same report')).toEqual({ subcommand: 'test', flags: ['--coverage'] })
+  })
+
+  test('a second plain word is the nested subcommand of the form', () => {
+    expect(KyckrFormScan.parse('yckr --k handler invoke --route /x --method GET')).toEqual({ subcommand: 'handler', nested: 'invoke', flags: ['--route', '--method'] })
+  })
+
+  test('a path argument does not stop the flags after it', () => {
+    expect(KyckrFormScan.parse('yckr --k serve ./project --port 8080')).toEqual({ subcommand: 'serve', flags: ['--port'] })
   })
 
   test('a frontend-only yckr --kw line is not a backend form', () => {
@@ -83,6 +95,18 @@ describe('the check confirms each form against the built engine help', () => {
       expect(readFileSync(calls, 'utf8').trim()).toBe('help serve')
     } finally {
       delete process.env.KYCKR_CALLS
+      rmSync(folder, { recursive: true, force: true })
+    }
+  })
+
+  test('a nested form asks the help of the nested subcommand for its flags', async () => {
+    const engine = engineFolder(`if (process.argv[2] === 'help' && process.argv.length === 4) console.log('handler help\\n  invoke  Invoke one')
+if (process.argv[2] === 'help' && process.argv[3] === 'handler' && process.argv[4] === 'invoke') console.log('--route <ROUTE> --method <METHOD>')`)
+    const folder = contentFolder({ 'docs/a/example.sh': 'yckr --k handler invoke --route /x\n' })
+    try {
+      const report = await KyckrFormCheck.run(folder, engine)
+      expect(report.failures).toEqual([])
+    } finally {
       rmSync(folder, { recursive: true, force: true })
     }
   })
