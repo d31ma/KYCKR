@@ -151,6 +151,7 @@ class WritesController:
         if let Some(profile) = profile {
             command.env("YON_PROFILE", profile);
         }
+        command.env("FYLO_ALLOW_SYSTEM_DISK", "1");
         WindowsEgress::proxied_where_unconfinable(&mut command);
         let mut server = command.spawn().expect("ty start");
         let origin = Self::origin(server.stdout.take().expect("stdout"));
