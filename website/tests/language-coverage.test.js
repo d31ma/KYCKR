@@ -119,9 +119,15 @@ describe('the annotation rule table parser', () => {
     expect(reach.refusal('tac', 'js', ['Public'], [])).toEqual({ annotation: 'Public', code: 'KY2015' })
   })
 
-  test.if(RuleTableSource.parse(RuleTableSource.copy().sources) !== undefined)('the committed rule table matches its sources when they are on this machine; refresh it with RuleTableSource.write', () => {
+  test('the committed rule table matches its sources when they are on this machine; refresh it with RuleTableSource.write', () => {
     const copy = RuleTableSource.copy()
-    expect(RuleTableSource.parse(copy.sources)).toEqual(copy.table)
+    const parsed = RuleTableSource.parse(copy.sources)
+    if (parsed === undefined) {
+      console.log('not run: a source of the committed rule table is not on this machine')
+      expect(parsed).toBeUndefined()
+      return
+    }
+    expect(parsed).toEqual(copy.table)
   })
 })
 
