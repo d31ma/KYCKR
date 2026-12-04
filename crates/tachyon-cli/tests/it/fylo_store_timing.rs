@@ -59,7 +59,7 @@ class WritesController:
             r#"{ "server": { "host": "127.0.0.1" } }"#,
         );
         let environment = format!(
-            "YON_DATASOURCE_DRIVER=fylo\nYON_DATASOURCE_URL={}\n",
+            "YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL={}\n",
             project.root_url()
         );
         project.write(".env", &environment);
