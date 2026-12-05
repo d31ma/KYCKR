@@ -11,7 +11,7 @@ Topic log subscriptions have these controls:
 
 - They follow the access rule of the topic's server model (`@Public`,
   `@SignedIn` or `@Allow(Role)`, ADR 0061 amended 2026-10-31). A server
-  topic without a rule fails the build (`KY1322`). The server runs the same
+  topic without a rule fails the build (`YC1322`; `KY1322` for a C++ model). The server runs the same
   `RouteGuard` as for a route before it opens a topic: 401 without an
   identity, 403 without one of the roles, 500 when the identity provider
   fails. A refused caller reads no log line and takes no subscriber slot.
@@ -298,7 +298,7 @@ separate cybersecurity review for this reconciliation.
   address answers only a request whose `Host` name is a localhost name
   (`localhost` or a name under `.localhost`), an IP address, the host of
   `tac.origin`, or a name in `server.hosts`; any other name gets `403` with
-  `TY1366`, and a `Host` that cannot be read gets `400` (ADR 0094). This
+  `KY1366`, and a `Host` that cannot be read gets `400` (ADR 0094). This
   closes DNS rebinding: a page on an attacker's name that re-points the name
   to `127.0.0.1` sends its own name as `Host`, so it cannot read pages, call
   Yon routes, open the hot-update stream or upgrade a WebSocket. The check

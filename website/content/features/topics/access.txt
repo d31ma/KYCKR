@@ -24,7 +24,8 @@ What the server answers
 
 Build errors
 
-  KY1322   a server Topic without an access marker, an unknown role, or
-           two languages that write different rules for one topic
+  YC1322   a server Topic without an access marker (KY1322 for a C++ model)
+  KY1322   an unknown role, or two languages that write different rules
+           for one topic
   KY1323   SignedIn or Allow without an identity provider
-  KY1308   an access marker on a client topic model
+  YC1308   an access marker on a client topic model

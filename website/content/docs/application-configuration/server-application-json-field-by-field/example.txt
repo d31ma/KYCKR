@@ -8,7 +8,7 @@ server.hosts
   Extra names that a loopback server answers, such as
   ["preview.example.com", "*.tunnel.example"]: names without
   scheme, port or path. Localhost names, IP addresses and the
-  tac.origin host always work; other names get 403 (TY1366).
+  tac.origin host always work; other names get 403 (KY1366).
 
 server.origins
   App origins that may call Yon from another origin with CORS,

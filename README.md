@@ -253,13 +253,13 @@ the optional style.
   class in `client/shared/utils/` (Tac) or `server/utils/` (Yon) (ADR 0064).
 - Dependencies point down: a loop of classes that need each other, a store
   that needs a service, or any class that needs a controller fails with
-  `TY1327` (ADR 0069).
+  `KY1327` (ADR 0069).
 - Names are plain English: a clipped word such as `usr` or `cfg` fails with
-  `TY1328`, and the help names the whole word.
+  `KY1328`, and the help names the whole word.
 - A method takes at most 4 parameters and a class needs at most 5 other
-  classes (`TY1329`).
+  classes (`KY1329`).
 - A text or number written twice, or a number in a condition, needs a name:
-  a class constant (`TY1330`).
+  a class constant (`KY1330`).
 
 For example, the page `client/pages/tac.html` combines two components:
 

@@ -429,7 +429,7 @@ describe('language coverage', () => {
       expect(code).not.toMatch(/\bfetch\s*\(/)
     }
     const worker = Found.required(features.find(feature => feature.id === 'fetch-cache'))
-    expect(worker.summary).toContain('KY1361')
+    expect(worker.summary).toContain('YC1361')
     expect(worker.summary).toContain('public read')
     for (const extension of ['js', 'ts']) {
       const client = Found.required(worker.files.find(file => file.name === `client/remotes/ProductsClient.${extension}`))
@@ -885,7 +885,7 @@ describe('documentation structure', () => {
   test('the error code index gives each code one row, and an unknown tag its own code', async () => {
     const docs = await SiteData.docs()
     const rows = docs.topics['error-codes'].sections.flatMap((section) => section.body.split('\n'))
-    const codes = rows.flatMap((row) => [...row.matchAll(/^\| `((?:KY|TY)\d{4})` \|/g)].map((match) => match[1]))
+    const codes = rows.flatMap((row) => [...row.matchAll(/^\| `((?:KY|YC|TY)\d{4})` \|/g)].map((match) => match[1]))
     expect(codes.length).toBeGreaterThan(100)
     expect(new Set(codes).size).toBe(codes.length)
     const notEmpty = Found.required(rows.find((row) => row.startsWith('| `KY1402`')))

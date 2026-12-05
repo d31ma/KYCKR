@@ -216,7 +216,7 @@ Rules for every declaration:
   not supported.
 - Object arguments are strict JSON literals with quoted keys. They are not
   evaluated JavaScript expressions.
-- Invalid declarations fail before execution with `KY1308`.
+- Invalid declarations fail before execution with `YC1308`.
 - Every annotation checks what it is written on (ADR 0056). One rule table,
   `crates/tachyon-core/src/annotation_rules.rs`, says for each annotation
   whether it goes on a class, a method, a field or a parameter, whether it
@@ -270,7 +270,7 @@ These restrictions fail before any adapter runs.
 | `@Query({"operation":"find","where":[{"field":"status","operator":"eq","argument":0}],"orderBy":[]})` | Turns an empty method into an authorized, structured query to the entity adapter. Never SQL text. A `find` reads its page request from the parameter marked `@PageDefaults`. |
 | `@HTTPClient({"adapter":"catalog","path":"/products"})` with `@GetRequest` | Declares an outgoing call through the selected HTTP adapter. It does not register a Yon route. `GetRequest`, `PostRequest`, `PutRequest`, `PatchRequest` and `DeleteRequest` select the verb and optional method path. `PathVariable`, `RequestParam`, `RequestHeader` and `RequestBody` select argument values. An `HTTPClient` is a contract with no implementation, like a Spring `@HttpExchange` interface: declare it in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). A class form where the language has a contract form, a method body, a field, a constructor, a method without a request annotation, or another role on the same class fails with `KY1308`. `ty migrate fix --write` rewrites a class client. `{"setup":"CatalogSetup"}` names the Setup whose adapters send the requests; the default is the client name with `Setup` instead of `Client`. `{"origin":"realtime"}` sends every request, stream and socket of the client to that named origin from `tac.yon.origins` in `client/manifest.json`, instead of the page's origin or `tac.yon.origin`; a name that the manifest does not declare stops the build (`KY1308`). GET requests cannot have a body. See ADR 0048 and ADR 0123. |
 | `@StreamRequest("/ticks")` on an `@HTTPClient` method in JavaScript, TypeScript, Go, Ruby, Rust, Dart, Swift, Kotlin, Java, C#, Lua, Python, F# or C++ | Tac keeps a stream of server-sent events open at the path: it opens it when a component or service first uses the client, reconnects with a growing wait (by default 1, 2, 4, 8 and 16 seconds, then it stops; see the reconnect policy below), reconnects after 60 seconds without a message, and closes it with its owner or when the server sends `end`. The method takes one parameter whose model type describes each message. A message that does not fit the model is dropped. Tac passes each message to the method and then publishes it as that model's event, so an `@OnEvent` listener in any Tac language receives it. It pairs with `@StreamRoute` on the server. In Go the method is part of the client interface (`Receive(tick Tick)`), the page holds the stream for the Go service that keeps the client in a `// @Needs` field, and the service receives each message with `// @OnEvent`. In Ruby the method is an empty `def receive(tick)` with `# @param tick [Tick]`, the page holds the stream for the Ruby service that keeps the client in a `#[Needs]` field, and that service receives each message with `#[OnEvent]`. In Rust it is a trait method (`fn receive(&self, tick: Tick);`), held by the page for the Rust service that keeps the client in a `#[Needs]` field, which receives each message with `#[OnEvent]`. In Dart it is a method of the `abstract interface class` client (`void receive(Tick tick);`), held by the page for the Dart service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. In Swift it is part of the client protocol (`func receive(_ tick: Tick)`), held by the page for the Swift web service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. C# works the same way as Go: `void Receive(Models.Tick tick);` in the interface, a `[Needs]` field in a browser C# service and `[OnEvent]` to receive. F# is the same as C#: `abstract Receive: Tick -> unit` in the client type, a `[<Needs>]` property in a browser F# service and `[<OnEvent>]` to receive. In Lua the method is an empty `function TicksClient:receive(tick)` with `---@param tick Tick` and `-- @StreamRequest`, held by the page for the Lua service that keeps the client in a typed `-- @Needs` field, which receives each message with `-- @OnEvent`. In Python it is a method of the `Protocol` client (`def receive(self, tick: Tick) -> None: ...`), held by the page for the Python service that keeps the client in a `Needs` field, which receives each message with `@on_event`. In Java it is a bodiless method of the client interface (`@StreamRequest void receive(Tick tick);`), held by the page for the Java web service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. In C++ it is a bodiless `[[StreamRequest]] void receive(const Tick& tick);` in the `[[HTTPClient]]` class, held by the page for the C++ service that keeps the client in a `[[Needs]]` field, which receives each message with `[[OnEvent]]`. See ADR 0054, ADR 0058, ADR 0083, ADR 0085, ADR 0090 and ADR 0099. |
-| `@Topic` on a model in a models folder | Makes the model a topic (ADR 0061). `publishEvent(model)` of a Topic model also appends the value to `data/topics/<kebab-name>.jsonl` (the folder is `topics.directory` in `server/application.json`), and the server calls each `@OnEvent` listener of that model in the other Yon files and languages once; the publishing request's own listeners are not called again. A Tac `@OnEvent` listener for a Topic model opens `/.tachyon/topics/<kebab-name>` by itself. Spelled `@topic` in Python, `#[Topic]` in Rust, PHP and Ruby, `[Topic]` in C#, `// @Topic` in Go, `struct [[Topic]] OrderPlaced` in C++, `/** @Topic */` in TypeScript and ` * @Topic` in a JavaScript `@typedef` block. Refused outside a models folder and when no model follows it. A server Topic model also says who may read its stream with `@Public`, `@SignedIn` or `@Allow(Role)` next to `@Topic`, or the build stops with `KY1322` (ADR 0061). |
+| `@Topic` on a model in a models folder | Makes the model a topic (ADR 0061). `publishEvent(model)` of a Topic model also appends the value to `data/topics/<kebab-name>.jsonl` (the folder is `topics.directory` in `server/application.json`), and the server calls each `@OnEvent` listener of that model in the other Yon files and languages once; the publishing request's own listeners are not called again. A Tac `@OnEvent` listener for a Topic model opens `/.tachyon/topics/<kebab-name>` by itself. Spelled `@topic` in Python, `#[Topic]` in Rust, PHP and Ruby, `[Topic]` in C#, `// @Topic` in Go, `struct [[Topic]] OrderPlaced` in C++, `/** @Topic */` in TypeScript and ` * @Topic` in a JavaScript `@typedef` block. Refused outside a models folder and when no model follows it. A server Topic model also says who may read its stream with `@Public`, `@SignedIn` or `@Allow(Role)` next to `@Topic`, or the build stops with `YC1322`, or `KY1322` for a C++ model (ADR 0061). |
 | `@SocketRequest({"path":"/chat","reconnect":{"maxTries":0,"delayMs":1000,"maxDelayMs":30000,"jitterMs":1000}})`, and the same object on `@StreamRequest`, in every language above | Sets how the page reconnects. `maxTries` is 0 (no limit) to 100, default 5; `delayMs` 100 to 60000, default 1000; `maxDelayMs` 100 to 600000, default 16000, not below `delayMs`; `jitterMs` 0 to 60000, default 0, or 1000 when `maxTries` is 0, and above 0 when `maxTries` is 0. The wait before try `n` is `min(maxDelayMs, delayMs * 2^n)` plus 0 to `jitterMs`. The count restarts when the connection opens or a message arrives. While the browser is offline the page does not count tries; when it is online again or the page is shown again, a connection that the server did not end opens at once. Any other key or value stops the build. See ADR 0123. |
 | `@StreamRequest({"path":"/state","event":"state"})` in every language above | The stream reads only messages of that server-sent event type (the text after `event:`), and no unnamed messages; without `event` it reads only unnamed messages. A name starts with a letter and has at most 64 letters, digits, dots, dashes and underscores; `message`, `end`, `error` and `heartbeat` are refused. `@SocketRequest` takes no `event`. Comment lines (`: ping`) never reach the page, because the browser drops them, so they do not keep a quiet stream open: send `event: heartbeat` with a `data:` line (it may be empty) at least every 30 seconds instead. A heartbeat counts as a message for the 60-second rule and reaches no method. To send two kinds of message, use one wrapper model with a kind field, or two `@StreamRequest` methods with different `event` names. See ADR 0058, amendment of 2026-11-14. |
 | `@StreamRequest({"path":"/stats/{window}","query":"StatsWindow"})` in every language above | A typed event sets the stream's parameters. The stream waits until a `StatsWindow` event is published on the page (by any service, in any Tac language), or opens at once when one was published with retain. Each value fills each `{name}` part of the path with the field of that name and sends the other fields after `?` (a `null` field is left out); a value that changes the address closes the old stream and opens the new one. Fields must be text, numbers or booleans. A path with a `{name}` part needs `query`; `@SocketRequest` takes no `query`. A stream without `query` opens at once, as before. See ADR 0058, amendment of 2026-11-14. |
@@ -678,7 +678,8 @@ constructor parameter `(tax: TaxDelegate)` as `let tax = new TaxDelegate()`, and
 `[<Needs>] member val Tax : TaxDelegate = Unchecked.defaultof<TaxDelegate> with get, set`
 as `member val private Tax : TaxDelegate = new TaxDelegate() with get, set`. A C#
 or F# Delegate may still be built with `new` by its caller, and it takes no
-NeedsAll, Lifetime, OnStart, OnStop or OnEvent (`KY1308`).
+NeedsAll, Lifetime, OnStart, OnStop or OnEvent (`YC1308` in C#, `KY1308` in
+F#).
 
 **Transaction limits.** A transaction is bounded on both sides:
 
@@ -1099,7 +1100,7 @@ instead of `Store`. The partition is the store name in lowerCamel case without
   with `KY2015` and names `server/setups/ProductSetup.hpp`. A Tac C++ Store
   of the built-in `"indexeddb"` adapter needs no Setup; for another adapter,
   Tachyon opens its context from `client/setups/ProductSetup.hpp`, and a
-  missing Setup fails with `KY1371`.
+  missing Setup fails with `YC1371`.
 - A Yon Lua store is a class table marked `-- @Store(ProductEntity, {...})`
   whose methods have empty bodies. Tachyon adds the provider role and an
   `-- @OnStart` method that opens its context, so a typed `-- @Needs` field
@@ -1463,7 +1464,7 @@ Python, Ruby, PHP, Java, Groovy, Kotlin, C#, F#, Dart, Go, Rust, C++ and Lua):
   header and the ID in the server log.
 
 The language runner reports the broken rules to the server with the handler
-protocol error code `TY2205` and its `violations` member. The server builds
+protocol error code `KY2205` and its `violations` member. The server builds
 the answer.
 
 To application code, the error from a Check parameter is still a validation
@@ -1612,7 +1613,7 @@ The build checks every target and fails with `KY1312` when:
 - the target class declares a Gateway itself;
 - a command file is not a regular file under `server/helpers/`.
 
-A misused annotation fails with `KY1308`: in Tac, on an HTTP verb method, on
+A misused annotation fails with `YC1308`: in Tac, on an HTTP verb method, on
 a method with a body, together with another method annotation, or with a
 configuration that is not exactly one of the two target forms. An authored
 file under `server/gateways/` fails with `KY1310`. A missing command program
@@ -1951,7 +1952,7 @@ parameter marker leads its declaration: `[[Needs]] OrderStore& orders;`,
 `Task<Order> find([[RequestParam]] int page);`. Several markers may share
 one `[[A, B(1)]]`. Lowercase spellings such as `[[service]]`, a namespace
 such as `[[tachyon::Service]]` and unknown PascalCase names fail with
-`KY1371`; standard attributes such as `[[nodiscard]]` and vendor attributes
+`YC1371`; standard attributes such as `[[nodiscard]]` and vendor attributes
 such as `[[gnu::cold]]` pass through. Tachyon removes its markers before
 `em++` compiles, so no line number changes. In Yon, C++ has route
 controllers since the

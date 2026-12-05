@@ -207,7 +207,7 @@ Rules and limits:
 - `replay` is false by default, and so is retention.
 - A listener takes exactly one payload parameter.
 
-The compiler rejects these with `KY1308` before execution:
+The compiler rejects these with `YC1308` before execution:
 
 - unknown option keys, and the removed `event` and `events` keys;
 - a parameter whose type is not a model;
@@ -437,7 +437,7 @@ A model marked `@Topic` works like a Spring Cloud Bus remote event
 - A server Topic model says who may read its stream with `@Public`,
   `@SignedIn` or `@Allow(Role)` next to `@Topic`, as a controller does
   (ADR 0061, amended 2026-10-31). A server topic without a rule stops the
-  build with `KY1322`. The server answers 404 for a topic that no server
+  build with `YC1322` (`KY1322` for a C++ model). The server answers 404 for a topic that no server
   model declares and 401 or 403 before it opens a guarded one. A page's
   stream carries the page's cookies; a client model takes no access marker.
   One client address holds at most 16 open topic streams.

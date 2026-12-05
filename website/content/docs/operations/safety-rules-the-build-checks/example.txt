@@ -4,9 +4,9 @@ Safety rules that stop the build (ADR 0068)
   KY1322   a route does not say who may call it         @Public, @SignedIn or @Allow(Role)
   KY1323   @SignedIn or @Allow has no identity          one @IdentityProvider class
            provider, or there are two
-  KY1324   the code, a template or public settings      put the value in .env as YON_<NAME>
+  YC1324   the code, a template or public settings      put the value in .env as YON_<NAME>
            hold a password, token or key                and read it through the settings
-  KY1325   code runs text as code (eval, exec,          call the code directly; pass values
+  YC1325   code runs text as code (eval, exec,          call the code directly; pass values
            new Function ...) or joins values into       as query parameters:
            query text                                   query("... WHERE name = $1", [name])
   KY1326   code sends a request to a host that is not   list the host:

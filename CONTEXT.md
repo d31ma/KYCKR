@@ -170,6 +170,10 @@ The rewrite never imports private code from the legacy implementation.
   have limits.
 - Tachyon never starts a handler process through a shell.
 - Public schemas and diagnostic codes are contracts. Each has its own version.
+- A diagnostic code starts with the prefix of the code that raises it: `KY`
+  for KYCKR's own checks, and `YC` for checks in yckr-core, the shared core
+  that KYCKR builds on (YCKR ADR 0001). One number can name different
+  problems under the two prefixes, so a code is always read with its prefix.
 - Cross-compilation proves only that the code builds.
 - No platform or feature is called supported until its evidence is published.
 

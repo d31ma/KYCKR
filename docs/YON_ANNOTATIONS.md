@@ -269,7 +269,7 @@ C++ Tac rules: synchronous instance methods with a body, and
 `[[CacheSettings]]` on the class. A class whose methods carry `[[Cached]]`,
 `[[UpdateCache]]`, `[[ClearCache]]` or `[[AllOrNothing]]` keeps its adapters
 in a `BehaviorContext behaviors;` field and opens it from a Setup; without the
-field the build fails with `KY1371`. `[[Retry]]`, `[[MaxAtOnce]]` and
+field the build fails with `YC1371`. `[[Retry]]`, `[[MaxAtOnce]]` and
 `[[PageDefaults]]` need no context:
 
 ```cpp
@@ -594,7 +594,8 @@ A `@Topic` model in `server/` says who may read its stream
 `@Topic` in the spelling of its language (ADR 0061): for example `@public`
 in Python, `// @SignedIn` in Go, `/** @Allow(Admin) */` in TypeScript,
 `[<Public>]` in F# and `struct [[Topic]] [[SignedIn]] OrderPlaced` in C++.
-A server topic without a rule stops the build with `KY1322`, and every
+A server topic without a rule stops the build with `YC1322` (`KY1322` for a
+C++ model), and every
 language that declares one topic writes the same rule. The server answers
 404 for a topic that no server model declares, and runs the identity
 provider before it opens a `@SignedIn` or `@Allow` topic. An `OPTIONS`

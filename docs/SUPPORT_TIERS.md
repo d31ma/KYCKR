@@ -2681,7 +2681,7 @@ every warm runner now writes one `{"protocol_version":2,"kind":"ready"}`
 frame before it reads its first request; the supervisor waits for it within
 the request's deadline and cancellation, then builds the request frame, so
 `deadline_ms` is what is left once the process is ready. Any other first
-frame fails with `TY2103`. Every runner now measures every request from
+frame fails with `KY2103`. Every runner now measures every request from
 when it reads it.
 
 `relay_boundaries::a_slow_warm_runtime_start_counts_against_the_relay_deadline`
@@ -2830,7 +2830,7 @@ Android images, and Swift 6.3.3 on `macos-latest` (the open-source Swift
 
 The fixes change tests and CI scripts only: the website tests expect the
 C++, Lua and Python examples the guides now publish; the `CacheKey` fixture
-names its repeated values (`TY1330`); the standalone Rust check expects the
+names its repeated values (`KY1330`); the standalone Rust check expects the
 scaffold's icons; the Linux icon gate reads `_NET_WM_ICON` from a file,
 keeps the accessibility bus out, stops the app's processes leaf first and
 runs with `docker run --init`; the Android window settings gate ends in
@@ -3172,7 +3172,7 @@ with its WebAssembly SDK:
 The Android `tac.application.rust`, `tac.dotnet` and `tac.go` cells are
 `honored`, and the window controls and reaching Yon notes name these runs.
 An app whose only HTTP client uses a page adapter still needs a
-`tac.yon.origin` to build (KY1601), so the shared Setup fixture declares one
+`tac.yon.origin` to build (YC1601), so the shared Setup fixture declares one
 it never calls.
 
 ### Page checks on macOS, iOS and Android (2026-10-25, MA3)
