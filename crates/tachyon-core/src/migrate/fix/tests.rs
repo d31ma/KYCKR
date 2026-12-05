@@ -303,7 +303,10 @@ fn the_plan_lists_every_change_without_writing_it() {
     );
     assert!(text.contains("change   middleware.js"), "{text}");
     assert!(text.contains("+ export class Middleware {"), "{text}");
-    assert!(text.contains("Run 'ty migrate fix --write'"), "{text}");
+    assert!(
+        text.contains("Run 'yckr --kw migrate fix --write'"),
+        "{text}"
+    );
     assert_eq!(
         read(project.path(), "middleware.js"),
         OldMiddleware::ALL[0].source

@@ -114,7 +114,7 @@ pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<()
                 KyckrCode::of(1308),
                 message,
                 Some(String::from(
-                    "Tachyon annotations have plain English names (ADR 0047). `ty migrate fix --write` renames them in every language.",
+                    "Tachyon annotations have plain English names (ADR 0047). `yckr --kw migrate fix --write` renames them in every language.",
                 )),
                 source_span(&portable, start, (start + 1).min(source.len())),
             )));
@@ -124,7 +124,7 @@ pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<()
                 KyckrCode::of(1308),
                 message,
                 Some(String::from(
-                    "Routes and HTTP clients use annotation names close to Spring, and each one is explained in plain words (ADR 0048). `ty migrate fix --write` converts the old forms in every language.",
+                    "Routes and HTTP clients use annotation names close to Spring, and each one is explained in plain words (ADR 0048). `yckr --kw migrate fix --write` converts the old forms in every language.",
                 )),
                 source_span(&portable, start, (start + 1).min(source.len())),
             )));
@@ -170,7 +170,7 @@ impl RenamedFolder {
                 "'{portable}' is inside {realm}/{folder}, which was renamed to {realm}/{new_folder}"
             ),
             Some(format!(
-                "Move the file to {realm}/{new_folder} (ADR 0047). `ty migrate fix --write` moves every file in a renamed role folder."
+                "Move the file to {realm}/{new_folder} (ADR 0047). `yckr --kw migrate fix --write` moves every file in a renamed role folder."
             )),
             source_span(&portable, 0, 0),
         )))
@@ -180,7 +180,7 @@ impl RenamedFolder {
 pub(crate) struct RetiredRoutes;
 
 impl RetiredRoutes {
-    const ROUTES_HELP: &'static str = "Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute(\"/path\"), which gives the path its routes start with. `ty migrate fix --write` moves route files there.";
+    const ROUTES_HELP: &'static str = "Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute(\"/path\"), which gives the path its routes start with. `yckr --kw migrate fix --write` moves route files there.";
     const SCHEMA_HELP: &'static str = "Declare request and answer types in the controller method signature, with models from server/models/ (ADR 0048). The server answers OPTIONS with a schema built from them. Then delete this file.";
 
     fn reject(path: &Path) -> Result<(), Failure> {

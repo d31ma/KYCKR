@@ -50,7 +50,7 @@ impl MissingType {
     pub(crate) fn help(&self) -> String {
         let unknown = [Self::UNKNOWN, ""][usize::from(self.insertion.is_some())];
         format!(
-            "Add `{}` {}.{unknown} Every field, parameter and return value states its type; where the language has no type syntax, a type comment carries it (ADR 0079). `ty migrate fix --write` adds the types it can know and lists the rest.",
+            "Add `{}` {}.{unknown} Every field, parameter and return value states its type; where the language has no type syntax, a type comment carries it (ADR 0079). `yckr --kw migrate fix --write` adds the types it can know and lists the rest.",
             self.example,
             self.place()
         )

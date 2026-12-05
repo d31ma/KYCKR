@@ -72,7 +72,7 @@ fn snake_case_and_namespaced_spellings_are_refused_with_the_same_spelling() {
         rust.message
     );
     let help = rust.help.unwrap_or_default();
-    assert!(help.contains("ty migrate fix --write"), "{help}");
+    assert!(help.contains("yckr --kw migrate fix --write"), "{help}");
 }
 
 #[test]

@@ -438,7 +438,7 @@ enum Command {
     },
     #[command(
         about = "Find what a project must change for this release, and apply the automatic fixes",
-        after_help = "`ty migrate check` lists the constructs this release does not support. `ty migrate fix` prints the automatic fixes for Tachyon's breaking changes and the manual steps; `ty migrate fix --write` applies the fixes."
+        after_help = "`ty migrate check` lists the constructs this release does not support. `ty migrate fix` prints the automatic fixes for Tachyon's breaking changes and the manual steps; `yckr --kw migrate fix --write` applies the fixes."
     )]
     Migrate {
         #[command(subcommand)]

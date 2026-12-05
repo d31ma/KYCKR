@@ -541,7 +541,7 @@ fn the_report_shows_the_rewritten_line() -> Result<(), Box<dyn std::error::Error
         "{report}"
     );
     assert!(report.contains("  help: return a > b;"), "{report}");
-    assert!(report.contains("ty migrate fix --write"), "{report}");
+    assert!(report.contains("yckr --kw migrate fix --write"), "{report}");
     Ok(())
 }
 

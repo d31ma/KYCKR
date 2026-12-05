@@ -18,7 +18,7 @@ fn a_javascript_typedef_outside_the_models_folder_is_refused() {
     );
     let help = diagnostic.help.as_deref().unwrap_or_default();
     assert!(help.contains("'client/models/CartTotal.js'"), "{help}");
-    assert!(help.contains("ty migrate fix --write"), "{help}");
+    assert!(help.contains("yckr --kw migrate fix --write"), "{help}");
 }
 
 #[test]

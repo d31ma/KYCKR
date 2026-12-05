@@ -374,7 +374,7 @@ impl RouteMarker {
         ("streamroute", "GET", "StreamRoute"),
     ];
     pub(super) const PHP_REQUEST_ADVICE: &'static str = "PHP reads the request from $_SERVER, $_GET, $_POST, $_COOKIE and php://input, and answers with http_response_code(), header() and echo, so a PHP method takes no request parameter. Remove the parameter and read the superglobals instead";
-    const STREAM_ADVICE: &'static str = "@StreamRoute replaces @GetRoute and @Stream: it means the method answers GET requests with a stream of server-sent events. Write @StreamRoute alone and start the method name with 'stream', for example streamTicks. `ty migrate fix --write` converts it";
+    const STREAM_ADVICE: &'static str = "@StreamRoute replaces @GetRoute and @Stream: it means the method answers GET requests with a stream of server-sent events. Write @StreamRoute alone and start the method name with 'stream', for example streamTicks. `yckr --kw migrate fix --write` converts it";
     const SOURCES: [(&'static str, ParameterSource, &'static str); 6] = [
         ("frompath", ParameterSource::Path, "FromPath"),
         ("fromquery", ParameterSource::Query, "FromQuery"),

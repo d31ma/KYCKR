@@ -218,7 +218,7 @@ fn doctor_migrate_and_api_help_describe_what_they_do() {
 
     let migrate = run(ty().args(["migrate", "--help"]));
     assert!(migrate.status.success(), "{}", stderr(&migrate));
-    assert!(stdout(&migrate).contains("ty migrate fix --write"));
+    assert!(stdout(&migrate).contains("yckr --kw migrate fix --write"));
 
     let api = run(ty().args(["api", "--help"]));
     assert!(api.status.success(), "{}", stderr(&api));

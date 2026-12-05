@@ -75,7 +75,7 @@ impl<'a> OneModelCheck<'a> {
             names.join(", ")
         );
         let help = format!(
-            "Move {} into its own file '{}.{extension}' in the same folder, and keep one model in '{name}'. {} `ty migrate fix --write` splits the file for you.",
+            "Move {} into its own file '{}.{extension}' in the same folder, and keep one model in '{name}'. {} `yckr --kw migrate fix --write` splits the file for you.",
             second.name,
             second.name,
             Self::RULE

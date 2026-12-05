@@ -9,7 +9,7 @@ pub(crate) struct NativeHttp;
 impl NativeHttp {
     const REMOVED: [&str; 4] = ["YonRequest", "YonResponse", "YonJSON", "YonEmpty"];
     const LANGUAGES_THAT_HAD_THEM: [&str; 7] = ["php", "java", "kt", "cs", "rs", "dart", "go"];
-    const MIGRATION: &str = "`ty migrate fix --write` changes the simple cases (docs/adr/0062-yon-uses-native-http-types.md).";
+    const MIGRATION: &str = "`yckr --kw migrate fix --write` changes the simple cases (docs/adr/0062-yon-uses-native-http-types.md).";
 
     pub(crate) fn request(extension: &str) -> &'static str {
         Self::request_type(extension)
