@@ -104,6 +104,7 @@ class WritesController:
     fn fylo_command() -> Command {
         let mut command = Command::new("fylo");
         command.env("FYLO_ALLOW_SYSTEM_DISK", "1");
+        command.env("YCKR_ALLOW_SYSTEM_DISK", "1");
         command
     }
 
@@ -158,6 +159,7 @@ class WritesController:
             command.env("YON_PROFILE", profile);
         }
         command.env("FYLO_ALLOW_SYSTEM_DISK", "1");
+        command.env("YCKR_ALLOW_SYSTEM_DISK", "1");
         WindowsEgress::proxied_where_unconfinable(&mut command);
         let mut server = command.spawn().expect("ty start");
         let origin = Self::origin(server.stdout.take().expect("stdout"));
@@ -333,9 +335,14 @@ impl Signals {
     }
 
     fn fylo_of(root: &std::path::Path) -> Option<String> {
+        let by_fylo = Self::engine_ids("fylo", root);
+        by_fylo.or_else(|| Self::engine_ids("byckr", root))
+    }
+
+    fn engine_ids(engine: &str, root: &std::path::Path) -> Option<String> {
         let output = Command::new("pgrep")
             .arg("-f")
-            .arg(format!("fylo exec --loop --root {}", root.display()))
+            .arg(format!("{engine} exec --loop --root {}", root.display()))
             .output()
             .expect("pgrep");
         let ids = String::from_utf8_lossy(&output.stdout).trim().to_owned();
