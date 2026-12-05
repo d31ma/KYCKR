@@ -74,7 +74,7 @@ impl VisibilityRule {
             member.name, class.name, class.name
         );
         let help = format!(
-            "Make it private: {}. A member stays public only when the view reads it, another class calls it, or Tachyon calls it because of an annotation. `ty migrate fix --write` makes simple cases private for you.",
+            "Make it private: {}. A member stays public only when the view reads it, another class calls it, or Tachyon calls it because of an annotation. `yckr --kw migrate fix --write` makes simple cases private for you.",
             PrivateForm::of(class.extension)
         );
         class.problem(DesignRule::Visibility, member.at, message, help)

@@ -43,7 +43,10 @@ mod tests {
             message.starts_with("'Scope' was renamed to Lifetime; write Lifetime."),
             "{message}"
         );
-        assert!(message.contains("ty migrate fix --write"), "{message}");
+        assert!(
+            message.contains("yckr --kw migrate fix --write"),
+            "{message}"
+        );
     }
 
     fn lowering_error(file: &str, source: &str) -> String {

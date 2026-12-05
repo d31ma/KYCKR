@@ -112,7 +112,7 @@ impl PageLayout {
                 planned.contains(&page.view),
                 "Other fixes change this page first.",
                 String::from(
-                    "Run 'ty migrate fix --write' again to move the page's markup into a component.",
+                    "Run 'yckr --kw migrate fix --write' again to move the page's markup into a component.",
                 ),
             ),
         ];

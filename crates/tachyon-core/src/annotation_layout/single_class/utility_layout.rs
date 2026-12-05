@@ -52,7 +52,7 @@ impl UtilityLayout {
                 "'{portable}' is inside client/utils; Tac utility classes live only in client/shared/utils"
             ),
             Some(format!(
-                "Move the file to {target}; nested folders are allowed, and Yon keeps server/utils (ADR 0064). `ty migrate fix --write` moves every file in client/utils and changes the paths that import them."
+                "Move the file to {target}; nested folders are allowed, and Yon keeps server/utils (ADR 0064). `yckr --kw migrate fix --write` moves every file in client/utils and changes the paths that import them."
             )),
             yckr_core::failure::source_span(&portable, 0, 0),
         ))

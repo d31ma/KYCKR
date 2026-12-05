@@ -125,7 +125,7 @@ impl<'a> FileNameCheck<'a> {
         );
         let wanted = ClassFileName::preferred(self.path, found);
         let help = format!(
-            "Rename the file to '{wanted}.{}', or rename the {kind} to '{}'. {} `ty migrate fix --write` renames the file for you.",
+            "Rename the file to '{wanted}.{}', or rename the {kind} to '{}'. {} `yckr --kw migrate fix --write` renames the file for you.",
             self.extension,
             self.stem,
             Self::RULE

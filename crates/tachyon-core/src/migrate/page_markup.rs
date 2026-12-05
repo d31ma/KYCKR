@@ -40,7 +40,7 @@ impl PageMarkup {
         let action = PageComponent::of(folder).map_or_else(
             || String::from("Move the markup into a component under client/components/<name>/ and place <name /> in the page (ADR 0029)."),
             |component| format!(
-                "Run 'ty migrate fix --write' to move the page's markup into {} and place <{} /> in the page (ADR 0029).",
+                "Run 'yckr --kw migrate fix --write' to move the page's markup into {} and place <{} /> in the page (ADR 0029).",
                 component.view(),
                 component.tag()
             ),

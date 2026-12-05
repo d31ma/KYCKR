@@ -103,7 +103,7 @@ impl InlineModelFix {
                 Self::NOTE
             ),
             format!(
-                "Make each @typedef match the model it copies, or give it another name, then run 'ty migrate fix --write' again to move it to '{}/models/'.",
+                "Make each @typedef match the model it copies, or give it another name, then run 'yckr --kw migrate fix --write' again to move it to '{}/models/'.",
                 file.realm
             ),
         ));

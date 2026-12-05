@@ -807,7 +807,7 @@ impl MigrationFixPlan {
             Err(problem) => self.manual_steps.push(ManualStep::new(
                 relative,
                 problem,
-                String::from("Declare the HTTPClient or Store as a contract without bodies (KY1308), then run 'ty migrate fix --write' again."),
+                String::from("Declare the HTTPClient or Store as a contract without bodies (KY1308), then run 'yckr --kw migrate fix --write' again."),
             )),
         }
     }
@@ -1794,7 +1794,7 @@ impl MigrationFixPlan {
             (true, _) => format!("\n{changes} file(s) changed, {moves}{manual} manual step(s)\n"),
             (false, true) => format!("\nNo automatic changes, {manual} manual step(s)\n"),
             (false, false) => format!(
-                "\n{changes} file(s) to change, {moves}{manual} manual step(s). Run 'ty migrate fix --write' to apply the changes.\n"
+                "\n{changes} file(s) to change, {moves}{manual} manual step(s). Run 'yckr --kw migrate fix --write' to apply the changes.\n"
             ),
         }
     }

@@ -130,8 +130,7 @@ impl<'a> Parser<'a> {
         ("else", "<logic else>"),
         ("for", "<loop :for=\"item of items\">"),
     ];
-    const REMOVED_CONTROL_HELP: &'static str =
-        "Run ty migrate fix --write to rewrite <if>, <else> and <for> into <logic> and <loop>.";
+    const REMOVED_CONTROL_HELP: &'static str = "Run yckr --kw migrate fix --write to rewrite <if>, <else> and <for> into <logic> and <loop>.";
     const DOCUMENT_TAGS: &'static [&'static str] = &["html", "head", "body"];
     const DOCUMENT_HELP: &'static str = "Remove the doctype, <html>, <head> and <body>. Tachyon writes the document around every view. Put the page title and other page metadata in client/manifest.json, under tac.metadata.";
 

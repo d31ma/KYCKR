@@ -151,7 +151,7 @@ fn the_message_names_the_rename() {
         "{text}"
     );
     assert!(text.contains("Rename the file to 'Invoice.ts'"), "{text}");
-    assert!(text.contains("ty migrate fix --write"), "{text}");
+    assert!(text.contains("yckr --kw migrate fix --write"), "{text}");
     let go = help(
         "server/models/Order.go",
         "package main\n\ntype Invoice struct{}\n",

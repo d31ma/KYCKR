@@ -89,7 +89,7 @@ impl EnvNames {
     fn advised_action(fixed: bool, advice: &NameAdvice) -> String {
         match advice {
             NameAdvice::Rename(name) if fixed => format!(
-                "Run 'ty migrate fix --write' to rename it to {name}; the server reads it as {}.",
+                "Run 'yckr --kw migrate fix --write' to rename it to {name}; the server reads it as {}.",
                 Self::config_path(name)
             ),
             NameAdvice::Rename(name) => format!(
@@ -97,7 +97,7 @@ impl EnvNames {
                 Self::config_path(name)
             ),
             NameAdvice::Setting(setting) if fixed => {
-                format!("Run 'ty migrate fix --write' to comment it out, then {setting}.")
+                format!("Run 'yckr --kw migrate fix --write' to comment it out, then {setting}.")
             }
             NameAdvice::Setting(setting) => format!("Remove it from .env, then {setting}."),
             NameAdvice::Unnamed => String::from(

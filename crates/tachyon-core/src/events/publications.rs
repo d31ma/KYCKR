@@ -15,7 +15,7 @@ struct Call {
 impl Publications<'_> {
     const CALL: &'static str = ".publishEvent(";
     const CALLS: [&'static str; 3] = [".publishEvent(", ".publish_event(", ".PublishEvent("];
-    const STRING_NAME_REFUSAL: &'static str = "publishEvent takes the event model, not a name (ADR 0055): write publishEvent(placed) where placed is declared with a model type. `ty migrate fix --write` converts a call whose name matches a model";
+    const STRING_NAME_REFUSAL: &'static str = "publishEvent takes the event model, not a name (ADR 0055): write publishEvent(placed) where placed is declared with a model type. `yckr --kw migrate fix --write` converts a call whose name matches a model";
 
     pub(crate) fn name_events(language: &str, source: &str) -> Result<String, (usize, String)> {
         let publications = Publications {

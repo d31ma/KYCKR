@@ -73,7 +73,10 @@ fn a_models_file_with_two_models_fails_ty1318() {
             text.contains("Move Status into its own file 'Status."),
             "{path}: {text}"
         );
-        assert!(text.contains("ty migrate fix --write"), "{path}: {text}");
+        assert!(
+            text.contains("yckr --kw migrate fix --write"),
+            "{path}: {text}"
+        );
     }
 }
 

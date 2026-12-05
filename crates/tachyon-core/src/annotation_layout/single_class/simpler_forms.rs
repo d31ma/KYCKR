@@ -146,7 +146,7 @@ impl SimplerForms {
             return String::new();
         }
         format!(
-            "{count} simpler form(s) suggested. Run 'ty migrate fix --write' to apply them, or set tac.simplify.suggest / simplify.suggest to false to hide them. Receiver suggestions are controlled separately by tac.implicitmembers.suggest / implicitmembers.suggest.\n"
+            "{count} simpler form(s) suggested. Run 'yckr --kw migrate fix --write' to apply them, or set tac.simplify.suggest / simplify.suggest to false to hide them. Receiver suggestions are controlled separately by tac.implicitmembers.suggest / implicitmembers.suggest.\n"
         )
     }
 }

@@ -71,7 +71,7 @@ impl InlineModelCheck {
             "'{file}' declares the model '{name}' with a @typedef; a JavaScript model lives in its own file in '{realm}/models/'"
         );
         let help = format!(
-            "Move the @typedef of {name} into '{realm}/models/{name}.js', followed by `export {{}}`. Every JavaScript file of the realm then uses {name} without an import. {} `ty migrate fix --write` moves it for you, and uses a model that already exists in any language instead of a copy.",
+            "Move the @typedef of {name} into '{realm}/models/{name}.js', followed by `export {{}}`. Every JavaScript file of the realm then uses {name} without an import. {} `yckr --kw migrate fix --write` moves it for you, and uses a model that already exists in any language instead of a copy.",
             Self::RULE
         );
         Failure::one(diagnostic(
