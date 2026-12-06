@@ -28,6 +28,7 @@ env:
   CARGO_TERM_COLOR: always
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   RUST_TOOLCHAIN: "1.97.1"
+  SITE_ASSET_PREFIX: kyckr-site
 
 jobs:
   validate:
@@ -683,7 +684,7 @@ jobs:
           set -euo pipefail
           bun install --cwd website --frozen-lockfile
           (cd website && TAC_BIN="${TAC_BIN}" bun run bundle)
-          zip_name="tachyon-site-${VERSION}.zip"
+          zip_name="${SITE_ASSET_PREFIX}-${VERSION}.zip"
           mkdir -p "${RUNNER_TEMP}/site"
           sha256=$(bun scripts/site-deploy.mjs package website/dist/web "${VERSION}" "$(git rev-parse HEAD)" "${RUNNER_TEMP}/site/${zip_name}")
           echo "${sha256}  ${zip_name}" > "${RUNNER_TEMP}/site/${zip_name}.sha256"
@@ -693,7 +694,7 @@ jobs:
         if: steps.site.outcome == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: tachyon-site
+          name: ${{ env.SITE_ASSET_PREFIX }}
           path: ${{ runner.temp }}/site/
           retention-days: 7
           if-no-files-found: error
@@ -848,7 +849,7 @@ jobs:
       - name: Download the website zip
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: tachyon-site
+          name: ${{ env.SITE_ASSET_PREFIX }}
           path: site
 
       - name: Check the website zip checksum
@@ -858,7 +859,7 @@ jobs:
       - name: Attest the website zip
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
         with:
-          subject-path: site/tachyon-site-*.zip
+          subject-path: site/${{ env.SITE_ASSET_PREFIX }}-*.zip
 
       - name: Attach the website zip to the release
         env:
@@ -868,7 +869,7 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
-          zip_name="tachyon-site-${VERSION}.zip"
+          zip_name="${SITE_ASSET_PREFIX}-${VERSION}.zip"
           if gh release view "${TAG}" --repo "${REPOSITORY}" --json assets --jq '.assets[].name' | grep -qx "${zip_name}"; then
             echo "::notice::${TAG} already has ${zip_name}; the released zip is kept."
           else
