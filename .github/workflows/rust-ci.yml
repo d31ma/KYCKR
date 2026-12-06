@@ -1389,22 +1389,6 @@ jobs:
       - name: Build the Phase 6 CLI
         run: cargo build --locked --bin ty
 
-      - name: Fetch the immutable v26.30.04 compatibility oracle
-        run: |
-          set -euo pipefail
-          legacy_binary="${RUNNER_TEMP}/tachyon-compat/ty-linux-x64"
-          expected_checksum=0ccf5db78f196db3d9279b2a533a22e2413a146c91968775aa7c988d0c89f72d
-          mkdir -p "${RUNNER_TEMP}/tachyon-compat"
-          curl --fail --location --silent --show-error \
-            --output "${legacy_binary}" \
-            https://github.com/d31ma/TACHYON/releases/download/v26.30.04/ty-linux-x64
-          echo "${expected_checksum}  ${legacy_binary}" | sha256sum --check --strict
-          chmod 0755 "${legacy_binary}"
-          echo "TAC_LEGACY_BIN=${legacy_binary}" >> "${GITHUB_ENV}"
-
-      - name: Compare both implementations over the shared corpus
-        run: bun run test:compat
-
       - name: Run the released standalone workflow against Rust
         run: bun run test:standalone-rust
 

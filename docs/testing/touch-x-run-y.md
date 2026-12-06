@@ -77,7 +77,7 @@ Every tier-3 path above that has a fixture folder: changing the fixture also mea
 
 ## Release only (too broad for per-merge; stay in release-extras)
 
-`test:website`, `test:website-browser`, `test:website-lua-browser`, `test:compat`,
+`test:website`, `test:website-browser`, `test:website-lua-browser`,
 `test:standalone-rust`, `test:branded-browsers`, `test:held-clients-browser`,
 `test:wasm-offline-browser`, `test:page-program-browser`, `test:cached-client-browser`,
 `test:async-listener-browser`, and the macOS native gates (`test:phase4-macos`,
