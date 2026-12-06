@@ -1,0 +1,44 @@
+[package]
+name = "kyckr-cli"
+description = "KYCKR, the Yon backend command set and the kyckr binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "kyckr_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kyckr"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+clap = { version = "4.6.4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
+dyckr-cli.workspace = true
+yckr-serve.workspace = true
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+kyckr.workspace = true
+serde_json.workspace = true
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+
+[features]
+shipped = ["storage-all"]
+storage-all = ["kyckr/storage-all"]
+storage-mysql = ["kyckr/storage-mysql"]
+storage-postgres = ["kyckr/storage-postgres"]
+storage-redis = ["kyckr/storage-redis"]
+storage-sqlserver = ["kyckr/storage-sqlserver"]
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

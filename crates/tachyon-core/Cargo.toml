@@ -19,7 +19,7 @@ storage-redis = ["dep:rustls", "dep:tokio-rustls", "dep:webpki-roots", "rustls/r
 storage-sqlserver = ["dep:tiberius", "tokio-util/compat"]
 
 [dependencies]
-yckr-core = { git = "https://github.com/d31ma/YCKR", rev = "e87eaa91f4b86c9edb654397813003d547c2d0a0", version = "=0.0.0-phase4" }
+yckr-core = { git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1", version = "=0.0.0-phase4" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 base64 = "0.22.1"
 cap-fs-ext.workspace = true
@@ -43,8 +43,8 @@ serde_json.workspace = true
 sha1 = "0.11.0"
 sha2.workspace = true
 tachyon-compression.workspace = true
-yckr-contracts = { git = "https://github.com/d31ma/YCKR", rev = "e87eaa91f4b86c9edb654397813003d547c2d0a0", version = "=0.0.0-phase4" }
-yckr-diagnostics = { git = "https://github.com/d31ma/YCKR", rev = "e87eaa91f4b86c9edb654397813003d547c2d0a0", version = "=0.0.0-phase4" }
+yckr-contracts = { git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1", version = "=0.0.0-phase4" }
+yckr-diagnostics = { git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1", version = "=0.0.0-phase4" }
 tachyon-duplication.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }

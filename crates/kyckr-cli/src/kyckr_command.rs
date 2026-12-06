@@ -1,0 +1,67 @@
+use crate::handler_command::HandlerCommand;
+use clap::Subcommand;
+use dyckr_cli::control::ControlTransport;
+use dyckr_cli::{CacheCommand, CommandWords};
+use std::path::PathBuf;
+
+#[derive(Debug, Subcommand)]
+pub enum KyckrCommand {
+    #[command(about = "Invoke and inspect supervised Yon handlers")]
+    Handler {
+        #[command(subcommand)]
+        command: Box<HandlerCommand>,
+    },
+    #[command(about = "Inspect or clear the installation cache")]
+    Cache {
+        #[command(subcommand)]
+        command: Option<CacheCommand>,
+    },
+    #[command(
+        about = "Report whether this machine has the backend toolchains a project needs",
+        after_help = "Exit status:\n  0  every backend toolchain the project needs is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe client's toolchains are checked by yckr --kw doctor."
+    )]
+    Doctor {
+        #[arg(help = "Tachyon project root", default_value = ".")]
+        project: PathBuf,
+        #[arg(
+            help = "Emit the machine-readable report instead of the human summary",
+            long
+        )]
+        json: bool,
+    },
+    #[command(
+        about = "Run the server `Test` units under server/tests. It does not write composed types, a Tac artifact"
+    )]
+    Test {
+        #[arg(help = "Project root holding server/tests", default_value = ".")]
+        project: PathBuf,
+        #[arg(
+            help = "Fail when a public method of an annotated class no case names",
+            long
+        )]
+        coverage: bool,
+    },
+    #[command(
+        about = "Serve the project's Yon backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given",
+        after_help = CommandWords::TWO_COMMAND_FLOW
+    )]
+    Serve {
+        #[arg(help = "Project root", default_value = ".")]
+        project: PathBuf,
+        #[arg(help = "Run as a production server", long)]
+        production: bool,
+        #[arg(help = "Loopback port to listen on; a free port when left out", long)]
+        port: Option<u16>,
+        #[arg(
+            help = "Read the backend secret from this file (mode 0600) and write no rendezvous file",
+            long
+        )]
+        key_file: Option<PathBuf>,
+        #[arg(
+            help = "Link to the launcher over standard input and standard output; the only value is stdio",
+            long,
+            value_name = "LINK"
+        )]
+        control: Option<ControlTransport>,
+    },
+}

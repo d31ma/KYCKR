@@ -1,0 +1,49 @@
+[package]
+name = "kyckr-handler"
+description = "Yon: handler discovery, compilation and supervision for Tachyon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+fuzzing = ["yckr-source/fuzzing"]
+test-support = []
+
+[dependencies]
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+yckr-serve.workspace = true
+kyckr-storage.workspace = true
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+cap-fs-ext.workspace = true
+cap-std.workspace = true
+command-group = { version = "5.0.1", features = ["with-tokio"] }
+futures-util = { version = "0.3.31", default-features = false, features = ["io", "std"] }
+getrandom = "0.4.2"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
+tokio-util = { workspace = true, features = ["io", "rt"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4.7"
+libc = "0.2.189"
+seccompiler = "0.5.0"
+
+[dev-dependencies]
+kyckr-storage = { workspace = true, features = ["test-support"] }
+yckr-serve = { workspace = true, features = ["test-support"] }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1", features = ["test-support"] }
+futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true
