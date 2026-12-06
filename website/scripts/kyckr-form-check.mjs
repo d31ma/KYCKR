@@ -14,18 +14,19 @@ export class KyckrFormCheck {
    * @returns {Promise<KyckrFormReport>}
    */
   static async run(root, engine) {
-    KyckrFormCheck.requireEngine(engine)
+    const builtEngine = KyckrFormCheck.requireEngine(engine)
     const inventory = KyckrFormScan.inventory(root)
-    const failures = inventory.forms.flatMap(form => KyckrFormCheck.failuresOf(form, engine))
+    const failures = inventory.forms.flatMap(form => KyckrFormCheck.failuresOf(form, builtEngine))
     return { lines: inventory.lines, checked: inventory.forms.length, unmatched: inventory.unmatched, failures }
   }
 
   /**
    * @param {string | undefined} engine
-   * @returns {void}
+   * @returns {string}
    */
   static requireEngine(engine) {
     if (!engine) throw new Error('KYCKR_BIN must name the built kyckr engine')
+    return engine
   }
 
   /**
