@@ -210,6 +210,14 @@ mod tests {
 
     #[cfg(unix)]
     fn pause_fylo_of(root: &std::path::Path) -> std::thread::JoinHandle<()> {
+        pause_engine_of(root, std::time::Duration::from_millis(1_500))
+    }
+
+    #[cfg(unix)]
+    fn pause_engine_of(
+        root: &std::path::Path,
+        pause: std::time::Duration,
+    ) -> std::thread::JoinHandle<()> {
         let process_id = fylo_of(root);
         let kill = |signal: &str| {
             std::process::Command::new("kill")
@@ -219,7 +227,7 @@ mod tests {
         };
         assert!(kill("-STOP").success());
         std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(1_500));
+            std::thread::sleep(pause);
             let resumed = std::process::Command::new("kill")
                 .args(["-CONT", &process_id])
                 .status()
@@ -259,7 +267,7 @@ mod tests {
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
         let storage = InvocationStorage::new(
-            Arc::new(fylo_storage_with(&root, 1_000).await),
+            Arc::new(fylo_storage_with(&root, 3_000).await),
             String::from("request-10"),
         );
         let create = |name: &str| json!({"operation": "document", "command": "createCollection", "collection": name});
@@ -267,7 +275,7 @@ mod tests {
         let first = storage.execute(&create("hd-first")).await;
         resumed.join().expect("resume thread");
         first.expect("the first start-up request uses the allowance");
-        let resumed = pause_fylo_of(&root);
+        let resumed = pause_engine_of(&root, std::time::Duration::from_secs(3));
         let second = storage.execute(&create("hd-second")).await;
         resumed.join().expect("resume thread");
         let failure = second.expect_err("no allowance is left").to_string();
