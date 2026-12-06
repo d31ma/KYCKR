@@ -731,7 +731,9 @@ machine contracts have their own, independent major versions.
 - **Breaking change: KYCKR's diagnostic codes start with `KY`, and its
   handlers and hot updates use protocol v2** (option A). Every code that KYCKR
   raises is now `KYnnnn` instead of `TYnnnn`; the number and its meaning stay
-  the same. Handler Protocol and Hot Update Protocol frames carry version 2,
+  the same. A check that runs in YCKR's shared crates reports its code with
+  `YC`, such as `YC1361` (YCKR ADR 0001), and a `TY` code is no longer
+  accepted anywhere. Handler Protocol and Hot Update Protocol frames carry version 2,
   so a handler or a hot-update client built for v1 must move to v2. KYCKR's
   machine contracts now live in YCKR (`api/` keeps only a README that links
   them). The docs, the website and the code examples use the new codes and
