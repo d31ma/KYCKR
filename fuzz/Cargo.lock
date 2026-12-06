@@ -2046,6 +2046,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "yckr-contracts"
 version = "0.0.0-phase4"
+source = "git+https://github.com/d31ma/YCKR?rev=e87eaa91f4b86c9edb654397813003d547c2d0a0#e87eaa91f4b86c9edb654397813003d547c2d0a0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2055,6 +2056,7 @@ dependencies = [
 [[package]]
 name = "yckr-core"
 version = "0.0.0-phase4"
+source = "git+https://github.com/d31ma/YCKR?rev=e87eaa91f4b86c9edb654397813003d547c2d0a0#e87eaa91f4b86c9edb654397813003d547c2d0a0"
 dependencies = [
  "cap-std",
  "command-group",
@@ -2072,6 +2074,7 @@ dependencies = [
 [[package]]
 name = "yckr-diagnostics"
 version = "0.0.0-phase4"
+source = "git+https://github.com/d31ma/YCKR?rev=e87eaa91f4b86c9edb654397813003d547c2d0a0#e87eaa91f4b86c9edb654397813003d547c2d0a0"
 dependencies = [
  "serde",
 ]
