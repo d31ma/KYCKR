@@ -6,7 +6,7 @@ that the maintainer owns: one macOS machine, one Windows desktop, and WSL
 GitHub-hosted runners can take about 90 minutes, mostly because jobs wait in
 a queue. Local runners remove that wait.
 
-The repository `d31ma/TACHYON` is public. Code from a fork must never run on
+The repository `d31ma/KYCKR` is public. Code from a fork must never run on
 these machines. Read [Security Rules](#security-rules) before you register a
 runner.
 
@@ -125,7 +125,7 @@ rules close the rest of the gap.
 5. **Never run the runner as an administrator or as root.** Install system
    software from a separate administrator account, then return to the runner
    account.
-6. **Register runners only on `d31ma/TACHYON`** (repository level), with the
+6. **Register runners only on `d31ma/KYCKR`** (repository level), with the
    `tachyon` label. Do not add them to other repositories. If `d31ma` is an
    organization, you can instead put them in a runner group that allows only
    this repository.
@@ -152,7 +152,7 @@ rules close the rest of the gap.
 4. Run `config` with these options (use the token from the page):
 
    ```sh
-   ./config.sh --url https://github.com/d31ma/TACHYON --token <TOKEN> \
+   ./config.sh --url https://github.com/d31ma/KYCKR --token <TOKEN> \
      --name <machine-name> --labels tachyon --work <large-volume-path>/work \
      --unattended
    ```
@@ -594,18 +594,18 @@ Use Settings → Secrets and variables → Actions → **Variables** →
 "Repository variables", or the GitHub CLI:
 
 ```sh
-gh variable set TACHYON_SELF_HOSTED --body true --repo d31ma/TACHYON
-gh variable set TACHYON_SELF_HOSTED_ANDROID --body true --repo d31ma/TACHYON
+gh variable set TACHYON_SELF_HOSTED --body true --repo d31ma/KYCKR
+gh variable set TACHYON_SELF_HOSTED_ANDROID --body true --repo d31ma/KYCKR
 ```
 
 To return every job to GitHub-hosted runners:
 
 ```sh
-gh variable set TACHYON_SELF_HOSTED --body false --repo d31ma/TACHYON
+gh variable set TACHYON_SELF_HOSTED --body false --repo d31ma/KYCKR
 ```
 
 or delete the variable (`gh variable delete TACHYON_SELF_HOSTED --repo
-d31ma/TACHYON`). Any value other than exactly `true` means hosted runners.
+d31ma/KYCKR`). Any value other than exactly `true` means hosted runners.
 The variable is read when a run starts. Runs that already wait for a
 self-hosted runner keep waiting; cancel them and run them again after you
 turn the switch off.

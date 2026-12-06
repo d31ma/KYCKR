@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-RELEASES_URL="https://github.com/d31ma/TACHYON/releases"
+RELEASES_URL="https://github.com/d31ma/KWYCKR/releases"
 
 usage() {
   cat <<EOF
@@ -22,6 +22,9 @@ reverted, and uninstalls.
                        Defaults to \$LOG_ROOT/TACHYON/lifecycle-drill-<UTC time>.
 
 TAC_DRILL_RELEASE_URL overrides the download folder of the --from release.
+
+Published releases come from d31ma/KWYCKR, which holds the copied v26.46.02
+release; the drill moves to KYCKR's own releases when the first KYCKR release exists.
 EOF
 }
 
