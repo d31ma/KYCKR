@@ -1,0 +1,51 @@
+[package]
+name = "kyckr"
+description = "Yon: handler supervision, managed storage and the backend server for Tachyon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+fuzzing = ["kyckr-handler/fuzzing"]
+test-support = ["kyckr-handler/test-support"]
+storage-all = ["kyckr-storage/storage-all"]
+storage-mysql = ["kyckr-storage/storage-mysql"]
+storage-postgres = ["kyckr-storage/storage-postgres"]
+storage-redis = ["kyckr-storage/storage-redis"]
+storage-sqlserver = ["kyckr-storage/storage-sqlserver"]
+
+[dependencies]
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+yckr-serve.workspace = true
+kyckr-storage.workspace = true
+kyckr-handler.workspace = true
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+cap-fs-ext.workspace = true
+cap-std.workspace = true
+futures-util = { version = "0.3.31", default-features = false, features = ["io", "std"] }
+# Pins url's IDNA back end to unicode-rs (full UTS 46, as with ICU4X) instead of
+# ICU4X, which pulls in about 20 more packages. Not used directly.
+idna_adapter = "~1.1.0"
+url = "2.5.8"
+serde_json.workspace = true
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1" }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
+tokio-util = { workspace = true, features = ["io", "rt"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+tower-http = { version = "0.7.0", features = ["fs", "set-header"] }
+
+[dev-dependencies]
+kyckr-handler = { workspace = true, features = ["test-support"] }
+yckr-serve = { workspace = true, features = ["test-support"] }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1", features = ["test-support"] }
+futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

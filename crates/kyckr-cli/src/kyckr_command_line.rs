@@ -1,0 +1,77 @@
+use crate::backend_doctor_command::BackendDoctorCommand;
+use crate::kyckr_command::KyckrCommand;
+use crate::serve_command::ServeCommand;
+use crate::serve_options::ServeOptions;
+use crate::server_test_command::ServerTestCommand;
+use clap::{CommandFactory, Parser};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
+use kyckr::{EgressLaunch, Failure};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "kyckr",
+    bin_name = "yckr --k",
+    version = yckr_contracts::PRODUCT_VERSION,
+    about = "KYCKR, the Yon backend command set (run it as `yckr --k <command>`)",
+    disable_version_flag = true
+)]
+pub struct KyckrCommandLine {
+    #[arg(short = 'v', long = "version", global = true)]
+    version: bool,
+    #[arg(short = 'V', global = true, hide = true)]
+    version_upper: bool,
+    #[arg(long, global = true, value_enum, default_value_t = DiagnosticFormat::Human)]
+    diagnostic_format: DiagnosticFormat,
+
+    #[command(subcommand)]
+    command: Option<KyckrCommand>,
+}
+
+impl KyckrCommandLine {
+    pub async fn run() {
+        EgressLaunch::run_if_requested();
+        let cli = Self::parse();
+        if cli.version || cli.version_upper {
+            println!("{}", yckr_contracts::PRODUCT_VERSION);
+            return;
+        }
+        let Some(command) = &cli.command else {
+            let mut root = Self::command();
+            let _ = root.print_help();
+            println!();
+            std::process::exit(1);
+        };
+        if let Err(failure) = Self::execute(command).await {
+            cli.diagnostic_format.print_failure(&failure);
+            std::process::exit(1);
+        }
+    }
+
+    async fn execute(command: &KyckrCommand) -> Result<(), Failure> {
+        match command {
+            KyckrCommand::Handler { command } => {
+                Box::pin(command.execute(CommandWords::YCKR)).await
+            }
+            KyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
+            KyckrCommand::Doctor { project, json } => BackendDoctorCommand::execute(project, *json),
+            KyckrCommand::Test { project, coverage } => {
+                Box::pin(ServerTestCommand::execute(project, *coverage)).await
+            }
+            KyckrCommand::Serve {
+                project,
+                production,
+                port,
+                key_file,
+                control,
+            } => {
+                let options = ServeOptions {
+                    production: *production,
+                    port: *port,
+                    key_file: key_file.clone(),
+                    control: control.clone(),
+                };
+                Box::pin(ServeCommand::execute(project, &options)).await
+            }
+        }
+    }
+}
