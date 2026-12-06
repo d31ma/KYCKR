@@ -25,7 +25,7 @@ concurrency:
 
 env:
   CONFIG: .github/site-deploy.json
-  SITE_ASSET_PREFIX: tachyon-site
+  SITE_ASSET_PREFIX: kyckr-site
 
 jobs:
   resolve:
