@@ -885,13 +885,18 @@ describe('documentation structure', () => {
   test('the error code index gives each code one row, and an unknown tag its own code', async () => {
     const docs = await SiteData.docs()
     const rows = docs.topics['error-codes'].sections.flatMap((section) => section.body.split('\n'))
-    const codes = rows.flatMap((row) => [...row.matchAll(/^\| `((?:KY|YC|TY)\d{4})` \|/g)].map((match) => match[1]))
+    const codes = rows.flatMap((row) => [...row.matchAll(/^\| `((?:KW|KY|YC|BY)\d{4})` \|/g)].map((match) => match[1]))
     expect(codes.length).toBeGreaterThan(100)
     expect(new Set(codes).size).toBe(codes.length)
     const notEmpty = Found.required(rows.find((row) => row.startsWith('| `KY1402`')))
     const unknownTag = Found.required(rows.find((row) => row.startsWith('| `KY1411`')))
     expect(notEmpty).not.toContain('component')
     expect(unknownTag).toContain('client/components/')
+  })
+
+  test('no docs or feature page shows an old TY error code', async () => {
+    const pages = JSON.stringify([await SiteData.docs(), await SiteData.features()])
+    expect(pages.match(/\bTY\d{4}\b/g) ?? []).toEqual([])
   })
 
   test('the sidebar reaches every page, and the pager passes through all of them', async () => {
@@ -938,7 +943,7 @@ describe('documentation structure', () => {
     for (const feature of catalogue.features.filter((one) => one.id === 'diagnostics')) {
       for (const file of feature.files) {
         for (const block of file.code.split(/\n\s*\n/)) {
-          const code = block.match(/error\[((?:KY|TY)\d{4})\]/)?.[1]
+          const code = block.match(/error\[((?:KW|KY|YC|BY)\d{4})\]/)?.[1]
           const help = block.split('help:')[1]
           if (code && help) quoted.push({ code, help: flatten(help).trim() })
         }
