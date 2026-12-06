@@ -655,7 +655,7 @@ impl MigrationFixPlan {
                     "This controller could not be read as UTF-8, so the fix leaves it unchanged.",
                 ),
                 String::from(
-                    "Save the controller as readable UTF-8, then run 'ty migrate fix' again.",
+                    "Save the controller as readable UTF-8, then run 'yckr --kw migrate fix' again.",
                 ),
             )
         });
@@ -941,7 +941,7 @@ impl MigrationFixPlan {
             ManualStep::new(
                 relative,
                 format!("The Go annotation on line {line} has a comment or a multi-line text value inside it, so it cannot become one `// @Name(...)` line."),
-                String::from("Write it as `// @Name(...)` on one line (ADR 0050), then run 'ty migrate fix' again."),
+                String::from("Write it as `// @Name(...)` on one line (ADR 0050), then run 'yckr --kw migrate fix' again."),
             )
         });
         self.manual_steps.extend(manual);

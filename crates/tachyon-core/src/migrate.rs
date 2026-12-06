@@ -1123,7 +1123,7 @@ fn migration_failure(message: &str) -> Failure {
         KyckrCode::of(1701),
         message,
         Some(String::from(
-            "Point `ty migrate check` at a readable Tachyon project directory.",
+            "Point `yckr --kw migrate check` at a readable Tachyon project directory.",
         )),
         source_span(".", 0, 0),
     ))

@@ -69,7 +69,7 @@ impl ManifestMigration {
                 self.manual_steps.push(ManualStep::new(
                     Self::MANIFEST,
                     String::from("The manifest or its tac member is not a JSON object."),
-                    String::from("Make both JSON objects, then run 'ty migrate fix' again."),
+                    String::from("Make both JSON objects, then run 'yckr --kw migrate fix' again."),
                 ));
                 self
             }
@@ -127,7 +127,7 @@ impl ManifestMigration {
             ManualStep::new(
                 Self::MANIFEST,
                 String::from("The manifest is not valid JSON, so the fix cannot add values to it."),
-                String::from("Correct its JSON, then run 'ty migrate fix' again."),
+                String::from("Correct its JSON, then run 'yckr --kw migrate fix' again."),
             )
         });
         self.manual_steps.extend(step);
@@ -304,7 +304,7 @@ impl PlannedManifest {
             ManualStep::new(
                 source,
                 String::from("postBundle is removed; with tac.origin set, the build writes sitemap.xml and robots.txt itself (ADR 0052)."),
-                String::from("Set tac.origin, and list the values of each page route with a path variable in tac.sitemap, such as \"/docs/_topic\": { \"data\": \"/shared/data/docs.json\", \"values\": \"/order\" }. Generate any other file before 'ty bundle'."),
+                String::from("Set tac.origin, and list the values of each page route with a path variable in tac.sitemap, such as \"/docs/_topic\": { \"data\": \"/shared/data/docs.json\", \"values\": \"/order\" }. Generate any other file before 'yckr --kw bundle'."),
             )
         }));
         self.manual_steps.push(ManualStep::new(
