@@ -69,7 +69,7 @@ impl ManifestMigration {
                 self.manual_steps.push(ManualStep::new(
                     Self::MANIFEST,
                     String::from("The manifest or its tac member is not a JSON object."),
-                    String::from("Make both JSON objects, then run 'yckr --kw migrate fix' again."),
+                    String::from("Make both JSON objects, then run 'yckr --kw migrate fix --write' again."),
                 ));
                 self
             }
@@ -127,7 +127,7 @@ impl ManifestMigration {
             ManualStep::new(
                 Self::MANIFEST,
                 String::from("The manifest is not valid JSON, so the fix cannot add values to it."),
-                String::from("Correct its JSON, then run 'yckr --kw migrate fix' again."),
+                String::from("Correct its JSON, then run 'yckr --kw migrate fix --write' again."),
             )
         });
         self.manual_steps.extend(step);
