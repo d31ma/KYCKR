@@ -19,7 +19,6 @@
     "test:hot-update-browser": "node scripts/hot-update-browser-test.mjs",
     "test:phase4-macos": "node scripts/phase4-macos-test.mjs",
     "test:native-icons": "node scripts/native/icon-test.mjs",
-    "test:compat": "node scripts/compat/differential.mjs",
     "test:standalone-rust": "node scripts/compat/standalone-rust.mjs",
     "test:events-browser": "node scripts/events-browser-test.mjs",
     "test:yon-origin-browser": "node scripts/yon-origin-browser-test.mjs",
