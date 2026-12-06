@@ -15,7 +15,10 @@ impl PausedFylo {
     fn process_id(root: &Path) -> String {
         let output = Command::new("pgrep")
             .arg("-f")
-            .arg(format!("fylo exec --loop --root {}", root.display()))
+            .arg(format!(
+                "(byckr|fylo) exec --loop --root {}",
+                root.display()
+            ))
             .output()
             .expect("pgrep");
         let ids = String::from_utf8_lossy(&output.stdout);

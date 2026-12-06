@@ -93,7 +93,10 @@ fn id(option: &str) -> String {
 fn fylo_process_ids(root: &Path) -> Vec<String> {
     let output = Command::new("pgrep")
         .arg("-f")
-        .arg(format!("fylo exec --loop --root {}", root.display()))
+        .arg(format!(
+            "(byckr|fylo) exec --loop --root {}",
+            root.display()
+        ))
         .output()
         .expect("pgrep");
     String::from_utf8_lossy(&output.stdout)
