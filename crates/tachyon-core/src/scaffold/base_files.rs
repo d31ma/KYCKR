@@ -68,9 +68,9 @@ impl BaseFiles {
             "# {app_name}\n\n\
              ## Install the CLI\n\n\
              On macOS or Linux:\n\n\
-             ```sh\ncurl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh | sh\n```\n\n\
+             ```sh\ncurl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \\\n  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh\n```\n\n\
              On Windows, in PowerShell:\n\n\
-             ```powershell\nirm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex\n```\n\n\
+             ```powershell\n$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'\nirm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex\n```\n\n\
              The installer checks the release checksum and installs only the `ty` binary.\n\n\
              ## Commands\n\n\
              | Command | What it does |\n|---|---|\n\

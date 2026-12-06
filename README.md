@@ -67,18 +67,21 @@ layer. Both use the standalone `ty` executable.
 On macOS or Linux (x64 or arm64), run:
 
 ```sh
-curl -fsSL https://github.com/d31ma/TACHYON/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
+  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
 ```
 
 On Windows (x64 or arm64), run this in PowerShell:
 
 ```powershell
-irm https://github.com/d31ma/TACHYON/releases/latest/download/install.ps1 | iex
+$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'
+irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex
 ```
 
 Each installer does these steps:
 
-1. It downloads the `ty` binary for your system from the latest release.
+1. It downloads the `ty` binary for your system from the release that
+   `TAC_BASE_URL` names.
 2. It checks the binary against the release's `SHA256SUMS` file. If the
    checksum is missing or wrong, it stops and installs nothing.
 3. It installs `ty` and replaces an older `ty` safely:

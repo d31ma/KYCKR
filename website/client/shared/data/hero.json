@@ -3,12 +3,12 @@
     {
       "system": "unix",
       "label": "macOS · Linux",
-      "command": "curl -fsSL https://github.com/d31ma/TACHYON/releases/latest/download/install.sh | sh"
+      "command": "curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh"
     },
     {
       "system": "windows",
       "label": "Windows",
-      "command": "irm https://github.com/d31ma/TACHYON/releases/latest/download/install.ps1 | iex"
+      "command": "$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'; irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex"
     }
   ]
 }
