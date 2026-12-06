@@ -12,7 +12,7 @@ on:
         default: ''
         type: string
       dry_run:
-        description: Build every native artifact from the chosen branch, run the lifecycle drill and the release checks on them, and never attest, stage, or publish anything
+        description: Build every kyckr executable from the chosen branch, run the release checks on them, and never attest, stage, or publish anything
         required: false
         default: false
         type: boolean
@@ -28,7 +28,6 @@ env:
   CARGO_TERM_COLOR: always
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
   RUST_TOOLCHAIN: "1.97.1"
-  SITE_ASSET_PREFIX: kyckr-site
 
 jobs:
   validate:
@@ -98,7 +97,7 @@ jobs:
       attestations: write
 
   build:
-    name: Native release artifact (${{ matrix.asset }})
+    name: Native kyckr executable (${{ matrix.asset }})
     if: >-
       !cancelled() &&
       needs.validate.result == 'success' &&
@@ -116,28 +115,28 @@ jobs:
         include:
           - runner: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
-            asset: ty-linux-x64
-            binary: ty
+            asset: kyckr-linux-x64
+            binary: kyckr
           - runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-            asset: ty-linux-arm64
-            binary: ty
+            asset: kyckr-linux-arm64
+            binary: kyckr
           - runner: macos-15-intel
             target: x86_64-apple-darwin
-            asset: ty-macos-x64
-            binary: ty
+            asset: kyckr-macos-x64
+            binary: kyckr
           - runner: macos-15
             target: aarch64-apple-darwin
-            asset: ty-macos-arm64
-            binary: ty
+            asset: kyckr-macos-arm64
+            binary: kyckr
           - runner: windows-2025
             target: x86_64-pc-windows-msvc
-            asset: ty-windows-x64.exe
-            binary: ty.exe
+            asset: kyckr-windows-x64.exe
+            binary: kyckr.exe
           - runner: windows-11-arm
             target: aarch64-pc-windows-msvc
-            asset: ty-windows-arm64.exe
-            binary: ty.exe
+            asset: kyckr-windows-arm64.exe
+            binary: kyckr.exe
 
     steps:
       - name: Check out the tagged commit
@@ -172,70 +171,37 @@ jobs:
         shell: bash
         run: cargo install cargo-auditable --version 0.7.0 --locked
 
-      - name: Build a deterministic auditable archive
+      - name: Build the auditable kyckr executable with the shipped features
         shell: bash
         env:
-          TAC_AUDITABLE: "1"
-          TAC_RELEASE_TARGET: ${{ matrix.target }}
+          TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
-          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
-          ./scripts/release/build-artifact.sh
+          epoch="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH="${epoch}"
+          cargo auditable build --release --locked -p kyckr-cli --bin kyckr --features shipped --target "${TARGET}"
 
-      - name: Collect the native executable and archive
+      - name: Collect the kyckr executable
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p release
           cp "target/${{ matrix.target }}/release/${{ matrix.binary }}" "release/${{ matrix.asset }}"
-          archive="$(find target/release-artifact -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
-          test -n "${archive}"
-          cp "${archive}" release/
 
-      - name: Check the native executable reports the release version
+      - name: Check the kyckr executable reports the release version
         shell: bash
         run: |
           set -euo pipefail
           chmod 0755 "release/${{ matrix.asset }}"
           "release/${{ matrix.asset }}" --version | grep -Fx "${{ needs.validate.outputs.version }}"
 
-      - name: Install Node.js for the lifecycle drill's sample app
-        if: runner.os != 'Windows'
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.22.2
-
-      - name: Install Bun, the JavaScript runtime the sample app's ty start requires
-        if: runner.os != 'Windows'
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.3
-
-      - name: Drill install, upgrade from the previous release, and rollback
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive="$(find release -maxdepth 1 -type f -name 'tachyon-*.tar.gz' -print -quit)"
-          test -n "${archive}"
-          ./scripts/release/lifecycle-drill.sh --candidate "${archive}" --log-dir "${RUNNER_TEMP}/lifecycle-drill"
-
-      - name: Keep the lifecycle drill logs
-        if: failure() && runner.os != 'Windows'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: lifecycle-drill-${{ matrix.asset }}
-          path: ${{ runner.temp }}/lifecycle-drill
-          if-no-files-found: ignore
-          retention-days: 30
-
-      - name: Attest the native executable and archive
+      - name: Attest the kyckr executable
         if: ${{ !inputs.dry_run }}
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
         with:
           subject-path: release/*
 
-      - name: Upload the native executable and archive
+      - name: Upload the kyckr executable
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: release-${{ matrix.asset }}
@@ -274,7 +240,7 @@ jobs:
           mkdir release
           find . -type f -name '*.cdx.json' -print0 \
             | LC_ALL=C sort -z \
-            | tar --null --files-from=- -czf "release/tachyon-${{ needs.validate.outputs.version }}-sbom.cdx.tar.gz"
+            | tar --null --files-from=- -czf "release/kyckr-${{ needs.validate.outputs.version }}-sbom.cdx.tar.gz"
 
       - name: Attest the SBOM bundle
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
@@ -310,8 +276,8 @@ jobs:
           path: release
           merge-multiple: true
 
-      - name: Add the installers and license files
-        run: cp install.sh install.ps1 LICENSE NOTICE release/
+      - name: Add the license files
+        run: cp LICENSE NOTICE release/
 
       - name: Write the release checksums
         working-directory: release
@@ -364,7 +330,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "${TAG}" --verify-tag --draft \
-            --title "Tachyon ${VERSION}" --notes-file release-notes.md release/*
+            --title "KYCKR ${VERSION}" --notes-file release-notes.md release/*
 
   verify-release:
     name: Verify staged release (${{ matrix.os }})
@@ -376,7 +342,7 @@ jobs:
         (github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
         (inputs.dry_run && needs.build.result == 'success'))
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ matrix.os == 'linux-x64' && 90 || 25 }}
+    timeout-minutes: 25
     permissions:
       contents: write
     strategy:
@@ -385,56 +351,34 @@ jobs:
         include:
           - os: linux-x64
             runner: ubuntu-24.04
-            asset: ty-linux-x64
-            installer: install.sh
+            asset: kyckr-linux-x64
           - os: linux-arm64
             runner: ubuntu-24.04-arm
-            asset: ty-linux-arm64
-            installer: install.sh
+            asset: kyckr-linux-arm64
           - os: macos-x64
             runner: macos-15-intel
-            asset: ty-macos-x64
-            installer: install.sh
+            asset: kyckr-macos-x64
           - os: macos-arm64
             runner: macos-15
-            asset: ty-macos-arm64
-            installer: install.sh
+            asset: kyckr-macos-arm64
           - os: windows-x64
             runner: windows-2025
-            asset: ty-windows-x64.exe
-            installer: install.ps1
+            asset: kyckr-windows-x64.exe
           - os: windows-arm64
             runner: windows-11-arm
-            asset: ty-windows-arm64.exe
-            installer: install.ps1
+            asset: kyckr-windows-arm64.exe
     steps:
       - name: Check out immutable acceptance gates
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.dry_run && github.sha || env.RELEASE_TAG }}
 
-      - name: Install Node.js
+      - name: Install Node.js for the kyckr smoke and its JavaScript controller
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24.22.2
 
-      - name: Install Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.3
-
-      - name: Install exact native companion compiler
-        shell: bash
-        run: |
-          rustup toolchain install 1.97.1 --profile minimal
-          rustup default 1.97.1
-
-      - name: Install Python for the companion ABI probe and the installer's local download server
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: 3.14.6
-
-      - name: Download the native artifacts this dry run built
+      - name: Download the kyckr executables this dry run built
         if: inputs.dry_run
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -442,12 +386,12 @@ jobs:
           path: release
           merge-multiple: true
 
-      - name: Lay the dry-run artifacts out as a release, with installers and checksums
+      - name: Lay the dry-run executables out as a release, with license files and checksums
         if: inputs.dry_run
         shell: bash
         run: |
           set -euo pipefail
-          cp install.sh install.ps1 LICENSE NOTICE release/
+          cp LICENSE NOTICE release/
           cd release
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum -- * | sed 's/ \*/  /' | LC_ALL=C sort -k2 > "${RUNNER_TEMP}/SHA256SUMS"
@@ -467,6 +411,18 @@ jobs:
           set -euo pipefail
           mkdir release
           gh release download "${TAG}" --repo "${REPOSITORY}" --dir release
+
+      - name: Check the release holds only kyckr files, checksums, signatures and license files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in release/*; do
+            name="${file#release/}"
+            case "${name}" in
+              kyckr-*|SHA256SUMS|*.sigstore.json|LICENSE|NOTICE) ;;
+              *) echo "unexpected release file ${name}" >&2; exit 1 ;;
+            esac
+          done
 
       - name: Verify release checksums
         shell: bash
@@ -515,192 +471,7 @@ jobs:
               "${file}"
           done
 
-      - name: Name a byte-identical copy of the downloaded executable ty, as the installers do
-        shell: bash
-        env:
-          ASSET: ${{ matrix.asset }}
-        run: |
-          set -euo pipefail
-          name=ty
-          if [[ "${ASSET}" == *.exe ]]; then
-            name=ty.exe
-          fi
-          mkdir -p "${RUNNER_TEMP}/ty-bin"
-          cp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
-          chmod 0755 "${RUNNER_TEMP}/ty-bin/${name}"
-          cmp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
-          echo "TAC_BIN=${RUNNER_TEMP}/ty-bin/${name}" >> "${GITHUB_ENV}"
-
-      - name: Verify features in the downloaded executable
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ "${RUNNER_OS}" = Windows ]; then
-            export YON_EGRESS_ENFORCEMENT=proxy
-          fi
-          node scripts/schema-contract-smoke.mjs
-          node scripts/native/companion-test.mjs
-          node scripts/release/feature-smoke.mjs
-
-      - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib, Dart and TeaVM for the website's services
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" kotlin kotlin-wasm dart teavm
-
-      - name: Select JDK 21 for the website's Kotlin and Java services
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -x "${JAVA_HOME_21_X64}/bin/javac"
-          echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
-          echo "${JAVA_HOME_21_X64}/bin" >> "${GITHUB_PATH}"
-
-      - name: Restore the cached download of the Swift SDK for WebAssembly
-        id: swift-wasm-sdk-cache
-        if: matrix.os == 'linux-x64'
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ${{ runner.temp }}/swift-wasm-sdk-download
-          key: swift-wasm-sdk-${{ runner.os }}-${{ hashFiles('scripts/ci/install-swift-wasm-sdk.mjs') }}
-
-      - name: Install the pinned Swift 6.3.3 toolchain and Swift SDK for WebAssembly for the website's Swift services
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: |
-          set -euo pipefail
-          release=https://download.swift.org/swift-6.3.3-release
-          archive="${RUNNER_TEMP}/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz"
-          expected_checksum=da8272a5fddccd65b1529ed0e52e04526e2eadd4237d58d6220efeb973c6cd19
-          curl --fail --location --silent --show-error --max-time 900 --retry 3 \
-            --output "${archive}" \
-            "${release}/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz"
-          echo "${expected_checksum}  ${archive}" | sha256sum --check
-          tar -xzf "${archive}" -C "${RUNNER_TEMP}"
-          toolchain="${RUNNER_TEMP}/swift-6.3.3-RELEASE-ubuntu24.04/usr"
-          sdks="${RUNNER_TEMP}/swift-sdks"
-          node scripts/ci/install-swift-wasm-sdk.mjs "${toolchain}/bin/swift" "${sdks}" "${RUNNER_TEMP}/swift-wasm-sdk-download"
-          sdk="${sdks}/swift-6.3.3-RELEASE_wasm.artifactbundle/swift-6.3.3-RELEASE_wasm/wasm32-unknown-wasip1"
-          test -d "${sdk}/WASI.sdk"
-          echo "TAC_SWIFT_WASM_COMPILER=${toolchain}/bin/swiftc" >> "${GITHUB_ENV}"
-          echo "TAC_SWIFT_WASM_SDK=${sdk}" >> "${GITHUB_ENV}"
-
-      - name: Save the download of the Swift SDK for WebAssembly for reruns
-        if: matrix.os == 'linux-x64' && steps.swift-wasm-sdk-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ${{ runner.temp }}/swift-wasm-sdk-download
-          key: swift-wasm-sdk-${{ runner.os }}-${{ hashFiles('scripts/ci/install-swift-wasm-sdk.mjs') }}
-
-      - name: Install Go for the website's Go services
-        if: matrix.os == 'linux-x64'
-        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
-        with:
-          go-version: '1.27'
-          cache: false
-
-      - name: Install the WebAssembly target for the storage gate's Rust service
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: rustup target add wasm32-unknown-unknown --toolchain 1.97.1
-
-      - name: Install .NET for the storage gate's C# service
-        if: matrix.os == 'linux-x64'
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          dotnet-version: 10.0.302
-
-      - name: Install the C# WebAssembly workload
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: dotnet workload install wasm-tools wasm-tools-net9
-
-      - name: Install Ruby for the Tac Ruby runtime build
-        if: matrix.os == 'linux-x64'
-        uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
-        with:
-          ruby-version: "4.0.6"
-
-      - name: Install the pinned Emscripten for the storage gate's Ruby, Lua and C++ services
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
-
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
-        if: matrix.os == 'linux-x64'
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ~/.cache/tachyon/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
-
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
-        if: matrix.os == 'linux-x64'
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: ~/.cache/tachyon/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
-
-      - name: Show the website service toolchain versions
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --version && bun --version && go version && dotnet --version && ruby --version && em++ --version
-          kotlinc-js -version && dart --version && javac -version
-          "${TAC_SWIFT_WASM_COMPILER}" --version
-
-      - name: Build the Tac Lua runtime once with the downloaded executable, outside the browser gates' build limits
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: node scripts/ci/build-lua-runtime.mjs "${TAC_BIN}"
-
-      - name: Check the website data generated from website/content
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        run: node website/scripts/build-content.mjs --check
-
-      - name: Verify browser features built by the downloaded executable
-        if: matrix.os == 'linux-x64'
-        shell: bash
-        env:
-          TAC_BROWSER_REQUIRE_TOOLCHAINS: "1"
-        run: |
-          set -euo pipefail
-          bun install --frozen-lockfile
-          bunx playwright install --with-deps chromium firefox webkit
-          bun run test:storage-browser
-          bun run test:runtime-browser
-          "${TAC_BIN}" build website --out-dir "${RUNNER_TEMP}/tachyon-website"
-          TAC_WEBSITE_OUTPUT="${RUNNER_TEMP}/tachyon-website" bun run test:website-browser
-
-      - name: Bundle and package the website for Amplify
-        id: site
-        if: matrix.os == 'linux-x64' && !inputs.dry_run
-        continue-on-error: true
-        shell: bash
-        env:
-          VERSION: ${{ needs.validate.outputs.version }}
-        run: |
-          set -euo pipefail
-          bun install --cwd website --frozen-lockfile
-          (cd website && TAC_BIN="${TAC_BIN}" bun run bundle)
-          zip_name="${SITE_ASSET_PREFIX}-${VERSION}.zip"
-          mkdir -p "${RUNNER_TEMP}/site"
-          sha256=$(bun scripts/site-deploy.mjs package website/dist/web "${VERSION}" "$(git rev-parse HEAD)" "${RUNNER_TEMP}/site/${zip_name}")
-          echo "${sha256}  ${zip_name}" > "${RUNNER_TEMP}/site/${zip_name}.sha256"
-          echo "${zip_name} ${sha256}"
-
-      - name: Keep the website zip for the release
-        if: steps.site.outcome == 'success'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ${{ env.SITE_ASSET_PREFIX }}
-          path: ${{ runner.temp }}/site/
-          retention-days: 7
-          if-no-files-found: error
-
-      - name: Check the downloaded Unix executable version
-        if: runner.os != 'Windows'
+      - name: Smoke the downloaded kyckr executable
         shell: bash
         env:
           VERSION: ${{ needs.validate.outputs.version }}
@@ -708,113 +479,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod 0755 "release/${ASSET}"
-          test "$("release/${ASSET}" --version)" = "${VERSION}"
-
-      - name: Clean-install the Unix executable
-        if: runner.os != 'Windows'
-        shell: bash
-        env:
-          VERSION: ${{ needs.validate.outputs.version }}
-          ASSET: ${{ matrix.asset }}
-          TAC_BASE_URL: http://127.0.0.1:38191
-          TAC_INSTALL_DIR: ${{ runner.temp }}/tachyon-bin
-        run: |
-          set -euo pipefail
-          python3 -m http.server 38191 --bind 127.0.0.1 --directory release >/tmp/tachyon-release-http.log 2>&1 &
-          server=$!
-          trap 'kill "${server}"' EXIT
-          for _ in 1 2 3 4 5; do
-            if curl --fail --silent "${TAC_BASE_URL}/SHA256SUMS" >/dev/null; then
-              break
-            fi
-            sleep 1
-          done
-
-          sh release/install.sh
-          installed="${TAC_INSTALL_DIR}/ty"
-          installed_mode=$(stat -c '%a' "${installed}" 2>/dev/null || stat -f '%Lp' "${installed}")
-          if [ "${installed_mode}" != "755" ]; then
-            echo "installer produced mode ${installed_mode}; expected 755" >&2
-            exit 1
-          fi
-
-          printf 'known-good' >"${installed}"
-          known_good=$(sha256sum "${installed}" | awk '{print $1}')
-          cp release/SHA256SUMS release/SHA256SUMS.valid
-          awk -v asset="${ASSET}" '$2 == asset {$1="0000000000000000000000000000000000000000000000000000000000000000"} {print}' \
-            release/SHA256SUMS.valid >release/SHA256SUMS
-          if sh release/install.sh; then
-            echo "installer accepted a mismatched checksum" >&2
-            exit 1
-          fi
-          if [ "$(sha256sum "${installed}" | awk '{print $1}')" != "${known_good}" ]; then
-            echo "failed upgrade replaced the installed executable" >&2
-            exit 1
-          fi
-
-          mv release/SHA256SUMS.valid release/SHA256SUMS
-          sh release/install.sh
-          test "$("${installed}" --version)" = "${VERSION}"
-
-      - name: Check the downloaded Windows executable version
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.validate.outputs.version }}
-          ASSET: ${{ matrix.asset }}
-        run: |
-          if ((& "release/$env:ASSET" --version) -ne $env:VERSION) { throw 'raw executable version mismatch' }
-
-      - name: Make a copy of the release with a corrupted Windows executable
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          ASSET: ${{ matrix.asset }}
-        run: |
-          New-Item -ItemType Directory -Force -Path 'release-bad' | Out-Null
-          Copy-Item "release/$env:ASSET" "release-bad/$env:ASSET"
-          Copy-Item 'release/SHA256SUMS' 'release-bad/SHA256SUMS'
-          [IO.File]::AppendAllText((Join-Path $PWD "release-bad/$env:ASSET"), 'corrupt')
-
-      - name: Clean-install the Windows executable
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.validate.outputs.version }}
-          ASSET: ${{ matrix.asset }}
-        run: |
-          $server = Start-Process python -ArgumentList '-m','http.server','38191','--bind','127.0.0.1','--directory','.' -PassThru
-          try {
-            foreach ($attempt in 1..5) {
-              try {
-                Invoke-WebRequest -Uri 'http://127.0.0.1:38191/release/SHA256SUMS' -UseBasicParsing | Out-Null
-                break
-              } catch {
-                if ($attempt -eq 5) { throw }
-                Start-Sleep -Seconds 1
-              }
-            }
-            $env:TAC_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'tachyon-bin'
-            New-Item -ItemType Directory -Force -Path $env:TAC_INSTALL_DIR | Out-Null
-            $installed = Join-Path $env:TAC_INSTALL_DIR 'ty.exe'
-            [IO.File]::WriteAllText($installed, 'known-good')
-            $knownGood = (Get-FileHash -Algorithm SHA256 $installed).Hash
-            $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release-bad'
-            $installerAccepted = $true
-            try {
-              & ./release/install.ps1
-            } catch {
-              $installerAccepted = $false
-              if ($_.Exception.Message -ne "Checksum mismatch for $env:ASSET. Aborting.") { throw }
-            }
-            if ($installerAccepted) { throw 'installer accepted a mismatched checksum' }
-            if ((Get-FileHash -Algorithm SHA256 $installed).Hash -ne $knownGood) { throw 'failed upgrade replaced the installed executable' }
-            $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release'
-            & ./release/install.ps1
-            if ((& "$env:TAC_INSTALL_DIR/ty.exe" --version) -ne $env:VERSION) { throw 'installed executable version mismatch' }
-          } finally {
-            Stop-Process -Id $server.Id -Force
-          }
+          node scripts/release/kyckr-smoke.mjs --binary "release/${ASSET}" --version "${VERSION}"
 
   publish:
     name: Publish verified stable release
@@ -834,44 +499,3 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TAG: ${{ needs.validate.outputs.tag }}
         run: gh release edit "${TAG}" --repo "${REPOSITORY}" --draft=false --latest
-
-  site-release:
-    name: Attach the website zip to the published release
-    needs: [validate, publish]
-    if: always() && needs.publish.result == 'success'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Download the website zip
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ env.SITE_ASSET_PREFIX }}
-          path: site
-
-      - name: Check the website zip checksum
-        working-directory: site
-        run: sha256sum --check --strict -- *.sha256
-
-      - name: Attest the website zip
-        uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
-        with:
-          subject-path: site/${{ env.SITE_ASSET_PREFIX }}-*.zip
-
-      - name: Attach the website zip to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          TAG: ${{ needs.validate.outputs.tag }}
-          VERSION: ${{ needs.validate.outputs.version }}
-        run: |
-          set -euo pipefail
-          zip_name="${SITE_ASSET_PREFIX}-${VERSION}.zip"
-          if gh release view "${TAG}" --repo "${REPOSITORY}" --json assets --jq '.assets[].name' | grep -qx "${zip_name}"; then
-            echo "::notice::${TAG} already has ${zip_name}; the released zip is kept."
-          else
-            gh release upload "${TAG}" --repo "${REPOSITORY}" "site/${zip_name}" "site/${zip_name}.sha256"
-          fi

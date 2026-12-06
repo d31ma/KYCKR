@@ -52,13 +52,18 @@ Every release comes from:
 
 ## Required Artifacts
 
-Each target archive contains:
+A KYCKR release ships only these files:
 
-- `ty` or `ty.exe`;
-- license and third-party notices;
-- installation notes;
-- `manifest.json`;
-- contract compatibility metadata.
+- one `kyckr` executable for each target, named `kyckr-<platform>`
+  (`kyckr-linux-x64`, `kyckr-linux-arm64`, `kyckr-macos-x64`,
+  `kyckr-macos-arm64`, `kyckr-windows-x64.exe`, `kyckr-windows-arm64.exe`),
+  built with `cargo auditable build --release --locked -p kyckr-cli --bin kyckr
+  --features shipped`;
+- `kyckr-<version>-sbom.cdx.tar.gz`;
+- `SHA256SUMS`, one `<file>.sigstore.json` for each file, `LICENSE` and
+  `NOTICE`.
+
+The release has no installer script, no target archive and no website zip.
 
 The release contains:
 
@@ -75,26 +80,22 @@ it, and it never creates its own tag. It:
 
 1. verifies the tag, `VERSION`, the changelog, and the commit state;
 2. runs all CI and compatibility gates;
-3. builds on native runners for each target;
-4. runs the produced binary on each runner;
-5. packages deterministic target archives;
-6. runs the [lifecycle drill](#lifecycle-drill) on each Linux and macOS
-   runner with the archive it just built: it installs the previous published
-   release, upgrades to the new archive, and rolls back;
-7. generates checksums and an SBOM;
-8. creates an attestation for every published archive;
-9. prepares a draft that is not public, from the tag that already exists;
-10. downloads the prepared assets on Linux x64/arm64, macOS x64/arm64, and
-    Windows x64/arm64;
-11. verifies every checksum, GitHub provenance attestation, and Sigstore
-    signature;
-12. tests each raw binary, under the name `ty` that the installers give it,
-    and the real installer, which fails closed. The
-    tests cover schema contracts, the native companion ABI (application
-    binary interface), client plans, and production start. The downloaded
-    Linux binary also runs the browser/storage and website typing gates
-    against the runtime that it emitted;
-13. makes the release public only after every verification succeeds.
+3. builds `kyckr` on native runners for each target, with the shipped
+   features;
+4. runs `kyckr --version` on each runner and checks it against `VERSION`;
+5. generates checksums and an SBOM;
+6. creates an attestation for every published file;
+7. prepares a draft titled `KYCKR <version>` that is not public, from the
+   tag that already exists;
+8. downloads the prepared assets on Linux x64/arm64, macOS x64/arm64, and
+   Windows x64/arm64;
+9. checks that the release holds only the files listed above, and verifies
+   every checksum, GitHub provenance attestation, and Sigstore signature;
+10. runs `scripts/release/kyckr-smoke.mjs` on each downloaded executable: it
+    checks `--version`, serves one JavaScript controller with
+    `kyckr serve <project> --key-file <file>`, and expects 200 with the
+    backend secret and 403 without it;
+11. makes the release public only after every verification succeeds.
 
 The workflow never creates or moves a tag. It never overwrites a release
 asset. If a verification fails, the draft stays non-public so that people can
@@ -102,15 +103,13 @@ investigate.
 
 ### Website
 
-The Linux x64 verification job also bundles the website with the downloaded
-binary (`cd website && bun run bundle`) and packages `website/dist/web` as a
-deterministic `kyckr-site-<version>.zip` with a `site-version.json` inside.
-The `SITE_ASSET_PREFIX` value in `publish.yml` and `site-deploy.yml` sets
-this name, and the repository policy test keeps both files on `kyckr-site`.
-The deploy target in `.github/site-deploy.json` does not change yet.
-This step may fail without blocking the binary release. After the release is
-public, the `site-release` job attests the zip and attaches it and its
-`.sha256` to the release. It never replaces an existing asset.
+`publish.yml` no longer builds or attaches a website zip: the website build
+needed the old frontend executable, and a KYCKR release ships only `kyckr`
+files. Until a follow-up builds the site with a pinned `kwyckr` build, a
+KYCKR release has no `kyckr-site-<version>.zip`. The `SITE_ASSET_PREFIX`
+value in `site-deploy.yml` still names `kyckr-site`, and the repository policy
+test keeps it there. The deploy target in `.github/site-deploy.json` does not
+change.
 
 The site's Run buttons show the recorded runs in `website/runs/`, and the
 bundle publishes only those. So before the release branch is cut, record the
@@ -155,9 +154,9 @@ runners with the toolchains the workflow installs:
 gh workflow run publish.yml --ref <branch> -f dry_run=true
 ```
 
-A dry run takes no tag. It builds all six native artifacts and runs the
-lifecycle drill on the Linux and macOS ones. It then runs every check of the
-staged-release verification on those artifacts, with checksums made from them.
+A dry run takes no tag. It builds all six `kyckr` executables. It then runs
+every check of the staged-release verification on those executables, with
+checksums made from them.
 It skips the full qualification suite, the SBOM, every attestation and Sigstore
 step, and it never creates, edits or downloads a release.
 
@@ -250,10 +249,6 @@ Run it in these three places:
 - **In `rust-ci.yml`:** the `release-lifecycle` job runs it with no
   arguments. Then the drill builds the candidate twice and checks that the
   two archives are identical.
-- **In `publish.yml`:** each Linux and macOS build job runs it on the archive
-  it just built, before `stage-release` creates the draft. If a drill fails,
-  no draft is created. The job keeps the drill logs as the
-  `lifecycle-drill-<asset>` artifact.
 
 `yckr --kw --k start` refuses to serve Yon handlers on a host that cannot confine their
 egress (KY2113, ADR 0113), such as Linux without Landlock. When that happens,
@@ -267,8 +262,8 @@ route, and `bun`, because `yckr --kw --k start` runs the sample app's JavaScript
 pinned versions. The drill also needs `git` to revert the migration.
 `TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from` release.
 
-The drill does not cover Windows; `install.ps1` has its own backup and restore
-test in `publish.yml`.
+The drill does not cover Windows. `publish.yml` does not run the drill: a
+KYCKR release ships no installer or archive.
 
 ### Rolling Back an Install
 

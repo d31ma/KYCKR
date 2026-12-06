@@ -53,6 +53,62 @@ jobs:
           bash -n scripts/linux/native-test.sh
           bash -n scripts/linux/application-state-test.sh
 
+  kyckr:
+    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',kyckr,'))
+    name: kyckr build and smoke (${{ matrix.os }})
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - macos-15
+          - windows-2025
+        include:
+          - os: ubuntu-24.04
+            self_hosted_labels: '["self-hosted","tachyon","linux"]'
+          - os: macos-15
+            self_hosted_labels: '["self-hosted","tachyon","macos"]'
+          - os: windows-2025
+            self_hosted_labels: '["self-hosted","tachyon","windows"]'
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install exact Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup default 1.97.1
+
+      - name: Install OpenSSL build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev
+
+      - name: Install Node.js for the kyckr smoke and its JavaScript controller
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.22.2
+
+      - name: Build kyckr with the shipped features
+        shell: bash
+        run: cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped
+
+      - name: Smoke the kyckr executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="${CARGO_TARGET_DIR:-target}/release/kyckr"
+          if [ "${RUNNER_OS}" = Windows ]; then
+            binary="${binary}.exe"
+          fi
+          version="$(tr -d '[:space:]' < VERSION)"
+          node scripts/release/kyckr-smoke.mjs --binary "${binary}" --version "${version}"
+
   native:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',native,'))
     name: Native Rust gate (${{ matrix.os }})

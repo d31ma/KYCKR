@@ -15,9 +15,16 @@ impl RepositoryPolicy {
         "tachyon-site-<",
         "tachyon-site\n",
     ];
-    const SITE_WORKFLOWS: [&'static str; 2] = [
-        ".github/workflows/publish.yml",
-        ".github/workflows/site-deploy.yml",
+    const SITE_DEPLOY_WORKFLOW: &'static str = ".github/workflows/site-deploy.yml";
+    const PUBLISH_WORKFLOW: &'static str = ".github/workflows/publish.yml";
+    const KYCKR_RELEASE_BUILD: &'static str = "-p kyckr-cli --bin kyckr --features shipped";
+    const NAMES_THE_RELEASE_NO_LONGER_SHIPS: [&'static str; 6] = [
+        "SITE_ASSET_PREFIX",
+        "asset: ty-",
+        "tachyon-*.tar.gz",
+        "install.sh",
+        "install.ps1",
+        "lifecycle-drill",
     ];
     const CHECKED_FOLDERS: [&'static str; 3] = [".github/workflows", "scripts", "docs"];
 
@@ -77,6 +84,10 @@ impl RepositoryPolicy {
     fn readme_only() -> BTreeSet<String> {
         BTreeSet::from([String::from(Self::README_FILE)])
     }
+
+    fn workflow_text(workflow: &str) -> Result<String, std::io::Error> {
+        fs::read_to_string(Self::repository_root().join(workflow))
+    }
 }
 
 #[test]
@@ -99,25 +110,40 @@ fn the_api_readme_points_at_the_yckr_contracts() -> Result<(), std::io::Error> {
 }
 
 #[test]
-fn the_site_workflows_name_the_kyckr_site_prefix() -> Result<(), std::io::Error> {
-    for workflow in RepositoryPolicy::SITE_WORKFLOWS {
-        let text = fs::read_to_string(RepositoryPolicy::repository_root().join(workflow))?;
-        assert!(
-            text.contains(RepositoryPolicy::SITE_PREFIX_LINE),
-            "{workflow} must set {}",
-            RepositoryPolicy::SITE_PREFIX_LINE
-        );
-    }
+fn the_site_deploy_workflow_names_the_kyckr_site_prefix() -> Result<(), std::io::Error> {
+    let text = RepositoryPolicy::workflow_text(RepositoryPolicy::SITE_DEPLOY_WORKFLOW)?;
+    assert!(
+        text.contains(RepositoryPolicy::SITE_PREFIX_LINE),
+        "{} must set {}",
+        RepositoryPolicy::SITE_DEPLOY_WORKFLOW,
+        RepositoryPolicy::SITE_PREFIX_LINE
+    );
     Ok(())
 }
 
 #[test]
-fn the_publish_workflow_writes_the_site_zip_only_through_the_prefix() -> Result<(), std::io::Error>
+fn the_publish_workflow_builds_kyckr_with_the_shipped_features() -> Result<(), std::io::Error> {
+    let text = RepositoryPolicy::workflow_text(RepositoryPolicy::PUBLISH_WORKFLOW)?;
+    assert!(
+        text.contains(RepositoryPolicy::KYCKR_RELEASE_BUILD),
+        "{} must build kyckr with {}",
+        RepositoryPolicy::PUBLISH_WORKFLOW,
+        RepositoryPolicy::KYCKR_RELEASE_BUILD
+    );
+    Ok(())
+}
+
+#[test]
+fn the_publish_workflow_ships_no_site_zip_installer_or_old_executable() -> Result<(), std::io::Error>
 {
-    let text = fs::read_to_string(
-        RepositoryPolicy::repository_root().join(RepositoryPolicy::SITE_WORKFLOWS[0]),
-    )?;
-    assert!(text.contains("zip_name=\"${SITE_ASSET_PREFIX}-${VERSION}.zip\""));
+    let text = RepositoryPolicy::workflow_text(RepositoryPolicy::PUBLISH_WORKFLOW)?;
+    for name in RepositoryPolicy::NAMES_THE_RELEASE_NO_LONGER_SHIPS {
+        assert!(
+            !text.contains(name),
+            "{} still names {name}",
+            RepositoryPolicy::PUBLISH_WORKFLOW
+        );
+    }
     Ok(())
 }
 

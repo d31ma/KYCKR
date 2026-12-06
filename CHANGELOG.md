@@ -728,6 +728,18 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking change: a KYCKR release ships only `kyckr` files** (KY-HOME1).
+  `publish.yml` builds one `kyckr-<platform>` executable for each of the six
+  targets with the shipped features, and the release holds only those, the
+  `kyckr-<version>-sbom.cdx.tar.gz` SBOM, `SHA256SUMS`, the Sigstore
+  signatures, `LICENSE` and `NOTICE`. The old executables, the target
+  archives, `install.sh`, `install.ps1`, the lifecycle drill in the release
+  workflow and the website zip are gone, and the draft is titled
+  `KYCKR <version>`. Before the release goes public, each downloaded
+  executable must pass `scripts/release/kyckr-smoke.mjs`: `--version`, then
+  one JavaScript controller served with `--key-file`, 200 with the backend
+  secret and 403 without it. `rust-ci.yml` runs the same smoke in its new
+  `kyckr` job on Linux, macOS and Windows.
 - **Breaking change: KYCKR's diagnostic codes start with `KY`, and its
   handlers and hot updates use protocol v2** (option A). Every code that KYCKR
   raises is now `KYnnnn` instead of `TYnnnn`; the number and its meaning stay
