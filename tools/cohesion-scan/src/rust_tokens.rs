@@ -2,7 +2,7 @@ use crate::structure::Structure;
 use proc_macro2::{Delimiter, Group, Span, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::{File, Item};
-use tachyon_duplication::{CodeToken, SourceFile, TokenKind};
+use yckr_duplication::{CodeToken, SourceFile, TokenKind};
 
 pub(crate) struct RustTokens {
     tokens: Vec<CodeToken>,

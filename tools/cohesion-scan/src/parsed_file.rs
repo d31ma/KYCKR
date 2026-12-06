@@ -4,7 +4,7 @@ use crate::source_files::SourceFiles;
 use std::fs;
 use std::path::Path;
 use syn::File;
-use tachyon_duplication::{Duplicate, DuplicateFinder, SourceFile};
+use yckr_duplication::{Duplicate, DuplicateFinder, SourceFile};
 
 pub(crate) struct ParsedFile {
     pub(crate) relative: String,

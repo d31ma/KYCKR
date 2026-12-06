@@ -45,7 +45,7 @@ jobs:
           rustup default 1.97.1
 
       - name: Run the repository policy tests
-        run: cargo test --locked -p yckr-contracts --test repository_policy
+        run: cargo test --locked -p kyckr-cli --test repository_policy
 
       - name: Check native gate shell entry points
         run: |
