@@ -24,8 +24,8 @@ function Get-TachyonBaseUrl {
     if ($env:TAC_BASE_URL) {
         return $env:TAC_BASE_URL
     }
-    $repo = 'd31ma/TACHYON'
-    return "https://github.com/$repo/releases/latest/download"
+    $repo = 'd31ma/KWYCKR'
+    return "https://github.com/$repo/releases/download/v26.46.02"
 }
 
 function Get-TachyonInstallDirectory {

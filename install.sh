@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-REPO="d31ma/TACHYON"
-BASE="${TAC_BASE_URL:-https://github.com/${REPO}/releases/latest/download}"
+REPO="d31ma/KWYCKR"
+BASE="${TAC_BASE_URL:-https://github.com/${REPO}/releases/download/v26.46.02}"
 TACHYON_STEPS=5
 tachyon_step=0
 
