@@ -236,7 +236,7 @@ for each server run, `project.sums` and `kept.sums` to `--log-dir`. By
 default that is `$LOG_ROOT/TACHYON/lifecycle-drill-<UTC time>`. Without
 `$LOG_ROOT`, it uses the runner's or the system's temp folder.
 
-Run it in these three places:
+Run it in these two places:
 
 - **Before the release PR:** the release session runs it on the release tip.
   First it builds the candidate with `scripts/release/build-artifact.sh`.
