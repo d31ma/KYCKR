@@ -452,7 +452,7 @@ impl SlowStore {
     }
 
     fn pause_fylo(fylo_root: &std::path::Path) -> std::thread::JoinHandle<()> {
-        let pattern = format!("fylo exec --loop --root {}", fylo_root.display());
+        let pattern = format!("(byckr|fylo) exec --loop --root {}", fylo_root.display());
         let found = std::process::Command::new("pgrep")
             .args(["-f", &pattern])
             .output()

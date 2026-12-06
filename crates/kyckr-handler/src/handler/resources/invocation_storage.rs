@@ -201,8 +201,8 @@ mod tests {
     #[cfg(unix)]
     fn fylo_of(root: &std::path::Path) -> String {
         let pattern = format!(
-            "{} exec --loop --root {}",
-            crate::StorageProgram::name(),
+            "({}) exec --loop --root {}",
+            crate::StorageProgram::NAMES.join("|"),
             root.display()
         );
         let found = std::process::Command::new("pgrep")

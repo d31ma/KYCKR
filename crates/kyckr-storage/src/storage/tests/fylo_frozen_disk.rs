@@ -94,8 +94,8 @@ fn fylo_process_ids(root: &Path) -> Vec<String> {
     let output = Command::new("pgrep")
         .arg("-f")
         .arg(format!(
-            "{} exec --loop --root {}",
-            crate::StorageProgram::name(),
+            "({}) exec --loop --root {}",
+            crate::StorageProgram::NAMES.join("|"),
             root.display()
         ))
         .output()
