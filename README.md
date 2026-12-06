@@ -102,20 +102,20 @@ Two environment variables change the defaults:
 
 To install one release instead of the latest, point `TAC_BASE_URL` at that
 release's download folder. Set it on `sh`, not on `curl`, and leave off the
-trailing slash. For example, to go back to 26.36.01:
+trailing slash. For example, to install 26.46.02:
 
 ```sh
-curl -fsSL https://github.com/d31ma/TACHYON/releases/download/v26.36.01/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/TACHYON/releases/download/v26.36.01 sh
+curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
+  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
 ```
 
 ```powershell
-$env:TAC_BASE_URL = 'https://github.com/d31ma/TACHYON/releases/download/v26.36.01'
-irm https://github.com/d31ma/TACHYON/releases/download/v26.36.01/install.ps1 | iex
+$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'
+irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex
 ```
 
 The installer checks the binary against that release's `SHA256SUMS`, and
-replaces the installed `ty`. 26.36.01 has no Windows arm64 binary.
+replaces the installed `ty`.
 
 Rolling back `ty` alone is not enough after a project was migrated. An older
 `ty` does not read the new layout: 26.36.01 ignores `server/controllers/`,
