@@ -359,7 +359,7 @@ impl NativeCompiler {
                 KyckrCode::of(1601),
                 format!("A release build cannot reach the local named origin {origin}."),
                 Some(String::from(
-                    "Point each tac.yon.origins entry in client/manifest.json at an https server before `ty bundle --release`.",
+                    "Point each tac.yon.origins entry in client/manifest.json at an https server before `yckr --kw bundle --release`.",
                 )),
                 None,
             )))
@@ -376,7 +376,7 @@ impl NativeCompiler {
                 KyckrCode::of(1601),
                 "A release build cannot point the app at the development server.",
                 Some(String::from(
-                    "Build the release with `ty bundle --release`, without `ty preview`.",
+                    "Build the release with `yckr --kw bundle --release`, without `yckr --kw preview`.",
                 )),
                 None,
             )));

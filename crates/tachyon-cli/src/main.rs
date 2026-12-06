@@ -1386,7 +1386,7 @@ fn require_one_target(targets: &[BuildTarget], command: &str) -> Result<BuildTar
     Err(cli_failure(
         1001,
         format!("The {command} command requires exactly one target."),
-        format!("Pass one target with `ty {command} --target <target>`."),
+        format!("Pass one target with `yckr --kw {command} --target <target>`."),
     ))
 }
 
@@ -2009,7 +2009,7 @@ impl TestResults {
         cli_failure(
             2020,
             "One or more test cases failed.",
-            "Fix the reported cases, or run one unit with ty handler invoke for its full output.",
+            "Fix the reported cases, or run one unit with yckr --k handler invoke for its full output.",
         )
     }
 }
@@ -2051,7 +2051,7 @@ async fn execute_handler(command: &HandlerCommand) -> Result<(), Failure> {
         return Err(cli_failure(
             2006,
             "handler invoke cannot represent a multi-frame generator response.",
-            "Use ty preview or ty start and request this method over HTTP/SSE.",
+            "Use yckr --kw preview or yckr --kw --k start and request this method over HTTP/SSE.",
         ));
     }
     let supervisor = command.supervisor(application)?;

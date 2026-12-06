@@ -61,7 +61,7 @@ impl PyodideTestParity {
     fn native(project: &Path) -> String {
         assert!(
             std::env::var_os("YON_PYTHON_RUNTIME").is_none(),
-            "the CPython side must use the default ty test interpreter"
+            "the CPython side must use the default yckr --kw --k test interpreter"
         );
         let report = crate::client_tests::run(project, Path::new(Self::UNIT))
             .unwrap_or_else(|error| panic!("CPython test unit: {error:?}"));

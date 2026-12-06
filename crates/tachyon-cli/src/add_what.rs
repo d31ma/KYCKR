@@ -4,7 +4,7 @@ use clap::Subcommand;
 #[derive(Clone, Debug, Subcommand)]
 pub enum AddWhat {
     #[command(
-        about = "Add a Tac or Yon language with an example and its test, for example: ty add language server py"
+        about = "Add a Tac or Yon language with an example and its test, for example: yckr --kw add language server py"
     )]
     Language {
         #[arg(help = "client (Tac) or server (Yon)")]
@@ -16,14 +16,14 @@ pub enum AddWhat {
         #[command(flatten)]
         options: AddOptions,
     },
-    #[command(about = "Add a build target, for example: ty add target ios")]
+    #[command(about = "Add a build target, for example: yckr --kw add target ios")]
     Target {
         #[arg(help = "Target: web, macos, windows, linux, ios, android")]
         target: String,
         #[command(flatten)]
         options: AddOptions,
     },
-    #[command(about = "Add an example with its tests, for example: ty add feature sockets")]
+    #[command(about = "Add an example with its tests, for example: yckr --kw add feature sockets")]
     Feature {
         #[arg(help = "Example: storage, sockets, topics, streams, http-client, error-handlers")]
         feature: String,

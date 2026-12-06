@@ -62,7 +62,7 @@ impl NativeAppKeeper {
             .is_some_and(NativeAppLaunch::has_exited);
         if [exited, !self.exit_reported] == [true, true] {
             println!(
-                "The {} app closed. ty preview keeps serving; save a source file to start it again.",
+                "The {} app closed. yckr --kw preview keeps serving; save a source file to start it again.",
                 self.target_name()
             );
         }
@@ -117,7 +117,7 @@ impl NativeAppKeeper {
             .is_ok();
         let late = tokio::time::Instant::now() >= deadline;
         late.then(|| {
-            eprintln!("The development server did not start, so ty preview did not open the app.");
+            eprintln!("The development server did not start, so yckr --kw preview did not open the app.");
         });
         if [*reached, late].contains(&true) {
             return false;
@@ -145,7 +145,7 @@ impl NativeAppKeeper {
 
     fn build_failed(failure: &Failure) {
         eprint!("{failure}");
-        eprintln!("Fix the problem and save; ty preview builds the app again.");
+        eprintln!("Fix the problem and save; yckr --kw preview builds the app again.");
     }
 
     fn opened(&self, app: NativeAppLaunch) -> NativeAppLaunch {

@@ -54,7 +54,7 @@ impl EnvExample {
                     name.line_start,
                     name.line_end,
                     &format!(
-                        "# ty start refuses {} in .env; {setting}.\n# {}",
+                        "# yckr --k serve refuses {} in .env; {setting}.\n# {}",
                         name.name,
                         &source[name.line_start..name.line_end]
                     ),
@@ -72,7 +72,7 @@ impl EnvExample {
         ManualStep::new(
             &format!("{relative}:{}", name.line),
             format!(
-                "ty start refuses the name '{}' in .env (KY2010).",
+                "yckr --k serve refuses the name '{}' in .env (KY2010).",
                 name.name
             ),
             EnvNames::action(relative, name),

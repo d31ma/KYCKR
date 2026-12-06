@@ -411,7 +411,7 @@ fn single_response_invocation_rejects_streams_with_an_actionable_diagnostic() {
         .arg(project.path()));
     assert!(!output.status.success());
     assert!(stderr(&output).contains("KY2006"));
-    assert!(stderr(&output).contains("ty preview"));
+    assert!(stderr(&output).contains("yckr --kw preview"));
     assert!(
         output.stdout.is_empty(),
         "must not silently emit only the first frame"

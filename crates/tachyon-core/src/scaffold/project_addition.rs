@@ -87,7 +87,7 @@ impl ProjectAddition {
             }
             RealmChoice::Both => Err(ChoiceError::conflict(
                 String::from("A language belongs to one realm."),
-                "Write client for a Tac language or server for a Yon language, for example: ty add language server py",
+                "Write client for a Tac language or server for a Yon language, for example: yckr --kw add language server py",
             )),
         }
     }
@@ -283,7 +283,7 @@ impl ProjectAddition {
         changed.map_or_else(
             || {
                 Ok(vec![format!(
-                    "Build this target with: ty bundle --target {}",
+                    "Build this target with: yckr --kw bundle --target {}",
                     target.flag_name()
                 )])
             },

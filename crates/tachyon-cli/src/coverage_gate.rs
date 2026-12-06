@@ -60,7 +60,7 @@ impl CoverageGate {
                 report.total(),
                 CoverageText::missing(report).join("\n")
             ),
-            "Call each listed method from a test* case and run ty test, drop the class-level annotation, or set TAC_ALLOW_UNTESTED=1 for this run.",
+            "Call each listed method from a test* case and run yckr --kw --k test, drop the class-level annotation, or set TAC_ALLOW_UNTESTED=1 for this run.",
         ))
     }
 }

@@ -17,7 +17,7 @@ impl SwiftWasmProgram {
         composed: "services.swift",
         note: WasmReleaseNote {
             optimized: "Swift: WebAssembly release build — optimized by Binaryen",
-            unoptimized: "Swift: shipped without Binaryen optimization; install Binaryen or run `ty doctor`",
+            unoptimized: "Swift: shipped without Binaryen optimization; install Binaryen or run `yckr doctor`",
         },
     };
     const SDK: &'static str = "TAC_SWIFT_WASM_SDK";
@@ -45,7 +45,7 @@ impl SwiftWasmProgram {
     const PUBLISHED_BINARY: &'static str = "swift/services.wasm";
     const CACHE_FOLDER: &'static str = "swift-wasm";
     const RELEASE_FLAGS: [&'static str; 3] = ["-Oz", "--strip-debug", "--strip-producers"];
-    const MISSING_SDK: &'static str = "Swift web services need the Swift SDK for WebAssembly. Install it with `swift sdk install` (the same version as your Swift compiler) and point TAC_SWIFT_WASM_SDK at its wasm32-unknown-wasip1 folder. Run ty doctor";
+    const MISSING_SDK: &'static str = "Swift web services need the Swift SDK for WebAssembly. Install it with `swift sdk install` (the same version as your Swift compiler) and point TAC_SWIFT_WASM_SDK at its wasm32-unknown-wasip1 folder. Run yckr doctor";
     const MISSING_COMPILER: &'static str =
         "Install Swift from swift.org, or set TAC_SWIFT_WASM_COMPILER to its swiftc";
 

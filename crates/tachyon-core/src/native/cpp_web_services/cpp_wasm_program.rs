@@ -36,7 +36,7 @@ impl CppWasmProgram {
     const BINARY: &'static str = "services.wasm";
     const PUBLISHED_BINARY: &'static str = "cpp/services.wasm";
     const CACHE_FOLDER: &'static str = "cpp-wasm";
-    const MISSING_COMPILER: &'static str = "Install Emscripten (emsdk) and put em++ on PATH, or set TAC_CPP_WASM_COMPILER to its em++. Run ty doctor";
+    const MISSING_COMPILER: &'static str = "Install Emscripten (emsdk) and put em++ on PATH, or set TAC_CPP_WASM_COMPILER to its em++. Run yckr doctor";
 
     pub(super) async fn compile(
         program: &str,

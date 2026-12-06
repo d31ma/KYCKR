@@ -8,7 +8,7 @@ pub(super) struct GoCompiledWith {
 impl GoCompiledWith {
     const SHRUNK: &'static str = ", then Binaryen wasm-opt";
     const NOT_SHRUNK: &'static str =
-        "; install Binaryen or run `ty doctor` to make it smaller still";
+        "; install Binaryen or run `yckr doctor` to make it smaller still";
 
     pub(super) fn note(&self, shrunk: bool) -> String {
         format!(

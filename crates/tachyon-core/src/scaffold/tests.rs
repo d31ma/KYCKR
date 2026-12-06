@@ -355,7 +355,7 @@ fn only_the_chosen_realms_languages_and_features_are_generated() {
     let package: serde_json::Value = serde_json::from_str(&package).expect("JSON package");
     assert_eq!(
         package["scripts"]["bundle:macos"],
-        "ty bundle --target macos"
+        "yckr --kw bundle --target macos"
     );
     assert_eq!(package["devDependencies"]["typescript"], "7.0.2");
     let application = fs::read_to_string(app.join("server/application.json")).expect("application");
@@ -866,7 +866,7 @@ fn add_writes_a_new_language_feature_and_target_without_overwriting() {
     let package: serde_json::Value = serde_json::from_str(&package).expect("JSON package");
     assert_eq!(
         package["scripts"]["bundle:android"],
-        "ty bundle --target android"
+        "yckr --kw bundle --target android"
     );
     let state = ProjectAddition::target(&app, AppTarget::Android).expect("idempotent");
     assert!(

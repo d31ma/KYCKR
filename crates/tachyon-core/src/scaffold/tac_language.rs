@@ -63,7 +63,7 @@ impl TacLanguage {
             "py,python",
             "Python",
             "pythonGreeting",
-            "Python services run on the web in the pinned Pyodide runtime. Copy its five core files into the folder that ty doctor names; ty does not download them.",
+            "Python services run on the web in the pinned Pyodide runtime. Copy its five core files into the folder that yckr doctor names; ty does not download them.",
         ),
     ];
 

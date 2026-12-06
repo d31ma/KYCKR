@@ -70,7 +70,7 @@ fn check_reports_env_names_that_start_refuses_and_what_to_rename_them_to() {
     assert!(
         found[2]
             .detail
-            .starts_with("ty start refuses the name 'DATABASE_URL' (KY2010)")
+            .starts_with("yckr --k serve refuses the name 'DATABASE_URL' (KY2010)")
     );
     assert_eq!(
         found[2].action.as_deref(),

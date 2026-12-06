@@ -56,7 +56,7 @@ impl AppTarget {
 
     pub(crate) fn bundle_script(self) -> String {
         format!(
-            "    \"bundle:{0}\": \"ty bundle --target {0}\",\n",
+            "    \"bundle:{0}\": \"yckr --kw bundle --target {0}\",\n",
             self.flag_name()
         )
     }

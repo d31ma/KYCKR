@@ -65,7 +65,7 @@ impl ApplicationConfig {
     const MOST_REQUEST_BYTES: usize = 12 * 1024 * 1024;
     const REQUEST_BYTES_MESSAGE: &str =
         "yon.server.maxbody must be a whole number of bytes from 1 to 12582912 (12 MiB).";
-    const WORKERS_MESSAGE: &str = "yon.server.workers must be true or false. false stops ty start from running @Schedule workers, for a host where an outside scheduler calls the routes (ADR 0144).";
+    const WORKERS_MESSAGE: &str = "yon.server.workers must be true or false. false stops yckr --k serve from running @Schedule workers, for a host where an outside scheduler calls the routes (ADR 0144).";
     const ENVIRONMENT_MESSAGE: &str = "yon.server.environment must be a list of environment variable names or prefix patterns, such as \"HOME\" or \"HD_*\".";
     const TAC_CONFIG_MOVED: &str = "tac.config is no longer read; client/manifest.json is the Tac configuration (ADR 0052). Move application to tac.application (name and entryRoute become name and start_url), scripts, styles and cache to tac.scripts, tac.styles and tac.cache, metadata to tac.metadata.routes, and origin to tac.origin. postBundle is replaced by the built-in sitemap.xml and robots.txt; list dynamic route values in tac.sitemap. `yckr --kw migrate fix --write` moves plain values.";
 

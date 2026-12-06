@@ -120,7 +120,7 @@ impl DoctorReport {
         Failure::one(diagnostic(
             KyckrCode::of(1601),
             format!("Cannot inspect project '{}'.", root.display()),
-            Some(String::from("Point ty doctor at a project directory.")),
+            Some(String::from("Point yckr doctor at a project directory.")),
             source_span("doctor", 0, 6),
         ))
     }
@@ -696,7 +696,7 @@ mod tests {
         let tea_vm = &report.toolchains[1];
         assert_eq!(tea_vm.requirement, "Java services on the web");
         assert!(tea_vm.required, "{tea_vm:?}");
-        assert!(tea_vm.install.contains("ty doctor --install"), "{tea_vm:?}");
+        assert!(tea_vm.install.contains("yckr doctor --install"), "{tea_vm:?}");
         assert!(tea_vm.install.contains("TeaVM 0.15.0"), "{tea_vm:?}");
     }
 
@@ -797,7 +797,7 @@ mod tests {
             ("client/pages/tac.html", "<main>x</main>"),
             (
                 "package.json",
-                "{\"scripts\": {\n    \"bundle:windows\": \"ty bundle --target windows\",\n    \"bundle:linux\": \"ty bundle --target linux\"\n}}",
+                "{\"scripts\": {\n    \"bundle:windows\": \"yckr --kw bundle --target windows\",\n    \"bundle:linux\": \"yckr --kw bundle --target linux\"\n}}",
             ),
         ]);
         let report = check(root.path()).expect("report");

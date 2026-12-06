@@ -37,7 +37,7 @@ impl RustWebModule {
     ];
     const NOTE: WasmReleaseNote = WasmReleaseNote {
         optimized: "Rust: rustc tuned for size (opt-level z, LTO, one codegen unit), then Binaryen wasm-opt -Oz",
-        unoptimized: "Rust: rustc tuned for size, but shipped without Binaryen wasm-opt (about 10% larger); install Binaryen or run `ty doctor`",
+        unoptimized: "Rust: rustc tuned for size, but shipped without Binaryen wasm-opt (about 10% larger); install Binaryen or run `yckr doctor`",
     };
 
     pub(super) fn built(binary: Vec<u8>, release: &WasmReleaseStep, shrunk: bool) -> Self {

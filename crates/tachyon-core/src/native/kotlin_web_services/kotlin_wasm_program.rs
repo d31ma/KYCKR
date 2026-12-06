@@ -35,7 +35,7 @@ impl KotlinWasmProgram {
         composed: "services.kt",
         note: WasmReleaseNote {
             optimized: "Kotlin: Kotlin/Wasm production build — optimized by Binaryen",
-            unoptimized: "Kotlin: shipped without Binaryen optimization (≈3× larger); install Binaryen or run `ty doctor`",
+            unoptimized: "Kotlin: shipped without Binaryen optimization (≈3× larger); install Binaryen or run `yckr doctor`",
         },
     };
     const PRODUCTION_FLAGS: [&'static str; 10] = [
@@ -120,7 +120,7 @@ impl KotlinWasmProgram {
         let configured = std::env::var_os(Self::STANDARD_LIBRARY).map(PathBuf::from);
         configured.filter(|path| path.is_file()).ok_or_else(|| {
             Self::BUILD.failure(
-                "Kotlin web services need the Kotlin/Wasm standard library (kotlin-stdlib-wasm-js, the same version as kotlinc). Download it from Maven Central and point TAC_KOTLIN_WASM_STDLIB at the .klib file. Run ty doctor",
+                "Kotlin web services need the Kotlin/Wasm standard library (kotlin-stdlib-wasm-js, the same version as kotlinc). Download it from Maven Central and point TAC_KOTLIN_WASM_STDLIB at the .klib file. Run yckr doctor",
             )
         })
     }

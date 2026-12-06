@@ -49,7 +49,7 @@ impl BaseFiles {
             .collect();
         let development = Self::development_dependencies(choices);
         format!(
-            "{{\n  \"name\": \"{package_name}\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {{\n{target_scripts}    \"serve\": \"ty serve\",\n    \"bundle\": \"ty bundle\",\n    \"preview\": \"ty preview --watch\",\n    \"test\": \"ty test --coverage\"\n  }}{development}\n}}\n"
+            "{{\n  \"name\": \"{package_name}\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {{\n{target_scripts}    \"serve\": \"yckr --kw --k serve\",\n    \"bundle\": \"yckr --kw bundle\",\n    \"preview\": \"yckr --kw preview --watch\",\n    \"test\": \"yckr --kw --k test --coverage\"\n  }}{development}\n}}\n"
         )
     }
 
@@ -74,13 +74,13 @@ impl BaseFiles {
              The installer checks the release checksum and installs only the `ty` binary.\n\n\
              ## Commands\n\n\
              | Command | What it does |\n|---|---|\n\
-             | `ty bundle` | Builds the web app into `dist/web`. |\n\
-             | `ty bundle --target ios` | Builds one native app (`macos`, `windows`, `linux`, `ios` or `android`) into `dist/`. |\n\
-             | `ty preview` | Previews the built bundle. |\n\
-             | `ty serve` | Runs the development or production server. |\n\
-             | `ty test --coverage` | Runs every test unit and checks that each public method has a test. |\n\
-             | `ty add language client ts` | Adds a language, a target (`ty add target ios`) or an example (`ty add feature sockets`). |\n\n\
-             `ty serve` finds out whether the app has `client/`, `server/`, or both, and serves the frontend, the backend, or both.\n\n\
+             | `yckr --kw bundle` | Builds the web app into `dist/web`. |\n\
+             | `yckr --kw bundle --target ios` | Builds one native app (`macos`, `windows`, `linux`, `ios` or `android`) into `dist/`. |\n\
+             | `yckr --kw preview` | Previews the built bundle. |\n\
+             | `yckr --kw --k serve` | Runs the development or production server. |\n\
+             | `yckr --kw --k test --coverage` | Runs every test unit and checks that each public method has a test. |\n\
+             | `yckr --kw add language client ts` | Adds a language, a target (`yckr --kw add target ios`) or an example (`yckr --kw add feature sockets`). |\n\n\
+             `yckr --kw --k serve` finds out whether the app has `client/`, `server/`, or both, and serves the frontend, the backend, or both.\n\n\
              ## Application configuration\n\n\
              - `client/manifest.json` is the web app manifest. Its `tac` member is Tac's public configuration, and everything in it is sent to the browser.\n\
              - `client/shared/styles/app.css` is declared as foundation CSS in `tac.styleSources`. Keep document colours, fonts and resets there; put component layout and selectors in the component's own `tac.css` beside `tac.html`. Pages compose components and do not have CSS.\n\

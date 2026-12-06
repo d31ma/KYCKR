@@ -120,7 +120,7 @@ impl PageLayout {
             .into_iter()
             .find(|(found, _, _)| *found)
             .map(|(_, problem, action)| {
-                let problem = format!("ty bundle refuses this page's markup (KY1309). {problem}");
+                let problem = format!("yckr --kw bundle refuses this page's markup (KY1309). {problem}");
                 ManualStep::new(&page.view, problem, action)
             })
     }
@@ -296,7 +296,7 @@ impl PageLayout {
         ManualStep::new(
             &page.view,
             format!(
-                "ty bundle refuses what this page folder holds (KY1309), and '{}' already exists.",
+                "yckr --kw bundle refuses what this page folder holds (KY1309), and '{}' already exists.",
                 page.component.view().trim_end_matches("/tac.html")
             ),
             format!(

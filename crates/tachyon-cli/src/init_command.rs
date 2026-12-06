@@ -29,7 +29,7 @@ impl InitCommand {
             flags.consent(terminal),
         )?;
         println!(
-            "\nNext:\n  cd {}\n  ty test --coverage\n  ty preview",
+            "\nNext:\n  cd {}\n  yckr --kw --k test --coverage\n  yckr --kw preview",
             result.root().display()
         );
         Ok(())

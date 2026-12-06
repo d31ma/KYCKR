@@ -10,7 +10,7 @@ impl CppTools {
     const TEST_REQUIREMENT: &'static str = "C++ test units";
     const DEFAULT_TEST_COMPILER: &'static str = "clang++";
     const VERSION: [&'static str; 1] = ["--version"];
-    const TEST_INSTALL: &'static str = "Install clang++ (Xcode Command Line Tools on macOS, the clang package on Linux, LLVM on Windows) or set TAC_CPP_TEST_COMPILER to a C++20 compiler. `ty test` compiles C++ test units with it.";
+    const TEST_INSTALL: &'static str = "Install clang++ (Xcode Command Line Tools on macOS, the clang package on Linux, LLVM on Windows) or set TAC_CPP_TEST_COMPILER to a C++20 compiler. `yckr --kw --k test` compiles C++ test units with it.";
 
     pub(crate) fn toolchains() -> Vec<Toolchain> {
         let emscripten = EmscriptenTool::new(String::from(Self::EMSCRIPTEN_VERSION));

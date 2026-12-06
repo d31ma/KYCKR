@@ -79,7 +79,7 @@ impl WebRuntimeStep {
             KyckrCode::of(Self::FAILURE_CODE),
             message,
             Some(format!(
-                "Tac {0} services run on a WebAssembly {0} runtime that Tachyon builds once per machine. Run `ty doctor` to see which tools it needs.",
+                "Tac {0} services run on a WebAssembly {0} runtime that Tachyon builds once per machine. Run `yckr doctor` to see which tools it needs.",
                 self.language
             )),
             None,

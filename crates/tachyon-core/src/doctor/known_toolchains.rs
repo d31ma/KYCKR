@@ -171,7 +171,7 @@ impl KnownToolchains {
             command: String::from("teavm"),
             state,
             install: format!(
-                "Run `ty doctor --install`. Tachyon downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set TAC_TEAVM_HOME to it.",
+                "Run `yckr doctor --install`. Tachyon downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set TAC_TEAVM_HOME to it.",
                 crate::native::JavaWebServices::managed_teavm_folder().display()
             ),
             required: true,

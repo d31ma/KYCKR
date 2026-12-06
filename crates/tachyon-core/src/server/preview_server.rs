@@ -89,7 +89,7 @@ impl PreviewServer {
                 "Cannot preview missing bundle directory {}.",
                 root.display()
             ),
-            Some(String::from("Run `ty bundle` before `ty preview`.")),
+            Some(String::from("Run `yckr --kw bundle` before `yckr --kw preview`.")),
             None,
         )))
     }
