@@ -120,7 +120,8 @@ impl PageLayout {
             .into_iter()
             .find(|(found, _, _)| *found)
             .map(|(_, problem, action)| {
-                let problem = format!("yckr --kw bundle refuses this page's markup (KY1309). {problem}");
+                let problem =
+                    format!("yckr --kw bundle refuses this page's markup (KY1309). {problem}");
                 ManualStep::new(&page.view, problem, action)
             })
     }

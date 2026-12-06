@@ -10,7 +10,10 @@ impl EnvNames {
     pub(super) const SECRETS: &'static str = ".env";
     pub(super) const EXAMPLE: &'static str = ".env.example";
     const MAX_BYTES: u64 = 1_048_576;
-    const READS: [&'static str; 2] = ["copied to .env, yckr --k serve would refuse", "yckr --k serve refuses"];
+    const READS: [&'static str; 2] = [
+        "copied to .env, yckr --k serve would refuse",
+        "yckr --k serve refuses",
+    ];
 
     pub(super) fn read_file(root: &Path, relative: &str) -> Option<String> {
         let path = root.join(relative);

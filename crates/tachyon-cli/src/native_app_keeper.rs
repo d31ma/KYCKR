@@ -117,7 +117,9 @@ impl NativeAppKeeper {
             .is_ok();
         let late = tokio::time::Instant::now() >= deadline;
         late.then(|| {
-            eprintln!("The development server did not start, so yckr --kw preview did not open the app.");
+            eprintln!(
+                "The development server did not start, so yckr --kw preview did not open the app."
+            );
         });
         if [*reached, late].contains(&true) {
             return false;
