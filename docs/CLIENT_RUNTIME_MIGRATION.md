@@ -168,7 +168,7 @@ In the example below, `draft` uses sessionStorage, so it lasts for the
 current tab. `theme` uses localStorage, so it survives browser sessions. The
 file is `client/services/PreferencesService.js`. The markers replace the old
 `$` and `$$` prefixes, which Tachyon now refuses (ADR 0059);
-`ty migrate fix --write` converts them. The markers work in JavaScript,
+`yckr --kw migrate fix --write` converts them. The markers work in JavaScript,
 TypeScript, Dart, Swift, Kotlin, C#, Rust and Go Tac services.
 
 ```javascript
@@ -328,7 +328,7 @@ At runtime:
 
 The `<if>`, `<else>` and `<for>` elements were removed (KY1367). Write
 `<logic :if>`, `<logic :else-if>`, `<logic else>` and `<loop :for>`;
-`ty migrate fix --write` rewrites the old elements. Iterable bindings without a
+`yckr --kw migrate fix --write` rewrites the old elements. Iterable bindings without a
 declaration are still accepted.
 
 ## Browser Wasm to target-native services
@@ -455,7 +455,7 @@ discovery exists, use a field assignment or an explicit table.
 
 A page's `tac.html` holds component tags only, and a page has no companion
 files: markup, a `tac.css` or a `tac.js` beside a page fails with `KY1309`.
-`ty migrate fix --write` moves a 26.36.01 page's markup into
+`yckr --kw migrate fix --write` moves a 26.36.01 page's markup into
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its
 script into `client/shared/scripts/<name>-page.js`. See

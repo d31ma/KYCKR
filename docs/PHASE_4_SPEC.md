@@ -14,8 +14,8 @@ implement native hosts for iOS, Android, Windows, or Linux.
 ## Command Contract
 
 ```text
-ty build [PROJECT] --target web
-ty build [PROJECT] --target macos
+yckr --kw build [PROJECT] --target web
+yckr --kw build [PROJECT] --target macos
 ```
 
 `web` is still the default. A macOS build publishes `OUT_DIR/macos` atomically

@@ -36,9 +36,9 @@ link, or the name of the local run) when the gate runs on the release commit.
 | Gate | Command | Result on the release commit |
 | --- | --- | --- |
 | Rust suite on macOS, Linux and Windows | `tachyon-ci --vms develop`: fmt, clippy `-D warnings` (all features, default features and `--features shipped`), the full nextest suite with `--features shipped`, the storage tests with default features, on Linux also every test with all features, and rustdoc `-D warnings` in every lane | **Passed** 2026-11-10 on `2741f2597` (local run `ci-20261109-2017`): macOS 5,607 of 5,607 tests, Linux 5,585 of 5,585 (5,586 of 5,586 with all features), Windows 5,461 of 5,461, and the storage tests 39 of 39 in each lane, with FYLO 26.45.07. No test was FLAKY. On `c6dca9483`, `cargo nextest run -p tachyon-contracts --test repository_policy --locked`: 42 of 42 |
-| Website typing | `ty types website`, `bun run typecheck` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, website group), with the server realm's own `website/server/jsconfig.json` |
+| Website typing | `yckr --kw types website`, `bun run typecheck` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, website group), with the server realm's own `website/server/jsconfig.json` |
 | Website content, styles and language coverage | `website/scripts/build-content.mjs --check`, `build-styles.mjs --check`, `language-coverage.mjs --strict` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
-| Page size budget (KY1337) and responsive widths | `ty build website`, `ty preview --static`, `website/scripts/check-responsive.mjs` | **Passed** 2026-11-10: responsive widths on `c6dca9483` (`ci-20261109-2050`); the size budget and the migration check on `afed4bb7d`, which expects the new `YonOrigin.js` page script (local run `release-26.46.02/gate-expect-size`) |
+| Page size budget (KY1337) and responsive widths | `yckr --kw build website`, `yckr --kw preview --static`, `website/scripts/check-responsive.mjs` | **Passed** 2026-11-10: responsive widths on `c6dca9483` (`ci-20261109-2050`); the size budget and the migration check on `afed4bb7d`, which expects the new `YonOrigin.js` page script (local run `release-26.46.02/gate-expect-size`) |
 | Browser gates | the `bun run test:*-browser` steps of the `rust-ci.yml` browser job, and `bun run test:website-browser` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, browser group), and `website-lua-browser` on `afed4bb7d`, which compares the name and code a snippet shows (local run `release-26.46.02/gate-expect-lua`). Branded Safari 27.2: 9 of 9 on `afed4bb7d` (`ci-20261110-0456`) |
 | Website acceptance | `bun run test:website` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
 | Published snippets | `website/scripts/verify-snippets.mjs --no-cache` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`). The 712 recorded runs it made match `website/runs` exactly |
@@ -76,7 +76,7 @@ Passed before the release commit was chosen, on `develop` at `e5c2fc8d4`
   of 5,103 tests passed.
 - The release blockers of 2026-10-11 that needed code are closed:
   - the gateway runtime text test passes in that run;
-  - `ty test` reports a unit that does not answer as failed and runs the other
+  - `yckr --kw --k test` reports a unit that does not answer as failed and runs the other
     units;
   - a C# contract interface that is not public is refused (KY1308);
   - the website lists Java and Ruby on the browser HTTP transport.
@@ -89,7 +89,7 @@ Not passed, and not claimed by this release:
   run.
 - No run used a physical iOS or Android device. iOS runs use the simulator
   without an Apple team ID.
-- macOS app bundles that `ty bundle --release` builds are not notarized in
+- macOS app bundles that `yckr --kw bundle --release` builds are not notarized in
   this release. The Developer ID and notarization gate is an
   accepted exception (see the table above).
 - These browser and native UI gates are limited by the test devices, not
@@ -211,7 +211,7 @@ graphs, semantic DOM, and HTTP status. These browser gates also pass:
 - the wasm application binary interface (ABI) probe;
 - the five-language wasm companion gate.
 
-`ty migrate check` reports `changed` and `unsupported` rows. Each finding has a
+`yckr --kw migrate check` reports `changed` and `unsupported` rows. Each finding has a
 required action.
 
 | Checked project | Supported | Changed | Unsupported |
@@ -241,7 +241,7 @@ Executed 2026-07-31 on a macOS arm64 test machine:
 
 | Target | Command | Result |
 | --- | --- | --- |
-| iOS | `ty build --target ios`, `simctl install`, `simctl launch` on iPhone 17 Pro / iOS 26.5 | Launched as process ID (pid) 13540. Native large title, body, `UIButton`, bound output, `UITextField`, and disclosure rendered. Two taps moved the bound count `0 → 2`. Typing `Ada Lovelace` produced 12 `state.input` events. `<x-chart>` rendered as an isolated `WKWebView` subtree showing "Chart fallback". Every sibling stayed native. The lifecycle log recorded `controller.created → route.opened → websurface.created → websurface.attached → controller.mounted → controller.active → state.increment → state.input → controller.suspended`. |
+| iOS | `yckr --kw build --target ios`, `simctl install`, `simctl launch` on iPhone 17 Pro / iOS 26.5 | Launched as process ID (pid) 13540. Native large title, body, `UIButton`, bound output, `UITextField`, and disclosure rendered. Two taps moved the bound count `0 → 2`. Typing `Ada Lovelace` produced 12 `state.input` events. `<x-chart>` rendered as an isolated `WKWebView` subtree showing "Chart fallback". Every sibling stayed native. The lifecycle log recorded `controller.created → route.opened → websurface.created → websurface.attached → controller.mounted → controller.active → state.increment → state.input → controller.suspended`. |
 | Android | `./scripts/android/native-test.sh` on the `tachyon-gate` emulator (API 36, `google_apis`, arm64) | `PASS: Android native gate`. 5 accessible names on native widgets. `Increase count` is a `Button` and `Your name` is an `EditText`. Activation through accessibility moved the bound output to `1`. The lifecycle log is complete. |
 | Linux | `./scripts/linux/native-test.sh` inside the pinned `debian:trixie-slim` image | `PASS: Linux native gate`. The generated GTK4 host compiled under `-Werror` and launched under `Xvfb` and `dbus-run-session`. 7 declared accessible names reached AT-SPI (the Linux accessibility bus) with correct platform roles. AT-SPI activation incremented the bound state. |
 | macOS | `node scripts/phase4-macos-test.mjs` | **Blocked, not failed.** The process that runs the probe needs macOS Accessibility permission. Without it the probe cannot read the window and reports: `phase4 accessibility probe: macOS Accessibility permission is not enabled for this process`. Grant it in System Settings → Privacy & Security → Accessibility and run again. |

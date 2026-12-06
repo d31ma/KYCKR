@@ -181,7 +181,7 @@ Utility classes are the one place where the folders differ. A Tac utility
 class lives in `client/shared/utils/`, and nested topic folders such as
 `client/shared/utils/text/` are allowed. A Yon utility class lives in
 `server/utils/`. A file in `client/utils/` fails with KY1310, and
-`ty migrate fix --write` moves it to `client/shared/utils/` (ADR 0064).
+`yckr --kw migrate fix --write` moves it to `client/shared/utils/` (ADR 0064).
 
 Every Yon entry composes the shared roles of its language and its own
 controllers. A shared service is one class. Each invocation still owns its
@@ -200,7 +200,7 @@ Shared classes are never injected as providers and never register routes.
 
 A role file beside a route fails with KY1310, "@Service type 'X' sits outside
 its realm's shared role folder". The message names its shared destination.
-`ty migrate` reports it as `role.route` Changed, with the same destination.
+`yckr --kw migrate` reports it as `role.route` Changed, with the same destination.
 
 Within the bounded role folders, the compiler discovers role-bearing and
 behavior-only annotated files that match the entry's language. It reads them
@@ -451,7 +451,7 @@ configuration.
    behavior into its own role or shared module.
 7. Move each inline TestSetup into its own sibling test file, keeping
    the Setup name selected by `Test` unchanged.
-8. Run `ty migrate fix --write` to rename annotations, role folders and role
+8. Run `yckr --kw migrate fix --write` to rename annotations, role folders and role
    types from before [ADR 0047](adr/0047-annotation-names-are-plain-english.md)
    (for example `Repository` to `Store` and `repositories/` to `stores/`).
 

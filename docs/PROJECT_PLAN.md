@@ -95,7 +95,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 - Bounded, source-aware HTML tokenization and Phase 1 feature validation.
 - Stable failure messages, both for humans and in Diagnostics v1 format.
 - Deterministic staged web output and Route Manifest v1.
-- `ty init`, `ty build`, and a loopback-safe `ty dev`.
+- `yckr --kw init`, `yckr --kw build`, and a loopback-safe `yckr --kw dev`.
 - Acceptance tests that run the real binary on several platforms.
 
 ### Exit Gate
@@ -146,7 +146,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
       closed: Tachyon rejects them instead of continuing. Relay stderr is
       redacted. A streaming timeout or disconnect reaps inheriting
       descendants.
-- [x] The compiled `ty handler invoke` path exercises both runtimes and every
+- [x] The compiled `yckr --k handler invoke` path exercises both runtimes and every
       Handler Protocol v1 HTTP method.
 - [x] Handler-only and composed routes emit deterministic Route Manifest v1
       metadata.
@@ -285,7 +285,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 Run the archived v26.30.04 release and the Rust implementation over the shared
 application corpus. Compare route graphs, rendered HTML, HTTP behavior, events,
-diagnostics, and artifacts. Deliver `ty migrate check` and a feature-parity
+diagnostics, and artifacts. Deliver `yckr --kw migrate check` and a feature-parity
 ledger.
 
 ### Scope
@@ -294,7 +294,7 @@ ledger.
 - A browser-based differential test. It compares route graphs, semantic DOM,
   and HTTP status. Declared divergences stay visible. An undeclared divergence
   is fatal.
-- `ty migrate check`, which classifies a project without executing it.
+- `yckr --kw migrate check`, which classifies a project without executing it.
 - A ledger that covers the view, server, build, and native areas.
 
 ### Exit Gate
@@ -302,7 +302,7 @@ ledger.
 - [x] Every corpus project builds under both implementations.
 - [x] Every corpus route renders an identical semantic DOM, or its divergence
       is declared and has a ledger row.
-- [x] `ty migrate check` classifies the archived migration fixture. It attaches
+- [x] `yckr --kw migrate check` classifies the archived migration fixture. It attaches
       an action to every non-supported finding. Its output is
       byte-deterministic.
 - [x] The ledger distinguishes `identical`, `equivalent`, `changed`,

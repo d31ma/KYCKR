@@ -81,7 +81,7 @@ language declares the model in its own `models` folder.
   are read and written by a generated `System.Text.Json` context, so the
   ahead-of-time and trimmed builds keep working.
 - A string event name is refused (ADR 0055): `OnEvent` takes no `event` or
-  `events`, and `publishEvent` takes no name. `ty migrate fix --write`
+  `events`, and `publishEvent` takes no name. `yckr --kw migrate fix --write`
   converts a listener, and a JavaScript or TypeScript call, whose event name
   matches a model (the same name, or the name in PascalCase such as
   `order.placed` to `OrderPlaced`). It lists every other case as a manual

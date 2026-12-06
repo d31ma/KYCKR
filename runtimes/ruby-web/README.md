@@ -25,7 +25,7 @@ builds reuse it. A project without Tac Ruby services never needs these tools.
   on Windows.
 - `curl` and `tar`, which ship with macOS, Linux and Windows 10 or newer.
 
-`ty doctor` lists any missing or old tool with these install steps. The first
+`yckr doctor` lists any missing or old tool with these install steps. The first
 build takes several minutes, because mruby and Emscripten's own system
 libraries compile once.
 

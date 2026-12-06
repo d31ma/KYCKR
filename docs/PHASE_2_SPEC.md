@@ -29,7 +29,7 @@ boundary.
 ## Public Workflow
 
 ```text
-ty handler invoke server/routes/products/yon.js \
+yckr --k handler invoke server/routes/products/yon.js \
   --project . \
   --route /products \
   --method GET
@@ -60,7 +60,7 @@ JSON answer as the server, and the controller does not run. A target that no
 route of the controller answers is a `TY2005` diagnostic. A plain `Handler`
 gets the request without arguments, as before.
 
-`ty handler invoke` is a local operator tool. It does not run the identity
+`yckr --k handler invoke` is a local operator tool. It does not run the identity
 provider, the route access rules (`@Public`, `@SignedIn`, `@Allow`) or the
 root middleware, so it can call routes that the server would refuse.
 
@@ -180,7 +180,7 @@ back to another language or to a shell command.
   during the readiness check, or in the race when the process is spawned after
   readiness. Tachyon hides (redacts) configured executable paths.
 - `TY2113`: the operating system cannot confine handler network access, so
-  `ty start` does not start, or `YON_EGRESS_ENFORCEMENT` is neither `os` nor
+  `yckr --kw --k start` does not start, or `YON_EGRESS_ENFORCEMENT` is neither `os` nor
   `proxy` (ADR 0113).
 - `TY2201`–`TY2209`: handler authoring or execution failures that the adapter
   reports. `TY2205` ("Input breaks a Checked rule.") carries the broken rules

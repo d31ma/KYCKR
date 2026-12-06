@@ -95,7 +95,7 @@ How the server runs FYLO:
   JSON) machine protocol. The subprocess closes when the server closes.
 - The startup, admission and operation deadlines are the managed storage
   bounds listed below.
-- When a project configures the driver, `ty doctor` reports the requirement
+- When a project configures the driver, `yckr doctor` reports the requirement
   "fylo datasource".
 - One FYLO process owns a root at a time. It takes the root on its first
   request after the handshake and keeps it until it exits. When another
@@ -355,7 +355,7 @@ Redis:
   set 1 to 60 seconds with `timeout`). At most 16 admitted
   operations.
 - One store-time budget per answer: all store calls of one handler run that
-  answers once (an HTTP route, `ty handler invoke`, a worker run) share one
+  answers once (an HTTP route, `yckr --k handler invoke`, a worker run) share one
   budget of `timeout` (default 5 seconds). Only the time while at least one
   of its store calls runs counts, waits included; calls that run at the same
   time count once. Time outside store calls, such as outbound HTTP or the
@@ -363,7 +363,7 @@ Redis:
   and every later store call of that answer fails at once with the deadline
   error ("... the store-time budget is spent ..."), so one stall fails the
   answer after about one `timeout`. Start-up time is given back up to
-  `startup` (see FYLO above). Streams, sockets and `ty test` units give each
+  `startup` (see FYLO above). Streams, sockets and `yckr --kw --k test` units give each
   store call its own deadline, and the first page of a scroll keeps its 30
   seconds (ADR 0128, amendments 2 to 4).
 - SQL pools: at most 8 connections (1 for in-memory SQLite). TDS (Tabular Data
@@ -477,11 +477,11 @@ FYLO:
 - On 2026-09-15, the FYLO driver passed its storage unit contract. It also
   passed a Yon route against a real `fylo` binary. The route tested save,
   patch, find, count, exists, `in` predicates, raw SQL and delete.
-- `ty doctor` reported the `fylo` requirement for a project that configures
+- `yckr doctor` reported the `fylo` requirement for a project that configures
   the driver.
 - On 2026-10-04, the document, collection, scroll and queue commands passed
   their storage unit tests (including 12 concurrent patches and a scroll over
-  10,050 documents) and ran through real `ty handler invoke` Go (typed models)
+  10,050 documents) and ran through real `yckr --k handler invoke` Go (typed models)
   and Python services. The website example ran the same flow in every Yon
   language that has a DataSource against a real `fylo` binary.
 - On Windows, FYLO v26.33.02 starts `powershell.exe` on every write to read

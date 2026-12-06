@@ -47,9 +47,9 @@ relative dependency imports. Empty controller-owned Yon markers contain no impor
 | `bun run content` | Writes `client/shared/data/docs.json`, `guides.json`, `features.json` and `languages.json` from `content/`. `content/generated-files.json` lists them. |
 | `bun run content:check` | Fails when those files do not match `content/`. |
 | `bun run test` | Runs the site tests. |
-| `ty test .` | Runs the services' test units. |
+| `yckr --kw --k test .` | Runs the services' test units. |
 | `bun run verify:snippets` | Builds and runs every code example on the site. |
-| `bun run verify:snippets --suite=tsc` | Type-checks every JavaScript and TypeScript example project with `bun check`, using the `jsconfig.json` files that `ty init` writes. The suite keeps the name `tsc`; `bun check` reports the same diagnostics. |
+| `bun run verify:snippets --suite=tsc` | Type-checks every JavaScript and TypeScript example project with `bun check`, using the `jsconfig.json` files that `yckr --kw init` writes. The suite keeps the name `tsc`; `bun check` reports the same diagnostics. |
 | `bun run verify:snippets --feature=<id>` | Checks one feature, such as `--feature=iteration`. It runs only the features suite. |
 | `bun run verify:snippets --section="<heading>"` | Checks one docs section, such as `--section="Security"`. It runs only the guides suite. Add `--suite=` to choose another suite, for example `--suite=tsc`. |
 | `bun run verify:snippets --shard=<index>/<count>` | Runs one share of the steps, such as `--shard=2/3`, so several machines can split a run. Shard 1 also runs the checks that are not split. The shards of one count together run every step once. |
@@ -58,7 +58,7 @@ relative dependency imports. Empty controller-owned Yon markers contain no impor
 | `bun run styles` | Refreshes each component's generated Tailwind region. Run it after you change a template. |
 | `bun run styles:check` | Checks generated component regions and shared variable registrations without writing files. |
 | `bun run check:responsive` | Checks the layout at many screen widths. |
-| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `ty bundle website --out-dir <dir>`. Set these environment variables first: `TAC_BIN` (the `ty` that made the build), `TAC_WEBSITE_OUTPUT` (the build folder), `TAC_WEBSITE_SOURCE_COMMIT` (the commit you built), `TAC_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `TAC_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). |
+| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `yckr --kw bundle website --out-dir <dir>`. Set these environment variables first: `TAC_BIN` (the `ty` that made the build), `TAC_WEBSITE_OUTPUT` (the build folder), `TAC_WEBSITE_SOURCE_COMMIT` (the commit you built), `TAC_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `TAC_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). |
 
 `verify:snippets` runs before the site is published. An example that does not
 build is worse than no example.
@@ -76,14 +76,14 @@ Nothing prunes that folder, and a full run adds gigabytes to it. Delete the
 folder after a large run.
 
 The examples use the same Tachyon cache as `ty` itself: `TAC_CACHE_DIR`, or
-the platform's default cache folder that `ty doctor` shows. A runtime that a
+the platform's default cache folder that `yckr doctor` shows. A runtime that a
 setup step installed there, such as Pyodide, is the one the examples use.
 
 Tac Rust, Swift, Kotlin and C# examples are compiled for the web, the way the
 site ships them. When a language's web toolchain is missing, the verifier
 stages native source instead and says so; with
 `TAC_SNIPPETS_REQUIRE_TOOLCHAINS=1` the missing toolchain is a failure. Each
-example keeps its `dist` folder between runs, so `ty bundle` reuses the
+example keeps its `dist` folder between runs, so `yckr --kw bundle` reuses the
 compressed files of a runtime that did not change.
 
 ## Code examples
@@ -115,7 +115,7 @@ not match `content/` or when a file in `content/` is not used.
 `bun run verify:snippets` builds and runs the examples. The "Edit this page"
 link on a docs page opens the JSON file of that topic or feature.
 
-`content/` is not part of the site: `ty bundle`, `ty preview` and `ty test`
+`content/` is not part of the site: `yckr --kw bundle`, `yckr --kw preview` and `yckr --kw --k test`
 read only `client/`, `server/` and the root configuration, and the root type
 check skips it.
 
@@ -154,7 +154,7 @@ The recordings are refreshed and committed at each release. They live in
    recordings it left out. An example that changed after it was recorded
    shows "No recorded output" until the next release records it again.
 4. `bun run bundle`, which the release workflow runs, runs step 3 and then
-   `ty bundle`, which copies them into the site.
+   `yckr --kw bundle`, which copies them into the site.
 
 `client/shared/data/runs/` is not in git. `bun run content --runs <folder>`
 publishes the recordings in another folder instead of `runs/`, for example
@@ -163,7 +163,7 @@ fresh ones from a local `verify:snippets`.
 ### Recorded output only
 
 The site does not start any example server. Pressing Run shows the recorded
-output above and nothing else. `scripts/verify-snippets.mjs` still starts `ty serve` when it
+output above and nothing else. `scripts/verify-snippets.mjs` still starts `yckr --kw --k serve` when it
 records the examples, as a build step only.
 
 ## Styles

@@ -37,13 +37,13 @@ layer. Both use the standalone `ty` executable.
   compile to WebAssembly (Dart, Kotlin and Java to WasmGC, C++ with
   Emscripten). Lua, Python and C++ work with limits. A native app can run Rust
   on every target, Swift on macOS and iOS, Kotlin on Android and C# on
-  Windows natively instead. `ty doctor` lists the tools each language needs.
+  Windows natively instead. `yckr doctor` lists the tools each language needs.
   [Which languages can I use?](https://tachyon.del.ma/docs/service-languages)
   gives what each language can do.
 - Content that is only data lives in `client/shared/data`. A view reads it as
   `data.<name>`.
 - Yon runs 15 languages: JavaScript, TypeScript, Python, Java, Groovy, C#,
-  F#, Kotlin, PHP, Rust, Dart, Go, Ruby, Lua and C++. `ty init` and `ty add`
+  F#, Kotlin, PHP, Rust, Dart, Go, Ruby, Lua and C++. `yckr --kw init` and `yckr --kw add`
   offer every one of them except C++. Routes are annotated controllers.
   Go annotations are comments such as `// @Service` (ADR 0050), Ruby
   annotations are comment lines such as `#[Service]` (ADR 0054), F#
@@ -117,7 +117,7 @@ replaces the installed `ty`. 26.36.01 has no Windows arm64 binary.
 Rolling back `ty` alone is not enough after a project was migrated. An older
 `ty` does not read the new layout: 26.36.01 ignores `server/controllers/`,
 for example, and serves the page instead of the controller, without an
-error. Restore the project's sources from before `ty migrate fix --write`
+error. Restore the project's sources from before `yckr --kw migrate fix --write`
 together with the older `ty`. See
 [Architecture and contribution](#architecture-and-contribution) for the
 rest of a coordinated restore.
@@ -138,9 +138,9 @@ cd hello
 ../target/release/ty preview
 ```
 
-`ty preview` is the development server. It builds the app, watches the
+`yckr --kw preview` is the development server. It builds the app, watches the
 sources and dispatches Yon. Open the address it prints: a project with a
-server listens on the port in `server/application.json`, which `ty init` sets
+server listens on the port in `server/application.json`, which `yckr --kw init` sets
 to `8080`, and a client-only project on `3000`. The generated project has an
 HTML page at `client/pages/tac.html`. The compiler produces a render plan for
 it. The external Tac runtime uses that plan to build the page's DOM in the
@@ -149,25 +149,25 @@ browser.
 Build the release output, then serve it:
 
 ```sh
-ty bundle
-ty start
+yckr --kw bundle
+yckr --kw --k start
 ```
 
-The build writes the web bundle to `dist/web/`. `ty start` serves that bundle
+The build writes the web bundle to `dist/web/`. `yckr --kw --k start` serves that bundle
 and dispatches Yon. It never builds, watches or restarts itself, so it is the
-command for a deployed server. `ty preview --static` serves an existing bundle
+command for a deployed server. `yckr --kw preview --static` serves an existing bundle
 without Yon on `127.0.0.1:3000`.
 
-`ty preview` and `ty serve` start fast. When the output folder already
+`yckr --kw preview` and `yckr --kw --k serve` start fast. When the output folder already
 holds a build, they serve it at once and rebuild in the background; open pages
 reload when the new build is ready. Each build prints how long every phase took.
 The WebAssembly languages build in parallel: `TAC_BUILD_JOBS` sets how many
 toolchains run at once (the default is a third of the CPU cores, from 1 to 4).
 The development server builds C# services without the slow native relink;
-`ty bundle` keeps the release settings. For a preview that runs for a long
+`yckr --kw bundle` keeps the release settings. For a preview that runs for a long
 time, use a release `ty` (`cargo build --release --bin ty`).
 
-A watching `ty preview` or `ty serve` notices when the `ty` file on disk
+A watching `yckr --kw preview` or `yckr --kw --k serve` notices when the `ty` file on disk
 changes, for example after `cargo build`. Open pages show "Tachyon was updated
 on disk. Restarting the preview…", the server restarts itself with the new
 `ty` and the same arguments, and the pages reload. If the new `ty` does not
@@ -326,7 +326,7 @@ output. A browser or native renderer never receives them as unknown elements.
 
 `logic` and `loop` are the only conditional and iteration tags. The old
 `<if>`, `<else>` and `<for>` elements were removed (KY1367); run
-`ty migrate fix --write` to rewrite them. Counted loops also work: `<loop :for="let i = 0; i < 3; i++">{i}</loop>`. The compiler validates
+`yckr --kw migrate fix --write` to rewrite them. Counted loops also work: `<loop :for="let i = 0; i < 3; i++">{i}</loop>`. The compiler validates
 comparisons, step direction, and iteration limits. See
 [the client runtime migration guide](docs/CLIENT_RUNTIME_MIGRATION.md).
 
@@ -351,7 +351,7 @@ service is one class in `client/services/<Name>Service.<ext>`:
   language wins over Rust.
 
 A `tac.js`, `tac.ts` or native `tac.*` file beside a component view fails
-with `KY1310`. `ty doctor` reports the toolchains you need.
+with `KY1310`. `yckr doctor` reports the toolchains you need.
 
 A view refers to a service by its instance name. The instance name is the
 class name without the `Service` suffix, with a lowercase first letter. For
@@ -573,21 +573,21 @@ the runtimes.
 
 ## Server runtime
 
-`ty preview` and `ty serve` build the web output, dispatch Yon handlers, and
+`yckr --kw preview` and `yckr --kw --k serve` build the web output, dispatch Yon handlers, and
 watch project sources by default. If a rebuild fails, the last good output
-stays available. `ty start` serves an existing build and never rebuilds.
+stays available. `yckr --kw --k start` serves an existing build and never rebuilds.
 
 ```sh
-ty preview
-ty serve --port 9000
-ty serve --host 127.0.0.1 --no-watch
-ty start --port 8080
+yckr --kw preview
+yckr --kw --k serve --port 9000
+yckr --kw --k serve --host 127.0.0.1 --no-watch
+yckr --kw --k start --port 8080
 ```
 
 The default bind address is loopback. A non-loopback address requires the
 explicit `--allow-non-loopback` flag.
 
-`ty serve`, `ty preview` and `ty start` first run bounded capability probes
+`yckr --kw --k serve`, `yckr --kw preview` and `yckr --kw --k start` first run bounded capability probes
 for every runtime that the discovered Yon entry points need. They run them
 before they prepare output, bind a socket, report readiness, register routes
 or middleware, or start workers. This also applies to `--no-bundle`. A static-only project needs no
@@ -602,7 +602,7 @@ Yon runtime.
   that the framework owns, with isolated temporary CLI and NuGet state. So an
   installation with only the runtime cannot report readiness.
 
-`ty doctor` uses the same set of probes. It reports configured overrides by
+`yckr doctor` uses the same set of probes. It reports configured overrides by
 environment-variable name, never by executable path.
 
 The runtime supports:
@@ -675,13 +675,13 @@ decision and migration action for each public feature.
 ## Building targets
 
 ```sh
-ty bundle --target web
-ty bundle --target macos
-ty bundle --target ios
-ty bundle --target android
-ty bundle --target linux
-ty bundle --target windows
-ty bundle --target all
+yckr --kw bundle --target web
+yckr --kw bundle --target macos
+yckr --kw bundle --target ios
+yckr --kw bundle --target android
+yckr --kw bundle --target linux
+yckr --kw bundle --target windows
+yckr --kw bundle --target all
 ```
 
 Non-web targets host the same compiled Tac HTML, CSS, and JavaScript in a
@@ -734,7 +734,7 @@ holds what the standard lacks: the bundle `id`, the `version` and the
 
 The manifest is sent to every browser, so these values are public. Never put
 a secret in it. A `tachyon.json` or `tac.config.js` file stops the build with
-a message that says where each value moved; `ty migrate fix --write` moves
+a message that says where each value moved; `yckr --kw migrate fix --write` moves
 the plain values for you.
 
 A platform output is only as supported as its published evidence. A
@@ -745,22 +745,22 @@ successful cross-build is `buildable`. It is not `native-tested` or
 
 | Command | Purpose |
 | --- | --- |
-| `ty init [directory] --name <name>` | Create an app in a missing or empty directory. In a terminal it asks which parts, Tac and Yon languages, targets and examples you want; `--realm`, `--tac`, `--yon`, `--target` and `--features` give the same answers. It then checks the tools that the app needs and offers to install each one (`--yes`, `--skip-tools`) (ADR 0066) |
-| `ty add language client\|server <language>`, `ty add target <target>`, `ty add feature <example>` | Add a language, a target or an example, with its tests and the same tool check |
-| `ty preview [project]` | The development server: build, watch, dispatch Yon, and hot-update. It refuses to start while a public method has no test, unless `TAC_ALLOW_UNTESTED=1`. With a native `--target`, it opens the native app against this server |
-| `ty preview [project] --static` | Serve an existing bundle without Yon |
-| `ty serve [project]` (alias `ty dev`) | The older development-server command: build, serve, dispatch Yon, watch, and hot-update, on port 8080 by default |
-| `ty start [project]` | Serve an existing bundle and dispatch Yon, without building, watching or restarting; for a deployed server |
-| `ty bundle [project] --target <target>` | Build web or native artifacts. `--native` stages the native host without packaging it |
-| `ty native-bundle [project] --target <target>` | Build a selected native host |
-| `ty test [project]` | Run the project's `Test` units. `--coverage` fails when a public method of an annotated class has no test case |
-| `ty types [project]` | Write TypeScript globals for the composed JavaScript and TypeScript classes into `.tachyon/types/` (ADR 0053) |
-| `ty api freeze [project]` | Save the API baseline that later builds compare against, in `server/api-baseline.json` |
-| `ty cache [status\|clean]` | Report where the runtime and build caches live, or remove them |
-| `ty doctor [project]` | Report the toolchains the project needs; `--install` offers to install each missing tool that Tachyon can install |
-| `ty migrate check\|fix [project]` | Find what a project must change for this release; `fix` prints the automatic fixes and the manual steps, and `fix --write` applies the fixes (see [Migration](#migration-from-the-released-implementation)) |
+| `yckr --kw init [directory] --name <name>` | Create an app in a missing or empty directory. In a terminal it asks which parts, Tac and Yon languages, targets and examples you want; `--realm`, `--tac`, `--yon`, `--target` and `--features` give the same answers. It then checks the tools that the app needs and offers to install each one (`--yes`, `--skip-tools`) (ADR 0066) |
+| `yckr --kw add language client\|server <language>`, `yckr --kw add target <target>`, `yckr --kw add feature <example>` | Add a language, a target or an example, with its tests and the same tool check |
+| `yckr --kw preview [project]` | The development server: build, watch, dispatch Yon, and hot-update. It refuses to start while a public method has no test, unless `TAC_ALLOW_UNTESTED=1`. With a native `--target`, it opens the native app against this server |
+| `yckr --kw preview [project] --static` | Serve an existing bundle without Yon |
+| `yckr --kw --k serve [project]` (alias `yckr --kw dev`) | The older development-server command: build, serve, dispatch Yon, watch, and hot-update, on port 8080 by default |
+| `yckr --kw --k start [project]` | Serve an existing bundle and dispatch Yon, without building, watching or restarting; for a deployed server |
+| `yckr --kw bundle [project] --target <target>` | Build web or native artifacts. `--native` stages the native host without packaging it |
+| `yckr --kw native-bundle [project] --target <target>` | Build a selected native host |
+| `yckr --kw --k test [project]` | Run the project's `Test` units. `--coverage` fails when a public method of an annotated class has no test case |
+| `yckr --kw types [project]` | Write TypeScript globals for the composed JavaScript and TypeScript classes into `.tachyon/types/` (ADR 0053) |
+| `yckr --kw api freeze [project]` | Save the API baseline that later builds compare against, in `server/api-baseline.json` |
+| `yckr --kw cache [status\|clean]` | Report where the runtime and build caches live, or remove them |
+| `yckr doctor [project]` | Report the toolchains the project needs; `--install` offers to install each missing tool that Tachyon can install |
+| `yckr --kw migrate check\|fix [project]` | Find what a project must change for this release; `fix` prints the automatic fixes and the manual steps, and `fix --write` applies the fixes (see [Migration](#migration-from-the-released-implementation)) |
 
-`ty cache` manages the installation and runtime cache that `TAC_CACHE_DIR`
+`yckr --kw cache` manages the installation and runtime cache that `TAC_CACHE_DIR`
 selects, including the shared copies of compiled Kotlin, Rust, Dart, Go and
 Groovy handlers in `runtime/handlers-v1` (ADR 0037 amendment). It does
 **not** inspect or clear a project's compiled handler cache at
@@ -888,8 +888,8 @@ These variables change how `ty` builds and runs a project.
 | `TAC_ACCESS_LOG` | `1` or `true` writes one `{"event":"http.access","method","path","status","duration_ms","request_id"}` JSON line to standard error per request. The path has no query string. Off by default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `ty`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `ty` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
-| `TAC_ALLOW_UNTESTED` | `1` lets `ty preview` start while a public method has no test. |
-| `TAC_CACHE_DIR` | The installation and runtime cache that `ty cache` manages. |
+| `TAC_ALLOW_UNTESTED` | `1` lets `yckr --kw preview` start while a public method has no test. |
+| `TAC_CACHE_DIR` | The installation and runtime cache that `yckr --kw cache` manages. |
 | `TAC_DIST_PATH` | The output root instead of `dist/`. |
 | `TAC_CPP_WASM_COMPILER` | The `em++` that compiles C++ services to WebAssembly. Default `em++` on `PATH` (Emscripten 6.0.10 or newer). |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
@@ -897,9 +897,9 @@ These variables change how `ty` builds and runs a project.
 | `TAC_SWIFT_WASM_COMPILER` | The `swiftc` for Swift services on the web. Default `swiftc`. |
 | `TAC_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
 | `TAC_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
-| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `ty start` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `ty`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
+| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --kw --k start` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `ty`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
 
-`ty doctor` names the tools that a project still needs.
+`yckr doctor` names the tools that a project still needs.
 
 When the manifest sets `tac.origin`, the build writes `sitemap.xml` and
 `robots.txt` itself. The sitemap lists every page route without a path
@@ -978,16 +978,16 @@ no layer that an unprivileged process can apply.
 
 When the server cannot apply the layer:
 
-- `ty start` does not start, and reports `KY2113` with the reason.
-- `ty serve` and `ty preview` start, and log a `handler.egress_unenforced`
+- `yckr --kw --k start` does not start, and reports `KY2113` with the reason.
+- `yckr --kw --k serve` and `yckr --kw preview` start, and log a `handler.egress_unenforced`
   warning.
 
 Where the platform already limits egress, such as a serverless network
 policy, a VPC egress rule or a container network policy, set
-`YON_EGRESS_ENFORCEMENT=proxy` in the environment of `ty`. `ty start` then
+`YON_EGRESS_ENFORCEMENT=proxy` in the environment of `ty`. `yckr --kw --k start` then
 runs the guard without the operating-system layer, and logs
 `handler.egress_unenforced` once. On Windows, and on Linux kernels older than
-6.7, `ty start` needs it. A handler can no longer open a connection that is
+6.7, `yckr --kw --k start` needs it. A handler can no longer open a connection that is
 not HTTP, such as its own database driver; managed storage goes through the
 resource endpoint and keeps working.
 
@@ -1000,7 +1000,7 @@ process for every request can choose process mode instead:
 
 ```sh
 export YON_ISOLATION=process
-ty serve
+yckr --kw --k serve
 ```
 
 | `YON_ISOLATION` | What runs a request |
@@ -1028,7 +1028,7 @@ export YON_FIRECRACKER_POOL=production
 export YON_FIRECRACKER_VCPUS=1
 export YON_FIRECRACKER_MEMORY_MIB=256
 export YON_FIRECRACKER_EGRESS=deny
-ty serve
+yckr --kw --k serve
 ```
 
 Firecracker mode uses the same framed Handler
@@ -1049,8 +1049,8 @@ hardware isolation. See
 Run the compatibility analyzer before you switch a project:
 
 ```sh
-ty migrate check path/to/project
-ty migrate check path/to/project --json
+yckr --kw migrate check path/to/project
+yckr --kw migrate check path/to/project --json
 ```
 
 The report classifies each finding as `supported`, `changed`, or
@@ -1063,8 +1063,8 @@ intentionally different.
 Tachyon's own breaking changes have automatic fixes:
 
 ```sh
-ty migrate fix path/to/project
-ty migrate fix path/to/project --write
+yckr --kw migrate fix path/to/project
+yckr --kw migrate fix path/to/project --write
 ```
 
 The first command prints every change and every manual step. `--write`
@@ -1087,7 +1087,7 @@ one the manifest already has is a manual step, never an overwrite.
 
 ### Upgrading a 26.36.01 app
 
-`ty migrate fix --write` upgrades the app that 26.36.01's `ty init` made, with
+`yckr --kw migrate fix --write` upgrades the app that 26.36.01's `yckr --kw init` made, with
 no manual edits:
 
 - A route file whose one class is marked `@Controller`, with static `GET`,
@@ -1112,11 +1112,11 @@ no manual edits:
   that says where the setting goes now. Another refused name gets a `YON_`
   name, for example `DATABASE_URL` becomes `YON_DATABASE_URL`. Values never
   change.
-- `.env` is never written. `ty migrate check` lists each name in it that
-  `ty start` refuses (`environment.env_name`, `KY2010`), with its replacement.
+- `.env` is never written. `yckr --kw migrate check` lists each name in it that
+  `yckr --kw --k start` refuses (`environment.env_name`, `KY2010`), with its replacement.
   Rename those yourself and keep the values.
 
-`ty migrate check` also reports page markup that `ty bundle` refuses
+`yckr --kw migrate check` also reports page markup that `yckr --kw bundle` refuses
 (`view.page_markup`, `KY1309`).
 
 ## Verification
@@ -1163,7 +1163,7 @@ Start with:
 
 A rollback across the mandatory-layer migration is one coordinated restore.
 Restore the matching `ty` binary, the project sources from before
-`ty migrate fix --write`, and `.tachyonrc` together. If you restore only one
+`yckr --kw migrate fix --write`, and `.tachyonrc` together. If you restore only one
 of them, removed interpreter, shebang, or `Handler` fallback assumptions can
 come back, or the older `ty` can skip the new layout without an error. That
 is not a supported rollback.

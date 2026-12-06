@@ -9,12 +9,12 @@ handler runtime, or application dependencies.
 ## Public Workflow
 
 ```text
-ty init hello --name "Hello"
-ty build hello
-ty dev hello
+yckr --kw init hello --name "Hello"
+yckr --kw build hello
+yckr --kw dev hello
 ```
 
-`ty bundle` is an alias for `ty build`. `ty serve` is an alias for `ty dev`.
+`yckr --kw bundle` is an alias for `yckr --kw build`. `yckr --kw --k serve` is an alias for `yckr --kw dev`.
 These aliases keep the current command names while the rewrite is in
 development.
 
@@ -44,7 +44,7 @@ behavior belongs to a later phase:
 
 ## Build Contract
 
-`ty build`:
+`yckr --kw build`:
 
 1. converts the project root to its canonical path;
 2. finds the sources without running application code;
@@ -59,7 +59,7 @@ byte. A failed build does not change the output that was published before.
 
 ## Development Server
 
-`ty dev` builds the project before it binds to an address. It serves only
+`yckr --kw dev` builds the project before it binds to an address. It serves only
 generated files. The server:
 
 - binds to `127.0.0.1` by default;

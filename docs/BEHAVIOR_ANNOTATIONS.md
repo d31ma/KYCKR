@@ -70,8 +70,8 @@ Rules and results:
   global with its real type; each realm's `jsconfig.json` includes its own
   file (ADR 0053). The server realm also declares the route and socket
   controllers, because a Yon test unit reaches them. Each `@Test` class gets
-  `BehaviorTestUnit` (`behaviors` and `construct(Type)`, which `ty test`
-  adds). Run `ty types` to write it without building.
+  `BehaviorTestUnit` (`behaviors` and `construct(Type)`, which `yckr --kw --k test`
+  adds). Run `yckr --kw types` to write it without building.
 - Each realm's `jsconfig.json` turns on `experimentalDecorators`, because
   route parameters use parameter annotations such as `@FromBody`, and maps
   `/models/Hello.ts` to the realm folder.
@@ -268,7 +268,7 @@ These restrictions fail before any adapter runs.
 | `@Table('products')` | Gives the required table mapping for an entity. The mapping cannot change. Tachyon runs no DDL, creates no schema and runs no migration. |
 | `@Store(ProductEntity, {"fields":["id","status"],"defaultSize":20,"maxSize":100})` | Declares a Store: a contract with no implementation, like a Spring Data repository interface, in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). The first argument is the Entity class: `ProductEntity.class` in Java, `ProductEntity::class` in Kotlin and PHP, `typeof(ProductEntity)` in C#, `typeof<ProductEntity>` in F#, the bare name elsewhere. Each method is a derived query (`findBy`, `countBy`, `existsBy`, `deleteBy`) or a `@Query`, and Tachyon writes it. A Store that extends `Repository<ProductEntity, Id>` also gets `findById`, `findAll`, `save` and `deleteById` (see [The Repository base](#the-repository-base)). `{"setup":"CatalogSetup"}` in the options names the Setup that builds its behavior context; the default is the store name with `Setup` instead of `Store`. `@Needs` injects the store in Yon and in Tac. A Store without an Entity, a class form where the language has a contract form, a method body, a field, a constructor or a method that is not a query fails with `KY1308`, and so does an `@AllOrNothing` method on a Store: the transaction belongs to the service that calls the store. |
 | `@Query({"operation":"find","where":[{"field":"status","operator":"eq","argument":0}],"orderBy":[]})` | Turns an empty method into an authorized, structured query to the entity adapter. Never SQL text. A `find` reads its page request from the parameter marked `@PageDefaults`. |
-| `@HTTPClient({"adapter":"catalog","path":"/products"})` with `@GetRequest` | Declares an outgoing call through the selected HTTP adapter. It does not register a Yon route. `GetRequest`, `PostRequest`, `PutRequest`, `PatchRequest` and `DeleteRequest` select the verb and optional method path. `PathVariable`, `RequestParam`, `RequestHeader` and `RequestBody` select argument values. An `HTTPClient` is a contract with no implementation, like a Spring `@HttpExchange` interface: declare it in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). A class form where the language has a contract form, a method body, a field, a constructor, a method without a request annotation, or another role on the same class fails with `KY1308`. `ty migrate fix --write` rewrites a class client. `{"setup":"CatalogSetup"}` names the Setup whose adapters send the requests; the default is the client name with `Setup` instead of `Client`. `{"origin":"realtime"}` sends every request, stream and socket of the client to that named origin from `tac.yon.origins` in `client/manifest.json`, instead of the page's origin or `tac.yon.origin`; a name that the manifest does not declare stops the build (`KY1308`). GET requests cannot have a body. See ADR 0048 and ADR 0123. |
+| `@HTTPClient({"adapter":"catalog","path":"/products"})` with `@GetRequest` | Declares an outgoing call through the selected HTTP adapter. It does not register a Yon route. `GetRequest`, `PostRequest`, `PutRequest`, `PatchRequest` and `DeleteRequest` select the verb and optional method path. `PathVariable`, `RequestParam`, `RequestHeader` and `RequestBody` select argument values. An `HTTPClient` is a contract with no implementation, like a Spring `@HttpExchange` interface: declare it in the bodiless form of its language (see [Declared exchanges and queries](#declared-exchanges-and-queries)). A class form where the language has a contract form, a method body, a field, a constructor, a method without a request annotation, or another role on the same class fails with `KY1308`. `yckr --kw migrate fix --write` rewrites a class client. `{"setup":"CatalogSetup"}` names the Setup whose adapters send the requests; the default is the client name with `Setup` instead of `Client`. `{"origin":"realtime"}` sends every request, stream and socket of the client to that named origin from `tac.yon.origins` in `client/manifest.json`, instead of the page's origin or `tac.yon.origin`; a name that the manifest does not declare stops the build (`KY1308`). GET requests cannot have a body. See ADR 0048 and ADR 0123. |
 | `@StreamRequest("/ticks")` on an `@HTTPClient` method in JavaScript, TypeScript, Go, Ruby, Rust, Dart, Swift, Kotlin, Java, C#, Lua, Python, F# or C++ | Tac keeps a stream of server-sent events open at the path: it opens it when a component or service first uses the client, reconnects with a growing wait (by default 1, 2, 4, 8 and 16 seconds, then it stops; see the reconnect policy below), reconnects after 60 seconds without a message, and closes it with its owner or when the server sends `end`. The method takes one parameter whose model type describes each message. A message that does not fit the model is dropped. Tac passes each message to the method and then publishes it as that model's event, so an `@OnEvent` listener in any Tac language receives it. It pairs with `@StreamRoute` on the server. In Go the method is part of the client interface (`Receive(tick Tick)`), the page holds the stream for the Go service that keeps the client in a `// @Needs` field, and the service receives each message with `// @OnEvent`. In Ruby the method is an empty `def receive(tick)` with `# @param tick [Tick]`, the page holds the stream for the Ruby service that keeps the client in a `#[Needs]` field, and that service receives each message with `#[OnEvent]`. In Rust it is a trait method (`fn receive(&self, tick: Tick);`), held by the page for the Rust service that keeps the client in a `#[Needs]` field, which receives each message with `#[OnEvent]`. In Dart it is a method of the `abstract interface class` client (`void receive(Tick tick);`), held by the page for the Dart service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. In Swift it is part of the client protocol (`func receive(_ tick: Tick)`), held by the page for the Swift web service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. C# works the same way as Go: `void Receive(Models.Tick tick);` in the interface, a `[Needs]` field in a browser C# service and `[OnEvent]` to receive. F# is the same as C#: `abstract Receive: Tick -> unit` in the client type, a `[<Needs>]` property in a browser F# service and `[<OnEvent>]` to receive. In Lua the method is an empty `function TicksClient:receive(tick)` with `---@param tick Tick` and `-- @StreamRequest`, held by the page for the Lua service that keeps the client in a typed `-- @Needs` field, which receives each message with `-- @OnEvent`. In Python it is a method of the `Protocol` client (`def receive(self, tick: Tick) -> None: ...`), held by the page for the Python service that keeps the client in a `Needs` field, which receives each message with `@on_event`. In Java it is a bodiless method of the client interface (`@StreamRequest void receive(Tick tick);`), held by the page for the Java web service that keeps the client in a `@Needs` field, which receives each message with `@OnEvent`. In C++ it is a bodiless `[[StreamRequest]] void receive(const Tick& tick);` in the `[[HTTPClient]]` class, held by the page for the C++ service that keeps the client in a `[[Needs]]` field, which receives each message with `[[OnEvent]]`. See ADR 0054, ADR 0058, ADR 0083, ADR 0085, ADR 0090 and ADR 0099. |
 | `@Topic` on a model in a models folder | Makes the model a topic (ADR 0061). `publishEvent(model)` of a Topic model also appends the value to `data/topics/<kebab-name>.jsonl` (the folder is `topics.directory` in `server/application.json`), and the server calls each `@OnEvent` listener of that model in the other Yon files and languages once; the publishing request's own listeners are not called again. A Tac `@OnEvent` listener for a Topic model opens `/.tachyon/topics/<kebab-name>` by itself. Spelled `@topic` in Python, `#[Topic]` in Rust, PHP and Ruby, `[Topic]` in C#, `// @Topic` in Go, `struct [[Topic]] OrderPlaced` in C++, `/** @Topic */` in TypeScript and ` * @Topic` in a JavaScript `@typedef` block. Refused outside a models folder and when no model follows it. A server Topic model also says who may read its stream with `@Public`, `@SignedIn` or `@Allow(Role)` next to `@Topic`, or the build stops with `YC1322`, or `KY1322` for a C++ model (ADR 0061). |
 | `@SocketRequest({"path":"/chat","reconnect":{"maxTries":0,"delayMs":1000,"maxDelayMs":30000,"jitterMs":1000}})`, and the same object on `@StreamRequest`, in every language above | Sets how the page reconnects. `maxTries` is 0 (no limit) to 100, default 5; `delayMs` 100 to 60000, default 1000; `maxDelayMs` 100 to 600000, default 16000, not below `delayMs`; `jitterMs` 0 to 60000, default 0, or 1000 when `maxTries` is 0, and above 0 when `maxTries` is 0. The wait before try `n` is `min(maxDelayMs, delayMs * 2^n)` plus 0 to `jitterMs`. The count restarts when the connection opens or a message arrives. While the browser is offline the page does not count tries; when it is online again or the page is shown again, a connection that the server did not end opens at once. Any other key or value stops the build. See ADR 0123. |
@@ -290,7 +290,7 @@ These restrictions fail before any adapter runs.
 | `@Retry({"maxRetries":3,"delayMs":10,"multiplier":2,"maxDelayMs":200,"jitterMs":5})` | Runs one async method again after a bounded delay, which can grow exponentially. `maxRetries` is 1 through 8. `delayMs`, `maxDelayMs` and `jitterMs` are millisecond literals. `multiplier` is 1 through 10. Framework refusals are never retried: invalid policy, denied authorization, disposed context, expired deadline. An adapter fault or an error that the method raised is retried. |
 | `@MaxAtOnce({"limit":4,"policy":"block"})` | Limits how many calls to one method run at the same time. `limit` is 1 through 64. `block` waits for a free slot, but only until the operation deadline. `reject` refuses at once. A call that retries keeps its slot across every attempt. PHP runs one synchronous call at a time and accepts only `reject`. |
 | `@AllOrNothing({"adapter":"data"})` | Runs one async service method inside a transaction on the named `configuration.entities` adapter. It calls `begin` before the body, `commit` after the body returns, and `rollback` when the body raises an error. Every repository and `@Query` command issued while the transaction is open carries the transaction when its entity uses the same adapter, also from a Store that was injected with its own behavior context: the open transaction follows the call, like Spring's propagation REQUIRED. A nested AllOrNothing joins the open transaction; it does not nest. There are no savepoints. A method that retries opens a new transaction for each attempt. The adapter decides: an adapter that ignores the transaction key is not transactional. The managed Yon datasource answers `{"operation":"transaction","action":"begin"\|"commit"\|"rollback"}` with a bounded count and lifetime. FYLO refuses, because documents have no transaction to open. |
-| `@Converter` | The role that holds `@Convert` methods, like MapStruct's `@Mapper`. It takes no arguments and follows the role layout: a `<Name>Converter` type in `converters/`. A Converter is a contract with no implementation, in the bodiless form of its language (an abstract interface class in Dart). A method body, a field, a constructor, a class form where the language has a contract form fails with `KY1308`: "A Converter has no implementation: Tachyon generates each mapping." A Converter needs no behavior context and has no constructor argument: a controller or service asks for it with `@Needs` in Yon and in Tac (an F# constructor parameter, `#[Needs]` above a Ruby `attr_reader`). `ty migrate fix --write` rewrites a class converter, and `ty migrate` reports code that still builds one with a context. |
+| `@Converter` | The role that holds `@Convert` methods, like MapStruct's `@Mapper`. It takes no arguments and follows the role layout: a `<Name>Converter` type in `converters/`. A Converter is a contract with no implementation, in the bodiless form of its language (an abstract interface class in Dart). A method body, a field, a constructor, a class form where the language has a contract form fails with `KY1308`: "A Converter has no implementation: Tachyon generates each mapping." A Converter needs no behavior context and has no constructor argument: a controller or service asks for it with `@Needs` in Yon and in Tac (an F# constructor parameter, `#[Needs]` above a Ruby `attr_reader`). `yckr --kw migrate fix --write` rewrites a class converter, and `yckr --kw migrate` reports code that still builds one with a context. |
 | `@Convert({"fields":[{"source":"detail.id","target":"productId"},{"target":"kind","constant":"product"}]})` | Declares the whole method as a field plan over its one bounded JSON parameter. Each entry names its `target`. It also takes either a dotted `source` path or a literal `constant`. A `source` path has at most 8 names, and an absent path maps to `null`, as in MapStruct. The method takes exactly one parameter. JSON-value signatures require the field plan; model signatures infer same-named fields and may omit `@Convert`. At most 32 entries. A target written twice is refused. Like a query, it is **declared as a signature with an empty body**. Nothing else is copied: an input field without a mapping is dropped. |
 | `@Description('Charges the card and records the order')` | One bounded literal line: at most 256 characters, with no quotes, escapes or control characters. It is carried into the registration for tools. It changes no behavior. It annotates a class that already declares one. A Yon C++ build checks the line, but no runtime record carries it. |
 | `RestClient` (not an annotation) | `behaviors.restClient("catalog").get("/products").query({...}).header(name, value).body(value).retrieve()` calls a configured `http` adapter directly in code. It has the same rules as the declarative form: a bounded path relative to the origin, headers owned by the transport are refused, no body on GET or HEAD, `redirect: error`, `credentials: omit`, a 1 MiB response limit and the operation's own deadline. Python spells it `rest_client`. |
@@ -300,7 +300,7 @@ Names are plain English words
 ([ADR 0047](adr/0047-annotation-names-are-plain-english.md)). They no longer
 copy Spring, Lombok, MapStruct or JUnit. The old spellings are refused with
 `KY1308`, and the error names the replacement.
-`ty migrate fix --write` renames them for you:
+`yckr --kw migrate fix --write` renames them for you:
 
 | Old spelling | Current name |
 | --- | --- |
@@ -411,7 +411,7 @@ assembles the role files of its realm, so every service, repository, client,
 component and converter is in scope. `@Test` names the Setup that
 the unit's behavior context comes from. The compiler writes the members that
 the unit never writes: the lifecycle, the construction that knows about mocks,
-and the driver that `ty test` runs.
+and the driver that `yckr --kw --k test` runs.
 
 For example, `server/tests/CatalogServiceTest.js`:
 
@@ -432,7 +432,7 @@ export default class CatalogServiceTest {
 ```
 
 ```bash
-ty test
+yckr --kw --k test
 ```
 
 **Tac units.** A Tac unit is `client/tests/<Name>Test.<ext>`. It is assembled
@@ -452,7 +452,7 @@ context.
   has a bounded JSON serializer (`BehaviorJSON.encoded()`,
   `BehaviorJSON.ToString()`, `BehaviorValue::to_json`, `Behaviors.json`). So
   the driver answers with its own encoded report, and the runner reads it.
-- `ty test` runs both realms. It exits with a non-zero code when a case fails.
+- `yckr --kw --k test` runs both realms. It exits with a non-zero code when a case fails.
 
 **What a browser unit sees.** A browser unit sees what a browser service sees:
 
@@ -522,19 +522,19 @@ must have a test, and the development server enforces this:
 
 - A marker on the class says that the type has behavior the framework owns. So
   its public methods are the application's contract.
-- `ty preview` refuses to start while a `test*` case has not called any of
+- `yckr --kw preview` refuses to start while a `test*` case has not called any of
   those methods (`KY2023`). It prints the missing ones.
-- `ty start` does not check this, because production is not the place to learn
+- `yckr --kw --k start` does not check this, because production is not the place to learn
   it.
 - `TAC_ALLOW_UNTESTED=1` allows a run that really cannot wait.
-- `ty test` prints the same report. With `--coverage`, it fails on it.
+- `yckr --kw --k test` prints the same report. With `--coverage`, it fails on it.
 
-"Covered" means that a test case really called the method while `ty test` ran
+"Covered" means that a test case really called the method while `yckr --kw --k test` ran
 (ADR 0070). A test build records each call; a production build does not. A
 call on a Fake does not count, because a Fake is not the real class. A
 JavaScript or TypeScript utility in `client/shared/utils` that a file imports
 by its path runs as a recorded copy in each unit, so its calls count too.
-`ty test` writes the calls to `.tachyon/coverage/calls.json`, and `ty preview` reads them
+`yckr --kw --k test` writes the calls to `.tachyon/coverage/calls.json`, and `yckr --kw preview` reads them
 or runs the tests again when a source is newer. Only when the units of a
 language cannot run on the machine does `ty` fall back to checking names, and
 the report labels those classes `[name check]`.
@@ -543,7 +543,7 @@ Methods that the compiler writes are exempt, because they contain no authored
 logic to test. A derived repository query, a declared HTTP request and a
 `@Convert` all arrive as a bare signature.
 
-`ty init` creates the unit that covers the service it creates. So a new project
+`yckr --kw init` creates the unit that covers the service it creates. So a new project
 starts with the convention and does not need to add it later.
 
 **A case is a convention**, like a controller method named after a verb. A case
@@ -614,7 +614,7 @@ service of the page fail with `KY1406` (ADR 0083 amendment of 2026-10-18).
 
 `@NeedsAll` takes no arguments, like Lombok's `@RequiredArgsConstructor`
 (ADR 0056). A field list such as `@NeedsAll("a", "b")` is refused, and
-`ty migrate fix --write` removes it. A class with `@NeedsAll` declares no
+`yckr --kw migrate fix --write` removes it. A class with `@NeedsAll` declares no
 constructor (`constructor`, `__init__`, `__construct`, `initialize`, `init`,
 `fn new` or a Java, Kotlin, C# or Dart constructor): `@NeedsAll` builds the
 class. `@Needs(A, B)` on a class is an older form that still parses while
@@ -642,7 +642,7 @@ On a Tac service, a bare `@NeedsAll` has the meaning of Lombok's
   `public required string Path;` (C#), `path: String` instead of
   `Option<String>` (Rust), `T $store` (PHP) and `store: T` (Python). A field
   that may stay empty is plain state with a starting value, such as
-  `note: string | null = null`. `ty migrate fix --write` rewrites the simple
+  `note: string | null = null`. `yckr --kw migrate fix --write` rewrites the simple
   cases.
 - A field that holds an injected class, a `@Needs` field or a Tac `@NeedsAll`
   field whose type is a class, uses the language's variable case, never the
@@ -650,7 +650,7 @@ On a Tac service, a bare `@NeedsAll` has the meaning of Lombok's
   is allowed in Dart), and the Yon case of the language for a `@Needs` field
   in a native service. The
   build refuses `CartStore` with `KY1332` (ADR 0057 amendment). Only the case
-  is checked, not the words; `ty migrate fix --write` renames the field, its
+  is checked, not the words; `yckr --kw migrate fix --write` renames the field, its
   uses in the class and the view bindings such as `{cart.CartStore.size}`.
 
 **Yon endpoints.** Yon endpoints still use uppercase `GET`, `POST` and so on.
@@ -732,7 +732,7 @@ Tachyon generates each request. Move the logic into a service."
 A C# client, store or converter without `public` also fails with `KY1308`:
 C# makes it internal, and a public class that needs it would fail
 `dotnet build` with CS0051.
-`ty migrate fix --write` rewrites a class client into the contract form when
+`yckr --kw migrate fix --write` rewrites a class client into the contract form when
 its methods only send requests.
 
 Tachyon builds the client and its behavior context. The context comes from a
@@ -785,7 +785,7 @@ A `Store` uses the same form. A Store written as a class in a language that
 has a contract form, any method body, a field, a constructor, a method that is
 neither a derived query nor a `@Query`, or a Store without an Entity fails with
 `KY1308`: "A Store has no implementation: Tachyon generates each query. Move
-the logic into a service." `ty migrate fix --write` rewrites a class store
+the logic into a service." `yckr --kw migrate fix --write` rewrites a class store
 into the contract form when its methods are only queries (ADR 0059
 amendment).
 
@@ -1911,7 +1911,7 @@ A marker name that is close to a Tachyon name (`// @GetRote`) is an error
 that suggests the right name. Other `// @Word` comments, such as the
 `// @Summary` and `// @Router` lines of swaggo/swag, stay ordinary comments.
 A marker line holds only the marker and its one-line arguments.
-The old `#[Name]` spelling is refused. Run `ty migrate fix --write` to convert
+The old `#[Name]` spelling is refused. Run `yckr --kw migrate fix --write` to convert
 Go markers; the command leaves other languages' attributes alone.
 
 - A behavior method has a named receiver, `BehaviorValue` parameters and the

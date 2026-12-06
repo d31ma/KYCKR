@@ -107,7 +107,7 @@ The rewrite never imports private code from the legacy implementation.
   `<loop>`. `<logic :if>`, `<logic :else-if>` and `<logic else>` are
   conditionals, and `<loop :for="item of items">` is a loop. `<switch>` with
   `<case>` is compiled into conditional branches. The old `<if>`, `<else>` and
-  `<for>` elements fail with KY1367; `ty migrate fix --write` rewrites them.
+  `<for>` elements fail with KY1367; `yckr --kw migrate fix --write` rewrites them.
   A control tag is compiler syntax, and the Tac browser renderer interprets
   it. A browser or native renderer never receives it as an unknown HTML
   element.
@@ -326,7 +326,7 @@ ADR 0047 gives every annotation a plain English name, such as `Needs`,
 `Store`, `Setup` and `OnStart`. The names no longer copy Spring, Lombok or
 JUnit. The role folders follow: `stores/`, `setups/` and `converters/`. An old
 name fails with KY1308, and an old folder fails with KY1310. Each message
-names the new name. `ty migrate fix --write` renames annotations, moves files
+names the new name. `yckr --kw migrate fix --write` renames annotations, moves files
 and renames role types.
 
 ADR 0052 makes `client/manifest.json` the whole Tac configuration. Its

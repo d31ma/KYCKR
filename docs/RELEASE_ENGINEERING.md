@@ -212,8 +212,8 @@ previous release and roll back to it. It runs on macOS and Linux:
    SHA-256 of every project file outside `dist/` and `.git/`.
 5. It upgrades the binary in place, using the same staged rename as
    `install.sh`, and checks that the upgrade changed no project file.
-6. It migrates the app the way a user would: `ty migrate check`, then
-   `ty migrate fix --write`, with no manual edits. The fix must move the
+6. It migrates the app the way a user would: `yckr --kw migrate check`, then
+   `yckr --kw migrate fix --write`, with no manual edits. The fix must move the
    route to `server/controllers/` and the page's `tac.css` and `tac.js` out of
    `client/pages/`. Then it bundles and serves the app with the cache and
    `dist/` that the previous release left.
@@ -252,14 +252,14 @@ Run it in these three places:
   no draft is created. The job keeps the drill logs as the
   `lifecycle-drill-<asset>` artifact.
 
-`ty start` refuses to serve Yon handlers on a host that cannot confine their
+`yckr --kw --k start` refuses to serve Yon handlers on a host that cannot confine their
 egress (KY2113, ADR 0113), such as Linux without Landlock. When that happens,
 the drill logs the refusal and starts the server again with
 `YON_EGRESS_ENFORCEMENT=proxy`. Each run logs which enforcement it used.
 
 `--from` defaults to `TAC_DRILL_FROM`, or else to the latest published
 release. The drill needs `node` 24.5 or later on `PATH` for the sample app's
-route, and `bun`, because `ty start` runs the sample app's JavaScript with Bun
+route, and `bun`, because `yckr --kw --k start` runs the sample app's JavaScript with Bun
 (KY2112 when it is missing). Every job that runs the drill installs both at the
 pinned versions. The drill also needs `git` to revert the migration.
 `TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from` release.
@@ -278,5 +278,5 @@ curl -fsSL https://github.com/d31ma/TACHYON/releases/download/v26.36.01/install.
 ```
 
 Rolling back the binary does not roll back source changes. If you ran
-`ty migrate fix --write` after the upgrade, revert those source changes, for
+`yckr --kw migrate fix --write` after the upgrade, revert those source changes, for
 example with `git checkout`, before you run the older `ty`.

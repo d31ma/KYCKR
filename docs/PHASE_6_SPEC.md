@@ -5,7 +5,7 @@ This document defines the rules for Phase 6. It defines:
 - how we measure the Rust implementation against the archived v26.30.04
   release;
 - what a compatibility claim requires;
-- what `ty migrate check` must report.
+- what `yckr --kw migrate check` must report.
 
 Phase 6 adds no feature for applications. It adds measurement. It also adds
 the words we need to state a compatibility claim that a test can prove wrong.
@@ -77,17 +77,17 @@ statuses: `identical`, `equivalent`, `changed`, `unsupported`, or `rust-only`.
 - `equivalent` requires one of these:
   - a corpus project with a declared divergence;
   - a Rust phase suite, when the feature has no legacy counterpart.
-- `changed` requires `ty migrate check` to report the construct with an action.
-- `unsupported` requires `ty migrate check` to report the construct. The
+- `changed` requires `yckr --kw migrate check` to report the construct with an action.
+- `unsupported` requires `yckr --kw migrate check` to report the construct. The
   report must name what the maintainer must do instead.
 
 Nobody may promote a feature to a new status silently. A promotion requires
 the evidence that the new status demands.
 
-## 5. `ty migrate check`
+## 5. `yckr --kw migrate check`
 
 ```text
-ty migrate check [PROJECT] [--json] [--allow-unsupported]
+yckr --kw migrate check [PROJECT] [--json] [--allow-unsupported]
 ```
 
 The analysis:
@@ -127,7 +127,7 @@ human-readable summary.
 - [x] Every corpus route renders an identical semantic DOM, or its divergence
       is declared and has a ledger row.
 - [x] The route graph matches for every corpus project.
-- [x] `ty migrate check` classifies the archived migration fixture without running
+- [x] `yckr --kw migrate check` classifies the archived migration fixture without running
       it, and every finding that is not supported has an action.
 - [x] The ledger covers the view, server, build, and native areas.
 - [x] The differential comparison runs in CI.

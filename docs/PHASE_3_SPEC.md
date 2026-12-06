@@ -9,7 +9,7 @@
 
 ## Outcome
 
-The compiled Rust `ty build` command does four things:
+The compiled Rust `yckr --kw build` command does four things:
 
 - it lowers dynamic Tac HTML into deterministic View IR v1 (intermediate
   representation);
@@ -47,7 +47,7 @@ Application developers still write HTML. A component template may use:
 `<else>` and `<for :each>` elements were removed on 2026-10-03 by user
 decision, which overrides the compatibility requirement in RECONCILIATION.md.
 The compiler refuses them with TY1367 and names the canonical form;
-`ty migrate fix --write` rewrites them (`<for :each="item in items">` becomes
+`yckr --kw migrate fix --write` rewrites them (`<for :each="item in items">` becomes
 `<loop :for="item of items">`). A fallback has a bare `else` flag; `:else` and
 `else="true"` are invalid. Each `logic` control has exactly one branch marker.
 Pages compose components and do not contain these controls directly.
@@ -124,7 +124,7 @@ constructors, prototype access, and executable event attributes.
 
 ## Yon Boundary
 
-Yon is REST-only under ADR 0016. `ty build` discovers handler routes for
+Yon is REST-only under ADR 0016. `yckr --kw build` discovers handler routes for
 Route Manifest v1, but it does not invoke them. `yon.html`, route-context
 composition, and the private `view.context` operation are unsupported.
 
@@ -254,7 +254,7 @@ is missing, malformed, of an unsupported version, symlinked, or has a digest
 mismatch is a safe cache miss, not a build failure. Publication stays atomic. A
 failed build keeps the complete previous output.
 
-`ty build --no-incremental` turns off reuse. CLI output reports the number of
+`yckr --kw build --no-incremental` turns off reuse. CLI output reports the number of
 compiled routes and reused routes. Identical inputs still produce
 byte-identical published artifacts.
 

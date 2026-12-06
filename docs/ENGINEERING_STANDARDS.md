@@ -247,7 +247,7 @@ cache, and it does not increase compiler deadlines.
 
 To inspect an incident, list `.tachyon/handlers` without following symlinks.
 Keep the directory for diagnosis. Never delete a single `*.lock` file or
-artifact while `ty serve`, `ty bundle`, or another Tachyon build may still be
+artifact while `yckr --kw --k serve`, `yckr --kw bundle`, or another Tachyon build may still be
 running. For manual recovery:
 
 1. Stop every Tachyon server and build process that uses the project.
@@ -257,8 +257,8 @@ running. For manual recovery:
 4. Remove the backup only after the rebuild succeeds and you have collected
    any incident evidence you need.
 
-`ty cache status` and `ty cache clean` work on the installation/runtime cache
-that `TAC_CACHE_DIR` selects. `ty cache clean` removes the shared handler
+`yckr --kw cache status` and `yckr --kw cache clean` work on the installation/runtime cache
+that `TAC_CACHE_DIR` selects. `yckr --kw cache clean` removes the shared handler
 copies in `runtime/handlers-v1`. Neither command inspects, repairs, or removes
 the project-local `.tachyon/handlers` cache.
 

@@ -133,7 +133,7 @@ For example, with `{"mailout": {"directenabled": false, "maxageminutes":
 `YON_MAILOUT_DIRECTENABLED=true` and `YON_MAILOUT_MAXAGEMINUTES=60` give
 handlers `true` and `60`, so a Go `bool` or a Java `int` field decodes them.
 
-A value that does not fit stops `ty start` with `KY2010`. The message names
+A value that does not fit stops `yckr --kw --k start` with `KY2010`. The message names
 the `.env` name and the expected type. It never shows the value, because a
 `.env` value may be a secret. `TRUE`, `yes` and `1` are not booleans, and
 `12.5` is not a whole number. Declare a default in the JSON file for every
@@ -183,14 +183,14 @@ Never put a secret in it, including in `tac.application`.
 | `tac.peers` | The STUN and TURN servers of peer connections (ADR 0140): `iceServers`, at most 8 entries such as `stun:turn.example.com:3478`, `turn:turn.example.com:3478?transport=udp` or `turns:turn.example.com:5349`, each host also in `tac.outgoing.hosts` (except `localhost` and loopback addresses); and `relayOnly` (default `false`), which sends all traffic through the TURN relay and needs a `turn:` or `turns:` entry. There are no default servers. It needs `peers` in `tac.browserApis`; a wrong entry stops the build (`YC1601`). TURN credentials are not set here: services pass them to `Peers.open`. | build, browser |
 | `tac.storage.blobs` | The quota of the blob store (ADR 0134): `maxBytes` for all blobs (default 536870912, 512 MiB) and `maxBlobBytes` for one blob (default 67108864, 64 MiB, or `maxBytes` when that is smaller), in bytes. `maxBlobBytes` from 1 to `maxBytes`, and `maxBytes` at most 1 PiB, or the build stops (`YC1601`). A save over a limit fails with `BlobFailed` reason `quota` or `size`; Tachyon never removes a blob by itself. | build, browser |
 | `tac.mount` | A path prefix such as `/chat` for a page app of a bigger site. Its pages keep their full addresses (`client/pages/_id` is `/chat/_id`), and its runtime, services and shared files are written under the prefix. A mounted app writes no service worker, web app manifest, site map, robots file or site association; it cannot grant `push` or declare `tac.application.links` or `tac.sitemap` (`KY1601`), and it is not built alone for a native target (`YC1601`, ADR 0138). | build |
-| `tac.apps` | In the shell, the app at `/`: the site's page apps by prefix, with each app's project folder relative to the shell's folder, such as `{"/chat": "../chat"}`. `ty bundle` builds the shell and every app into one site with one service worker and one web app manifest; `ty bundle --shell-only` builds only the shell for separate deploys. Both write `/.tachyon/apps.json`. A bad prefix or folder, a prefix inside another, a shell page under an app prefix, an app whose `tac.mount` differs, or a native target stops the build (`KY1601`, ADR 0139). | build |
+| `tac.apps` | In the shell, the app at `/`: the site's page apps by prefix, with each app's project folder relative to the shell's folder, such as `{"/chat": "../chat"}`. `yckr --kw bundle` builds the shell and every app into one site with one service worker and one web app manifest; `yckr --kw bundle --shell-only` builds only the shell for separate deploys. Both write `/.tachyon/apps.json`. A bad prefix or folder, a prefix inside another, a shell page under an app prefix, an app whose `tac.mount` differs, or a native target stops the build (`KY1601`, ADR 0139). | build |
 | `tac.media` | Call settings for phone apps (ADR 0129): `background` (default `false`) keeps call audio running when the app leaves the screen (iOS `UIBackgroundModes` `audio`; an Android foreground service of type `microphone`, and `camera` when granted), and `callNotice` (1 to 100 characters) is the text of Android's ongoing call notification, required on Android when `background` is true (`YC1601`). `Media.callActive(on, title)` starts and stops the call audio. | build, native |
 | `tac.include` | Folders of shared client code, relative to the project folder, such as `["../kit"]`. Each folder has the app's client layout (`client/components`, `client/shared`, `client/services`, `client/entities`, `client/models` and the other client folders) and no pages or server code. The build adds their files to the app as if they were its own. A file that the app and a folder both have, a folder inside the project, or more than 8 folders stops the build (`KY1601`, ADR 0144). | build |
 | `tac.layout` | In the shell, the app at `/`: the tag of the layout component, such as `"app-shell"`. Its template holds exactly one `<outlet />`; every page of the shell, and every page app in the one-bundle form, renders inside it. A page with `<outlet />`, a layout without exactly one outlet, an unknown component, or a page app with `tac.layout` stops the build (`KY1601`, ADR 0145). In such a document, same-origin links swap the outlet without a reload (ADR 0146). The build also writes the shell plan to `/.tachyon/shell.json`; a page app deployed apart from the shell reads it at start-up and renders inside the shell (ADR 0147). | build |
 | `tac.elements` | The components that the build also exports as custom elements, such as `["shop-counter"]`. A name without a hyphen, or a name that is not a component, stops the build (`KY1358`, ADR 0086). | build |
 | `tac.application.menus` | The native File, View and Help menu items. An item's action names a client Rust application service, its method and an optional event model (`KY1370`, ADR 0097). On iOS and Android route items are adapted: the iPad menu bar and iPhone keyboard shortcuts, and an Android app bar overflow menu with Ctrl shortcuts. Action items stop a mobile build (`KY1601`) until those apps have the application lifetime. | native |
 | `tac.application.tray` | A tray icon on macOS, Windows and Linux: a PNG `icon` in the client bundle, an optional `tooltip`, `template`, `items` shaped like menu items without a `shortcut`, `closeHidesWindow` and `dock`. The host adds Open and Quit. iOS and Android refuse it (`KY1601`, ADR 0107). | native |
-| `tac.python` | `{"runtime": "pyodide-314.0.7", "profile": "offline"}` turns on Python services on the web. Any other value stops the build. `ty init` and `ty add language client py` write it (ADR 0093). | build |
+| `tac.python` | `{"runtime": "pyodide-314.0.7", "profile": "offline"}` turns on Python services on the web. Any other value stops the build. `yckr --kw init` and `yckr --kw add language client py` write it (ADR 0093). | build |
 | `tac.go.compiler` | `"tinygo"` or `"go"`: the compiler for Go web services. Without it, a release build tries TinyGo first and falls back to Go. | build |
 | `tac.dotnet.aot` | `true` compiles C# and F# web services ahead of time in a release build: faster for heavy computing, but a larger download. | build |
 | `tac.budgets.script`, `tac.budgets.webassembly`, `tac.budgets.check` | The size budget of every route in kilobytes: 200 for scripts and 3584 for WebAssembly unless set. Unless `script` is set, a route that loads more than one web runtime gets a measured allowance for each runtime after the largest one (ADR 0100). `check: false` turns the budget check (`KY1337`) off. | build |
@@ -220,7 +220,7 @@ Not applied means the target does not use the member yet. A build prints one
 does not use, or has not run yet, and stops with a KY code for each declared
 member that its target refuses.
 It prints nothing for a member that the manifest does not declare. Run
-`ty bundle --explain-targets` (optionally with `--target ios` or a comma list)
+`yckr --kw bundle --explain-targets` (optionally with `--target ios` or a comma list)
 to print the whole list for your project; each declared member is marked
 `(declared)`. The list is one table,
 `crates/tachyon-core/src/native/target_support.json` (ADR 0102), and the
@@ -228,15 +228,15 @@ website shows it as one tab per target.
 
 ### Signing a release package
 
-`ty bundle --target android --release` builds a signed APK and Android App
+`yckr --kw bundle --target android --release` builds a signed APK and Android App
 Bundle (`.aab`) next to each other in `dist/android/<Name>/`, and
-`ty bundle --target macos --release` builds a signed, notarized
-`dist/macos/<Name>.dmg`, and `ty bundle --target ios --release` builds
+`yckr --kw bundle --target macos --release` builds a signed, notarized
+`dist/macos/<Name>.dmg`, and `yckr --kw bundle --target ios --release` builds
 `dist/ios/<Name>.ipa` for App Store Connect (ADR 0104).
-`ty bundle --target linux --release` builds an AppImage and a `.deb` in
+`yckr --kw bundle --target linux --release` builds an AppImage and a `.deb` in
 `dist/linux/`; they use the system's GTK 4 and WebKitGTK 6, and their version
 is `tac.application.version`, which must then start with a digit.
-`ty bundle --target windows --release` builds a signed MSIX package,
+`yckr --kw bundle --target windows --release` builds a signed MSIX package,
 `dist/windows/<Name>/<Name>.msix`, next to the app folder it was packed from.
 Signing material is never part
 of `client/manifest.json`. `ty` reads it from environment variables of the
@@ -361,16 +361,16 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 
 | Path | Meaning |
 | --- | --- |
-| `server.host` | The address that `ty serve` and `ty start` bind. `127.0.0.1` unless set. `localhost` or a name under `.localhost`, such as `shop.localhost`, binds `127.0.0.1` and the ready line prints the name (ADR 0094). An address that is not loopback also needs `--allow-non-loopback`. `--host` overrides it. |
+| `server.host` | The address that `yckr --kw --k serve` and `yckr --kw --k start` bind. `127.0.0.1` unless set. `localhost` or a name under `.localhost`, such as `shop.localhost`, binds `127.0.0.1` and the ready line prints the name (ADR 0094). An address that is not loopback also needs `--allow-non-loopback`. `--host` overrides it. |
 | `server.hosts` | Extra `Host` names a loopback server answers, such as `["preview.example.com", "*.tunnel.example"]`: names without scheme, port or path. Localhost names, IP addresses and the `tac.origin` host are always answered; other names get `403` with `KY1366`. With `--allow-non-loopback`, the `Host` check runs only when this list is set (ADR 0094). |
-| `server.origins` | The app origins that may call Yon from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `KY2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. Other origins get no CORS headers, and the `Host` check still runs first. `ty init` and `ty add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
+| `server.origins` | The app origins that may call Yon from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `KY2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. Other origins get no CORS headers, and the `Host` check still runs first. `yckr --kw init` and `yckr --kw add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
 | `server.proxies` | The reverse proxies whose forwarding headers count, as IP addresses or CIDR ranges such as `["10.0.0.0/8", "192.0.2.10"]`; a host name is refused. Empty by default, so `ty` removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from every other peer and writes the real client address. From a listed proxy it keeps them, appends its own hop and sets `X-Real-IP` to the nearest address that is not a listed proxy (ADR 0096). |
 | `server.environment` | The environment variables of `ty` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `ty`'s own variables (`TAC_*`, `TACHYON_*`, `YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `KY2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
-| `server.workers` | `true` or `false`. `true` unless set. `false` stops `ty start` from running the scheduled workers under `server/workers` (`@Schedule` and `.tachyonrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
+| `server.workers` | `true` or `false`. `true` unless set. `false` stops `yckr --kw --k start` from running the scheduled workers under `server/workers` (`@Schedule` and `.tachyonrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
 | `server.port` | Port, 0 to 65535. `8080` unless set. 0 picks a free port. `--port` overrides it. |
 | `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
 | `datasource.url` | The database location, without credentials: `postgresql://db:5432/catalog`, `sqlite:///var/lib/catalog.db`, `sqlite::memory:`, or an absolute FYLO root. |
-| `datasource.timeout` | FYLO only: the store-time budget in milliseconds of one handler answer (only the time while its store calls run counts, not outbound HTTP or other work between them), a whole number from 1000 to 60000. Default 5000. The first page of a scroll keeps 30 seconds. Under `ty test`, each store call has its own deadline. |
+| `datasource.timeout` | FYLO only: the store-time budget in milliseconds of one handler answer (only the time while its store calls run counts, not outbound HTTP or other work between them), a whole number from 1000 to 60000. Default 5000. The first page of a scroll keeps 30 seconds. Under `yckr --kw --k test`, each store call has its own deadline. |
 | `datasource.slowcall` | The time in milliseconds after which a store call of a Yon handler writes a `handler.storage_slow` line to the standard error of `ty`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
 | `datasource.startup` | FYLO only: the extra time in milliseconds that start-up requests may take beyond `timeout`, per handler answer in all, a whole number from 1000 to 120000. Default 20000. After each start of a FYLO process, the first request for each collection or topic is a start-up request (ADR 0128, amendment 4). Keep `timeout` plus `startup` below the request limit of the platform, such as a Lambda function's timeout. |
 | `datasource.logcalls` | `true` writes a `handler.storage_call` line for every store call that is not slow. Default `false`. For debugging only. |
@@ -398,12 +398,12 @@ levels and 64 KiB.
 ### Which secrets are allowed
 
 - `.env` accepts only YON_ secret names. Tachyon rejects TAC_ secrets.
-- `ty start` stops with `KY2010` on a name in `.env` that is not a `YON_`
+- `yckr --kw --k start` stops with `KY2010` on a name in `.env` that is not a `YON_`
   name, or on a `YON_` name that sets the framework's transport, profile,
   endpoint, runtime or isolation, such as `YON_PORT`, `YON_HOST` or
-  `YON_SKIP_BUNDLE`. `ty migrate check` lists each one
+  `YON_SKIP_BUNDLE`. `yckr --kw migrate check` lists each one
   (`environment.env_name`) with the name or setting to use instead, and
-  `ty migrate fix --write` renames them in `.env.example` only.
+  `yckr --kw migrate fix --write` renames them in `.env.example` only.
 - Treat everything that goes to a browser or a native client as public.
 - Application JSON rejects recognized credential keys and URLs that contain
   credentials. The recognized keys are: password, passwd, secret/secrets,
@@ -476,7 +476,7 @@ message that carries a request to its handler (ADR 0003).
 
 ### Scheduled workers
 
-`ty start` runs every worker under `server/workers` on its schedule. On a
+`yckr --kw --k start` runs every worker under `server/workers` on its schedule. On a
 host that has its own scheduler, such as AWS Lambda with EventBridge, the
 outside scheduler already calls the routes that do this work, so the workers
 inside the function would run the same work a second time. Turn them off in
@@ -493,7 +493,7 @@ the profile of that host only:
 Save it as, for example, `server/application-lambda.json` and select it with
 `YON_PROFILE=lambda`. Then:
 
-- `ty start` starts no scheduled worker. It prints
+- `yckr --kw --k start` starts no scheduled worker. It prints
   `Scheduled workers are off (yon.server.workers is false): <n> @Schedule
   worker(s) will not run.` on standard error.
 - The build still checks every worker file.
@@ -501,7 +501,7 @@ Save it as, for example, `server/application-lambda.json` and select it with
 
 Without the setting, or with `true`, every worker runs as before. A value
 that is not `true` or `false`, such as the string `"false"`, stops
-`ty start` with `KY2010` (ADR 0148). Make sure the outside scheduler is set
+`yckr --kw --k start` with `KY2010` (ADR 0148). Make sure the outside scheduler is set
 up before you turn the workers off: nothing else runs the scheduled work.
 
 ### How Tachyon validates JSON
@@ -575,7 +575,7 @@ Tac's configuration is the `tac` member of `client/manifest.json`.
 
 `server/application.json` and its profiles configure Yon only. If one of them
 still has a `tac` section, the build stops with a message that names the
-manifest. `ty migrate` also reports it.
+manifest. `yckr --kw migrate` also reports it.
 
 ### Loading public settings in a browser service
 
@@ -1289,7 +1289,7 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
 6. Change any client that loaded `/.tachyon/application.json` to load
    `/manifest.webmanifest`.
 
-`ty migrate` reports each of these moves.
+`yckr --kw migrate` reports each of these moves.
 
 These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names,
 `Setting` expressions and the `YON_APPLICATION_JSON` snapshot.

@@ -27,7 +27,7 @@ Use a release ty built with `--features shipped` for tier 3 (`TAC_BIN=<path>`).
 | `crates/tachyon-core/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
 | `crates/tachyon-core/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
-## Tier 2: Playwright only, no ty build, a few minutes
+## Tier 2: Playwright only, no yckr --kw build, a few minutes
 
 | If you change | Run |
 | --- | --- |

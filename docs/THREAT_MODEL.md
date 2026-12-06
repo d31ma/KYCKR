@@ -139,7 +139,7 @@ operator-owned Firecracker driver qualify as production isolation.
 | Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*` and `ty`'s own `TAC_*`, `TACHYON_*`, `YON_*` and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `YON_APPLICATION_JSON` or `YON_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
 | Cross-language call confusion (`@Gateway`) | build-declared keys only, per-invocation bearer capability on a loopback endpoint, bounded JSON (1 MiB, depth 32, 10,000 values, 32 arguments), 64 calls and 4 concurrent calls per invocation, separate process pool, one hop, fixed error kinds with no target messages, refusal under Firecracker |
 | Client address spoofing through forwarding headers | `ty` is the first proxy: it removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from any peer that is not in `server.proxies` (empty by default, loopback included) and writes the peer address itself; from a trusted proxy it appends its own hop and resolves `X-Real-IP` to the nearest untrusted address; native peer fields (Go `RemoteAddr`, `HttpExchange.getRemoteAddress()`, PHP `REMOTE_ADDR`) come from that value (ADR 0096) |
-| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `ty start` refuses to start with `KY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
+| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `yckr --kw --k start` refuses to start with `KY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
 | Native bridge escalation | declared capabilities; bounded per-route registry; operation/member/payload checks; trusted main-frame local origin only |
 | Native origin confusion | canonical bundle resource mapping; frame and navigation guards; no remote bridge; no arbitrary file URLs |
 | Cache poisoning or path replacement | versioned cache keys include compiler, contract, target, config, and source digests; directory capabilities that do not follow links; cleanup that checks identity; verified atomic writes; private runtime copies |
@@ -186,7 +186,7 @@ separate cybersecurity review for this reconciliation.
   the models those routes name. A guarded route and a model that only
   guarded routes use are left out. A signed-in caller reads a guarded
   route's schema from `OPTIONS`, after the guard. A project whose routes are
-  all guarded publishes neither file. `ty api freeze` and the `KY1338` check
+  all guarded publishes neither file. `yckr --kw api freeze` and the `KY1338` check
   still compare every route, guarded or not, in `server/api-baseline.json`,
   which is not published. The repository policy test
   `the_published_api_reference_shows_only_what_the_route_guard_allows_anonymously`
@@ -302,7 +302,7 @@ separate cybersecurity review for this reconciliation.
   closes DNS rebinding: a page on an attacker's name that re-points the name
   to `127.0.0.1` sends its own name as `Host`, so it cannot read pages, call
   Yon routes, open the hot-update stream or upgrade a WebSocket. The check
-  runs before routing in the development, production (`ty start`), preview
+  runs before routing in the development, production (`yckr --kw --k start`), preview
   and error-page servers, and it does not depend on the browser. A server
   opened to the network with `--allow-non-loopback` checks `Host` only when
   `server.hosts` is set, so a reverse proxy keeps working. The same edge
@@ -385,7 +385,7 @@ separate cybersecurity review for this reconciliation.
   so the bearer token never reaches a proxy. As a second guard, the supervisor
   adds `127.0.0.1` to `NO_PROXY` and `no_proxy` for a handler that has an
   endpoint. When the outgoing request guard is active (the servers started by
-  `ty serve`, `ty start` and `ty preview`), the supervisor removes `NO_PROXY`
+  `yckr --kw --k serve`, `yckr --kw --k start` and `yckr --kw preview`), the supervisor removes `NO_PROXY`
   and `no_proxy` instead; the runners still reach their endpoint directly.
   In that mode every endpoint names the server's one resource door, which
   forwards a request to its invocation's own listener by bearer token, and
@@ -416,7 +416,7 @@ separate cybersecurity review for this reconciliation.
   place. Both are inherited by every child. When the platform layer cannot be
   applied (Windows, an older Linux kernel, gVisor, no working `sandbox-exec`,
   no `ty` launcher),
-  `ty start` refuses to start with `KY2113`, and `ty serve` and `ty preview`
+  `yckr --kw --k start` refuses to start with `KY2113`, and `yckr --kw --k serve` and `yckr --kw preview`
   start with a `handler.egress_unenforced` warning. `YON_EGRESS_ENFORCEMENT=proxy`, an
   environment variable of `ty` only, keeps the advisory guard for a platform
   that enforces egress itself and logs `handler.egress_unenforced`. The
@@ -424,7 +424,7 @@ separate cybersecurity review for this reconciliation.
   Limits: Landlock filters by port, not address, so code written to attack
   can reach a remote host on one of the two port numbers; on macOS, Mach and
   XPC services other than LaunchServices, background URL sessions and Apple
-  Events are not restricted; `ty handler invoke` runs no guard and no
+  Events are not restricted; `yckr --k handler invoke` runs no guard and no
   confinement.
 - **Outgoing request guard.** The guard (ADR 0068) checks the target name
   against `outgoing.hosts`, resolves it once and connects to the address it
@@ -544,7 +544,7 @@ Process mode is supervision, not a security sandbox. Application handlers keep
 the ambient filesystem access of the developer account that runs them. Their
 network access is confined to the outgoing guard only while the guard is
 active, the platform layer applies and `YON_EGRESS_ENFORCEMENT` is not
-`proxy`; otherwise (for example `ty serve` on Windows) they keep the account's
+`proxy`; otherwise (for example `yckr --kw --k serve` on Windows) they keep the account's
 network access (ADR 0113). The operating system does not enforce CPU or memory quotas in this mode.
 Application dependency imports and process pooling are still out of scope. No
 documentation may suggest that those controls exist.
@@ -721,11 +721,11 @@ release addresses it.
   [ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md) names
   under "The guard itself", where a later release also revisits the per-run
   credential.
-- **`ty test` units run unconfined (NEW-2).** `ty test` runs Yon test units
+- **`yckr --kw --k test` units run unconfined (NEW-2).** `yckr --kw --k test` runs Yon test units
   without the outgoing guard, so the operating system does not confine their
-  network access, as for `ty handler invoke`. Both are development tools that
-  run the developer's own code. Later: `ty test` starts the guard and the
-  confinement as `ty start` does, the follow-up that ADR 0113 names under
+  network access, as for `yckr --k handler invoke`. Both are development tools that
+  run the developer's own code. Later: `yckr --kw --k test` starts the guard and the
+  confinement as `yckr --kw --k start` does, the follow-up that ADR 0113 names under
   "Consequences".
 - **Topic stream caps (SEC-1 residual).** The server holds at most 128 topic
   streams, 32 per topic and 16 per client address. Two client addresses can
@@ -746,7 +746,7 @@ release addresses it.
   routing. Network egress is enforced by the operating system on macOS and on
   Linux 6.7 or newer (ADR 0113); Windows, older Linux kernels and gVisor need
   a Windows Filtering Platform or network-namespace layer; until then
-  `ty start` runs there only with `YON_EGRESS_ENFORCEMENT=proxy` and the
+  `yckr --kw --k start` runs there only with `YON_EGRESS_ENFORCEMENT=proxy` and the
   platform's own egress policy.
 - Run live adversarial tests of `WebSurface` against remote origins, DNS and
   redirects.

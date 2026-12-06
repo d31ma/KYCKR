@@ -95,7 +95,7 @@ We list these here so a reviewer does not spend time finding them again.
   handlers with the ambient filesystem access of the developer account.
   Since 2026-10-31 the operating system confines their network access to the
   outgoing request guard and the resource endpoint on macOS and Linux
-  ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). `ty start` refuses to start where it cannot apply
+  ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). `yckr --kw --k start` refuses to start where it cannot apply
   that layer (`KY2113`), unless the operator sets
   `YON_EGRESS_ENFORCEMENT=proxy`.
   - Their public error responses must not expose process diagnostics.

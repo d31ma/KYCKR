@@ -60,7 +60,7 @@ class ProductsController {
 ```
 
 A provider outside its shared role folder fails validation. Put services in
-`server/services/`, not under a controller or URL folder. `ty migrate fix --write`
+`server/services/`, not under a controller or URL folder. `yckr --kw migrate fix --write`
 converts safe old routing forms and reports any remaining manual steps.
 
 These modules have no authored `Needs` list, no constructor and no import between
@@ -110,7 +110,7 @@ Delegate types:
   `Option<Arc<T>>`. Write `store!: T`, `store: T`, `T $store`,
   `lateinit var store: T` (Kotlin), `late final T store;` (Dart) or
   `readonly T _store;` (C#). A field that may stay empty is plain state and
-  has a starting value. `ty migrate fix --write` rewrites the simple cases.
+  has a starting value. `yckr --kw migrate fix --write` rewrites the simple cases.
 - A field that holds an injected class uses the language's variable case
   (`KY1332`, ADR 0057 amendment): `orderStore` in JavaScript, TypeScript,
   Java, Kotlin, Dart and Go, `$orderStore` in PHP, `order_store` in Python,
@@ -330,7 +330,7 @@ public:
 A C++ test unit is `server/tests/<Name>Test.hpp` with one class marked
 `[[Test(<Name>TestSetup)]]`, and its TestSetup is
 `server/tests/<Name>TestSetup.hpp` (ADR 0099 amendment of 2026-10-18, "Yon
-C++ test units"). `ty test` builds it with `clang++` and runs it once. Each
+C++ test units"). `yckr --kw --k test` builds it with `clang++` and runs it once. Each
 case starts with new objects, and `construct<PriceService>()` gives the
 class's `[[Needs]]` fields the `[[Fake]]` objects of the test. The markers
 follow the [test-unit rules](BEHAVIOR_ANNOTATIONS.md#test-units).
@@ -460,7 +460,7 @@ and `tachyon::Generator<Model>` with `co_yield` in C++.
 `StreamRoute` marks the method: it answers GET requests with server-sent events,
 and the method name starts with `stream` (`streamTicks`, `StreamTicks`,
 `stream_ticks`). A generator under `GetRoute` is refused, and so is the retired
-`Stream`; `ty migrate fix --write` converts `GetRoute` with `Stream`. The server
+`Stream`; `yckr --kw migrate fix --write` converts `GetRoute` with `Stream`. The server
 sends `event: end` when the method finishes (ADR 0058). Python supports
 synchronous generators, not async generators. Java and Groovy return a `Stream` or an `Iterator`. The existing limits for
 deadline, output, cancellation and process-tree cleanup apply. Delegate

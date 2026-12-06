@@ -33,7 +33,7 @@ with the ADR where a later release addresses it:
 
 - The outgoing guard lets a handler reach any port of a declared host, and
   it takes no per-run credential (SEC-6, partial; ADR 0113).
-- `ty test` runs Yon test units without the outgoing guard, so the operating
+- `yckr --kw --k test` runs Yon test units without the outgoing guard, so the operating
   system does not confine their network access (ADR 0113).
 - Topic streams are capped at 128 per server, 32 per topic and 16 per client
   address, so two addresses can fill a public topic and eight the whole
@@ -56,7 +56,7 @@ only after the same gate passes on its download. No target is `preview` or
 | Linux WebKitGTK | native-tested (candidate), from a live desktop session on WSL aarch64 (LD1), not a physical machine: AT-SPI read the page roles and names and activated page controls there, as the Phase 5 rule in `PROJECT_PLAN.md` requires | Rust native service compiles. The shared route/security probe passes. On 2026-10-18 `scripts/linux/native-test.sh` ran the GTK 4 / WebKitGTK host under Xvfb with an AT-SPI (Linux accessibility bus) session, in a cloud Linux VM (Ubuntu 24.04, GTK 4.14.5) and in the pinned Debian trixie image (GTK 4.18.6). Passed: the window name, the menu bar and its item names, page roles and names (landmark, heading, button, link), AT-SPI activation of Rust calls and route changes, and the lifecycle log. RL1 (2026-10-19) added headless Wayland (mutter), a compositing window manager and WSL (aarch64) runs. On 2026-10-28 (LD1) the six Linux gates ran in a signed-in desktop session, two of them passing after test-script fixes (one only for its picker steps): Ubuntu GNOME on X11 through xrdp, in WSL Ubuntu 24.04 (aarch64) on the Windows test machine, under GNOME's own window manager, notification server, tray host (the AppIndicator extension) and desktop portal. `scripts/linux/native-test.sh` with its AT-SPI probe, the release packages and Yon reach, the host tests of `compositor-test.sh --desktop`, `desktop-services-test.sh`, `desktop-links-test.sh`, `page-services-native-test.mjs` and `deb-install-test.sh` as root with a start by desktop file id (see Linux in a live desktop session below). LD2 (2026-10-28) ran the whole page-services gate there with no wrapper, and ran the compositor and desktop-services gates in a headless GNOME Shell 46 Wayland session (see Linux page services and GNOME Shell on Wayland below). WL1 (2026-10-28) ran `desktop-services-test.sh` and `compositor-test.sh --desktop` in a GNOME Shell 46 Wayland session that a person opened and signed in to, a remote login through GNOME Remote Desktop opened with FreeRDP from the macOS test machine, on the same WSL; GNOME Shell ran there without a GPU and showed nothing on a local display (see A Wayland desktop session a person opens below). CI3 (2026-10-29) ran the `linux-native` job locally: `native-test.sh` and the application-state steps in Docker on that WSL, and the icon gate in a linux/arm64 container on the macOS test machine | exact release artifact; Linux native GUI CI on the current head; a physical Linux desktop (x86_64), because WSL is an ARM64 VM, which would also give a local Wayland session with a GPU (WL1's was remote and had none) |
 | Windows WebView2 | native-tested (candidate), from signed-in arm64 desktop runs: UI Automation exposed semantic roles of page controls (SD1), as the Phase 5 rule in `PROJECT_PLAN.md` requires | generated C compiles with the official software development kit (SDK). Real C# protocol/OS execution. On 2026-10-19, on the signed-in desktop of a Windows 11 ARM64 Surface, `scripts/windows/native-test.ps1 -Msix` built a release MSIX package, installed it and launched it (PKG4). WebView2 rendered the page, UI Automation found the page controls by name and invoked one, the native Rust, OS and publish calls answered, and the WebView2 data was in the package's LocalState folder. On the same desktop, links opened the built app and the installed package at their routes (LK2). On 2026-10-24 the SD1 gates ran there from SSH through `scripts/windows/desktop-run.ps1`: both routes of `scripts/windows/native-test.ps1`, `scripts/windows/yon-reach.ps1` (NET3, LS1), the menus, Edit commands and Minimize/Maximize, the tray, the caption color, page window controls, background and foreground, web storage across relaunch, external links, the browser APIs, page services and an x64 build under emulation (see Windows on the signed-in desktop below). CI2's run [40705121906](https://github.com/d31ma/TACHYON/actions/runs/40705121906) (2026-10-28, develop `a62ab084`) passed the Windows WebView2 native gate, `scripts/windows/native-test.ps1`, on GitHub's x64 `windows-latest`; CI3 (2026-10-29) did not run that job locally, because PowerShell scripts are not allowed for the Windows test machine's user | exact release artifact; Windows native GUI CI on the current head (CI2's pass was on `a62ab084`); the SD1 gates other than `native-test.ps1` on an x64 machine |
 
-Android release packages (2026-10-18, ADR 0104): `ty bundle --target android
+Android release packages (2026-10-18, ADR 0104): `yckr --kw bundle --target android
 --release` was built in an x86_64 Linux cloud container (Android SDK platform
 35, build-tools 35.0.0, Gradle 8.11.1, AGP 8.7.3, OpenJDK 21) with a throwaway
 PKCS12 keystore. `apksigner verify` and `jarsigner -verify` showed both the APK
@@ -75,7 +75,7 @@ asserted and passed: the release APK opened no WebView DevTools socket.
 R8, ABIs and offline Gradle (PKG7, 2026-10-24, ADR 0104 amendment): in an
 x86_64 Linux cloud container (Android SDK platform 35, build-tools 35.0.0, NDK
 r30 30.0.16248370, Gradle 8.14.3, AGP 8.7.3, OpenJDK 21), the Rust and Kotlin
-probe of `scripts/android/rust-services-test.mjs` was built with `ty bundle
+probe of `scripts/android/rust-services-test.mjs` was built with `yckr --kw bundle
 --target android`. `--arch arm64` gave an APK with only
 `lib/arm64-v8a/libtachyoncompanion.so` and `aarch64` in the artifact manifest.
 `--release` with a throwaway keystore gave an R8-shrunk APK and AAB: `apksigner
@@ -92,7 +92,7 @@ Play image (RM3). RM3 ran both later the same day: the R8-shrunk release APK
 installed and ran on the emulator and on a Google Play image, where the
 release DevTools check passed ("Android runs owed, RM3" below).
 
-macOS release packages (2026-10-19, ADR 0104 amendment): `ty bundle --target
+macOS release packages (2026-10-19, ADR 0104 amendment): `yckr --kw bundle --target
 macos --release` signs the app and its helpers with the hardened runtime,
 builds a `.dmg`, then signs, notarizes, staples and assesses it. Checked in an
 x86_64 Linux cloud container: the signing variables are checked before the
@@ -110,7 +110,7 @@ accepted the stapled ticket, `spctl --assess --type open` answered
 and the hardened runtime flag. The location prompt that the entitlement
 allows is still checked by hand (the `geolocation` row).
 
-Linux release packages (2026-10-19, ADR 0104 amendment): `ty bundle --target
+Linux release packages (2026-10-19, ADR 0104 amendment): `yckr --kw bundle --target
 linux --release` was built in an x86_64 Ubuntu 24.04 cloud container (GTK
 4.14.5, WebKitGTK 2.52.6, dpkg 1.22.6, squashfs-tools 4.6.1, AppImage runtime
 20251108). `scripts/linux/native-test.sh` extracted the `.deb`, checked its
@@ -127,7 +127,7 @@ cloud container and on WSL (aarch64), started it from `PATH` and from its
 desktop file, and purged it. Not yet run: an install on a physical Linux
 desktop.
 
-Windows release packages (2026-10-19, ADR 0104): `ty bundle --target windows
+Windows release packages (2026-10-19, ADR 0104): `yckr --kw bundle --target windows
 --release` builds an MSIX package with `makeappx` and signs it with
 `signtool`. In an x86_64 Linux cloud container, a staged package layout was
 packed with Microsoft's MSIX SDK (`makemsix`, which validates
@@ -147,7 +147,7 @@ the device `Info.plist`, and CLI tests covered the `KY1001` and `KY1605`
 refusals. On the macOS test machine (macOS 26.6, Xcode 27.1 27A9275, iphoneos SDK 27.1, develop
 fd0384ad), `scripts/ios/native-test.mjs` passed without signing variables
 (iPhone SE simulator, iOS 26.5) and again with `TAC_APPLE_TEAM_ID` and a
-wildcard development profile: `ty bundle --target ios --device` chose the
+wildcard development profile: `yckr --kw bundle --target ios --device` chose the
 Apple Development certificate from the profile's SHA-1, and the app passed
 `codesign --verify --strict` with `iPhoneOS`, `embedded.mobileprovision`,
 `PrivacyInfo.xcprivacy` and the `.ipa` `Payload` layout. Not yet run:
@@ -186,7 +186,7 @@ entry. This evidence does not promote any tier.
 | --- | --- | --- |
 | macOS WKWebView | yes | the generated AppDelegate is compiled and run with a real Rust library (ignored SDK-lane tests in `native_application_host_tests` and `native_menu_host_tests`) |
 | Linux WebKitGTK | yes | `linux_host_tests::linux_generated_host_runs_menu_actions_and_one_application_lifetime` compiled the generated host with GTK 4.14.5 and WebKitGTK 2.52.6 (warnings as errors) and a real Rust library, and ran it under Xvfb on WSL Ubuntu 24.04 (aarch64), passing three of three runs: the service started once at launch, a menu action reached the page service without a reload, the item was disabled with no recipient, Help and Home kept the service, and Close Window stopped it once. Not covered: a physical Linux desktop, Wayland, x86_64, and clicks or keys by a person. WSLg's display did not accept connections from the remote test lane, and with WebKit's sandbox on, the first page load took up to about 80 seconds on that machine. This run predates `594a5833` (2026-10-18). Before that fix, GTK 4 did not draw the menu bar, and the popover menu items had no accessible name. The test activates the menu actions through the application's action group, so it passed without a visible menu bar. Since the fix the test also checks that the window shows its menu bar, the AT-SPI probe of `scripts/linux/native-test.sh` reads the drawn menu items by name, and the test passed again in the WSL run of `38eaed29` |
-| Windows WebView2 (x64) | yes | built and run on Windows 11 ARM64 on 2026-10-04 with Visual Studio Build Tools 2022 17.14 (MSVC 14.44, ARM64-hosted x64 tools), Windows SDK 10.0.26100.0 and WebView2 SDK 1.0.3485.44. `ty`, built natively for `aarch64-pc-windows-msvc`, ran `ty bundle --target windows` for the `menu-actions` and `menu-items-that-open-a-page` examples: the whole host compiled with `cl /W4 /WX`, linked `WebView2LoaderStatic.lib`, and `TachyonRustCompanion.dll` was built (after the C4100 fix of 2026-10-04). The WebView2 handler interface IDs match `WebView2.h`. The apps ran from an SSH session and were driven with Win32 messages: the application service started once before the window, the File, View and Help menus showed the declared items and shortcuts, a menu action ran, an item whose event had no recipient stayed disabled and did not run, and Close Window ended the process with exit code 0 after exactly one stop (also after `WM_ENDSESSION`). This SSH run did not reach WebView2: outside a signed-in desktop session `CreateCoreWebView2Controller` fails with `0x80070578` (invalid window handle). WebView2 pages ran later on the signed-in desktop (2026-10-19): the MSIX gate rendered pages and made native calls (PKG4), and links opened the app at their routes (LK2); see the Windows row and the Windows release packages above. On 2026-10-24 route items, the `AcceleratorKeyPressed` handler (Ctrl+K) and `scripts/windows/native-test.ps1` without `-Msix` passed there (SD1). On the same day View > Show Running and Ctrl+2 sent their events to the page, which now shows them (SD1) |
+| Windows WebView2 (x64) | yes | built and run on Windows 11 ARM64 on 2026-10-04 with Visual Studio Build Tools 2022 17.14 (MSVC 14.44, ARM64-hosted x64 tools), Windows SDK 10.0.26100.0 and WebView2 SDK 1.0.3485.44. `ty`, built natively for `aarch64-pc-windows-msvc`, ran `yckr --kw bundle --target windows` for the `menu-actions` and `menu-items-that-open-a-page` examples: the whole host compiled with `cl /W4 /WX`, linked `WebView2LoaderStatic.lib`, and `TachyonRustCompanion.dll` was built (after the C4100 fix of 2026-10-04). The WebView2 handler interface IDs match `WebView2.h`. The apps ran from an SSH session and were driven with Win32 messages: the application service started once before the window, the File, View and Help menus showed the declared items and shortcuts, a menu action ran, an item whose event had no recipient stayed disabled and did not run, and Close Window ended the process with exit code 0 after exactly one stop (also after `WM_ENDSESSION`). This SSH run did not reach WebView2: outside a signed-in desktop session `CreateCoreWebView2Controller` fails with `0x80070578` (invalid window handle). WebView2 pages ran later on the signed-in desktop (2026-10-19): the MSIX gate rendered pages and made native calls (PKG4), and links opened the app at their routes (LK2); see the Windows row and the Windows release packages above. On 2026-10-24 route items, the `AcceleratorKeyPressed` handler (Ctrl+K) and `scripts/windows/native-test.ps1` without `-Msix` passed there (SD1). On the same day View > Show Running and Ctrl+2 sent their events to the page, which now shows them (SD1) |
 | iOS WKWebView | route items yes (MN1a); action items yes (LT1, MN1b); the application lifetime adapted (LT1, MN1b, as in the support table): the application `OnStop` runs when a person ends the app from the app switcher (MA4), not when iOS ends a suspended app | `scripts/ios/menus-test.mjs` on the macOS test machine (2026-10-19, MN1a, Xcode with iOS 26.5): on an iPhone 17 Pro simulator Command-K from a simulated hardware keyboard reached the route item through `keyCommands`, and on an iPad Pro 13-inch (M5) simulator through the main menu that `buildMenu(with:)` fills; a Swift service on the opened page recorded `/status` both times. On 2026-10-24 (LT1, MN1b) `scripts/ios/application-lifetime-test.mjs` passed on the same simulators (iOS 26.5, Xcode 27.1, commit `566c24e9`): one Rust application service started at launch and served two pages, Command-1 and Command-2 called it through the iPhone key commands and the iPad menu bar, and Command-1 did nothing on a page without a listener. iPadOS keeps Command-G for Find Next, so an item with that shortcut never fires on iPad. On 2026-10-25 (MA4, commit `e6c017f1`) the same script opened the iPad menu bar by touch, a swipe down from the top edge, and touches on View and What's Running called the application service. On iPhone and iPad, ending the app from the app switcher ran `applicationWillTerminate`: the open page's Rust service stopped first, then the application service, once. Not covered: the iPad menu bar opened by a pointer, a person's keyboard, and a stop when iOS ends a suspended app (iOS does not tell the app) |
 | Android WebView | route items, action items and the application lifetime yes (MN1a, LT1, MN1b) | `scripts/android/menus-test.mjs` on the macOS test machine's emulator-5554 (API 35 arm64, 2026-10-19, MN1a): the system keyboard shortcuts list (Meta+/) showed File > Status Ctrl+K, `input keycombination` Ctrl+K opened `/status`, and a tap on the app bar's More options and then Guide opened `/guide`, read through the WebView's DevTools socket. On 2026-10-24 (LT1, MN1b) `scripts/android/application-lifetime-test.mjs` passed there (commit `566c24e9`): one Rust application service started at launch, served two pages and a rotation, stopped once on Back, and started again on the next launch in the same process; Ctrl+1 and Ctrl+2 called it, the page showed the forwarded section without a reload, and the overflow item was disabled on a page without a listener |
 
@@ -260,7 +260,7 @@ Google Play production image ("Android runs owed, RM3" below). Still owed: the
 `x86_64` library on an x86_64 emulator or device, and a physical device.
 
 On 2026-10-04, commit `2be294ba` built the Observer fixture through
-`ty bundle --target windows` for both architectures on Windows 11 ARM64.
+`yckr --kw bundle --target windows` for both architectures on Windows 11 ARM64.
 Each bundle included its host executable, Rust companion DLL and
 `observer-hook` helper beside the host in `bin`. The helpers ran successfully,
 and `dumpbin` confirmed ARM64 or x64 for all three artifacts. The fixture used
@@ -333,7 +333,7 @@ script, run in Chromium with Playwright, turned a drag region into
 `window.dragRegions`. On the Windows test machine (Windows 11 ARM64, over SSH, cl
 19.44.35229 for ARM64, WebView2 SDK 1.0.3485.44) the same fixture compiled
 with `cl /W4 /WX` and passed on a real HWND
-(`the_windows_title_bar_drives_a_real_win32_window`), and `ty build --target
+(`the_windows_title_bar_drives_a_real_win32_window`), and `yckr --kw build --target
 windows` built the integrated-title-bar docs example and a Yon Reach app
 with C# and Rust companions with integrated and standard title bars,
 printing the two Windows notes only when they applied. Launched from SSH,
@@ -518,7 +518,7 @@ compositing selection. Passed there:
   gate counts the portal calls, not an opened app.
 - `native-test.sh` (49 s): the build, the AT-SPI probe (window name, menu
   bar, page roles and names, activation of Rust calls and route changes),
-  the AppImage and `.deb` release packages, Yon reach and `ty preview`
+  the AppImage and `.deb` release packages, Yon reach and `yckr --kw preview`
   against the development server, all on the desktop's display.
 - `page-services-native-test.mjs`: in the desktop its file dialog is the
   portal's (xdg-desktop-portal-gtk), and mutter did not focus it after the
@@ -798,7 +798,7 @@ WebAssembly on the target, and reads one probe on the page
 ran it in an x86_64 Ubuntu 24.04.5 cloud container with GTK 4.14.5,
 WebKitGTK 2.52.6 and libsoup 3.4.4 under Xvfb, driven through AT-SPI, with
 Swift 6.3.3, Kotlin 2.1.10, .NET 10.0.302, Dart 3.13.1, TeaVM 0.15.0 and
-emsdk 6.0.10. Checks that call Yon run against `ty serve` on a free local port
+emsdk 6.0.10. Checks that call Yon run against `yckr --kw --k serve` on a free local port
 named in `tac.yon.origin`. This evidence does not promote any tier.
 
 | Check | Languages that passed in the Linux app | What the probe saw |
@@ -835,7 +835,7 @@ The same day, on the same container:
 - `TAC_LINUX_DISPLAY=wayland scripts/linux/dev-loop-native-test.mjs` passed
   under headless mutter 46.2 on Wayland: a Yon call reached the development
   server, a style edit arrived without a reload, a page edit reached the app,
-  a manifest edit reopened it, and stopping `ty preview` closed it. Under
+  a manifest edit reopened it, and stopping `yckr --kw preview` closed it. Under
   Wayland the probe reads the web process's accessibility tree, because GTK
   does not embed it in the window's tree there.
 - After their display session moved into
@@ -856,7 +856,7 @@ OpenJDK 21.0.13 and emsdk 6.0.12. The driver installs the APK, reads the
 probe through the WebView's DevTools socket, clicks the gesture buttons with
 real input events, taps Allow on Android's notification question, closes the
 share sheet with Back, and checks that every WebAssembly file came from
-`https://appassets.tachyon.local`. Checks that call Yon reach `ty serve`
+`https://appassets.tachyon.local`. Checks that call Yon reach `yckr --kw --k serve`
 on the macOS test machine through `adb reverse`. Kotlin and Rust are linked on Android, so
 DocumentTitle has no WebAssembly cell there. This evidence does not promote
 any tier.
@@ -894,7 +894,7 @@ The same day, on the same emulator:
   HTTP client reached Yon.
 - `TAC_ANDROID_LISTENER_LANGUAGE=rs scripts/native/async-listener-app-test.mjs
   --check=shared-setup --target=android`: two linked Rust services of one
-  page read one Setup identity and a count of 1. `ty bundle` writes to
+  page read one Setup identity and a count of 1. `yckr --kw bundle` writes to
   `TAC_DIST_PATH` when it is set, so the gate needs it unset.
 
 Java needs WebView 137 (JF1). On a new AVD from
@@ -908,14 +908,14 @@ changed.
 
 MA8 added an iOS driver to `scripts/native/wasm-features-app-test.mjs`
 (`--target=ios`, `scripts/native/wasm-features-ios.mjs`) and ran it on the macOS test machine's iOS 26.5 simulator (iPhone 17 Pro, Xcode 27.1) with a debug `ty` from
-branch `d24ede56`. The driver builds the app with `ty build --target ios`,
+branch `d24ede56`. The driver builds the app with `yckr --kw build --target ios`,
 checks that no service of the check is linked into it, installs and launches
 it on one simulator, and links one Swift `wasmRecorder` service of its own
 that writes the probe's verdict into the app's `tmp` folder. It reads the
 simulator screen to tap the gesture buttons, taps Allow on the notification
 question and closes the share sheet. With `TAC_IOS_WASM_VERDICT=screen` it
 links nothing and reads `Probe passed` and the probe's lines from the screen.
-Checks that call Yon reach `ty serve` on the macOS test machine at `127.0.0.1`. Swift and
+Checks that call Yon reach `yckr --kw --k serve` on the macOS test machine at `127.0.0.1`. Swift and
 Rust are linked on iOS, so they have no cell here. This evidence does not
 promote any tier.
 
@@ -1073,13 +1073,13 @@ and `TAC_BIN` set, as `node scripts/android/<script>.mjs`.
 - The Yon reach gate needed a fix in `scripts/supervised-command.mjs`. After
   the rebase it failed three runs in a row with "Process identity inspection
   returned an unsupported record": the runner reads `ps` every 50 ms while
-  `ty serve` runs, and on this busy Mac one `ps` answered with no output, no
+  `yckr --kw --k serve` runs, and on this busy Mac one `ps` answered with no output, no
   error and exit 0. A process table always holds at least `ps` and node, so
   the runner now asks `ps` again, up to three times, when its answer is
   empty. `scripts/supervised-command-test.mjs` still passes, including its
   check that a failing `ps` leaves cleanup unconfirmed.
 - Signed release with linked Rust (`rust-services-test.mjs`): after the debug
-  checks, the gate builds `ty bundle --target android --release` with a
+  checks, the gate builds `yckr --kw bundle --target android --release` with a
   throwaway keystore. `apksigner` and `jarsigner` verified the APK and the App
   Bundle, and both carried `libtachyoncompanion.so` for `arm64-v8a` and
   `x86_64`. The release APK installed, was not debuggable, and a tap (through
@@ -1175,7 +1175,7 @@ handler. Each item below names its command.
   `native_rust_crate_tests::the_universal_macos_bundle_holds_both_architectures_and_its_helper_runs`
   passed once `rustup target add x86_64-apple-darwin` had installed the
   x86_64 standard library. Without it the build stops with `KY1605` and
-  names that command. `ty bundle --target macos --arch universal` of the
+  names that command. `yckr --kw bundle --target macos --arch universal` of the
   same Greeter project gave `lipo -archs` `x86_64 arm64` for the app and
   its `probe-helper`, and `codesign --verify --strict` passed. Started with
   `open`, the arm64 slice ran. Started with `arch -x86_64`, the x86_64 slice
@@ -1191,7 +1191,7 @@ same Mac.
 
 Not run in RM1: an ahead-of-time C# service and an Intel Mac. MA6 ran the
 first one on 2026-10-25 (below). `tac.dotnet.aot` does not need `--release`:
-every `ty bundle` compiles services with the release profile, so the setting
+every `yckr --kw bundle` compiles services with the release profile, so the setting
 applies to an unsigned bundle too (the iOS simulator run used one).
 
 ### macOS universal release with an ahead-of-time C# service (2026-10-25, MA6)
@@ -1201,7 +1201,7 @@ On the macOS test machine (Apple M4, macOS 26.6.2, Xcode 27.1, .NET SDK 10.0.402
 `TAC_APPLE_TEAM_ID=JAU9V4WH99 TAC_APPLE_NOTARY_PROFILE=tachyon-notary
 scripts/native/macos-release-test.mjs` passed:
 
-- `ty bundle --target macos --arch universal --release` built the C# Tally
+- `yckr --kw bundle --target macos --arch universal --release` built the C# Tally
   app with `tac.dotnet.aot: true`, signed it with the Developer ID
   Application identity and notarized `TallyRelease.dmg` in 54 s (157 s with
   a cold ahead-of-time build). Apple accepted the submission in about 25 s.
@@ -1240,7 +1240,7 @@ desktop on 2026-10-24 (SD1, the Windows row below).
 | --- | --- | --- |
 | Web | implemented | page transports, CORS, preflight, socket origin and `connect-src` unit tests; Chromium cross-port run, and cross-port offline reads in Chromium, Firefox and WebKit (NET8, below) |
 | macOS, iOS | run on the host | `scripts/native/yon-reach-test.mjs` passed on 2026-10-19 for the macOS app (macOS 26.6.2, Xcode 27.1) and the iOS 26.5 simulator (iPhone 17 Pro) over `http` and over `https` through a local TLS proxy. In all three runs Yon received `Origin: tachyon-app://bundle`, and the page reached it with HTTP, a CORS preflight, a stream, a socket, a topic, a 422 problem and a signed-in route. The linked Swift `@HTTPClient` read reached the origin through `URLSession` too; it is also unit-tested against a local server. On 2026-10-24 (LR1, branch `0ba1079e`, macOS 26.6.2, Xcode 27.1, Swift 6.4.1, iOS 26.5 simulator) the same script passed with `TAC_YON_SERVICES=rust` on macOS and on the simulator over `http` and `https`: a linked Rust `HTTPClient` read reached Yon through the host's `URLSession` sender, and linked Rust chat and stream services held their socket and stream through the page. The Swift services passed again on macOS and the simulator. `native_rust_apple_host_tests` links the Apple Rust shim with a Rust companion and passed on that Mac and in an x86_64 Linux container (Swift 6.2) |
-| Android | run on the emulator; an `https` origin, or a local `http` origin with cleartext to that one host | `scripts/android/yon-origin-test.mjs` passed on 2026-10-19 on the Android 15 (API 35, arm64) emulator against `ty serve` on the macOS test machine through `adb reverse`. The packaged app reached Yon from `https://appassets.tachyon.local` with an HTTP read, a cross-origin write, a stream, a socket, a topic, a `@Check` 422 and a signed-in route (401 without a token, then with an `Authorization` header). A linked Kotlin `HTTPClient` reached Yon through the native transport in the app's own process. The transport is also tested on the JVM against a real HTTP server (`android_yon_http_tests`). The same script passed on the Google Play image (`tachyon-play`, above), and on 2026-10-25 a linked Kotlin service's stream and socket clients were held by the page (MA2, below). Not run: a physical device |
+| Android | run on the emulator; an `https` origin, or a local `http` origin with cleartext to that one host | `scripts/android/yon-origin-test.mjs` passed on 2026-10-19 on the Android 15 (API 35, arm64) emulator against `yckr --kw --k serve` on the macOS test machine through `adb reverse`. The packaged app reached Yon from `https://appassets.tachyon.local` with an HTTP read, a cross-origin write, a stream, a socket, a topic, a `@Check` 422 and a signed-in route (401 without a token, then with an `Authorization` header). A linked Kotlin `HTTPClient` reached Yon through the native transport in the app's own process. The transport is also tested on the JVM against a real HTTP server (`android_yon_http_tests`). The same script passed on the Google Play image (`tachyon-play`, above), and on 2026-10-25 a linked Kotlin service's stream and socket clients were held by the page (MA2, below). Not run: a physical device |
 | Windows | run on the signed-in desktop; linked Rust and C# `HTTPClient` calls reach it too | 2026-10-19 cloud runs and the MSVC and NativeAOT build on Windows 11 ARM64 (below); on 2026-10-24 `scripts/windows/yon-reach.ps1` passed inside WebView2 on the signed-in desktop of that machine: HTTP, a stream, a socket, a topic, a `@Check` 422 and a signed-in route from the page, Rust and C# `HTTPClient` reads, and a linked C# service's stream and socket clients held by the page (NET3, LS1); on 2026-10-25 a linked Rust service's stream and socket clients held by the page and a topic heard by a linked Rust service (SW1) |
 | Linux | run under Xvfb | `scripts/linux/yon-origin-native-test.mjs` built the packaged app with GTK 4.14.5, WebKitGTK 2.52.6 and libsoup 3.4.4 in an x86_64 Ubuntu 24.04 cloud container and drove it through AT-SPI. It reached Yon on `http://127.0.0.1` and `https://localhost`, once with JavaScript page services and once with linked Rust services: HTTP read and write, a preflighted `@SignedIn` call (401 without a token), a topic, a `@Check` 422, a stream and a socket. The Linux gate runs both. Both also passed on WSL Ubuntu 24.04.5 (aarch64) in RL1, on `19a95a65`. LX1 ran both again in a headless mutter 46.2 Wayland session (`TAC_LINUX_DISPLAY=wayland`), in the cloud and on WSL (aarch64), reading the page from the web process's own accessibility tree because GTK did not embed it in the window there. Not run: a Wayland desktop session |
 
@@ -1336,7 +1336,7 @@ started to reach `tac.yon.origin`. The cloud evidence:
 
 On 2026-10-19 (RW1) the reach fixture with linked Rust and C# services was
 built for Windows on Windows 11 ARM64 over SSH (MSVC 14.44, .NET 10.0.302):
-`scripts/native/yon-reach-fixture.py` and `ty build --target windows` gave
+`scripts/native/yon-reach-fixture.py` and `yckr --kw build --target windows` gave
 an ARM64 `YonReach.exe`, a NativeAOT `TachyonCompanion.dll` (no CLR header;
 it exports the `tac_native_*` entry points) and `TachyonRustCompanion.dll`.
 The app was not launched. The run found two faults, now fixed: the
@@ -1479,7 +1479,7 @@ not promote any tier.
 | --- | --- | --- |
 | Linux WebKitGTK | yes: `.desktop` scheme handlers, `G_APPLICATION_HANDLES_OPEN` forwarding | `native_deep_link_tests::the_linux_app_opens_links_at_their_route_and_forwards_later_links_to_the_running_app` compiled the generated host with GTK 4 and WebKitGTK 6.0 (warnings as errors) and ran it with `dbus-run-session -- xvfb-run -a` in an x86_64 Ubuntu 24.04 cloud container: the launch link opened its route, and two later launches handed their links to the running window. In RL1 it passed on WSL (aarch64) and under headless Wayland, and `scripts/linux/desktop-links-test.sh` installed the `.deb`'s `.desktop` file and opened `linkgate://` links with `gio open` and `xdg-open` in the one running app. On 2026-10-28 (LD1) the same script ran in a live Ubuntu GNOME X11 desktop session (xrdp) in WSL Ubuntu 24.04 (aarch64) on the Windows test machine, where the installed `.desktop` file opened `linkgate://` links in the one running app over the desktop's own session bus. Not run: a physical Linux desktop |
 | Windows WebView2 | yes: per-user scheme registration (MSIX: `windows.protocol` extensions), single instance, `WM_COPYDATA` forwarding | `native_deep_link_tests::a_second_windows_instance_forwards_its_link_to_the_first` built the registration and forwarding code with MinGW-w64 and ran it under Wine 9.0: the schemes were registered under `HKCU\Software\Classes` and a second process's link reached the first. `windows_package_tests::the_staged_layout_packs_and_signs_with_the_msix_sdk` packed a package that declares two schemes with `makemsix`, which validated its `windows.protocol` extensions against Microsoft's schemas (and refused an unknown extension category). On the Windows test machine desktop (Windows 11 arm64, 2026-10-19), a built app opened `lk2check://alpha?x=1` at `/alpha/?x=1` on launch; later links reached the running window and their second instance exited, and an unknown route opened `start_url`. An installed test-signed MSIX package opened `lk2check://beta?x=5` at its route, and Windows, not the app, registered the scheme. Host links (LK3, 2026-10-19, commit `ce1b47e5`, x86_64 Ubuntu 24.04 cloud container): the same `makemsix` test packed and signed a package whose manifest also declares a `uap3:AppUriHandler` host, and `makemsix` refused a misspelled `uap3` element against the schema; the `windows-app-web-link` family name matches the publisher ID Windows gives Microsoft's own subject (`8wekyb3d8bbwe`). On 2026-10-24 the package registered in Developer Mode handed later `sd1check` links to its one running process (SD1). Host links from a hosted domain (LINKS, 2026-10-25, Windows 11 Home 25H2 build 26200.9711 ARM64, develop `1f06e1f8`): `browser-apis-test.ps1 -SkipUnpackaged -InstallRoute Machine -LinkHost d31ma.github.io -RequireHostLink`, run in an elevated PowerShell on the signed-in desktop, installed the signed `.msix` with the throwaway gate certificate trusted in `Cert:\LocalMachine\TrustedPeople`; Windows gave it the family `dev.tachyon.browser-gate-package_8htbb8zekacvc` that `https://d31ma.github.io/.well-known/windows-app-web-link` names, answered `Available` for `https://d31ma.github.io/alpha?x=3`, and the shell opened that link in the running package at `/alpha/?x=3`. A package registered from a folder in Developer Mode is listed as the handler too, but Windows never verifies its hosts, so the same link opened in Edge. Not run: a link clicked in a browser, which stays in the browser by design |
-| macOS, iOS WKWebView | yes: `CFBundleURLTypes`, `kAEGetURL` (macOS), launch URL, `open url` and universal-link activity (iOS); associated domains with `TAC_APPLE_TEAM_ID` | on the macOS test machine (2026-10-19, Swift 6.4.1): `the_apple_link_rule_opens_declared_schemes_and_hosts_at_their_route` passed and the iOS host tests passed. A built macOS app opened `lk2check://alpha?x=1` at `/alpha?x=1` on launch; while it ran, later links moved the same window, and an unknown route opened `start_url`. The same app on an iOS 26.5 simulator (iPhone 17 Pro) did the same on a cold start and while running. macOS rewrites `#` to `%23` in a link without `//` (`lk2check:alpha#frag`), so such a link opens `start_url`. Host links on macOS (LK3, 2026-10-19, macOS 26.6.2, Xcode 27.1, Swift 6.4): `native_deep_link_tests::the_macos_app_delegate_opens_universal_links_to_listed_hosts_at_their_route` compiled the generated host and handed it browsing-web activities through the `NSApplicationDelegate` requirement: a listed host opened its route with its query, an unknown route opened `start_url`, and an unlisted host and a non-browsing activity were refused. An unsigned `ty build --target macos` printed the links note and opened `lk3check://alpha?x=1` at `/alpha?x=1`. The Developer ID profile check and the entitlements are unit-tested. Universal links from a hosted domain (LINKS, 2026-10-24, iOS 26.5 simulator, iPhone 17 Pro): `scripts/ios/universal-links-test.mjs` built the app with `TAC_APPLE_TEAM_ID`, found the entitlements in the executable and none in the ad hoc signature, and `https://d31ma.github.io/orders?x=1` opened the app at `/orders?x=1` on a cold start and `?x=2` in the running app. Owed: a signed device check of universal links on iOS, and a signed macOS release with a Developer ID profile that has Associated Domains (none exists for the team) opening a link from a hosted domain |
+| macOS, iOS WKWebView | yes: `CFBundleURLTypes`, `kAEGetURL` (macOS), launch URL, `open url` and universal-link activity (iOS); associated domains with `TAC_APPLE_TEAM_ID` | on the macOS test machine (2026-10-19, Swift 6.4.1): `the_apple_link_rule_opens_declared_schemes_and_hosts_at_their_route` passed and the iOS host tests passed. A built macOS app opened `lk2check://alpha?x=1` at `/alpha?x=1` on launch; while it ran, later links moved the same window, and an unknown route opened `start_url`. The same app on an iOS 26.5 simulator (iPhone 17 Pro) did the same on a cold start and while running. macOS rewrites `#` to `%23` in a link without `//` (`lk2check:alpha#frag`), so such a link opens `start_url`. Host links on macOS (LK3, 2026-10-19, macOS 26.6.2, Xcode 27.1, Swift 6.4): `native_deep_link_tests::the_macos_app_delegate_opens_universal_links_to_listed_hosts_at_their_route` compiled the generated host and handed it browsing-web activities through the `NSApplicationDelegate` requirement: a listed host opened its route with its query, an unknown route opened `start_url`, and an unlisted host and a non-browsing activity were refused. An unsigned `yckr --kw build --target macos` printed the links note and opened `lk3check://alpha?x=1` at `/alpha?x=1`. The Developer ID profile check and the entitlements are unit-tested. Universal links from a hosted domain (LINKS, 2026-10-24, iOS 26.5 simulator, iPhone 17 Pro): `scripts/ios/universal-links-test.mjs` built the app with `TAC_APPLE_TEAM_ID`, found the entitlements in the executable and none in the ad hoc signature, and `https://d31ma.github.io/orders?x=1` opened the app at `/orders?x=1` on a cold start and `?x=2` in the running app. Owed: a signed device check of universal links on iOS, and a signed macOS release with a Developer ID profile that has Associated Domains (none exists for the team) opening a link from a hosted domain |
 | Android WebView | yes: intent filters, `autoVerify` for hosts, `singleTask` with `onNewIntent` | the link rule ran with OpenJDK in the cloud. On emulator-5554 (2026-10-19), a launch link opened its route, later links reached the running activity through `onNewIntent`, and an unknown route opened `start_url`. Verified app links (LINKS, 2026-10-25, develop `1f06e1f8`, API 35 `google_apis` arm64 emulator): `scripts/android/verified-links-test.mjs` found the APK's certificate in `https://d31ma.github.io/.well-known/assetlinks.json`, Android verified `d31ma.github.io` for `dev.tachyon.link_gate`, and `https://d31ma.github.io/orders?x=1` opened the app at its route on a cold start without a chooser, as did `?x=2` in the running app. Owed: verified app links on a physical device |
 
 ### Browser APIs on native hosts (2026-10-19)
@@ -1494,7 +1494,7 @@ not promote any tier.
 | macOS WKWebView | yes, all four: `NSPasteboard`, `NSSharingServicePicker`, `UNUserNotificationCenter`, CoreLocation | code level in a Linux cloud container (`native::browser_api_bridge`, `native::apple_browser_apis`). On a Mac (2026-10-24, RM1, macOS 26.6.2): `native_browser_api_host_tests::macos_page_calls_reach_the_pasteboard_through_the_browser_api_bridge` passed; a page opened the share picker and its Copy service finished the share (`ShareFinished`); a page opened the notification prompt; a page opened the location prompt, which showed the manifest reason ("macOS runs owed, RM1" above). On the retry, after the prompt was allowed, a notification from the page was presented as a banner while the app was in front. On 2026-10-25 (MA3) `scripts/native/geolocation-macos-test.mjs` allowed the CoreLocation prompt and a position reached the page ("Page checks on macOS, iOS and Android, MA3" below) |
 | iOS WKWebView | yes, all four: `UIPasteboard`, `UIActivityViewController`, `UNUserNotificationCenter`, CoreLocation | code level in a Linux cloud container (same tests). The simulator gate `scripts/ios/native-test.mjs` passed with its clipboard step on develop `fd0384ad` (iPhone SE (3rd generation) simulator, iOS 26.5): the bridge listed all four APIs, the page wrote text that `simctl pbpaste` read from `UIPasteboard`, the page read it back, and a share without a grant was refused. On 2026-10-24 (RM2) `scripts/ios/browser-prompts-test.mjs` tapped real buttons on the iOS 26.5 simulator and read each prompt from a `simctl io` screenshot: the location prompt carried the manifest reason and the page got the simulated position; the notification prompt was allowed and a foreground banner appeared; the share sheet opened, and closing it reported a cancelled share |
 | Android WebView | yes: clipboard, share and notifications through the host bridge; geolocation through the web view (BA2) | `scripts/android/browser-apis-test.mjs` passed on the API 35 emulator on 2026-10-24 (RM3): the clipboard round trip, the share sheet, the notification question, a posted notification and its channel name, a denied location question, the manifest reason before the second question, and a test-provider position after Allow. Not run: a physical device |
-| Windows WebView2 | yes: clipboard bridged to the Windows clipboard; share through the Windows share sheet (`IDataTransferManagerInterop`); notifications as toasts for the installed MSIX package (an unpackaged build answers `denied`); geolocation through WebView2 behind one `PermissionRequested` decision from the manifest grants (BA3) | `windows_browser_api_tests::the_windows_browser_apis_follow_the_manifest_grants_under_wine` compiled the bridge with MinGW (warnings as errors) and ran it under Wine 9.0 in an x86_64 Ubuntu 24.04 cloud container (BA3 branch on develop d7110f74): granted, a real clipboard round trip, the toast XML, the permission answers and the share values with a fake notifier and share sheet, and the permission decision; with nothing granted, each was refused. The whole generated host compiled with MinGW against the WebView2 1.0.3485.44 headers. `the_windows_browser_apis_match_the_windows_sdk_and_run_on_windows` passed on the Windows test machine (Windows 11 ARM64 over SSH, MSVC 19.44.35229 ARM64, Windows SDK 10.0.26100.0, BA3 commit 971c6559): every declared Windows Runtime slot matched the SDK headers under `cl /W4 /WX`, and the program ran granted and refused with the runtime loaded and the share sheet opening for a message-only window. On the same machine `ty build --target windows` compiled and linked the desktop fixture app with all four APIs granted (`/W4 /WX`, WebView2 SDK 1.0.3485.44). On 2026-10-24 `scripts/windows/browser-apis-test.ps1` passed inside WebView2 on the signed-in desktop (SD1): the clipboard both ways, the share sheet opened, geolocation granted with no prompt, every API refused when none is granted, and, from the MSIX package installed by Developer Mode registration, a toast in the notification history. Not checked: whether the user shared from the sheet, which Windows does not report |
+| Windows WebView2 | yes: clipboard bridged to the Windows clipboard; share through the Windows share sheet (`IDataTransferManagerInterop`); notifications as toasts for the installed MSIX package (an unpackaged build answers `denied`); geolocation through WebView2 behind one `PermissionRequested` decision from the manifest grants (BA3) | `windows_browser_api_tests::the_windows_browser_apis_follow_the_manifest_grants_under_wine` compiled the bridge with MinGW (warnings as errors) and ran it under Wine 9.0 in an x86_64 Ubuntu 24.04 cloud container (BA3 branch on develop d7110f74): granted, a real clipboard round trip, the toast XML, the permission answers and the share values with a fake notifier and share sheet, and the permission decision; with nothing granted, each was refused. The whole generated host compiled with MinGW against the WebView2 1.0.3485.44 headers. `the_windows_browser_apis_match_the_windows_sdk_and_run_on_windows` passed on the Windows test machine (Windows 11 ARM64 over SSH, MSVC 19.44.35229 ARM64, Windows SDK 10.0.26100.0, BA3 commit 971c6559): every declared Windows Runtime slot matched the SDK headers under `cl /W4 /WX`, and the program ran granted and refused with the runtime loaded and the share sheet opening for a message-only window. On the same machine `yckr --kw build --target windows` compiled and linked the desktop fixture app with all four APIs granted (`/W4 /WX`, WebView2 SDK 1.0.3485.44). On 2026-10-24 `scripts/windows/browser-apis-test.ps1` passed inside WebView2 on the signed-in desktop (SD1): the clipboard both ways, the share sheet opened, geolocation granted with no prompt, every API refused when none is granted, and, from the MSIX package installed by Developer Mode registration, a toast in the notification history. Not checked: whether the user shared from the sheet, which Windows does not report |
 
 ### File picker on native hosts (2026-10-19)
 
@@ -1537,7 +1537,7 @@ amendment). This evidence does not promote any tier.
 Every native app takes its icon from `client/manifest.json`: the raster
 entries of `icons` for the app, and `tac.application.tray.icon` for the tray.
 A build prints a note when no raster icon reaches the target or a named icon
-file is missing, and `ty init` now writes PNG icons beside its SVG icon.
+file is missing, and `yckr --kw init` now writes PNG icons beside its SVG icon.
 `scripts/native/icon-test.mjs` builds an app whose icons are solid colors,
 so each check can tell which manifest icon arrived: it reads the icon back
 from the built app (and, with `--release`, from the packages), and with
@@ -1555,17 +1555,17 @@ promote any tier.
 
 ### Native preview against the development server (2026-10-24, NET5)
 
-`ty preview --target <native>` builds the app, opens it, and has its scheme
+`yckr --kw preview --target <native>` builds the app, opens it, and has its scheme
 handler load each page from the development server, so edits reach the
 running app as hot updates (ADR 0110). Release builds refuse the development
 origin (KY1601). This evidence does not promote any tier.
 
 | Host | Implemented | Validated |
 | --- | --- | --- |
-| Linux WebKitGTK | yes: libsoup fetch in the `tachyon://app` scheme handler; the app starts as a child process | on 2026-10-24 `scripts/linux/dev-loop-native-test.mjs` passed with GTK 4.14.5, WebKitGTK 2.52.6 and libsoup 3.4.4 under Xvfb in an x86_64 Ubuntu 24.04 cloud container, driven through AT-SPI: a Yon call reached the development server, a component CSS edit arrived while the page kept its state, a component HTML edit appeared, a manifest edit rebuilt and reopened the app, and stopping `ty preview` closed it. The same day it passed on WSL Ubuntu 24.04.5 (aarch64, WebKitGTK 2.52.6) on the Windows test machine. On 2026-10-27 (LX3, above) it passed under headless mutter 46.2 on Wayland with `TAC_LINUX_DISPLAY=wayland`. On 2026-10-28 (LD1) `scripts/linux/native-test.sh` ran it in a live Ubuntu GNOME X11 desktop session (xrdp) in WSL Ubuntu 24.04 (aarch64) on the Windows test machine, with `TAC_LINUX_DISPLAY=desktop`. Not run: a physical Linux desktop |
-| macOS WKWebView | yes: `URLSession` fetch in the `tachyon-app://bundle` scheme handler; the app starts as a child process | on 2026-10-24 `scripts/native/dev-loop-macos-test.mjs` passed on macOS 26.6.2 (Apple M4, Xcode 27.1), reading the page through the Accessibility API: the same steps as Linux, with the app reopened after the manifest edit and closed when `ty preview` stopped. Not run: an Intel Mac |
-| iOS WKWebView | yes: the same Swift fetch; the app is installed and launched with `xcrun simctl` | on 2026-10-24 `scripts/ios/dev-loop-test.mjs` passed twice on an iOS 26.5 simulator (Xcode 27.1), reading the page by OCR of simulator screenshots: the same steps, with the app reinstalled after the manifest edit and ended when `ty preview` stopped. Not run: a device |
-| Android WebView | yes: `HttpURLConnection` fetch in `shouldInterceptRequest`, `adb reverse` for the port, `adb install -r` and `am start` | on 2026-10-24 the generated preview `MainActivity.java` compiled with `javac` against `android.jar` (API 35), AndroidX WebKit 1.14.0 and AndroidX Core in the cloud. The same day `scripts/android/dev-loop-test.mjs` passed on an API 35 emulator on the macOS test machine, reading the page by OCR of screen captures: the same steps over `adb reverse`, with the app reinstalled after the manifest edit, and force-stopped with the port forward removed when `ty preview` stopped. Not run: a device |
+| Linux WebKitGTK | yes: libsoup fetch in the `tachyon://app` scheme handler; the app starts as a child process | on 2026-10-24 `scripts/linux/dev-loop-native-test.mjs` passed with GTK 4.14.5, WebKitGTK 2.52.6 and libsoup 3.4.4 under Xvfb in an x86_64 Ubuntu 24.04 cloud container, driven through AT-SPI: a Yon call reached the development server, a component CSS edit arrived while the page kept its state, a component HTML edit appeared, a manifest edit rebuilt and reopened the app, and stopping `yckr --kw preview` closed it. The same day it passed on WSL Ubuntu 24.04.5 (aarch64, WebKitGTK 2.52.6) on the Windows test machine. On 2026-10-27 (LX3, above) it passed under headless mutter 46.2 on Wayland with `TAC_LINUX_DISPLAY=wayland`. On 2026-10-28 (LD1) `scripts/linux/native-test.sh` ran it in a live Ubuntu GNOME X11 desktop session (xrdp) in WSL Ubuntu 24.04 (aarch64) on the Windows test machine, with `TAC_LINUX_DISPLAY=desktop`. Not run: a physical Linux desktop |
+| macOS WKWebView | yes: `URLSession` fetch in the `tachyon-app://bundle` scheme handler; the app starts as a child process | on 2026-10-24 `scripts/native/dev-loop-macos-test.mjs` passed on macOS 26.6.2 (Apple M4, Xcode 27.1), reading the page through the Accessibility API: the same steps as Linux, with the app reopened after the manifest edit and closed when `yckr --kw preview` stopped. Not run: an Intel Mac |
+| iOS WKWebView | yes: the same Swift fetch; the app is installed and launched with `xcrun simctl` | on 2026-10-24 `scripts/ios/dev-loop-test.mjs` passed twice on an iOS 26.5 simulator (Xcode 27.1), reading the page by OCR of simulator screenshots: the same steps, with the app reinstalled after the manifest edit and ended when `yckr --kw preview` stopped. Not run: a device |
+| Android WebView | yes: `HttpURLConnection` fetch in `shouldInterceptRequest`, `adb reverse` for the port, `adb install -r` and `am start` | on 2026-10-24 the generated preview `MainActivity.java` compiled with `javac` against `android.jar` (API 35), AndroidX WebKit 1.14.0 and AndroidX Core in the cloud. The same day `scripts/android/dev-loop-test.mjs` passed on an API 35 emulator on the macOS test machine, reading the page by OCR of screen captures: the same steps over `adb reverse`, with the app reinstalled after the manifest edit, and force-stopped with the port forward removed when `yckr --kw preview` stopped. Not run: a device |
 | Windows WebView2 | yes: WinHTTP fetch in the WebResourceRequested handler; the app starts as a child process | on 2026-10-24 `native_development_preview_tests::the_preview_windows_host_compiles_against_the_win32_and_webview2_headers` compiled the preview host with MinGW against the Win32, WinHTTP and WebView2 headers in the cloud. On 2026-10-25 (SW2, below) `scripts/windows/dev-loop-test.mjs` passed with the app open on the signed-in Windows 11 ARM64 desktop |
 
 ### Web storage across relaunch (2026-10-18)
@@ -1830,7 +1830,7 @@ held-client and storage gates passed again on `162064a0`):
   build (ADR 0065 amendment).
 - `scripts/held-clients-browser-gate.mjs`: socket and stream clients held by
   Rust, Go, Dart, Swift, Kotlin, Java, C#, F# and C++ services against
-  `ty serve` (ADR 0060 amendment).
+  `yckr --kw --k serve` (ADR 0060 amendment).
 - `scripts/storage-browser-test.mjs`: Stores, caches and stored fields with
   every service language, Ruby in WebKit included (ADR 0059 amendment).
 
@@ -2313,7 +2313,7 @@ Chrome 156.0.8078.47 the adapter check, `page-program`, `async-listener`,
 `held-clients`, `cached-client`, `window-controls`, `component-scope`,
 `logic-controls`, `svg-namespace`, `authored-node`, `yon-reads` and
 `preview-offline` passed. `scaffold` failed: Chrome itself asks for
-`/favicon.ico`, a fresh `ty init` app serves none, and Chrome logs the 404
+`/favicon.ico`, a fresh `yckr --kw init` app serves none, and Chrome logs the 404
 as a console error, which Playwright's Chromium build never does. Through
 the WebKitGTK stand-in (MiniBrowser 2.52.6) the adapter check,
 `page-program`, `async-listener`, `held-clients`, `cached-client`,
@@ -2436,11 +2436,11 @@ rerun on the machine that failed:
 - `window-controls`: on Windows emsdk's launcher is `emcc.exe` (or
   `emcc.bat`), and `ty` looked only for an `emcc` file next to Binaryen's
   `wasm-opt`, so release builds there never found `wasm-opt`. With the
-  lookup fixed and nothing added to PATH, `ty doctor` reports `wasm-opt`
+  lookup fixed and nothing added to PATH, `yckr doctor` reports `wasm-opt`
   ready, the Swift, Kotlin, Java, Rust and Go builds say "optimized by
   Binaryen", and the route fits the budget. The Windows test machine's emsdk carries
   Binaryen version 132.
-- `scaffold`: `ty init` now writes `client/shared/assets/icon.svg` and names
+- `scaffold`: `yckr --kw init` now writes `client/shared/assets/icon.svg` and names
   it in `client/manifest.json`, so each page links its icon and browsers no
   longer ask for `/favicon.ico`. It passed in Google Chrome 156 in the
   cloud and in Chrome 156 and Edge 155 on the Windows test machine.
@@ -2742,10 +2742,10 @@ Failed, and fixed on develop `fb4d5e56` to `f5cfc838`:
   packages step (`KY1605`). The gate image (`scripts/linux/Dockerfile`) now
   installs `squashfs-tools`; on WSL the Docker run of `native-test.sh`
   passed with the AppImage and the `.deb`.
-- Phase 6 legacy compatibility differential: the `ty init` scaffold had
+- Phase 6 legacy compatibility differential: the `yckr --kw init` scaffold had
   `client/shared/assets/.gitkeep` and `icon.svg` (BR2) without a declared
   migration. Both are declared now, with IC1's `icon-192.png` and
-  `icon-512.png`, and the `PARITY_LEDGER.md` `ty init` row names the icons.
+  `icon-512.png`, and the `PARITY_LEDGER.md` `yckr --kw init` row names the icons.
 - Phase 7 sanitizers: the C# and F# stream and topic tests (3 of 3807)
   need .NET and `wasm-tools`. The job now installs .NET 10.0.302 and
   `wasm-tools`.
@@ -3029,11 +3029,11 @@ On the macOS test machine (Apple Silicon, macOS 27.2, Xcode 27.1, Swift 6.4 for 
 the Swift 6.4.1 WebAssembly SDK, Node 24.19.0, `ty` from branch `598db4a7`),
 MA7 added a macOS driver to `scripts/native/wasm-features-app-test.mjs`
 (LX3, "WebAssembly service features in the Linux app" above). It builds the
-app with `ty build --target macos`, checks that no service of the check is
+app with `yckr --kw build --target macos`, checks that no service of the check is
 linked into it, presses the gesture buttons through the Accessibility API,
 closes the share picker with Escape, and reads `Probe passed` or
 `Probe failed` and the probe's lines from the WKWebView. Checks that call Yon
-run against `ty serve` on a free local port named in `tac.yon.origin`. This
+run against `yckr --kw --k serve` on a free local port named in `tac.yon.origin`. This
 evidence does not promote any tier.
 
 | Check | Languages that passed in the macOS app | What the probe saw |
@@ -3225,12 +3225,12 @@ SW4 added a Windows driver to `scripts/native/wasm-features-app-test.mjs`
 (`--target=windows`) and ran it on the Windows test machine (Windows 11 Pro build 26300
 ARM64, WebView2, MSVC ARM64) in a signed-in Remote Desktop session,
 through `scripts/windows/desktop-run.ps1`, with a debug `ty` from branch
-`3f5f2fce`. The driver builds the app with `ty build --target windows`,
+`3f5f2fce`. The driver builds the app with `yckr --kw build --target windows`,
 checks that no service of the check is linked into it, launches it, and
 reads the probe through UI Automation. It clicks the gesture buttons with
 the mouse, because a UI Automation Invoke may give the page no user action,
 and presses Escape after the share sheet. Checks that call Yon reach
-`ty serve` on the Windows test machine. C# and Rust are linked on Windows, so they have no
+`yckr --kw --k serve` on the Windows test machine. C# and Rust are linked on Windows, so they have no
 cell here. This evidence does not promote any tier.
 
 | Check | Languages that passed in the Windows app | What the probe saw |
@@ -3332,8 +3332,8 @@ over SSH with a debug `ty` from this branch. This evidence does not promote
 any tier.
 
 - `YON_ISOLATION=firecracker` with a complete policy and an existing driver
-  file now fails with `KY2010` (`... is refused on Windows`) when `ty serve`
-  starts, and no page is served; `ty serve` then shows its problems page, as
+  file now fails with `KY2010` (`... is refused on Windows`) when `yckr --kw --k serve`
+  starts, and no page is served; `yckr --kw --k serve` then shows its problems page, as
   for any other start-up failure. Before, a `ty` from develop `2aeb2de6`
   served the page with no warning, because the driver's permission checks
   exist only on Unix. Firecracker needs a Linux host with KVM.
@@ -3341,7 +3341,7 @@ any tier.
 - Self-restart: `scripts/windows/self-restart.py` (new), run by the
   Windows-only test `preview_restarts_itself_as_a_child_when_ty_changes_on_disk`,
   passed in 8 s. Windows refuses to overwrite a running `ty.exe`, so the
-  script renames it aside and puts a new build at its path. `ty preview`
+  script renames it aside and puts a new build at its path. `yckr --kw preview`
   printed the restart notice, the new `ty.exe` ran as a child of the first
   one and answered the same port, and after CTRL-BREAK the first `ty`
   exited with the child's code 0. A `ty` from `2aeb2de6` passed the same
@@ -3479,14 +3479,14 @@ branch `97f3fc29` ran three gates in the signed-in desktop session, each
 started through `scripts/windows/desktop-run.ps1` and
 `scripts/windows/developer-run.ps1`:
 
-- `scripts/windows/dev-loop-test.mjs` passed in 39 s. `ty preview --target
+- `scripts/windows/dev-loop-test.mjs` passed in 39 s. `yckr --kw preview --target
   windows` opened the app against the development server. Through UI
   Automation, a Yon call answered from the development server, a component
   CSS edit arrived while the page kept its count (no reload), a component
   HTML edit appeared, and a manifest edit rebuilt and reopened the app.
-  `ty preview` runs in its own console process group
+  `yckr --kw preview` runs in its own console process group
   (`scripts/windows/process-group.py`), and a `CTRL_BREAK` to it closed the
-  app; `ty preview` exited with code 0.
+  app; `yckr --kw preview` exited with code 0.
 - `scripts/windows/window-shell-test.ps1` passed in 53 s, with a new Shell
   Page app beside the earlier ones. Its `background_color` is `#1565c0` and
   its page has no background of its own: all 43,078 sampled pixels below
@@ -3584,7 +3584,7 @@ On 2026-08-01 the migrated 11-route website was also rebuilt and launched:
 This adds evidence at the application level. It does not promote any tier.
 
 The same website source also bundled successfully with the archived legacy
-26.30.04 binary. It used the ordinary `ty bundle` command and an isolated
+26.30.04 binary. It used the ordinary `yckr --kw bundle` command and an isolated
 `YON_DIST_PATH`. Both implementations published the same 11 authored HTML
 routes. The differential corpus still decides browser semantic parity.
 
@@ -3609,7 +3609,7 @@ No Phase 4 artifact is a Tachyon preview or supported release.
   supervised and gets a restricted environment. It still has the filesystem
   access of the developer's account. Since 2026-10-31 its network access is
   confined to the outgoing request guard and its resource endpoint on macOS
-  and Linux ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). On Windows, `ty start` needs
+  and Linux ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). On Windows, `yckr --kw --k start` needs
   `YON_EGRESS_ENFORCEMENT=proxy`, which leaves only the guard.
 - The Firecracker driver transport does not meet the gate for OS-level resource
   and capability isolation. It will meet it only when its control program and
