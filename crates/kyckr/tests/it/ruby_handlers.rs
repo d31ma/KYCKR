@@ -256,7 +256,7 @@ async fn a_ruby_worker_requires_plain_code_from_server_shared() {
 }
 
 #[tokio::test]
-async fn a_missing_ruby_runtime_is_ty2112_without_its_path() {
+async fn a_missing_ruby_runtime_is_ky2112_without_its_path() {
     let project = RubyProject::new();
     let source = project.worker(
         "runtime",

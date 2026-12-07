@@ -44,8 +44,10 @@ tower-http = { version = "0.7.0", features = ["fs", "set-header"] }
 kyckr-handler = { workspace = true, features = ["test-support"] }
 yckr-serve = { workspace = true, features = ["test-support"] }
 yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "8bb7f2255d96d328cb1223c3270d7bb7c48d5b8e", features = ["test-support"] }
+command-group = { version = "5.0.1", features = ["with-tokio"] }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect", "handshake"] }
 
 [lints]
 workspace = true
