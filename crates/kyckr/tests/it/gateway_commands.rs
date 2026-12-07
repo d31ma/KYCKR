@@ -404,7 +404,7 @@ fn usable(program: &str) -> bool {
     if available(program) {
         return true;
     }
-    let required = cfg!(unix) && std::env::var_os("CI").is_some();
+    let required = cfg!(unix) && crate::support::test_requirements::TestRequirements::is_ci();
     assert!(
         !required,
         "{program} is required for the gateway tests in CI"
@@ -857,14 +857,14 @@ async fn an_undeclared_key_is_invalid() {
 #[test]
 fn command_files_must_be_captured_helpers() {
     for (command, expected) in [
-        (r#"["python3","server/helpers/missing.py"]"#, "KY1312"),
+        (r#"["python3","server/helpers/missing.py"]"#, "YC1312"),
         (
             r#"["python3","server/helpers/../application.json"]"#,
-            "KY1312",
+            "YC1312",
         ),
         (
             r#"["python3","server/controllers/ReportController.js"]"#,
-            "KY1312",
+            "YC1312",
         ),
         (r#"["./report"]"#, "YC1308"),
     ] {

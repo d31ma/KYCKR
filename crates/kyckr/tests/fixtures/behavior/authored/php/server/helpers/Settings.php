@@ -1,5 +1,5 @@
 <?php
-#[Settings({"prefix":"YON_CATALOG_"})]
+#[Settings({"path":"catalog"})]
 class Settings {
     #[Min(1)]
     #[Max(100)]

@@ -328,7 +328,7 @@ fn go_guide_failure(model: &str) -> Option<String> {
 }
 
 fn go_is_required_in_ci() {
-    let required = cfg!(unix) && std::env::var_os("CI").is_some();
+    let required = cfg!(unix) && crate::support::test_requirements::TestRequirements::is_ci();
     assert!(
         available("go") || !required,
         "go is required for the Go model tests in CI"

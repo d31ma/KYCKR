@@ -1,4 +1,4 @@
-#[Settings({"prefix":"YON_CATALOG_","defaults":{"size":20,"enabled":false}})]
+#[Settings({"path":"catalog","defaults":{"size":20,"enabled":false}})]
 class Settings
   # @return [Integer]
   #[Min(1)]

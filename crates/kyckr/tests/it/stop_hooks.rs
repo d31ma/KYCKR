@@ -415,7 +415,7 @@ public:
         };
         let found = crate::support::program_probe::ProgramProbe::answers(&program, flag);
         assert!(
-            found || std::env::var_os("CI").is_none(),
+            found || !crate::support::test_requirements::TestRequirements::is_ci(),
             "{program} is missing in CI"
         );
         if !found {

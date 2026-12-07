@@ -42,7 +42,7 @@ fn ruby_available() -> bool {
         .stderr(Stdio::null())
         .status()
         .is_ok_and(|status| status.success());
-    let required = cfg!(unix) && std::env::var_os("CI").is_some();
+    let required = cfg!(unix) && crate::support::test_requirements::TestRequirements::is_ci();
     assert!(
         found || !required,
         "ruby is required for the Ruby handler tests in CI"

@@ -1,4 +1,4 @@
-#[Settings({"prefix":"YON_DATABASE_","defaults":{"port":5432,"enabled":false,"ratio":0.5}})]
+#[Settings({"path":"database","defaults":{"port":5432,"enabled":false,"ratio":0.5}})]
 struct Settings {
     host: String,
     #[Min(1)]

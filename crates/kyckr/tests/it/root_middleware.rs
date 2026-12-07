@@ -447,8 +447,9 @@ public:
         if self.is_available() {
             return true;
         }
-        let required =
-            matches!(self.extension, "go" | "rb") && cfg!(unix) && std::env::var_os("CI").is_some();
+        let required = matches!(self.extension, "go" | "rb")
+            && cfg!(unix)
+            && crate::support::test_requirements::TestRequirements::is_ci();
         assert!(
             !required,
             "{} is required for the middleware tests in CI",

@@ -1,6 +1,6 @@
 @setup
 @when_profile("test","development")
-@when_setting({"name":"YON_CATALOG_ENABLED","havingValue":"true","matchIfMissing":false})
+@when_setting({"name":"catalog.enabled","havingValue":"true","matchIfMissing":false})
 class AdaptersSetup:
     @staticmethod
     def configure(execution):

@@ -1,6 +1,6 @@
 #[Setup]
 #[WhenProfile("test","development")]
-#[WhenSetting({"name":"YON_CATALOG_ENABLED","havingValue":"true","matchIfMissing":false})]
+#[WhenSetting({"name":"catalog.enabled","havingValue":"true","matchIfMissing":false})]
 class AdaptersSetup
   def self.configure(execution)
     cache = { get: Backend.method(:get), set: Backend.method(:set), delete: Backend.method(:delete) }

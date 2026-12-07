@@ -468,7 +468,7 @@ fn go_usable() -> bool {
     if available("go") {
         return true;
     }
-    let required = cfg!(unix) && std::env::var_os("CI").is_some();
+    let required = cfg!(unix) && crate::support::test_requirements::TestRequirements::is_ci();
     assert!(!required, "go is required for the Go handler tests in CI");
     eprintln!("skipping: go is unavailable");
     false
@@ -762,7 +762,7 @@ fn a_go_shared_file_error_names_the_shared_file() {
     );
     let failure = HandlerSource::discover(root.path(), relative).expect_err("other package");
     let rendered = failure.to_string();
-    assert!(rendered.contains("KY1310"), "{rendered}");
+    assert!(rendered.contains("YC1310"), "{rendered}");
     assert!(rendered.contains("package main"), "{rendered}");
 
     write_project_file(
@@ -772,7 +772,7 @@ fn a_go_shared_file_error_names_the_shared_file() {
     );
     let failure = HandlerSource::discover(root.path(), relative).expect_err("annotated code");
     let rendered = failure.to_string();
-    assert!(rendered.contains("KY1310"), "{rendered}");
+    assert!(rendered.contains("YC1310"), "{rendered}");
     assert!(
         rendered.contains("server/shared/pricing/tax.go"),
         "{rendered}"
@@ -897,7 +897,7 @@ async fn a_go_worker_imports_a_vendored_third_party_module_offline() {
 }
 
 #[test]
-fn a_go_worker_with_a_stale_vendor_folder_fails_with_ty1368() {
+fn a_go_worker_with_a_stale_vendor_folder_fails_with_yc1368() {
     if !go_usable() {
         return;
     }
@@ -914,7 +914,7 @@ fn a_go_worker_with_a_stale_vendor_folder_fails_with_ty1368() {
     let failure = HandlerSource::discover(root.path(), relative).expect_err("stale vendor");
 
     let rendered = failure.to_string();
-    assert!(rendered.contains("KY1368"), "{rendered}");
+    assert!(rendered.contains("YC1368"), "{rendered}");
     assert!(
         rendered.contains("inconsistent vendoring in server/packages"),
         "{rendered}"
@@ -923,7 +923,7 @@ fn a_go_worker_with_a_stale_vendor_folder_fails_with_ty1368() {
 }
 
 #[test]
-fn a_go_worker_that_imports_an_unvendored_module_fails_with_ty1368() {
+fn a_go_worker_that_imports_an_unvendored_module_fails_with_yc1368() {
     if !go_usable() {
         return;
     }
@@ -938,7 +938,7 @@ fn a_go_worker_that_imports_an_unvendored_module_fails_with_ty1368() {
     let failure = HandlerSource::discover(root.path(), relative).expect_err("not vendored");
 
     let rendered = failure.to_string();
-    assert!(rendered.contains("KY1368"), "{rendered}");
+    assert!(rendered.contains("YC1368"), "{rendered}");
     assert!(rendered.contains("gopkg.in/yaml.v3"), "{rendered}");
 }
 
@@ -1106,7 +1106,7 @@ class Handler:
         .expect("invalid handler source");
     let rejected = HandlerSource::discover(invalid_root.path(), "server/workers/missing.js")
         .expect_err("missing Handler is rejected before runtime");
-    assert!(rejected.to_string().contains("KY1310"), "{rejected}");
+    assert!(rejected.to_string().contains("YC1310"), "{rejected}");
 
     let invalid_python = source(
         &root,

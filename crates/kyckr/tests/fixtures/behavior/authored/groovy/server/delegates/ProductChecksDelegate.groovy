@@ -74,13 +74,13 @@ class ProductChecksDelegate {
         throw new AssertionError(missingMessage)
     }
     static void checkConfiguration() {
-        java.util.Map<String, Object> settings = Behaviors.properties("Settings", java.util.Map.of("YON_APP_TITLE", PRODUCTS, "YON_APP_COUNT", "12"))
+        java.util.Map<String, Object> settings = Behaviors.properties("Settings", java.util.Map.of("app.title", PRODUCTS, "app.count", "12"))
         boolean settingsMatch = settings.get(TITLE).equals(PRODUCTS) && settings.get("count").equals(12L) && settings.get("enabled").equals(false) && settings.get("ratio").equals(1.5d)
         expect(settingsMatch, "configuration properties")
         int configuredBefore = RuntimeAdaptersSetup.configured
         expectFailure("inactive-configuration", "expected inactive configuration", () -> Behaviors.create(SELECTED_SETUP, new Behaviors.Options(TENANT, new Behaviors.Signal())))
         expect(RuntimeAdaptersSetup.configured == configuredBefore, "configuration ran before selection")
-        Behaviors.Options selected = new Behaviors.Options(TENANT, new Behaviors.Signal(), 10000, java.util.List.of("development"), java.util.Map.of("YON_ENABLED", "true"))
+        Behaviors.Options selected = new Behaviors.Options(TENANT, new Behaviors.Signal(), 10000, java.util.List.of("development"), java.util.Map.of("feature.enabled", "true"))
         Behaviors.create(SELECTED_SETUP, selected).close()
     }
     static void checkValidation(CatalogService catalog, CatalogClient client) {

@@ -43,12 +43,12 @@ class ProductChecksDelegate {
         error(missingMessage)
     }
     private fun checkConfiguration() {
-        val settings = Behaviors.properties("Settings", mapOf("YON_APP_TITLE" to PRODUCTS, "YON_APP_COUNT" to "12"))
+        val settings = Behaviors.properties("Settings", mapOf("app.title" to PRODUCTS, "app.count" to "12"))
         check(settings[TITLE] == PRODUCTS && settings["count"] == COUNT && settings["enabled"] == false && settings["ratio"] == RATIO)
         val configuredBefore = RuntimeAdaptersSetup.configured
         expectFailure("inactive-configuration", "expected inactive configuration") { Behaviors.create(SELECTED_SETUP, Behaviors.Options(TENANT, Behaviors.Signal())) }
         check(RuntimeAdaptersSetup.configured == configuredBefore)
-        val selected = Behaviors.Options(TENANT, Behaviors.Signal(), profiles = listOf("development"), properties = mapOf("YON_ENABLED" to "true"))
+        val selected = Behaviors.Options(TENANT, Behaviors.Signal(), profiles = listOf("development"), properties = mapOf("feature.enabled" to "true"))
         Behaviors.create(SELECTED_SETUP, selected).close()
     }
     private fun checkValidation(catalog: CatalogService, client: CatalogClient) {

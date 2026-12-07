@@ -297,7 +297,7 @@ fn available(program: &str) -> bool {
 
 fn required_in_continuous_integration(program: &str) -> bool {
     let required = matches!(program, "python3" | "node" | "bun" | "go" | "ruby");
-    required && cfg!(unix) && std::env::var_os("CI").is_some()
+    required && cfg!(unix) && crate::support::test_requirements::TestRequirements::is_ci()
 }
 
 fn runnable(extension: &str) -> bool {
@@ -695,7 +695,7 @@ fn php_worker_files_reject_top_level_setup_outside_the_class() {
         let Err(failure) = HandlerSource::discover(root.path(), relative) else {
             panic!("authored setup was accepted: {setup}");
         };
-        assert!(failure.to_string().contains("KY1310"), "{failure}");
+        assert!(failure.to_string().contains("YC1310"), "{failure}");
     }
 }
 

@@ -736,7 +736,7 @@ impl BasketCheck {
             return false;
         }
         assert!(
-            std::env::var_os("CI").is_none(),
+            !crate::support::test_requirements::TestRequirements::is_ci(),
             "{} is required in CI",
             project.program
         );

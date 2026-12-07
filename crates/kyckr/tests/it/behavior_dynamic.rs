@@ -57,3 +57,50 @@ async fn assert_shared_annotations(extension: &str, authorizations: u64) {
     assert_eq!(result["cancelled"], true, "{extension}");
     assert_eq!(result["authorizations"], authorizations, "{extension}");
 }
+
+#[test]
+fn the_old_settings_prefix_form_is_refused_with_yc1308() {
+    let project = tempfile::tempdir().expect("project");
+    authored_behaviors::write(project.path(), "py", "server", "py");
+    let settings = PrefixForm::settings_file(project.path());
+    let source = std::fs::read_to_string(&settings).expect("settings source");
+    let refused = source.replace(PrefixForm::PATH_FORM, PrefixForm::PREFIX_FORM);
+    assert_ne!(refused, source, "the settings fixture uses the path form");
+    std::fs::write(&settings, refused).expect("settings source");
+    let path = "server/controllers/ProductsController.py";
+    let failure = HandlerSource::discover(project.path(), path).expect_err("prefix form");
+    let rendered = failure.to_string();
+    assert!(rendered.contains("YC1308"), "{rendered}");
+    assert!(
+        rendered.contains("Settings no longer takes \"prefix\""),
+        "{rendered}"
+    );
+}
+
+struct PrefixForm;
+
+impl PrefixForm {
+    const PATH_FORM: &'static str = "@settings({\"path\":\"catalog\"})";
+    const PREFIX_FORM: &'static str = "@settings({\"prefix\":\"YON_CATALOG_\"})";
+
+    fn settings_file(root: &std::path::Path) -> std::path::PathBuf {
+        let mut pending = vec![root.join("server")];
+        while let Some(folder) = pending.pop() {
+            for entry in std::fs::read_dir(&folder).expect("folder") {
+                let path = entry.expect("entry").path();
+                if path.is_dir() {
+                    pending.push(path);
+                    continue;
+                }
+                let text = std::fs::read_to_string(&path).unwrap_or_default();
+                if text.contains(Self::PATH_FORM) {
+                    return path;
+                }
+            }
+        }
+        panic!(
+            "no settings file with the path form under {}",
+            root.display()
+        );
+    }
+}

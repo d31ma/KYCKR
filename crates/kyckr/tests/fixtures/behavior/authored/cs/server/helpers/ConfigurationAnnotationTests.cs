@@ -1,7 +1,7 @@
 [Description("Behavior conformance ConfigurationAnnotationTests")]
 public class ConfigurationAnnotationTests {
     private static void CheckBinding() {
-        var values = new System.Collections.Generic.Dictionary<string,string> { ["YON_APP_TITLE"] = "Products" };
+        var values = new System.Collections.Generic.Dictionary<string,string> { ["app.title"] = "Products" };
         var bound = Behaviors.properties(typeof(AnnotatedSettings), values);
         if (bound.Get("title").Text != "Products" || bound.Get("size").Integer != 20) throw new System.Exception("generated properties failed");
         var application = Behaviors.values(typeof(AnnotatedValues), BehaviorJSON.Parse("{\"yon\":{\"app\":{\"size\":12}}}"));
@@ -21,7 +21,7 @@ public class ConfigurationAnnotationTests {
             throw new System.Exception("inactive accepted");
         } catch (BehaviorError error) when (error.Code == "inactive-configuration") { }
         if (AnnotatedConditionalConfigSetup.calls != 0) throw new System.Exception("inactive factory called");
-        using var active = Behaviors.create(typeof(AnnotatedConditionalConfigSetup), "tenant-one", signal, profiles: new[] { "test" }, properties: new System.Collections.Generic.Dictionary<string,string> { ["YON_CACHE_ENABLED"] = "true" });
+        using var active = Behaviors.create(typeof(AnnotatedConditionalConfigSetup), "tenant-one", signal, profiles: new[] { "test" }, properties: new System.Collections.Generic.Dictionary<string,string> { ["cache.enabled"] = "true" });
         if (AnnotatedConditionalConfigSetup.calls != 1) throw new System.Exception("active factory not called");
     }
     public static void Run() {

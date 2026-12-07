@@ -39,11 +39,11 @@ fn check_validation() -> BehaviorResult<()> {
 }
 
 fn check_settings() -> BehaviorResult<()> {
-    let environment = std::collections::BTreeMap::from([
-        ("YON_DATABASE_HOST".into(), "localhost".into()),
-        ("YON_DATABASE_PORT".into(), "9000".into()),
+    let properties = std::collections::BTreeMap::from([
+        ("database.host".into(), "localhost".into()),
+        ("database.port".into(), "9000".into()),
     ]);
-    let settings = Behaviors::properties::<Settings>(&environment)?;
+    let settings = Behaviors::properties::<Settings>(&properties)?;
     let database = BehaviorValue::object([("host", BehaviorValue::from("localhost")), ("port", BehaviorValue::Number(9000.0))]);
     let nested = BehaviorValue::object([("yon", BehaviorValue::object([("database", database)]))]);
     assert_eq!(Behaviors::properties::<Settings>(&nested)?, settings);

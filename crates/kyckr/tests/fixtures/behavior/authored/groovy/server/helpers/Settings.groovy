@@ -1,4 +1,4 @@
-@Settings({"prefix":"YON_APP_"})
+@Settings({"path":"app"})
 class Settings {
     String title
     boolean enabled = false

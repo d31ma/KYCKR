@@ -1,6 +1,6 @@
 #[Setup]
 #[WhenProfile("development", "test")]
-#[WhenSetting({"name":"YON_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})]
+#[WhenSetting({"name":"cache.enabled","havingValue":"true","matchIfMissing":false})]
 struct SelectedConfigSetup {}
 
 impl SelectedConfigSetup {
