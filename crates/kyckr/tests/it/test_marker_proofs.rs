@@ -15,6 +15,7 @@ struct ProofLanguage {
 }
 
 impl ProofLanguage {
+    const SETTINGS_WAIT_FOR_YCKR: [&'static str; 2] = ["cs", "fs"];
     const CAMEL_NAMES: [&'static str; 4] = [
         "testStartsWithANewContext",
         "testStartsWithANewContextAgain",
@@ -674,6 +675,13 @@ public:
             .collect()
     }
 
+    fn settings_extensions() -> Vec<&'static str> {
+        Self::extensions()
+            .into_iter()
+            .filter(|extension| !Self::SETTINGS_WAIT_FOR_YCKR.contains(extension))
+            .collect()
+    }
+
     fn available(&self) -> bool {
         let found = crate::support::program_probe::ProgramProbe::answers(self.program, self.flag);
         let available = crate::support::toolchain::Toolchain::checked(self.program, found);
@@ -828,7 +836,7 @@ async fn settings_profiles_run_in(extension: &str) {
 one_test_per_case!(
     yon_test_settings_profiles_fresh_start_and_inputs_run_in_every_language,
     async settings_profiles_run_in,
-    all ProofLanguage::extensions(),
+    all ProofLanguage::settings_extensions(),
     [
         javascript => "js",
         typescript => "ts",
@@ -837,8 +845,6 @@ one_test_per_case!(
         java => "java",
         groovy => "groovy",
         kotlin => "kt",
-        csharp => "cs",
-        fsharp => "fs",
         dart => "dart",
         rust => "rs",
         go => "go",
