@@ -93,3 +93,13 @@ fn a_backend_with_a_key_file_writes_no_rendezvous_record() -> TestResult {
     assert!(status.success(), "{status}");
     Ok(())
 }
+
+#[test]
+fn kyckr_serve_refuses_a_profile_without_its_file() -> TestResult {
+    let project = BackendProject::new()?;
+    let (status, stderr) = RunningBackend::refused(project.command(&["--profile", "lambda"]))?;
+    assert_eq!(status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("selected profiles must exist"), "{stderr}");
+    assert!(project.records()?.is_empty());
+    Ok(())
+}

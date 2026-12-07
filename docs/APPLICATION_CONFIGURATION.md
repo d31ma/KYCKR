@@ -365,7 +365,7 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `server.hosts` | Extra `Host` names a loopback server answers, such as `["preview.example.com", "*.tunnel.example"]`: names without scheme, port or path. Localhost names, IP addresses and the `tac.origin` host are always answered; other names get `403` with `KY1366`. With `--allow-non-loopback`, the `Host` check runs only when this list is set (ADR 0094). |
 | `server.origins` | The app origins that may call Yon from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `KY2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. Other origins get no CORS headers, and the `Host` check still runs first. `yckr --kw init` and `yckr --kw add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
 | `server.proxies` | The reverse proxies whose forwarding headers count, as IP addresses or CIDR ranges such as `["10.0.0.0/8", "192.0.2.10"]`; a host name is refused. Empty by default, so `kyckr` removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from every other peer and writes the real client address. From a listed proxy it keeps them, appends its own hop and sets `X-Real-IP` to the nearest address that is not a listed proxy (ADR 0096). |
-| `server.environment` | The environment variables of `kyckr` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `kyckr`'s own variables (`TAC_*`, `TACHYON_*`, `YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `KY2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
+| `server.environment` | The environment variables of `kyckr` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `kyckr`'s own variables (`YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `KY2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
 | `server.workers` | `true` or `false`. `true` unless set. `false` stops `yckr --kw --k start` from running the scheduled workers under `server/workers` (`@Schedule` and `.tachyonrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
 | `server.port` | Port, 0 to 65535. `8080` unless set. 0 picks a free port. `--port` overrides it. |
 | `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
@@ -490,8 +490,8 @@ the profile of that host only:
 }
 ```
 
-Save it as, for example, `server/application-lambda.json` and select it with
-`YON_PROFILE=lambda`. Then:
+Save it as, for example, `server/application.lambda.json` and select it with
+`--profile lambda`. Then:
 
 - `yckr --kw --k start` starts no scheduled worker. It prints
   `Scheduled workers are off (yon.server.workers is false): <n> @Schedule
@@ -521,8 +521,12 @@ resolved snapshot.
 
 ## Profiles and precedence
 
-- Yon selects one `server/application-<profile>.json` file through the
-  `YON_PROFILE` variable of the parent process.
+- `kyckr serve --profile <name>` and `kyckr test --profile <name>` select
+  `server/application.<name>.json`. A comma list, such as `--profile
+  aws,lambda`, selects several; later ones win.
+- Without the option, `kyckr serve` reads no profile, and `kyckr test` reads
+  `server/application.test.json` when it exists.
+- No environment variable selects a profile.
 - The profile name is bounded and safe to use in a path.
 - If you explicitly select a profile file and it is missing, Yon fails.
 - Objects merge recursively. Arrays replace each other.
@@ -1123,7 +1127,7 @@ combines `Settings`, `Setting`, `Setup`, `WhenProfile` and
 `WhenSetting`. The profile name is itself a property, so the selected
 file determines which Setup is active. The handler reads no environment
 variable except the reserved snapshot. Select the production file with
-`YON_PROFILE=production`.
+`--profile production`.
 
 ### `server/application.json`
 
@@ -1150,7 +1154,7 @@ variable except the reserved snapshot. Select the production file with
 }
 ```
 
-### `server/application-production.json`
+### `server/application.production.json`
 
 ```json
 {
@@ -1240,7 +1244,7 @@ What happens:
 - With the base file, `Behaviors.create` fails with `inactive-configuration`
   before `configure` runs. The reason: the profile is `development` and the
   cache is off.
-- Under `YON_PROFILE=production`, both conditions pass. `endpoint.port` is 9000.
+- Under `--profile production`, both conditions pass. `endpoint.port` is 9000.
   `catalog.pageSize` is still 20, from the base file.
 - The handler reads nothing from the process environment except the reserved
   snapshot. Nothing in this example returns the snapshot itself.

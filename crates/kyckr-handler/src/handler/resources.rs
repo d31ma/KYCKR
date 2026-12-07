@@ -524,7 +524,8 @@ mod tests {
                 .stderr(Stdio::null())
                 .status()
                 .is_ok_and(|status| status.success());
-            let required = std::env::var_os("CI").is_some();
+            let required =
+                crate::handler::test_requirements::TestRequirements::continuous_integration();
             assert!(
                 available || !required,
                 "python3 is required for gateway tests in CI"

@@ -54,9 +54,7 @@ commands:
   the current build, which has a time limit, before it returns to the watch
   loop.
 
-The drain grace period is 10 seconds. Set `TAC_SHUTDOWN_GRACE_SECONDS` to
-change it: `0` cancels running requests at once, and values above 300 count
-as 300. A value that is not a whole number keeps the default. A process
+The drain grace period is 10 seconds. No setting changes it yet. A process
 supervisor should wait at least the grace period plus 4 seconds before it
 forces the process to stop, for example with Kubernetes'
 `terminationGracePeriodSeconds`. To force the process to stop sooner, send a

@@ -261,3 +261,17 @@ fn kyckr_test_leaves_the_tachyon_folder_unchanged_on_a_coverage_run() -> TestRes
     assert_eq!(before, after);
     Ok(())
 }
+
+#[test]
+fn kyckr_test_refuses_a_profile_without_its_file() -> TestResult {
+    let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
+    let output = project.kyckr_test_with(&["--profile", "staging"])?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert!(!output.status.success(), "{stdout}\n{stderr}");
+    assert!(
+        stderr.contains("selected profiles must exist"),
+        "{stdout}\n{stderr}"
+    );
+    Ok(())
+}

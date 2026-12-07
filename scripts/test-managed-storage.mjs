@@ -27,6 +27,8 @@ class ManagedStorageTest {
   static owned = []
   static scratchRoot = resolve(process.env.TAC_STORAGE_TEST_ROOT || tmpdir())
   static scratch = null
+  static localProfile = join(ManagedStorageTest.root, 'application.test.local.json')
+  static savedProfile = undefined
   static withoutDocker = process.argv.includes('--without-docker')
   static drivers = process.argv.find(argument => argument.startsWith('--drivers='))?.slice('--drivers='.length).split(',').filter(Boolean) ?? []
   static serving = process.argv.includes('--serve')
@@ -47,6 +49,22 @@ function command(program, args, options = {}) {
   const result = spawnSync(program, args, { cwd: ManagedStorageTest.root, encoding: 'utf8', timeout: 120_000, maxBuffer: 8 * 1024 * 1024, ...options })
   if (result.error || result.status !== 0) throw new Error(`${program} ${args[0] || ''} failed: ${result.error?.message || result.stderr || result.stdout}`)
   return result.stdout.trim()
+}
+
+async function requireStorageToolchains() {
+  const saved = await readFile(ManagedStorageTest.localProfile, 'utf8').catch(error => { if (error.code === 'ENOENT') return null; throw error })
+  ManagedStorageTest.savedProfile = saved
+  const profile = saved === null ? {} : JSON.parse(saved)
+  profile.test ??= {}
+  profile.test.require ??= {}
+  profile.test.require.toolchains = { ...profile.test.require.toolchains, storage: true }
+  await writeFile(ManagedStorageTest.localProfile, `${JSON.stringify(profile, null, 2)}\n`)
+}
+
+async function restoreTestProfile() {
+  if (ManagedStorageTest.savedProfile === undefined) return
+  if (ManagedStorageTest.savedProfile === null) return await rm(ManagedStorageTest.localProfile, { force: true })
+  await writeFile(ManagedStorageTest.localProfile, ManagedStorageTest.savedProfile)
 }
 
 async function buildTests() {
@@ -347,7 +365,8 @@ async function main() {
     if (!ManagedStorageTest.withoutDocker) command('docker', ['info', '--format', '{{.ServerVersion}}'])
     if (ManagedStorageTest.serving) return await serve(chosenFixtures())
     const binary = await buildTests()
-    const environment = { ...process.env, TAC_STORAGE_REQUIRE_TOOLCHAINS: '1' }
+    await requireStorageToolchains()
+    const environment = { ...process.env }
     console.log(command(binary, ['storage::tests', '--skip', 'storage::tests::redis_real_json_ttl_and_delete', '--skip', 'storage::tests::sql_real_repository_nullable_columns', '--skip', ManagedStorageTest.concurrentFyloPatches],
       { timeout: 300_000, env: environment }))
     console.log(command(binary, [ManagedStorageTest.concurrentFyloPatches, '--exact'], { timeout: 60_000, env: environment }))
@@ -365,6 +384,7 @@ async function main() {
       try { command('docker', ['rm', '--force', '--volumes', id]) } catch (error) { console.error(`Fixture cleanup failed for ${id}: ${error.message}`); process.exitCode = 1 }
     }
     await rm(ManagedStorageTest.scratch, { recursive: true, force: true })
+    await restoreTestProfile()
   }
 }
 

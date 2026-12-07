@@ -369,7 +369,7 @@ class EventsController:
             .is_ok_and(|output| output.status.success());
         if !found {
             assert!(
-                std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").is_err(),
+                !crate::test_requirements::TestRequirements::storage(),
                 "{program} is required on this runner"
             );
         }

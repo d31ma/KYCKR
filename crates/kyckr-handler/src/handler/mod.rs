@@ -8,6 +8,8 @@ mod process;
 mod readiness;
 mod resources;
 mod source;
+#[cfg(test)]
+mod test_requirements;
 mod topic_bus;
 
 #[cfg(feature = "fuzzing")]

@@ -1,8 +1,8 @@
 use crate::product_info::ProductInfo;
-use dyckr_cli::control::ControlSource;
 use kyckr::{BackendLife, LifeView};
 use std::sync::Arc;
 use tokio::sync::watch;
+use yckr_cli::control::ControlSource;
 use yckr_contracts::{LauncherLine, ProductEvent, ProductIdentity, ProductStatus};
 
 pub struct BackendControl {

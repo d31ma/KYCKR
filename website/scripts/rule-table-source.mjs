@@ -12,7 +12,7 @@ export class RuleTableSource {
   static copyFile = fileURLToPath(new URL('./annotation-rule-table.json', import.meta.url))
   static repositoryRoot = fileURLToPath(new URL('../..', import.meta.url))
   static thisRepository = 'd31ma/KYCKR'
-  static cloneNames = ['YCKR', 'DYCKR']
+  static cloneNames = ['YCKR']
 
   /** @returns {RuleTableCopy} */
   static copy() {

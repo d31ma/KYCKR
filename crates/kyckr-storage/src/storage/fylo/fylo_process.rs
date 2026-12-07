@@ -184,7 +184,7 @@ mod tests {
             .output()
             .is_ok_and(|output| output.status.success());
         assert!(
-            available || std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").is_err(),
+            available || !crate::storage::test_requirements::TestRequirements::storage(),
             "fylo binary is required on this runner"
         );
         available

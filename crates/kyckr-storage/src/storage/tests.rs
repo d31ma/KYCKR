@@ -443,7 +443,7 @@ async fn fylo_save(store: &ManagedStorage, value: Value) -> Value {
 async fn fylo_repository_round_trip() {
     if !fylo_is_available() {
         assert!(
-            std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").is_err(),
+            !crate::storage::test_requirements::TestRequirements::storage(),
             "fylo binary is required on this runner"
         );
         return;

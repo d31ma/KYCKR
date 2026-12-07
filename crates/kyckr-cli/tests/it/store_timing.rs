@@ -27,7 +27,7 @@ impl TimedProject {
     const RECORD_FILE: &'static str = "backend.json";
     const SECRET_HEADER: &'static str = "x-tachyon-backend-secret";
     const ENGINE_ROOT: &'static str = "engine-root";
-    const PROFILE: &'static str = "YON_PROFILE";
+    const PROFILE_OPTION: &'static str = "--profile";
     const ENFORCEMENT: &'static str = "YON_EGRESS_ENFORCEMENT";
     const PROXY: &'static str = "proxy";
     #[cfg(target_os = "macos")]
@@ -76,15 +76,11 @@ class WritesController:
     fn like_mesail_lambda() -> Self {
         let project = Self::empty();
         project.write("server/application.json", "{}");
-        project.write(
-            "server/application-lambda.json",
-            r#"{ "server": { "host": "127.0.0.1" } }"#,
-        );
-        let environment = format!(
-            "YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL={}\n",
-            project.root_url()
-        );
-        project.write(".env", &environment);
+        let lambda = serde_json::json!({
+            "server": { "host": "127.0.0.1" },
+            "datasource": { "driver": "byckr", "url": project.root_url() }
+        });
+        project.write("server/application.lambda.json", &lambda.to_string());
         project
     }
 
@@ -165,12 +161,11 @@ class WritesController:
             .env("HOME", self.home.path())
             .env("LOCALAPPDATA", self.home.path())
             .env_remove("XDG_RUNTIME_DIR")
-            .env_remove(Self::PROFILE)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::piped());
         if let Some(profile) = profile {
-            command.env(Self::PROFILE, profile);
+            command.arg(Self::PROFILE_OPTION).arg(profile);
         }
         if cfg!(windows) {
             command.env(Self::ENFORCEMENT, Self::PROXY);
@@ -253,7 +248,7 @@ class WritesController:
             .output()
             .is_ok_and(|output| output.status.success());
         assert!(
-            found || std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").is_err(),
+            found || !crate::test_requirements::TestRequirements::storage(),
             "{program} is required on this runner"
         );
         found

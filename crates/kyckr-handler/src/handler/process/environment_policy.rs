@@ -141,9 +141,9 @@ impl EnvironmentPolicy {
         if EnvironmentAllowlist::is_reserved(name) {
             return Err(Failure::one(diagnostic(
                 KyckrCode::from_number(2006),
-                format!("Environment allowlist name '{name}' is one of ty's own variables."),
+                format!("Environment allowlist name '{name}' is one of kyckr's own variables."),
                 Some(String::from(
-                    "TAC_*, TACHYON_*, YON_* and the proxy settings of the outgoing request guard stay with ty. Allow only the application's own variables.",
+                    "YON_* and the proxy settings of the outgoing request guard stay with kyckr. Allow only the application's own variables.",
                 )),
                 None,
             )));
@@ -202,11 +202,10 @@ mod tests {
     }
 
     #[test]
-    fn operator_allowlists_refuse_ty_variables_and_keep_application_names() {
+    fn operator_allowlists_refuse_kyckr_variables_and_keep_application_names() {
         for name in [
-            "TAC_TOKEN",
-            "tachyon_home",
             "YON_PUBLIC_SETTING",
+            "yon_public_setting",
             "HTTPS_PROXY",
             "no_proxy",
             "NODE_USE_ENV_PROXY",
@@ -215,18 +214,35 @@ mod tests {
                 EnvironmentPolicy::from_operator_names([name]).expect_err("reserved name");
             let message = failure.to_string();
             assert!(message.contains("KY2006"), "{name}: {message}");
-            assert!(message.contains("ty's own variables"), "{name}: {message}");
+            assert!(
+                message.contains("kyckr's own variables"),
+                "{name}: {message}"
+            );
         }
         let invalid = EnvironmentPolicy::from_operator_names(["BAD-NAME"]).expect_err("invalid");
         assert!(invalid.to_string().contains("is invalid"));
-        let policy =
-            EnvironmentPolicy::from_operator_names(["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA"])
-                .expect("application names");
+        let policy = EnvironmentPolicy::from_operator_names([
+            "HOME",
+            "TACO_SETTING",
+            "HTTP_PROXY_EXTRA",
+            "TAC_TOKEN",
+            "tachyon_home",
+        ])
+        .expect("application names");
         let names = HostEnvironment::passed(
             &policy,
-            &["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA", "TAC_TOKEN"],
+            &[
+                "HOME",
+                "TACO_SETTING",
+                "HTTP_PROXY_EXTRA",
+                "TAC_TOKEN",
+                "TACHYON_ROOT",
+            ],
         );
-        assert_eq!(names, ["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA"]);
+        assert_eq!(
+            names,
+            ["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA", "TAC_TOKEN"]
+        );
     }
 
     #[test]

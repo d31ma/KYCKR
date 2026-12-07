@@ -45,7 +45,8 @@ impl LanguageSources {
             .arg("version")
             .output()
             .is_ok_and(|output| output.status.success());
-        let required = cfg!(unix) && std::env::var_os("CI").is_some();
+        let required = cfg!(unix)
+            && crate::handler::test_requirements::TestRequirements::continuous_integration();
         assert!(found || !required, "go is required in CI");
         found
     }

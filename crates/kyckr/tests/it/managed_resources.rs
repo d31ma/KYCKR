@@ -78,9 +78,8 @@ fn runtime_available(extension: &str) -> bool {
                     .any(|suffix| directory.join(format!("{program}.{suffix}")).is_file()))
     });
     if !available {
-        assert_ne!(
-            std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").as_deref(),
-            Ok("1"),
+        assert!(
+            !crate::support::test_requirements::TestRequirements::storage(),
             "Required resource runtime {program} is unavailable"
         );
         eprintln!("Skipping .{extension} managed resource execution: {program} unavailable");
@@ -481,9 +480,8 @@ fn runtime_available_program(program: &str) -> bool {
     let available =
         std::env::split_paths(&paths).any(|directory| directory.join(program).is_file());
     if !available {
-        assert_ne!(
-            std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").as_deref(),
-            Ok("1"),
+        assert!(
+            !crate::support::test_requirements::TestRequirements::storage(),
             "Required program {program} is unavailable"
         );
     }

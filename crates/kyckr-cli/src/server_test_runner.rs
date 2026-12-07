@@ -1,11 +1,12 @@
-use dyckr_cli::TestResults;
 use kyckr::method_coverage::test_units;
 use kyckr::{
     ApplicationConfig, Failure, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
 use std::path::{Path, PathBuf};
+use yckr_cli::TestResults;
 use yckr_contracts::{HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod};
+use yckr_source::application::ServerOverrides;
 
 pub struct ServerTestRunner;
 
@@ -20,10 +21,11 @@ impl ServerTestRunner {
     pub async fn run(
         project: &Path,
         units: &[PathBuf],
+        overrides: &ServerOverrides,
         results: &mut TestResults,
     ) -> Result<(), Failure> {
         let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
-            application: ApplicationConfig::load(project)?,
+            application: ApplicationConfig::load_for_server(project, overrides)?,
             ..HandlerSupervisorOptions::from_environment()?
         })?
         .timing_each_store_call();

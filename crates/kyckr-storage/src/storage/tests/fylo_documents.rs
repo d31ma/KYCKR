@@ -10,7 +10,7 @@ fn fylo_runs_here() -> bool {
         return true;
     }
     assert!(
-        std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").is_err(),
+        !crate::storage::test_requirements::TestRequirements::storage(),
         "fylo binary is required on this runner"
     );
     false

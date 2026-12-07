@@ -13,8 +13,8 @@ impl SharedHandlerArtifacts {
     const MAX_ENTRIES: usize = 512;
     const PENDING_PREFIX: &'static str = ".pending-";
 
-    pub(super) fn in_user_cache() -> Self {
-        Self::at(yckr_core::cache::root().join(Self::FOLDER))
+    pub(super) fn in_user_cache() -> Result<Self, crate::Failure> {
+        Ok(Self::at(yckr_core::cache::root()?.join(Self::FOLDER)))
     }
 
     pub(super) const fn at(folder: PathBuf) -> Self {

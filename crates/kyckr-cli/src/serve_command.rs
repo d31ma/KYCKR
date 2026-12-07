@@ -3,9 +3,6 @@ use crate::backend_checks::BackendChecks;
 use crate::backend_control::BackendControl;
 use crate::life_lines::LifeLines;
 use crate::serve_options::ServeOptions;
-use dyckr_cli::ProjectRoot;
-use dyckr_cli::control::{ControlLink, StopReason, StopRequest};
-use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use kyckr::{
     BackendBinding, BackendLife, BackendSecret, DevServer, Failure, PreparedProject, ServerHost,
     ServerKind,
@@ -14,7 +11,11 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
+use yckr_cli::ProjectRoot;
+use yckr_cli::control::{ControlLink, StopReason, StopRequest};
+use yckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use yckr_contracts::{PRODUCT_VERSION, ProductState};
+use yckr_source::application::ServerOverrides;
 
 pub struct ServeCommand;
 
@@ -92,7 +93,12 @@ impl ServeCommand {
         let project = PreparedProject::discover(root, &BackendChecks)?.into_project();
         let host = ServerHost::from(IpAddr::V4(Ipv4Addr::LOCALHOST));
         let port = options.port.unwrap_or(Self::FREE_PORT);
-        let application = project.load_application_for_server(Some(host), Some(port))?;
+        let overrides = ServerOverrides {
+            profiles: options.profiles.clone(),
+            host: Some(host),
+            port: Some(port),
+        };
+        let application = project.load_application_for_server(&overrides)?;
         kyckr::cache::ensure_runtime()?;
         let binding = BackendBinding {
             kind: Self::kind(options.production),

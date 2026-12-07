@@ -1,6 +1,6 @@
-use dyckr_cli::{CommandWords, ToolchainReport};
 use kyckr::{BackendToolchains, Failure, HandlerSupervisorOptions};
 use std::path::Path;
+use yckr_cli::{CommandWords, ToolchainReport};
 
 pub struct BackendDoctorCommand;
 

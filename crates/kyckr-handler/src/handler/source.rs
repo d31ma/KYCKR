@@ -26,6 +26,7 @@ use std::process::{ExitStatus, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_source::application::ServerOverrides;
 
 mod compiler_error_line;
 mod compiler_identities;
@@ -61,21 +62,23 @@ struct CompilerOutput {
 
 impl CompilerOutput {
     const MAX_BYTES: usize = 1024 * 1024;
-    const DEADLINE_SETTING: &'static str = "TAC_HANDLER_COMPILE_SECONDS";
+    const DEADLINE_SETTING: &'static str = "handlers.compileSeconds in ~/.yckr/config.json";
     const DEFAULT_DEADLINE_SECONDS: u64 = 60;
     const LONGEST_DEADLINE_SECONDS: u64 = 900;
 
     fn deadline() -> Duration {
-        Self::deadline_from(std::env::var(Self::DEADLINE_SETTING).ok().as_deref())
+        Self::deadline_from(Self::configured_seconds())
     }
 
-    fn deadline_from(configured: Option<&str>) -> Duration {
-        let seconds = configured
-            .and_then(|value| value.trim().parse::<u64>().ok())
-            .filter(|seconds| *seconds > 0)
-            .map_or(Self::DEFAULT_DEADLINE_SECONDS, |seconds| {
-                seconds.min(Self::LONGEST_DEADLINE_SECONDS)
-            });
+    fn configured_seconds() -> Option<u64> {
+        let machine = yckr_core::machine_config::MachineConfig::load().ok()?;
+        machine.handler_compile_seconds()
+    }
+
+    fn deadline_from(configured: Option<u64>) -> Duration {
+        let seconds = configured.map_or(Self::DEFAULT_DEADLINE_SECONDS, |seconds| {
+            seconds.min(Self::LONGEST_DEADLINE_SECONDS)
+        });
         Duration::from_secs(seconds)
     }
 }
@@ -327,8 +330,10 @@ impl HandlerSource {
                 "Cannot open the handler project directory.",
             )
         })?;
-        let application =
-            crate::ApplicationConfig::load_directory_for_server(&project, None, None)?;
+        let application = crate::ApplicationConfig::load_directory_for_server(
+            &project,
+            &ServerOverrides::default(),
+        )?;
         let source = Self::discover_opened(project_root, &project, relative_source)?;
         Ok((source, application))
     }
@@ -1113,7 +1118,7 @@ fn build_once_under_lock(
     )?;
     if !cache.is_valid_file(artefact) {
         remove_incomplete_artifact(cache, artefact, portable)?;
-        let shared = SharedHandlerArtifacts::in_user_cache();
+        let shared = SharedHandlerArtifacts::in_user_cache()?;
         if !shared.restore(cache, artefact) {
             build()?;
             shared.publish(cache, artefact);
@@ -2562,12 +2567,9 @@ mod tests {
     fn the_handler_compile_deadline_defaults_to_a_minute_and_stays_bounded() {
         let cases = [
             (None, 60),
-            (Some("240"), 240),
-            (Some(" 90 "), 90),
-            (Some("0"), 60),
-            (Some("-5"), 60),
-            (Some("soon"), 60),
-            (Some("100000"), 900),
+            (Some(240), 240),
+            (Some(90), 90),
+            (Some(100_000), 900),
         ];
         for (configured, seconds) in cases {
             assert_eq!(
@@ -3855,7 +3857,8 @@ final class Handler {
         if command_succeeds("go", "version") {
             return true;
         }
-        let required = cfg!(unix) && std::env::var_os("CI").is_some();
+        let required = cfg!(unix)
+            && crate::handler::test_requirements::TestRequirements::continuous_integration();
         assert!(!required, "go is required for the Go handler tests in CI");
         eprintln!("skipping: go is unavailable");
         false

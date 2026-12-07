@@ -153,7 +153,7 @@ fn scalar_parameters_render_as_single_literals() {
 async fn fylo_answers_injection_payloads_with_only_the_exact_match() {
     if !fylo_is_available() {
         assert!(
-            std::env::var("TAC_STORAGE_REQUIRE_TOOLCHAINS").is_err(),
+            !crate::storage::test_requirements::TestRequirements::storage(),
             "fylo binary is required on this runner"
         );
         return;

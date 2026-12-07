@@ -800,8 +800,7 @@ graceful shutdown.
 
 - They stop accepting connections at once. They close hot-update, topic and
   handler streams and WebSockets (close code 1001).
-- Requests that are already running get 10 seconds to finish
-  (`TAC_SHUTDOWN_GRACE_SECONDS`, 0 to 300). A worker run or a topic delivery
+- Requests that are already running get 10 seconds to finish. A worker run or a topic delivery
   already in progress also gets that time; no new ones start.
 - Requests still running after that are cancelled, and answer `503` with
   `Retry-After: 1`.
@@ -833,7 +832,10 @@ build links it from every page and publishes it at `/manifest.webmanifest`.
 The optional root `server/application.json` belongs only to Yon. The whole
 file is the `yon` namespace, so it has no root key.
 
-- `YON_PROFILE` selects an additional server profile.
+- `kyckr serve --profile <name>` also reads `server/application.<name>.json`
+  over the base file. `--profile a,b` reads both; later ones win. `kyckr test`
+  takes the same option, and without it reads `server/application.test.json`
+  when that file exists.
 - CLI endpoint arguments take precedence over file values.
 - Secrets are literal `YON_` assignments in the ignored `.env` file at the
   project root. Underscores map to nested paths.
@@ -859,9 +861,7 @@ These variables change how `kwyckr` and `kyckr` build and run a project.
 
 | Variable | What it changes |
 | --- | --- |
-| `TAC_HANDLER_COMPILE_SECONDS` | How long one Yon handler compile may run. Default 60, at most 900. `0` or a value that is not a whole number keeps the default. |
 | `TAC_BUILD_JOBS` | How many WebAssembly toolchains run at once. Default a third of the CPU cores, from 1 to 4. |
-| `TAC_SHUTDOWN_GRACE_SECONDS` | How long `serve`, `start` and `preview` let running requests finish after a shutdown signal. Default 10, at most 300. `0` cancels them at once, and a value that is not a whole number keeps the default. |
 | `TAC_ACCESS_LOG` | `1` or `true` writes one `{"event":"http.access","method","path","status","duration_ms","request_id"}` JSON line to standard error per request. The path has no query string. Off by default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `kyckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
@@ -875,6 +875,10 @@ These variables change how `kwyckr` and `kyckr` build and run a project.
 | `TAC_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
 | `TAC_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
 | `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --kw --k start` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `kyckr`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
+
+`kyckr` reads one machine setting from `~/.yckr/config.json`
+(`%USERPROFILE%\.yckr\config.json` on Windows): `handlers.compileSeconds`, how
+long one Yon handler compile may run. Default 60, at most 900.
 
 `yckr doctor` names the tools that a project still needs.
 

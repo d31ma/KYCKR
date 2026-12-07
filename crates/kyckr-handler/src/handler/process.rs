@@ -1775,7 +1775,7 @@ mod tests {
             let installed_in_ci = ["kotlinc", "php-cgi", "dart"].contains(&self.program);
             let required = [
                 cfg!(unix),
-                std::env::var_os("CI").is_some(),
+                crate::handler::test_requirements::TestRequirements::continuous_integration(),
                 installed_in_ci,
             ];
             assert!(

@@ -32,3 +32,5 @@ graphify-out/
 .vscode
 
 /runtimes/ruby-web/tachyon-ruby.wasm
+
+application.test.local.json

@@ -388,4 +388,6 @@ fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str, Failure> {
 }
 
 #[cfg(test)]
+mod test_requirements;
+#[cfg(test)]
 mod tests;

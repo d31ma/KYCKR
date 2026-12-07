@@ -1,8 +1,8 @@
 use crate::handler_command::HandlerCommand;
 use clap::Subcommand;
-use dyckr_cli::control::ControlTransport;
-use dyckr_cli::{CacheCommand, CommandWords};
 use std::path::PathBuf;
+use yckr_cli::control::ControlTransport;
+use yckr_cli::{CacheCommand, CommandWords};
 
 #[derive(Debug, Subcommand)]
 pub enum KyckrCommand {
@@ -40,6 +40,13 @@ pub enum KyckrCommand {
             long
         )]
         coverage: bool,
+        #[arg(
+            help = "Application profiles to apply, in order; later ones win. Without it, the test profile applies when server/application.test.json exists",
+            long,
+            value_delimiter = ',',
+            value_name = "NAME"
+        )]
+        profile: Vec<String>,
     },
     #[command(
         about = "Serve the project's Yon backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given",
@@ -63,5 +70,12 @@ pub enum KyckrCommand {
             value_name = "LINK"
         )]
         control: Option<ControlTransport>,
+        #[arg(
+            help = "Application profiles to apply, in order; later ones win (server/application.<profile>.json)",
+            long,
+            value_delimiter = ',',
+            value_name = "NAME"
+        )]
+        profile: Vec<String>,
     },
 }

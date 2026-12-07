@@ -134,8 +134,7 @@ How the server runs FYLO:
   FYLO process keeps running, because it never got the request.
 - When `kyckr` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
   Ctrl-Break, closing the console window, logoff or shutdown on Windows),
-  it first lets running requests finish
-  (`TAC_SHUTDOWN_GRACE_SECONDS`, default 10). Then it closes the input of
+  it first lets running requests finish (10 seconds). Then it closes the input of
   its FYLO process at once, even while a store call still runs, waits about
   2 seconds in all for the exit (after a store-call deadline it waits
   1 second), kills it only if it is still running, and writes
@@ -145,12 +144,11 @@ How the server runs FYLO:
   On Linux a `killed` line also names FYLO's process state at the kill
   (`"state":"D"` means it was stuck in a disk wait, where even a kill waits
   for the disk); elsewhere `state` is null. A platform that kills `kyckr` a fixed time after SIGTERM
-  (`docker stop` waits 10 seconds by default) needs
-  `TAC_SHUTDOWN_GRACE_SECONDS` below that time, so this step runs first.
+  (`docker stop` waits 10 seconds by default) needs a longer wait, such as
+  `docker stop --time 15`, so this step runs first.
   Known limits: Windows ends a process about 5 seconds after a console
   close, logoff or shutdown event, whatever it is doing, so with a request
-  still running the FYLO step may not be reached; set
-  `TAC_SHUTDOWN_GRACE_SECONDS` to 1 or 2 where that matters. Windows
+  still running the FYLO step may not be reached. Windows
   delivers logoff and shutdown events only to console processes that load
   no window libraries, and a hard end (`TerminateProcess`, Task Manager's
   End task, `taskkill /F`, SIGKILL) reaches no handler at all. In those

@@ -24,3 +24,4 @@ mod never_rule;
 mod process_tree;
 mod server_tests;
 mod store_timing;
+mod test_requirements;

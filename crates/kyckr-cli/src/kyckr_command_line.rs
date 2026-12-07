@@ -4,8 +4,8 @@ use crate::serve_command::ServeCommand;
 use crate::serve_options::ServeOptions;
 use crate::server_test_command::ServerTestCommand;
 use clap::{CommandFactory, Parser};
-use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kyckr::{EgressLaunch, Failure};
+use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -54,21 +54,25 @@ impl KyckrCommandLine {
             }
             KyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
             KyckrCommand::Doctor { project, json } => BackendDoctorCommand::execute(project, *json),
-            KyckrCommand::Test { project, coverage } => {
-                Box::pin(ServerTestCommand::execute(project, *coverage)).await
-            }
+            KyckrCommand::Test {
+                project,
+                coverage,
+                profile,
+            } => Box::pin(ServerTestCommand::execute(project, *coverage, profile)).await,
             KyckrCommand::Serve {
                 project,
                 production,
                 port,
                 key_file,
                 control,
+                profile,
             } => {
                 let options = ServeOptions {
                     production: *production,
                     port: *port,
                     key_file: key_file.clone(),
                     control: control.clone(),
+                    profiles: profile.clone(),
                 };
                 Box::pin(ServeCommand::execute(project, &options)).await
             }

@@ -348,7 +348,7 @@ impl DevServer {
             listener,
             application,
             &self.runtime,
-            ServerDrain::drain_grace(),
+            ServerDrain::drain_grace(None),
             shutdown,
         )
         .await;
@@ -968,23 +968,6 @@ mod tests {
             .shutdown_until(tokio::time::Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         assert!(runtime.tasks.is_empty());
-    }
-
-    #[test]
-    fn the_drain_grace_defaults_to_ten_seconds_and_stays_bounded() {
-        for (configured, seconds) in [
-            (None, 10),
-            (Some("soon"), 10),
-            (Some("0"), 0),
-            (Some(" 25 "), 25),
-            (Some("9999"), 300),
-        ] {
-            assert_eq!(
-                ServerDrain::drain_grace_from(configured),
-                Duration::from_secs(seconds),
-                "{configured:?}"
-            );
-        }
     }
 
     #[tokio::test]

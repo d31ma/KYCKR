@@ -13,6 +13,7 @@ mod serve_command;
 mod serve_options;
 mod server_test_command;
 mod server_test_runner;
+mod test_profiles;
 
 pub use backend_doctor_command::BackendDoctorCommand;
 pub use cli_http_method::CliHttpMethod;
