@@ -23,7 +23,7 @@ A developer cannot trust a manifest that is ignored without a word.
 ## Decision
 
 1. One table in the framework,
-   `crates/tachyon-core/src/native/target_support.json`, lists every framework
+   KWYCKR's `crates/kwyckr/src/native/target_support.json`, lists every framework
    member of `tac`, the standard manifest members that a native build reads,
    and each native-facing capability (window controls, each browser API,
    menus, the title bar, application lifetime, links, stored data, the
@@ -46,7 +46,7 @@ A developer cannot trust a manifest that is ignored without a word.
    before. Menus on iOS and Android and application lifetime services on Web,
    iOS and Android stay refused by their existing checks; the table records
    them.
-5. `ty bundle --explain-targets` prints the table for every target, or for the
+5. `yckr --kw bundle --explain-targets` prints the table for every target, or for the
    targets that `--target` names, and marks each member that the manifest
    declares. The website page "Settings and configuration" shows the same text
    in one tab per target. A test keeps those tab files equal to the table.

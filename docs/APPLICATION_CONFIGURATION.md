@@ -223,7 +223,7 @@ It prints nothing for a member that the manifest does not declare. Run
 `yckr --kw bundle --explain-targets` (optionally with `--target ios` or a comma list)
 to print the whole list for your project; each declared member is marked
 `(declared)`. The list is one table,
-`crates/tachyon-core/src/native/target_support.json` (ADR 0102), and the
+KWYCKR's `crates/kwyckr/src/native/target_support.json` (ADR 0102), and the
 website shows it as one tab per target.
 
 ### Signing a release package
@@ -239,30 +239,30 @@ is `tac.application.version`, which must then start with a digit.
 `yckr --kw bundle --target windows --release` builds a signed MSIX package,
 `dist/windows/<Name>/<Name>.msix`, next to the app folder it was packed from.
 Signing material is never part
-of `client/manifest.json`. `ty` reads it from environment variables of the
+of `client/manifest.json`. `kwyckr` reads it from environment variables of the
 build machine and from its keychain.
 
 Android:
 
 | Variable | Value |
 | --- | --- |
-| `TAC_ANDROID_KEYSTORE` | The keystore file (`.jks` or `.p12`). A relative path is read from the directory where `ty` runs. |
+| `TAC_ANDROID_KEYSTORE` | The keystore file (`.jks` or `.p12`). A relative path is read from the directory where `kwyckr` runs. |
 | `TAC_ANDROID_KEYSTORE_PASSWORD` | The keystore password. |
 | `TAC_ANDROID_KEYSTORE_ALIAS` | The alias of the upload key in the keystore. |
 | `TAC_ANDROID_KEYSTORE_KEY_PASSWORD` | Optional. The key's own password; the keystore password when it is not set. |
 
 A release build stops with `KY1605` before Gradle runs when one of the first
 three is missing or the keystore is not a file. The staged Gradle project reads
-the same variables, so it also signs a release built outside `ty`.
+the same variables, so it also signs a release built outside `kwyckr`.
 
 macOS:
 
 | Variable | Value |
 | --- | --- |
-| `TAC_APPLE_TEAM_ID` | The Apple Developer team ID, 10 capital letters and digits. `ty` signs with the keychain's Developer ID Application certificate for this team. |
+| `TAC_APPLE_TEAM_ID` | The Apple Developer team ID, 10 capital letters and digits. `kwyckr` signs with the keychain's Developer ID Application certificate for this team. |
 | `TAC_APPLE_NOTARY_PROFILE` | The name of a `notarytool` keychain profile, made once with `xcrun notarytool store-credentials`. |
 | `TAC_MACOS_SIGNING_IDENTITY` | Optional. The certificate to sign with, by name or SHA-1 hash, when the keychain holds more than one for the team. `-` signs ad hoc and skips notarization: the `.dmg` then opens only on the build Mac. |
-| `TAC_MACOS_PROVISIONING_PROFILE` | Optional. A Developer ID `.provisionprofile` file for `tac.application.id` with the Associated Domains capability. When `tac.application.links` lists `hosts`, `ty` embeds it and signs the app with an `applinks:` entry per host. A relative path is read from the directory where `ty` runs. It needs a Developer ID signature, not `-`. |
+| `TAC_MACOS_PROVISIONING_PROFILE` | Optional. A Developer ID `.provisionprofile` file for `tac.application.id` with the Associated Domains capability. When `tac.application.links` lists `hosts`, `kwyckr` embeds it and signs the app with an `applinks:` entry per host. A relative path is read from the directory where `kwyckr` runs. It needs a Developer ID signature, not `-`. |
 
 The app and its helpers are signed with the hardened runtime. Their
 entitlements come from the manifest: a `geolocation` grant in
@@ -274,12 +274,12 @@ certificate for the team, or several, or when the provisioning profile is not
 a file, belongs to another team, does not cover the app ID or lacks the
 Associated Domains capability.
 
-Linux packages are not signed by `ty`. Two optional variables shape them:
+Linux packages are not signed by `kwyckr`. Two optional variables shape them:
 
 | Variable | Value |
 | --- | --- |
 | `TAC_LINUX_MAINTAINER` | The `.deb` `Maintainer` field, such as `Ada Lovelace <ada@example.com>`. The app's name when not set. |
-| `TAC_APPIMAGE_RUNTIME` | A local AppImage type 2 runtime file. Without it, `ty` downloads the runtime it pins once into its runtime cache and checks its SHA-256. |
+| `TAC_APPIMAGE_RUNTIME` | A local AppImage type 2 runtime file. Without it, `kwyckr` downloads the runtime it pins once into its runtime cache and checks its SHA-256. |
 
 iOS builds for a physical iPhone or iPad with `--device` (a development or ad
 hoc profile; `dist/ios/<Name>.app` and `<Name>.ipa`) or for App Store Connect
@@ -288,14 +288,14 @@ on a Mac with Xcode and read `TAC_APPLE_TEAM_ID`, shared with macOS, and:
 
 | Variable | Value |
 | --- | --- |
-| `TAC_IOS_PROVISIONING_PROFILE` | The `.mobileprovision` file for `tac.application.id`. A relative path is read from the directory where `ty` runs. |
-| `TAC_IOS_SIGNING_IDENTITY` | Optional. A certificate name or SHA-1 from the keychain. Without it, `ty` signs with the one keychain certificate that the profile names. |
+| `TAC_IOS_PROVISIONING_PROFILE` | The `.mobileprovision` file for `tac.application.id`. A relative path is read from the directory where `kwyckr` runs. |
+| `TAC_IOS_SIGNING_IDENTITY` | Optional. A certificate name or SHA-1 from the keychain. Without it, `kwyckr` signs with the one keychain certificate that the profile names. |
 
 Both builds stop with `KY1605` before anything is built when a variable is
 missing or the profile is not a file, and before compiling when the profile
 belongs to another team, does not cover the app ID, or is the wrong kind for
 the build. A `--release` build also needs an opaque PNG or JPEG icon in
-`icons`, which `ty` scales to 1024x1024 for the asset catalog (`KY1601`
+`icons`, which `kwyckr` scales to 1024x1024 for the asset catalog (`KY1601`
 otherwise). When `tac.application.links` lists `hosts`, both builds sign them
 as associated domains, so the profile's app ID needs the Associated Domains
 capability (`KY1605` otherwise). Uploading the `.ipa` (with Transporter or
@@ -308,7 +308,7 @@ certificate store.
 
 | Variable | Value |
 | --- | --- |
-| `TAC_WINDOWS_CERTIFICATE` | The code-signing certificate as a `.pfx` file. A relative path is read from the directory where `ty` runs. |
+| `TAC_WINDOWS_CERTIFICATE` | The code-signing certificate as a `.pfx` file. A relative path is read from the directory where `kwyckr` runs. |
 | `TAC_WINDOWS_CERTIFICATE_PASSWORD` | Optional. The `.pfx` file's password. |
 | `TAC_WINDOWS_CERTIFICATE_THUMBPRINT` | Instead of a file: the SHA-1 thumbprint of a certificate in the current user's certificate store, such as one on a hardware token. |
 | `TAC_WINDOWS_CERTIFICATE_PUBLISHER` | The certificate's subject, exactly as the certificate states it, such as `CN=Contoso Ltd, O=Contoso Ltd, C=US`. It becomes the package publisher, which Windows requires to match the certificate. |
@@ -328,7 +328,7 @@ trusted on that machine (for example in `Cert:\LocalMachine\TrustedPeople`).
 
 `tac.application.links` declares the links that open a native app (ADR 0106).
 Verified web links also need the app's signing identity, which is never part
-of `client/manifest.json`. `ty` reads it from these environment variables:
+of `client/manifest.json`. `kwyckr` reads it from these environment variables:
 
 | Variable | Value |
 | --- | --- |
@@ -364,14 +364,14 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `server.host` | The address that `yckr --kw --k serve` and `yckr --kw --k start` bind. `127.0.0.1` unless set. `localhost` or a name under `.localhost`, such as `shop.localhost`, binds `127.0.0.1` and the ready line prints the name (ADR 0094). An address that is not loopback also needs `--allow-non-loopback`. `--host` overrides it. |
 | `server.hosts` | Extra `Host` names a loopback server answers, such as `["preview.example.com", "*.tunnel.example"]`: names without scheme, port or path. Localhost names, IP addresses and the `tac.origin` host are always answered; other names get `403` with `KY1366`. With `--allow-non-loopback`, the `Host` check runs only when this list is set (ADR 0094). |
 | `server.origins` | The app origins that may call Yon from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `KY2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. Other origins get no CORS headers, and the `Host` check still runs first. `yckr --kw init` and `yckr --kw add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
-| `server.proxies` | The reverse proxies whose forwarding headers count, as IP addresses or CIDR ranges such as `["10.0.0.0/8", "192.0.2.10"]`; a host name is refused. Empty by default, so `ty` removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from every other peer and writes the real client address. From a listed proxy it keeps them, appends its own hop and sets `X-Real-IP` to the nearest address that is not a listed proxy (ADR 0096). |
-| `server.environment` | The environment variables of `ty` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `ty`'s own variables (`TAC_*`, `TACHYON_*`, `YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `KY2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
+| `server.proxies` | The reverse proxies whose forwarding headers count, as IP addresses or CIDR ranges such as `["10.0.0.0/8", "192.0.2.10"]`; a host name is refused. Empty by default, so `kyckr` removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from every other peer and writes the real client address. From a listed proxy it keeps them, appends its own hop and sets `X-Real-IP` to the nearest address that is not a listed proxy (ADR 0096). |
+| `server.environment` | The environment variables of `kyckr` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `kyckr`'s own variables (`TAC_*`, `TACHYON_*`, `YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `KY2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
 | `server.workers` | `true` or `false`. `true` unless set. `false` stops `yckr --kw --k start` from running the scheduled workers under `server/workers` (`@Schedule` and `.tachyonrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
 | `server.port` | Port, 0 to 65535. `8080` unless set. 0 picks a free port. `--port` overrides it. |
 | `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
 | `datasource.url` | The database location, without credentials: `postgresql://db:5432/catalog`, `sqlite:///var/lib/catalog.db`, `sqlite::memory:`, or an absolute FYLO root. |
 | `datasource.timeout` | FYLO only: the store-time budget in milliseconds of one handler answer (only the time while its store calls run counts, not outbound HTTP or other work between them), a whole number from 1000 to 60000. Default 5000. The first page of a scroll keeps 30 seconds. Under `yckr --kw --k test`, each store call has its own deadline. |
-| `datasource.slowcall` | The time in milliseconds after which a store call of a Yon handler writes a `handler.storage_slow` line to the standard error of `ty`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
+| `datasource.slowcall` | The time in milliseconds after which a store call of a Yon handler writes a `handler.storage_slow` line to the standard error of `kyckr`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
 | `datasource.startup` | FYLO only: the extra time in milliseconds that start-up requests may take beyond `timeout`, per handler answer in all, a whole number from 1000 to 120000. Default 20000. After each start of a FYLO process, the first request for each collection or topic is a start-up request (ADR 0128, amendment 4). Keep `timeout` plus `startup` below the request limit of the platform, such as a Lambda function's timeout. |
 | `datasource.logcalls` | `true` writes a `handler.storage_call` line for every store call that is not slow. Default `false`. For debugging only. |
 | `datasource.username` | The database user. Usually it is `YON_DATASOURCE_USERNAME` in `.env`, next to `YON_DATASOURCE_PASSWORD`. Only `.env` may hold the password. SQLite and FYLO take neither. |
@@ -433,7 +433,7 @@ Parsing rules:
 
 ### Environment variables for handlers
 
-`ty` clears the environment of every handler process. A handler sees only the
+`kyckr` clears the environment of every handler process. A handler sees only the
 baseline and the names that `server.environment` lists, so configuration, not
 code, decides what a handler can read. Use it for cloud SDKs and tools that
 read their credentials from the environment:
@@ -449,7 +449,7 @@ read their credentials from the environment:
 With this list, `AWS_ACCESS_KEY_ID` and `HD_REGION` reach handlers in every
 Yon language as ordinary environment variables (`process.env`, `os.environ`,
 `os.Getenv`, `System.getenv` and so on). `OTHER_SECRET` does not. Values stay
-in the environment of `ty`: they are never written to the configuration, to
+in the environment of `kyckr`: they are never written to the configuration, to
 logs or to diagnostics. A refused entry names the entry, never a value.
 Settings that belong to the application itself, such as a database password,
 still go in `.env` as `YON_` names and reach handlers through the

@@ -9,7 +9,7 @@
 
 ## Context
 
-`ty bundle --target <native>` builds an app that a developer can run on the
+`yckr --kw bundle --target <native>` builds an app that a developer can run on the
 build machine or in a simulator or emulator. It is not a package that a store
 or a user can install from a trusted source. Before this decision, the
 Android build was always a debug APK: debuggable, signed with the Android
@@ -22,10 +22,10 @@ configuration, so the key can never be named there.
 
 ## Decision
 
-1. A release package is opt-in: `ty bundle --target <target> --release`.
+1. A release package is opt-in: `yckr --kw bundle --target <target> --release`.
    Without `--release`, builds stay what they were.
 2. Signing material comes only from environment variables or the platform
-   keychain, never from `client/manifest.json`. `ty` never writes a password
+   keychain, never from `client/manifest.json`. `kwyckr` never writes a password
    into a generated file or prints it.
 3. `--release` is refused when it cannot do what it says:
    - a target that has no release packaging yet stops the build with
@@ -34,19 +34,19 @@ configuration, so the key can never be named there.
      (`TY1001`);
    - a web-only build refuses `--release` (`TY1001`), because the web bundle
      is always a release build.
-4. **Android.** `ty bundle --target android --release` runs Gradle's
+4. **Android.** `yckr --kw bundle --target android --release` runs Gradle's
    `assembleRelease` and `bundleRelease` and publishes
    `<Name>/<Name>.apk` and `<Name>/<Name>.aab`, both signed with the upload
    key from these variables:
 
    | Variable | Value |
    | --- | --- |
-   | `TAC_ANDROID_KEYSTORE` | The keystore file (`.jks` or `.p12`). A relative path is read from the directory where `ty` runs. |
+   | `TAC_ANDROID_KEYSTORE` | The keystore file (`.jks` or `.p12`). A relative path is read from the directory where `kwyckr` runs. |
    | `TAC_ANDROID_KEYSTORE_PASSWORD` | The keystore password. |
    | `TAC_ANDROID_KEYSTORE_ALIAS` | The alias of the key in the keystore. |
    | `TAC_ANDROID_KEYSTORE_KEY_PASSWORD` | Optional. The key's own password; the keystore password when it is not set. |
 
-   - `ty` checks the first three before Gradle runs and stops with `TY1605`,
+   - `kwyckr` checks the first three before Gradle runs and stops with `TY1605`,
      naming every missing variable, or when the keystore is not a file.
    - The generated `app/build.gradle.kts` reads the same variables in its
      `release` signing config, so the staged project also builds a signed
@@ -65,7 +65,7 @@ Each item below is decided by its own ADR amendment when its packaging lands:
 - iOS: decided in the 2026-10-19 amendment below.
 - Linux: AppImage and `.deb` packages (decision D4). Decided in the
   2026-10-19 amendment below.
-- Universal macOS binaries: no longer pending. `ty bundle --target macos
+- Universal macOS binaries: no longer pending. `yckr --kw bundle --target macos
   --arch universal` builds an arm64 and an x86_64 app and joins the app and
   each Rust helper with `lipo` (ADR 0097 amendment of 2026-10-18), and a
   `--release` build signs that app (below). The 2026-10-24 amendment below
@@ -78,7 +78,7 @@ Each item below is decided by its own ADR amendment when its packaging lands:
 - A developer can build a Play-ready `.aab` and a signed APK from the same
   manifest, with no Android Studio step.
 - CI machines keep the keystore as a secret file and the passwords as secret
-  variables. `ty` inherits them like any other build tool.
+  variables. `kwyckr` inherits them like any other build tool.
 - The emulator gate (`scripts/android/native-test.mjs`) builds a release with
   a throwaway keystore, checks both signatures and runs the release APK.
 
@@ -88,7 +88,7 @@ Decision D2 (Samuel, 2026-10-19): macOS apps are distributed outside the Mac
 App Store as a Developer ID–signed, notarized disk image, on the project's
 Apple Developer team. A Mac App Store variant comes later and is not built.
 
-1. `ty bundle --target macos --release` builds the app as before, for the
+1. `yckr --kw bundle --target macos --release` builds the app as before, for the
    `--arch` choice (a universal app included), then:
    - signs each Rust helper in `Contents/MacOS`, then the app, with
      `codesign --force --options runtime --timestamp`, so every binary has
@@ -111,8 +111,8 @@ Apple Developer team. A Mac App Store variant comes later and is not built.
 
    | Variable | Value |
    | --- | --- |
-   | `TAC_APPLE_TEAM_ID` | The team ID (10 capital letters and digits). `ty` picks the keychain's one valid "Developer ID Application: … (team ID)" certificate from `security find-identity -v -p codesigning`. |
-   | `TAC_APPLE_NOTARY_PROFILE` | A `notarytool` keychain profile (`xcrun notarytool store-credentials`), so no Apple ID password or API key reaches `ty`. |
+   | `TAC_APPLE_TEAM_ID` | The team ID (10 capital letters and digits). `kwyckr` picks the keychain's one valid "Developer ID Application: … (team ID)" certificate from `security find-identity -v -p codesigning`. |
+   | `TAC_APPLE_NOTARY_PROFILE` | A `notarytool` keychain profile (`xcrun notarytool store-credentials`), so no Apple ID password or API key reaches `kwyckr`. |
    | `TAC_MACOS_SIGNING_IDENTITY` | Optional. A certificate name or SHA-1 hash, for a keychain with several certificates for the team. `-` signs ad hoc. |
 
    `TAC_APPLE_TEAM_ID` and `TAC_APPLE_NOTARY_PROFILE` are shared with the iOS
@@ -133,7 +133,7 @@ Apple Developer team. A Mac App Store variant comes later and is not built.
 Consequences: the macOS row of the support table's "release packaging"
 entry says `honored`, since a Developer ID release was notarized, stapled and
 accepted by Gatekeeper on a Mac on 2026-10-19;
-`crates/tachyon-cli/tests/it/macos_release_cli.rs` holds the macOS tests, the
+KWYCKR's `crates/kwyckr-cli/tests/it/macos_release_cli.rs` holds the macOS tests, the
 Developer ID one ignored unless the team's certificate and profile are
 present.
 
@@ -141,7 +141,7 @@ present.
 
 Samuel chose AppImage and `.deb` for Linux (decision D4); Flatpak comes later.
 
-1. `ty bundle --target linux --release` builds the app folder as before, then
+1. `yckr --kw bundle --target linux --release` builds the app folder as before, then
    writes two packages next to it in `dist/linux/`:
    - `<Name>-<version>-<build>-<machine>.AppImage`, for example
      `Catalog-1.4.0-12-x86_64.AppImage`;
@@ -174,7 +174,7 @@ Samuel chose AppImage and `.deb` for Linux (decision D4); Flatpak comes later.
    command, compressed by `mksquashfs` (zstd) and joined to the AppImage
    type 2 runtime. Tachyon pins the runtime of release `20251108` by SHA-256
    for x86_64 and aarch64, downloads it once into the runtime cache
-   (`ty cache clean` removes it), and checks the pin each time.
+   (`yckr --kw cache clean` removes it), and checks the pin each time.
    `TAC_APPIMAGE_RUNTIME` names a local runtime file instead, for offline
    build machines.
 5. Both packages use the system's GTK 4 and WebKitGTK 6. The AppImage does
@@ -182,7 +182,7 @@ Samuel chose AppImage and `.deb` for Linux (decision D4); Flatpak comes later.
    fixed when it was built, so a bundled copy needs a patched build. A
    self-contained Linux package comes with Flatpak, whose GNOME runtime
    holds WebKitGTK.
-6. Signing: `ty` does not sign Linux packages. A `.deb` is trusted through
+6. Signing: `kwyckr` does not sign Linux packages. A `.deb` is trusted through
    the signed `Release` file of the apt repository that serves it, and an
    AppImage signature is optional in its format.
    `TAC_LINUX_MAINTAINER` (for example `Ada Lovelace <ada@example.com>`)
@@ -209,7 +209,7 @@ the eleven Linux host tests, but not these package tests: the three
 Decision D3 chose MSIX over a classic installer, because a package gives the
 app an identity, which toast notifications and protocol activation need.
 
-1. `ty bundle --target windows --release` builds the app folder as before,
+1. `yckr --kw bundle --target windows --release` builds the app folder as before,
    adds `AppxManifest.xml` and `Assets\` to it, packs it with
    `makeappx pack /h SHA256` and signs the package with
    `signtool sign /fd SHA256`. It publishes `<Name>/<Name>.msix` inside the app
@@ -219,13 +219,13 @@ app an identity, which toast notifications and protocol activation need.
 
    | Variable | Value |
    | --- | --- |
-   | `TAC_WINDOWS_CERTIFICATE` | A `.pfx` file. A relative path is read from the directory where `ty` runs. |
+   | `TAC_WINDOWS_CERTIFICATE` | A `.pfx` file. A relative path is read from the directory where `kwyckr` runs. |
    | `TAC_WINDOWS_CERTIFICATE_PASSWORD` | Optional. The `.pfx` password. |
    | `TAC_WINDOWS_CERTIFICATE_THUMBPRINT` | Instead of a file: the SHA-1 thumbprint of a certificate in the user's store (`signtool /sha1`), which is how hardware-token certificates are used. |
    | `TAC_WINDOWS_CERTIFICATE_PUBLISHER` | The certificate's subject. MSIX requires the package publisher to equal it. |
    | `TAC_WINDOWS_CERTIFICATE_TIMESTAMP_URL` | Optional. A timestamp server (`signtool /tr ... /td SHA256`). |
 
-   `ty` checks them before the host is compiled and stops with `TY1605` when
+   `kwyckr` checks them before the host is compiled and stops with `TY1605` when
    the publisher has no `CN=` part, when neither or both of the file and the
    thumbprint are set, when the file is missing, when the thumbprint is not 40
    hexadecimal digits, or when the timestamp URL is not `http(s)`. The
@@ -240,7 +240,7 @@ app an identity, which toast notifications and protocol activation need.
 4. The package declares one full-trust desktop application (`runFullTrust`)
    on Windows 10 1809 (10.0.17763.0) or later. Its tile and store images are
    copies of the smallest PNG manifest icon that covers each size (44, 50 and
-   150 pixels) or of the largest PNG icon. `ty` does not resize images; with
+   150 pixels) or of the largest PNG icon. `kwyckr` does not resize images; with
    no PNG icon the tiles are plain squares in `theme_color`, or gray.
 5. A packaged app's install folder is read-only, so WebView2 cannot keep its
    data beside the executable there. When the host has package identity
@@ -285,7 +285,7 @@ app an identity, which toast notifications and protocol activation need.
 Decision D2 ships iOS through App Store Connect (TestFlight, then the App
 Store) on the developer's own Apple Developer team.
 
-1. **Where the app runs.** `ty bundle --target ios` still builds a simulator
+1. **Where the app runs.** `yckr --kw bundle --target ios` still builds a simulator
    app. `--device` builds an arm64 `iphoneos` app for a registered iPhone or
    iPad, and `--release` builds one for App Store Connect. Both publish
    `<Name>.app` and `<Name>.ipa` in `dist/ios/`, and the artifact manifest
@@ -296,10 +296,10 @@ Store) on the developer's own Apple Developer team.
    | Variable | Value |
    | --- | --- |
    | `TAC_APPLE_TEAM_ID` | The Apple Developer team ID. |
-   | `TAC_IOS_PROVISIONING_PROFILE` | The `.mobileprovision` file. A relative path is read from the directory where `ty` runs. |
+   | `TAC_IOS_PROVISIONING_PROFILE` | The `.mobileprovision` file. A relative path is read from the directory where `kwyckr` runs. |
    | `TAC_IOS_SIGNING_IDENTITY` | Optional. A keychain certificate name or SHA-1. |
 
-   - Before the web build, `ty` stops with `TY1605` when a variable is missing,
+   - Before the web build, `kwyckr` stops with `TY1605` when a variable is missing,
      the team ID is not 10 capital letters and digits, or the profile is not a
      file.
    - Before compiling, it decodes the profile (`security cms -D`) and stops
@@ -442,7 +442,7 @@ PKG7 (decision D11 of the iteration 2 plan).
 
 In an x86_64 Linux cloud container (SDK platform 35, build-tools 35.0.0, NDK
 r30 30.0.16248370, Gradle 8.14.3, AGP 8.7.3, OpenJDK 21) the Rust and Kotlin
-probe app of `scripts/android/rust-services-test.mjs` was built with `ty`
+probe app of `scripts/android/rust-services-test.mjs` was built with the former single binary
 (SUPPORT_TIERS.md, "R8, ABIs and offline Gradle"). `--arch arm64` packaged
 one library; a signed `--release` was verified with `apksigner` and its
 `classes.dex` kept the bridge, Rust and Kotlin classes with their names; a
@@ -475,7 +475,7 @@ On an Apple M4 Mac with macOS 26.6.2 and Xcode 27.1 (develop `4c052177`),
 passed. It first failed with `TY1605` because the `x86_64-apple-darwin`
 standard library was missing; the message named
 `rustup target add x86_64-apple-darwin`, and the test passed after that
-command. `ty bundle --target macos --arch universal` of the same project
+command. `yckr --kw bundle --target macos --arch universal` of the same project
 gave `lipo -archs` `x86_64 arm64` for the app and its helper, and
 `codesign --verify --strict` passed. The x86_64 slice, started with
 `arch -x86_64`, ran under Rosetta: its page called the linked Rust service,
@@ -488,7 +488,7 @@ run on an Intel Mac, and a universal `--release` build.
 This amendment answers the "universal `--release` build" in the RM1
 amendment above, which stays as the history of this decision.
 `scripts/native/macos-release-test.mjs` ran on the same Mac (macOS 26.6.2,
-Xcode 27.1, branch `0f082432`). `ty bundle --target macos --arch universal
+Xcode 27.1, branch `0f082432`). `yckr --kw bundle --target macos --arch universal
 --release` of a C# page service with `tac.dotnet.aot` signed both slices
 with the Developer ID Application identity of team `JAU9V4WH99`, with the
 hardened runtime and a secure timestamp. The `.dmg` was notarized through the

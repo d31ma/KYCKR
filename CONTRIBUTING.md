@@ -78,10 +78,13 @@ finds the REST routes of annotated controllers in `server/controllers/`.
 Tachyon no longer reads `server/routes/` or `yon.*` files, and a `yon.html`
 file is invalid.
 
+These are frontend commands. The frontend binary, `kwyckr`, is built from
+the KWYCKR repo. Run them through the `yckr` launcher:
+
 ```text
-cargo run --locked --bin ty -- init hello --name "Hello"
-cargo run --locked --bin ty -- bundle hello
-cargo run --locked --bin ty -- preview hello
+yckr --kw init hello --name "Hello"
+yckr --kw bundle hello
+yckr --kw preview hello
 ```
 
 The `phase1_cli` behavior test starts this same compiled executable and a real
@@ -89,11 +92,11 @@ TCP server. The test must work the same on every platform.
 
 ## Phase 2 Handler CLI
 
-Use the compiled binary to call a JavaScript or Python Yon handler that `ty`
+Use the compiled binary to call a JavaScript or Python Yon handler that `kyckr`
 has found:
 
 ```text
-cargo run --locked --bin ty -- handler invoke \
+cargo run --locked -p kyckr-cli --bin kyckr -- handler invoke \
   server/controllers/ProductsController.js \
   --project . \
   --route /products \
@@ -101,7 +104,7 @@ cargo run --locked --bin ty -- handler invoke \
 ```
 
 The `handler_process` corpus runs both embedded language adapters against real
-child processes. The `phase2_cli` corpus runs the real `ty` executable. It
+child processes. The `phase2_cli` corpus runs the real `kyckr` executable. It
 includes paths with spaces and Unicode. Read `docs/PHASE_2_SPEC.md` before you
 change any of these:
 
@@ -125,11 +128,10 @@ Read `docs/PHASE_3_SPEC.md` before you change any of these:
 
 Yon supports REST only (ADR 0016). Route Manifest v1 keeps only its required
 empty context shape, so that the wire format stays compatible. The
-`phase3_cli` corpus runs the compiled `ty` binary. After you build it, run the
-real-browser contract:
+`phase3_cli` corpus runs the compiled `kwyckr` binary, which is built from
+the KWYCKR repo. After you build it, run the real-browser contract:
 
 ```text
-cargo build --locked --bin ty
 bun run test:phase3-browser
 ```
 
@@ -137,11 +139,11 @@ bun run test:phase3-browser
 
 Read `docs/PHASE_4_SPEC.md` before you change Native UI adapters,
 state/actions, accessibility, lifecycle, WebSurface containment, manifests or
-packaging.
+packaging. The native compiler is part of the frontend binary, `kwyckr`,
+which is built from the KWYCKR repo.
 
 ```text
-cargo build --locked --bin ty
-cargo run --locked --bin ty -- bundle <project> --target macos
+yckr --kw bundle <project> --target macos
 bun run test:phase4-macos
 ```
 
@@ -172,7 +174,7 @@ the whole workspace:
 
 ```text
 cargo llvm-cov --workspace --all-features --locked \
-  --ignore-filename-regex 'crates/tachyon-core/src/native/(compiler|macos)\.rs' \
+  --ignore-filename-regex 'crates/kwyckr/src/native/(compiler|macos)\.rs' \
   --fail-under-lines 80 --fail-under-functions 80 --fail-under-regions 80
 ```
 
@@ -183,7 +185,7 @@ required native application gates cover them instead. The CLI, the other
 platform code, the compiler, the server and the fuzz-only interface stay in
 the measurement. ADR 0012 explains why this honest whole-workspace baseline
 replaced the earlier 90% measurement, which was per phase and did not depend
-on the target. The `tachyon-contracts` tests check every canonical schema
+on the target. YCKR's `yckr-contracts` tests check every canonical schema
 against its meta-schema. They also check that each schema accepts its
 positive fixture and rejects its negative fixture.
 

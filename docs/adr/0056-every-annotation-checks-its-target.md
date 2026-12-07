@@ -24,7 +24,7 @@ accepted, and `@Order` without `@OnEvent` was accepted in some languages.
 
 ## Decision
 
-- One rule table, `crates/tachyon-core/src/annotation_rules.rs`, has one rule
+- One rule table, YCKR's `crates/yckr-source/src/annotation_rules.rs`, has one rule
   for every annotation name in the registry. A rule says:
   - where the annotation goes: a class, a method, a field or a parameter;
   - whether it takes arguments: none, optional or required;
@@ -75,7 +75,7 @@ accepted, and `@Order` without `@OnEvent` was accepted in some languages.
 - `NeedsAll` takes no arguments, like Lombok's `@RequiredArgsConstructor`:
   every declared field can be filled. A field list is refused with "NeedsAll
   takes no field list; every field can be filled", and
-  `ty migrate fix --write` removes it. Empty parentheses (`@NeedsAll()`,
+  `yckr --kw migrate fix --write` removes it. Empty parentheses (`@NeedsAll()`,
   `#[NeedsAll()]`) stay accepted, because they are the common spelling in
   every language. A class with `NeedsAll` declares no constructor
   (`constructor`, `__init__`, `__construct`, `initialize`, `init`, `fn new`,
@@ -99,7 +99,7 @@ accepted, and `@Order` without `@OnEvent` was accepted in some languages.
   injection read, and the markers keep their snake_case names and their
   Spring meaning. Class and method markers stay decorators, which Python
   accepts. The table refuses the old decorator form on a field or a parameter
-  and shows the new one; `ty migrate fix --write` converts it and adds
+  and shows the new one; `yckr --kw migrate fix --write` converts it and adds
   `from typing import Annotated`. The website checks every published Python
   file with `python3 -m py_compile`.
 

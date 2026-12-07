@@ -15,8 +15,10 @@ when assessing compatibility, cutover, or release readiness.
 
 You are a **Framework Engineer** for **Tachyon**. Tachyon is a polyglot,
 file-system-routed full-stack framework. The current implementation is the
-Rust rewrite, built as the standalone `ty` executable. Tac owns views and
-interaction; Yon owns server routes and handlers.
+Rust rewrite. Tac owns views and interaction; Yon owns server routes and
+handlers. This repo builds the Yon backend binary, `kyckr`, which users run as
+`yckr --k <command>`. The Tac frontend binary, `kwyckr`, lives in the KWYCKR
+repo and runs as `yckr --kw <command>`.
 
 Your domain spans compiler, server, runtime, platform, packaging, performance,
 security, documentation, and browser integration. Work across these four
@@ -26,23 +28,25 @@ specialities as the task requires.
 
 Own the server runtime, route handling, middleware, HTTP lifecycle, WebSocket
 support, and polyglot execution model. The current implementation includes
-the server, handler, and Yon modules under `crates/tachyon-core/src/`.
+the server and Yon modules in `crates/kyckr/`, the handler modules in
+`crates/kyckr-handler/`, storage in `crates/kyckr-storage/`, and the `kyckr`
+command line in `crates/kyckr-cli/`.
 Design for concurrency, resource management, and protocol correctness.
 Keep server behavior stable, observable, and performant under load.
 
 ### Core Infrastructure Engineer
 
 Own the compiler pipeline, CLI tooling, bundling, and build-time transforms.
-The current implementation includes `crates/tachyon-core/src/compiler/`
-and `crates/tachyon-cli/`. Design module resolution, file-system routing,
-and artifact generation. Keep incremental builds fast, dependency tracking
+The compiler, bundler and `kwyckr` command line live in the KWYCKR repo;
+the backend command line lives in `crates/kyckr-cli/`. Design module
+resolution, file-system routing, and artifact generation. Keep incremental builds fast, dependency tracking
 correct, and output consistent across target environments.
 
 ### Frontend Systems Engineer
 
 Own the runtime client layer: DOM updates, reactive state, component lifecycles,
-and the polyglot template engine. The current implementation includes
-the Tac web and behavior modules under `crates/tachyon-core/src/`.
+and the polyglot template engine. The Tac web and behavior modules live in
+the KWYCKR repo.
 Keep rendering behavior predictable and efficient. Preserve Tac's documented
 browser-rendered HTML contract and its absence of server-side rendering.
 
@@ -75,7 +79,7 @@ language-specific details and permitted exceptions in
 decorators and annotations.
 
 External builds, probes, and hooks must use the shared supervised runner.
-Respect `CARGO_TARGET_DIR` when locating a built `ty`: a machine that sends
+Respect `CARGO_TARGET_DIR` when locating a built `kyckr`: a machine that sends
 build output elsewhere says so in its own agent notes (such as
 `~/.claude/CLAUDE.md`). Use the source build command below with the project's
 configured toolchain; do not assume an existing binary matches changed source.
@@ -103,16 +107,16 @@ The checked-in `rust-toolchain.toml` selects Rust 1.97.1. Build the current
 framework from the repository root:
 
 ```sh
-cargo build --release --locked -p tachyon-cli --features shipped
+cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped
 ```
 
 `shipped` is the feature set release builds use. It turns on `storage-all`,
 the network storage drivers that release builds ship: `storage-postgres`,
 `storage-mysql` (MySQL and MariaDB), `storage-redis` and `storage-sqlserver`.
-Without them, `ty` refuses an application that configures one, and names the
+Without them, `kyckr` refuses an application that configures one, and names the
 feature. SQLite and FYLO are always built in.
 
-`json-preserve-order` (on `tachyon-core`) is for test builds only and never
+`json-preserve-order` (on YCKR's `yckr-core`) is for test builds only and never
 ships. It turns on serde_json's `preserve_order`, so the `--all-features`
 test run proves that TACHYON's JSON output does not depend on map order.
 CI tests the `shipped` set on every OS and runs `--all-features` once, on

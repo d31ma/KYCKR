@@ -48,8 +48,8 @@ read. These rules apply to all languages in the repository.
   - JSDoc type tags such as `@param`, `@type`, `@returns`, and `@typedef`;
   - `@ts-` and eslint directives;
   - shebangs and license headers;
-  - the clap `///` docs on the CLI types, because they are the `ty --help`
-    output;
+  - the clap `///` docs on the CLI types, because they are the `kyckr --help`
+    and `kwyckr --help` output;
   - compiler splice markers such as `//__BEHAVIOR_BODY__`.
 
 ### File-Level Variables
@@ -125,7 +125,7 @@ authored-source rules, not restrictions on compiler-generated composition
   values that are not redacted.
 - Avoid feature flags that create unsupported combinations. Every supported
   combination must compile and pass tests in CI.
-- The `fuzzing` feature of `tachyon-core` exposes crate-private parsers and
+- The `fuzzing` feature of `kyckr` exposes crate-private parsers and
   decoders to the fuzz targets. Only the fuzz crate enables it. Never enable
   it in a released artifact.
 

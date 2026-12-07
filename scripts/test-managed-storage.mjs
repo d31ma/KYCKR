@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { withServer } from './release/server-probe.mjs'
+import { BackendKeyFile } from './release/backend-key-file.mjs'
 
 class ManagedStorageTest {
   static root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -50,21 +51,21 @@ function command(program, args, options = {}) {
 
 async function buildTests() {
   if (process.env.TAC_STORAGE_TEST_BINARY) return resolve(process.env.TAC_STORAGE_TEST_BINARY)
-  console.log('Building the core test executable once...')
-  const output = command('cargo', ['test', '-p', 'tachyon-core', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
+  console.log('Building the storage test executable once...')
+  const output = command('cargo', ['test', '-p', 'kyckr-storage', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
-  const executable = artifacts.find(item => item?.reason === 'compiler-artifact' && item.target?.name === 'tachyon_core' && item.profile?.test && item.executable)?.executable
-  if (!executable) throw new Error('Cargo did not report the core test executable.')
+  const executable = artifacts.find(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr_storage' && item.profile?.test && item.executable)?.executable
+  if (!executable) throw new Error('Cargo did not report the storage test executable.')
   return executable
 }
 
-async function buildCli() {
-  if (process.env.TAC_BIN) return resolve(process.env.TAC_BIN)
-  console.log('Building the CLI once for the FYLO server phase...')
-  const output = command('cargo', ['build', '-p', 'tachyon-cli', '--features', 'storage-all', '--locked', '--message-format=json'], { timeout: 1_200_000 })
+async function buildBackend() {
+  if (process.env.KYCKR_BIN) return resolve(process.env.KYCKR_BIN)
+  console.log('Building the backend once for the FYLO server phase...')
+  const output = command('cargo', ['build', '-p', 'kyckr-cli', '--bin', 'kyckr', '--features', 'storage-all', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
-  const executable = artifacts.findLast(item => item?.reason === 'compiler-artifact' && item.target?.name === 'ty' && item.executable)?.executable
-  if (!executable) throw new Error('Cargo did not report the ty executable.')
+  const executable = artifacts.findLast(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr' && item.executable)?.executable
+  if (!executable) throw new Error('Cargo did not report the kyckr executable.')
   return executable
 }
 
@@ -80,7 +81,7 @@ async function writeFyloProject(project, fyloRoot) {
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, contents)
   }
-  await write('server/application.json', JSON.stringify({ datasource: { driver: 'fylo', url: `/${fyloRoot.replaceAll('\\', '/').replace(/^\/+/, '')}` } }))
+  await write('server/application.json', JSON.stringify({ datasource: { driver: 'byckr', url: `/${fyloRoot.replaceAll('\\', '/').replace(/^\/+/, '')}` } }))
   await write('server/controllers/ProductsController.js', `@RequestRoute("/products")
 @Public
 @NeedsAll()
@@ -127,9 +128,10 @@ async function fylo() {
   ]
   const project = join(ManagedStorageTest.scratch, 'fylo-app')
   await writeFyloProject(project, fyloRoot)
-  const cli = await buildCli()
-  await withServer(cli, ['preview', project, '--host', '127.0.0.1', '--port', '0'], async request => {
-    const response = await request('/products')
+  const backend = await buildBackend()
+  const key = await BackendKeyFile.write(ManagedStorageTest.scratch)
+  await withServer(backend, ['serve', project, '--key-file', key.path], async request => {
+    const response = await request('/products', { headers: BackendKeyFile.headers(key.secret) })
     assert.equal(response.status, 200, 'the FYLO-backed route answers')
     const products = await response.json()
     assert.deepEqual(

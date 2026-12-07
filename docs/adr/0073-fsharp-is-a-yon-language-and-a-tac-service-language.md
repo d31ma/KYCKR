@@ -81,7 +81,7 @@ C# work.
 - A test unit is a `server/tests/<Name>Test.fs` type with `[<Test(typeof<
   Setup>)>]`. Each member whose name starts with `test` is a case and returns
   `unit`. The generated driver creates the type for each case and reports it
-  to `ty test`.
+  to `yckr --k test`.
 
 ### Tac
 
@@ -97,8 +97,9 @@ C# work.
   its end.
 - Client test units compile the service and the test for .NET on the build
   machine.
-- `ty doctor` reports the .NET SDK for F# handlers, and the .NET WebAssembly
-  workload for F# services. `ty init` offers F# for both realms.
+- `yckr --k doctor` reports the .NET SDK for F# handlers, and `yckr --kw doctor`
+  the .NET WebAssembly workload for F# services. `yckr --kw init` offers F#
+  for both realms.
 
 ### Behavior annotations (added 2026-09-29)
 
@@ -323,7 +324,7 @@ F# never ignores an annotation.
 ## Amendment (2026-10-18): caching, policies, stores and page state have runtime proof
 
 - An F# Tac test unit, run on host .NET by
-  `crates/tachyon-core/tests/it/tac_fsharp_behaviors.rs`, composes
+  KWYCKR's integration test `tac_fsharp_behaviors.rs`, composes
   `client/setups`, `client/entities`, `client/stores` and `client/services`
   and runs `Cached` with `UpdateCache` and `ClearCache`, `CacheKey`,
   `Retry` (success after failed attempts, and the error after
@@ -370,7 +371,7 @@ F# never ignores an annotation.
   page build does. So `Behaviors.values(typeof<SomeModel>, ...)` binds a
   `client/models` type with `[<Setting>]` fields in a test unit too. Before,
   it failed with `configuration-properties`.
-- `crates/tachyon-core/tests/it/tac_fsharp_context.rs` proves the whole
+- KWYCKR's integration test `tac_fsharp_context.rs` proves the whole
   context of a Tac F# unit: `[<UseProfiles>]`, `[<TestSettings>]`,
   `[<FreshStart>]` and a `[<ValueSource>]` case against a TestSetup with
   `[<WhenProfile>]` and `[<WhenSetting>]`; a client Setup with
@@ -398,12 +399,12 @@ F# never ignores an annotation.
   error. This applies to every F# role with abstract members (clients,
   stores, converters).
 - The test `an_fsharp_http_client_sends_every_verb_and_request_part_through_its_test_adapter`
-  (`crates/tachyon-core/tests/it/tac_fsharp_http.rs`) proves it on host
+  (KWYCKR's integration test `tac_fsharp_http.rs`) proves it on host
   .NET: a service with `[<Needs>]` calls one client member per verb, and a
   TestSetup adapter answers with the method, path, query, headers and body
   it received. A GET and a DELETE send no body, and the curried PUT member
   is called curried. `an_fsharp_page_service_calls_a_curried_and_a_tupled_http_client_member`
-  (`crates/tachyon-core/src/tac_web/fsharp_http_client_tests.rs`) shows the
+  (KWYCKR's `crates/kwyckr/src/tac_web/fsharp_http_client_tests.rs`) shows the
   curried and tupled members on the .NET page build, driven in node.
 
 ## Amendment (2026-10-18): the rule table checks F# Tac code

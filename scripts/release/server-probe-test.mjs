@@ -30,6 +30,7 @@ class ServerProbeControls {
   static async main() {
     console.log(`retained server fixtures: ${ProcessControls.root}`)
     await ProcessControls.check('healthy request and return value', () => ServerProbeControls.control('server', async request => (await request('/')).text(), async promise => assert.equal(await promise, 'healthy response')))
+    await ProcessControls.check('kyckr ready line on stderr is read', () => ServerProbeControls.control('server-stderr', async request => (await request('/')).text(), async promise => assert.equal(await promise, 'healthy response')))
     await ProcessControls.check('probe exception keeps original error', () => ServerProbeControls.control('server', async () => { throw new Error('probe assertion failed') }, promise => assert.rejects(promise, /probe assertion failed/)))
     await ProcessControls.check('setup failure includes exit and log', () => ServerProbeControls.control('not-ready-exit', async () => true, promise => assert.rejects(promise, /before readiness \(7\):[\s\S]*before readiness/)))
     await ProcessControls.check('returned probe cleans children and grandchildren', () => ServerProbeControls.control('server-family', async () => 42, async promise => assert.equal(await promise, 42)))

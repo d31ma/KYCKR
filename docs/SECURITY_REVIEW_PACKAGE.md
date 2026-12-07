@@ -22,7 +22,7 @@ Qualification includes these tests:
 Review these:
 
 - the Rust implementation under `crates/`;
-- the generated native hosts under `crates/tachyon-core/src/native/`.
+- the generated native hosts under KWYCKR's `crates/kwyckr/src/native/`.
 
 The public contracts live in YCKR's `api/`
 (https://github.com/d31ma/YCKR/tree/develop/api). They are outside this

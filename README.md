@@ -12,7 +12,8 @@ write standard HTML. Depending on the target, Tachyon then does this:
 Target-native services give access to each platform's own SDKs.
 
 `Tac` is the view and interaction layer. `Yon` is the server route and handler
-layer. Both use the standalone `ty` executable.
+layer. Users run both through the `yckr` launcher: `yckr --kw` runs Tac (the
+`kwyckr` binary) and `yckr --k` runs Yon (the `kyckr` binary).
 
 > [!IMPORTANT]
 > This branch contains the Rust rewrite, written from scratch. Engineering
@@ -64,64 +65,28 @@ layer. Both use the standalone `ty` executable.
 
 ### Install a release
 
-On macOS or Linux (x64 or arm64), run:
+KYCKR does not ship an installer. Users get `kyckr` through the `yckr`
+launcher, which YCKR's `install.sh` (macOS and Linux) and `install.ps1`
+(Windows) install. The launcher reads the `kyckr` version from the
+`--k-version` flag or from the project's `yckr.lock`. When that version is
+not in its cache, it downloads `kyckr` from the KYCKR release and checks its
+SHA-256 before it runs it.
 
-```sh
-curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
-```
-
-On Windows (x64 or arm64), run this in PowerShell:
-
-```powershell
-$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'
-irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex
-```
-
-Each installer does these steps:
-
-1. It downloads the `ty` binary for your system from the release that
-   `TAC_BASE_URL` names.
-2. It checks the binary against the release's `SHA256SUMS` file. If the
-   checksum is missing or wrong, it stops and installs nothing.
-3. It installs `ty` and replaces an older `ty` safely:
-   - macOS and Linux: into `/usr/local/bin` if you can write there, otherwise
-     into `~/.local/bin`. If that folder is not on your `PATH`, the installer
-     tells you the line to add.
-   - Windows: into `%LOCALAPPDATA%\Tachyon`, which it adds to your user
-     `PATH`. Open a new terminal afterwards.
-
-Two environment variables change the defaults:
-
-| Variable | What it changes |
-|---|---|
-| `TAC_INSTALL_DIR` | The folder that receives `ty`. |
-| `TAC_BASE_URL` | Where the installer downloads the binary and `SHA256SUMS` from. |
+Each KYCKR release also has one `kyckr-<platform>` file for each system, for
+example `kyckr-macos-arm64` or `kyckr-windows-x64.exe`, and a `SHA256SUMS`
+file. To use a release file directly, download the file for your system and
+check it against `SHA256SUMS` before you run it.
 
 ### Install a specific release, or roll back
 
-To install one release instead of the latest, point `TAC_BASE_URL` at that
-release's download folder. Set it on `sh`, not on `curl`, and leave off the
-trailing slash. For example, to install 26.46.02:
+To use one particular release, name its version in the project's
+`yckr.lock` or with `--k-version`. To roll back, name the older version.
 
-```sh
-curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
-```
-
-```powershell
-$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'
-irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex
-```
-
-The installer checks the binary against that release's `SHA256SUMS`, and
-replaces the installed `ty`.
-
-Rolling back `ty` alone is not enough after a project was migrated. An older
-`ty` does not read the new layout: 26.36.01 ignores `server/controllers/`,
+Rolling back the binary alone is not enough after a project was migrated. An
+older release does not read the new layout: 26.36.01 ignores `server/controllers/`,
 for example, and serves the page instead of the controller, without an
 error. Restore the project's sources from before `yckr --kw migrate fix --write`
-together with the older `ty`. See
+together with the older release. See
 [Architecture and contribution](#architecture-and-contribution) for the
 rest of a coordinated restore.
 
@@ -132,13 +97,20 @@ previous release this way.
 
 ### Build from source
 
-The rewrite also builds from source with stable Rust 1.97.1:
+The rewrite also builds from source with stable Rust 1.97.1. This repo
+builds the backend binary, `kyckr`:
 
 ```sh
-cargo build --release --locked -p tachyon-cli --features shipped
-./target/release/ty init hello --name "Hello"
+cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped
+```
+
+The frontend binary, `kwyckr`, is built from the KWYCKR repo. Then create an
+app and preview it:
+
+```sh
+yckr --kw init hello --name "Hello"
 cd hello
-../target/release/ty preview
+yckr --kw preview
 ```
 
 `yckr --kw preview` is the development server. It builds the app, watches the
@@ -168,14 +140,16 @@ The WebAssembly languages build in parallel: `TAC_BUILD_JOBS` sets how many
 toolchains run at once (the default is a third of the CPU cores, from 1 to 4).
 The development server builds C# services without the slow native relink;
 `yckr --kw bundle` keeps the release settings. For a preview that runs for a long
-time, use a release `ty` (`cargo build --release --bin ty`).
+time, use release builds: `kyckr` from
+`cargo build --release --locked -p kyckr-cli --bin kyckr`, and `kwyckr` from
+the KWYCKR repo.
 
-A watching `yckr --kw preview` or `yckr --kw --k serve` notices when the `ty` file on disk
+A watching `yckr --kw preview` or `yckr --kw --k serve` notices when the `kwyckr` file on disk
 changes, for example after `cargo build`. Open pages show "Tachyon was updated
 on disk. Restarting the preview…", the server restarts itself with the new
-`ty` and the same arguments, and the pages reload. If the new `ty` does not
+`kwyckr` and the same arguments, and the pages reload. If the new `kwyckr` does not
 start, the old server keeps running and the pages say why; it tries again when
-`ty` changes once more. `--no-self-restart` keeps the old `ty` running.
+`kwyckr` changes once more. `--no-self-restart` keeps the old `kwyckr` running.
 
 ## Project shape
 
@@ -654,13 +628,13 @@ Other failures answer `500`.
 
 A handler may write any amount of standard error. Past 64 KiB in one call,
 Tachyon keeps the first 48 KiB and the last 16 KiB and drops the middle; the
-call still succeeds. `TAC_HANDLER_STDERR=1` writes that output to `ty`'s
+call still succeeds. `TAC_HANDLER_STDERR=1` writes that output to `kyckr`'s
 standard error, and `TAC_ACCESS_LOG=1` writes one line per request (see
 [Environment settings](#environment-settings)).
 
 A handler writes operational logs on every answer with `YonLog`, in every Yon
 language: `YonLog.info("payment provider slow", {"upstream_ms": 2310})`, with
-the levels `debug`, `info`, `warn` and `error`. `ty` writes each one to its
+the levels `debug`, `info`, `warn` and `error`. `kyckr` writes each one to its
 standard error as `{"event":"handler.log","level","message","fields","truncated","request_id","route","handler"}`,
 whether the call answers, fails or times out. A call keeps at most 100 log
 lines; past that, one `handler.log_dropped` line counts what was left out.
@@ -805,7 +779,7 @@ same Tac document in their platform web view and do not select a rendering
 mode.
 
 The public command names from the latest standalone binary are still
-accepted. `ty help` lists `doctor`, `migrate` and `api freeze` with the
+accepted. `yckr --kw help` lists `doctor`, `migrate` and `api freeze` with the
 other commands. The internal qualification command `handler invoke` is left
 out of normal help.
 
@@ -871,7 +845,7 @@ file is the `yon` namespace, so it has no root key.
   `sqlserver` or `fylo`. The FYLO driver takes `/absolute/root`. It
   serves repositories from a local document store instead of SQL
   ([ADR 0032](docs/adr/0032-fylo-datasource.md)). Release builds include
-  every driver. A `ty` built from source has only `sqlite` and `fylo` unless
+  every driver. A `kyckr` built from source has only `sqlite` and `fylo` unless
   it is built with `--features shipped` or `storage-all` (or one of `storage-postgres`,
   `storage-mysql`, `storage-sqlserver`; Redis is `storage-redis`).
 - Restart the server to apply changes to private configuration.
@@ -881,7 +855,7 @@ complete precedence rules, language examples, and deployment boundaries.
 
 ### Environment settings
 
-These variables change how `ty` builds and runs a project.
+These variables change how `kwyckr` and `kyckr` build and run a project.
 
 | Variable | What it changes |
 | --- | --- |
@@ -889,8 +863,8 @@ These variables change how `ty` builds and runs a project.
 | `TAC_BUILD_JOBS` | How many WebAssembly toolchains run at once. Default a third of the CPU cores, from 1 to 4. |
 | `TAC_SHUTDOWN_GRACE_SECONDS` | How long `serve`, `start` and `preview` let running requests finish after a shutdown signal. Default 10, at most 300. `0` cancels them at once, and a value that is not a whole number keeps the default. |
 | `TAC_ACCESS_LOG` | `1` or `true` writes one `{"event":"http.access","method","path","status","duration_ms","request_id"}` JSON line to standard error per request. The path has no query string. Off by default. |
-| `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `ty`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
-| `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `ty` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
+| `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `kyckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
+| `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_ALLOW_UNTESTED` | `1` lets `yckr --kw preview` start while a public method has no test. |
 | `TAC_CACHE_DIR` | The installation and runtime cache that `yckr --kw cache` manages. |
 | `TAC_DIST_PATH` | The output root instead of `dist/`. |
@@ -900,7 +874,7 @@ These variables change how `ty` builds and runs a project.
 | `TAC_SWIFT_WASM_COMPILER` | The `swiftc` for Swift services on the web. Default `swiftc`. |
 | `TAC_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
 | `TAC_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
-| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --kw --k start` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `ty`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
+| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --kw --k start` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `kyckr`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
 
 `yckr doctor` names the tools that a project still needs.
 
@@ -987,7 +961,7 @@ When the server cannot apply the layer:
 
 Where the platform already limits egress, such as a serverless network
 policy, a VPC egress rule or a container network policy, set
-`YON_EGRESS_ENFORCEMENT=proxy` in the environment of `ty`. `yckr --kw --k start` then
+`YON_EGRESS_ENFORCEMENT=proxy` in the environment of `kyckr`. `yckr --kw --k start` then
 runs the guard without the operating-system layer, and logs
 `handler.egress_unenforced` once. On Windows, and on Linux kernels older than
 6.7, `yckr --kw --k start` needs it. A handler can no longer open a connection that is
@@ -1026,7 +1000,7 @@ application's project files cannot override it:
 
 ```sh
 export YON_ISOLATION=firecracker
-export YON_FIRECRACKER_DRIVER=/usr/local/libexec/ty-firecracker
+export YON_FIRECRACKER_DRIVER=/usr/local/libexec/kyckr-firecracker
 export YON_FIRECRACKER_POOL=production
 export YON_FIRECRACKER_VCPUS=1
 export YON_FIRECRACKER_MEMORY_MIB=256
@@ -1165,13 +1139,13 @@ Start with:
   rollback policy.
 
 A rollback across the mandatory-layer migration is one coordinated restore.
-Restore the matching `ty` binary, the project sources from before
+Restore the matching release binaries, the project sources from before
 `yckr --kw migrate fix --write`, and `.tachyonrc` together. If you restore only one
 of them, removed interpreter, shebang, or `Handler` fallback assumptions can
-come back, or the older `ty` can skip the new layout without an error. That
+come back, or the older release can skip the new layout without an error. That
 is not a supported rollback.
 [Install a specific release, or roll back](#install-a-specific-release-or-roll-back)
-gives the installer command.
+says how to pin the older version.
 
 The Rust implementation was written from scratch. The former JavaScript
 framework and its test tree are removed. Compatibility gates compare Rust with

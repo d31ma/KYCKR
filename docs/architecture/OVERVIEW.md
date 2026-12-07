@@ -99,10 +99,10 @@ revalidated as a single authored class.
 
 | Crate | Owns |
 | --- | --- |
-| `tachyon-cli` | Argument and diagnostic presentation. |
-| `tachyon-core` | Project discovery, the static route graph, bounded HTML tokenization, staged publication, scaffolding, and the development server. |
-| `tachyon-contracts` | Route Manifest v1 and the repository policy tests. |
-| `tachyon-diagnostics` | Diagnostics v1. |
+| `kyckr-cli`, KWYCKR's `kwyckr-cli` | Argument and diagnostic presentation. |
+| `kyckr`, KWYCKR's `kwyckr` | Project discovery, the static route graph, bounded HTML tokenization, staged publication, scaffolding, and the development server. |
+| YCKR's `yckr-contracts` | Route Manifest v1 and the repository policy tests. |
+| YCKR's `yckr-diagnostics` | Diagnostics v1. |
 
 The compiler emits each Tac route as a deterministic bootstrap document plus
 bounded client render plans. It never renders the Tac view structure on the
@@ -148,10 +148,10 @@ sequenceDiagram
 
 | Module | Owns |
 | --- | --- |
-| `tachyon-core::handler` | Source validation, framing, runtime adapter materialization, environment policy, concurrency admission, process lifecycle, and response validation. |
-| `tachyon-contracts` | The typed public envelope shapes. |
+| `kyckr-handler::handler` | Source validation, framing, runtime adapter materialization, environment policy, concurrency admission, process lifecycle, and response validation. |
+| YCKR's `yckr-contracts` | The typed public envelope shapes. |
 
-`tachyon-cli` turns command arguments and Ctrl-C into one invocation. It does
+`kyckr-cli` turns command arguments and Ctrl-C into one invocation. It does
 not parse output that is specific to one adapter.
 
 ### Project snapshot
@@ -448,7 +448,7 @@ flowchart LR
     B --> P["Atomic publication"]
 ```
 
-`tachyon-core::template` owns expression parsing, control validation, component
+KWYCKR's `kwyckr::template` owns expression parsing, control validation, component
 resolution, client-plan encoding, and source mapping. The compiler validates
 every view without running handlers. It treats earlier build state as
 untrusted and publishes only a complete staged output. At runtime, the bounded
@@ -469,7 +469,7 @@ flowchart LR
     M --> O["Atomic dist/macos publication"]
 ```
 
-`tachyon-core::native` owns:
+KWYCKR's `kwyckr::native` owns:
 
 - strict application configuration;
 - native service language selection;

@@ -344,19 +344,21 @@ fn teavm_installs_the_five_pinned_maven_central_jars_of_the_ci_job_into_the_tach
         .iter()
         .filter_map(|step| match step {
             InstallStep::CheckPinned { file, sha256 } => Some(format!(
-                "{} {sha256}",
+                "'{}', '{sha256}'",
                 file.file_name().expect("jar").to_string_lossy()
             )),
             _ => None,
         })
         .collect();
-    let workflow = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.github/workflows/rust-ci.yml"),
+    let ci_installer = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/ci/install-toolchains.mjs"),
     )
-    .expect("CI workflow");
+    .expect("CI toolchain installer");
     assert_eq!(pinned.len(), 5, "{pinned:?}");
     assert!(
-        pinned.iter().all(|line| workflow.contains(line.as_str())),
+        pinned
+            .iter()
+            .all(|line| ci_installer.contains(line.as_str())),
         "{pinned:?}"
     );
     assert_eq!(

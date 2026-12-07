@@ -1,29 +1,25 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir, userInfo } from 'node:os'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
+import { BackendKeyFile } from './backend-key-file.mjs'
 
 export class KyckrSmoke {
     static BINARY_FLAG = 'binary'
     static VERSION_FLAG = 'version'
-    static SECRET_HEADER = 'x-tachyon-backend-secret'
     static ROUTE = '/script-items'
     static EXPECTED_BODY = '["javascript"]'
     static READY_PATTERN = /ready at (127\.0\.0\.1:\d+)/
     static ALLOWED_STATUS = 200
     static REFUSED_STATUS = 403
-    static SECRET_BYTES = 32
-    static OWNER_ONLY_MODE = 0o600
     static COMMAND_LIMIT_MS = 30_000
     static READY_LIMIT_MS = 120_000
     static STOP_LIMIT_MS = 30_000
-    static WINDOWS = 'win32'
 
     /** @param {string[]} argv */
     static async run(argv) {
@@ -96,12 +92,11 @@ export class KyckrSmoke {
      */
     static async #checkServe(binary, folder) {
         const project = await KyckrSmoke.#writeProject(folder)
-        const secret = randomBytes(KyckrSmoke.SECRET_BYTES).toString('base64url')
-        const keyFile = await KyckrSmoke.#writeKeyFile(folder, secret)
-        const server = KyckrSmoke.#startServer(binary, project, keyFile)
+        const key = await BackendKeyFile.write(folder)
+        const server = KyckrSmoke.#startServer(binary, project, key.path)
         try {
             const origin = await KyckrSmoke.#readyOrigin(server)
-            await KyckrSmoke.#checkRoute(origin, secret)
+            await KyckrSmoke.#checkRoute(origin, key.secret)
         } finally {
             await KyckrSmoke.#stop(server)
         }
@@ -133,41 +128,6 @@ export class KyckrSmoke {
             '}',
             '',
         ].join('\n')
-    }
-
-    /**
-     * @param {string} folder
-     * @param {string} secret
-     * @returns {Promise<string>}
-     */
-    static async #writeKeyFile(folder, secret) {
-        const keyFile = join(folder, 'backend.key')
-        await writeFile(keyFile, `${secret}\n`, { mode: KyckrSmoke.OWNER_ONLY_MODE })
-        await chmod(keyFile, KyckrSmoke.OWNER_ONLY_MODE)
-        KyckrSmoke.#limitToOwnerOnWindows(keyFile)
-        return keyFile
-    }
-
-    /** @param {string} keyFile */
-    static #limitToOwnerOnWindows(keyFile) {
-        if (process.platform !== KyckrSmoke.WINDOWS) {
-            return
-        }
-        const user = userInfo().username
-        KyckrSmoke.#icacls(keyFile, ['/setowner', user])
-        KyckrSmoke.#icacls(keyFile, ['/inheritance:r', '/grant:r', `${user}:R`])
-    }
-
-    /**
-     * @param {string} path
-     * @param {string[]} settings
-     */
-    static #icacls(path, settings) {
-        const result = spawnSync('icacls', [path, ...settings], {
-            encoding: 'utf8',
-            timeout: KyckrSmoke.COMMAND_LIMIT_MS,
-        })
-        assert.equal(result.status, 0, `icacls ${settings.join(' ')} failed: ${result.error ?? result.stdout}`)
     }
 
     /**
@@ -239,7 +199,7 @@ export class KyckrSmoke {
      */
     static async #checkRoute(origin, secret) {
         const address = `${origin}${KyckrSmoke.ROUTE}`
-        const allowed = await fetch(address, { headers: { [KyckrSmoke.SECRET_HEADER]: secret } })
+        const allowed = await fetch(address, { headers: BackendKeyFile.headers(secret) })
         assert.equal(allowed.status, KyckrSmoke.ALLOWED_STATUS, 'the backend secret must open the route')
         assert.equal(await allowed.text(), KyckrSmoke.EXPECTED_BODY)
         const refused = await fetch(address)

@@ -52,7 +52,7 @@ link, or the name of the local run) when the gate runs on the release commit.
 | Install, upgrade, rollback and uninstall | `scripts/release/lifecycle-drill.sh`, from v26.36.01 to the release and back to v26.36.01 | **pending** (the `release-lifecycle` job of the release pull request's CI) |
 | Full CI on the `develop` to `main` pull request | `.github/workflows/rust-ci.yml` | **pending** |
 | Signed, attested and verified assets | the sign, stage and verify jobs of `.github/workflows/publish.yml` | **pending** |
-| macOS release app (Developer ID signing and notarization) | the ignored test `a_developer_id_macos_release_is_notarized_and_stapled` in `crates/tachyon-cli/tests/it/macos_release_cli.rs` | **Accepted exception** (2026-10-31): this machine has no notarization profile. v26.36.01 shipped no notarized macOS app either, only the `ty` executable with Sigstore attestations |
+| macOS release app (Developer ID signing and notarization) | the ignored test `a_developer_id_macos_release_is_notarized_and_stapled` in KWYCKR's `crates/kwyckr-cli/tests/it/macos_release_cli.rs` | **Accepted exception** (2026-10-31): this machine has no notarization profile. v26.36.01 shipped no notarized macOS app either, only the former single binary with Sigstore attestations |
 
 Flaky on 26.45.07's release commit (`a17a1c79f`): each failed once or
 twice and then passed. The maintainer accepts or rejects each one before
@@ -163,7 +163,7 @@ Nothing here is a claim that the implementation makes about itself.
 | --- | --- | --- | --- |
 | 1 | Every stable behavior has passing compatibility evidence or a documented migration | **Met** | Execution, re-verified 2026-07-31 |
 | 2 | Supported platforms pass their native evidence profiles | **Met**, under the evidence standard amended below | Execution on three platforms, 2026-07-31; macOS and Windows named below |
-| 3 | Install, upgrade, rollback, and uninstall have been exercised | **Met** for the `ty` artifact | Execution, re-verified 2026-07-31 |
+| 3 | Install, upgrade, rollback, and uninstall have been exercised | **Met** for the former single binary | Execution, re-verified 2026-07-31 |
 | 4 | Release artifacts are signed, attested, and independently verifiable | **Met** | Execution: Stable Release runs 33301688118 (v26.35.07) and 33363597481 (v26.36.01); assets verified again outside the workflow, 2026-10-18 |
 | 5 | No unowned critical threat-model finding remains | **Met** | Automated technical audit, remediation, and exact-head enterprise qualification; no critical or high blocker remains |
 | 6 | Stable documentation describes the Rust implementation rather than plans | **Met** | Repository and website documentation rewritten and checked against executable behavior, 2026-08-01 |

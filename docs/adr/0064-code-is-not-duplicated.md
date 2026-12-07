@@ -36,13 +36,14 @@ Tachyon runs its own copy-paste detection with SonarQube's semantics.
    a test annotation; generated files (`.d.ts`, `.generated.`,
    `_generated.`, `.g.`); and a block that holds almost only values (fewer
    than one name or keyword in ten tokens), which is a list of data.
-3. **The error.** `ty build`, `ty preview`, `ty serve`, `ty bundle` and
-   `ty test` refuse a duplicate with `TY1315`. The message names both places
+3. **The error.** `yckr --kw build`, `yckr --kw preview`, `yckr --kw bundle`,
+   `yckr --kw serve`, `yckr --kw test`, `yckr --k serve` and `yckr --k test`
+   refuse a duplicate with `TY1315`. The message names both places
    as `file:first-last` lines, and the help says: "Move the repeated code
    into a utility: create `<realm>/utils/<Name>Utils.<ext>` with a static
    method, and call it from both places." `<Name>` comes from the words that
    the two file names share, without role words such as `Service`;
-   otherwise it is `Shared`. `ty migrate check` lists every duplicate as a
+   otherwise it is `Shared`. `yckr --kw migrate check` lists every duplicate as a
    `duplication.block` finding.
 4. **Utility classes.** `client/utils/` (Tac) and `server/utils/` (Yon)
    hold utility classes. A file there is named `<Topic>Utils.<ext>` and holds
@@ -61,8 +62,8 @@ Tachyon runs its own copy-paste detection with SonarQube's semantics.
    realm into each program of that realm and language, with no import:
    services, controllers, error handlers, stores, test units and the other
    role classes. `composed.d.ts` declares the JavaScript and TypeScript
-   utility classes, test units may test them, and `ty test --coverage` counts
-   their public methods.
+   utility classes, test units may test them, and `yckr --kw test --coverage`
+   and `yckr --k test --coverage` count their public methods.
 
 | Language | Utility class | Static method | Private helper |
 |---|---|---|---|
@@ -79,9 +80,9 @@ Tachyon runs its own copy-paste detection with SonarQube's semantics.
 One switch per realm turns the duplication check off while a project
 migrates, in the same place as the cohesion switch: `tac.duplication.check:
 false` in `client/manifest.json` and `duplication.check: false` in
-`server/application.json`. `ty migrate check` ignores the switch.
+`server/application.json`. `yckr --kw migrate check` ignores the switch.
 
-The detector is one small crate, `crates/tachyon-duplication`: a rolling hash
+The detector is one small crate, YCKR's `crates/yckr-duplication`: a rolling hash
 over the normalized tokens of each language finds equal windows of 100
 tokens and stretches each match as far as it goes. The per-language token
 reader is the one-class layout reader (`annotation_layout/single_class/tokens.rs`).
@@ -159,7 +160,7 @@ names `client/shared/utils`, and the help names the file's new path. The
 duplicate-code help now names `client/shared/utils/<Name>Utils.<ext>` for Tac
 and `server/utils/<Name>Utils.<ext>` for Yon.
 
-`ty migrate fix --write` moves every file in `client/utils` to the same path
+`yckr --kw migrate fix --write` moves every file in `client/utils` to the same path
 under `client/shared/utils`, in every language. It changes quoted import paths
 that point at a moved file: relative paths, the absolute `/utils/` web path and
 literal `client/utils/` paths. A relative path inside a moved file is computed
@@ -181,7 +182,7 @@ keep their own copies of the console output methods (`writeOutput`,
 descriptor methods, and `callHost` and `throwHostError`. This is an
 accepted exception to this ADR, for these reasons:
 
-- Each loader is one file. `ty` embeds it with `include_str` and publishes it
+- Each loader is one file. `kwyckr` embeds it with `include_str` and publishes it
   as `ruby/tachyon-ruby.js` or `lua/tachyon-lua.js` beside its WebAssembly
   file. The page imports that one same-origin file and nothing else. A
   shared module would add a third published file and one more import to

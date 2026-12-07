@@ -16,14 +16,15 @@ export class ProcessControls {
     const [file, marker, mode, role = 'leader'] = process.argv.slice(2);
     appendFileSync(file, JSON.stringify({ pid: process.pid, marker, role, started: Date.now() }) + '\\n');
     setTimeout(() => process.exit(0), 8000);
-    if (mode !== 'server' && mode !== 'server-exit') process.on('SIGTERM', () => {});
+    if (mode !== 'server' && mode !== 'server-exit' && mode !== 'server-stderr') process.on('SIGTERM', () => {});
     function ready() {
       if (process.send) process.send('ready');
       if (role !== 'leader') return;
       if (mode.startsWith('server')) {
         const server = http.createServer((request, response) => { response.end('healthy response'); });
         server.listen(0, '127.0.0.1', () => {
-          console.log('ready at http://127.0.0.1:' + server.address().port + '/');
+          if (mode === 'server-stderr') console.error('yckr: kyckr fixture ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend');
+          else console.log('ready at http://127.0.0.1:' + server.address().port + '/');
           if (mode === 'server-exit') setTimeout(() => process.exit(0), 200);
         });
         return;
@@ -38,7 +39,7 @@ export class ProcessControls {
     if (mode === 'failed') { console.error('fixture failed'); process.exit(7); }
     if (mode === 'not-ready-exit') { console.error('before readiness'); process.exit(7); }
     if (mode === 'sentinel') { setInterval(() => {}, 1000); return; }
-    if (mode === 'server' || mode === 'server-exit') { ready(); return; }
+    if (mode === 'server' || mode === 'server-exit' || mode === 'server-stderr') { ready(); return; }
     if (role === 'grandchild') { ready(); return; }
     const child = spawn(process.execPath, [__filename, file, marker, mode, role === 'leader' ? 'child' : 'grandchild'], { detached: mode === 'escaped' && role === 'child', stdio: mode === 'inherited' ? ['ignore', 'inherit', 'inherit', 'ipc'] : ['ignore', 'ignore', 'ignore', 'ipc'] });
     child.once('message', ready);

@@ -118,7 +118,7 @@ How the server runs FYLO:
   `{"event":"storage.fylo_process_stopped","exit_ms":N,"operation":"putData","stop":"closed","wait_ms":M}`
   to its standard error: `exit_ms` is the time from closing the input until
   Tachyon saw the exit, which happens only when the next store call (or the
-  stop of `ty`) needs the process, so it can be much longer than FYLO took to
+  stop of `kyckr`) needs the process, so it can be much longer than FYLO took to
   exit; `wait_ms` is how long that call waited for the exit; and `stop` is
   `closed` when the process exited by itself or `killed` when it had to be
   killed.
@@ -132,7 +132,7 @@ How the server runs FYLO:
   the call fails at once with `KY2160` "Managed storage operation deadline
   exceeded before the FYLO request was sent; nothing was written." and the
   FYLO process keeps running, because it never got the request.
-- When `ty` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
+- When `kyckr` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
   Ctrl-Break, closing the console window, logoff or shutdown on Windows),
   it first lets running requests finish
   (`TAC_SHUTDOWN_GRACE_SECONDS`, default 10). Then it closes the input of
@@ -141,10 +141,10 @@ How the server runs FYLO:
   1 second), kills it only if it is still running, and writes
   `storage.fylo_process_stopped` with `"operation":"shutdown"` and `stop`.
   A FYLO process that is stuck cannot hold up the stop for more than about
-  2 seconds, inside the 3 seconds that `ty` gives its resources to close.
+  2 seconds, inside the 3 seconds that `kyckr` gives its resources to close.
   On Linux a `killed` line also names FYLO's process state at the kill
   (`"state":"D"` means it was stuck in a disk wait, where even a kill waits
-  for the disk); elsewhere `state` is null. A platform that kills `ty` a fixed time after SIGTERM
+  for the disk); elsewhere `state` is null. A platform that kills `kyckr` a fixed time after SIGTERM
   (`docker stop` waits 10 seconds by default) needs
   `TAC_SHUTDOWN_GRACE_SECONDS` below that time, so this step runs first.
   Known limits: Windows ends a process about 5 seconds after a console
@@ -154,7 +154,7 @@ How the server runs FYLO:
   delivers logoff and shutdown events only to console processes that load
   no window libraries, and a hard end (`TerminateProcess`, Task Manager's
   End task, `taskkill /F`, SIGKILL) reaches no handler at all. In those
-  cases FYLO sees its input close when `ty` ends, so it still finishes the
+  cases FYLO sees its input close when `kyckr` ends, so it still finishes the
   request it is running and exits by itself.
 - FYLO's own error output is kept in memory: the last 20 lines or 4 KiB,
   whichever is smaller, each line cut at 512 bytes, read on its own task so
@@ -179,7 +179,7 @@ How the server runs FYLO:
   the FYLO process while a start-up request runs keeps its time too: its
   deadline moves by the start-up time it waited behind, from its own
   answer's allowance. Waiting behind any other slow call still counts. Keep `timeout` plus `startup` below the request
-  limit of the platform that runs `ty`, such as the timeout of a Lambda
+  limit of the platform that runs `kyckr`, such as the timeout of a Lambda
   function or of the proxy in front of it; otherwise the platform ends the
   request first.
 - So two servers, or two serverless containers of one function, must not
@@ -398,7 +398,7 @@ Redis:
   capability tokens. Check diagnostics on the database side with authorized
   operational access. Do not log credentials or query parameter values.
 - When a storage command of a Yon handler fails, the supervisor writes one
-  JSON line to the standard error of `ty`, next to `http.access` and
+  JSON line to the standard error of `kyckr`, next to `http.access` and
   `handler.log` (ADR 0128):
   `{"diagnostics":[{"code":"KY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","request_id":"..."}`.
   It holds only the diagnostic code and Tachyon's own fixed message, which
@@ -509,16 +509,16 @@ Which drivers a build has:
 - SQLite and FYLO are always built in. The network drivers are cargo
   features: `storage-postgres`, `storage-mysql` (MySQL and MariaDB),
   `storage-redis` and `storage-sqlserver`. `storage-all` turns on all four.
-  Release builds use the `shipped` feature set of `tachyon-cli`, which turns
+  Release builds use the `shipped` feature set of `kyckr-cli`, which turns
   on `storage-all`; a default `cargo build` has none of them.
-- A `ty` built without a driver refuses a datasource or Redis setting that
+- A `kyckr` built without a driver refuses a datasource or Redis setting that
   needs it at startup with `KY2160`, and the message names the feature.
-- Without the network drivers, `ty` links no rustls, ring, sqlx network
+- Without the network drivers, `kyckr` links no rustls, ring, sqlx network
   driver, Redis client, TDS driver or native TLS stack. Without
   `storage-sqlserver`, a Linux build needs no OpenSSL headers and does not
   load `libssl`.
 - `scripts/test-managed-storage.mjs` builds with `storage-all`. A binary
-  passed through `TAC_STORAGE_TEST_BINARY` or `TAC_BIN` must be built with
+  passed through `TAC_STORAGE_TEST_BINARY` or `KYCKR_BIN` must be built with
   it too.
 
 Redis client:
@@ -531,7 +531,7 @@ Redis client:
 - `rediss://` uses TLS through rustls with the bundled WebPKI roots and
   checks the certificate and host name. It never falls back to plain text.
   There is no option to skip verification.
-- `ty` connects when it starts managed storage, and a Redis it cannot reach
+- `kyckr` connects when it starts managed storage, and a Redis it cannot reach
   then stops startup. Each attempt has 1 second for TCP, TLS, `AUTH` and
   `SELECT`. After a failure it retries 6 times, waiting 100 ms, doubling
   each time, plus random jitter.

@@ -49,7 +49,7 @@ only after the same gate passes on its download. No target is `preview` or
 
 | Target host | Tier | Observed execution | Remaining qualification |
 | --- | --- | --- | --- |
-| Web (static site in `dist/web`) | native-tested (candidate) | `rust-ci.yml` runs the browser gates on every push, on Linux x64, in Playwright's browser builds: all of them in Chromium, and some (storage, the offline preview, Yon reads kept offline, web APIs and others) also in Firefox and WebKit. Installability (the web app manifest, its icons and the worker, `scripts/pwa-install-browser-gate.mjs`, 2026-10-25) is checked in Chromium only, through the DevTools Protocol; Firefox and Safari have no installability check to ask, and opening the installed app in its own window is not run. Since CI2 (2026-10-19, ADR 0022 amendment) its `browser-languages` job runs all seven Tac service-language browser gates (page programs, browser APIs, held clients, storage, cached clients, async listeners and window controls) in Chromium, Firefox and WebKit, with every language toolchain installed. `publish.yml` builds pages with the downloaded `ty` and runs the storage, runtime and website gates in Chromium, Firefox and WebKit. The v26.36.01 release run [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) ran that step in Chromium only, because the step installed only Chromium then | a release run of the three-browser step. Branded Safari on macOS and the iOS simulator, Chrome on Android, and Chrome and Edge on the Windows desktop ran the web gates on 2026-10-25 (BR2, "Branded browsers" below); the gates WebDriver or one shared Android context cannot drive stay unrun there. One failure recorded there stays open: `component-scope` at Android's fractional pixel ratio |
+| Web (static site in `dist/web`) | native-tested (candidate) | `rust-ci.yml` runs the browser gates on every push, on Linux x64, in Playwright's browser builds: all of them in Chromium, and some (storage, the offline preview, Yon reads kept offline, web APIs and others) also in Firefox and WebKit. Installability (the web app manifest, its icons and the worker, `scripts/pwa-install-browser-gate.mjs`, 2026-10-25) is checked in Chromium only, through the DevTools Protocol; Firefox and Safari have no installability check to ask, and opening the installed app in its own window is not run. Since CI2 (2026-10-19, ADR 0022 amendment) its `browser-languages` job runs all seven Tac service-language browser gates (page programs, browser APIs, held clients, storage, cached clients, async listeners and window controls) in Chromium, Firefox and WebKit, with every language toolchain installed. `publish.yml` builds pages with the downloaded `kwyckr` and runs the storage, runtime and website gates in Chromium, Firefox and WebKit. The v26.36.01 release run [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) ran that step in Chromium only, because the step installed only Chromium then | a release run of the three-browser step. Branded Safari on macOS and the iOS simulator, Chrome on Android, and Chrome and Edge on the Windows desktop ran the web gates on 2026-10-25 (BR2, "Branded browsers" below); the gates WebDriver or one shared Android context cannot drive stay unrun there. One failure recorded there stays open: `component-scope` at Android's fractional pixel ratio |
 | macOS WKWebView | native-tested (candidate) | full arm64 application gate passed: controls, accessibility, typing, lifecycle and visual parity at 420x752 | exact release artifact and current-head CI |
 | iOS WKWebView | simulator-tested | isolated iPhone SE (3rd generation), iOS 26.5. Passed: Swift calls, publish, input/focus, assets and route state `7 -> 9 -> 7`. On 2026-10-19 the same gate also linked a Rust service (`aarch64-apple-ios-sim` static library, beside the two Swift services): its start hook wrote a file from the app's own process and its rendered count doubled after a page click (MR1) | exact release artifact; support on physical devices is still not claimed |
 | Android WebView | simulator-tested (emulator) | Android 15 emulator. Passed: Kotlin calls, publish, input/focus per character with a delayed setter, service-worker retirement, packaged dynamic routes, window controls (granted minimize, resize and title act; ungranted maximize, fullscreen and close are refused, 2026-10-18), and a `@LocalState` field set by a Kotlin method kept across navigation and reload. Browser APIs (clipboard, share, notifications through the host; geolocation through the web view with the host's location question, 2026-10-19): `scripts/android/browser-apis-test.mjs` passed end to end on 2026-10-24 (RM3), with geolocation fed by `fused`, `network` and `gps` test providers. RM3 also ran granted maximize, fullscreen and close, background and foreground, external links, offline Yon reads, preference strings after a relaunch and a Python service, and the Yon reach, linked Rust and release checks on a Google Play production image ("Android runs owed, RM3" below) | exact release artifact; support on physical devices is still not claimed |
@@ -99,7 +99,7 @@ x86_64 Linux cloud container: the signing variables are checked before the
 build (`KY1605`), the certificate is chosen from `security find-identity`
 output, the codesign, hdiutil, notarytool, stapler and spctl arguments, the
 entitlements from the manifest grants, and the notarization answer. On
-2026-10-19 the macOS tests in `crates/tachyon-cli/tests/it/macos_release_cli.rs`
+2026-10-19 the macOS tests now in KWYCKR's `crates/kwyckr-cli/tests/it/macos_release_cli.rs`
 passed on an Apple silicon Mac: an ad hoc release with the hardened runtime
 flag, the location entitlement and the expected `.dmg` contents. On the same
 day the ignored Developer ID test passed on that Mac (develop `fe191f12`),
@@ -153,7 +153,7 @@ Apple Development certificate from the profile's SHA-1, and the app passed
 `PrivacyInfo.xcprivacy` and the `.ipa` `Payload` layout. Not yet run:
 `--release` with an App Store profile, installing and launching on an iOS 17.4
 or later device (the iOS floor since ADR 0108; the only registered device is an
-iPod touch on iOS 15), and an App Store Connect upload, which is outside `ty`
+iPod touch on iOS 15), and an App Store Connect upload, which is outside `kwyckr`
 (ADR 0104). All three are left to the developer.
 
 iOS 27.2 and the scene life cycle (2026-11-21, TAC-IOS-SCENE): iOS 27.2
@@ -186,7 +186,7 @@ entry. This evidence does not promote any tier.
 | --- | --- | --- |
 | macOS WKWebView | yes | the generated AppDelegate is compiled and run with a real Rust library (ignored SDK-lane tests in `native_application_host_tests` and `native_menu_host_tests`) |
 | Linux WebKitGTK | yes | `linux_host_tests::linux_generated_host_runs_menu_actions_and_one_application_lifetime` compiled the generated host with GTK 4.14.5 and WebKitGTK 2.52.6 (warnings as errors) and a real Rust library, and ran it under Xvfb on WSL Ubuntu 24.04 (aarch64), passing three of three runs: the service started once at launch, a menu action reached the page service without a reload, the item was disabled with no recipient, Help and Home kept the service, and Close Window stopped it once. Not covered: a physical Linux desktop, Wayland, x86_64, and clicks or keys by a person. WSLg's display did not accept connections from the remote test lane, and with WebKit's sandbox on, the first page load took up to about 80 seconds on that machine. This run predates `594a5833` (2026-10-18). Before that fix, GTK 4 did not draw the menu bar, and the popover menu items had no accessible name. The test activates the menu actions through the application's action group, so it passed without a visible menu bar. Since the fix the test also checks that the window shows its menu bar, the AT-SPI probe of `scripts/linux/native-test.sh` reads the drawn menu items by name, and the test passed again in the WSL run of `38eaed29` |
-| Windows WebView2 (x64) | yes | built and run on Windows 11 ARM64 on 2026-10-04 with Visual Studio Build Tools 2022 17.14 (MSVC 14.44, ARM64-hosted x64 tools), Windows SDK 10.0.26100.0 and WebView2 SDK 1.0.3485.44. `ty`, built natively for `aarch64-pc-windows-msvc`, ran `yckr --kw bundle --target windows` for the `menu-actions` and `menu-items-that-open-a-page` examples: the whole host compiled with `cl /W4 /WX`, linked `WebView2LoaderStatic.lib`, and `TachyonRustCompanion.dll` was built (after the C4100 fix of 2026-10-04). The WebView2 handler interface IDs match `WebView2.h`. The apps ran from an SSH session and were driven with Win32 messages: the application service started once before the window, the File, View and Help menus showed the declared items and shortcuts, a menu action ran, an item whose event had no recipient stayed disabled and did not run, and Close Window ended the process with exit code 0 after exactly one stop (also after `WM_ENDSESSION`). This SSH run did not reach WebView2: outside a signed-in desktop session `CreateCoreWebView2Controller` fails with `0x80070578` (invalid window handle). WebView2 pages ran later on the signed-in desktop (2026-10-19): the MSIX gate rendered pages and made native calls (PKG4), and links opened the app at their routes (LK2); see the Windows row and the Windows release packages above. On 2026-10-24 route items, the `AcceleratorKeyPressed` handler (Ctrl+K) and `scripts/windows/native-test.ps1` without `-Msix` passed there (SD1). On the same day View > Show Running and Ctrl+2 sent their events to the page, which now shows them (SD1) |
+| Windows WebView2 (x64) | yes | built and run on Windows 11 ARM64 on 2026-10-04 with Visual Studio Build Tools 2022 17.14 (MSVC 14.44, ARM64-hosted x64 tools), Windows SDK 10.0.26100.0 and WebView2 SDK 1.0.3485.44. The former single binary, built natively for `aarch64-pc-windows-msvc`, ran the command that is now `yckr --kw bundle --target windows` for the `menu-actions` and `menu-items-that-open-a-page` examples: the whole host compiled with `cl /W4 /WX`, linked `WebView2LoaderStatic.lib`, and `TachyonRustCompanion.dll` was built (after the C4100 fix of 2026-10-04). The WebView2 handler interface IDs match `WebView2.h`. The apps ran from an SSH session and were driven with Win32 messages: the application service started once before the window, the File, View and Help menus showed the declared items and shortcuts, a menu action ran, an item whose event had no recipient stayed disabled and did not run, and Close Window ended the process with exit code 0 after exactly one stop (also after `WM_ENDSESSION`). This SSH run did not reach WebView2: outside a signed-in desktop session `CreateCoreWebView2Controller` fails with `0x80070578` (invalid window handle). WebView2 pages ran later on the signed-in desktop (2026-10-19): the MSIX gate rendered pages and made native calls (PKG4), and links opened the app at their routes (LK2); see the Windows row and the Windows release packages above. On 2026-10-24 route items, the `AcceleratorKeyPressed` handler (Ctrl+K) and `scripts/windows/native-test.ps1` without `-Msix` passed there (SD1). On the same day View > Show Running and Ctrl+2 sent their events to the page, which now shows them (SD1) |
 | iOS WKWebView | route items yes (MN1a); action items yes (LT1, MN1b); the application lifetime adapted (LT1, MN1b, as in the support table): the application `OnStop` runs when a person ends the app from the app switcher (MA4), not when iOS ends a suspended app | `scripts/ios/menus-test.mjs` on the macOS test machine (2026-10-19, MN1a, Xcode with iOS 26.5): on an iPhone 17 Pro simulator Command-K from a simulated hardware keyboard reached the route item through `keyCommands`, and on an iPad Pro 13-inch (M5) simulator through the main menu that `buildMenu(with:)` fills; a Swift service on the opened page recorded `/status` both times. On 2026-10-24 (LT1, MN1b) `scripts/ios/application-lifetime-test.mjs` passed on the same simulators (iOS 26.5, Xcode 27.1, commit `566c24e9`): one Rust application service started at launch and served two pages, Command-1 and Command-2 called it through the iPhone key commands and the iPad menu bar, and Command-1 did nothing on a page without a listener. iPadOS keeps Command-G for Find Next, so an item with that shortcut never fires on iPad. On 2026-10-25 (MA4, commit `e6c017f1`) the same script opened the iPad menu bar by touch, a swipe down from the top edge, and touches on View and What's Running called the application service. On iPhone and iPad, ending the app from the app switcher ran `applicationWillTerminate`: the open page's Rust service stopped first, then the application service, once. Not covered: the iPad menu bar opened by a pointer, a person's keyboard, and a stop when iOS ends a suspended app (iOS does not tell the app) |
 | Android WebView | route items, action items and the application lifetime yes (MN1a, LT1, MN1b) | `scripts/android/menus-test.mjs` on the macOS test machine's emulator-5554 (API 35 arm64, 2026-10-19, MN1a): the system keyboard shortcuts list (Meta+/) showed File > Status Ctrl+K, `input keycombination` Ctrl+K opened `/status`, and a tap on the app bar's More options and then Guide opened `/guide`, read through the WebView's DevTools socket. On 2026-10-24 (LT1, MN1b) `scripts/android/application-lifetime-test.mjs` passed there (commit `566c24e9`): one Rust application service started at launch, served two pages and a rotation, stopped once on Back, and started again on the next launch in the same process; Ctrl+1 and Ctrl+2 called it, the page showed the forwarded section without a reload, and the overflow item was disabled on a page without a listener |
 
@@ -849,7 +849,7 @@ The same day, on the same container:
 MA9 added an Android driver to `scripts/native/wasm-features-app-test.mjs`
 (`--target=android`) and ran it on the macOS test machine's emulator-5554: AVD
 `tachyon-gate` (`system-images;android-35;google_apis;arm64-v8a`, Android
-15, `userdebug`, WebView 124.0.6367.219), with a debug `ty`, Node 26.12.1,
+15, `userdebug`, WebView 124.0.6367.219), with a debug build of the former single binary, Node 26.12.1,
 Playwright 1.62.1, Swift 6.4.1 with its WebAssembly SDK, .NET SDK 10.0.402
 with `wasm-tools` and `wasm-tools-net9`, Dart 3.13.7, TeaVM 0.15.0 on
 OpenJDK 21.0.13 and emsdk 6.0.12. The driver installs the APK, reads the
@@ -907,7 +907,7 @@ changed.
 ### WebAssembly service features in the iOS app (2026-10-27, MA8)
 
 MA8 added an iOS driver to `scripts/native/wasm-features-app-test.mjs`
-(`--target=ios`, `scripts/native/wasm-features-ios.mjs`) and ran it on the macOS test machine's iOS 26.5 simulator (iPhone 17 Pro, Xcode 27.1) with a debug `ty` from
+(`--target=ios`, `scripts/native/wasm-features-ios.mjs`) and ran it on the macOS test machine's iOS 26.5 simulator (iPhone 17 Pro, Xcode 27.1) with a debug build of the former single binary from
 branch `d24ede56`. The driver builds the app with `yckr --kw build --target ios`,
 checks that no service of the check is linked into it, installs and launches
 it on one simulator, and links one Swift `wasmRecorder` service of its own
@@ -1010,13 +1010,13 @@ on develop `4c052177`, then all nine Android scripts and the byte-identical
 test again after a rebase onto develop `259818ee`, which adds R8 shrinking to
 `--release` (PKG7), so the release runs below are of shrunk APKs. The nine
 scripts passed once more on develop `5c8e46ca`, the commit this branch
-landed on, on both AVDs. `ty` was
+landed on, on both AVDs. The former single binary was
 built from that branch (debug), with Node 24.19.0,
 Playwright over the WebView DevTools socket, Gradle 8.14.3, JDK 21 and NDK
 r30. The emulator was emulator-5554 with the `tachyon-gate` AVD: Android 15
 (API 35), `google_apis` arm64-v8a, `userdebug` (`AE3A.240806.043`), WebView
 124.0.6367.219. Each script was run alone with `ANDROID_SERIAL=emulator-5554`
-and `TAC_BIN` set, as `node scripts/android/<script>.mjs`.
+and the path of the binary under test set, as `node scripts/android/<script>.mjs`.
 
 - Window controls (`window-controls-test.mjs`): after the refusal checks, a
   second app grants all six controls. A linked Kotlin service's `maximize()`
@@ -1064,9 +1064,8 @@ and `TAC_BIN` set, as `node scripts/android/<script>.mjs`.
   answer to a click came 2.9 to 3.7 s after `am start` in two runs.
   `dumpsys meminfo` showed 84 to 87 MiB PSS in the app process and 112 to
   117 MiB in its web view renderer.
-- Byte-identical rebuild: `cargo nextest run -p tachyon-core --lib
-  --run-ignored only -E
-  'test(a_packaged_android_app_is_byte_identical_when_built_twice)'` passed
+- Byte-identical rebuild: the ignored library test
+  `a_packaged_android_app_is_byte_identical_when_built_twice` passed
   with `ANDROID_HOME` set (31 s, and 83 s after the rebase): two fresh
   packaged Android builds and an incremental one gave the same
   `artifact-manifest.json`.
@@ -1103,8 +1102,8 @@ on a physical device.
 
 RM1 ran the macOS rows of the runs-owed list on a signed-in Mac: an Apple
 M4 Mac (Mac16,10) with macOS 26.6.2 (25G83), Xcode 27.1 (27A9275), Swift
-6.4, Rust 1.97.1 and Node 24.19.0, on develop `4c052177`, with debug `ty`
-builds. Microsoft Edge 156 was the default browser and the default `mailto`
+6.4, Rust 1.97.1 and Node 24.19.0, on develop `4c052177`, with debug
+builds of the former single binary. Microsoft Edge 156 was the default browser and the default `mailto`
 handler. Each item below names its command.
 
 - Window controls: `scripts/window-grant-macos-test.mjs` passed (a granted
@@ -1219,7 +1218,7 @@ scripts/native/macos-release-test.mjs` passed:
   under Rosetta (`NSRunningApplication.executableArchitecture` x86_64) and
   answered in 3.9 s.
 
-`cargo test -p tachyon-cli --test it macos_release -- --ignored` (the
+The ignored `macos_release` test (the
 notarized and stapled release of the Release Check fixture) and the two
 other `macos_release` tests passed on the same Mac. The macOS `tac.dotnet`
 cell is `honored`. Still owed: an Intel Mac.
@@ -1550,7 +1549,7 @@ promote any tier.
 | macOS WKWebView | yes: the largest raster icon as `AppIcon.icns` (`CFBundleIconFile`); the tray image from `tac.application.tray.icon` | on 2026-10-28 `icon-test.mjs --targets=macos,ios,android --screen` passed on the signed-in Mac (9 checks for the three targets): the `.icns` read back with `iconutil`, the Finder icon and `NSRunningApplication.icon` of the running app, and the Dock and the menu bar tray on screen, each in the manifest icon's color |
 | iOS WKWebView | yes: the largest raster icon resized into the app icon files (simulator) or a 1024 pixel asset catalog (device and App Store) | on 2026-10-28, in the same run, the icon files of the simulator app and the simulator home screen showed the manifest icon. Not run: a device |
 | Android WebView | adapted: the largest raster icon as `mipmap-xxxhdpi/ic_launcher.png` | on 2026-10-28, in the same run, `aapt2 badging`, the icon inside the APK and the emulator's app drawer showed the manifest icon. Not run: a device |
-| Windows WebView2 | adapted: the largest icon of at most 256 pixels in the `.exe`, which the window class now loads for the title bar, Alt-Tab and the taskbar; MSIX tiles from the PNG icons | on 2026-10-28 on a Windows 11 ARM64 test machine, `icon-test.mjs --targets=windows` passed over SSH (the icon Explorer shows for the `.exe`), and with `--screen` in the signed-in session, started from `cmd.exe` as a one-time interactive scheduled task: the window class icon (title bar, Alt-Tab), 576 taskbar pixels in the icon's color, and `icon.loaded` and `tray.icon.loaded`. The checks use `scripts/native/WindowsIconCheck.c`, built with `cl.exe`, so no PowerShell script runs. That app's tray keeps the default `closeHidesWindow` false, which no longer stops MSVC with C4127. On 2026-10-29 (IC2, branch commit `f433e064`) `icon-test.mjs --targets=windows --release` passed over SSH on the Windows test machine: with no `TAC_WINDOWS_CERTIFICATE` set, the gate made a throwaway code-signing certificate with `certreq.exe`, `ty` signed the MSIX with its thumbprint, `Square44x44Logo.png`, `Square150x150Logo.png` and `StoreLogo.png` inside the package and the `.exe` icon had the manifest icon's color, and the gate then removed the certificate and its key; `certutil` found none left. The same day `windows_tray_code_adds_an_icon_hides_on_close_and_quits_under_wine` passed in WSL Ubuntu 24.04 (aarch64) on the Windows test machine under Xvfb, built for ARM64 Windows with llvm-mingw 20261020 and run under Wine 11.0 built from source for aarch64: the tray loaded the manifest's `tray.ico` rather than `IDI_APPLICATION`. Ubuntu's own arm64 Wine 9.0 hangs while it creates a prefix (its unwinder stops on an AArch64 pointer-authentication note), so it cannot run the test. With `--release --screen` in the signed-in session (branch commit `725f7e9e`), started from `cmd.exe` as a one-time elevated interactive scheduled task, the gate also trusted the throwaway certificate in `LocalMachine\TrustedPeople`, installed the package through `scripts/native/WindowsPackageCheck.cpp` (C++/WinRT `PackageManager`), and the icon the shell shows for `dev.tachyon.icon-gate_kbm575v9qmbb2!App` had the manifest icon's color at 44 and 150 pixels; the gate then removed the package and the trust, and `certutil` found no certificate, key or package left |
+| Windows WebView2 | adapted: the largest icon of at most 256 pixels in the `.exe`, which the window class now loads for the title bar, Alt-Tab and the taskbar; MSIX tiles from the PNG icons | on 2026-10-28 on a Windows 11 ARM64 test machine, `icon-test.mjs --targets=windows` passed over SSH (the icon Explorer shows for the `.exe`), and with `--screen` in the signed-in session, started from `cmd.exe` as a one-time interactive scheduled task: the window class icon (title bar, Alt-Tab), 576 taskbar pixels in the icon's color, and `icon.loaded` and `tray.icon.loaded`. The checks use `scripts/native/WindowsIconCheck.c`, built with `cl.exe`, so no PowerShell script runs. That app's tray keeps the default `closeHidesWindow` false, which no longer stops MSVC with C4127. On 2026-10-29 (IC2, branch commit `f433e064`) `icon-test.mjs --targets=windows --release` passed over SSH on the Windows test machine: with no `TAC_WINDOWS_CERTIFICATE` set, the gate made a throwaway code-signing certificate with `certreq.exe`, the former single binary signed the MSIX with its thumbprint, `Square44x44Logo.png`, `Square150x150Logo.png` and `StoreLogo.png` inside the package and the `.exe` icon had the manifest icon's color, and the gate then removed the certificate and its key; `certutil` found none left. The same day `windows_tray_code_adds_an_icon_hides_on_close_and_quits_under_wine` passed in WSL Ubuntu 24.04 (aarch64) on the Windows test machine under Xvfb, built for ARM64 Windows with llvm-mingw 20261020 and run under Wine 11.0 built from source for aarch64: the tray loaded the manifest's `tray.ico` rather than `IDI_APPLICATION`. Ubuntu's own arm64 Wine 9.0 hangs while it creates a prefix (its unwinder stops on an AArch64 pointer-authentication note), so it cannot run the test. With `--release --screen` in the signed-in session (branch commit `725f7e9e`), started from `cmd.exe` as a one-time elevated interactive scheduled task, the gate also trusted the throwaway certificate in `LocalMachine\TrustedPeople`, installed the package through `scripts/native/WindowsPackageCheck.cpp` (C++/WinRT `PackageManager`), and the icon the shell shows for `dev.tachyon.icon-gate_kbm575v9qmbb2!App` had the manifest icon's color at 44 and 150 pixels; the gate then removed the package and the trust, and `certutil` found no certificate, key or package left |
 | Linux WebKitGTK | adapted: the largest raster icon as `share/icons/hicolor/256x256/apps/<application id>.png`, added to the GTK icon theme search path and named as the window icon (X11 shows it as `_NET_WM_ICON`); packages install the hicolor icons | on 2026-10-28 in WSL Ubuntu 24.04 (aarch64) on the Windows test machine, `icon-test.mjs --targets=linux --release --screen` passed under Xvfb (the `.deb` hicolor icons at 1024 and 256 pixels, the AppImage `.DirIcon`, and a 48 by 48 `_NET_WM_ICON` on the app's own X11 window), and `--screen` passed in the live GNOME X11 desktop (xrdp, `TAC_LINUX_DISPLAY=desktop`). The `.deb`, AppImage and status notifier tray tests passed. The first run found no `_NET_WM_ICON`: GTK 4 builds the window icon list only from icon theme folders, so the icon now goes in the app's own hicolor folder. The `linux-native` CI job is set to run the gate too; it has not run in GitHub CI yet, and CI3 ran it locally (3 of 3 at `48c2c09d`, 2026-10-29) in a linux/arm64 container on the macOS test machine's Docker Desktop. A Wayland desktop finds the icon only through an installed desktop file |
 
 ### Native preview against the development server (2026-10-24, NET5)
@@ -1586,7 +1585,7 @@ This evidence does not promote any tier.
 ### iOS simulator runs (2026-10-24, RM2)
 
 Run on the macOS test machine (macOS 26.6.2, Xcode 27.1 27A9275) on the iOS 26.5 (23F77)
-simulator, from develop `4c052177` with a debug `ty` of the RM2 branch. No
+simulator, from develop `4c052177` with a debug build of the former single binary from the RM2 branch. No
 host code changed. Each script builds its own app, uses its own simulator
 device set under `$TMPDIR` and deletes it after the run. This evidence does
 not promote any tier.
@@ -1819,7 +1818,7 @@ macOS 27.2 (2026-10-27, MA7).
 
 On 2026-10-19 (BR1) these browser gates ran in Chromium 141, Firefox 153 and
 WebKit 26.5 (Playwright 1.62.1) in an x86_64 Ubuntu 24.04 cloud container,
-with `ty` built from develop `d7110f74`, and all passed (the browser-API,
+with the former single binary built from develop `d7110f74`, and all passed (the browser-API,
 held-client and storage gates passed again on `162064a0`):
 
 - `scripts/page-program-browser-gate.mjs`: one page program for C++, C#,
@@ -1844,7 +1843,7 @@ stands in for it. (Superseded: BR2, below, ran Safari 27 on macOS and Safari
 `scripts/code-scanner-browser-test.mjs` ran on the macOS test machine in
 Playwright's Chromium, Firefox and WebKit. Each engine got a camera made from
 a canvas that shows a real QR code
-(`crates/tachyon-core/tests/fixtures/code-scanner/qr.txt`), and the shipped
+(KWYCKR's `crates/kwyckr/tests/fixtures/code-scanner/qr.txt`), and the shipped
 page read it: Chromium with `BarcodeDetector` and again with it removed (jsQR),
 Firefox and WebKit with jsQR. The run also checked the drawn view (closed
 shadow root, reason, Cancel with the focus), Cancel and Escape as `cancelled`,
@@ -2307,7 +2306,7 @@ unsupported, never as passed. So Safari runs leave out `window-controls`,
 them in the summary. Page errors thrown before the load event and console
 messages logged before it are not heard over WebDriver.
 
-Cloud check (2026-10-25, x86_64 Ubuntu 24.04 container, `ty` from develop
+Cloud check (2026-10-25, x86_64 Ubuntu 24.04 container, the former single binary from develop
 `2f86e866`, JavaScript, TypeScript, Rust, Go and Dart services): in Google
 Chrome 156.0.8078.47 the adapter check, `page-program`, `async-listener`,
 `held-clients`, `cached-client`, `window-controls`, `component-scope`,
@@ -2322,7 +2321,7 @@ These container runs check the runner.
 
 Safari on the iOS simulator (2026-10-25, macOS 26.6.2, Xcode 27.1, iPhone 17
 on iOS 26.5, Safari 26.5, user agent `iPhone OS 18_7 ... Version/26.5`,
-branch `f1f46a00`, release `ty`): the adapter check, `page-program` (C++,
+branch `f1f46a00`, a release build of the former single binary): the adapter check, `page-program` (C++,
 C#, Dart, F#, Go, Java, JavaScript, Kotlin, Rust and Swift services),
 `async-listener`, `held-clients`, `cached-client`, `component-scope`,
 `logic-controls`, `scaffold` and `yon-reads` passed. `held-clients` failed
@@ -2367,7 +2366,7 @@ every language but Java (the `*_LANGUAGES` lists of `page-program`,
   storage. `preview-offline` is unsupported (a persistent context).
 
 On the Google Play image (2026-10-25, `tachyon-play`: Android 15, API 35,
-`user` build, release keys, `ro.debuggable=0`), with release `ty` from
+`user` build, release keys, `ro.debuggable=0`), with a release build of the former single binary from
 develop `86680eaa` and the same language lists, the result was the same.
 Its Chrome is also 124.0.6367.219, because the Play Store has not updated
 the system image's Chrome, so Java was not run there either. The preload's
@@ -2385,7 +2384,7 @@ were unsupported, and `storage` was left out.
 
 Safari on macOS (2026-10-25, macOS 26.6.2, Safari 27.0 (21625.1.29.18.28)
 through `safaridriver`, user agent `Macintosh; Intel Mac OS X 10_15_7 ...
-Version/27.0`, release `ty` from develop `86680eaa`, every language
+Version/27.0`, a release build of the former single binary from develop `86680eaa`, every language
 toolchain on PATH, Java included): the adapter check, `page-program` (C++,
 C#, Dart, F#, Go, Java, JavaScript, Kotlin, Rust and Swift services),
 `async-listener`, `held-clients`, `cached-client`, `component-scope`,
@@ -2395,7 +2394,7 @@ to `element.click()` or a scripted fill. `window-controls`, `storage`,
 `svg-namespace`, `authored-node` and `preview-offline` were left out (calls
 WebDriver cannot make, above).
 
-Windows desktop (2026-10-25, a Windows 11 ARM64 test machine, in a signed-in desktop session through `scripts/windows/desktop-run.ps1`; release `ty`
+Windows desktop (2026-10-25, a Windows 11 ARM64 test machine, in a signed-in desktop session through `scripts/windows/desktop-run.ps1`; a release build of the former single binary
 from develop `ad27e53b`, runner `f58b814b`; Node 24.21.0, JDK 21 with TeaVM
 0.15.0, Swift 6.3.3, .NET SDK 10.0.302, Go 1.27.1, Dart, Kotlin 2.1.10 and
 Ruby 4.0.6). In Microsoft Edge 155.0.4283.62 every gate of the default list
@@ -2412,7 +2411,7 @@ ran (none is left out for Chromium browsers), with every language:
   a console error, as Chrome does.
 - `window-controls` failed to build its fixture: with every language its
   route loaded 4070 KB of WebAssembly against the 3584 KB budget (KY1337),
-  because `ty` did not find Binaryen and shipped the WebAssembly
+  because the former single binary did not find Binaryen and shipped the WebAssembly
   unoptimized.
 
 The first run found three runner and gate problems, all fixed: the preload
@@ -2434,7 +2433,7 @@ Fixes after the first runs (2026-10-25, develop after `7df815a4`), each
 rerun on the machine that failed:
 
 - `window-controls`: on Windows emsdk's launcher is `emcc.exe` (or
-  `emcc.bat`), and `ty` looked only for an `emcc` file next to Binaryen's
+  `emcc.bat`), and the former single binary looked only for an `emcc` file next to Binaryen's
   `wasm-opt`, so release builds there never found `wasm-opt`. With the
   lookup fixed and nothing added to PATH, `yckr doctor` reports `wasm-opt`
   ready, the Swift, Kotlin, Java, Rust and Go builds say "optimized by
@@ -2456,10 +2455,10 @@ rerun on the machine that failed:
 After the fixes, the default list (now 19 gates, with `wasm-offline` and
 `pwa-install`) passed 18 of 19 in both Chrome 156 and Edge 155 on the Windows test machine, with nothing unsupported or left out. `wasm-offline` failed in
 both, also in Playwright's own Chromium: the C++ reader service did not
-find the record saved before the network went away. That run's `ty` was
+find the record saved before the network went away. That run's binary was
 built before `3bdc82f8` and `f4bf2cc6`, which make the gate wait for the
 Store's background IndexedDB writes and for the first page's services
-before the offline reload. With `ty` from develop `c66e8c67`,
+before the offline reload. With the former single binary from develop `c66e8c67`,
 `wasm-offline` passed in Playwright's Chromium (C++ alone), in Chrome
 156.0.8078.48 and in Edge 155.0.4283.62 with every language, and the C++
 page's record was in IndexedDB before the reload.
@@ -2523,7 +2522,7 @@ acceptance gate. This evidence does not promote any tier.
   develop as `d3fc7133`): the 51 warm tests (`--test it warm_`, 15
   languages) passed, as did `handler::isolation` 9 of 9 and
   `handler_process` 29 of 29. All of `tests/it` passed 768 of 769 and
-  the tachyon-core library tests 3874 of 3876; the three failures came from
+  the library tests of the former core crate 3874 of 3876; the three failures came from
   the macOS test machine's deno 1.38.1, which rejects a flag. Run warm, the older suites
   found these problems, fixed before the merge: Lua instances shared plain
   table fields between requests, a failed relay's descendant could survive,
@@ -2803,7 +2802,7 @@ Failed, left for iteration 12:
   probe; the chained gate then passed 3 times in a row (see "The Android
   gate chained on the arm64 emulator" below).
 - The Native Rust gate on Windows 11 ARM64: two
-  `crates/tachyon-cli/tests/it/fylo_datasource` tests (Python and Go) fail
+  `crates/kyckr-cli/tests/it/fylo_datasource` tests (Python and Go) fail
   with `KY2110` even alone. FY1 found the cause: each write of the pinned
   FYLO starts `powershell.exe` on Windows, not x64 emulation (see the FYLO
   paragraph under the Windows native gate); with FY1's fix both passed on
@@ -2871,8 +2870,8 @@ Shell 48.7, GTK 4.18.6, WebKitGTK 2.54.0), `gnome-shell-session.sh
 compositor-test.sh --desktop` passed 12 and 3 host tests at 1024x768 and at
 1280x900, and the default `compositor-test.sh` passed (xfwm4 2 and 2, then
 headless mutter 12 and 3), with fmt and clippy. On the macOS test machine, fmt, clippy
-(`tachyon-core`) and `repository_policy` (25 of 25) passed at `807beea0`,
-and `cargo test -p tachyon-core --lib linux_` (51 passed, 1 ignored) at
+(of the former core crate) and `repository_policy` (25 of 25) passed at `807beea0`,
+and the `linux_` library tests of the former core crate (51 passed, 1 ignored) at
 `be603ad4`. Not run: `describe` in a real systemd-mode GNOME session (WSL
 was out), and the Windows WebView2 gate, because
 the Windows test machine user's PowerShell policy is unchanged, so CI2's x64 pass stays
@@ -2914,7 +2913,7 @@ not Windows; the tier does not change.
 AN1 (iteration 12; on develop as `b2277545` to `a05a1c7e`) ran the
 android-native CI step, `scripts/android/native-test.sh`, as one chain on
 the macOS test machine's emulator-5554 (AVD `tachyon-gate`, arm64-v8a, android-35,
-`google_apis`, its data on the internal disk) with a prebuilt `ty`. It
+`google_apis`, its data on the internal disk) with a prebuilt copy of the former single binary. It
 passed 3 times in a row (5.5 to 6.5 minutes each). No GitHub Actions run
 was made.
 
@@ -2951,7 +2950,7 @@ emulator runs; the tier does not change.
 `cargo deny check` passes again on develop `5fb767fb`, after the lock moves
 in the CHANGELOG Security entry (RUSTSEC-2026-0381, -0382, -0385 and
 -0386). On the macOS test machine at that commit, fmt, clippy, the managed storage
-contracts with Docker (all five real drivers), the tachyon-core library
+contracts with Docker (all five real drivers), the former core crate's library
 tests (3812), `tests/it` (768) and `repository_policy` (25) passed. New
 advisories keep landing (three in the week after `006773e3`), so
 `cargo deny` can go red between iterations with an unchanged lock.
@@ -2977,7 +2976,7 @@ and fixed:
   skipped. All 15 Topic tests now run on Windows.
 - The scheduled-worker tests wrote the temp path with backslashes into
   Groovy, Lua and F# strings.
-- The tachyon-cli tests did not compile on Windows (a Unix-only Gradle test).
+- The CLI tests of the former single binary did not compile on Windows (a Unix-only Gradle test).
 
 `scripts/test-managed-storage.mjs --without-docker` passed on the same
 machine (commit `661753db`): the storage contracts, the FYLO route phase with
@@ -3026,7 +3025,7 @@ cells on macOS, iOS and Windows already agreed with their runs.
 ### WebAssembly service features and linked callers in the macOS app (2026-10-27, MA7)
 
 On the macOS test machine (Apple Silicon, macOS 27.2, Xcode 27.1, Swift 6.4 for the probe,
-the Swift 6.4.1 WebAssembly SDK, Node 24.19.0, `ty` from branch `598db4a7`),
+the Swift 6.4.1 WebAssembly SDK, Node 24.19.0, the former single binary from branch `598db4a7`),
 MA7 added a macOS driver to `scripts/native/wasm-features-app-test.mjs`
 (LX3, "WebAssembly service features in the Linux app" above). It builds the
 app with `yckr --kw build --target macos`, checks that no service of the check is
@@ -3102,7 +3101,7 @@ The same contract then passed from Windows over SChannel. The macOS test machine
 container on its LAN address with `scripts/test-managed-storage.mjs --serve
 --drivers=sqlserver` (`TAC_STORAGE_PUBLISH_ADDRESS=192.168.8.159`, so the
 fixture certificate names that address), and on the Windows test machine (Windows
-10.0.26300.9711 ARM64, MSVC 14.44, Node 24.21.0) a `tachyon-core` test build
+10.0.26300.9711 ARM64, MSVC 14.44, Node 24.21.0) a test build of the former core crate
 from develop `d404af70`, made through `cmd.exe` and `vcvarsall.bat arm64`,
 ran `scripts/test-managed-storage.mjs --remote=... --drivers=sqlserver`:
 `sql_real_repository_nullable_columns` passed in 0.49 s with forced TLS and
@@ -3111,7 +3110,7 @@ the fixture CA.
 ### macOS callers that moved cells back (2026-10-25, MA1)
 
 On the macOS test machine (macOS 26.6.2, Xcode 27.1, Swift 6.4, Node 26.12.0, a 1920 by
-1080 screen, release `ty` from branch `100f335e`),
+1080 screen, a release build of the former single binary from branch `100f335e`),
 `TAC_MACOS_SERVICE_LANGUAGES=go TAC_MACOS_WINDOW_CALLERS=cs,kt
 TAC_MACOS_PICKER_CALLERS=rs scripts/native/page-services-macos-test.mjs`
 passed in 2 minutes 11 seconds:
@@ -3134,7 +3133,7 @@ No permission prompt appeared. The macOS window controls, file picker and
 
 On the macOS test machine's emulator-5554 (`tachyon-gate` AVD: Android 15, API 35,
 `google_apis` arm64-v8a, `userdebug`, WebView 124.0.6367.219), with a debug
-`ty` from branch `claude/project-thread-03rpod`, Node 24.19.0, Go 1.27.2,
+build of the former single binary from branch `claude/project-thread-03rpod`, Node 24.19.0, Go 1.27.2,
 .NET SDK 10.0.402 with `wasm-tools` and `wasm-tools-net9`, and Swift 6.4.1
 with its WebAssembly SDK:
 
@@ -3224,7 +3223,7 @@ The macOS geolocation cell is `honored` again, and the Android
 SW4 added a Windows driver to `scripts/native/wasm-features-app-test.mjs`
 (`--target=windows`) and ran it on the Windows test machine (Windows 11 Pro build 26300
 ARM64, WebView2, MSVC ARM64) in a signed-in Remote Desktop session,
-through `scripts/windows/desktop-run.ps1`, with a debug `ty` from branch
+through `scripts/windows/desktop-run.ps1`, with a debug build of the former single binary from branch
 `3f5f2fce`. The driver builds the app with `yckr --kw build --target windows`,
 checks that no service of the check is linked into it, launches it, and
 reads the probe through UI Automation. It clicks the gesture buttons with
@@ -3305,7 +3304,7 @@ developer. This evidence does not promote any tier.
 
 ### Windows integration tests under CI (2026-10-27, MK4)
 
-MK4 moved every bare-name tool probe left in `crates/tachyon-core/tests/it`
+MK4 moved every bare-name tool probe left in the former core crate's `tests/it`
 (`groovyc`, `kotlinc`, `lua`, `php-cgi` and `dart`, in 15 files) to
 `ProgramProbe`, so a `.bat` launcher such as `groovyc.bat` or `kotlinc.bat`
 is found on Windows, and `Toolchain::checked` fails a missing CI-installed
@@ -3328,26 +3327,26 @@ with no `KY2112`, along with the `groovy_home` unit tests, fmt, clippy and
 ### Windows runs over SSH (2026-10-27, SW4)
 
 SW4 ran these on the Windows test machine (Windows 11 Pro build 26300 ARM64, MSVC ARM64)
-over SSH with a debug `ty` from this branch. This evidence does not promote
+over SSH with a debug build of the former single binary from this branch. This evidence does not promote
 any tier.
 
 - `YON_ISOLATION=firecracker` with a complete policy and an existing driver
   file now fails with `KY2010` (`... is refused on Windows`) when `yckr --kw --k serve`
   starts, and no page is served; `yckr --kw --k serve` then shows its problems page, as
-  for any other start-up failure. Before, a `ty` from develop `2aeb2de6`
+  for any other start-up failure. Before, a build of the former single binary from develop `2aeb2de6`
   served the page with no warning, because the driver's permission checks
   exist only on Unix. Firecracker needs a Linux host with KVM.
   `windows_refuses_a_complete_firecracker_policy_at_startup` checks it.
 - Self-restart: `scripts/windows/self-restart.py` (new), run by the
   Windows-only test `preview_restarts_itself_as_a_child_when_ty_changes_on_disk`,
-  passed in 8 s. Windows refuses to overwrite a running `ty.exe`, so the
+  passed in 8 s. Windows refuses to overwrite a running executable, so the
   script renames it aside and puts a new build at its path. `yckr --kw preview`
-  printed the restart notice, the new `ty.exe` ran as a child of the first
-  one and answered the same port, and after CTRL-BREAK the first `ty`
-  exited with the child's code 0. A `ty` from `2aeb2de6` passed the same
+  printed the restart notice, the new executable ran as a child of the first
+  one and answered the same port, and after CTRL-BREAK the first executable
+  exited with the child's code 0. A build of the former single binary from `2aeb2de6` passed the same
   script.
-- clippy with `-D warnings`, the `tachyon-core` library tests (3725 passed)
-  and the `tachyon-cli` tests passed. Five Swift host link tests failed on
+- clippy with `-D warnings`, the library tests of the former core crate (3725 passed)
+  and the CLI tests of the former single binary passed. Five Swift host link tests failed on
   Windows once Swift 6.3.3 was installed there (SW3), on develop too: they
   link a Swift host against Foundation and pthread. They now skip on hosts
   that are not Unix.
@@ -3363,7 +3362,7 @@ now has Swift 6.3.3 for Windows ARM64
 (`swift-6.3.3-RELEASE-windows10-arm64.exe` from swift.org, installed
 without a UAC prompt) and the matching Swift SDK for WebAssembly
 (`swift-6.3.3-RELEASE_wasm.artifactbundle`), with `TAC_SWIFT_WASM_SDK`
-set to its `wasm32-unknown-wasip1` folder. With a debug `ty` from develop
+set to its `wasm32-unknown-wasip1` folder. With a debug build of the former single binary from develop
 `2aeb2de6` and `TAC_WINDOWS_SERVICE_LANGUAGES`,
 `TAC_WINDOWS_WINDOW_CALLERS` and `TAC_WINDOWS_PICKER_CALLERS` set to
 `swift`, `scripts/windows/page-services-native-test.mjs` passed in 114 s in
@@ -3385,7 +3384,7 @@ linked Rust callers, which ran in SW1 (below).
 
 On the Windows test machine (Windows 11 25H2 build 26200 ARM64, WebView2 Runtime
 155.0.4283.62, MSVC 14.44 ARM64, Rust 1.97.1, .NET 10.0.302, Node 24.21.0)
-a debug `ty` from branch `f1f39fa8` ran four gates in the signed-in desktop
+a debug build of the former single binary from branch `f1f39fa8` ran four gates in the signed-in desktop
 session, each started through `scripts/windows/desktop-run.ps1` and
 `scripts/windows/developer-run.ps1`:
 
@@ -3421,7 +3420,7 @@ reaching Yon cells are `honored` again. (Reaching Yon on Windows is
 ### Native shell runs (2026-10-25, MA4)
 
 On the macOS test machine (macOS 26.6.2, Apple M4, Xcode 27.1, iOS 26.5 simulators), with a
-debug `ty` from branch `claude/project-thread-t2wmoo` (commit `e6c017f1`):
+debug build of the former single binary from branch `claude/project-thread-t2wmoo` (commit `e6c017f1`):
 
 - `scripts/ios/window-settings-test.mjs` (iPhone 17 Pro and iPad Pro 13-inch
   (M5)): the WIN5 checks passed again. The standard app, held before `main`
@@ -3474,7 +3473,7 @@ used JDK 21.
 ### Page and shell runs in WebView2 (2026-10-25, SW2)
 
 On the same Windows test machine (Windows 11 ARM64, WebView2 Runtime 155.0.4283.62,
-WebView2 SDK 1.0.3485.44, MSVC ARM64, Python 3.14.7) a debug `ty` from
+WebView2 SDK 1.0.3485.44, MSVC ARM64, Python 3.14.7) a debug build of the former single binary from
 branch `97f3fc29` ran three gates in the signed-in desktop session, each
 started through `scripts/windows/desktop-run.ps1` and
 `scripts/windows/developer-run.ps1`:
@@ -3593,8 +3592,8 @@ routes. The differential corpus still decides browser semantic parity.
 | Surface | Status | Reason |
 | --- | --- | --- |
 | Rust workspace and Phase 4 CLI on macOS arm64 | native-tested development milestone | real binary, HTTP, Node.js, CPython, Chromium, SwiftUI application, Accessibility, lifecycle, and screenshot evidence executed locally |
-| Rust workspace and Phase 4 CLI on Linux x86_64 | native-tested development milestone | updated 2026-10-18. `rust-ci.yml` runs the locked workspace suite on `ubuntu-latest`; it passed there in run [40705121906](https://github.com/d31ma/TACHYON/actions/runs/40705121906) on develop `a62ab084` (2026-10-28). The release run [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) (v26.36.01, 2026-08-31) clean-installed and checked the released `ty-linux-x64` on an `ubuntu-24.04` runner. Before, this row said the suite ran only in a pinned Linux container. macOS packaging still requires a macOS host |
-| Rust workspace and Phase 4 CLI on Windows x86_64 | native-tested development milestone | updated 2026-10-18. The release builds `ty-windows-x64.exe` for `x86_64-pc-windows-msvc` on `windows-2025`. The release run [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) (v26.36.01, 2026-08-31) clean-installed and checked that executable on `windows-2025`, and `rust-ci.yml` runs the locked workspace suite on `windows-latest` (its run 39253757046 of 2026-10-19, the first with every Yon language installed, failed 44 tests; WG1 fixed their causes, and on 2026-10-25 the whole suite passed on Windows 11 ARM64, see Windows native gate; run [40705121906](https://github.com/d31ma/TACHYON/actions/runs/40705121906) of 2026-10-28 stopped at clippy `large_futures` on `windows-latest`, fixed since and not yet run again on GitHub, see First CI run on develop since warm mode; CI3 ran the job locally on Windows 11 ARM64 on 2026-10-29, where two FYLO data source tests failed on FYLO's slow Windows writes; with FY1's fix they pass there, see Every CI job run locally). Before, this row said `buildable` (only the GNU target compiled locally). No Windows ARM64 `ty` is released. This row is about the CLI only; for the WebView2 host see the tables above |
+| Rust workspace and Phase 4 CLI on Linux x86_64 | native-tested development milestone | updated 2026-10-18. `rust-ci.yml` runs the locked workspace suite on `ubuntu-latest`; it passed there in run [40705121906](https://github.com/d31ma/TACHYON/actions/runs/40705121906) on develop `a62ab084` (2026-10-28). The release run [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) (v26.36.01, 2026-08-31) clean-installed and checked the released Linux x64 binary on an `ubuntu-24.04` runner. Before, this row said the suite ran only in a pinned Linux container. macOS packaging still requires a macOS host |
+| Rust workspace and Phase 4 CLI on Windows x86_64 | native-tested development milestone | updated 2026-10-18. The release builds a Windows x64 executable for `x86_64-pc-windows-msvc` on `windows-2025`. The release run [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) (v26.36.01, 2026-08-31) clean-installed and checked that executable on `windows-2025`, and `rust-ci.yml` runs the locked workspace suite on `windows-latest` (its run 39253757046 of 2026-10-19, the first with every Yon language installed, failed 44 tests; WG1 fixed their causes, and on 2026-10-25 the whole suite passed on Windows 11 ARM64, see Windows native gate; run [40705121906](https://github.com/d31ma/TACHYON/actions/runs/40705121906) of 2026-10-28 stopped at clippy `large_futures` on `windows-latest`, fixed since and not yet run again on GitHub, see First CI run on develop since warm mode; CI3 ran the job locally on Windows 11 ARM64 on 2026-10-29, where two FYLO data source tests failed on FYLO's slow Windows writes; with FY1's fix they pass there, see Every CI job run locally). Before, this row said `buildable` (only the GNU target compiled locally). No Windows ARM64 binary is released. This row is about the CLI only; for the WebView2 host see the tables above |
 | Static web compiler and development server | implemented milestone | evidence recorded in `docs/PHASE_1_EVIDENCE.md`; not published |
 | Eight-language Yon handler boundary | implemented milestone | plain `Handler` convention; explicit `relay(...)`; native generator streaming in JavaScript, TypeScript, Python, PHP, Kotlin, and C#; Java and Rust return one response |
 | Tac client rendering, components, mount schedules, and incremental builds | implemented milestone | evidence recorded in `docs/PHASE_3_EVIDENCE.md`; Yon remains a separate REST boundary |

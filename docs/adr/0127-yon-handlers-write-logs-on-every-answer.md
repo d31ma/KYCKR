@@ -5,7 +5,7 @@
 - Builds on: [ADR 0003](0003-supervised-handler-process-protocol.md) (the
   supervised handler process and its bounded stderr) and
   [ADR 0122](0122-ty-test-and-ty-start-agree-on-yon-handler-code.md)
-  (`ty test` and `ty start` run the same handler code)
+  (`yckr --k test` and `yckr --k serve --production` run the same handler code)
 
 ## Context
 
@@ -27,7 +27,7 @@ Mesail worked around this with the access log of its identity server.
 - Its event names the request ID only, not the route or the handler file.
 - It is one block of text with no level, so a log system cannot filter it.
 
-Tachyon's own run log is the standard error of `ty`: one JSON object per
+Tachyon's own run log is the standard error of `kyckr`: one JSON object per
 line, with sorted keys (`http.access`, `handler.invocation_failed`,
 `handler.relay_failed`, `handler.stderr`). Handler logs belong there too.
 
@@ -74,7 +74,7 @@ flushes it. Writing it does not change the handler's answer.
 ### 2. Tachyon re-emits log lines as `handler.log`
 
 After each call, Tachyon reads the kept standard error. Each line that is a
-JSON object with `"event":"yon.log"` becomes one line on `ty`'s standard
+JSON object with `"event":"yon.log"` becomes one line on `kyckr`'s standard
 error:
 
 ```json
@@ -95,7 +95,7 @@ error:
 - It works for a call that answers normally, a call that answers a handled
   error, a call that fails, and a call that times out or is cancelled
   (Tachyon reads what the handler wrote before it was stopped).
-- `ty test` runs test units through the same handler supervisor, so a test
+- `yckr --k test` runs test units through the same handler supervisor, so a test
   that calls a method that logs prints the same `handler.log` lines.
 - Nothing changes in what the client receives.
 
@@ -127,17 +127,17 @@ out the `yon.log` lines, which are already written as `handler.log`.
 
 ### 5. Where the lines go on a serverless platform
 
-Tachyon writes `handler.log` lines only to the standard error of the `ty`
+Tachyon writes `handler.log` lines only to the standard error of the `kyckr`
 process. It writes no log file and calls no log service.
 
-- A test proves this for `ty start`: a request to a route whose handler calls
-  `YonLog` puts the `handler.log` line on the standard error of `ty start`.
+- A test proves this for `yckr --k serve --production`: a request to a route whose handler calls
+  `YonLog` puts the `handler.log` line on the standard error of `kyckr`.
 - On AWS Lambda, the platform sends the standard output and standard error of
   the function's process to the function's CloudWatch Logs log group. An
-  image that starts `ty start` as its main process, for example with
-  `exec ty start` behind the AWS Lambda Web Adapter, therefore gets the lines
+  image that starts `yckr --k serve --production` as its main process, for
+  example with `exec yckr --k serve --production` behind the AWS Lambda Web Adapter, therefore gets the lines
   in the function log, as long as its start script does not send the
-  standard error of `ty` somewhere else. This is the platform's documented
+  standard error of `kyckr` somewhere else. This is the platform's documented
   behavior; Tachyon's tests do not run on Lambda.
 - On Floci, the local AWS emulator, this change does not check whether the
   function log holds the standard error of the function's container. That is
@@ -175,6 +175,6 @@ not scan log lines for secrets.
   `handler/adapters/{javascript_runner.mjs,python_runner.py,ruby_runner.rb}`
   and `yon_cpp/tachyon/yon_log.hpp`.
 - Tests: the unit tests of `HandlerLogRecord`, `HandlerLogRecords` and
-  `HandlerLogLevel`, and `tachyon-cli`'s `tests/it/handler_logs.rs`: one case
-  per Yon language through `ty handler invoke`, the level setting, a test unit
-  under `ty test`, and a request to `ty start`.
+  `HandlerLogLevel`, and the integration test `handler_logs.rs`: one case
+  per Yon language through `yckr --k handler invoke`, the level setting, a test
+  unit under `yckr --k test`, and a request to `yckr --k serve --production`.
