@@ -1,8 +1,0 @@
-@Test(TypeScriptGreetingTestSetup, {"partition":"tests"})
-export default class TypeScriptGreetingServiceTest {
-  async testGreetChangesTheMessage(): Promise<void> {
-    const greeting = new TypeScriptGreetingService();
-    greeting.greet();
-    Assert.equals('TypeScript says hello again.', greeting.message);
-  }
-}

@@ -1,7 +1,0 @@
-@Test(OrdersTestSetup, {"partition":"tests"})
-export default class OrdersControllerTest {
-  async testGetOrderThrowsOrderNotFound() {
-    const thrown = Assert.throws(() => this.construct(OrdersController).getOrder())
-    Assert.isTrue(thrown instanceof OrderNotFound, 'the error is OrderNotFound')
-  }
-}

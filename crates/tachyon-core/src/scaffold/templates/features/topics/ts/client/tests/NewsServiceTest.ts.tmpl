@@ -1,8 +1,0 @@
-@Test(NewsTestSetup, {"partition":"tests"})
-export default class NewsServiceTest {
-  async testAddItemKeepsTheItem(): Promise<void> {
-    const news = this.construct(NewsService)
-    news.addItem({ text: 'Hello' })
-    Assert.equals(1, news.items.length)
-  }
-}

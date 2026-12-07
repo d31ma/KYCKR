@@ -1,8 +1,0 @@
-@RequestRoute("/api/orders")
-@Public
-export class OrdersController {
-  @GetRoute
-  getOrder() {
-    throw new OrderNotFound('order 42')
-  }
-}

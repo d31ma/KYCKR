@@ -1,8 +1,0 @@
-@Test(SwiftGreetingTestSetup, {"partition":"tests"})
-final class SwiftGreetingServiceTest {
-    func testGreetChangesTheMessage() async throws {
-        let greeting = SwiftGreetingService()
-        greeting.greet()
-        try Assert.equals("Swift says hello again.", greeting.message)
-    }
-}

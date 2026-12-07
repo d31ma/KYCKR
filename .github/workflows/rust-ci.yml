@@ -260,7 +260,6 @@ jobs:
       - name: Run the storage tests without the optional storage drivers
         run: |
           cargo nextest run -p kyckr-storage --lib --locked --no-tests=fail storage::
-          cargo nextest run -p tachyon-core --lib --locked --no-tests=fail storage::
 
       - name: Run every test with all features, including serde_json's preserve_order
         if: runner.os == 'Linux'
@@ -394,7 +393,7 @@ jobs:
       - name: Fuzz every trust boundary under AddressSanitizer
         run: |
           set -euo pipefail
-          for target in template_frontend handler_frame native_planner yon_annotations application_config managed_resource_headers; do
+          for target in handler_frame yon_annotations application_config managed_resource_headers; do
             echo "==> ${target}"
             cargo +nightly-2026-07-20 fuzz run "${target}" -- \
               "-max_total_time=${FUZZ_SECONDS}" -rss_limit_mb=2048 -timeout=10
@@ -518,45 +517,24 @@ jobs:
 
       - name: Run the library suite under AddressSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kyckr -p kyckr-handler -p kyckr-storage --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=address"]'
 
       - name: Run the library suite under LeakSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kyckr -p kyckr-handler -p kyckr-storage --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=leak"]'
 
       - name: Run the library suite under ThreadSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kyckr -p kyckr-handler -p kyckr-storage --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=thread"]'
-
-  soak:
-    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',soak,'))
-    name: Phase 7 soak and recovery drills
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
-    timeout-minutes: 40
-
-    steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install exact Rust toolchain
-        run: |
-          rustup toolchain install 1.97.1 --profile minimal
-          rustup default 1.97.1
-
-      - name: Run interruption, corruption, contention, and load drills
-        run: |
-          cargo test --locked -p tachyon-cli --test it -- phase7_cli:: --test-threads=1
-        env:
-          TAC_SOAK_ITERATIONS: "200"
 
   provenance:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',provenance,'))
@@ -698,7 +676,6 @@ jobs:
           --workspace
           --all-features
           --locked
-          --ignore-filename-regex 'crates/tachyon-core/src/native/(compiler|macos)\.rs'
           --fail-under-lines 80
           --fail-under-functions 80
           --fail-under-regions 80

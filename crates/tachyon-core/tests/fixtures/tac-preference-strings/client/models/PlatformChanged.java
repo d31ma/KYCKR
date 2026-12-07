@@ -1,1 +1,0 @@
-record PlatformChanged(String platform) {}

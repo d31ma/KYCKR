@@ -1,7 +1,0 @@
-import type { Hello } from '/models/Hello.ts'
-
-@HTTPClient
-export default class HelloClient {
-  @GetRequest("/api/hello")
-  async getHello(): Promise<Hello | void> {}
-}

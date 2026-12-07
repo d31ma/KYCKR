@@ -1,5 +1,5 @@
 [package]
-name = "tachyon-fuzz"
+name = "kyckr-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -9,26 +9,11 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.10"
-yckr-contracts = { git = "https://github.com/d31ma/YCKR", rev = "73ddfba034e4afccf6469cc8480f7f979ac55ba1", version = "=0.0.0-phase4" }
-tachyon-core = { path = "../crates/tachyon-core", features = ["fuzzing"] }
-
-[[bin]]
-name = "template_frontend"
-path = "fuzz_targets/template_frontend.rs"
-test = false
-doc = false
-bench = false
+kyckr = { path = "../crates/kyckr", features = ["fuzzing"] }
 
 [[bin]]
 name = "handler_frame"
 path = "fuzz_targets/handler_frame.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "native_planner"
-path = "fuzz_targets/native_planner.rs"
 test = false
 doc = false
 bench = false

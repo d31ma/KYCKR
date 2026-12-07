@@ -1,7 +1,0 @@
-<?php
-#[Test(PhpGreetingTestSetup::class, {"partition":"tests"})]
-class PhpGreetingControllerTest {
-    public function testGetGreetingSaysHello(): void {
-        Assert::equals('Hello from PHP', (new PhpGreetingController())->getGreeting());
-    }
-}

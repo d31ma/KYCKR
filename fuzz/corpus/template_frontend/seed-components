@@ -1,1 +1,0 @@
-<product-card><span slot="title">{{ title }}</span></product-card>

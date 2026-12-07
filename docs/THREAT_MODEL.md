@@ -669,6 +669,10 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
   - `native_planner` lowers resolved HTML and checks that all five native
     targets agree on what is valid. So the choice of platform cannot widen
     what Tachyon accepts.
+  - `template_frontend` and `native_planner` fuzz frontend code. They moved
+    to KWYCKR with that code in December 2026. KYCKR's `kyckr-fuzz` package
+    keeps `handler_frame`, `yon_annotations`, `application_config` and
+    `managed_resource_headers`.
 - The library test suite passes under `AddressSanitizer`. `LeakSanitizer` and
   `ThreadSanitizer` run in CI on Linux.
 - Recovery drills check that publication is atomic. An interrupted, failed or

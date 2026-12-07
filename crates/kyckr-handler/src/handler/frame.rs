@@ -412,4 +412,54 @@ mod tests {
         );
         assert!(HandlerFrame::response(&framed(&echoed), "req").is_err());
     }
+
+    fn error_frame(code: &str) -> Vec<u8> {
+        let error = yckr_contracts::HandlerProtocolError::new(code, "Handler failed.");
+        framed(&HandlerResponse::error("req", 500, error))
+    }
+
+    fn written_version(frame: &[u8]) -> serde_json::Value {
+        let json = &frame[FrameLimits::PREFIX_BYTES..];
+        let envelope =
+            serde_json::from_slice::<serde_json::Value>(json).unwrap_or_else(|_| unreachable!());
+        envelope["protocol_version"].clone()
+    }
+
+    #[test]
+    fn an_error_frame_with_a_kyckr_code_is_accepted() {
+        assert!(HandlerFrame::response(&error_frame("KY2201"), "req").is_ok());
+    }
+
+    #[test]
+    fn an_error_frame_with_a_yckr_code_is_accepted() {
+        assert!(HandlerFrame::response(&error_frame("YC2203"), "req").is_ok());
+    }
+
+    #[test]
+    fn an_error_frame_with_a_kwyckr_code_is_accepted() {
+        assert!(HandlerFrame::response(&error_frame("KW1302"), "req").is_ok());
+    }
+
+    #[test]
+    fn an_error_frame_with_a_byckr_code_is_accepted() {
+        assert!(HandlerFrame::response(&error_frame("BY2160"), "req").is_ok());
+    }
+
+    #[test]
+    fn an_error_frame_with_an_old_ty_code_is_refused() {
+        assert!(HandlerFrame::response(&error_frame("TY2201"), "req").is_err());
+    }
+
+    #[test]
+    fn a_request_frame_says_protocol_version_2() {
+        let request = HandlerRequest::route("req_1", "/", HttpMethod::Get);
+        let frame = HandlerFrame::request(&request).unwrap_or_else(|_| unreachable!());
+        assert_eq!(written_version(&frame), 2);
+    }
+
+    #[test]
+    fn a_cancel_frame_says_protocol_version_2() {
+        let frame = HandlerFrame::cancel("req_1").unwrap_or_else(|_| unreachable!());
+        assert_eq!(written_version(&frame), 2);
+    }
 }

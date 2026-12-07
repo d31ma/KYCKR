@@ -1,7 +1,0 @@
-@Test(HelloTestSetup, {"partition":"tests"})
-export default class HelloControllerTest {
-  async testGetHelloSaysHello() {
-    const hello = this.construct(HelloController).getHello()
-    Assert.equals('Hello from Yon', hello.message)
-  }
-}

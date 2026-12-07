@@ -1,8 +1,0 @@
-@Test(KotlinGreetingTestSetup::class, {"partition":"tests"})
-class KotlinGreetingServiceTest {
-    fun testGreetChangesTheMessage() {
-        val greeting = KotlinGreetingService()
-        greeting.greet()
-        Assert.equals("Kotlin says hello again.", greeting.message)
-    }
-}

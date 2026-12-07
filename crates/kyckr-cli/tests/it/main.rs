@@ -23,3 +23,4 @@ mod never_rule;
 #[cfg(unix)]
 mod process_tree;
 mod server_tests;
+mod store_timing;

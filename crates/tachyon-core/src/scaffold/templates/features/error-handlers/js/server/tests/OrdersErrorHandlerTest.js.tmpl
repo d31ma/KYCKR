@@ -1,7 +1,0 @@
-@Test(OrdersTestSetup, {"partition":"tests"})
-export default class OrdersErrorHandlerTest {
-  async testMissingAnswersWithAProblem() {
-    const problem = new OrdersErrorHandler().missing(new OrderNotFound('order 42'))
-    Assert.equals('order-not-found', problem.code)
-  }
-}

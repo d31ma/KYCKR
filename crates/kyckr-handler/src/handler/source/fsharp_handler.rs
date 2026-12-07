@@ -252,7 +252,7 @@ impl FsharpHandler {
 #[cfg(test)]
 mod tests {
     use super::{EntryClass, FsharpHandler, FsharpProgram};
-    use crate::fsharp_source::{FsharpProject, FsharpSource};
+    use crate::fsharp_source::{FsharpMarkers, FsharpProject, FsharpSource};
     use std::path::PathBuf;
 
     fn program<'program>(
@@ -302,5 +302,15 @@ mod tests {
         let entry = FsharpHandler::entry_file(&program);
         assert!(entry.starts_with("sealed class Glue {}"));
         assert!(entry.contains("Yon.Run(typeof(Handler))"));
+    }
+
+    #[test]
+    fn tachyon_attributes_are_blanked_and_others_stay() {
+        let source = "[<Service>]\ntype A() =\n    [<GetRoute; Obsolete>]\n    member this.Get([<FromBody>] order: Order) = \"[<Service>]\"\n";
+        let stripped = FsharpMarkers::strip(source);
+        assert_eq!(
+            stripped,
+            "           \ntype A() =\n    [<Obsolete>]          \n    member this.Get(             order: Order) = \"[<Service>]\"\n"
+        );
     }
 }
