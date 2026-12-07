@@ -10,6 +10,10 @@ impl TestRequirements {
         Self::profile().require_toolchains(Self::STORAGE)
     }
 
+    pub(crate) fn is_ci() -> bool {
+        Self::profile().is_ci()
+    }
+
     fn profile() -> TestProfile {
         TestProfile::load(Path::new(env!("CARGO_MANIFEST_DIR")))
             .unwrap_or_else(|error| panic!("{error}"))
