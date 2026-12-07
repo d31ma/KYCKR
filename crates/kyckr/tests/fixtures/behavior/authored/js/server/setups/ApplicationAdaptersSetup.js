@@ -1,6 +1,6 @@
 @Setup
 @WhenProfile('test', 'development')
-@WhenSetting({"name":"TAC_TEST_ENABLED","havingValue":"true","matchIfMissing":false})
+@WhenSetting({"name":"catalog.enabled","havingValue":"true","matchIfMissing":false})
 class ApplicationAdaptersSetup {
   static configured = 0;
   static configure() {

@@ -57,7 +57,7 @@ static async _validationFailurePathAsync(action) {
 }
 
 static _checkUnknownPropertyIsRejected(supplied) {
-  const withTypo = { ...supplied, TAC_TEST_TYPO: 'invalid' };
+  const withTypo = { ...supplied, 'catalog.typo': 'invalid' };
   const propertyError = BehaviorChecksDelegate._thrownErrorCode(() => Behaviors.properties(ApplicationSettings, withTypo));
   if (propertyError !== BehaviorChecksDelegate._CONFIGURATION_PROPERTIES) throw new Error('unknown configuration property accepted');
   return propertyError;
@@ -83,7 +83,7 @@ static async _checkInactiveConfiguration(signal, configuredBefore) {
 static async _checkUnselectedConfigurations(signal, supplied, configuredBefore) {
   const selections = [
     { profiles: ['production'], properties: supplied },
-    { profiles: ['development'], properties: { ...supplied, TAC_TEST_ENABLED: 'false' } },
+    { profiles: ['development'], properties: { ...supplied, 'catalog.enabled': 'false' } },
   ];
   const selectionErrors = [];
   for (const options of selections) {
@@ -160,9 +160,9 @@ static async _checkQueries(context) {
 }
 
 static async exerciseBehaviors(signal) {
-  const supplied = { TAC_TEST_LABEL: 'Products', TAC_TEST_ENABLED: 'true', TAC_TEST_LIMIT: BehaviorChecksDelegate._LIMIT_TEXT };
+  const supplied = { 'catalog.label': 'Products', 'catalog.enabled': 'true', 'catalog.limit': BehaviorChecksDelegate._LIMIT_TEXT };
   const settings = Behaviors.properties(ApplicationSettings, supplied);
-  supplied.TAC_TEST_LABEL = 'Changed after binding';
+  supplied['catalog.label'] = 'Changed after binding';
   const propertyError = BehaviorChecksDelegate._checkUnknownPropertyIsRejected(supplied);
   BehaviorChecksDelegate._checkApplicationValues();
   const configuredBefore = ApplicationAdaptersSetup.configured;
