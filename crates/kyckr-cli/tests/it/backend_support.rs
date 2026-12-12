@@ -3,6 +3,7 @@ use std::io::{BufRead as _, BufReader};
 use std::path::PathBuf;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
@@ -114,6 +115,7 @@ impl BackendProject {
 pub(crate) struct RunningBackend {
     child: Child,
     lines: Receiver<String>,
+    reader: JoinHandle<()>,
     seen: Vec<String>,
 }
 
@@ -122,12 +124,14 @@ impl RunningBackend {
     pub(crate) const STOP_SECONDS: u64 = 10;
     pub(crate) const REFUSAL_SECONDS: u64 = 60;
     pub(crate) const READY: &'static str = "ready at ";
+    const READER_SECONDS: u64 = 2;
+    const POLL_MILLIS: u64 = 50;
 
     pub(crate) fn start(mut command: Command) -> Result<Self, Box<dyn Error>> {
         let mut child = command.spawn()?;
         let stderr = child.stderr.take().ok_or("kyckr has no stderr")?;
         let (sender, lines) = mpsc::channel();
-        std::thread::spawn(move || {
+        let reader = std::thread::spawn(move || {
             for line in BufReader::new(stderr).lines().map_while(Result::ok) {
                 let _sent = sender.send(line);
             }
@@ -135,6 +139,7 @@ impl RunningBackend {
         Ok(Self {
             child,
             lines,
+            reader,
             seen: Vec::new(),
         })
     }
@@ -193,6 +198,8 @@ impl RunningBackend {
     }
 
     pub(crate) fn all_lines(&mut self) -> Vec<String> {
+        let limit = self.reader_limit();
+        Self::wait_for_reader(&self.reader, limit);
         let mut lines = self.seen.clone();
         lines.extend(self.lines.try_iter());
         lines
@@ -215,6 +222,7 @@ impl RunningBackend {
             Duration::from_secs(Self::REFUSAL_SECONDS),
         )?;
         let status = exited.ok_or("kyckr serve did not refuse in time")?;
+        Self::wait_for_reader(&backend.reader, Duration::from_secs(Self::READER_SECONDS));
         let stderr: Vec<String> = backend.lines.try_iter().collect();
         Ok((status, stderr.join("\n")))
     }
@@ -228,9 +236,23 @@ impl RunningBackend {
             if let Some(status) = child.try_wait()? {
                 return Ok(Some(status));
             }
-            std::thread::sleep(Duration::from_millis(50));
+            std::thread::sleep(Duration::from_millis(Self::POLL_MILLIS));
         }
         Ok(None)
+    }
+
+    fn reader_limit(&mut self) -> Duration {
+        match self.child.try_wait() {
+            Ok(Some(_)) => Duration::from_secs(Self::READER_SECONDS),
+            _ => Duration::ZERO,
+        }
+    }
+
+    fn wait_for_reader(reader: &JoinHandle<()>, limit: Duration) {
+        let started = Instant::now();
+        while !reader.is_finished() && started.elapsed() < limit {
+            std::thread::sleep(Duration::from_millis(Self::POLL_MILLIS));
+        }
     }
 
     pub(crate) fn terminate(pid: u32) {
