@@ -238,6 +238,16 @@ impl RunningBackend {
             .args(["-TERM", &pid.to_string()])
             .status();
     }
+
+    pub(crate) fn send_signal(pid: u32, signal: &str) -> TestResult {
+        let sent = Command::new("kill")
+            .args([format!("-{signal}"), pid.to_string()])
+            .status()?;
+        if sent.success() {
+            return Ok(());
+        }
+        Err(format!("kill -{signal} {pid} failed: {sent}").into())
+    }
 }
 
 impl Drop for RunningBackend {

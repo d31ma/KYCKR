@@ -9,19 +9,67 @@ mod backend_serve;
 mod backend_serve_windows;
 #[cfg(unix)]
 mod backend_support;
+mod coverage_project;
 #[cfg_attr(not(unix), allow(dead_code))]
 mod fake_launcher;
+#[cfg(unix)]
+mod fake_programs;
+mod fake_service_coverage;
 mod fylo_datasource;
+mod handler_commands;
+mod handler_environment;
 mod handler_invoke_arguments;
 #[cfg(unix)]
 mod handler_invoke_signals;
 #[cfg(windows)]
 mod handler_invoke_signals_windows;
+mod handler_log_lines;
+mod handler_project;
+#[cfg(unix)]
+mod handler_served_log_lines;
+mod handler_toolchain;
 mod help_names;
+mod html_responses;
+#[cfg(unix)]
+mod linked_serve;
+mod lua_yon_cli;
+#[cfg(unix)]
+mod missing_toolchains;
 #[cfg(unix)]
 mod never_rule;
+mod one_test_per_case;
 #[cfg(unix)]
 mod process_tree;
+mod protocol_handler;
+#[cfg(unix)]
+mod scaffold_upgrade;
+#[cfg(unix)]
+mod serve_configuration;
+#[cfg(unix)]
+mod serve_egress;
+#[cfg(unix)]
+mod serve_handlers;
+#[cfg(unix)]
+mod serve_internal_headers;
+#[cfg(windows)]
+mod serve_production;
+#[cfg(unix)]
+mod serve_shutdown;
+#[cfg(unix)]
+mod serve_start_stop;
+#[cfg(windows)]
+mod serve_start_stop_windows;
+#[cfg(unix)]
+mod served_project;
 mod server_tests;
+#[cfg(unix)]
+mod shutdown_project;
 mod store_timing;
+mod test_coverage;
+mod test_preflight;
 mod test_requirements;
+mod test_store_budget;
+mod version;
+mod windows_egress;
+#[cfg(windows)]
+mod windows_serve;

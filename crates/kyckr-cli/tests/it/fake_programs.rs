@@ -1,0 +1,122 @@
+use crate::backend_support::TestResult;
+use crate::process_tree::ProcessTree;
+use std::error::Error;
+use std::os::unix::fs::PermissionsExt as _;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+pub(crate) struct FakePrograms {
+    folder: tempfile::TempDir,
+}
+
+impl FakePrograms {
+    pub(crate) const NODE: &'static str = "node";
+    pub(crate) const GO: &'static str = "go";
+    pub(crate) const HANGING_NODE: &'static str = "#!/bin/sh\nexec sleep 60\n";
+    pub(crate) const HANGING_PROBE: &'static str = "sleep 60";
+    pub(crate) const FAILING: &'static str = "#!/bin/sh\nexit 1\n";
+    pub(crate) const SLOW_GO: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.99.0 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
+    pub(crate) const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 30\n";
+    pub(crate) const SLOW_COMMAND: &'static str = "sleep 30";
+    pub(crate) const FIND_WAIT: Duration = Duration::from_mins(1);
+    pub(crate) const GONE_WAIT: Duration = Duration::from_secs(1);
+    const RECHECK_AFTER: Duration = Duration::from_secs(5);
+    const POLL: Duration = Duration::from_millis(50);
+    const LATE: &'static str = "#!/bin/sh\nsleep 2\nexec 'REAL' \"$@\"\n";
+    const REAL: &'static str = "REAL";
+    const SCRIPT_MODE: u32 = 0o755;
+    const PATH: &'static str = "PATH";
+    const CONFIGURED_JAVASCRIPT: &'static str = "YON_JAVASCRIPT_RUNTIME";
+
+    pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
+        Ok(Self {
+            folder: tempfile::tempdir()?,
+        })
+    }
+
+    pub(crate) fn write(&self, name: &str, body: &str) -> TestResult {
+        let path = self.folder.path().join(name);
+        std::fs::write(&path, body)?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(Self::SCRIPT_MODE))?;
+        Ok(())
+    }
+
+    pub(crate) fn write_late(&self, name: &str, real: &Path) -> TestResult {
+        let body = Self::LATE.replace(Self::REAL, &real.display().to_string());
+        self.write(name, &body)
+    }
+
+    pub(crate) fn folder(&self) -> &Path {
+        self.folder.path()
+    }
+
+    pub(crate) fn put_first_on_path(&self, command: &mut Command) -> TestResult {
+        let inherited = std::env::var_os(Self::PATH).unwrap_or_default();
+        let mut folders = vec![self.folder.path().to_path_buf()];
+        folders.extend(std::env::split_paths(&inherited));
+        command
+            .env(Self::PATH, std::env::join_paths(folders)?)
+            .env_remove(Self::CONFIGURED_JAVASCRIPT);
+        Ok(())
+    }
+
+    pub(crate) fn real(name: &str) -> Option<PathBuf> {
+        let inherited = std::env::var_os(Self::PATH).unwrap_or_default();
+        std::env::split_paths(&inherited)
+            .map(|folder| folder.join(name))
+            .find(|path| path.is_file())
+    }
+
+    pub(crate) fn child_running(parent: u32, text: &str) -> Result<u32, Box<dyn Error>> {
+        let started = Instant::now();
+        let mut found = Self::children_running(parent, text)?;
+        while found.is_empty() && started.elapsed() < Self::FIND_WAIT {
+            std::thread::sleep(Self::POLL);
+            found = Self::children_running(parent, text)?;
+        }
+        Ok(found
+            .first()
+            .copied()
+            .ok_or_else(|| format!("no child of {parent} runs {text:?}"))?)
+    }
+
+    pub(crate) fn running_with(text: &str) -> Result<Vec<String>, Box<dyn Error>> {
+        let listing = Self::listing()?;
+        Ok(listing
+            .lines()
+            .filter(|line| line.contains(text))
+            .map(str::to_owned)
+            .collect())
+    }
+
+    pub(crate) fn left_now_and_later(pids: &[u32]) -> Result<(Vec<u32>, Vec<u32>), Box<dyn Error>> {
+        let now = ProcessTree::left_running(pids, Self::GONE_WAIT)?;
+        std::thread::sleep(Self::RECHECK_AFTER);
+        let later = ProcessTree::running(pids)?;
+        Ok((now, later))
+    }
+
+    fn children_running(parent: u32, text: &str) -> Result<Vec<u32>, Box<dyn Error>> {
+        let listing = Self::listing()?;
+        Ok(listing
+            .lines()
+            .filter(|line| line.contains(text))
+            .filter_map(|line| Self::child_of(line, parent))
+            .collect())
+    }
+
+    fn child_of(line: &str, parent: u32) -> Option<u32> {
+        let mut fields = line.split_whitespace();
+        let pid: u32 = fields.next()?.parse().ok()?;
+        let owner: u32 = fields.next()?.parse().ok()?;
+        (owner == parent).then_some(pid)
+    }
+
+    fn listing() -> Result<String, Box<dyn Error>> {
+        let output = Command::new("ps")
+            .args(["-A", "-ww", "-o", "pid=,ppid=,command="])
+            .output()?;
+        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    }
+}
