@@ -16,16 +16,26 @@ impl StartUpCut {
         F: Future<Output = Result<DevServer, Failure>>,
     {
         let mut bind = std::pin::pin!(bind);
+        let ender = tokio::spawn(Self::end_after_stop(watch.seen()));
         let first = tokio::select! {
             biased;
             () = watch.seen() => None,
             result = bind.as_mut() => Some(result),
         };
-        Self::after_first(first, bind).await
+        let started = Self::after_first(first, watch.has_stopped(), bind).await;
+        ender.abort();
+        started
+    }
+
+    async fn end_after_stop(seen: impl Future<Output = ()>) {
+        seen.await;
+        tokio::time::sleep(Self::LIMIT).await;
+        CompilerGroups::end_all();
     }
 
     async fn after_first<F>(
         first: Option<Result<DevServer, Failure>>,
+        stopped: bool,
         bind: Pin<&mut F>,
     ) -> Result<Option<DevServer>, Failure>
     where
@@ -33,6 +43,7 @@ impl StartUpCut {
     {
         match first {
             None => Self::cut(bind).await,
+            Some(_) if stopped => Ok(Self::ended()),
             Some(Err(failure)) if Self::probe_stopped(&failure) => Ok(Self::ended()),
             Some(result) => result.map(Some),
         }

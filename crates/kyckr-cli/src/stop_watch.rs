@@ -32,8 +32,12 @@ impl StopWatch {
         Self { seen, grace }
     }
 
-    pub async fn seen(&self) {
-        Self::wait_for_stop(self.seen.clone()).await;
+    pub fn seen(&self) -> impl Future<Output = ()> + Send + 'static {
+        Self::wait_for_stop(self.seen.clone())
+    }
+
+    pub fn has_stopped(&self) -> bool {
+        *self.seen.borrow()
     }
 
     pub fn grace(&self) -> impl Future<Output = Option<Duration>> + Send + 'static {
