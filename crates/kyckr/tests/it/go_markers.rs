@@ -226,6 +226,16 @@ impl GoNativeFiles {
 }
 
 #[test]
+fn go_native_packages_in_server_packages_are_not_treated_as_roles() {
+    let project = GoProject::create(GoProject::CONTROLLER);
+    GoNativeFiles::write(&project, None);
+
+    let discovered = BackendServer::discover(project.path());
+
+    assert!(discovered.is_ok(), "{:?}", discovered.err());
+}
+
+#[test]
 fn go_native_packages_without_a_module_file_are_refused() {
     let project = GoProject::create(GoProject::CONTROLLER);
     GoNativeFiles::write(&project, Some("server/packages/go.mod"));
@@ -274,6 +284,17 @@ impl GoVendorFiles {
             fs::write(path, source).expect("vendored file");
         }
     }
+}
+
+#[test]
+fn go_native_packages_may_require_vendored_modules() {
+    let project = GoProject::create(GoProject::CONTROLLER);
+    GoNativeFiles::write(&project, Some("server/packages/go.mod"));
+    GoVendorFiles::write(&project, None);
+
+    let discovered = BackendServer::discover(project.path());
+
+    assert!(discovered.is_ok(), "{:?}", discovered.err());
 }
 
 #[test]
