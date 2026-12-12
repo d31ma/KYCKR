@@ -187,7 +187,6 @@ fn closed_input_during_bind_stops_the_backend_within_its_bound() -> TestResult {
 }
 
 #[test]
-#[ignore = "waits for YCKR fix: the forced exit must end running tool groups and run command hooks (KY-STOP1 yckr-forced-exit.patch), then the YCKR pin bump"]
 fn a_second_signal_during_bind_exits_at_once_with_the_forced_code() -> TestResult {
     let case = StartStop::with_hanging_node()?;
     let mut linked = case.linked()?;

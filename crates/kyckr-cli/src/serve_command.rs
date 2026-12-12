@@ -6,14 +6,15 @@ use crate::serve_options::ServeOptions;
 use crate::start_up_cut::StartUpCut;
 use crate::stop_watch::StopWatch;
 use kyckr::{
-    BackendBinding, BackendLife, BackendSecret, DevServer, Failure, PreparedProject, ServerHost,
-    ServerKind,
+    BackendBinding, BackendLife, BackendSecret, CompilerGroups, DevServer, Failure,
+    PreparedProject, ServerHost, ServerKind,
 };
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 use yckr_cli::ProjectRoot;
 use yckr_cli::control::{ControlLink, StopReason, StopRequest};
+use yckr_cli::forced_exit_hooks::ForcedExitHooks;
 use yckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use yckr_contracts::PRODUCT_VERSION;
 use yckr_source::application::ServerOverrides;
@@ -25,6 +26,7 @@ impl ServeCommand {
 
     pub async fn execute(project: &Path, options: &ServeOptions) -> Result<(), Failure> {
         let signals = ShutdownSignals::install(LongRunningCommand::Serve);
+        ForcedExitHooks::add(CompilerGroups::end_all);
         let life = Arc::new(BackendLife::new());
         let reason = Arc::new(OnceLock::new());
         let stop = StopRequest::new();

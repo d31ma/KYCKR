@@ -206,6 +206,7 @@ async fn invalid_route_models_are_refused_before_publishing_output() {
     }
 }
 
+#[cfg(unix)]
 async fn read_until(stream: &mut TcpStream, needle: &str) -> String {
     let mut received = Vec::new();
     tokio::time::timeout(Duration::from_secs(30), async {
