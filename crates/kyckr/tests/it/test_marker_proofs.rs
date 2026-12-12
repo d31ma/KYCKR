@@ -15,7 +15,7 @@ struct ProofLanguage {
 }
 
 impl ProofLanguage {
-    const SETTINGS_WAIT_FOR_YCKR: [&'static str; 2] = ["cs", "fs"];
+    const SETTINGS_WAIT_FOR_YCKR: [&'static str; 0] = [];
     const CAMEL_NAMES: [&'static str; 4] = [
         "testStartsWithANewContext",
         "testStartsWithANewContextAgain",
@@ -851,6 +851,8 @@ one_test_per_case!(
         ruby => "rb",
         lua => "lua",
         cpp => "hpp",
+        csharp => "cs",
+        fsharp => "fs",
     ]
 );
 
