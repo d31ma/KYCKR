@@ -40,12 +40,21 @@ impl BackendLife {
         self.address.lock().ok().and_then(|address| address.clone())
     }
 
-    pub fn ready_at(&self, address: SocketAddr) {
+    #[must_use]
+    pub fn ready_at(&self, address: SocketAddr) -> bool {
         let _noted = self
             .address
             .lock()
             .map(|mut known| *known = Some(address.to_string()));
-        self.enter(ProductState::Ready);
+        self.view.send_if_modified(Self::become_ready)
+    }
+
+    fn become_ready(view: &mut LifeView) -> bool {
+        if view.state == ProductState::Stopping {
+            return false;
+        }
+        *view = LifeView::now(ProductState::Ready, None);
+        true
     }
 
     pub fn enter(&self, state: ProductState) {
