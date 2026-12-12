@@ -2,10 +2,14 @@
 
 use crate::support::backend_server::BackendServer;
 use crate::support::fixture_folder::FixtureFolder;
+use crate::support::json_http::JsonHttp;
 use crate::support::one_test_per_case::one_test_per_case;
 use crate::support::program_probe::ProgramProbe;
 use crate::support::toolchain::Toolchain;
-use kyckr::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
+use kyckr::{
+    HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
+    RouteInvocation,
+};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use yckr_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
@@ -351,4 +355,336 @@ fn go_migrated_inline_parameter_markers_are_discovered() {
 fn go_migrated_multi_line_and_grouped_markers_are_discovered() {
     let project = MigratedFixture::copy(MigratedFixture::MIGRATED, GoFixture::GROUPED_MARKERS);
     BackendServer::discover(project.path()).expect("migrated grouped markers");
+}
+
+struct RouteAnswer {
+    verb: &'static str,
+    method: HttpMethod,
+    status: u16,
+    body: &'static str,
+}
+
+impl RouteAnswer {
+    const BODY_START: &'static str = "\r\n\r\n";
+
+    fn request(&self) -> String {
+        format!(
+            "{} {} HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            self.verb,
+            MigratedRoute::TARGET
+        )
+    }
+
+    fn assert_served(&self, case: &str, response: &str) {
+        let label = format!("{case} {}", self.verb);
+        let status_line = format!("HTTP/1.1 {}", self.status);
+        assert!(response.starts_with(&status_line), "{label}: {response}");
+        let body = response.split(Self::BODY_START).nth(1);
+        assert_eq!(body, Some(self.body), "{label}: {response}");
+    }
+
+    fn assert_invoked(&self, case: &str, response: &HandlerResponse) {
+        let label = format!("{case} {}", self.verb);
+        assert!(response.error.is_none(), "{label}: {:?}", response.error);
+        assert_eq!(response.status, self.status, "{label}: {response:?}");
+        let body = response.body.as_ref().map(|body| body.data.as_str());
+        assert_eq!(body, Some(self.body), "{label}: {response:?}");
+    }
+}
+
+struct MigratedRoute;
+
+impl MigratedRoute {
+    const PATTERN: &'static str = "/orders/_id";
+    const TARGET: &'static str = "/orders/7";
+    const GET: &'static str = "GET";
+    const POST: &'static str = "POST";
+    const DELETE: &'static str = "DELETE";
+    const OK: u16 = 200;
+    const NO_CONTENT: u16 = 204;
+    const EMPTY_OBJECT: &'static str = "{}";
+    const LONG_VERSION: &'static str = "--version";
+    const GET_ID_ONE: [RouteAnswer; 1] = [RouteAnswer {
+        verb: Self::GET,
+        method: HttpMethod::Get,
+        status: Self::OK,
+        body: r#"{"id":1}"#,
+    }];
+
+    fn is_available(program: &str, version_flag: &str) -> bool {
+        let found = ProgramProbe::answers(program, version_flag);
+        Toolchain::checked(program, found)
+    }
+
+    fn assert_routes(root: &Path, entry: &str, answers: &[RouteAnswer]) {
+        let source = HandlerSource::discover(root, entry)
+            .unwrap_or_else(|failure| panic!("{entry}: {failure}"));
+        let routes: Vec<(&str, &str)> = source
+            .routes()
+            .iter()
+            .map(|route| {
+                (
+                    route.verb.as_str(),
+                    route.pattern.as_deref().unwrap_or_default(),
+                )
+            })
+            .collect();
+        let expected: Vec<(&str, &str)> = answers
+            .iter()
+            .map(|answer| (answer.verb, Self::PATTERN))
+            .collect();
+        assert_eq!(routes, expected, "{entry}");
+    }
+}
+
+struct PlainHandlerRoute {
+    case: &'static str,
+    extension: &'static str,
+    program: &'static str,
+    version_flag: &'static str,
+    answers: &'static [RouteAnswer],
+}
+
+impl PlainHandlerRoute {
+    const ALL: [Self; 9] = [
+        Self::new(
+            "javascript",
+            "js",
+            "node",
+            MigratedRoute::LONG_VERSION,
+            &[
+                RouteAnswer {
+                    verb: MigratedRoute::GET,
+                    method: HttpMethod::Get,
+                    status: MigratedRoute::OK,
+                    body: MigratedRoute::EMPTY_OBJECT,
+                },
+                RouteAnswer {
+                    verb: MigratedRoute::POST,
+                    method: HttpMethod::Post,
+                    status: MigratedRoute::OK,
+                    body: r#"{"saved":true}"#,
+                },
+            ],
+        ),
+        Self::new(
+            "python",
+            "py",
+            "python3",
+            MigratedRoute::LONG_VERSION,
+            &[
+                RouteAnswer {
+                    verb: MigratedRoute::GET,
+                    method: HttpMethod::Get,
+                    status: MigratedRoute::OK,
+                    body: r#"{"label":"order"}"#,
+                },
+                RouteAnswer {
+                    verb: MigratedRoute::DELETE,
+                    method: HttpMethod::Delete,
+                    status: MigratedRoute::OK,
+                    body: MigratedRoute::EMPTY_OBJECT,
+                },
+            ],
+        ),
+        Self::new(
+            "php",
+            "php",
+            "php-cgi",
+            MigratedRoute::LONG_VERSION,
+            &MigratedRoute::GET_ID_ONE,
+        ),
+        Self::new(
+            "java",
+            "java",
+            "javac",
+            MigratedRoute::LONG_VERSION,
+            &[RouteAnswer {
+                verb: MigratedRoute::GET,
+                method: HttpMethod::Get,
+                status: MigratedRoute::OK,
+                body: r#""ok""#,
+            }],
+        ),
+        Self::new(
+            "kotlin",
+            "kt",
+            "kotlinc",
+            "-version",
+            &MigratedRoute::GET_ID_ONE,
+        ),
+        Self::new(
+            "csharp",
+            "cs",
+            "dotnet",
+            MigratedRoute::LONG_VERSION,
+            &MigratedRoute::GET_ID_ONE,
+        ),
+        Self::new(
+            "dart",
+            "dart",
+            "dart",
+            MigratedRoute::LONG_VERSION,
+            &MigratedRoute::GET_ID_ONE,
+        ),
+        Self::new("go", "go", "go", "version", &MigratedRoute::GET_ID_ONE),
+        Self::new(
+            "cpp",
+            "hpp",
+            "clang++",
+            MigratedRoute::LONG_VERSION,
+            &[
+                RouteAnswer {
+                    verb: MigratedRoute::GET,
+                    method: HttpMethod::Get,
+                    status: MigratedRoute::OK,
+                    body: r#""order""#,
+                },
+                RouteAnswer {
+                    verb: MigratedRoute::DELETE,
+                    method: HttpMethod::Delete,
+                    status: MigratedRoute::NO_CONTENT,
+                    body: "",
+                },
+            ],
+        ),
+    ];
+    const FOLDER_PREFIX: &'static str = "plain_handler_route_";
+    const ENTRY_STEM: &'static str = "server/controllers/OrdersIdController";
+
+    const fn new(
+        case: &'static str,
+        extension: &'static str,
+        program: &'static str,
+        version_flag: &'static str,
+        answers: &'static [RouteAnswer],
+    ) -> Self {
+        Self {
+            case,
+            extension,
+            program,
+            version_flag,
+            answers,
+        }
+    }
+
+    fn named(case: &str) -> &'static Self {
+        Self::ALL
+            .iter()
+            .find(|handler| handler.case == case)
+            .unwrap_or_else(|| panic!("no case named {case:?}"))
+    }
+
+    fn is_available(&self) -> bool {
+        MigratedRoute::is_available(self.program, self.version_flag)
+    }
+
+    fn project(&self) -> tempfile::TempDir {
+        let folder = format!("{}{}", Self::FOLDER_PREFIX, self.case);
+        MigratedFixture::copy(MigratedFixture::MIGRATED, &folder)
+    }
+
+    fn entry(&self) -> String {
+        format!("{}.{}", Self::ENTRY_STEM, self.extension)
+    }
+
+    async fn assert_served(&self, root: &Path) {
+        let requests: Vec<String> = self.answers.iter().map(RouteAnswer::request).collect();
+        let responses = JsonHttp::exchange_all(root, &requests).await;
+        assert_eq!(responses.len(), self.answers.len(), "{}", self.case);
+        for (answer, response) in self.answers.iter().zip(&responses) {
+            answer.assert_served(self.case, response);
+        }
+    }
+}
+
+async fn a_migrated_plain_handler_is_discovered_and_served_in(wanted: &str) {
+    let handler = PlainHandlerRoute::named(wanted);
+    if !handler.is_available() {
+        return;
+    }
+    let project = handler.project();
+    MigratedRoute::assert_routes(project.path(), &handler.entry(), handler.answers);
+    handler.assert_served(project.path()).await;
+}
+
+one_test_per_case!(
+    a_plain_handler_migrated_to_a_controller_is_discovered_and_served_in_every_language,
+    async a_migrated_plain_handler_is_discovered_and_served_in,
+    all PlainHandlerRoute::ALL.iter().map(|handler| handler.case),
+    [
+        javascript => "javascript",
+        python => "python",
+        php => "php",
+        java => "java",
+        kotlin => "kotlin",
+        csharp => "csharp",
+        dart => "dart",
+        go => "go",
+        cpp => "cpp",
+    ]
+);
+
+struct ControllerClassRoute;
+
+impl ControllerClassRoute {
+    const FOLDER: &'static str = "controller_class_route_typescript";
+    const ENTRY: &'static str = "server/controllers/OrdersIdController.ts";
+    const ROUTE_NAME: &'static str = "orders_id";
+    const NODE: &'static str = "node";
+    const ANSWERS: [RouteAnswer; 2] = [
+        RouteAnswer {
+            verb: MigratedRoute::GET,
+            method: HttpMethod::Get,
+            status: MigratedRoute::OK,
+            body: r#"{"found":true}"#,
+        },
+        RouteAnswer {
+            verb: MigratedRoute::DELETE,
+            method: HttpMethod::Delete,
+            status: MigratedRoute::OK,
+            body: MigratedRoute::EMPTY_OBJECT,
+        },
+    ];
+
+    fn is_available() -> bool {
+        MigratedRoute::is_available(Self::NODE, MigratedRoute::LONG_VERSION)
+    }
+
+    async fn assert_answers(root: &Path) {
+        let source = HandlerSource::discover(root, Self::ENTRY).expect("discovery");
+        for answer in &Self::ANSWERS {
+            let response = Self::invoke(&source, answer).await;
+            answer.assert_invoked(Self::FOLDER, &response);
+        }
+    }
+
+    async fn invoke(source: &HandlerSource, answer: &RouteAnswer) -> HandlerResponse {
+        let supervisor =
+            HandlerSupervisor::new(HandlerSupervisorOptions::default()).expect("supervisor");
+        let request =
+            HandlerRequest::route(Self::ROUTE_NAME, MigratedRoute::PATTERN, answer.method);
+        RouteInvocation::new(source, &supervisor)
+            .invoke(
+                request,
+                Some(MigratedRoute::TARGET),
+                &HandlerCancellation::default(),
+            )
+            .await
+            .unwrap_or_else(|failure| panic!("{} {}: {failure}", Self::FOLDER, answer.verb))
+    }
+}
+
+#[tokio::test]
+async fn a_migrated_controller_class_keeps_its_helpers_and_answers_on_the_route_class_name() {
+    let project = MigratedFixture::copy(MigratedFixture::MIGRATED, ControllerClassRoute::FOLDER);
+    MigratedRoute::assert_routes(
+        project.path(),
+        ControllerClassRoute::ENTRY,
+        &ControllerClassRoute::ANSWERS,
+    );
+    if !ControllerClassRoute::is_available() {
+        return;
+    }
+    ControllerClassRoute::assert_answers(project.path()).await;
 }
