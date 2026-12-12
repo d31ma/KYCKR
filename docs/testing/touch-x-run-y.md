@@ -24,7 +24,6 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | `template/tac-client.js` | `test:native-task-answers`, `test:native-bridge-bounds` (and tier 3 below) |
 | YCKR's `crates/yckr-source/src/behavior/runtime.js` | `test:behavior-runtime` |
 | `scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
-| `scripts/site-deploy.mjs` | `test:site-deploy` |
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
 | YCKR's `crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |

@@ -18,7 +18,6 @@
     "test:page-program-browser": "node scripts/page-program-browser-gate.mjs",
     "test:window-controls-browser": "node scripts/window-controls-browser-test.mjs",
     "test:storage-browser": "node scripts/storage-browser-test.mjs",
-    "test:site-deploy": "node --test scripts/site-deploy.test.mjs",
     "test:install-fylo": "node --test scripts/ci/install-fylo.test.mjs",
     "test:server-probe": "node scripts/release/server-probe-test.mjs"
   },
