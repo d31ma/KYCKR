@@ -1,5 +1,5 @@
 #pragma once
 
-struct [[Settings({"prefix":"YON_CATALOG_"})]] CatalogSettings {
+struct [[Settings({"path":"catalog"})]] CatalogSettings {
     int pageSize = 20;
 };

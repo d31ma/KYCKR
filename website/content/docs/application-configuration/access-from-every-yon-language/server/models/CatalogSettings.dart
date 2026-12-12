@@ -1,4 +1,4 @@
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
   @Min(1)
   @Max(100)

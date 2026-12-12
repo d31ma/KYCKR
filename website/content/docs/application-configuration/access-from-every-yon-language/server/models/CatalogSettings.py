@@ -2,6 +2,6 @@ from typing import Annotated
 import json
 import os
 
-@settings({"prefix":"YON_CATALOG_"})
+@settings({"path":"catalog"})
 class CatalogSettings:
     pageSize: Annotated[int, min(1), max(100)] = 20

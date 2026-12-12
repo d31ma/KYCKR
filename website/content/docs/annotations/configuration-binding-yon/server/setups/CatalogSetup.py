@@ -1,9 +1,9 @@
 from typing import Annotated
 
 @setup
-@settings({"prefix":"YON_CATALOG_"})
+@settings({"path":"catalog"})
 @when_profile("development")
-@when_setting({"name":"YON_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})
+@when_setting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})
 class CatalogSetup:
     pageSize: Annotated[int, min(1), max(100)] = 20
     cacheEnabled: bool = False

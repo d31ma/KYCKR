@@ -73,8 +73,8 @@ topics.directory
 
 anything else
   The application's own settings. catalog.page.size is
-  yon.catalog.page.size, and YON_CATALOG_PAGE_SIZE names it in
-  Settings.
+  yon.catalog.page.size, and @Settings({"path":"catalog"})
+  binds it to a field named pageSize.
 
 With any other member of server, the server does not start.
 
