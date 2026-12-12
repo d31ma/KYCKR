@@ -8,7 +8,6 @@ impl RepositoryPolicy {
     const API_FOLDER: &'static str = "api";
     const README_FILE: &'static str = "README.md";
     const YCKR_CONTRACTS: &'static str = "https://github.com/d31ma/YCKR/tree/develop/api";
-    const SITE_PREFIX_LINE: &'static str = "SITE_ASSET_PREFIX: kyckr-site";
     const OLD_SITE_ZIP_NAMES: [&'static str; 4] = [
         "tachyon-site-$",
         "tachyon-site-*",
@@ -16,6 +15,7 @@ impl RepositoryPolicy {
         "tachyon-site\n",
     ];
     const SITE_DEPLOY_WORKFLOW: &'static str = ".github/workflows/site-deploy.yml";
+    const SITE_DEPLOY_CONFIG: &'static str = ".github/site-deploy.json";
     const PUBLISH_WORKFLOW: &'static str = ".github/workflows/publish.yml";
     const KYCKR_RELEASE_BUILD: &'static str = "-p kyckr-cli --bin kyckr --features shipped";
     const NAMES_THE_RELEASE_NO_LONGER_SHIPS: [&'static str; 6] = [
@@ -164,15 +164,15 @@ fn the_api_readme_points_at_the_yckr_contracts() -> Result<(), std::io::Error> {
 }
 
 #[test]
-fn the_site_deploy_workflow_names_the_kyckr_site_prefix() -> Result<(), std::io::Error> {
-    let text = RepositoryPolicy::workflow_text(RepositoryPolicy::SITE_DEPLOY_WORKFLOW)?;
-    assert!(
-        text.contains(RepositoryPolicy::SITE_PREFIX_LINE),
-        "{} must set {}",
-        RepositoryPolicy::SITE_DEPLOY_WORKFLOW,
-        RepositoryPolicy::SITE_PREFIX_LINE
-    );
-    Ok(())
+fn the_repository_has_no_site_deploy_workflow() {
+    let path = RepositoryPolicy::repository_root().join(RepositoryPolicy::SITE_DEPLOY_WORKFLOW);
+    assert!(!path.exists(), "KWYCKR owns the site deploy workflow");
+}
+
+#[test]
+fn the_repository_has_no_site_deploy_config() {
+    let path = RepositoryPolicy::repository_root().join(RepositoryPolicy::SITE_DEPLOY_CONFIG);
+    assert!(!path.exists(), "KWYCKR owns the site deploy config");
 }
 
 #[test]

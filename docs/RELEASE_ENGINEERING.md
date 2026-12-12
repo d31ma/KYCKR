@@ -103,46 +103,15 @@ investigate.
 
 ### Website
 
-`publish.yml` no longer builds or attaches a website zip: the website build
-needed the old frontend executable, and a KYCKR release ships only `kyckr`
-files. Until a follow-up builds the site with a pinned `kwyckr` build, a
-KYCKR release has no `kyckr-site-<version>.zip`. The `SITE_ASSET_PREFIX`
-value in `site-deploy.yml` still names `kyckr-site`, and the repository policy
-test keeps it there. The deploy target in `.github/site-deploy.json` does not
-change.
+KYCKR does not build or deploy a website. `publish.yml` attaches no website
+zip, and a KYCKR release ships only `kyckr` files. The site at
+`tachyon.del.ma` belongs to d31ma/KWYCKR, which builds
+`kwyckr-site-<version>.zip`, and d31ma/PaaS deploys it. KYCKR has no
+`site-deploy.yml` and no `.github/site-deploy.json`, and the repository policy
+test keeps it that way.
 
-The site's Run buttons show the recorded runs in `website/runs/`, and the
-bundle publishes only those. So before the release branch is cut, record the
-examples on the release commit (`TAC_SNIPPETS_RECORD=1 bun run
-verify:snippets`, with every server toolchain and Redis) and commit the
-recordings to `develop`, replacing the contents of `website/runs/`. A
-recording whose example files changed since it was recorded is left out of the
-site (see "Recorded runs" in `website/README.md`).
-
-Staging (`staging.tachyon.del.ma`) is hosted in the K3s pilot on kestrel and is reachable
-only on the tailnet and the CITADEL LAN. kestrel's pull deployer deploys the
-release's zip there, probes it, and sets the commit status `site-staging/k3s`
-on the release commit, with the description
-`<version> <first 12 hex of the zip SHA-256>`.
-
-When `Stable Release` succeeds for a tag push, `site-deploy.yml` checks the zip's
-SHA-256 and waits up to 20 minutes for that status to be `success` for exactly
-this zip. It stops at once on `failure` or `error`. It then deploys the same zip
-to Amplify `production` (`tachyon.del.ma`) and probes it. If the production
-probes fail, it redeploys the version production served before and fails the
-run. To roll back or redeploy without waiting for staging, run:
-
-```sh
-gh workflow run site-deploy.yml -f version=<version> -f target=production
-```
-
-The deploy job runs in GitHub environment `site-production` (limited to `main`)
-and assumes `tachyon-site-deploy-production` through OIDC. It reads the commit
-status with its own token (`statuses: read`). The role, the Amplify app and its
-headers are defined in d31ma/PaaS (`infra/tachyon/amplify`,
-`docs/runbooks/site-deploy.md`). App id, role and probes are in
-`.github/site-deploy.json`. `scripts/site-deploy.mjs` does the packaging, the
-staging wait, the deployment and the probes; `bun run test:site-deploy` tests it.
+If KYCKR needs its own site later, PaaS first needs a new site entry with its
+own app, domain and role. It never reuses the KWYCKR site.
 
 ### Dry Run
 
