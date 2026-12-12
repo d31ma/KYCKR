@@ -126,8 +126,7 @@ class WritesController:
 
     fn root_url(&self) -> String {
         let url = self.root().display().to_string().replace('\\', "/");
-        let url = url.strip_prefix("//?/").unwrap_or(&url).to_owned();
-        format!("/{}", url.trim_start_matches('/'))
+        url.strip_prefix("//?/").unwrap_or(&url).to_owned()
     }
 
     fn engine_command() -> Command {
