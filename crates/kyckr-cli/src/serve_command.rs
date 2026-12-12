@@ -3,6 +3,8 @@ use crate::backend_checks::BackendChecks;
 use crate::backend_control::BackendControl;
 use crate::life_lines::LifeLines;
 use crate::serve_options::ServeOptions;
+use crate::start_up_cut::StartUpCut;
+use crate::stop_watch::StopWatch;
 use kyckr::{
     BackendBinding, BackendLife, BackendSecret, DevServer, Failure, PreparedProject, ServerHost,
     ServerKind,
@@ -10,11 +12,10 @@ use kyckr::{
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
-use std::time::Duration;
 use yckr_cli::ProjectRoot;
 use yckr_cli::control::{ControlLink, StopReason, StopRequest};
 use yckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
-use yckr_contracts::{PRODUCT_VERSION, ProductState};
+use yckr_contracts::PRODUCT_VERSION;
 use yckr_source::application::ServerOverrides;
 
 pub struct ServeCommand;
@@ -35,45 +36,48 @@ impl ServeCommand {
             stop.sender(),
         )
         .await?;
+        let watch = StopWatch::start(signals, stop, Arc::clone(&life), Arc::clone(&reason));
         let root = ProjectRoot::resolve(project)?;
         let (access, secret) = BackendAccess::open(&root, options.key_file.as_deref())?;
-        let server = Self::bind(&root, options, &secret, Arc::clone(&life)).await?;
-        let address = server.address();
-        access.publish(address, &secret)?;
-        life.ready_at(address);
-        Self::announce(address);
-        let lines = LifeLines::watch(Arc::clone(&life));
-        let outcome = server
-            .run_until_with_grace(Self::stopped(
-                signals,
-                stop,
-                Arc::clone(&life),
-                Arc::clone(&reason),
-            ))
-            .await;
-        let withdrawn = access.withdraw();
+        let bind = Self::bind(&root, options, &secret, Arc::clone(&life));
+        let started = StartUpCut::race(bind, &watch).await?;
+        let outcome = Self::serve_started(started, &access, &secret, &life, &watch).await;
         control.finish().await;
-        lines.abort();
-        Self::ended(reason.get().copied(), outcome.and(withdrawn))
+        Self::ended(reason.get().copied(), outcome)
     }
 
-    async fn stopped(
-        signals: ShutdownSignals,
-        stop: StopRequest,
-        life: Arc<BackendLife>,
-        reason: Arc<OnceLock<StopReason>>,
-    ) -> Option<Duration> {
-        let grace = tokio::select! {
-            () = signals.wait() => None,
-            asked = stop.asked() => Some(Self::noted(asked, &reason)),
+    async fn serve_started(
+        started: Option<DevServer>,
+        access: &BackendAccess,
+        secret: &BackendSecret,
+        life: &Arc<BackendLife>,
+        watch: &StopWatch,
+    ) -> Result<(), Failure> {
+        let Some(server) = started else {
+            return Ok(());
         };
-        life.enter(ProductState::Stopping);
-        grace
+        let address = server.address();
+        access.publish(address, secret)?;
+        let ready = life.ready_at(address);
+        Self::run_when_ready(server, ready, access, life, watch).await
     }
 
-    fn noted(asked: StopReason, reason: &OnceLock<StopReason>) -> Duration {
-        let _kept = reason.set(asked);
-        asked.grace()
+    async fn run_when_ready(
+        server: DevServer,
+        ready: bool,
+        access: &BackendAccess,
+        life: &Arc<BackendLife>,
+        watch: &StopWatch,
+    ) -> Result<(), Failure> {
+        if !ready {
+            return access.withdraw();
+        }
+        Self::announce(server.address());
+        let lines = LifeLines::watch(Arc::clone(life));
+        let outcome = server.run_until_with_grace(watch.grace()).await;
+        let withdrawn = access.withdraw();
+        lines.abort();
+        outcome.and(withdrawn)
     }
 
     fn ended(reason: Option<StopReason>, result: Result<(), Failure>) -> Result<(), Failure> {
