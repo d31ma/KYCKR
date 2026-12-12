@@ -1,5 +1,5 @@
 use std::error::Error;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 pub(crate) type HandlerResult = Result<(), Box<dyn Error>>;
@@ -37,6 +37,10 @@ impl HandlerProject {
         std::fs::create_dir_all(folder)?;
         std::fs::write(path, contents)?;
         Ok(())
+    }
+
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
     }
 
     fn kyckr() -> Command {

@@ -23,6 +23,7 @@ impl BackendServer {
     pub const SECRET: &'static str = "backend-tests-secret";
     const FREE_PORT: u16 = 0;
     const ANSWER_DEADLINE: Duration = Duration::from_mins(2);
+    const HEAD_END: &'static [u8] = b"\r\n\r\n";
 
     pub async fn start(root: &Path, kind: ServerKind) -> Self {
         let server = Self::bind(root, kind).await.expect("bind backend");
@@ -99,6 +100,26 @@ impl BackendServer {
             .expect("response deadline")
             .expect("response");
         String::from_utf8(response).expect("UTF-8 response")
+    }
+
+    pub async fn head(&self, request: &str) -> String {
+        let mut socket = TcpStream::connect(("127.0.0.1", self.port))
+            .await
+            .expect("connect");
+        socket
+            .write_all(Self::with_secret(request).as_bytes())
+            .await
+            .expect("request");
+        let mut head = Vec::new();
+        let mut byte = [0_u8; 1];
+        while !head.ends_with(Self::HEAD_END) {
+            tokio::time::timeout(Self::ANSWER_DEADLINE, socket.read_exact(&mut byte))
+                .await
+                .expect("head deadline")
+                .expect("head byte");
+            head.push(byte[0]);
+        }
+        String::from_utf8_lossy(&head).into_owned()
     }
 
     pub async fn stop(self) {

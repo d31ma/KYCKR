@@ -3,7 +3,9 @@
 use kyckr::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
 use std::path::Path;
 use std::time::Duration;
-use yckr_contracts::{HandlerRequest, HttpMethod};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
+};
 
 struct Project {
     extension: &'static str,
@@ -201,31 +203,93 @@ fn write(root: &Path, relative: &str, source: &str) {
     std::fs::write(path, source).expect("source");
 }
 
-async fn get_guide(root: &Path, extension: &str) -> serde_json::Value {
-    let relative = format!("server/controllers/GuideController.{extension}");
-    let source = HandlerSource::discover(root, &relative)
-        .unwrap_or_else(|failure| panic!("{extension}: {failure:?}"));
+async fn invoked(root: &Path, relative: &str, request: &HandlerRequest) -> HandlerResponse {
+    let source = HandlerSource::discover(root, relative)
+        .unwrap_or_else(|failure| panic!("{relative}: {failure:?}"));
     let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
         default_timeout: Duration::from_mins(2),
         ..HandlerSupervisorOptions::default()
     })
     .expect("supervisor");
     let response = supervisor
-        .invoke(
-            &source,
-            &HandlerRequest::route("models", "/guide", HttpMethod::Get),
-            &HandlerCancellation::default(),
-        )
+        .invoke(&source, request, &HandlerCancellation::default())
         .await
         .expect("invocation");
-    assert!(
-        response.error.is_none(),
-        "{extension}: {:?}",
-        response.error
-    );
-    assert_eq!(response.status, 200, "{extension}: {response:?}");
+    assert!(response.error.is_none(), "{relative}: {:?}", response.error);
+    response
+}
+
+fn body_of(response: HandlerResponse) -> serde_json::Value {
     let body = response.body.expect("body").data;
-    serde_json::from_str(&body).unwrap_or_else(|_| panic!("{extension}: {body}"))
+    serde_json::from_str(&body).unwrap_or_else(|_| panic!("not JSON: {body}"))
+}
+
+async fn get_guide(root: &Path, extension: &str) -> serde_json::Value {
+    let relative = format!("server/controllers/GuideController.{extension}");
+    let request = HandlerRequest::route("models", "/guide", HttpMethod::Get);
+    let response = invoked(root, &relative, &request).await;
+    assert_eq!(response.status, 200, "{extension}: {response:?}");
+    body_of(response)
+}
+
+fn rust_is_ready() -> bool {
+    let program = "cargo";
+    let ready = crate::support::toolchain::Toolchain::checked(program, available(program));
+    if !ready {
+        eprintln!("skipping: {program} is unavailable");
+    }
+    ready
+}
+
+#[tokio::test]
+async fn rust_private_field_model_roundtrips_through_the_owned_handler() {
+    if !rust_is_ready() {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let model_path = "server/models/PrivateInput.rs";
+    let model = "pub struct PrivateInput { value: i64 }\n";
+    write(root.path(), model_path, model);
+    let entry = "server/controllers/InputController.rs";
+    write(
+        root.path(),
+        entry,
+        "use crate::models::PrivateInput;\n#[RequestRoute(\"/input\")]\n#[Public]\nstruct InputController {}\nimpl InputController {\n fn new() -> Self { Self {} }\n #[PostRoute]\n fn post_input(&self, #[FromBody] input: PrivateInput) -> PrivateInput { input }\n}\n",
+    );
+    let mut request = HandlerRequest::route("private-model", "/input", HttpMethod::Post);
+    request.arguments = Some(vec![serde_json::json!({"value": 7})]);
+    request.body = Some(HandlerBody {
+        encoding: HandlerBodyEncoding::Utf8,
+        data: "{\"value\":7}".into(),
+    });
+    let body = body_of(invoked(root.path(), entry, &request).await);
+    assert_eq!(body, serde_json::json!({"value": 7}));
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(model_path)).expect("authored"),
+        model
+    );
+}
+
+#[tokio::test]
+async fn rust_model_that_imports_json_itself_compiles_with_yon_codecs() {
+    if !rust_is_ready() {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    write(
+        root.path(),
+        "server/models/Summary.rs",
+        "use crate::Json;\n\npub struct Summary {\n    pub summary: Json,\n}\n",
+    );
+    let entry = "server/controllers/SummaryController.rs";
+    write(
+        root.path(),
+        entry,
+        "use crate::models::Summary;\n#[RequestRoute(\"/summary\")]\n#[Public]\nstruct SummaryController {}\nimpl SummaryController {\n fn new() -> Self { Self {} }\n #[GetRoute]\n fn get_summary(&self) -> Summary { Summary { summary: Json::parse(\"{\\\"id\\\":7}\").expect(\"parse\") } }\n}\n",
+    );
+    let request = HandlerRequest::route("json-import", "/summary", HttpMethod::Get);
+    let body = body_of(invoked(root.path(), entry, &request).await);
+    assert_eq!(body, serde_json::json!({"summary": {"id": 7}}));
 }
 
 async fn assert_guide_from_models(project: &Project) {

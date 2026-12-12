@@ -710,6 +710,24 @@ async fn a_guarded_route_that_shares_a_page_path_varies_on_fetch_mode_and_accept
 }
 
 #[tokio::test]
+async fn a_navigating_post_to_a_guarded_route_that_shares_a_page_path_gets_405() {
+    if !available("node") {
+        eprintln!("skipping: node is unavailable");
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    Project::guarded_javascript(root.path(), &IdentityProject::JAVASCRIPT);
+    let server = Server::start(root.path()).await;
+    let headers = format!(
+        "{}: 1\r\nSec-Fetch-Mode: navigate\r\n",
+        InternalHeaders::SHARED_PATH
+    );
+    let posted = server.call("POST", "/orders", &headers).await;
+    assert!(posted.contains("405 Method Not Allowed"), "{posted}");
+    server.stop().await;
+}
+
+#[tokio::test]
 async fn a_body_over_the_configured_limit_gets_413_after_it_is_read() {
     if !available("node") {
         eprintln!("skipping: node is unavailable");

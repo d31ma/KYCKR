@@ -1,5 +1,8 @@
 #[cfg(unix)]
 mod backend_control;
+mod backend_doctor;
+#[cfg(unix)]
+mod backend_doctor_paths;
 mod backend_link_output;
 #[cfg(unix)]
 mod backend_process;
@@ -49,6 +52,8 @@ mod serve_configuration;
 mod serve_egress;
 #[cfg(unix)]
 mod serve_handlers;
+#[cfg(unix)]
+mod serve_hop_headers;
 #[cfg(unix)]
 mod serve_internal_headers;
 #[cfg(windows)]

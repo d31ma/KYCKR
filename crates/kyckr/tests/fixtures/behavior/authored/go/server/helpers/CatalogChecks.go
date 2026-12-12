@@ -52,7 +52,7 @@ func (checks CatalogChecks) checkValidation() error {
 }
 
 func (checks CatalogChecks) checkSettings() error {
-	environment := map[string]string{"YON_DATABASE_HOST": "localhost", "YON_DATABASE_PORT": "9000"}
+	environment := map[string]string{"database.host": "localhost", "database.port": "9000"}
 	settings, err := BehaviorsProperties[Settings](environment)
 	if err != nil {
 		return err
