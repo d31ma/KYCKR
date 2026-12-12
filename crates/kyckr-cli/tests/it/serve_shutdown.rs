@@ -35,17 +35,23 @@ fn a_start_failure_under_the_link_shows_its_problem_once_and_never_reports_ready
 }
 
 #[test]
-fn a_launcher_input_that_closes_without_a_shutdown_drains_with_the_full_grace() -> TestResult {
+fn a_launcher_input_that_closes_without_a_shutdown_ends_requests_at_the_one_second_grace()
+-> TestResult {
     let project = ShutdownProject::with_slow(ShutdownProject::SHORT_WAIT_MS)?;
     let (mut linked, address, secret) = project.linked(ShutdownProject::DEVELOPMENT)?;
     let slow = ShutdownProject::slow_answer_in_flight(&address, &secret);
     linked.connection.close();
+    let closed = Instant::now();
     let answer = ShutdownProject::joined(slow)?;
+    let answered = closed.elapsed();
     let exited = linked
         .backend
         .exit_within(Duration::from_secs(ShutdownProject::EXIT_SECONDS))?;
-    assert!(answer.starts_with(ShutdownProject::ANSWERED), "{answer}");
-    assert!(answer.ends_with(ShutdownProject::LATE), "{answer}");
+    assert!(answer.starts_with(ShutdownProject::UNAVAILABLE), "{answer}");
+    assert!(
+        answered < ShutdownProject::INPUT_ENDED_STOP,
+        "answered after {answered:?}: {answer}"
+    );
     assert_eq!(
         exited.and_then(|status| status.code()),
         Some(ControlledBackend::INPUT_ENDED_EXIT)
