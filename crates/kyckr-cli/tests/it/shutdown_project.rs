@@ -33,7 +33,7 @@ impl ShutdownProject {
     pub(crate) const STREAM_STOP: Duration = Duration::from_secs(3);
     pub(crate) const OVER_GRACE_STOP: Duration = Duration::from_millis(3_500);
     pub(crate) const NO_GRACE_STOP: Duration = Duration::from_millis(1_800);
-    pub(crate) const INPUT_ENDED_STOP: Duration = Duration::from_millis(2_000);
+    pub(crate) const INPUT_ENDED_STOP: Duration = Duration::from_secs(2);
     pub(crate) const CHILD_WAIT: Duration = Duration::from_secs(10);
     const SLOW: &'static str = "@RequestRoute('/slow')\n@Public\nexport class SlowController {\n  static _WAIT_MS = WAIT\n\n  /** @returns {string[]} */\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  /** @returns {string[]} */\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
     const WAIT: &'static str = "WAIT";
