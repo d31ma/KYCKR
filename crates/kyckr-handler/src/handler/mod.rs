@@ -4,6 +4,8 @@ mod egress;
 pub(crate) mod frame;
 mod gateway;
 mod isolation;
+#[cfg(test)]
+mod lua_socket_tests;
 mod process;
 mod readiness;
 mod resources;
