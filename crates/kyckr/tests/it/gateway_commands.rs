@@ -726,11 +726,11 @@ async fn a_command_receives_only_the_baseline_and_allowlisted_environment() {
             HandlerSupervisorOptions {
                 environment: EnvironmentPolicy::from_names([
                     name,
-                    "YON_APPLICATION_JSON",
+                    "KYCKR_APPLICATION_JSON",
                     "yon_application_json",
                     "KYCKR_RESOURCE_TOKEN",
                     "Kyckr_Resource_Future",
-                    "YON_HANDLER_PROTOCOL",
+                    "KYCKR_HANDLER_PROTOCOL",
                 ])
                 .expect("allowlist"),
                 ..options
@@ -759,11 +759,11 @@ fn explicit_allowlisting_never_transfers_private_environment_values() {
             "gateway_commands::a_command_receives_only_the_baseline_and_allowlisted_environment",
             "--nocapture",
         ])
-        .env("YON_APPLICATION_JSON", "synthetic-private-configuration")
+        .env("KYCKR_APPLICATION_JSON", "synthetic-private-configuration")
         .env("yon_application_json", "synthetic-private-configuration")
         .env("KYCKR_RESOURCE_TOKEN", "synthetic-private-token")
         .env("Kyckr_Resource_Future", "synthetic-private-capability")
-        .env("YON_HANDLER_PROTOCOL", "synthetic-private-protocol")
+        .env("KYCKR_HANDLER_PROTOCOL", "synthetic-private-protocol")
         .output()
         .expect("environment regression process");
     assert!(

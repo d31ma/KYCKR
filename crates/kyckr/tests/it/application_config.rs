@@ -29,7 +29,7 @@ impl ConfigurationFixture {
 
     const JAVASCRIPT: &str = r"
 export class Handler {
-  static GET() { return JSON.parse(process.env.YON_APPLICATION_JSON) }
+  static GET() { return JSON.parse(process.env.KYCKR_APPLICATION_JSON) }
 }
 ";
 
@@ -38,7 +38,7 @@ export class Handler {
 @Public
 class ConfigurationController {
   @GetRoute
-  getConfiguration() { return JSON.parse(process.env.YON_APPLICATION_JSON) }
+  getConfiguration() { return JSON.parse(process.env.KYCKR_APPLICATION_JSON) }
 }
 "#;
 
@@ -48,7 +48,7 @@ import os
 class Handler:
     @staticmethod
     def GET(request):
-        return json.loads(os.environ["YON_APPLICATION_JSON"])
+        return json.loads(os.environ["KYCKR_APPLICATION_JSON"])
 "#;
 
     const PROFILE: &'static str = "test";
@@ -157,7 +157,7 @@ fn available(program: &str) -> bool {
 
 async fn exercise(extension: &str, contents: &str) {
     let root = tempfile::tempdir().expect("project");
-    let original_environment = std::env::var_os("YON_APPLICATION_JSON");
+    let original_environment = std::env::var_os("KYCKR_APPLICATION_JSON");
     let application = configuration(root.path());
     let source = source(root.path(), extension, contents);
     let response = supervisor(application, extension)
@@ -173,7 +173,7 @@ async fn exercise(extension: &str, contents: &str) {
     let value = serde_json::from_str(&response.body.expect("JSON body").data).expect("JSON");
     assert_configuration(&value);
     assert_eq!(
-        std::env::var_os("YON_APPLICATION_JSON"),
+        std::env::var_os("KYCKR_APPLICATION_JSON"),
         original_environment
     );
 }
@@ -195,7 +195,7 @@ export class Handler {
   /** @type {integer} */
   size;
   static GET() {
-    const application = JSON.parse(process.env.YON_APPLICATION_JSON);
+    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON);
     const settings = Behaviors.properties(Handler, application);
     if (settings.size !== 30) throw new Error('Typed application binding failed');
     return application;
@@ -232,7 +232,7 @@ async fn php_receives_the_private_immutable_configuration() {
 class Handler {
     public static function GET(): void {
         header('Content-Type: application/json');
-        echo getenv("YON_APPLICATION_JSON");
+        echo getenv("KYCKR_APPLICATION_JSON");
     }
 }
 "#,
@@ -251,7 +251,7 @@ async fn java_receives_the_private_immutable_configuration() {
         r#"
 class Handler {
     static void GET(com.sun.net.httpserver.HttpExchange exchange) throws java.io.IOException {
-        byte[] body = System.getenv("YON_APPLICATION_JSON").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] body = System.getenv("KYCKR_APPLICATION_JSON").getBytes(java.nio.charset.StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("content-type", "application/json");
         exchange.sendResponseHeaders(200, body.length);
         exchange.getResponseBody().write(body);
@@ -273,7 +273,7 @@ async fn kotlin_receives_the_private_immutable_configuration() {
         r#"
 object Handler {
     @JvmStatic fun GET(exchange: com.sun.net.httpserver.HttpExchange) {
-        val body = System.getenv("YON_APPLICATION_JSON").toByteArray()
+        val body = System.getenv("KYCKR_APPLICATION_JSON").toByteArray()
         exchange.responseHeaders.add("content-type", "application/json")
         exchange.sendResponseHeaders(200, body.size.toLong())
         exchange.responseBody.write(body)
@@ -293,7 +293,7 @@ async fn csharp_receives_the_private_immutable_configuration() {
     exercise("cs", r#"
 class Handler {
     public static HttpResponseMessage GET(HttpRequestMessage request) =>
-        new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(System.Environment.GetEnvironmentVariable("YON_APPLICATION_JSON") ?? "null", System.Text.Encoding.UTF8, "application/json") };
+        new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(System.Environment.GetEnvironmentVariable("KYCKR_APPLICATION_JSON") ?? "null", System.Text.Encoding.UTF8, "application/json") };
 }
 "#).await;
 }
@@ -306,7 +306,7 @@ async fn rust_receives_the_private_immutable_configuration() {
 struct Handler;
 impl Handler {
     fn GET() -> http::Response<Vec<u8>> {
-        let body = std::env::var("YON_APPLICATION_JSON").expect("application config");
+        let body = std::env::var("KYCKR_APPLICATION_JSON").expect("application config");
         http::Response::builder()
             .header("content-type", "application/json")
             .body(body.into_bytes())
@@ -337,7 +337,7 @@ import (
 type Handler struct{}
 
 func (Handler) GET(request *http.Request) *http.Response {
-	body := os.Getenv("YON_APPLICATION_JSON")
+	body := os.Getenv("KYCKR_APPLICATION_JSON")
 	return &http.Response{
 		StatusCode: http.StatusOK,
 		Header:     http.Header{"Content-Type": {"application/json"}},
@@ -369,7 +369,7 @@ import (
 type Handler struct{}
 
 func (Handler) GET(request *http.Request) *http.Response {
-	body := os.Getenv("YON_APPLICATION_JSON")
+	body := os.Getenv("KYCKR_APPLICATION_JSON")
 	var typed struct {
 		Yon struct {
 			Mailout struct {
@@ -401,7 +401,7 @@ async fn javascript_reads_typed_profile_overrides_as_typed_values() {
         r"
 export class Handler {
   static GET() {
-    const application = JSON.parse(process.env.YON_APPLICATION_JSON);
+    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON);
     const mailout = application.yon.mailout;
     if (mailout.directenabled !== true || mailout.maxageminutes !== 60) throw new Error('Typed override failed');
     return application;
@@ -422,7 +422,7 @@ import os
 class Handler:
     @staticmethod
     def GET(request):
-        application = json.loads(os.environ["YON_APPLICATION_JSON"])
+        application = json.loads(os.environ["KYCKR_APPLICATION_JSON"])
         mailout = application["yon"]["mailout"]
         if mailout["directenabled"] is not True or type(mailout["maxageminutes"]) is not int:
             raise ValueError("Typed override failed")
@@ -439,7 +439,7 @@ async fn streaming_handlers_receive_the_same_configuration() {
             "js",
             r"
 export class Handler {
-  static async *GET() { yield JSON.parse(process.env.YON_APPLICATION_JSON) }
+  static async *GET() { yield JSON.parse(process.env.KYCKR_APPLICATION_JSON) }
 }
 ",
         ),
@@ -451,7 +451,7 @@ import os
 class Handler:
     @staticmethod
     def GET(request):
-        yield json.loads(os.environ["YON_APPLICATION_JSON"])
+        yield json.loads(os.environ["KYCKR_APPLICATION_JSON"])
 "#,
         ),
     ] {

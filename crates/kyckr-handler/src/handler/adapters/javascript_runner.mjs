@@ -205,7 +205,7 @@ function relayEnvironment(environment) {
   const kept = {}
   for (const [name, value] of Object.entries(environment)) {
     const upper = name.toUpperCase()
-    if (upper === 'YON_APPLICATION_JSON' || upper === 'KYCKR_HANDLER_WARM' || upper.startsWith('KYCKR_RESOURCE_')) continue
+    if (upper === 'KYCKR_APPLICATION_JSON' || upper === 'KYCKR_HANDLER_WARM' || upper.startsWith('KYCKR_RESOURCE_')) continue
     kept[name] = value
   }
   return Object.freeze(kept)

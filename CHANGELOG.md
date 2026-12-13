@@ -728,6 +728,13 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking: handlers read their settings from `KYCKR_APPLICATION_JSON`**
+  (KY-SET4). The private settings snapshot that `kyckr` gives every handler
+  process moves from `YON_APPLICATION_JSON` to `KYCKR_APPLICATION_JSON`, and
+  the relay protocol marker moves from `YON_HANDLER_PROTOCOL` to
+  `KYCKR_HANDLER_PROTOCOL`. The old names are not set and have no alias.
+  Change every handler and relay program that reads them before you upgrade.
+
 - **Breaking: handler isolation is set in `server/application.json`**
   (KY-SET2). `handlers.isolation.mode` (`warm`, the default, `process` or
   `firecracker`), `handlers.isolation.warm.maxrequests` and `.idleseconds`,

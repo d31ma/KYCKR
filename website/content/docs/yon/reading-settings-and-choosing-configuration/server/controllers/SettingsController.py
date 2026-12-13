@@ -9,7 +9,7 @@ from models import Endpoint, Settings
 class SettingsController:
     @get_route
     async def get_settings(self) -> Settings:
-        application = json.loads(os.environ["YON_APPLICATION_JSON"])
+        application = json.loads(os.environ["KYCKR_APPLICATION_JSON"])
         catalog = Behaviors.properties(CatalogSetup, application)
         endpoint = Behaviors.values(Endpoint, application)
         profile = endpoint["profile"]

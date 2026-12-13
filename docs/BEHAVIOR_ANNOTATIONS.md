@@ -1288,7 +1288,7 @@ Field rules:
   total.
 
 **Setting.** Setting binds one field from the parsed application configuration.
-This is the object that `YON_APPLICATION_JSON` carries (see
+This is the object that `KYCKR_APPLICATION_JSON` carries (see
 [application configuration](APPLICATION_CONFIGURATION.md)).
 
 - A path is canonical dotted `yon.*` for Yon or `tac.*` for Tac. Segments are
@@ -1357,7 +1357,7 @@ class Endpoint {
 async function createApplicationContext(signal) {
   const values = { yon: { app: { size: 25 }, cache: { enabled: true } } };
   const settings = Behaviors.properties(CatalogSettings, values);
-  const application = JSON.parse(process.env.YON_APPLICATION_JSON ?? '{}');
+  const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
   const endpoint = Behaviors.values(Endpoint, application);
   const context = await Behaviors.create(ApplicationSetup, {
     partition: 'public-catalog', signal, profiles: ['test'], properties: values,
@@ -1562,7 +1562,7 @@ Yon. Declare it on a managed role, usually an `HTTPClient` contract, as a signat
   The program reads `{"method":"summarize","arguments":[...]}` on stdin and
   writes the bare JSON result on stdout. Exit status 0 is success; any other
   status is a failure. The program gets only the baseline environment and the
-  explicit allowlist, never `YON_APPLICATION_JSON` or a `KYCKR_RESOURCE_*` value.
+  explicit allowlist, never `KYCKR_APPLICATION_JSON` or a `KYCKR_RESOURCE_*` value.
   This prevents accidental inheritance; it is not a sandbox (see
   docs/THREAT_MODEL.md).
 

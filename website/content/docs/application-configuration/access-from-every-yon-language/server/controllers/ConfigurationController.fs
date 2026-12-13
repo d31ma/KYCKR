@@ -6,7 +6,7 @@ open Models
 type ConfigurationController() =
     [<GetRoute>]
     member this.GetConfiguration() : Configuration =
-        let application = BehaviorJSON.Parse(Environment.GetEnvironmentVariable("YON_APPLICATION_JSON"))
+        let application = BehaviorJSON.Parse(Environment.GetEnvironmentVariable("KYCKR_APPLICATION_JSON"))
         let settings = Behaviors.properties(typeof<CatalogSettings>, application)
         let endpoint = Behaviors.values(typeof<Endpoint>, application)
         let pageSize = settings.Get("pageSize").Integer

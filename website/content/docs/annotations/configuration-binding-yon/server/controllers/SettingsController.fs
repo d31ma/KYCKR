@@ -6,7 +6,7 @@ open Models
 type SettingsController() =
     [<GetRoute>]
     member this.GetSettings() : Settings =
-        let application = BehaviorJSON.Parse(Environment.GetEnvironmentVariable("YON_APPLICATION_JSON"))
+        let application = BehaviorJSON.Parse(Environment.GetEnvironmentVariable("KYCKR_APPLICATION_JSON"))
         let catalog = Behaviors.properties(typeof<CatalogSetup>, application)
         let endpoint = Behaviors.values(typeof<Endpoint>, application)
         let profile = endpoint.Get("profile").Text

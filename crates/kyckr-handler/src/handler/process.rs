@@ -1050,11 +1050,11 @@ impl HandlerSupervisor {
     }
 
     fn apply_application(&self, command: &mut Command) {
-        command.env_remove("YON_APPLICATION_JSON");
+        command.env_remove("KYCKR_APPLICATION_JSON");
         command.env_remove("KYCKR_RESOURCE_ENDPOINT");
         command.env_remove("KYCKR_RESOURCE_TOKEN");
         if let Some(json) = self.options.application.handler_json() {
-            command.env("YON_APPLICATION_JSON", json);
+            command.env("KYCKR_APPLICATION_JSON", json);
         }
     }
 
@@ -1472,7 +1472,7 @@ mod tests {
     fn application_transport_cannot_inherit_an_untrusted_value() {
         let mut command = Command::new("unused");
         let names = [
-            "YON_APPLICATION_JSON",
+            "KYCKR_APPLICATION_JSON",
             "KYCKR_RESOURCE_ENDPOINT",
             "KYCKR_RESOURCE_TOKEN",
         ];

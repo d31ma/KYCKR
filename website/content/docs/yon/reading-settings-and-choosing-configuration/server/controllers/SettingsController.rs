@@ -7,7 +7,7 @@ impl SettingsController {
     fn new() -> Self { Self {} }
     #[GetRoute]
     fn get_settings(&self) -> Settings {
-        let application_json = std::env::var("YON_APPLICATION_JSON").expect("supervisor configuration");
+        let application_json = std::env::var("KYCKR_APPLICATION_JSON").expect("supervisor configuration");
         let application: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
         let catalog = Behaviors::properties::<CatalogSetup>(&application).expect("catalog settings");
         let endpoint = Behaviors::values::<Endpoint>(&application).expect("active profile");

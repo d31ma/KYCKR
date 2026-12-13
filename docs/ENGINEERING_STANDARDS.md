@@ -154,8 +154,8 @@ authored-source rules, not restrictions on compiler-generated composition
     frame) and never reads it back from a request that the handler can
     change;
   - start outside programs with only the baseline environment and the
-    explicit allowlist (a relay program also keeps `YON_HANDLER_PROTOCOL`
-    and its handler's `NO_PROXY` values), never `YON_APPLICATION_JSON` or a
+    explicit allowlist (a relay program also keeps `KYCKR_HANDLER_PROTOCOL`
+    and its handler's `NO_PROXY` values), never `KYCKR_APPLICATION_JSON` or a
     `KYCKR_RESOURCE_*` value, and never with a descriptor above 2 that the
     handler opened. Treat this as protection against accidental inheritance,
     not as a sandbox;

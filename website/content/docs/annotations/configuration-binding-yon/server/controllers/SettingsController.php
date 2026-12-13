@@ -6,7 +6,7 @@ use Models\Settings;
 class SettingsController {
     #[GetRoute]
     public function getSettings(): Settings {
-        $application = json_decode(getenv('YON_APPLICATION_JSON'), true, 512, JSON_THROW_ON_ERROR);
+        $application = json_decode(getenv('KYCKR_APPLICATION_JSON'), true, 512, JSON_THROW_ON_ERROR);
         $catalog = Behaviors::properties(CatalogSetup::class, $application);
         $endpoint = Behaviors::values(Endpoint::class, $application);
         $profile = $endpoint['profile'];

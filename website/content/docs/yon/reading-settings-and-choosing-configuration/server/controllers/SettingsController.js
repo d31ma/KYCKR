@@ -5,7 +5,7 @@ class SettingsController {
   /** @returns {Promise<Settings>} */
   @GetRoute
   async getSettings() {
-    const application = JSON.parse(String(process.env.YON_APPLICATION_JSON));
+    const application = JSON.parse(String(process.env.KYCKR_APPLICATION_JSON));
     const catalog = Behaviors.properties(CatalogSetup, application);
     const endpoint = Behaviors.values(Endpoint, application);
     const lifetime = new AbortController();

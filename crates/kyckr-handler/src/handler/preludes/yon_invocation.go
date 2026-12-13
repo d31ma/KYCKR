@@ -156,7 +156,7 @@ func relayEnvironment() []string {
 	for _, entry := range os.Environ() {
 		name, _, _ := strings.Cut(entry, "=")
 		upper := strings.ToUpper(name)
-		if upper == "YON_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || strings.HasPrefix(upper, "KYCKR_RESOURCE_") {
+		if upper == "KYCKR_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || strings.HasPrefix(upper, "KYCKR_RESOURCE_") {
 			continue
 		}
 		kept = append(kept, entry)

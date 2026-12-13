@@ -632,7 +632,7 @@ Path and name rules:
 - Server startup reads the configuration and `.env` once, into a private
   snapshot that cannot change.
 - Handlers, middleware and workers receive the snapshot as the reserved
-  supervisor output `YON_APPLICATION_JSON`.
+  supervisor output `KYCKR_APPLICATION_JSON`.
 - A value from the parent process cannot replace that output.
 - The snapshot has one root key, `yon`. The loader puts the whole file under
   that namespace (ADR 0034), so a file with `"server":{"port":8080}` arrives as
@@ -709,7 +709,7 @@ class Endpoint {
 class ConfigurationController {
   @GetRoute
   getConfiguration() {
-    const application = JSON.parse(process.env.YON_APPLICATION_JSON ?? '{}');
+    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
     const settings = Behaviors.properties(CatalogSettings, application);
     const endpoint = Behaviors.values(Endpoint, application);
     return { pageSize: settings.pageSize, port: endpoint.port };
@@ -749,7 +749,7 @@ class Endpoint {
 class ConfigurationController {
   @GetRoute
   getConfiguration() {
-    const application = JSON.parse(process.env.YON_APPLICATION_JSON ?? '{}');
+    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
     const settings = Behaviors.properties(CatalogSettings, application);
     const endpoint = Behaviors.values(Endpoint, application);
     return { pageSize: settings.pageSize, port: endpoint.port };
@@ -794,7 +794,7 @@ import os
 class ConfigurationController:
     @get_route
     def get_configuration(self, request):
-        application = json.loads(os.environ.get("YON_APPLICATION_JSON", "{}"))
+        application = json.loads(os.environ.get("KYCKR_APPLICATION_JSON", "{}"))
         settings = Behaviors.properties(CatalogSettings, application)
         endpoint = Behaviors.values(Endpoint, application)
         return {"pageSize": settings["pageSize"], "port": endpoint["port"]}
@@ -838,7 +838,7 @@ class Endpoint {
 class ConfigurationController {
     #[GetRoute]
     public function getConfiguration($request) {
-        $applicationJson = getenv('YON_APPLICATION_JSON') ?: '{}';
+        $applicationJson = getenv('KYCKR_APPLICATION_JSON') ?: '{}';
         $application = json_decode($applicationJson, true, 512, JSON_THROW_ON_ERROR);
         $settings = Behaviors::properties(CatalogSettings::class, $application);
         $endpoint = Behaviors::values(Endpoint::class, $application);
@@ -879,7 +879,7 @@ class Endpoint {
 class ConfigurationController {
     @GetRoute
     Object getConfiguration() {
-        var applicationJson = System.getenv("YON_APPLICATION_JSON");
+        var applicationJson = System.getenv("KYCKR_APPLICATION_JSON");
         var application = (java.util.Map<?, ?>) Json.parse(applicationJson);
         var settings = Behaviors.properties("CatalogSettings", application);
         var endpoint = Behaviors.values("Endpoint", application);
@@ -920,7 +920,7 @@ class Endpoint {
 class ConfigurationController {
     @GetRoute
     fun getConfiguration(): Any {
-        val applicationJson = System.getenv("YON_APPLICATION_JSON")
+        val applicationJson = System.getenv("KYCKR_APPLICATION_JSON")
         val parsed = Json.parse(applicationJson) as Map<*, *>
         val application = parsed.mapKeys { (key, _) -> key as String }
         val settings = Behaviors.properties("CatalogSettings", application)
@@ -962,7 +962,7 @@ public sealed class Endpoint {
 class ConfigurationController {
     [GetRoute]
     public object GetConfiguration() {
-        var applicationJson = System.Environment.GetEnvironmentVariable("YON_APPLICATION_JSON") ?? "{}";
+        var applicationJson = System.Environment.GetEnvironmentVariable("KYCKR_APPLICATION_JSON") ?? "{}";
         var application = BehaviorJSON.Parse(applicationJson);
         var settings = Behaviors.properties(typeof(CatalogSettings), application);
         var endpoint = Behaviors.values(typeof(Endpoint), application);
@@ -1007,7 +1007,7 @@ impl ConfigurationController {
     #[allow(non_snake_case)]
     #[GetRoute]
     fn get_configuration(&self) -> Json {
-        let application_json = std::env::var("YON_APPLICATION_JSON").expect("supervisor configuration");
+        let application_json = std::env::var("KYCKR_APPLICATION_JSON").expect("supervisor configuration");
         let application: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
         let settings = Behaviors::properties::<CatalogSettings>(&application).expect("catalog settings");
         let endpoint = Behaviors::values::<Endpoint>(&application).expect("endpoint settings");
@@ -1061,7 +1061,7 @@ import 'dart:io';
 class ConfigurationController {
   @GetRoute
   Object? getConfiguration() {
-    final applicationJson = Platform.environment['YON_APPLICATION_JSON'] ?? '{}';
+    final applicationJson = Platform.environment['KYCKR_APPLICATION_JSON'] ?? '{}';
     final parsed = jsonDecode(applicationJson) as Map;
     final application = parsed.cast<String, Object?>();
     final settings = Behaviors.properties(CatalogSettings, application) as Map;
@@ -1108,7 +1108,7 @@ type ConfigurationController struct{}
 // @GetRoute
 func (controller *ConfigurationController) GetConfiguration() (any, error) {
 	var application map[string]any
-	err := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &application)
+	err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &application)
 	if err != nil {
 		return nil, err
 	}
@@ -1211,7 +1211,7 @@ export default class Endpoint {
 class ProductsController {
   @GetRoute
   async getProducts() {
-    const application = JSON.parse(String(process.env.YON_APPLICATION_JSON));
+    const application = JSON.parse(String(process.env.KYCKR_APPLICATION_JSON));
     const catalog = Behaviors.properties(CatalogProperties, application);
     const endpoint = Behaviors.values(Endpoint, application);
     const lifetime = new AbortController();
@@ -1302,7 +1302,7 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
 `yckr --kw migrate` reports each of these moves.
 
 These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names,
-`Setting` expressions and the `YON_APPLICATION_JSON` snapshot.
+`Setting` expressions and the `KYCKR_APPLICATION_JSON` snapshot.
 
 See [ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md) and the
 [v3

@@ -683,7 +683,7 @@ final class YonRelayContext
         $kept = [];
         foreach ($environment as $name => $value) {
             $upper = strtoupper((string) $name);
-            if (in_array($upper, ['YON_APPLICATION_JSON', 'KYCKR_HANDLER_WARM'], true) || str_starts_with($upper, 'KYCKR_RESOURCE_')) {
+            if (in_array($upper, ['KYCKR_APPLICATION_JSON', 'KYCKR_HANDLER_WARM'], true) || str_starts_with($upper, 'KYCKR_RESOURCE_')) {
                 continue;
             }
             $kept[$name] = $value;

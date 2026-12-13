@@ -4,7 +4,7 @@ class SettingsController
   # @return [Settings]
   #[GetRoute]
   def get_settings
-    application = JSON.parse(ENV.fetch("YON_APPLICATION_JSON"))
+    application = JSON.parse(ENV.fetch("KYCKR_APPLICATION_JSON"))
     catalog = Behaviors.properties(CatalogSetup, application)
     profile = Behaviors.values(Endpoint, application)["profile"]
     context = Behaviors.create(CatalogSetup, partition: "public-catalog", signal: BehaviorSignal.new,

@@ -5,7 +5,7 @@ import models.Settings
 class SettingsController {
     @GetRoute
     Settings getSettings() {
-        var application = (java.util.Map<?, ?>) Json.parse(System.getenv("YON_APPLICATION_JSON"))
+        var application = (java.util.Map<?, ?>) Json.parse(System.getenv("KYCKR_APPLICATION_JSON"))
         String setup = "CatalogSetup"
         var catalog = Behaviors.properties(setup, application)
         var endpoint = Behaviors.values("Endpoint", application)

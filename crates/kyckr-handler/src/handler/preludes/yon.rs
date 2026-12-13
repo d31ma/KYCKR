@@ -1302,7 +1302,7 @@ fn yon_relay_environment() -> std::collections::BTreeMap<std::ffi::OsString, std
     let mut kept = std::collections::BTreeMap::new();
     for (name, value) in std::env::vars_os() {
         let upper = name.to_string_lossy().to_uppercase();
-        if ["YON_APPLICATION_JSON", "KYCKR_HANDLER_WARM"].contains(&upper.as_str())
+        if ["KYCKR_APPLICATION_JSON", "KYCKR_HANDLER_WARM"].contains(&upper.as_str())
             || upper.starts_with("KYCKR_RESOURCE_")
         {
             continue;

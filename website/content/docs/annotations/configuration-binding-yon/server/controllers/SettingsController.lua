@@ -6,7 +6,7 @@ SettingsController = {}
 ---@return Settings
 -- @GetRoute
 function SettingsController:get_settings()
-  local application = YonJson.decode(os.getenv("YON_APPLICATION_JSON"))
+  local application = YonJson.decode(os.getenv("KYCKR_APPLICATION_JSON"))
   local catalog = Behaviors.properties(CatalogSetup, application)
   local profile = Behaviors.values(Endpoint, application).profile
   local context = Behaviors.create(CatalogSetup, {

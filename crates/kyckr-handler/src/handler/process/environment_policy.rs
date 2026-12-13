@@ -26,8 +26,8 @@ impl EnvironmentPolicy {
     #[cfg(not(windows))]
     const BASELINE_NAMES: &'static [&'static str] = &["PATH", "LANG", "LC_ALL", "TMPDIR"];
     const PRIVATE_NAMES: [&'static str; 4] = [
-        "YON_APPLICATION_JSON",
-        "YON_HANDLER_PROTOCOL",
+        "KYCKR_APPLICATION_JSON",
+        "KYCKR_HANDLER_PROTOCOL",
         "KYCKR_SOCKET_FRAMES",
         "KYCKR_HANDLER_WARM",
     ];
@@ -78,7 +78,7 @@ impl EnvironmentPolicy {
 
     pub(crate) fn apply_std(&self, command: &mut std::process::Command) {
         self.apply_external(command);
-        command.env("YON_HANDLER_PROTOCOL", "1");
+        command.env("KYCKR_HANDLER_PROTOCOL", "1");
     }
 
     pub(crate) fn apply_external(&self, command: &mut std::process::Command) {
@@ -193,11 +193,11 @@ mod tests {
     #[test]
     fn external_allowlists_cannot_include_private_protocol_values() {
         let reserved = [
-            "YON_APPLICATION_JSON",
+            "KYCKR_APPLICATION_JSON",
             "yon_application_json",
             "KYCKR_RESOURCE_TOKEN",
             "Kyckr_Resource_Future",
-            "YON_HANDLER_PROTOCOL",
+            "KYCKR_HANDLER_PROTOCOL",
             "yon_handler_protocol",
             "KYCKR_SOCKET_FRAMES",
         ];

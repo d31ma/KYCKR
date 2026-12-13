@@ -432,7 +432,7 @@ Configuration has two separate inputs (ADR 0026, ADR 0034):
 Neither `.env` nor Yon profile files take part in client builds. Server startup
 separately loads namespaced configuration and bounded literal `.env` secrets
 from the retained project capability. Only supervised invocations receive the
-resolved private `YON_APPLICATION_JSON` snapshot. Setting and property binding is
+resolved private `KYCKR_APPLICATION_JSON` snapshot. Setting and property binding is
 explicit. In every Yon adapter, JSON result normalization stays separate
 from the optional helpers for HTTP status, headers, and raw-body responses.
 

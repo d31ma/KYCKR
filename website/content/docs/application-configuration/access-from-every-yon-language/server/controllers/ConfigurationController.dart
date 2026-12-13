@@ -8,7 +8,7 @@ import 'models/Configuration.dart';
 class ConfigurationController {
   @GetRoute
   Configuration getConfiguration() {
-    final applicationJson = Platform.environment['YON_APPLICATION_JSON']!;
+    final applicationJson = Platform.environment['KYCKR_APPLICATION_JSON']!;
     final parsed = jsonDecode(applicationJson) as Map;
     final application = parsed.cast<String, Object?>();
     final settings = Behaviors.properties(CatalogSettings, application) as Map;

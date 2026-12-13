@@ -106,7 +106,7 @@ fn every_language_path_passes_configured_variables_and_holds_back_the_rest() {
         let path = LanguageSources::language_path(language);
         assert!(names.contains(LanguageSources::PASSED_NAME), "{path}");
         assert!(!names.contains(LanguageSources::HELD_BACK_NAME), "{path}");
-        assert!(names.contains("YON_HANDLER_PROTOCOL"), "{path}");
+        assert!(names.contains("KYCKR_HANDLER_PROTOCOL"), "{path}");
         covered.insert(path);
     }
     assert!(covered.len() >= LanguageSources::INTERPRETED.len());

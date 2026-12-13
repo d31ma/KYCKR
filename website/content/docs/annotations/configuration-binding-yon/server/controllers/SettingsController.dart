@@ -7,7 +7,7 @@ import 'models/Settings.dart';
 class SettingsController {
   @GetRoute
   Settings getSettings() {
-    final applicationJson = Platform.environment['YON_APPLICATION_JSON']!;
+    final applicationJson = Platform.environment['KYCKR_APPLICATION_JSON']!;
     final application = BehaviorJson.members(BehaviorJson.parse(applicationJson));
     final catalog = BehaviorJson.members(Behaviors.properties(CatalogSetup, application));
     final endpoint = BehaviorJson.members(Behaviors.values(Endpoint, application));

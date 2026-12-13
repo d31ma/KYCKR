@@ -14,5 +14,5 @@ class ConfigurationController {
     }
 
     private fun application(): Map<String, Any?> =
-        (Json.parse(System.getenv("YON_APPLICATION_JSON")) as Map<*, *>).mapKeys { (key, _) -> key as String }
+        (Json.parse(System.getenv("KYCKR_APPLICATION_JSON")) as Map<*, *>).mapKeys { (key, _) -> key as String }
 }
