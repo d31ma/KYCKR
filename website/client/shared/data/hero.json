@@ -3,13 +3,13 @@
     {
       "system": "unix",
       "label": "macOS · Linux",
-      "command": "git clone https://github.com/d31ma/KYCKR && cd KYCKR && cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped"
+      "command": "cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped"
     },
     {
       "system": "windows",
       "label": "Windows",
-      "command": "git clone https://github.com/d31ma/KYCKR; cd KYCKR; cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped"
+      "command": "cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped"
     }
   ],
-  "planned": "A one-line installer through the yckr launcher. KYCKR has no published release yet, so today you build kyckr from source with Rust 1.97.1."
+  "planned": "A one-line installer through the yckr launcher. KYCKR has no published release yet, so today you build kyckr with Rust 1.97.1 in a clone of github.com/d31ma/KYCKR."
 }
