@@ -58,7 +58,7 @@ pub use environment_policy::EnvironmentPolicy;
 pub(in crate::handler) use handler_call_label::HandlerCallLabel;
 pub use handler_cancellation::HandlerCancellation;
 pub use handler_event::HandlerEvent;
-pub(in crate::handler) use handler_log_level::HandlerLogLevel;
+pub use handler_log_level::HandlerLogLevel;
 pub(in crate::handler) use handler_log_record::HandlerLogRecord;
 pub(in crate::handler) use handler_log_records::HandlerLogRecords;
 pub use handler_runtime_programs::HandlerRuntimePrograms;
@@ -183,7 +183,8 @@ impl HandlerSupervisor {
         hosts: yckr_core::safety::DeclaredHosts,
         required: bool,
     ) -> Result<(), Failure> {
-        let setup = crate::handler::EgressSetup::start(hosts, required).await?;
+        let setup =
+            crate::handler::EgressSetup::start(hosts, required, self.options.egress).await?;
         let _ = self.egress.set(setup);
         Ok(())
     }
@@ -782,7 +783,7 @@ impl HandlerSupervisor {
         deadline: Instant,
     ) -> WarmContext {
         WarmContext {
-            label: HandlerCallLabel::of(source, request),
+            label: HandlerCallLabel::of(source, request, self.options.log_level),
             direct: source.language() == HandlerLanguage::Direct,
             topics: resource_access.and_then(ResourceAccess::topics),
             deadline,
@@ -937,7 +938,7 @@ impl HandlerSupervisor {
                 .map(ResourceAccess::piped)
                 .filter(|_| shares_resources),
             style: FramePrefix::of(source),
-            label: HandlerCallLabel::of(source, request),
+            label: HandlerCallLabel::of(source, request, self.options.log_level),
         };
         let topics = resource_access.as_ref().and_then(ResourceAccess::topics);
         let result = self
@@ -1265,7 +1266,7 @@ impl HandlerSupervisor {
             stderr,
             resource_pipe: None,
             style: FramePrefix::of(process.source),
-            label: HandlerCallLabel::of(process.source, process.request),
+            label: HandlerCallLabel::of(process.source, process.request, self.options.log_level),
         };
         let result = self.drive_streaming_process(pipes, process).await;
         Self::close_resource_access(resource_access).await;

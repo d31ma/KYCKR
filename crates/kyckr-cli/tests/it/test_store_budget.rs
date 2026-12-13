@@ -1,5 +1,4 @@
 use crate::test_requirements::TestRequirements;
-use crate::windows_egress::WindowsEgress;
 use std::error::Error;
 use std::path::PathBuf;
 use std::process::Command;
@@ -135,7 +134,6 @@ func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
             .arg("test")
             .arg(self.project())
             .env_remove(Self::PROFILE);
-        WindowsEgress::proxied_where_unconfinable(&mut command);
         let output = command.output()?;
         let report = format!(
             "{}{}",

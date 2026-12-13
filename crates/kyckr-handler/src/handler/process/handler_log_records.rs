@@ -95,6 +95,7 @@ mod tests {
             request_id: String::from("0ABC"),
             route: String::from("/orders"),
             handler: String::from("server/routes/orders/OrderController.java"),
+            log_level: crate::handler::process::HandlerLogLevel::Info,
         }
     }
 

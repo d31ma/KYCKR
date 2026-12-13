@@ -74,6 +74,7 @@ mod tests {
             request_id: String::from("request-1"),
             route: String::from("/late"),
             handler: String::from("server/controllers/LateController.js"),
+            log_level: crate::handler::process::HandlerLogLevel::Info,
         }
     }
 

@@ -36,11 +36,14 @@ impl InstalledPrograms {
     #[must_use]
     pub fn runtimes(names: &[&str], configured: Option<&str>) -> HandlerRuntimePrograms {
         let folder = Self::folder(names);
-        HandlerRuntimePrograms::from_lookup(|name| match name {
-            "PATH" => Some(folder.path().as_os_str().to_os_string()),
-            "YON_JAVASCRIPT_RUNTIME" => configured.map(OsString::from),
-            _ => None,
-        })
+        let paths = folder.path().as_os_str().to_os_string();
+        HandlerRuntimePrograms::from_settings(
+            |name| match name {
+                HandlerRuntimePrograms::JAVASCRIPT_PROPERTY => configured.map(OsString::from),
+                _ => None,
+            },
+            &paths,
+        )
     }
 
     #[cfg(test)]
@@ -64,4 +67,15 @@ fn bun_runs_javascript_when_node_is_missing() {
         InstalledPrograms::javascript(&["bun"], Some("deno")),
         Path::new("deno")
     );
+}
+
+#[test]
+fn the_runtime_programs_come_from_the_application_file() {
+    let document = serde_json::json!({"yon": {"runtimes": {
+        "javascript": "deno", "python": "/opt/python3", "ruby": "ruby4"
+    }}});
+    let runtimes = HandlerRuntimePrograms::from_document(&document);
+    assert_eq!(runtimes.javascript, Path::new("deno"));
+    assert_eq!(runtimes.python, Path::new("/opt/python3"));
+    assert_eq!(runtimes.ruby, Path::new("ruby4"));
 }

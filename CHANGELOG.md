@@ -741,6 +741,26 @@ machine contracts have their own, independent major versions.
   mode allowed with `kyckr serve --isolation-floor <warm|process|firecracker>`
   (default `warm`); a weaker project mode stops the server with `KY2010`.
 
+- **Breaking: egress enforcement, the handler log level and the runtime
+  programs are set in `server/application.json`** (KY-SET3).
+  `egress.enforcement` (`os`, the default, or `proxy`), `handlers.loglevel`
+  (`debug`, `info`, the default, `warn`, `error` or `off`) and
+  `runtimes.javascript`, `runtimes.python` and `runtimes.ruby` (a program name
+  or a path) replace the environment variables `YON_EGRESS_ENFORCEMENT`,
+  `TAC_HANDLER_LOG_LEVEL`, `YON_JAVASCRIPT_RUNTIME`, `YON_PYTHON_RUNTIME` and
+  `YON_RUBY_RUNTIME`. The old variables have no effect and have no alias.
+  Defaults are the same. Any `egress.enforcement` value other than `os` or
+  `proxy` fails with `KY2113`; an unknown log level still means `info`. The
+  `kyckr handler invoke` flags `--javascript-runtime`, `--python-runtime` and
+  `--ruby-runtime` still override the runtimes. The operator sets the weakest
+  egress enforcement allowed with `kyckr serve --egress-floor <os|proxy>`
+  (default `os`; `proxy` is weaker). A project whose `egress.enforcement` is
+  weaker than the floor does not start, and `KY2113` names both values. So
+  `proxy` now needs both the project setting and `--egress-floor proxy`;
+  production on Windows needs both. A development server and `kyckr test` use
+  the default floor. Move each value into `server/application.json` before you
+  upgrade.
+
 - **The private handler channel uses `KYCKR_*` names** (KY-SET1). kyckr now
   passes `KYCKR_RESOURCE_ENDPOINT`, `KYCKR_RESOURCE_TOKEN`,
   `KYCKR_RESOURCE_FRAMES`, `KYCKR_SOCKET_FRAMES` and `KYCKR_HANDLER_WARM` to a

@@ -1,6 +1,9 @@
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
-pub(in crate::handler) enum HandlerLogLevel {
+use serde_json::Value;
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd)]
+pub enum HandlerLogLevel {
     Debug,
+    #[default]
     Info,
     Warn,
     Error,
@@ -8,7 +11,7 @@ pub(in crate::handler) enum HandlerLogLevel {
 }
 
 impl HandlerLogLevel {
-    const SETTING: &'static str = "TAC_HANDLER_LOG_LEVEL";
+    const POINTER: &'static str = "/yon/handlers/loglevel";
     const LINE_LEVELS: [(&'static str, Self); 4] = [
         ("debug", Self::Debug),
         ("info", Self::Info),
@@ -23,8 +26,8 @@ impl HandlerLogLevel {
         ("off", Self::Off),
     ];
 
-    pub(in crate::handler) fn configured() -> Self {
-        Self::from_setting(std::env::var(Self::SETTING).ok().as_deref())
+    pub(in crate::handler) fn from_document(document: &Value) -> Self {
+        Self::from_setting(document.pointer(Self::POINTER).and_then(Value::as_str))
     }
 
     pub(in crate::handler) fn from_setting(value: Option<&str>) -> Self {
@@ -69,6 +72,19 @@ mod tests {
         );
         assert_eq!(
             HandlerLogLevel::from_setting(Some("loud")),
+            HandlerLogLevel::Info
+        );
+    }
+
+    #[test]
+    fn the_level_comes_from_handlers_loglevel_in_the_application_file() {
+        let document = serde_json::json!({"yon": {"handlers": {"loglevel": "warn"}}});
+        assert_eq!(
+            HandlerLogLevel::from_document(&document),
+            HandlerLogLevel::Warn
+        );
+        assert_eq!(
+            HandlerLogLevel::from_document(&serde_json::Value::Null),
             HandlerLogLevel::Info
         );
     }

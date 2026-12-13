@@ -27,7 +27,6 @@ impl FakePrograms {
     const REAL: &'static str = "REAL";
     const SCRIPT_MODE: u32 = 0o755;
     const PATH: &'static str = "PATH";
-    const CONFIGURED_JAVASCRIPT: &'static str = "YON_JAVASCRIPT_RUNTIME";
 
     pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
         Ok(Self {
@@ -55,9 +54,7 @@ impl FakePrograms {
         let inherited = std::env::var_os(Self::PATH).unwrap_or_default();
         let mut folders = vec![self.folder.path().to_path_buf()];
         folders.extend(std::env::split_paths(&inherited));
-        command
-            .env(Self::PATH, std::env::join_paths(folders)?)
-            .env_remove(Self::CONFIGURED_JAVASCRIPT);
+        command.env(Self::PATH, std::env::join_paths(folders)?);
         Ok(())
     }
 

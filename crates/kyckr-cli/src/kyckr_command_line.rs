@@ -67,6 +67,7 @@ impl KyckrCommandLine {
                 control,
                 profile,
                 isolation_floor,
+                egress_floor,
             } => {
                 let options = ServeOptions {
                     production: *production,
@@ -75,6 +76,7 @@ impl KyckrCommandLine {
                     control: control.clone(),
                     profiles: profile.clone(),
                     isolation_floor: isolation_floor.clone(),
+                    egress_floor: egress_floor.clone(),
                 };
                 Box::pin(ServeCommand::execute(project, &options)).await
             }

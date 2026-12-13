@@ -50,6 +50,8 @@ yckr --kw start [project]            serve a built bundle; never builds (port 80
   --backend <url>, --key-file <file>  the running backend to link to (both required)
 yckr --k serve --production --key-file <file>  the backend that yckr --kw start links to
   --host, --port, --allow-non-loopback, --out-dir (dist/web)
+  --egress-floor os|proxy          the weakest egress enforcement allowed (default os);
+                                   a weaker egress.enforcement stops the server (KY2113)
 
 yckr --kw bundle [project]              the release build
   --target <t>[,<t>]|all           web, macos, ios, android, linux, windows
@@ -115,9 +117,6 @@ Environment variables
                                    TAC_TARGET is the fallback for both
   TAC_DIST_PATH                    the output directory when there is no --out-dir
   YON_SKIP_BUNDLE=1 (or true)      yckr --k serve serves without building
-  YON_EGRESS_ENFORCEMENT=proxy     yckr --k serve --production without the operating-system egress
-                                   confinement, where the platform limits egress
-                                   (default os; KY2113 when os cannot apply)
   NODE_ENV=production              yckr --kw serve neither builds nor watches
   TAC_BUILD_JOBS                   how many service languages build at the same time
                                    (default: CPU cores / 3, from 1 to 4)

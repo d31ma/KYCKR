@@ -18,7 +18,7 @@ ready     Dart browser services          dart                                   
 ready     C++ services on the web        emcc                                   emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.10 (d6c521a7…)
 ready     C++ test units                 clang++                                Apple clang version 21.0.0 (clang-2100.4.1.1)
 missing   Yon JavaScript runtime 'node'  node                                   not on PATH
-        Install Node.js or Bun, or correct YON_JAVASCRIPT_RUNTIME.
+        Install Node.js or Bun, or correct runtimes.javascript.
 
 15 of 17 ready
 $ echo $?

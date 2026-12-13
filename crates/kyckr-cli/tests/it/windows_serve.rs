@@ -15,7 +15,6 @@ pub(crate) struct WindowsServe {
 
 impl WindowsServe {
     pub(crate) const PRODUCTION: &'static str = "--production";
-    pub(crate) const ENFORCEMENT: &'static str = "YON_EGRESS_ENFORCEMENT";
     pub(crate) const READY: &'static str = "ready at ";
     pub(crate) const FAILURE: &'static str = "error[";
     pub(crate) const CONTROL_C_EXIT: i32 = 0xC000_013A_u32.cast_signed();
@@ -45,6 +44,10 @@ impl WindowsServe {
         std::fs::create_dir_all(controller.parent().ok_or("the controller has no folder")?)?;
         std::fs::write(controller, Self::CONTROLLER)?;
         Ok(serve)
+    }
+
+    pub(crate) fn root(&self) -> &std::path::Path {
+        self.workspace.path()
     }
 
     pub(crate) fn command(&self, arguments: &[&str]) -> Command {

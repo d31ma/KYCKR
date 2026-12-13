@@ -69,7 +69,7 @@ impl YonIsolationPolicy {
         Self::from_mode(&mode, &lookup)
     }
 
-    fn document_of(application: &ApplicationConfig) -> Result<Value, Failure> {
+    pub(crate) fn document_of(application: &ApplicationConfig) -> Result<Value, Failure> {
         application
             .handler_json()
             .map_or(Ok(Value::Null), Self::parse_document)
@@ -77,7 +77,9 @@ impl YonIsolationPolicy {
 
     fn parse_document(text: &str) -> Result<Value, Failure> {
         serde_json::from_str(text).map_err(|_| {
-            Self::configuration_failure("The handlers.isolation settings cannot be read.")
+            Self::configuration_failure(
+                "The handler settings in server/application.json cannot be read.",
+            )
         })
     }
 

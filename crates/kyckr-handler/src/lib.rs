@@ -29,10 +29,11 @@ pub use check_rejection::CheckProblem;
 #[cfg(any(test, feature = "test-support"))]
 pub use handler::InstalledPrograms;
 pub use handler::{
-    CompilerGroups, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation,
-    HandlerEvent, HandlerLanguage, HandlerRuntimePrograms, HandlerSource, HandlerSupervisor,
-    HandlerSupervisorOptions, PreparedProject, RouteSchema, RuntimeProbe, RuntimeProbeResult,
-    RuntimeProbeState, RuntimeRequirements, SocketChannels, SocketInput, SocketOutput,
-    TopicDeliveries, TopicFolder, WarmSettings, Workers, YonIsolationPolicy, YonLanguage,
+    CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation,
+    HandlerCancellation, HandlerEvent, HandlerLanguage, HandlerLogLevel, HandlerRuntimePrograms,
+    HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, PreparedProject, RouteSchema,
+    RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, SocketChannels,
+    SocketInput, SocketOutput, TopicDeliveries, TopicFolder, WarmSettings, Workers,
+    YonIsolationPolicy, YonLanguage,
 };
 pub use kyckr_storage::KyckrCode;

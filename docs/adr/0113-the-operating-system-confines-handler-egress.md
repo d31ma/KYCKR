@@ -276,3 +276,23 @@ clients pool tunnels by target host.
   `a_request_with_two_body_lengths_is_refused` keep this contract.
 - `CONNECT` tunnels still trust the client to send the checked host in TLS:
   the guard does not read the TLS server name. That limit is unchanged.
+
+## Note (2026-12-13): the setting moved to application.json, with an operator floor
+
+The President ruled that settings are properties of `server/application.json`
+or `client/manifest.json`, not environment variables, and that old names are
+cut with no alias. Since KY-SET3 the enforcement is read only from
+`egress.enforcement` in `server/application.json`: `os` (the default) or
+`proxy`. Any other value fails with `KY2113`, and the message names
+`egress.enforcement`. The variable named in this record has no effect.
+
+A project file can now ask for `proxy`, so the operator keeps the last word
+with a flag: `kyckr serve --egress-floor <os|proxy>` sets the weakest
+enforcement the operator allows. The default floor is `os`, and `proxy` is
+weaker than `os`. A project whose `egress.enforcement` is weaker than the
+floor does not start: it fails with `KY2113`, and the message names both
+values. So `proxy` needs both the project's `egress.enforcement` and the
+operator's `--egress-floor proxy`. Windows cannot confine handlers, so
+production on Windows needs both. A development server and `kyckr test` use
+the default floor `os`; `kyckr test` does not guard egress. The floor is a
+flag, not an environment variable. The text above is kept as it was decided.

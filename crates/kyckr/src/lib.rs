@@ -36,7 +36,9 @@ pub use handler::{
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };
-pub use server::{BackendBinding, BackendLife, DevServer, LifeView, RouteInvocation, ServerKind};
+pub use server::{
+    BackendBinding, BackendLife, DevServer, LifeView, OperatorFloors, RouteInvocation, ServerKind,
+};
 pub use storage::StorageProgram;
 pub use yckr_core::failure::Failure;
 pub use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};

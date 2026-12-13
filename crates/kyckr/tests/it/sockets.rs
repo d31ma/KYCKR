@@ -1068,7 +1068,7 @@ private:
 
     fn available(&self) -> bool {
         let program = if self.program == "node" {
-            std::env::var("YON_JAVASCRIPT_RUNTIME").unwrap_or_else(|_| String::from("node"))
+            std::env::var("runtimes.javascript").unwrap_or_else(|_| String::from("node"))
         } else {
             self.program.to_owned()
         };

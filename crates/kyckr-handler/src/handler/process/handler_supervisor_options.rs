@@ -1,7 +1,7 @@
-use super::{EnvironmentPolicy, HandlerRuntimePrograms};
+use super::{EnvironmentPolicy, HandlerLogLevel, HandlerRuntimePrograms};
 use crate::Failure;
 use crate::KyckrCode;
-use crate::handler::YonIsolationPolicy;
+use crate::handler::{EgressEnforcement, YonIsolationPolicy};
 use std::time::Duration;
 use yckr_core::failure::diagnostic;
 
@@ -15,6 +15,8 @@ pub struct HandlerSupervisorOptions {
     pub runtimes: HandlerRuntimePrograms,
     pub environment: EnvironmentPolicy,
     pub isolation: YonIsolationPolicy,
+    pub egress: EgressEnforcement,
+    pub log_level: HandlerLogLevel,
 }
 
 impl Default for HandlerSupervisorOptions {
@@ -28,6 +30,8 @@ impl Default for HandlerSupervisorOptions {
             runtimes: HandlerRuntimePrograms::default(),
             environment: EnvironmentPolicy::default(),
             isolation: YonIsolationPolicy::default(),
+            egress: EgressEnforcement::default(),
+            log_level: HandlerLogLevel::default(),
         }
     }
 }
@@ -41,11 +45,19 @@ impl HandlerSupervisorOptions {
     const DEFAULT_MAX_CONCURRENCY: usize = 16;
 
     pub fn from_application(application: crate::ApplicationConfig) -> Result<Self, Failure> {
+        let document = YonIsolationPolicy::document_of(&application)?;
         Ok(Self {
-            isolation: YonIsolationPolicy::from_application(&application)?,
+            isolation: YonIsolationPolicy::from_document(&document)?,
+            egress: EgressEnforcement::from_document(&document)?,
+            log_level: HandlerLogLevel::from_document(&document),
+            runtimes: HandlerRuntimePrograms::from_document(&document),
             application,
             ..Self::default()
         })
+    }
+
+    pub fn check_egress_floor(&self, floor: EgressEnforcement) -> Result<(), Failure> {
+        self.egress.check_floor(floor)
     }
 
     pub(super) fn check_limits(&self) -> Result<(), Failure> {

@@ -85,5 +85,13 @@ pub enum KyckrCommand {
             value_parser = ["warm", "process", "firecracker"]
         )]
         isolation_floor: String,
+        #[arg(
+            help = "The weakest handler egress enforcement the operator allows (proxy is weaker than os); a project whose egress.enforcement is weaker does not start",
+            long,
+            value_name = "ENFORCEMENT",
+            default_value = "os",
+            value_parser = ["os", "proxy"]
+        )]
+        egress_floor: String,
     },
 }

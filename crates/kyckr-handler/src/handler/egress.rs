@@ -40,7 +40,7 @@ use egress_activity::EgressActivity;
 use egress_address::EgressAddress;
 use egress_answer::EgressAnswer;
 use egress_confinement::EgressConfinement;
-use egress_enforcement::EgressEnforcement;
+pub use egress_enforcement::EgressEnforcement;
 use egress_framing::EgressFraming;
 use egress_head::EgressHead;
 pub use egress_launch::EgressLaunch;

@@ -39,9 +39,9 @@ class Limits {
 class Settings {
   static repo = fileURLToPath(new URL('../..', import.meta.url))
   static binary = findCheckedBinary(Settings.repo)
-  static bun = process.env.TAC_BUN ?? process.env.YON_JAVASCRIPT_RUNTIME ?? 'bun'
+  static bun = process.env.TAC_BUN ?? 'bun'
   static {
-    prepareToolEnvironment(Settings.repo, Settings.bun)
+    prepareToolEnvironment(Settings.repo)
   }
   static scope = readCheckedScope()
   static onlyLanguage = readOption('--language=')
@@ -168,11 +168,8 @@ function findCheckedBinary(repo) {
   return binary
 }
 
-/**
- * @param {string} repo
- * @param {string} bun
- */
-function prepareToolEnvironment(repo, bun) {
+/** @param {string} repo */
+function prepareToolEnvironment(repo) {
   const toolchainFile = readFileSync(path.join(repo, 'rust-toolchain.toml'), 'utf8')
   const pinnedToolchain = toolchainFile.match(/channel\s*=\s*"([^"]+)"/)?.[1]
   if (pinnedToolchain && !process.env.RUSTUP_TOOLCHAIN) process.env.RUSTUP_TOOLCHAIN = pinnedToolchain
@@ -183,7 +180,6 @@ function prepareToolEnvironment(repo, bun) {
   if (process.env.GOROOT) searchPath.push(path.join(process.env.GOROOT, 'bin'))
   searchPath.push(process.env.PATH ?? '')
   process.env.PATH = searchPath.join(path.delimiter)
-  process.env.YON_JAVASCRIPT_RUNTIME = bun
   process.env.TAC_ALLOW_UNTESTED = '1'
 }
 

@@ -1,7 +1,8 @@
+use crate::application_settings::ApplicationSettings;
 use crate::handler_project::{HandlerProject, HandlerResult};
 use crate::handler_toolchain::HandlerToolchain;
 use crate::one_test_per_case::one_test_per_case;
-use std::process::Output;
+use std::process::{Command, Output};
 
 pub(crate) struct LogCase {
     extension: &'static str,
@@ -134,7 +135,11 @@ impl LogCase {
         Self::CPP,
     ];
     pub(crate) const ROUTE: &'static str = "/logs";
-    pub(crate) const LEVEL_SETTING: &'static str = "TAC_HANDLER_LOG_LEVEL";
+    const MESSAGE: &'static str = "slow upstream";
+    const WARN: &'static str = "warn";
+    const OFF: &'static str = "off";
+    const OLD_LEVEL_WORDS: [&'static str; 4] = ["TAC", "HANDLER", "LOG", "LEVEL"];
+    const OLD_NAME_SEPARATOR: &'static str = "_";
     const STDERR_SETTING: &'static str = "TAC_HANDLER_STDERR";
     const HIDDEN: &'static str = "hidden detail";
     const TEST_SETUP_PATH: &'static str = "server/tests/LoggingTestSetup.js";
@@ -160,16 +165,23 @@ impl LogCase {
         Ok(project)
     }
 
-    fn invoked(&self, project: &HandlerProject) -> Result<Output, Box<dyn std::error::Error>> {
+    fn command(&self, project: &HandlerProject) -> Command {
         let mut command = project.invoke(&self.entry());
         command
             .args(["--route", Self::ROUTE, "--method", "get"])
-            .env_remove(Self::STDERR_SETTING)
-            .env_remove(Self::LEVEL_SETTING);
+            .env_remove(Self::STDERR_SETTING);
         if self.extension == Self::PYTHON.extension {
             command.args(["--python-runtime", self.program]);
         }
-        HandlerProject::output(&mut command)
+        command
+    }
+
+    fn invoked(&self, project: &HandlerProject) -> Result<Output, Box<dyn std::error::Error>> {
+        HandlerProject::output(&mut self.command(project))
+    }
+
+    fn old_level_name() -> String {
+        Self::OLD_LEVEL_WORDS.join(Self::OLD_NAME_SEPARATOR)
     }
 
     fn assert_answer(output: &Output) -> HandlerResult {
@@ -192,7 +204,7 @@ impl LogCase {
         assert_eq!(logs.len(), 1, "{}: {stderr}", self.extension);
         let log = &logs[0];
         assert_eq!(log["level"], "info", "{}: {log}", self.extension);
-        assert_eq!(log["message"], "slow upstream", "{}: {log}", self.extension);
+        assert_eq!(log["message"], Self::MESSAGE, "{}: {log}", self.extension);
         assert_eq!(
             log["fields"]["upstream_ms"], 812,
             "{}: {log}",
@@ -261,7 +273,7 @@ fn a_test_unit_writes_the_same_log_lines_under_kyckr_test() -> HandlerResult {
     let project = HandlerProject::new()?;
     project.write(LogCase::TEST_SETUP_PATH, LogCase::TEST_SETUP)?;
     project.write(LogCase::TEST_UNIT_PATH, LogCase::TEST_UNIT)?;
-    let output = HandlerProject::output(project.kyckr_test().env_remove(LogCase::LEVEL_SETTING))?;
+    let output = HandlerProject::output(&mut project.kyckr_test())?;
     let stdout = HandlerProject::text(&output.stdout);
     let stderr = HandlerProject::text(&output.stderr);
     assert!(output.status.success(), "{stdout}\n{stderr}");
@@ -271,5 +283,38 @@ fn a_test_unit_writes_the_same_log_lines_under_kyckr_test() -> HandlerResult {
     assert_eq!(logs[0]["message"], "from a test");
     assert_eq!(logs[0]["fields"]["step"], 1);
     assert_eq!(logs[0]["handler"], LogCase::TEST_UNIT_PATH);
+    Ok(())
+}
+
+#[test]
+fn handlers_loglevel_warn_in_the_application_file_hides_an_info_line() -> HandlerResult {
+    let case = &LogCase::JAVASCRIPT;
+    if !HandlerToolchain::checked(case.program, case.flag) {
+        return Ok(());
+    }
+    let project = case.project()?;
+    ApplicationSettings::set_log_level(project.root(), LogCase::WARN)?;
+    let output = case.invoked(&project)?;
+    let stderr = HandlerProject::text(&output.stderr);
+    LogCase::assert_answer(&output)?;
+    assert!(HandlerProject::events(&stderr).is_empty(), "{stderr}");
+    Ok(())
+}
+
+#[test]
+fn the_old_log_level_variable_set_to_off_has_no_effect() -> HandlerResult {
+    let case = &LogCase::JAVASCRIPT;
+    if !HandlerToolchain::checked(case.program, case.flag) {
+        return Ok(());
+    }
+    let project = case.project()?;
+    let mut command = case.command(&project);
+    command.env(LogCase::old_level_name(), LogCase::OFF);
+    let output = HandlerProject::output(&mut command)?;
+    let stderr = HandlerProject::text(&output.stderr);
+    LogCase::assert_answer(&output)?;
+    let logs = HandlerProject::events(&stderr);
+    assert_eq!(logs.len(), 1, "{stderr}");
+    assert_eq!(logs[0]["message"], LogCase::MESSAGE, "{stderr}");
     Ok(())
 }

@@ -36,9 +36,7 @@ impl ServedLogs {
         std::fs::set_permissions(&key, std::fs::Permissions::from_mode(Self::OWNER_ONLY))?;
         let key_text = key.to_string_lossy().into_owned();
         let mut command = self.project.command(&["--key-file", key_text.as_str()]);
-        command
-            .env_remove(LogCase::LEVEL_SETTING)
-            .env_remove(Self::PROFILE_SETTING);
+        command.env_remove(Self::PROFILE_SETTING);
         RunningBackend::ready(command)
     }
 

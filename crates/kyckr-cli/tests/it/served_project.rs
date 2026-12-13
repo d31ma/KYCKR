@@ -47,9 +47,16 @@ impl ProbeProject {
         self.project.root()
     }
 
+    pub(crate) fn plain_command(&self, arguments: &[&str]) -> Command {
+        self.project.command(arguments)
+    }
+
     pub(crate) fn command(&self, arguments: &[&str]) -> Command {
         let mut command = self.project.command(arguments);
-        WindowsEgress::proxied_where_unconfinable(&mut command);
+        let proxied = self
+            .root()
+            .and_then(|root| WindowsEgress::proxied_where_unconfinable(&mut command, &root));
+        let _ = proxied.is_ok();
         command
     }
 

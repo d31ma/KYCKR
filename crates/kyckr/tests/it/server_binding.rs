@@ -53,7 +53,7 @@ impl BindingProject {
             secret: String::from(BackendServer::SECRET),
             port,
             life: Arc::new(BackendLife::new()),
-            isolation_floor: String::from("warm"),
+            floors: kyckr::OperatorFloors::default(),
         };
         DevServer::bind_backend_for(&self.project, binding).await
     }

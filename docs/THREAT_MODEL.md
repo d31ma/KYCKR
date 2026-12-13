@@ -139,7 +139,7 @@ operator-owned Firecracker driver qualify as production isolation.
 | Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*`, `kyckr`'s own `YON_*` and `KYCKR_*` handler channel names, and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `YON_APPLICATION_JSON` or `KYCKR_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
 | Cross-language call confusion (`@Gateway`) | build-declared keys only, per-invocation bearer capability on a loopback endpoint, bounded JSON (1 MiB, depth 32, 10,000 values, 32 arguments), 64 calls and 4 concurrent calls per invocation, separate process pool, one hop, fixed error kinds with no target messages, refusal under Firecracker |
 | Client address spoofing through forwarding headers | `ty` is the first proxy: it removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from any peer that is not in `server.proxies` (empty by default, loopback included) and writes the peer address itself; from a trusted proxy it appends its own hop and resolves `X-Real-IP` to the nearest untrusted address; native peer fields (Go `RemoteAddr`, `HttpExchange.getRemoteAddress()`, PHP `REMOTE_ADDR`) come from that value (ADR 0096) |
-| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `yckr --kw --k start` refuses to start with `KY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
+| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `yckr --kw --k start` refuses to start with `KY2113` when it cannot confine them (development servers warn) unless the project sets `egress.enforcement` to `proxy` in `server/application.json` and the operator allows it with `kyckr serve --egress-floor proxy`; a project weaker than the operator's floor does not start (`KY2113`, ADR 0113) |
 | Native bridge escalation | declared capabilities; bounded per-route registry; operation/member/payload checks; trusted main-frame local origin only |
 | Native origin confusion | canonical bundle resource mapping; frame and navigation guards; no remote bridge; no arbitrary file URLs |
 | Cache poisoning or path replacement | versioned cache keys include compiler, contract, target, config, and source digests; directory capabilities that do not follow links; cleanup that checks identity; verified atomic writes; private runtime copies |
@@ -417,9 +417,13 @@ separate cybersecurity review for this reconciliation.
   applied (Windows, an older Linux kernel, gVisor, no working `sandbox-exec`,
   no `ty` launcher),
   `yckr --kw --k start` refuses to start with `KY2113`, and `yckr --kw --k serve` and `yckr --kw preview`
-  start with a `handler.egress_unenforced` warning. `YON_EGRESS_ENFORCEMENT=proxy`, an
-  environment variable of `ty` only, keeps the advisory guard for a platform
-  that enforces egress itself and logs `handler.egress_unenforced`. The
+  start with a `handler.egress_unenforced` warning. `egress.enforcement`
+  set to `proxy` in `server/application.json` keeps only the advisory guard,
+  for a platform that enforces egress itself, and logs
+  `handler.egress_unenforced`. It needs the operator's
+  `kyckr serve --egress-floor proxy` as well: the default floor is `os`, and a
+  project weaker than the floor does not start (`KY2113` names both values).
+  The old variable `YON_EGRESS_ENFORCEMENT` is no longer read. The
   Firecracker control program is not wrapped: its own policy is deny-only.
   Limits: Landlock filters by port, not address, so code written to attack
   can reach a remote host on one of the two port numbers; on macOS, Mach and
@@ -542,7 +546,7 @@ separate cybersecurity review for this reconciliation.
 Process mode is supervision, not a security sandbox. Application handlers keep
 the ambient filesystem access of the developer account that runs them. Their
 network access is confined to the outgoing guard only while the guard is
-active, the platform layer applies and `YON_EGRESS_ENFORCEMENT` is not
+active, the platform layer applies and `egress.enforcement` is not
 `proxy`; otherwise (for example `yckr --kw --k serve` on Windows) they keep the account's
 network access (ADR 0113). The operating system does not enforce CPU or memory quotas in this mode.
 Application dependency imports and process pooling are still out of scope. No
@@ -749,8 +753,8 @@ release addresses it.
   routing. Network egress is enforced by the operating system on macOS and on
   Linux 6.7 or newer (ADR 0113); Windows, older Linux kernels and gVisor need
   a Windows Filtering Platform or network-namespace layer; until then
-  `yckr --kw --k start` runs there only with `YON_EGRESS_ENFORCEMENT=proxy` and the
-  platform's own egress policy.
+  `yckr --kw --k start` runs there only with `egress.enforcement` set to `proxy`, the
+  operator's `--egress-floor proxy` and the platform's own egress policy.
 - Run live adversarial tests of `WebSurface` against remote origins, DNS and
   redirects.
 - Run secret-canary logging tests.

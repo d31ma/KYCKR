@@ -67,7 +67,6 @@ impl MissingToolchains {
     const WORKER_PATH: &'static str = "server/workers/probe.js";
     const WORKER: &'static str =
         "export class Handler {\n  static GET() {\n    return { ran: true }\n  }\n}\n";
-    const JAVASCRIPT_RUNTIME: &'static str = "YON_JAVASCRIPT_RUNTIME";
     const RAN: &'static str = "ran";
 
     fn refusal_with_an_empty_path(project: &ProbeProject) -> Result<String, Box<dyn Error>> {
@@ -192,7 +191,6 @@ fn javascript_handlers_run_with_bun_when_only_bun_is_on_the_path() -> Result<(),
         .invoke(MissingToolchains::WORKER_PATH)
         .args(["--route", "/probe", "--method", "GET"])
         .env(MissingToolchains::PATH, only_bun.path())
-        .env_remove(MissingToolchains::JAVASCRIPT_RUNTIME)
         .output()?;
     let printed = MissingToolchains::printed(&output);
     assert!(output.status.success(), "{printed}");

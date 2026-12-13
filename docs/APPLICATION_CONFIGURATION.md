@@ -353,7 +353,7 @@ Edge or another browser stays in the browser.
 
 This file is Yon's configuration. The file itself is the `yon` namespace: its
 members are `yon.*` paths, with no root key. Tachyon reads `server`,
-`datasource`, `redis`, `topics`, `outgoing`, `cohesion`, `duplication`, `dependencies`, `names`, `signatures`, `constants`, `visibility`, `types`, `tests`, `simplify` and `implicitmembers`. Every other member belongs to the application. A
+`datasource`, `redis`, `topics`, `outgoing`, `handlers`, `egress`, `runtimes`, `cohesion`, `duplication`, `dependencies`, `names`, `signatures`, `constants`, `visibility`, `types`, `tests`, `simplify` and `implicitmembers`. Every other member belongs to the application. A
 profile file has the same shape. `server` is a closed set: it holds only
 `host`, `port`, `hosts`, `origins`, `proxies`, `environment`, `maxbody` and
 `workers`, and any other member stops the server with "yon.server supports
@@ -369,6 +369,9 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `handlers.isolation.mode` | What runs a handler request: `warm` (the default; a warm process serves many requests, one at a time), `process` (a new process for every request) or `firecracker` (the operator's Firecracker control program; refused on Windows). Any other value is refused with `KY2010`. No environment variable sets it (ADR 0111, ADR 0014). The operator's `kyckr serve --isolation-floor` flag sets the weakest mode allowed (`warm` < `process` < `firecracker`); a weaker mode stops the server with `KY2010`. |
 | `handlers.isolation.warm.maxrequests`, `handlers.isolation.warm.idleseconds` | Warm mode only. Requests one warm process serves before it is replaced (default `1000`, 1 to 1000000) and seconds an unused warm process waits before it stops (default `60`, 1 to 3600). Set with another mode, they are refused with `KY2010`. |
 | `handlers.isolation.firecracker.driver`, `.pool`, `.vcpus`, `.memorymib`, `.egress` | Firecracker mode only. `driver` is required: an absolute path to a regular, executable file that its group and other users cannot write. `pool` defaults to `default` (1 to 64 letters, digits, `_` or `-`), `vcpus` to `1` (1 to 32), `memorymib` to `256` (128 to 32768), and `egress` accepts only `deny`. Set outside Firecracker mode, they are refused with `KY2010`. |
+| `handlers.loglevel` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. An unknown value means `info`. It replaces `TAC_HANDLER_LOG_LEVEL`, which is no longer read and has no alias (ADR 0127). |
+| `egress.enforcement` | How handler network access is confined: `os` (the default; the operating system confines it, and `yckr --kw --k start` refuses with `KY2113` where it cannot) or `proxy` (only the outgoing request guard, for a platform that limits egress itself). Any other value fails with `KY2113`, and the message names `egress.enforcement`. `proxy` also needs the operator's `kyckr serve --egress-floor proxy`: the default floor is `os`, `proxy` is weaker than `os`, and a project weaker than the floor does not start (`KY2113` names both values). Windows cannot confine handlers, so production on Windows needs both. It replaces `YON_EGRESS_ENFORCEMENT`, which is no longer read and has no alias (ADR 0113). |
+| `runtimes.javascript`, `runtimes.python`, `runtimes.ruby` | The runtime program for each language, as a program name or a path. Defaults: `node`, or `bun` when only Bun is on `PATH`; `python3` (`python` on Windows); `ruby` (3.3 or newer). `kyckr handler invoke --javascript-runtime`, `--python-runtime` and `--ruby-runtime` override them for one call. They replace `YON_JAVASCRIPT_RUNTIME`, `YON_PYTHON_RUNTIME` and `YON_RUBY_RUNTIME`, which are no longer read and have no alias. |
 | `server.workers` | `true` or `false`. `true` unless set. `false` stops `yckr --kw --k start` from running the scheduled workers under `server/workers` (`@Schedule` and `.tachyonrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
 | `server.port` | Port, 0 to 65535. `8080` unless set. 0 picks a free port. `--port` overrides it. |
 | `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
@@ -1256,13 +1259,15 @@ What happens:
 
 Application files cannot select any of these:
 
-- a runtime executable
 - whether handlers inherit the environment
 - native capabilities
 - host security policy
 
 These stay explicit deployment decisions. Application configuration gives no
-authority.
+authority. A project can ask for weaker handler isolation
+(`handlers.isolation.mode`) or weaker egress enforcement
+(`egress.enforcement`), but the operator's `kyckr serve --isolation-floor` and
+`--egress-floor` flags set the weakest it may have.
 
 In Firecracker mode:
 

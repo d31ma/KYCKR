@@ -6,7 +6,7 @@ use crate::serve_options::ServeOptions;
 use crate::start_up_cut::StartUpCut;
 use crate::stop_watch::StopWatch;
 use kyckr::{
-    BackendBinding, BackendLife, BackendSecret, CompilerGroups, DevServer, Failure,
+    BackendBinding, BackendLife, BackendSecret, CompilerGroups, DevServer, Failure, OperatorFloors,
     PreparedProject, ServerHost, ServerKind,
 };
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -112,7 +112,10 @@ impl ServeCommand {
             secret: secret.text().to_owned(),
             port,
             life,
-            isolation_floor: options.isolation_floor.clone(),
+            floors: OperatorFloors {
+                isolation: options.isolation_floor.clone(),
+                egress: options.egress_floor.clone(),
+            },
         };
         DevServer::bind_backend_for(&project, binding).await
     }

@@ -400,8 +400,7 @@ public:
 
     fn program(&self) -> String {
         if self.program == "node" {
-            return std::env::var("YON_JAVASCRIPT_RUNTIME")
-                .unwrap_or_else(|_| String::from("node"));
+            return std::env::var("runtimes.javascript").unwrap_or_else(|_| String::from("node"));
         }
         self.program.to_owned()
     }

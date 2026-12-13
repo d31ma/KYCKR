@@ -21,13 +21,13 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
 
 pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
 pub use compiler_groups::CompilerGroups;
-pub use egress::EgressLaunch;
+pub use egress::{EgressEnforcement, EgressLaunch};
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
 #[cfg(any(test, feature = "test-support"))]
 pub use process::InstalledPrograms;
 pub use process::{
-    EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerRuntimePrograms,
+    EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerLogLevel, HandlerRuntimePrograms,
     HandlerSupervisor, HandlerSupervisorOptions,
 };
 pub use process::{SocketChannels, SocketInput, SocketOutput};

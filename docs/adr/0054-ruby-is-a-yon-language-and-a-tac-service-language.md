@@ -231,3 +231,16 @@ this decision.
   `TY2015` help text that Ruby and Lua share now names Java as well
   (`tac_ruby/needed_services.rs`). The test that runs it is
   `java_needs_tests.rs a_java_web_service_shares_the_java_service_it_needs_with_the_page`.
+
+## Note (2026-12-13): the runtime settings moved to application.json
+
+The President ruled that settings are properties of `server/application.json`
+or `client/manifest.json`, not environment variables, and that old names are
+cut with no alias. Since KY-SET3 the runtime programs are read only from
+`runtimes.javascript`, `runtimes.python` and `runtimes.ruby` in
+`server/application.json`, each a program name or a path. The defaults did
+not change: `node`, or `bun` when only Bun is on `PATH`; `python3` (`python`
+on Windows); and `ruby`. The `kyckr handler invoke` flags
+`--javascript-runtime`, `--python-runtime` and `--ruby-runtime` still override
+them. The variables named in this record have no effect. The text above is
+kept as it was decided.

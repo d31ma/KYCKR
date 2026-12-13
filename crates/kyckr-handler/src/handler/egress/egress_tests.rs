@@ -255,7 +255,7 @@ async fn a_node_older_than_24_5_is_refused_before_it_runs_a_handler_outside_the_
         assert!(rendered.contains("KY2101"), "{identity}: {rendered}");
         assert!(
             rendered.contains(
-                "Required configured Yon JavaScript runtime (YON_JAVASCRIPT_RUNTIME) is not usable."
+                "Required configured Yon JavaScript runtime (runtimes.javascript) is not usable."
             ),
             "{identity}: {rendered}"
         );
@@ -310,24 +310,46 @@ async fn the_outgoing_guard_check_runs_the_runtime_once() {
 }
 
 #[test]
-fn the_enforcement_setting_accepts_only_os_or_proxy() {
-    use std::ffi::OsStr;
+fn the_enforcement_property_accepts_only_os_or_proxy() {
+    let read = |value: serde_json::Value| {
+        EgressEnforcement::from_document(
+            &serde_json::json!({"yon": {"egress": {"enforcement": value}}}),
+        )
+    };
     assert_eq!(
-        EgressEnforcement::parse(None).expect("unset"),
+        EgressEnforcement::from_document(&serde_json::Value::Null).expect("unset"),
         EgressEnforcement::Os
     );
     assert_eq!(
-        EgressEnforcement::parse(Some(OsStr::new("os"))).expect("os"),
+        read(serde_json::json!("os")).expect("os"),
         EgressEnforcement::Os
     );
     assert_eq!(
-        EgressEnforcement::parse(Some(OsStr::new("proxy"))).expect("proxy"),
+        read(serde_json::json!("proxy")).expect("proxy"),
         EgressEnforcement::Proxy
     );
     for value in ["", "off", "OS", "none"] {
-        let refused = EgressEnforcement::parse(Some(OsStr::new(value))).expect_err(value);
-        assert!(refused.to_string().contains("KY2113"), "{value}: {refused}");
+        let refused = read(serde_json::json!(value)).expect_err(value);
+        let text = refused.to_string();
+        assert!(text.contains("KY2113"), "{value}: {text}");
+        assert!(text.contains("egress.enforcement"), "{value}: {text}");
     }
+}
+
+#[test]
+fn a_project_cannot_go_below_the_operator_egress_floor() {
+    let os = EgressEnforcement::floor_named("os").expect("os");
+    let proxy = EgressEnforcement::floor_named("proxy").expect("proxy");
+    let refused = EgressEnforcement::Proxy
+        .check_floor(os)
+        .expect_err("weaker");
+    let text = refused.to_string();
+    assert!(text.contains("KY2113"), "{text}");
+    assert!(text.contains("'proxy'") && text.contains("'os'"), "{text}");
+    EgressEnforcement::Proxy.check_floor(proxy).expect("equal");
+    EgressEnforcement::Os.check_floor(proxy).expect("stricter");
+    EgressEnforcement::Os.check_floor(os).expect("equal os");
+    assert!(EgressEnforcement::floor_named("off").is_err());
 }
 
 #[tokio::test]
@@ -368,10 +390,7 @@ async fn a_platform_without_a_confinement_layer_refuses_to_start_a_production_se
         .expect_err("no layer");
     let rendered = refused.to_string();
     assert!(rendered.contains("KY2113"), "{rendered}");
-    assert!(
-        rendered.contains("YON_EGRESS_ENFORCEMENT=proxy"),
-        "{rendered}"
-    );
+    assert!(rendered.contains("egress.enforcement"), "{rendered}");
 }
 
 #[test]

@@ -22,6 +22,7 @@ mod identity_mismatch;
 mod invocation_log;
 mod life_view;
 mod middleware;
+mod operator_floors;
 use yckr_serve::middleware_outcome;
 mod protocol_request;
 mod route_admission;
@@ -47,6 +48,7 @@ mod worker_runner;
 pub use backend_binding::BackendBinding;
 pub use backend_life::BackendLife;
 pub use life_view::LifeView;
+pub use operator_floors::OperatorFloors;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
@@ -119,7 +121,6 @@ impl DevServer {
     const SERVER_NAME: &'static str = "backend server";
     const LOOPBACK: [u8; 4] = [127, 0, 0, 1];
     const EPHEMERAL_PORT: u16 = 0;
-    const NO_FLOOR: &'static str = "warm";
 
     pub async fn bind_backend(
         project: &Project,
@@ -141,7 +142,7 @@ impl DevServer {
             project,
             binding.kind,
             binding.application,
-            &binding.isolation_floor,
+            &binding.floors,
         )
         .await?;
         let mut server =
@@ -159,18 +160,18 @@ impl DevServer {
         kind: ServerKind,
         application: crate::ApplicationConfig,
     ) -> Result<Arc<HandlerSupervisor>, Failure> {
-        Self::supervisor_with_floor(project, kind, application, Self::NO_FLOOR).await
+        Self::supervisor_with_floor(project, kind, application, &OperatorFloors::default()).await
     }
 
     async fn supervisor_with_floor(
         project: &Project,
         kind: ServerKind,
         application: crate::ApplicationConfig,
-        floor: &str,
+        floors: &OperatorFloors,
     ) -> Result<Arc<HandlerSupervisor>, Failure> {
         let private = application.private_hosts().clone();
         let policy = crate::HandlerSupervisorOptions::from_application(application)?;
-        policy.isolation.check_floor(floor)?;
+        floors.check(&policy)?;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
         let hosts =
             yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
@@ -1241,7 +1242,7 @@ mod tests {
             KyckrCode::from_number(2112),
             "Required configured Yon JavaScript runtime was not found.",
             Some(String::from(
-                "Correct YON_JAVASCRIPT_RUNTIME or --javascript-runtime.",
+                "Correct runtimes.javascript or --javascript-runtime.",
             )),
             None,
         ));
@@ -1250,7 +1251,7 @@ mod tests {
         assert!(event.contains(r#""diagnostic_codes":["KY2112"]"#));
         assert!(event.contains(r#""runtime_family":"javascript""#));
         assert!(event.contains(r#""failure_kind":"not_found""#));
-        assert!(!event.contains("YON_JAVASCRIPT_RUNTIME"));
+        assert!(!event.contains("runtimes.javascript"));
         assert!(!event.contains("configured Yon"));
     }
 

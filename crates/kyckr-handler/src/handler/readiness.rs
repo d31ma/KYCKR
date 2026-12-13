@@ -184,8 +184,8 @@ impl RuntimeRequirements {
                 &runtimes.python,
                 HandlerRuntimePrograms::DEFAULT_PYTHON,
                 "Yon Python runtime",
-                "YON_PYTHON_RUNTIME",
-                "Install Python or correct YON_PYTHON_RUNTIME.",
+                "runtimes.python",
+                "Install Python or correct runtimes.python.",
                 ProbeKind::Python,
             ),
         );
@@ -197,8 +197,8 @@ impl RuntimeRequirements {
                 &runtimes.ruby,
                 HandlerRuntimePrograms::DEFAULT_RUBY,
                 "Yon Ruby runtime",
-                "YON_RUBY_RUNTIME",
-                "Install Ruby 3.3 or newer, or correct YON_RUBY_RUNTIME.",
+                "runtimes.ruby",
+                "Install Ruby 3.3 or newer, or correct runtimes.ruby.",
                 ProbeKind::RubyVersion,
             ),
         );

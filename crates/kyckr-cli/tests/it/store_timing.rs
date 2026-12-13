@@ -28,8 +28,6 @@ impl TimedProject {
     const SECRET_HEADER: &'static str = "x-tachyon-backend-secret";
     const ENGINE_ROOT: &'static str = "engine-root";
     const PROFILE_OPTION: &'static str = "--profile";
-    const ENFORCEMENT: &'static str = "YON_EGRESS_ENFORCEMENT";
-    const PROXY: &'static str = "proxy";
     #[cfg(target_os = "macos")]
     const CACHE_BASE: &'static str = "Library/Caches";
     #[cfg(all(unix, not(target_os = "macos")))]
@@ -166,9 +164,11 @@ class WritesController:
         if let Some(profile) = profile {
             command.arg(Self::PROFILE_OPTION).arg(profile);
         }
-        if cfg!(windows) {
-            command.env(Self::ENFORCEMENT, Self::PROXY);
-        }
+        crate::windows_egress::WindowsEgress::proxied_where_unconfinable(
+            &mut command,
+            &self.project(),
+        )
+        .expect("proxy enforcement on Windows");
         command
     }
 

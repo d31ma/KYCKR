@@ -73,7 +73,7 @@ impl SocketProcess {
             stdout,
             stderr,
             style: FramePrefix::of(source),
-            label: HandlerCallLabel::of(source, request),
+            label: HandlerCallLabel::of(source, request, supervisor.options.log_level),
         };
         let stderr_limit = supervisor.options.stderr_limit;
         let result = process
@@ -343,6 +343,7 @@ mod tests {
                 request_id: String::from("socket-1"),
                 route: String::from("/chat"),
                 handler: String::from("server/routes/chat/ChatSocket.py"),
+                log_level: crate::handler::process::HandlerLogLevel::Info,
             },
         };
         let (input, inputs) = mpsc::channel(1);

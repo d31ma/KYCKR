@@ -1,3 +1,4 @@
+use crate::application_settings::ApplicationSettings;
 use crate::handler_toolchain::HandlerToolchain;
 use std::error::Error;
 use std::path::Path;
@@ -9,7 +10,6 @@ pub(crate) struct CoverageProject {
 
 impl CoverageProject {
     const CONTROLLER_UNITS: &'static str = "../kyckr/tests/fixtures/controller-test-units";
-    const JAVASCRIPT_RUNTIME: &'static str = "YON_JAVASCRIPT_RUNTIME";
     const BUN: &'static str = "bun";
     const GO: &'static str = "go";
     const KOTLIN: &'static str = "kotlinc";
@@ -87,12 +87,12 @@ impl CoverageProject {
         Ok(())
     }
 
-    fn test_with_coverage(&self) -> std::io::Result<Output> {
-        Command::new(env!("CARGO_BIN_EXE_kyckr"))
-            .env(Self::JAVASCRIPT_RUNTIME, Self::BUN)
+    fn test_with_coverage(&self) -> Result<Output, Box<dyn Error>> {
+        ApplicationSettings::set_runtime(self.path(), ApplicationSettings::JAVASCRIPT, Self::BUN)?;
+        Ok(Command::new(env!("CARGO_BIN_EXE_kyckr"))
             .args(["test", "--coverage"])
             .arg(self.path())
-            .output()
+            .output()?)
     }
 
     fn report(output: &Output) -> String {

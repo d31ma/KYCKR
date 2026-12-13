@@ -1,4 +1,5 @@
 use crate::handler::readiness::RuntimeProbe;
+use serde_json::Value;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
@@ -11,7 +12,7 @@ pub struct HandlerRuntimePrograms {
 
 impl Default for HandlerRuntimePrograms {
     fn default() -> Self {
-        Self::from_lookup(|name| std::env::var_os(name))
+        Self::from_document(&Value::Null)
     }
 }
 
@@ -23,20 +24,37 @@ impl HandlerRuntimePrograms {
     #[cfg(not(windows))]
     pub(in crate::handler) const DEFAULT_PYTHON: &str = "python3";
     pub(in crate::handler) const DEFAULT_RUBY: &str = "ruby";
+    pub(in crate::handler) const JAVASCRIPT_PROPERTY: &str = "runtimes.javascript";
+    pub(in crate::handler) const PYTHON_PROPERTY: &str = "runtimes.python";
+    pub(in crate::handler) const RUBY_PROPERTY: &str = "runtimes.ruby";
+    const NAMESPACE: &str = "/yon/";
 
-    pub fn from_lookup<F>(lookup: F) -> Self
+    pub(in crate::handler) fn from_document(document: &Value) -> Self {
+        let paths = std::env::var_os("PATH").unwrap_or_default();
+        Self::from_settings(|name| Self::read(document, name), &paths)
+    }
+
+    pub fn from_settings<F>(configured: F, paths: &OsString) -> Self
     where
         F: Fn(&str) -> Option<OsString>,
     {
         Self {
             javascript: Self::runtime(
-                &lookup,
-                "YON_JAVASCRIPT_RUNTIME",
-                Self::installed_javascript(&lookup),
+                &configured,
+                Self::JAVASCRIPT_PROPERTY,
+                Self::installed_javascript(paths),
             ),
-            python: Self::runtime(&lookup, "YON_PYTHON_RUNTIME", Self::DEFAULT_PYTHON),
-            ruby: Self::runtime(&lookup, "YON_RUBY_RUNTIME", Self::DEFAULT_RUBY),
+            python: Self::runtime(&configured, Self::PYTHON_PROPERTY, Self::DEFAULT_PYTHON),
+            ruby: Self::runtime(&configured, Self::RUBY_PROPERTY, Self::DEFAULT_RUBY),
         }
+    }
+
+    fn read(document: &Value, name: &str) -> Option<OsString> {
+        let pointer = format!("{}{}", Self::NAMESPACE, name.replace('.', "/"));
+        document
+            .pointer(&pointer)
+            .and_then(Value::as_str)
+            .map(OsString::from)
     }
 
     pub(in crate::handler) fn is_default_javascript(program: &Path) -> bool {
@@ -52,12 +70,8 @@ impl HandlerRuntimePrograms {
             .unwrap_or(Self::DEFAULT_JAVASCRIPT)
     }
 
-    fn installed_javascript<F>(lookup: &F) -> &'static str
-    where
-        F: Fn(&str) -> Option<OsString>,
-    {
-        let paths = lookup("PATH").unwrap_or_default();
-        let found = |name: &str| RuntimeProbe::on_path(&paths, Path::new(name));
+    fn installed_javascript(paths: &OsString) -> &'static str {
+        let found = |name: &str| RuntimeProbe::on_path(paths, Path::new(name));
         if !found(Self::DEFAULT_JAVASCRIPT) && found(Self::BUN_JAVASCRIPT) {
             return Self::BUN_JAVASCRIPT;
         }

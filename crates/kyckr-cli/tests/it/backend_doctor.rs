@@ -1,3 +1,4 @@
+use crate::application_settings::ApplicationSettings;
 use crate::handler_project::{HandlerProject, HandlerResult};
 use crate::handler_toolchain::HandlerToolchain;
 use std::error::Error;
@@ -6,7 +7,7 @@ use std::process::Command;
 pub(crate) struct BackendDoctor;
 
 impl BackendDoctor {
-    pub(crate) const JAVASCRIPT_RUNTIME: &'static str = "YON_JAVASCRIPT_RUNTIME";
+    pub(crate) const JAVASCRIPT_RUNTIME: &'static str = "runtimes.javascript";
     const DOCTOR: &'static str = "doctor";
     const JSON: &'static str = "--json";
     const TOOLCHAINS: &'static str = "toolchains";
@@ -75,7 +76,7 @@ impl BackendDoctor {
     const RUBY_ENTRY: (&'static str, &'static str, &'static str) = (
         "ruby",
         "Yon Ruby runtime 'ruby'",
-        "Install Ruby 3.3 or newer, or correct YON_RUBY_RUNTIME.",
+        "Install Ruby 3.3 or newer, or correct runtimes.ruby.",
     );
     const LUA_FILES: [(&'static str, &'static str); 2] = [
         ("server/controllers/AController.lua", "source"),
@@ -187,12 +188,13 @@ fn yon_sources_report_only_the_runtime_toolchains_the_project_uses() -> HandlerR
 #[test]
 fn yon_runtime_checks_use_resolved_overrides_without_disclosing_them() -> HandlerResult {
     let project = BackendDoctor::project(&BackendDoctor::JAVASCRIPT_CONTROLLER)?;
-    let mut json_command = BackendDoctor::command(&project);
-    json_command.env(BackendDoctor::JAVASCRIPT_RUNTIME, BackendDoctor::CANARY);
-    let json = BackendDoctor::json_text(&mut json_command)?;
-    let mut human_command = BackendDoctor::command(&project);
-    human_command.env(BackendDoctor::JAVASCRIPT_RUNTIME, BackendDoctor::CANARY);
-    let (_ready, human) = BackendDoctor::human(&mut human_command)?;
+    ApplicationSettings::set_runtime(
+        project.root(),
+        ApplicationSettings::JAVASCRIPT,
+        BackendDoctor::CANARY,
+    )?;
+    let json = BackendDoctor::json_text(&mut BackendDoctor::command(&project))?;
+    let (_ready, human) = BackendDoctor::human(&mut BackendDoctor::command(&project))?;
     let report: serde_json::Value = serde_json::from_str(&json)?;
     let javascript = &report[BackendDoctor::TOOLCHAINS][0];
     assert_eq!(

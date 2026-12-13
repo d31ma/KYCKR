@@ -1,3 +1,4 @@
+use crate::application_settings::ApplicationSettings;
 use crate::backend_doctor::BackendDoctor;
 use crate::backend_support::TestResult;
 use crate::fake_programs::FakePrograms;
@@ -72,13 +73,19 @@ impl DoctorPaths {
         Ok(programs)
     }
 
-    fn with_only(command: &mut Command, programs: &FakePrograms, configured: Option<&str>) {
-        command
-            .env(Self::PATH, programs.folder())
-            .env_remove(BackendDoctor::JAVASCRIPT_RUNTIME);
+    fn with_only(command: &mut Command, programs: &FakePrograms) {
+        command.env(Self::PATH, programs.folder());
+    }
+
+    fn configure(project: &HandlerProject, configured: Option<&str>) -> TestResult {
         if let Some(configured) = configured {
-            command.env(BackendDoctor::JAVASCRIPT_RUNTIME, configured);
+            ApplicationSettings::set_runtime(
+                project.root(),
+                ApplicationSettings::JAVASCRIPT,
+                configured,
+            )?;
         }
+        Ok(())
     }
 
     fn commands_with(
@@ -87,8 +94,9 @@ impl DoctorPaths {
         configured: Option<&str>,
     ) -> Result<Vec<String>, Box<dyn Error>> {
         let programs = Self::installed(installed)?;
+        Self::configure(project, configured)?;
         let mut command = BackendDoctor::command(project);
-        Self::with_only(&mut command, &programs, configured);
+        Self::with_only(&mut command, &programs);
         Ok(BackendDoctor::commands(&BackendDoctor::report(
             &mut command,
         )?))

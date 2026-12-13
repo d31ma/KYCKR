@@ -32,7 +32,7 @@ impl EgressConfinement {
 
     async fn layer(wanted: bool, ports: &[u16]) -> Result<CommandWrapper, String> {
         if !wanted {
-            return Err(format!("{}=proxy", EgressEnforcement::NAME));
+            return Err(format!("{} is 'proxy'", EgressEnforcement::PROPERTY));
         }
         Self::platform(ports).await
     }
@@ -97,10 +97,11 @@ impl EgressConfinement {
     fn unavailable(reason: &str) -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(2113),
-            format!("Tachyon cannot confine the network access of handler processes: {reason}."),
+            format!("Kyckr cannot confine the network access of handler processes: {reason}."),
             Some(format!(
-                "Run on macOS or on Linux 6.7 or newer with Landlock enabled. Where the platform already limits egress, set {}=proxy in the environment of ty (ADR 0113).",
-                EgressEnforcement::NAME
+                "Run on macOS or on Linux 6.7 or newer with Landlock enabled. Where the platform already limits egress, set {} to 'proxy' in server/application.json and start kyckr serve with {} proxy (ADR 0113).",
+                EgressEnforcement::PROPERTY,
+                EgressEnforcement::FLOOR_FLAG
             )),
             None,
         ))

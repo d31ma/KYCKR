@@ -94,14 +94,14 @@ class OrdersErrorHandler {
 
 #[tokio::test]
 async fn error_handlers_answer_every_scenario() {
-    if std::env::var("YON_JAVASCRIPT_RUNTIME").as_deref() != Ok("bun") {
+    if std::env::var("runtimes.javascript").as_deref() != Ok("bun") {
         let executable = std::env::current_exe().expect("test executable");
         let arguments = [
             "--exact",
             "controller_errors::typescript::error_handlers_answer_every_scenario",
             "--nocapture",
         ];
-        let environment = [("YON_JAVASCRIPT_RUNTIME", "bun")];
+        let environment = [("runtimes.javascript", "bun")];
         assert!(Commands::success(&executable, &arguments, &environment, 120).await);
         return;
     }

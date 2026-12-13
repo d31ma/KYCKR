@@ -11,11 +11,15 @@ How a controller is started
   .dart       dart compile aot-snapshot plus the protocol prelude
   .rb         a built-in adapter, on Ruby 3.3 or newer
 
-Runtime selection belongs to the deployment:
+The runtime programs are set in server/application.json:
 
-  YON_JAVASCRIPT_RUNTIME=/usr/bin/node yckr --k serve --production --key-file <file>
-  YON_PYTHON_RUNTIME=/usr/bin/python3.13 yckr --k serve --production --key-file <file>
-  YON_RUBY_RUNTIME=/usr/local/bin/ruby yckr --k serve --production --key-file <file>
+  {
+    "runtimes": {
+      "javascript": "/usr/bin/node",
+      "python": "/usr/bin/python3.13",
+      "ruby": "/usr/local/bin/ruby"
+    }
+  }
 
 Node is the default JavaScript runtime. Overrides must support the
 authored JavaScript or TypeScript syntax and pass the capability probe.

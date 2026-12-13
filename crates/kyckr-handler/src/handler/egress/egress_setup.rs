@@ -13,8 +13,11 @@ pub(crate) struct EgressSetup {
 }
 
 impl EgressSetup {
-    pub(crate) async fn start(hosts: DeclaredHosts, required: bool) -> Result<Self, Failure> {
-        let enforcement = EgressEnforcement::from_environment()?;
+    pub(crate) async fn start(
+        hosts: DeclaredHosts,
+        required: bool,
+        enforcement: EgressEnforcement,
+    ) -> Result<Self, Failure> {
         let guard = EgressProxy::start(hosts).await?;
         let door = ResourceDoor::open().await?;
         let confinement =

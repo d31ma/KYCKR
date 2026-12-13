@@ -1,6 +1,6 @@
-ItemsController.js, .ts    node (YON_JAVASCRIPT_RUNTIME), built-in adapter
-ItemsController.py         python3 (YON_PYTHON_RUNTIME), built-in adapter
-ItemsController.rb         ruby 3.3+ (YON_RUBY_RUNTIME), built-in adapter
+ItemsController.js, .ts    node (runtimes.javascript), built-in adapter
+ItemsController.py         python3 (runtimes.python), built-in adapter
+ItemsController.rb         ruby 3.3+ (runtimes.ruby), built-in adapter
 ItemsController.php        php-cgi plus protocol prelude
 ItemsController.java       java source launch (JEP 330) plus protocol prelude
 ItemsController.groovy     groovyc 4+ with the Java runtime, then java -jar

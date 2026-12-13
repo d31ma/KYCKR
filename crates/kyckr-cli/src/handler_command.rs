@@ -3,8 +3,8 @@ use crate::header_argument::HeaderArgument;
 use clap::Subcommand;
 use kyckr::KyckrCode;
 use kyckr::{
-    ApplicationConfig, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
-    HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, RouteInvocation,
+    ApplicationConfig, EnvironmentPolicy, Failure, HandlerCancellation, HandlerSource,
+    HandlerSupervisor, HandlerSupervisorOptions, RouteInvocation,
 };
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -126,7 +126,8 @@ impl HandlerCommand {
             ..
         } = self;
         let environment = EnvironmentPolicy::from_operator_names(allow_environment.clone())?;
-        let mut runtimes = HandlerRuntimePrograms::default();
+        let mut options = HandlerSupervisorOptions::from_application(application)?;
+        let runtimes = &mut options.runtimes;
         if let Some(javascript_runtime) = javascript_runtime {
             runtimes.javascript.clone_from(javascript_runtime);
         }
@@ -136,9 +137,7 @@ impl HandlerCommand {
         if let Some(ruby_runtime) = ruby_runtime {
             runtimes.ruby.clone_from(ruby_runtime);
         }
-        let mut options = HandlerSupervisorOptions::from_application(application)?;
         options.default_timeout = Duration::from_millis(*timeout_ms);
-        options.runtimes = runtimes;
         options.environment = environment;
         HandlerSupervisor::new(options)
     }

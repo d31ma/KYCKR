@@ -221,8 +221,11 @@ Run it in these two places:
 
 `yckr --kw --k start` refuses to serve Yon handlers on a host that cannot confine their
 egress (KY2113, ADR 0113), such as Linux without Landlock. When that happens,
-the drill logs the refusal and starts the server again with
-`YON_EGRESS_ENFORCEMENT=proxy`. Each run logs which enforcement it used.
+the drill logs the refusal and starts the server again with only the outgoing
+request guard. That run needs two settings: `egress.enforcement` set to
+`proxy` in the sample project's `server/application.json`, and
+`kyckr serve --egress-floor proxy`. The variable `YON_EGRESS_ENFORCEMENT` is
+no longer read. Each run logs which enforcement it used.
 
 `--from` defaults to `TAC_DRILL_FROM`, or else to the latest published
 release. The drill needs `node` 24.5 or later on `PATH` for the sample app's

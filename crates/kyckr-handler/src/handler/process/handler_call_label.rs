@@ -1,3 +1,4 @@
+use super::HandlerLogLevel;
 use crate::handler::HandlerSource;
 use serde_json::Value;
 use yckr_contracts::HandlerRequest;
@@ -7,14 +8,20 @@ pub(in crate::handler) struct HandlerCallLabel {
     pub(in crate::handler) request_id: String,
     pub(in crate::handler) route: String,
     pub(in crate::handler) handler: String,
+    pub(in crate::handler) log_level: HandlerLogLevel,
 }
 
 impl HandlerCallLabel {
-    pub(in crate::handler) fn of(source: &HandlerSource, request: &HandlerRequest) -> Self {
+    pub(in crate::handler) fn of(
+        source: &HandlerSource,
+        request: &HandlerRequest,
+        log_level: HandlerLogLevel,
+    ) -> Self {
         Self {
             request_id: request.request_id.clone(),
             route: request.route.clone(),
             handler: source.relative_path().to_owned(),
+            log_level,
         }
     }
 

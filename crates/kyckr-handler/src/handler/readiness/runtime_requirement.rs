@@ -27,12 +27,12 @@ impl RuntimeRequirement {
     pub(super) const OLDEST_NODE_PROXY_VERSION: (u32, u32) = (24, 5);
     pub(super) const BUN_IDENTITY: &str = "bun";
     const NODE_PROXY_PROBE: &str = "typeof Bun === 'undefined' ? process.version : 'bun'";
-    const JAVASCRIPT_HELP: &str = "Install Node.js or Bun, or correct YON_JAVASCRIPT_RUNTIME.";
+    const JAVASCRIPT_HELP: &str = "Install Node.js or Bun, or correct runtimes.javascript.";
     const NODE_PROXY_HELP: &str = "Tachyon sends Yon's outgoing HTTP requests through a local guard \
         that allows only the hosts in outgoing.hosts (ADR 0068). Node.js sends fetch and http \
         requests to the guard only from version 24.5, when NODE_USE_ENV_PROXY=1 is set. An older \
         Node.js connects directly to any host, so Tachyon does not run JavaScript handlers with it. \
-        Install Node.js 24.5 or newer, or Bun, or correct YON_JAVASCRIPT_RUNTIME.";
+        Install Node.js 24.5 or newer, or Bun, or correct runtimes.javascript.";
     const LUA_PROBE: &str = "io.write((_VERSION:gsub('^Lua ', '')))";
     pub(crate) const LUA_LABEL: &str = "Yon Lua runtime 'lua'";
     pub(crate) const LUA_HELP: &str =
@@ -119,7 +119,7 @@ impl RuntimeRequirement {
             &runtimes.javascript,
             HandlerRuntimePrograms::default_javascript_for(&runtimes.javascript),
             "Yon JavaScript runtime",
-            "YON_JAVASCRIPT_RUNTIME",
+            "runtimes.javascript",
             Self::JAVASCRIPT_HELP,
             ProbeKind::JavaScript { typescript },
         )

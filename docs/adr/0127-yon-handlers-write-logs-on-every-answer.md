@@ -178,3 +178,13 @@ not scan log lines for secrets.
   `HandlerLogLevel`, and the integration test `handler_logs.rs`: one case
   per Yon language through `yckr --k handler invoke`, the level setting, a test
   unit under `yckr --k test`, and a request to `yckr --k serve --production`.
+
+## Note (2026-12-13): the level moved to application.json
+
+The President ruled that settings are properties of `server/application.json`
+or `client/manifest.json`, not environment variables, and that old names are
+cut with no alias. Since KY-SET3 the lowest level is read only from
+`handlers.loglevel` in `server/application.json`: `debug`, `info` (the
+default), `warn`, `error` or `off`. An unknown value still means `info`. The
+variable named in this record has no effect. The text above is kept as it was
+decided.

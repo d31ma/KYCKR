@@ -1,3 +1,5 @@
+#[cfg(unix)]
+use crate::application_settings::ApplicationSettings;
 use crate::fake_launcher::{FakeLauncher, LauncherConnection};
 use std::error::Error;
 use std::io::{BufRead as _, BufReader, Read, Write as _};
@@ -376,9 +378,12 @@ fn runtime_probes_under_the_link_get_no_standard_input() -> TestResult {
     let mut backend =
         LinkedBackend::new(&[(LinkedBackend::PYTHON_PATH, LinkedBackend::PYTHON_CONTROLLER)])?;
     let (script, record) = ProbeWrapper::install(backend.home.path())?;
-    let mut command = backend.command();
-    command.env("YON_PYTHON_RUNTIME", &script);
-    let _address = backend.start(command)?;
+    ApplicationSettings::set_runtime(
+        backend.workspace.path(),
+        ApplicationSettings::PYTHON,
+        &script,
+    )?;
+    let _address = backend.start(backend.command())?;
     let (exited, stdout, _stderr) = backend.stop()?;
     let probes = ProbeWrapper::records(&record)?;
     assert!(!probes.is_empty(), "the Python runtime probe never ran");

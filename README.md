@@ -545,8 +545,8 @@ JavaScript and TypeScript, a `Stream` or `Iterator` in Java and Groovy,
 ([Yon annotations](docs/YON_ANNOTATIONS.md) lists them all). When a
 subscriber drops or a deadline passes, Tachyon ends the whole handler process
 group.
-`YON_JAVASCRIPT_RUNTIME`, `YON_PYTHON_RUNTIME` and `YON_RUBY_RUNTIME` override
-the runtimes.
+The properties `runtimes.javascript`, `runtimes.python` and `runtimes.ruby`
+in `server/application.json` choose the runtime programs, by name or path.
 
 ## Server runtime
 
@@ -638,7 +638,8 @@ the levels `debug`, `info`, `warn` and `error`. `kyckr` writes each one to its
 standard error as `{"event":"handler.log","level","message","fields","truncated","request_id","route","handler"}`,
 whether the call answers, fails or times out. A call keeps at most 100 log
 lines; past that, one `handler.log_dropped` line counts what was left out.
-Do not log secrets. See ADR 0127.
+`handlers.loglevel` in `server/application.json` sets the lowest level that is
+written (default `info`). Do not log secrets. See ADR 0127.
 
 A socket closes with code 1013 when the browser does not read a message
 within 10 seconds, or when the socket handler does not take one within 10
@@ -864,7 +865,6 @@ These variables change how `kwyckr` and `kyckr` build and run a project.
 | `TAC_BUILD_JOBS` | How many WebAssembly toolchains run at once. Default a third of the CPU cores, from 1 to 4. |
 | `TAC_ACCESS_LOG` | `1` or `true` writes one `{"event":"http.access","method","path","status","duration_ms","request_id"}` JSON line to standard error per request. The path has no query string. Off by default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `kyckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
-| `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_ALLOW_UNTESTED` | `1` lets `yckr --kw preview` start while a public method has no test. |
 | `TAC_CACHE_DIR` | The installation and runtime cache that `yckr --kw cache` manages. |
 | `TAC_DIST_PATH` | The output root instead of `dist/`. |
@@ -874,7 +874,22 @@ These variables change how `kwyckr` and `kyckr` build and run a project.
 | `TAC_SWIFT_WASM_COMPILER` | The `swiftc` for Swift services on the web. Default `swiftc`. |
 | `TAC_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
 | `TAC_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
-| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --kw --k start` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `kyckr`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
+
+These settings moved to `server/application.json`. The old variables
+`TAC_HANDLER_LOG_LEVEL`, `YON_EGRESS_ENFORCEMENT`, `YON_JAVASCRIPT_RUNTIME`,
+`YON_PYTHON_RUNTIME` and `YON_RUBY_RUNTIME` are no longer read, and they have
+no alias:
+
+| Property | What it changes |
+| --- | --- |
+| `handlers.loglevel` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value means `info`. |
+| `egress.enforcement` | `os` (the default) or `proxy`. See [Security boundary](#security-boundary). Any other value fails with `KY2113`. |
+| `runtimes.javascript` | The JavaScript runtime, as a program name or a path. Default `node`, or `bun` when only Bun is on `PATH`. |
+| `runtimes.python` | The Python runtime. Default `python3` (`python` on Windows). |
+| `runtimes.ruby` | The Ruby runtime, 3.3 or newer. Default `ruby`. |
+
+`kyckr handler invoke --javascript-runtime`, `--python-runtime` and
+`--ruby-runtime` override the runtime properties for one call.
 
 `kyckr` reads one machine setting from `~/.yckr/config.json`
 (`%USERPROFILE%\.yckr\config.json` on Windows): `handlers.compileSeconds`, how
@@ -964,11 +979,19 @@ When the server cannot apply the layer:
   warning.
 
 Where the platform already limits egress, such as a serverless network
-policy, a VPC egress rule or a container network policy, set
-`YON_EGRESS_ENFORCEMENT=proxy` in the environment of `kyckr`. `yckr --kw --k start` then
-runs the guard without the operating-system layer, and logs
-`handler.egress_unenforced` once. On Windows, and on Linux kernels older than
-6.7, `yckr --kw --k start` needs it. A handler can no longer open a connection that is
+policy, a VPC egress rule or a container network policy, the server can run
+with only the outgoing request guard. This needs two settings:
+
+- the project sets `"egress": {"enforcement": "proxy"}` in
+  `server/application.json`;
+- the operator starts the server with `kyckr serve --egress-floor proxy`.
+
+The floor is the weakest enforcement the operator allows. The default floor is
+`os`, and `proxy` is weaker than `os`. A project whose `egress.enforcement` is
+weaker than the floor does not start: `KY2113` names both values. With both
+settings, `yckr --kw --k start` runs the guard without the operating-system
+layer, and logs `handler.egress_unenforced` once. On Windows, and on Linux
+kernels older than 6.7, production needs both. A handler can no longer open a connection that is
 not HTTP, such as its own database driver; managed storage goes through the
 resource endpoint and keeps working.
 

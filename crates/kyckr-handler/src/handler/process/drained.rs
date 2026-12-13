@@ -1,6 +1,5 @@
 use super::{
-    HandlerCallLabel, HandlerLogLevel, HandlerLogRecord, HandlerLogRecords, ProcessFailure,
-    StopExit, StopKind,
+    HandlerCallLabel, HandlerLogRecord, HandlerLogRecords, ProcessFailure, StopExit, StopKind,
 };
 use crate::Failure;
 use crate::KyckrCode;
@@ -182,7 +181,7 @@ impl Drained {
 
     pub(super) fn report_output(&self, label: &HandlerCallLabel) {
         let text = String::from_utf8_lossy(&self.bytes);
-        HandlerLogRecords::read(&text, self.overflow, HandlerLogLevel::configured()).write(label);
+        HandlerLogRecords::read(&text, self.overflow, label.log_level).write(label);
         self.report_stderr(label);
     }
 
@@ -424,6 +423,7 @@ mod tests {
             request_id: String::from("0ABC"),
             route: String::from("/orders"),
             handler: String::from("server/routes/orders/OrderController.py"),
+            log_level: crate::handler::process::HandlerLogLevel::Info,
         }
     }
 

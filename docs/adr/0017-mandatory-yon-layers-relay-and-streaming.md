@@ -97,3 +97,16 @@ This amendment supersedes "Java and Rust remain single-response" in
   (Java and Groovy) and
   `handler/process.rs stream_failures_send_a_fixed_error_without_the_exception_text`
   (Rust).
+
+## Note (2026-12-13): the runtime settings moved to application.json
+
+The President ruled that settings are properties of `server/application.json`
+or `client/manifest.json`, not environment variables, and that old names are
+cut with no alias. Since KY-SET3 the runtime programs are read only from
+`runtimes.javascript`, `runtimes.python` and `runtimes.ruby` in
+`server/application.json`, each a program name or a path. The defaults did
+not change: `node`, or `bun` when only Bun is on `PATH`; `python3` (`python`
+on Windows); and `ruby`. The `kyckr handler invoke` flags
+`--javascript-runtime`, `--python-runtime` and `--ruby-runtime` still override
+them. The variables named in this record have no effect. The text above is
+kept as it was decided.

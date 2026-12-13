@@ -1,3 +1,5 @@
+#[cfg_attr(not(unix), allow(dead_code))]
+mod application_settings;
 #[cfg(unix)]
 mod backend_control;
 mod backend_doctor;

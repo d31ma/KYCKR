@@ -98,27 +98,27 @@ impl RuntimeIdentity {
         match self {
             Self::JavaScript { configured: false } => (
                 "Yon JavaScript runtime 'node'",
-                "Install Node.js or Bun, or configure YON_JAVASCRIPT_RUNTIME.",
+                "Install Node.js or Bun, or configure runtimes.javascript.",
             ),
             Self::JavaScript { configured: true } => (
                 "configured Yon JavaScript runtime",
-                "Correct YON_JAVASCRIPT_RUNTIME or --javascript-runtime.",
+                "Correct runtimes.javascript or --javascript-runtime.",
             ),
             Self::Python { configured: false } => (
                 Self::DEFAULT_PYTHON_LABEL,
-                "Install Python or configure YON_PYTHON_RUNTIME.",
+                "Install Python or configure runtimes.python.",
             ),
             Self::Python { configured: true } => (
                 "configured Yon Python runtime",
-                "Correct YON_PYTHON_RUNTIME or --python-runtime.",
+                "Correct runtimes.python or --python-runtime.",
             ),
             Self::Ruby { configured: false } => (
                 "Yon Ruby runtime 'ruby'",
-                "Install Ruby 3.3 or newer, or configure YON_RUBY_RUNTIME.",
+                "Install Ruby 3.3 or newer, or configure runtimes.ruby.",
             ),
             Self::Ruby { configured: true } => (
                 "configured Yon Ruby runtime",
-                "Correct YON_RUBY_RUNTIME or --ruby-runtime.",
+                "Correct runtimes.ruby or --ruby-runtime.",
             ),
             Self::Java => ("Yon Java runtime 'java'", "Install a supported JDK."),
             Self::Php => (RuntimeRequirement::PHP_LABEL, RuntimeRequirement::PHP_HELP),
