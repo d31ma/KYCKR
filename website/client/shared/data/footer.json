@@ -11,11 +11,11 @@
         "href": "/docs/first-app"
       },
       {
-        "label": "KWYCKR templates",
-        "href": "/docs/templates"
+        "label": "Models",
+        "href": "/docs/models"
       },
       {
-        "label": "KYCKR controllers",
+        "label": "Controllers",
         "href": "/docs/controllers"
       }
     ]
@@ -28,12 +28,12 @@
         "href": "/docs/features"
       },
       {
-        "label": "Languages",
-        "href": "/docs/service-languages"
+        "label": "Controller languages",
+        "href": "/docs/yon-languages"
       },
       {
-        "label": "Build targets",
-        "href": "/docs/devices"
+        "label": "Who may call a route",
+        "href": "/docs/route-access"
       }
     ]
   },

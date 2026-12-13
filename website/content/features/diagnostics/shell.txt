@@ -1,6 +1,2 @@
-error[KY1310]: 'server/routes/orders/yon.py' is inside server/routes, which Tachyon no longer reads
-  --> server/routes/orders/yon.py:0..0
-  help: Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute("/path"), which gives the path its routes start with. `yckr --kw migrate fix --write` moves route files there.
-
 error[KY2112]: Required Yon JavaScript runtime 'node' was not found.
   help: Install Node.js or Bun, or configure runtimes.javascript.
