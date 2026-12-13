@@ -34,3 +34,6 @@ graphify-out/
 /runtimes/ruby-web/tachyon-ruby.wasm
 
 application.test.local.json
+
+# Local site tool settings (yckr, kwPath, kwCommit)
+scripts/site-tools.local.json

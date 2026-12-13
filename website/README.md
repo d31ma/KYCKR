@@ -43,7 +43,7 @@ relative dependency imports. Empty controller-owned Yon markers contain no impor
 |---|---|
 | `bun install` | Installs the Tailwind tools. |
 | `bun run dev` | Writes the site data from `content/`, then starts the development server. |
-| `bun run bundle -- --kwyckr <path>` | Writes the site data from `content/`, then builds the site into `dist/web` with the kwyckr tool at `<path>`, built from the KWYCKR commit in `kwyckr-pin.json`. The website tests use the same tool. |
+| `bun run bundle -- --yckr <file> --kw-path <file> --kw-commit <sha>` | Writes the site data from `content/`, then builds the site into `dist/web` through the `yckr` launcher with the site tool at `--kw-path`, built from the commit in `kwyckr-pin.json` (`--kw-commit` must equal it). The same keys (`yckr`, `kwPath`, `kwCommit`) may go in `scripts/site-tools.local.json`, which git ignores. Without `--kw-path`, the launcher runs the release pinned in `yckr.lock`. The website tests use the same command. |
 | `bun run content` | Writes `client/shared/data/docs.json`, `guides.json`, `features.json` and `languages.json` from `content/`. `content/generated-files.json` lists them. |
 | `bun run content:check` | Fails when those files do not match `content/`. |
 | `bun run test` | Runs the site tests. |

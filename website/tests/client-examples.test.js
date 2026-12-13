@@ -183,7 +183,7 @@ test('published browser service examples compile and use the documented runtime 
   const examples = collectExamples(docs, catalogue)
   expect(examples.length).toBeGreaterThan(10)
 
-  const binary = SiteArtifacts.tool(Locations.website)
+  const tool = SiteArtifacts.tool(Locations.website)
   const env = {
     ...process.env,
     RUSTUP_TOOLCHAIN: '1.97.1',
@@ -194,7 +194,7 @@ test('published browser service examples compile and use the documented runtime 
     for (const [index, example] of examples.entries()) {
       const project = join(root, `example-${index}`)
       await writeProject(project, example.files)
-      const built = spawnSync(binary, ['build', project], { encoding: 'utf8', timeout: 120000, env })
+      const built = spawnSync(tool[0], [...tool.slice(1), 'build', project], { encoding: 'utf8', timeout: 120000, env })
       expect(built.status, `${example.name}\n${built.stderr || built.stdout}`).toBe(0)
       for (const className of example.classes) {
         /** @type {ServiceModule} */

@@ -18,8 +18,8 @@ describe('the site is built with the pinned tool', () => {
   test('the tests use the tool that built the site', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'site-tool-'))
     await mkdir(join(folder, 'dist'))
-    await writeFile(SiteArtifacts.toolRecord(folder), JSON.stringify({ binary: '/tools/site-tool' }))
-    expect(SiteArtifacts.tool(folder)).toBe('/tools/site-tool')
+    await writeFile(SiteArtifacts.toolRecord(folder), JSON.stringify({ command: ['/tools/yckr', '--kw', '--kw-path', '/tools/site-tool'] }))
+    expect(SiteArtifacts.tool(folder)).toEqual(['/tools/yckr', '--kw', '--kw-path', '/tools/site-tool'])
     await rm(folder, { recursive: true, force: true })
   })
 

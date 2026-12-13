@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/d31ma/KWYCKR",
   "branch": "develop",
-  "commit": "43091c97d6cee04c399c0b5fb9f02d25fcfd56df",
+  "commit": "618031daec89272db4eb9dc20c6817300073e080",
   "package": "kwyckr-cli",
   "binary": "kwyckr"
 }

@@ -60,8 +60,8 @@ async function waitForUnlock(timeoutMs = 120_000) {
 }
 
 async function runBundle() {
-    const binary = SiteArtifacts.tool(PROJECT_ROOT)
-    const proc = Bun.spawn([binary, 'bundle', '.', '--out-dir', WEB_DIST], {
+    const tool = SiteArtifacts.tool(PROJECT_ROOT)
+    const proc = Bun.spawn([...tool, 'bundle', '.', '--out-dir', WEB_DIST], {
         cwd: PROJECT_ROOT,
         stdout: 'pipe',
         stderr: 'pipe',

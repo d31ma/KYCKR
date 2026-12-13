@@ -10,12 +10,13 @@ export class SiteArtifacts {
         return resolve(project, 'dist', 'site-tool.json')
     }
 
+    /** @param {string} [project] @returns {string[]} */
     static tool(project = process.cwd()) {
         const record = SiteArtifacts.toolRecord(project)
         try {
-            return JSON.parse(readFileSync(record, 'utf8')).binary
+            return JSON.parse(readFileSync(record, 'utf8')).command
         } catch {
-            throw new Error(`Build the site first: bun run bundle -- --kwyckr <path to kwyckr> (no ${record})`)
+            throw new Error(`Build the site first: bun run bundle -- --yckr <file> --kw-path <file> --kw-commit <sha> (no ${record})`)
         }
     }
 }

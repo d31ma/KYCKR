@@ -693,6 +693,15 @@ describe('house style', () => {
     expect(named).toEqual([])
   })
 
+  test('no file of the built site names the site tool or its host', async () => {
+    const root = SiteArtifacts.web(fileURLToPath(new URL('..', import.meta.url)))
+    const files = await listFiles(root)
+    const texts = await Promise.all(files.map(file => readFile(file.path, 'latin1')))
+    const named = files.filter((file, index) => /kwyckr|kw\.yckr\.dev/i.test(texts[index])).map(file => file.path)
+    expect(files.length).toBeGreaterThan(0)
+    expect(named).toEqual([])
+  })
+
   test('a guide page starts loading the guide text before its services start', async () => {
     const source = await read('client/shared/scripts/DocsDataPreload.js')
     const preload = new Function('location', `${source}\nreturn DocsDataPreload`)({ pathname: '/' })
