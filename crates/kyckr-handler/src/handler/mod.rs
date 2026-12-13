@@ -32,7 +32,7 @@ pub use process::{
 };
 pub use process::{SocketChannels, SocketInput, SocketOutput};
 pub use readiness::{
-    RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, YonLanguage,
+    BackendLanguage, RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements,
 };
 pub use source::HandlerSource;
 pub use yckr_source::interpreters::Workers;

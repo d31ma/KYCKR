@@ -4,7 +4,7 @@
 > Record) adds two optional features across the eight owned adapters:
 > compile-time annotated controllers and constructor injection that is local to
 > one source file. The plain Handler is still supported. See
-> `YON_ANNOTATIONS.md` for the grammar, scopes, bounds, and the deferred APIs
+> `BACKEND_ANNOTATIONS.md` for the grammar, scopes, bounds, and the deferred APIs
 > for cross-file use and hooks.
 
 > Historical milestone: this document records the original Phase 2 gate for

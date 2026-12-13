@@ -400,7 +400,7 @@ rebuild publishes Hot Update Protocol v2 over a same-origin event stream.
 ## Post-qualification Capability: Yon Isolation Backends
 
 [ADR 0021](adr/0021-yon-annotation-frontend.md) and
-[Yon annotations](YON_ANNOTATIONS.md) track the later annotation and controller
+[Yon annotations](BACKEND_ANNOTATIONS.md) track the later annotation and controller
 work:
 
 - The first slice implements source-local provider graphs and direct-call

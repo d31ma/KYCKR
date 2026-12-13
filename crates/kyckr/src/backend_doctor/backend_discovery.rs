@@ -2,9 +2,9 @@ use std::collections::BTreeSet;
 use std::fs::{self, DirEntry, FileType, Metadata};
 use std::path::{Path, PathBuf};
 
-pub(super) struct YonDiscovery;
+pub(super) struct BackendDiscovery;
 
-impl YonDiscovery {
+impl BackendDiscovery {
     const SOURCE_ROOTS: [&str; 1] = ["server/controllers"];
     const IGNORED_DIRECTORIES: [&str; 7] = [
         ".git",

@@ -674,7 +674,7 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
     what Tachyon accepts.
   - `template_frontend` and `native_planner` fuzz frontend code. They moved
     to KWYCKR with that code in December 2026. KYCKR's `kyckr-fuzz` package
-    keeps `handler_frame`, `yon_annotations`, `application_config` and
+    keeps `handler_frame`, `backend_annotations`, `application_config` and
     `managed_resource_headers`.
 - The library test suite passes under `AddressSanitizer`. `LeakSanitizer` and
   `ThreadSanitizer` run in CI on Linux.

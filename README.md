@@ -505,7 +505,7 @@ role folder. Controllers live directly in `server/controllers/`. Old
 `OPTIONS` and `/api.json` publish schemas generated from the method types:
 `OPTIONS` only to a caller that the route's access rule lets in, and
 `/api.json` only for public routes. See
-[Yon annotations](docs/YON_ANNOTATIONS.md) for the annotation names in each
+[Yon annotations](docs/BACKEND_ANNOTATIONS.md) for the annotation names in each
 language, scope semantics, and composition boundaries.
 
 Every supported Tac and Yon source language also supports optional
@@ -542,7 +542,7 @@ streams, each with its own form of generator: an async generator in
 JavaScript and TypeScript, a `Stream` or `Iterator` in Java and Groovy,
 `iter.Seq` in Go, `impl Iterator` in Rust, `coroutine.yield` in Lua and
 `tachyon::Generator` with `co_yield` in C++
-([Yon annotations](docs/YON_ANNOTATIONS.md) lists them all). When a
+([Yon annotations](docs/BACKEND_ANNOTATIONS.md) lists them all). When a
 subscriber drops or a deadline passes, Tachyon ends the whole handler process
 group.
 The properties `runtimes.javascript`, `runtimes.python` and `runtimes.ruby`

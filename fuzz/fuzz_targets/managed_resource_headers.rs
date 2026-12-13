@@ -3,5 +3,5 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    kyckr::yon_fuzzing::managed_resource_headers(data);
+    kyckr::fuzzing::managed_resource_headers(data);
 });

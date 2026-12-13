@@ -1,4 +1,4 @@
-use super::yon_discovery::YonDiscovery;
+use super::backend_discovery::BackendDiscovery;
 use super::{Toolchain, ToolchainState};
 use crate::Failure;
 use crate::handler::{
@@ -15,7 +15,7 @@ pub struct BackendToolchains {
 impl BackendToolchains {
     pub fn discover(root: &Path) -> Result<Self, Failure> {
         let workers = crate::Workers::discover(root)?;
-        let extensions = YonDiscovery::extensions(root, &workers);
+        let extensions = BackendDiscovery::extensions(root, &workers);
         Ok(Self { extensions })
     }
 

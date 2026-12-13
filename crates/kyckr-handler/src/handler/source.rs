@@ -1935,7 +1935,7 @@ fn dart_code_without_comments_or_strings(source: &str) -> String {
 }
 
 fn dart_prelude_parts() -> (&'static str, &'static str) {
-    let template = include_str!("preludes/yon.dart");
+    let template = include_str!("preludes/prelude.dart");
     template
         .split_once("//__YON_BODY__\n")
         .unwrap_or((template, ""))
@@ -2033,11 +2033,11 @@ fn protocol_prelude(extension: &str, contents: &str, entry: EntryClass) -> Strin
         return dart_protocol(contents, entry);
     }
     let template = match extension {
-        "rs" => include_str!("preludes/yon.rs"),
-        "java" => include_str!("preludes/yon.java"),
-        "cs" => include_str!("preludes/yon.cs"),
-        "php" => include_str!("preludes/yon.php"),
-        "kt" => include_str!("preludes/yon.kt"),
+        "rs" => include_str!("preludes/prelude.rs"),
+        "java" => include_str!("preludes/prelude.java"),
+        "cs" => include_str!("preludes/prelude.cs"),
+        "php" => include_str!("preludes/prelude.php"),
+        "kt" => include_str!("preludes/prelude.kt"),
         _ => return String::new(),
     };
     let mut prelude = template.replace("__YON_HANDLER__", entry.name());
@@ -2237,7 +2237,7 @@ fn prepare_lua(
     let runtime = format!(
         "{}{}",
         yckr_source::shared_runtimes::SharedRuntimes::LUA_JSON,
-        include_str!("preludes/yon.lua")
+        include_str!("preludes/prelude.lua")
     );
     let runtime_copy = stage_script_file(
         cache,
@@ -2383,8 +2383,8 @@ impl EntryClass {
 
     fn rust_dispatch(self) -> &'static str {
         match self {
-            Self::Handler => include_str!("preludes/yon_route_dispatch.rs"),
-            Self::Middleware => include_str!("preludes/yon_middleware_dispatch.rs"),
+            Self::Handler => include_str!("preludes/route_dispatch.rs"),
+            Self::Middleware => include_str!("preludes/middleware_dispatch.rs"),
         }
     }
 }

@@ -2,7 +2,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub enum YonLanguage {
+pub enum BackendLanguage {
     JavaScript,
     TypeScript,
     Python,
@@ -20,7 +20,7 @@ pub enum YonLanguage {
     Cpp,
 }
 
-impl YonLanguage {
+impl BackendLanguage {
     pub(crate) fn from_extension(extension: &str) -> Option<Self> {
         Self::from_lowercase_extension(&extension.to_ascii_lowercase())
     }

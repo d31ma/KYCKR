@@ -23,7 +23,7 @@ impl FsharpHandler {
         "service.dll",
         "FSharp.Core.dll",
     ];
-    const PRELUDE: &'static str = include_str!("../preludes/yon.cs");
+    const PRELUDE: &'static str = include_str!("../preludes/prelude.cs");
     const ENTRY_PLACEHOLDER: &'static str = "__YON_HANDLER__";
     const PRELUDE_ACCESS: &'static str = "[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(\"service\")]\n[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(\"handler\")]\n";
     const PRELUDE_FOLDER: &'static str = "yon";

@@ -22,8 +22,8 @@ bench = false
 members = ["."]
 
 [[bin]]
-name = "yon_annotations"
-path = "fuzz_targets/yon_annotations.rs"
+name = "backend_annotations"
+path = "fuzz_targets/backend_annotations.rs"
 test = false
 doc = false
 bench = false

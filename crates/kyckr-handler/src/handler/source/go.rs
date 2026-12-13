@@ -26,8 +26,8 @@ struct GoFiles<'a> {
 }
 
 impl GoHandler {
-    const PRELUDE: &str = include_str!("../preludes/yon.go");
-    const INVOCATION_PACKAGE: &str = include_str!("../preludes/yon_invocation.go");
+    const PRELUDE: &str = include_str!("../preludes/prelude.go");
+    const INVOCATION_PACKAGE: &str = include_str!("../preludes/invocation.go");
     const ENVIRONMENT: [(&str, &str); 6] = [
         ("GO111MODULE", "on"),
         ("GOFLAGS", "-mod=vendor"),

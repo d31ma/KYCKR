@@ -36,7 +36,7 @@ impl DoctorPaths {
         ("server/workers/cleanup.rs", "source"),
         ("fixtures/decoy/yon.ts", "source"),
         ("docs/examples/yon.py", "source"),
-        ("generated/preludes/yon.php", "source"),
+        ("generated/preludes/prelude.php", "source"),
         (
             ".tachyonrc",
             r#"{"workers":{"server/workers/cleanup.rs":{"every_seconds":60}}}"#,
@@ -112,7 +112,7 @@ impl DoctorPaths {
 }
 
 #[test]
-fn yon_discovery_is_limited_to_maintained_source_roots_and_configured_workers() -> TestResult {
+fn backend_discovery_is_limited_to_maintained_source_roots_and_configured_workers() -> TestResult {
     let project = BackendDoctor::project(&DoctorPaths::DISCOVERY_FILES)?;
     let commands = DoctorPaths::commands_with(&project, &DoctorPaths::ONLY_NODE, None)?;
     for expected in DoctorPaths::EXPECTED {
@@ -151,7 +151,7 @@ one_test_per_case!(
 );
 
 #[test]
-fn yon_discovery_never_follows_outside_or_cyclic_directory_symlinks() -> TestResult {
+fn backend_discovery_never_follows_outside_or_cyclic_directory_symlinks() -> TestResult {
     let project = BackendDoctor::project(&DoctorPaths::LIVE_FILES)?;
     let outside = BackendDoctor::project(&DoctorPaths::OUTSIDE_FILES)?;
     let controllers = project.root().join(DoctorPaths::CONTROLLERS);

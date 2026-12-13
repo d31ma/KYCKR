@@ -2,7 +2,7 @@ use super::HandlerRuntimePrograms;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::handler::HandlerSource;
-use crate::handler::readiness::{RuntimeRequirement, YonLanguage};
+use crate::handler::readiness::{BackendLanguage, RuntimeRequirement};
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
 use std::path::Path;
 use tokio::process::Command;
@@ -33,7 +33,7 @@ impl RuntimeIdentity {
 
     pub(super) fn from_source(source: &HandlerSource, runtimes: &HandlerRuntimePrograms) -> Self {
         Self::for_language(
-            YonLanguage::from_path(Path::new(source.relative_path())),
+            BackendLanguage::from_path(Path::new(source.relative_path())),
             runtimes,
         )
     }
@@ -50,22 +50,29 @@ impl RuntimeIdentity {
             .map_err(|error| self.spawn_failure(&error))
     }
 
-    fn for_language(language: Option<YonLanguage>, runtimes: &HandlerRuntimePrograms) -> Self {
+    fn for_language(language: Option<BackendLanguage>, runtimes: &HandlerRuntimePrograms) -> Self {
         match language {
-            Some(YonLanguage::JavaScript | YonLanguage::TypeScript) => Self::JavaScript {
+            Some(BackendLanguage::JavaScript | BackendLanguage::TypeScript) => Self::JavaScript {
                 configured: !HandlerRuntimePrograms::is_default_javascript(&runtimes.javascript),
             },
-            Some(YonLanguage::Python) => Self::Python {
+            Some(BackendLanguage::Python) => Self::Python {
                 configured: runtimes.python != Path::new(HandlerRuntimePrograms::DEFAULT_PYTHON),
             },
-            Some(YonLanguage::Ruby) => Self::Ruby {
+            Some(BackendLanguage::Ruby) => Self::Ruby {
                 configured: runtimes.ruby != Path::new(HandlerRuntimePrograms::DEFAULT_RUBY),
             },
-            Some(YonLanguage::Java | YonLanguage::Groovy | YonLanguage::Kotlin) => Self::Java,
-            Some(YonLanguage::Php) => Self::Php,
-            Some(YonLanguage::Lua) => Self::Lua,
-            Some(YonLanguage::CSharp | YonLanguage::FSharp) => Self::Dotnet,
-            Some(YonLanguage::Rust | YonLanguage::Dart | YonLanguage::Go | YonLanguage::Cpp)
+            Some(BackendLanguage::Java | BackendLanguage::Groovy | BackendLanguage::Kotlin) => {
+                Self::Java
+            }
+            Some(BackendLanguage::Php) => Self::Php,
+            Some(BackendLanguage::Lua) => Self::Lua,
+            Some(BackendLanguage::CSharp | BackendLanguage::FSharp) => Self::Dotnet,
+            Some(
+                BackendLanguage::Rust
+                | BackendLanguage::Dart
+                | BackendLanguage::Go
+                | BackendLanguage::Cpp,
+            )
             | None => Self::PreparedArtifact,
         }
     }

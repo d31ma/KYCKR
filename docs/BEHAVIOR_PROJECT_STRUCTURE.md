@@ -474,6 +474,6 @@ Layout validation does not add transactions, ORM migrations, database
 drivers, implicit configuration binding or instance reuse across requests.
 
 See [behavior annotations](BEHAVIOR_ANNOTATIONS.md),
-[Yon annotations](YON_ANNOTATIONS.md),
+[Yon annotations](BACKEND_ANNOTATIONS.md),
 [ADR 0024](adr/0024-strict-annotation-modules.md) and
 [ADR 0031](adr/0031-realms-mirror-each-other.md).

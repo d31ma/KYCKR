@@ -15,16 +15,17 @@ pub use yckr_source::method_coverage;
 use yckr_source::project;
 use yckr_source::route_types;
 use yckr_source::yon;
+mod backend_doctor;
 mod server;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
-mod yon_doctor;
 pub use kyckr_handler::KyckrCode;
 #[cfg(feature = "fuzzing")]
-pub use kyckr_handler::yon_fuzzing;
+pub use kyckr_handler::fuzzing;
 
 pub use annotation_layout::SimplerForms;
 pub use application::ApplicationConfig;
+pub use backend_doctor::BackendToolchains;
 pub use backend_ready::BackendReady;
 pub use backend_secret::BackendSecret;
 pub use handler::{
@@ -48,4 +49,3 @@ pub use yckr_core::ttid::{created_at_milliseconds as ttid_created_at, generate a
 pub use yckr_serve::server_drain::ServerDrain;
 pub use yckr_serve::stop_window::StopWindow;
 pub use yckr_source::tool_restart::ToolRestart;
-pub use yon_doctor::BackendToolchains;

@@ -848,7 +848,7 @@ ADR 0027 and ADR 0031 manage these separately: the reserved Yon provider tokens
 (DataSource, Redis and ApplicationEventPublisher), and the browser provider
 graph of Clients and Delegates. Use explicit configuration
 factories, `Behaviors.values`/`Behaviors.properties` and context ownership as
-before. See [Yon annotations](YON_ANNOTATIONS.md),
+before. See [Yon annotations](BACKEND_ANNOTATIONS.md),
 [ADR 0025](adr/0025-required-constructor-inference.md) and
 [ADR 0031](adr/0031-realms-mirror-each-other.md).
 
@@ -1973,7 +1973,7 @@ and test units in `server/tests/<Name>Test.hpp` since the
 [test-unit amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-c-test-units).
 Its `[[StreamRoute]]` and `[[SocketRoute]]` routes come from the
 [stream and socket amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-stream-and-socket-routes)
-(see also [Yon controllers](YON_ANNOTATIONS.md#language-spellings)). A Yon C++
+(see also [Yon controllers](BACKEND_ANNOTATIONS.md#language-spellings)). A Yon C++
 `[[HTTPClient]]` method returns its answer instead of a `Task`, and sends
 through `adapters.http` of the client's Setup. In Tac and in Yon,
 behavior markers go on methods with a body; a Tac C++ method may also return

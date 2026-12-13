@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::handler::{HandlerSource, YonLanguage};
+use crate::handler::{BackendLanguage, HandlerSource};
 use serde_json::Value;
 use std::path::Path;
 use yckr_contracts::HandlerRequest;
@@ -9,7 +9,7 @@ pub(in crate::server) struct InvocationLog;
 
 impl InvocationLog {
     fn runtime_family(source: &HandlerSource) -> Option<&'static str> {
-        YonLanguage::from_path(Path::new(source.relative_path())).map(YonLanguage::family)
+        BackendLanguage::from_path(Path::new(source.relative_path())).map(BackendLanguage::family)
     }
 
     pub(in crate::server) fn log_handler_failure(

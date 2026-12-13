@@ -1,3 +1,4 @@
+mod backend_language;
 mod dotnet_version_outcome;
 mod prepared_probe;
 mod probe_kind;
@@ -6,14 +7,13 @@ mod runtime_probe_result;
 mod runtime_probe_state;
 mod runtime_requirement;
 mod runtime_requirement_key;
-mod yon_language;
 
+pub use backend_language::BackendLanguage;
 pub use runtime_probe::RuntimeProbe;
 pub use runtime_probe_result::RuntimeProbeResult;
 pub use runtime_probe_state::RuntimeProbeState;
 pub use runtime_requirement::RuntimeRequirement;
 pub(crate) use runtime_requirement_key::RuntimeRequirementKey;
-pub use yon_language::YonLanguage;
 
 use super::{FirecrackerIsolation, HandlerRuntimePrograms, HandlerSource, YonIsolationPolicy};
 use crate::Failure;
@@ -27,7 +27,7 @@ use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct RuntimeRequirements {
-    languages: BTreeSet<YonLanguage>,
+    languages: BTreeSet<BackendLanguage>,
     gateway_programs: BTreeSet<String>,
     uses_gateways: bool,
 }
@@ -53,7 +53,7 @@ impl RuntimeRequirements {
         Self {
             languages: extensions
                 .into_iter()
-                .filter_map(YonLanguage::from_extension)
+                .filter_map(BackendLanguage::from_extension)
                 .collect(),
             ..Self::default()
         }
@@ -71,8 +71,9 @@ impl RuntimeRequirements {
     }
 
     fn add_source(&mut self, source: &HandlerSource) {
-        self.languages
-            .extend(YonLanguage::from_path(Path::new(source.relative_path())));
+        self.languages.extend(BackendLanguage::from_path(Path::new(
+            source.relative_path(),
+        )));
         self.add_gateways(source);
     }
 
@@ -90,7 +91,7 @@ impl RuntimeRequirements {
             gateways
                 .units()
                 .into_iter()
-                .filter_map(|unit| YonLanguage::from_path(Path::new(unit.relative_path()))),
+                .filter_map(|unit| BackendLanguage::from_path(Path::new(unit.relative_path()))),
         );
     }
 
@@ -118,7 +119,7 @@ impl RuntimeRequirements {
         self.check_no_gateways()?;
         self.languages
             .iter()
-            .try_for_each(|language| isolation.validate_backend_yon_language(*language))?;
+            .try_for_each(|language| isolation.validate_backend_family(*language))?;
         Ok(self.firecracker_driver_requirements(policy))
     }
 
@@ -146,11 +147,11 @@ impl RuntimeRequirements {
         vec![RuntimeRequirement::firecracker_driver(policy)]
     }
 
-    fn uses(&self, language: YonLanguage) -> bool {
+    fn uses(&self, language: BackendLanguage) -> bool {
         self.languages.contains(&language)
     }
 
-    fn uses_any(&self, languages: &[YonLanguage]) -> bool {
+    fn uses_any(&self, languages: &[BackendLanguage]) -> bool {
         languages
             .iter()
             .any(|language| self.languages.contains(language))
@@ -173,12 +174,12 @@ impl RuntimeRequirements {
     ) {
         Self::push_if(
             requirements,
-            self.uses_any(&[YonLanguage::JavaScript, YonLanguage::TypeScript]),
-            RuntimeRequirement::javascript(runtimes, self.uses(YonLanguage::TypeScript)),
+            self.uses_any(&[BackendLanguage::JavaScript, BackendLanguage::TypeScript]),
+            RuntimeRequirement::javascript(runtimes, self.uses(BackendLanguage::TypeScript)),
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Python),
+            self.uses(BackendLanguage::Python),
             RuntimeRequirement::configured(
                 RuntimeRequirementKey::Python,
                 &runtimes.python,
@@ -191,7 +192,7 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Ruby),
+            self.uses(BackendLanguage::Ruby),
             RuntimeRequirement::configured(
                 RuntimeRequirementKey::Ruby,
                 &runtimes.ruby,
@@ -205,11 +206,15 @@ impl RuntimeRequirements {
     }
 
     fn push_system_runtime_requirements(&self, requirements: &mut Vec<RuntimeRequirement>) {
-        let has_java = self.uses(YonLanguage::Java);
-        let has_kotlin = self.uses(YonLanguage::Kotlin);
+        let has_java = self.uses(BackendLanguage::Java);
+        let has_kotlin = self.uses(BackendLanguage::Kotlin);
         Self::push_if(
             requirements,
-            self.uses_any(&[YonLanguage::Java, YonLanguage::Groovy, YonLanguage::Kotlin]),
+            self.uses_any(&[
+                BackendLanguage::Java,
+                BackendLanguage::Groovy,
+                BackendLanguage::Kotlin,
+            ]),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::Java,
                 "java",
@@ -222,7 +227,7 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Php),
+            self.uses(BackendLanguage::Php),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::Php,
                 "php-cgi",
@@ -233,12 +238,12 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Groovy),
+            self.uses(BackendLanguage::Groovy),
             RuntimeRequirement::groovy_runtime(),
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Lua),
+            self.uses(BackendLanguage::Lua),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::Lua,
                 crate::lua_source::LuaSource::RUNTIME,
@@ -260,7 +265,7 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses_any(&[YonLanguage::CSharp, YonLanguage::FSharp]),
+            self.uses_any(&[BackendLanguage::CSharp, BackendLanguage::FSharp]),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::Dotnet,
                 "dotnet",
@@ -274,7 +279,7 @@ impl RuntimeRequirements {
     fn push_ahead_of_time_compilers(&self, requirements: &mut Vec<RuntimeRequirement>) {
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Rust),
+            self.uses(BackendLanguage::Rust),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::RustCompiler,
                 "cargo",
@@ -285,7 +290,7 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Dart),
+            self.uses(BackendLanguage::Dart),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::DartCompiler,
                 "dart",
@@ -296,7 +301,7 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Go),
+            self.uses(BackendLanguage::Go),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::GoCompiler,
                 "go",
@@ -307,7 +312,7 @@ impl RuntimeRequirements {
         );
         Self::push_if(
             requirements,
-            self.uses(YonLanguage::Cpp),
+            self.uses(BackendLanguage::Cpp),
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::CppCompiler,
                 "clang++",

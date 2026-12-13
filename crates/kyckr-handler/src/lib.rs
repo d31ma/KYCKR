@@ -1,7 +1,7 @@
 mod check_rejection;
-mod handler;
 #[cfg(feature = "fuzzing")]
-pub mod yon_fuzzing;
+pub mod fuzzing;
+mod handler;
 
 use kyckr_storage as storage;
 #[cfg(test)]
@@ -29,11 +29,11 @@ pub use check_rejection::CheckProblem;
 #[cfg(any(test, feature = "test-support"))]
 pub use handler::InstalledPrograms;
 pub use handler::{
-    CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation,
-    HandlerCancellation, HandlerEvent, HandlerLanguage, HandlerLogLevel, HandlerRuntimePrograms,
-    HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, PreparedProject, RouteSchema,
-    RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, SocketChannels,
-    SocketInput, SocketOutput, TopicDeliveries, TopicFolder, WarmSettings, Workers,
-    YonIsolationPolicy, YonLanguage,
+    BackendLanguage, CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy,
+    FirecrackerIsolation, HandlerCancellation, HandlerEvent, HandlerLanguage, HandlerLogLevel,
+    HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
+    PreparedProject, RouteSchema, RuntimeProbe, RuntimeProbeResult, RuntimeProbeState,
+    RuntimeRequirements, SocketChannels, SocketInput, SocketOutput, TopicDeliveries, TopicFolder,
+    WarmSettings, Workers, YonIsolationPolicy,
 };
 pub use kyckr_storage::KyckrCode;

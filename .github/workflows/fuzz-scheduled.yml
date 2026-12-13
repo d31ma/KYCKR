@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [handler_frame, yon_annotations, application_config, managed_resource_headers]
+        target: [handler_frame, backend_annotations, application_config, managed_resource_headers]
 
     steps:
       - name: Check out source

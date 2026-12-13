@@ -5,7 +5,7 @@ mod warm_settings;
 pub use firecracker_isolation::FirecrackerIsolation;
 pub use warm_settings::WarmSettings;
 
-use super::readiness::YonLanguage;
+use super::readiness::BackendLanguage;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::handler::HandlerLanguage;
@@ -31,7 +31,8 @@ impl Default for YonIsolationPolicy {
 impl YonIsolationPolicy {
     const SOURCE_HANDLER_LANGUAGES: [HandlerLanguage; 2] =
         [HandlerLanguage::JavaScript, HandlerLanguage::Python];
-    const SOURCE_YON_LANGUAGES: [YonLanguage; 2] = [YonLanguage::JavaScript, YonLanguage::Python];
+    const SOURCE_BACKEND_FAMILIES: [BackendLanguage; 2] =
+        [BackendLanguage::JavaScript, BackendLanguage::Python];
     const MODES: [&'static str; 3] = ["warm", "process", "firecracker"];
 
     const DRIVER_SIGNAL: &str = "KYCKR_ISOLATION";
@@ -138,11 +139,8 @@ impl YonIsolationPolicy {
         self.check_source_language(is_source_language, language.name())
     }
 
-    pub(crate) fn validate_backend_yon_language(
-        &self,
-        language: YonLanguage,
-    ) -> Result<(), Failure> {
-        let is_source_language = Self::SOURCE_YON_LANGUAGES.contains(&language);
+    pub(crate) fn validate_backend_family(&self, language: BackendLanguage) -> Result<(), Failure> {
+        let is_source_language = Self::SOURCE_BACKEND_FAMILIES.contains(&language);
         self.check_source_language(is_source_language, language.family())
     }
 
@@ -295,7 +293,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{PropertyNames, WarmSettings, YonIsolationPolicy};
-    use crate::handler::{HandlerLanguage, YonLanguage};
+    use crate::handler::{BackendLanguage, HandlerLanguage};
     #[cfg(unix)]
     use std::fs;
     #[cfg(unix)]
@@ -550,24 +548,24 @@ mod tests {
                 .expect_err("prepared artifact must be refused");
             assert!(failure.to_string().contains("KY2010"), "{failure}");
         }
-        for language in [YonLanguage::JavaScript, YonLanguage::Python] {
-            assert!(firecracker.validate_backend_yon_language(language).is_ok());
+        for language in [BackendLanguage::JavaScript, BackendLanguage::Python] {
+            assert!(firecracker.validate_backend_family(language).is_ok());
         }
         for language in [
-            YonLanguage::TypeScript,
-            YonLanguage::Java,
-            YonLanguage::Groovy,
-            YonLanguage::Php,
-            YonLanguage::Kotlin,
-            YonLanguage::CSharp,
-            YonLanguage::Rust,
-            YonLanguage::Go,
-            YonLanguage::Ruby,
-            YonLanguage::Lua,
-            YonLanguage::Cpp,
+            BackendLanguage::TypeScript,
+            BackendLanguage::Java,
+            BackendLanguage::Groovy,
+            BackendLanguage::Php,
+            BackendLanguage::Kotlin,
+            BackendLanguage::CSharp,
+            BackendLanguage::Rust,
+            BackendLanguage::Go,
+            BackendLanguage::Ruby,
+            BackendLanguage::Lua,
+            BackendLanguage::Cpp,
         ] {
             let failure = firecracker
-                .validate_backend_yon_language(language)
+                .validate_backend_family(language)
                 .expect_err("unsupported deployment language must fail readiness");
             assert!(failure.to_string().contains("KY2010"), "{failure}");
         }

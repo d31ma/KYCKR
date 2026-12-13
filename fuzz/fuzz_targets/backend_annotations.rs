@@ -11,5 +11,5 @@ fuzz_target!(|data: &[u8]| {
     };
     let extensions = ["js", "ts", "py", "php", "java", "kt", "cs", "rs"];
     let extension = extensions[usize::from(language) % extensions.len()];
-    let _ = kyckr::yon_fuzzing::compile_yon_annotations(source, extension);
+    let _ = kyckr::fuzzing::compile_backend_annotations(source, extension);
 });

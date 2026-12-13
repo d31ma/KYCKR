@@ -12,7 +12,7 @@ struct LuaSocketProgram {
 }
 
 impl LuaSocketProgram {
-    const PRELUDE: &'static str = include_str!("preludes/yon.lua");
+    const PRELUDE: &'static str = include_str!("preludes/prelude.lua");
     const HANDLER: &'static str = "SocketContract = { messages = {}, errors = {} }\n\nfunction SocketContract:open()\nend\n\nfunction SocketContract:message(_, value)\n  self.messages[#self.messages + 1] = value == nil and \"nil\" or YonJson.encode(value)\nend\n\nfunction SocketContract:error(_, failure)\n  self.errors[#self.errors + 1] = tostring(failure)\nend\n\nfunction SocketContract:close()\n  print(\"messages=\" .. table.concat(self.messages, \";\"))\n  print(\"errors=\" .. table.concat(self.errors, \";\"))\nend\n\nHandler = { YON_FRAMES = true }\n\nfunction Handler.GET(request)\n  YonSocket.run(SocketContract, request)\nend\n";
     const SOCKET_FRAMES: (&'static str, &'static str) = ("KYCKR_SOCKET_FRAMES", "1");
     const VERSION_FLAG: &'static str = "-v";

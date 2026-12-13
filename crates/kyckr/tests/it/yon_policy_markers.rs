@@ -54,7 +54,7 @@ impl YonPolicyMarkers {
 
     fn fixture(self, policy: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/yon-policy")
+            .join("tests/fixtures/backend-policy")
             .join(policy)
             .join(self.extension)
     }

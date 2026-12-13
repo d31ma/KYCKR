@@ -10,7 +10,7 @@ pub fn managed_resource_headers(bytes: &[u8]) {
     crate::handler::fuzz_resource_headers(bytes);
 }
 
-pub fn compile_yon_annotations(source: &str, extension: &str) -> Result<(), Failure> {
+pub fn compile_backend_annotations(source: &str, extension: &str) -> Result<(), Failure> {
     let path = format!("server/controllers/FuzzController.{extension}");
     let path = Path::new(&path);
     crate::behavior::gateway_declarations(path, source)?;

@@ -3,7 +3,7 @@
 - Status: Adapter ownership accepted; polyglot Tac/Yon implementation in [the behavior contract](BEHAVIOR_ANNOTATIONS.md)
 - Date: 2026-09-12
 - Decision: application-selected adapters across every supported source language; additional Spring-inspired annotations remain recommendations
-- Implemented authoring contract: [Yon annotations](YON_ANNOTATIONS.md)
+- Implemented authoring contract: [Yon annotations](BACKEND_ANNOTATIONS.md)
 
 ## Intent
 
