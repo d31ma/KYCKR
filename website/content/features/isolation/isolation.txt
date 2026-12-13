@@ -1,30 +1,45 @@
 How a handler runs
 
-  YON_ISOLATION=warm          one supervised process per controller,
-                              kept warm for later requests. The
-                              default.
+Set in server/application.json, under
+"handlers": { "isolation": { ... } }
 
-    YON_WARM_MAX_REQUESTS       requests before a fresh process
-    YON_WARM_IDLE_SECONDS       idle time before the process stops
+  "mode": "warm"            one supervised process per controller,
+                            kept warm for later requests. The
+                            default.
 
-  YON_ISOLATION=process       one supervised child process per
-                              request.
+    "warm": {
+      "maxrequests"         requests before a fresh process
+                            (default 1000, 1 to 1000000)
+      "idleseconds"         idle seconds before the process stops
+                            (default 60, 1 to 3600)
+    }
 
-  YON_ISOLATION=firecracker   hand each request to a Firecracker
-                              control program instead.
+  "mode": "process"         one supervised child process per
+                            request.
 
-    YON_FIRECRACKER_DRIVER      the control program to run
-    YON_FIRECRACKER_POOL        how many microVMs to keep
-    YON_FIRECRACKER_VCPUS       vCPUs per microVM
-    YON_FIRECRACKER_MEMORY_MIB  memory per microVM
-    YON_FIRECRACKER_EGRESS      what a handler may reach
+  "mode": "firecracker"     hand each request to a Firecracker
+                            control program instead.
 
-Read from the environment rather than a config file, because
-which isolation a deployment wants is a property of where it
-runs, not of the source — the same build runs either way.
+    "firecracker": {
+      "driver"              absolute path of the control program
+                            (required)
+      "pool"                name of the microVM pool
+                            (default "default")
+      "vcpus"               vCPUs per microVM (default 1, 1 to 32)
+      "memorymib"           memory per microVM in MiB
+                            (default 256, 128 to 32768)
+      "egress"              what a handler may reach (only "deny")
+    }
+
+Names are lowercase. Numbers may be JSON numbers. Isolation is
+part of the application configuration, so a profile file such
+as server/application-production.json can pick another mode for
+one deployment. The same build runs either way.
 
 An invalid or half-declared policy fails as KY2010 before a
 handler runs, rather than falling back to something weaker than
-what was asked for. Firecracker is also refused with KY2010 on
-Windows, and for an application that uses a gateway: gateways
-need the warm or process backend.
+what was asked for. A "warm" object with another mode, or a
+"firecracker" object outside firecracker mode, is refused the
+same way. Firecracker is also refused with KY2010 on Windows,
+and for an application that uses a gateway: gateways need the
+warm or process backend.
