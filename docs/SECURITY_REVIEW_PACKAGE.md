@@ -75,7 +75,7 @@ only for the behavioral compatibility differential.
 6. Are these acceptable at the tiers claimed for them: the deliberate
    reductions in `PHASE_5_SPEC.md` §6, and the deferred decisions in
    `CONTEXT.md`?
-7. Can a partial or conflicting `YON_FIRECRACKER_*` environment configuration
+7. Can a partial or conflicting `handlers.isolation.firecracker` configuration
    downgrade silently? Can the external driver exceed the bounded contract
    that the supervisor passes to it?
 

@@ -3330,7 +3330,7 @@ SW4 ran these on the Windows test machine (Windows 11 Pro build 26300 ARM64, MSV
 over SSH with a debug build of the former single binary from this branch. This evidence does not promote
 any tier.
 
-- `YON_ISOLATION=firecracker` with a complete policy and an existing driver
+- `handlers.isolation.mode` `firecracker` with a complete policy and an existing driver
   file now fails with `KY2010` (`... is refused on Windows`) when `yckr --kw --k serve`
   starts, and no page is served; `yckr --kw --k serve` then shows its problems page, as
   for any other start-up failure. Before, a build of the former single binary from develop `2aeb2de6`

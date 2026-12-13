@@ -728,6 +728,17 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking: handler isolation is set in `server/application.json`**
+  (KY-SET2). `handlers.isolation.mode` (`warm`, the default, `process` or
+  `firecracker`), `handlers.isolation.warm.maxrequests` and `.idleseconds`,
+  and `handlers.isolation.firecracker.driver`, `.pool`, `.vcpus`,
+  `.memorymib` and `.egress` replace the environment variables
+  `YON_ISOLATION`, `YON_WARM_MAX_REQUESTS`, `YON_WARM_IDLE_SECONDS` and
+  `YON_FIRECRACKER_*`. The old variables have no effect and have no alias.
+  Defaults, bounds and the `KY2010` refusals are the same. The Firecracker
+  driver receives `KYCKR_ISOLATION=firecracker`. Move each value into
+  `server/application.json` before you upgrade.
+
 - **The private handler channel uses `KYCKR_*` names** (KY-SET1). kyckr now
   passes `KYCKR_RESOURCE_ENDPOINT`, `KYCKR_RESOURCE_TOKEN`,
   `KYCKR_RESOURCE_FRAMES`, `KYCKR_SOCKET_FRAMES` and `KYCKR_HANDLER_WARM` to a

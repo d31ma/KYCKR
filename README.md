@@ -972,57 +972,65 @@ runs the guard without the operating-system layer, and logs
 not HTTP, such as its own database driver; managed storage goes through the
 resource endpoint and keeps working.
 
-### Environment-selected Yon isolation
+### Handler isolation
 
-Tachyon is serverless-first, so by default Yon keeps a handler's process warm:
-the process that answers one request stays running and answers later requests
-for the same handler, one at a time. An always-on server that wants a clean
-process for every request can choose process mode instead:
+The server is serverless-first, so by default it keeps a handler's process
+warm: the process that answers one request stays running and answers later
+requests for the same handler, one at a time. An always-on server that wants a
+clean process for every request can choose process mode in
+`server/application.json`:
 
-```sh
-export YON_ISOLATION=process
-yckr --kw --k serve
+```json
+{ "handlers": { "isolation": { "mode": "process" } } }
 ```
 
-| `YON_ISOLATION` | What runs a request |
+| `handlers.isolation.mode` | What runs a request |
 | --- | --- |
 | `warm` (default) | A warm handler process that serves many requests, one at a time |
 | `process` | A new process for every request, stopped after the response |
 | `firecracker` | The operator's Firecracker control program, described below |
 
-In warm mode, `YON_WARM_MAX_REQUESTS` (default 1000) sets how many requests a
-process serves before Yon replaces it, and `YON_WARM_IDLE_SECONDS` (default 60)
-sets how long an unused process waits before Yon stops it. Yon also replaces a
-warm process after a crash, a timeout, a cancellation or a protocol error.
+In warm mode, `handlers.isolation.warm.maxrequests` (default 1000) sets how
+many requests a process serves before the server replaces it, and
+`handlers.isolation.warm.idleseconds` (default 60) sets how long an unused
+process waits before the server stops it. The server also replaces a warm
+process after a crash, a timeout, a cancellation or a protocol error.
 Module-level state can survive between the requests one warm process serves;
 a handler must not depend on it. Sockets always keep their own process. See
 [ADR 0111](docs/adr/0111-yon-keeps-handler-processes-warm-by-default.md).
 
-Production operators can send JavaScript and Python Yon execution through a
-qualified Firecracker control program. Only the environment selects this. The
-application's project files cannot override it:
+Production operators can send JavaScript and Python handler execution through
+a qualified Firecracker control program:
 
-```sh
-export YON_ISOLATION=firecracker
-export YON_FIRECRACKER_DRIVER=/usr/local/libexec/kyckr-firecracker
-export YON_FIRECRACKER_POOL=production
-export YON_FIRECRACKER_VCPUS=1
-export YON_FIRECRACKER_MEMORY_MIB=256
-export YON_FIRECRACKER_EGRESS=deny
-yckr --kw --k serve
+```json
+{
+  "handlers": {
+    "isolation": {
+      "mode": "firecracker",
+      "firecracker": {
+        "driver": "/usr/local/libexec/kyckr-firecracker",
+        "pool": "production",
+        "vcpus": 1,
+        "memorymib": 256,
+        "egress": "deny"
+      }
+    }
+  }
+}
 ```
 
-Firecracker mode uses the same framed Handler
-Protocol, deadlines, cancellation, bounded diagnostics, and response
-validation. It currently rejects TypeScript with `KY2010` before it starts the
-driver. It also rejects the prepared Java, PHP, Kotlin, C#, and Rust paths
-with `KY2010`. The reason is that the driver contract has no boundary for
-transferring their artifacts. On Windows, `YON_ISOLATION=firecracker` fails
-with `KY2010` at startup, because Firecracker needs a Linux host with KVM and
-Tachyon cannot check the driver's file permissions there. The configured
-control program and host must be
-qualified separately. Setting the environment variable alone does not prove
-hardware isolation. See
+The server reads no environment variable for isolation. Warm values with
+another mode, and Firecracker values outside Firecracker mode, are refused
+with `KY2010`. Firecracker mode uses the same framed Handler Protocol,
+deadlines, cancellation, bounded diagnostics, and response validation. It
+currently rejects TypeScript with `KY2010` before it starts the driver. It
+also rejects the prepared Java, PHP, Kotlin, C#, and Rust paths with
+`KY2010`. The reason is that the driver contract has no boundary for
+transferring their artifacts. On Windows, mode `firecracker` fails with
+`KY2010` at startup, because Firecracker needs a Linux host with KVM and the
+server cannot check the driver's file permissions there. The configured
+control program and host must be qualified separately. Setting the property
+alone does not prove hardware isolation. See
 [ADR 0014](docs/adr/0014-environment-selected-yon-isolation.md).
 
 ## Migration from the released implementation

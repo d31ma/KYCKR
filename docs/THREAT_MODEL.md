@@ -501,7 +501,7 @@ separate cybersecurity review for this reconciliation.
   request limit replaces it, and an idle limit stops it. Module-level state can
   cross from one request to a later request of the same handler in the same
   process; it never crosses handlers. An operator who needs a fresh process
-  for every request sets `YON_ISOLATION=process`. Tests prove crash isolation,
+  for every request sets `handlers.isolation.mode` `process`. Tests prove crash isolation,
   successful recovery through a new child, and forced termination of an
   infinite loop in both modes.
 - **Adversarial tests.** Tests with real processes cover:

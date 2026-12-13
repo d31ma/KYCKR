@@ -238,3 +238,16 @@ is what is left of it once the process is ready.
 `relay_boundaries::a_slow_warm_runtime_start_counts_against_the_relay_deadline`
 starts the Python and Ruby runners 3 s late and checks that the handler's own
 relay failure still arrives before Yon's deadline.
+
+## Note (2026-12-13): the settings moved to application.json
+
+The President ruled that settings are properties of `server/application.json`
+or `client/manifest.json`, not environment variables, and that old names are
+cut with no alias. Since KY-SET2 the isolation settings are read only from
+`handlers.isolation` in `server/application.json`: `mode`, `warm.maxrequests`,
+`warm.idleseconds` and `firecracker.driver`, `.pool`, `.vcpus`, `.memorymib`
+and `.egress`. The variables named in this record have no effect. Defaults,
+bounds and the `KY2010` refusals did not change. The Firecracker driver now
+receives `KYCKR_ISOLATION=firecracker`. This reverses the rule above that no
+project file can select isolation: whoever can change `server/application.json`
+now chooses the mode. The text above is kept as it was decided.
