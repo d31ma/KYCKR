@@ -1,5 +1,5 @@
 use super::YonIsolationPolicy;
-use super::environment_names::EnvironmentNames;
+use super::property_names::PropertyNames;
 use crate::Failure;
 use crate::KyckrCode;
 use std::ffi::OsString;
@@ -30,19 +30,19 @@ impl FirecrackerIsolation {
         F: Fn(&str) -> Option<OsString>,
     {
         Self::check_host()?;
-        let driver = Self::required_unicode(lookup, EnvironmentNames::DRIVER).map(PathBuf::from)?;
+        let driver = Self::required_unicode(lookup, PropertyNames::DRIVER).map(PathBuf::from)?;
         Self::validate_driver(&driver)?;
         let pool = Self::pool_from_lookup(lookup)?;
         let vcpus = YonIsolationPolicy::parse_number(
-            YonIsolationPolicy::optional_unicode(lookup, EnvironmentNames::VCPUS)?,
-            EnvironmentNames::VCPUS,
+            YonIsolationPolicy::optional_unicode(lookup, PropertyNames::VCPUS)?,
+            PropertyNames::VCPUS,
             Self::DEFAULT_VCPUS,
             1,
             Self::MAX_VCPUS,
         )?;
         let memory_mib = YonIsolationPolicy::parse_number(
-            YonIsolationPolicy::optional_unicode(lookup, EnvironmentNames::MEMORY)?,
-            EnvironmentNames::MEMORY,
+            YonIsolationPolicy::optional_unicode(lookup, PropertyNames::MEMORY)?,
+            PropertyNames::MEMORY,
             Self::DEFAULT_MEMORY_MIB,
             Self::MIN_MEMORY_MIB,
             Self::MAX_MEMORY_MIB,
@@ -80,11 +80,11 @@ impl FirecrackerIsolation {
             return Err(Failure::one(diagnostic(
                 KyckrCode::from_number(2010),
                 format!(
-                    "{}=firecracker is refused on Windows: Tachyon cannot check there that the driver is executable only by its owner, and Firecracker needs a Linux host with KVM.",
-                    EnvironmentNames::ISOLATION
+                    "{} 'firecracker' is refused on Windows: Tachyon cannot check there that the driver is executable only by its owner, and Firecracker needs a Linux host with KVM.",
+                    PropertyNames::MODE
                 ),
                 Some(String::from(
-                    "Use YON_ISOLATION=process on Windows, or run Yon on a qualified Linux host for Firecracker isolation.",
+                    "Set handlers.isolation.mode to 'process' on Windows, or run the server on a qualified Linux host for Firecracker isolation.",
                 )),
                 None,
             )));
@@ -96,7 +96,7 @@ impl FirecrackerIsolation {
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        let pool = YonIsolationPolicy::optional_unicode(lookup, EnvironmentNames::POOL)?
+        let pool = YonIsolationPolicy::optional_unicode(lookup, PropertyNames::POOL)?
             .unwrap_or_else(|| String::from(Self::DEFAULT_POOL));
         Self::check_pool(&pool)?;
         Ok(pool)
@@ -109,7 +109,7 @@ impl FirecrackerIsolation {
         {
             return Err(YonIsolationPolicy::configuration_failure(format!(
                 "{} must contain 1 to 64 ASCII letters, digits, underscores, or hyphens.",
-                EnvironmentNames::POOL
+                PropertyNames::POOL
             )));
         }
         Ok(())
@@ -123,12 +123,12 @@ impl FirecrackerIsolation {
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        let egress = YonIsolationPolicy::optional_unicode(lookup, EnvironmentNames::EGRESS)?
+        let egress = YonIsolationPolicy::optional_unicode(lookup, PropertyNames::EGRESS)?
             .unwrap_or_else(|| String::from("deny"));
         if egress != "deny" {
             return Err(YonIsolationPolicy::configuration_failure(format!(
                 "{} currently supports only 'deny'.",
-                EnvironmentNames::EGRESS
+                PropertyNames::EGRESS
             )));
         }
         Ok(())
@@ -140,14 +140,14 @@ impl FirecrackerIsolation {
     {
         YonIsolationPolicy::optional_unicode(lookup, name)?.ok_or_else(|| {
             YonIsolationPolicy::configuration_failure(format!(
-                "{name} is required when {}=firecracker.",
-                EnvironmentNames::ISOLATION
+                "{name} is required when {} is 'firecracker'.",
+                PropertyNames::MODE
             ))
         })
     }
 
     fn validate_driver(driver: &Path) -> Result<(), Failure> {
-        let driver_name = EnvironmentNames::DRIVER;
+        let driver_name = PropertyNames::DRIVER;
         Self::check_absolute_driver(driver)?;
         let metadata = fs::symlink_metadata(driver).map_err(|error| {
             YonIsolationPolicy::configuration_failure(format!(
@@ -166,7 +166,7 @@ impl FirecrackerIsolation {
         if !driver.is_absolute() {
             return Err(YonIsolationPolicy::configuration_failure(format!(
                 "{} must be an absolute path.",
-                EnvironmentNames::DRIVER
+                PropertyNames::DRIVER
             )));
         }
         Ok(())
@@ -176,7 +176,7 @@ impl FirecrackerIsolation {
         if metadata.file_type().is_symlink() || !metadata.is_file() {
             return Err(YonIsolationPolicy::configuration_failure(format!(
                 "{} must name a regular, non-symlinked file.",
-                EnvironmentNames::DRIVER
+                PropertyNames::DRIVER
             )));
         }
         Ok(())
@@ -188,7 +188,7 @@ impl FirecrackerIsolation {
         if metadata.permissions().mode() & 0o111 == 0 {
             return Err(YonIsolationPolicy::configuration_failure(format!(
                 "{} is not executable.",
-                EnvironmentNames::DRIVER
+                PropertyNames::DRIVER
             )));
         }
         Ok(())
@@ -200,7 +200,7 @@ impl FirecrackerIsolation {
         if metadata.permissions().mode() & 0o022 != 0 {
             return Err(YonIsolationPolicy::configuration_failure(format!(
                 "{} must not be writable by its group or other users.",
-                EnvironmentNames::DRIVER
+                PropertyNames::DRIVER
             )));
         }
         Ok(())

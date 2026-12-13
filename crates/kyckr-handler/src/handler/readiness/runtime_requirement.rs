@@ -188,10 +188,12 @@ impl RuntimeRequirement {
         Self {
             key: RuntimeRequirementKey::FirecrackerDriver,
             program: policy.driver().to_path_buf(),
-            command_label: String::from("YON_FIRECRACKER_DRIVER"),
-            label: String::from("configured Firecracker driver (YON_FIRECRACKER_DRIVER)"),
+            command_label: String::from("handlers.isolation.firecracker.driver"),
+            label: String::from(
+                "configured Firecracker driver (handlers.isolation.firecracker.driver)",
+            ),
             help: String::from(
-                "Install or correct YON_FIRECRACKER_DRIVER before starting Tachyon.",
+                "Install the driver, or correct handlers.isolation.firecracker.driver in server/application.json, before starting the server.",
             ),
             probe: ProbeKind::File,
         }

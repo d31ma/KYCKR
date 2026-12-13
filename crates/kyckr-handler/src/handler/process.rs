@@ -150,10 +150,6 @@ impl HandlerSupervisor {
     const SOCKET_FRAMES: &'static str = "KYCKR_SOCKET_FRAMES";
     const RESOURCE_FRAMES: &'static str = "KYCKR_RESOURCE_FRAMES";
 
-    pub fn from_environment() -> Result<Self, Failure> {
-        Self::new(HandlerSupervisorOptions::from_environment()?)
-    }
-
     pub fn new(mut options: HandlerSupervisorOptions) -> Result<Self, Failure> {
         options.check_limits()?;
         options

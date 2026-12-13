@@ -136,11 +136,10 @@ impl HandlerCommand {
         if let Some(ruby_runtime) = ruby_runtime {
             runtimes.ruby.clone_from(ruby_runtime);
         }
-        let mut options = HandlerSupervisorOptions::from_environment()?;
+        let mut options = HandlerSupervisorOptions::from_application(application)?;
         options.default_timeout = Duration::from_millis(*timeout_ms);
         options.runtimes = runtimes;
         options.environment = environment;
-        options.application = application;
         HandlerSupervisor::new(options)
     }
 

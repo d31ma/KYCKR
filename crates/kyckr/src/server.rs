@@ -152,9 +152,8 @@ impl DevServer {
         kind: ServerKind,
         application: crate::ApplicationConfig,
     ) -> Result<Arc<HandlerSupervisor>, Failure> {
-        let mut policy = crate::HandlerSupervisorOptions::from_environment()?;
         let private = application.private_hosts().clone();
-        policy.application = application;
+        let policy = crate::HandlerSupervisorOptions::from_application(application)?;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
         let hosts =
             yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);

@@ -312,12 +312,12 @@ impl Section {
 
     async fn check_controller_test(root: &Path, language: &Language) {
         let label = language.extension;
-        let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
-            application: ApplicationConfig::load(root)
+        let application =
+            ApplicationConfig::load(root).unwrap_or_else(|failure| panic!("{label}: {failure}"));
+        let supervisor = HandlerSupervisor::new(
+            HandlerSupervisorOptions::from_application(application)
                 .unwrap_or_else(|failure| panic!("{label}: {failure}")),
-            ..HandlerSupervisorOptions::from_environment()
-                .unwrap_or_else(|failure| panic!("{label}: {failure}"))
-        })
+        )
         .unwrap_or_else(|failure| panic!("{label}: {failure}"));
         let unit = format!("server/tests/GreetingControllerTest.{label}");
         let source = HandlerSource::discover(root, &unit)

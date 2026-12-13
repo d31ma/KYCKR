@@ -389,12 +389,11 @@ mod tests {
     fn gateways_are_refused_under_firecracker_isolation() {
         let directory = tempfile::tempdir().expect("driver directory");
         let driver = fake_program(directory.path(), "firecracker-driver", "#!/bin/sh\n");
-        let firecracker = YonIsolationPolicy::from_lookup(|name| match name {
-            "YON_ISOLATION" => Some("firecracker".into()),
-            "YON_FIRECRACKER_DRIVER" => Some(driver.clone().into_os_string()),
-            _ => None,
-        })
-        .expect("firecracker policy");
+        let document = serde_json::json!({"yon": {"handlers": {"isolation": {
+            "mode": "firecracker",
+            "firecracker": {"driver": driver},
+        }}}});
+        let firecracker = YonIsolationPolicy::from_document(&document).expect("firecracker policy");
         let result =
             gateway_requirements(&[]).resolve(&HandlerRuntimePrograms::default(), &firecracker);
         let Err(failure) = result else {

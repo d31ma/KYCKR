@@ -253,20 +253,33 @@ fn an_invalid_environment_name_is_refused() -> HandlerResult {
 #[test]
 fn a_partial_isolation_policy_fails_closed() -> HandlerResult {
     let project = HandlerCommands::project(HandlerCommands::PROTOCOL)?;
-    let output = HandlerProject::output(
-        project
-            .invoke(HandlerCommands::PROTOCOL_PATH)
-            .env("YON_ISOLATION", "firecracker")
-            .env_remove("YON_FIRECRACKER_DRIVER")
-            .env_remove("YON_FIRECRACKER_POOL")
-            .env_remove("YON_FIRECRACKER_VCPUS")
-            .env_remove("YON_FIRECRACKER_MEMORY_MIB")
-            .env_remove("YON_FIRECRACKER_EGRESS"),
+    project.write(
+        "server/application.json",
+        r#"{"handlers":{"isolation":{"mode":"firecracker"}}}"#,
     )?;
+    let output = HandlerProject::output(&mut project.invoke(HandlerCommands::PROTOCOL_PATH))?;
     let stderr = HandlerProject::text(&output.stderr);
     assert!(!output.status.success(), "{stderr}");
     assert!(stderr.contains("KY2010"), "{stderr}");
+    assert!(
+        stderr.contains("handlers.isolation.firecracker.driver"),
+        "{stderr}"
+    );
     assert!(!output.stdout.windows(2).any(|bytes| bytes == b"ok"));
+    Ok(())
+}
+
+#[test]
+fn the_old_isolation_variable_has_no_effect() -> HandlerResult {
+    let project = HandlerCommands::project(HandlerCommands::PROTOCOL)?;
+    let old_name = ["YON", "ISOLATION"].join("_");
+    let output = HandlerProject::output(
+        project
+            .invoke(HandlerCommands::PROTOCOL_PATH)
+            .env(old_name, "container"),
+    )?;
+    let stderr = HandlerProject::text(&output.stderr);
+    assert!(output.status.success(), "{stderr}");
     Ok(())
 }
 

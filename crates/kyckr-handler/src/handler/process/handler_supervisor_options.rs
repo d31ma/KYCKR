@@ -40,9 +40,10 @@ impl HandlerSupervisorOptions {
     const DEFAULT_STDERR_LIMIT: usize = 64 * 1024;
     const DEFAULT_MAX_CONCURRENCY: usize = 16;
 
-    pub fn from_environment() -> Result<Self, Failure> {
+    pub fn from_application(application: crate::ApplicationConfig) -> Result<Self, Failure> {
         Ok(Self {
-            isolation: YonIsolationPolicy::from_environment()?,
+            isolation: YonIsolationPolicy::from_application(&application)?,
+            application,
             ..Self::default()
         })
     }

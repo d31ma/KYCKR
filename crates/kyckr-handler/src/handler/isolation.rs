@@ -1,5 +1,5 @@
-mod environment_names;
 mod firecracker_isolation;
+mod property_names;
 mod warm_settings;
 
 pub use firecracker_isolation::FirecrackerIsolation;
@@ -9,9 +9,11 @@ use super::readiness::YonLanguage;
 use crate::Failure;
 use crate::KyckrCode;
 use crate::handler::HandlerLanguage;
-use environment_names::EnvironmentNames;
+use property_names::PropertyNames;
+use serde_json::Value;
 use std::ffi::{OsStr, OsString};
 use yckr_core::failure::diagnostic;
+use yckr_source::application::ApplicationConfig;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum YonIsolationPolicy {
@@ -32,8 +34,15 @@ impl YonIsolationPolicy {
     const SOURCE_YON_LANGUAGES: [YonLanguage; 2] = [YonLanguage::JavaScript, YonLanguage::Python];
     const MODES: [&'static str; 3] = ["warm", "process", "firecracker"];
 
-    pub fn from_environment() -> Result<Self, Failure> {
-        Self::from_lookup(|name| std::env::var_os(name))
+    const DRIVER_SIGNAL: &str = "KYCKR_ISOLATION";
+
+    pub fn from_application(application: &ApplicationConfig) -> Result<Self, Failure> {
+        let document = Self::document_of(application)?;
+        Self::from_document(&document)
+    }
+
+    pub(crate) fn from_document(document: &Value) -> Result<Self, Failure> {
+        Self::from_lookup(|name| PropertyNames::read(document, name))
     }
 
     pub(crate) fn uses_direct_handler_protocol(&self) -> bool {
@@ -52,11 +61,23 @@ impl YonIsolationPolicy {
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        let mode = Self::optional_unicode(&lookup, EnvironmentNames::ISOLATION)?
+        let mode = Self::optional_unicode(&lookup, PropertyNames::MODE)?
             .unwrap_or_else(|| String::from("warm"));
         Self::check_known_mode(&mode)?;
         Self::check_values_belong_to(&mode, &lookup)?;
         Self::from_mode(&mode, &lookup)
+    }
+
+    fn document_of(application: &ApplicationConfig) -> Result<Value, Failure> {
+        application
+            .handler_json()
+            .map_or(Ok(Value::Null), Self::parse_document)
+    }
+
+    fn parse_document(text: &str) -> Result<Value, Failure> {
+        serde_json::from_str(text).map_err(|_| {
+            Self::configuration_failure("The handlers.isolation settings cannot be read.")
+        })
     }
 
     pub(crate) fn apply_backend_environment(&self, command: &mut tokio::process::Command) {
@@ -128,7 +149,7 @@ impl YonIsolationPolicy {
         if !Self::MODES.contains(&mode) {
             return Err(Self::configuration_failure(format!(
                 "{} must be 'warm', 'process' or 'firecracker', not '{mode}'.",
-                EnvironmentNames::ISOLATION
+                PropertyNames::MODE
             )));
         }
         Ok(())
@@ -138,7 +159,7 @@ impl YonIsolationPolicy {
     where
         F: Fn(&str) -> Option<OsString>,
     {
-        let foreign = EnvironmentNames::foreign_to(mode);
+        let foreign = PropertyNames::foreign_to(mode);
         let configured: Vec<&str> = foreign
             .into_iter()
             .filter(|name| lookup(name).is_some())
@@ -149,9 +170,9 @@ impl YonIsolationPolicy {
     fn refuse_foreign_values(mode: &str, configured: &[&str]) -> Result<(), Failure> {
         if !configured.is_empty() {
             return Err(Self::configuration_failure(format!(
-                "{} cannot be used with {}={mode}.",
+                "{} cannot be used when {} is '{mode}'.",
                 configured.join(", "),
-                EnvironmentNames::ISOLATION
+                PropertyNames::MODE
             )));
         }
         Ok(())
@@ -170,7 +191,7 @@ impl YonIsolationPolicy {
 
     fn backend_environment(&self) -> Option<(&'static str, &'static OsStr)> {
         self.firecracker_policy()
-            .map(|_| (EnvironmentNames::ISOLATION, OsStr::new("firecracker")))
+            .map(|_| (Self::DRIVER_SIGNAL, OsStr::new("firecracker")))
     }
 
     fn check_source_language(
@@ -203,7 +224,7 @@ impl YonIsolationPolicy {
             KyckrCode::from_number(2010),
             message,
             Some(String::from(
-                "Set a complete environment-only Yon isolation policy before starting Tachyon.",
+                "Set a complete handlers.isolation policy in server/application.json before starting the server.",
             )),
             None,
         ))
@@ -227,21 +248,87 @@ impl YonIsolationPolicy {
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use super::{WarmSettings, YonIsolationPolicy};
+    use super::{PropertyNames, WarmSettings, YonIsolationPolicy};
     use crate::handler::{HandlerLanguage, YonLanguage};
-    use std::collections::BTreeMap;
-    use std::ffi::OsString;
     #[cfg(unix)]
     use std::fs;
     #[cfg(unix)]
     use std::time::Duration;
+    use yckr_source::application::ApplicationConfig;
 
     fn parse(values: &[(&str, &str)]) -> Result<YonIsolationPolicy, crate::Failure> {
-        let values = values
-            .iter()
-            .map(|(name, value)| (String::from(*name), OsString::from(*value)))
-            .collect::<BTreeMap<_, _>>();
-        YonIsolationPolicy::from_lookup(|name| values.get(name).cloned())
+        let mut document = serde_json::json!({"yon": {}});
+        for (name, value) in values {
+            insert(&mut document, name, value);
+        }
+        YonIsolationPolicy::from_lookup(|name| PropertyNames::read(&document, name))
+    }
+
+    fn insert(document: &mut serde_json::Value, name: &str, value: &str) {
+        let mut place = document.get_mut("yon").expect("namespace");
+        for segment in name.split('.') {
+            place = place
+                .as_object_mut()
+                .expect("object")
+                .entry(segment)
+                .or_insert_with(|| serde_json::json!({}));
+        }
+        *place = serde_json::Value::String(String::from(value));
+    }
+
+    fn from_application_file(text: &str) -> Result<YonIsolationPolicy, crate::Failure> {
+        let directory = tempfile::tempdir().expect("project");
+        std::fs::create_dir_all(directory.path().join("server")).expect("server folder");
+        std::fs::write(directory.path().join("server/application.json"), text)
+            .expect("application.json");
+        let application = ApplicationConfig::load(directory.path()).expect("application");
+        YonIsolationPolicy::from_application(&application)
+    }
+
+    #[test]
+    fn application_json_numbers_set_the_warm_limits() {
+        let policy = from_application_file(
+            r#"{"handlers":{"isolation":{"mode":"warm","warm":{"maxrequests":5,"idleseconds":2}}}}"#,
+        )
+        .expect("warm policy");
+        let settings = policy.warm().copied().expect("warm mode");
+        assert_eq!(settings.max_requests, 5);
+        assert_eq!(settings.idle_limit, std::time::Duration::from_secs(2));
+    }
+
+    #[test]
+    fn application_json_selects_process_mode() {
+        let policy = from_application_file(r#"{"handlers":{"isolation":{"mode":"process"}}}"#)
+            .expect("process policy");
+        assert_eq!(policy, YonIsolationPolicy::Process);
+    }
+
+    #[test]
+    fn application_json_refuses_an_unknown_mode() {
+        let failure = from_application_file(r#"{"handlers":{"isolation":{"mode":"container"}}}"#)
+            .expect_err("unknown mode");
+        let rendered = failure.to_string();
+        assert!(rendered.contains("KY2010"), "{rendered}");
+        assert!(rendered.contains("handlers.isolation.mode"), "{rendered}");
+    }
+
+    #[test]
+    fn a_project_without_isolation_settings_runs_warm() {
+        let policy = from_application_file("{}").expect("default policy");
+        assert_eq!(policy, YonIsolationPolicy::default());
+    }
+
+    #[test]
+    fn the_policy_never_reads_the_process_environment() {
+        let sources = [
+            include_str!("isolation.rs"),
+            include_str!("isolation/property_names.rs"),
+            include_str!("isolation/warm_settings.rs"),
+            include_str!("isolation/firecracker_isolation.rs"),
+        ];
+        let code = sources.map(|source| source.split("#[cfg(test)]").next().unwrap_or(source));
+        let reads_environment = code.map(|text| text.contains("std::env::var"));
+        assert_eq!(reads_environment, [false, false, false, false]);
     }
 
     fn is_refused(values: &[(&str, &str)], reason: &str) -> bool {
@@ -259,17 +346,17 @@ mod tests {
     }
 
     #[test]
-    fn warm_is_the_environment_default() {
+    fn warm_is_the_default_mode() {
         assert_eq!(
             parse(&[]).expect("default policy"),
             YonIsolationPolicy::Warm(WarmSettings::default())
         );
         assert_eq!(
-            parse(&[("YON_ISOLATION", "warm")]).expect("warm policy"),
+            parse(&[("handlers.isolation.mode", "warm")]).expect("warm policy"),
             YonIsolationPolicy::default()
         );
         assert_eq!(
-            parse(&[("YON_ISOLATION", "process")]).expect("process policy"),
+            parse(&[("handlers.isolation.mode", "process")]).expect("process policy"),
             YonIsolationPolicy::Process
         );
         assert!(YonIsolationPolicy::default().warm().is_some());
@@ -279,8 +366,8 @@ mod tests {
     #[test]
     fn warm_settings_are_bounded() {
         let policy = parse(&[
-            ("YON_WARM_MAX_REQUESTS", "5"),
-            ("YON_WARM_IDLE_SECONDS", "2"),
+            ("handlers.isolation.warm.maxrequests", "5"),
+            ("handlers.isolation.warm.idleseconds", "2"),
         ])
         .expect("warm settings");
         let settings = policy.warm().copied().expect("warm mode");
@@ -290,11 +377,11 @@ mod tests {
         assert_eq!(defaults.max_requests, 1_000);
         assert_eq!(defaults.idle_limit, std::time::Duration::from_mins(1));
         for (name, value) in [
-            ("YON_WARM_MAX_REQUESTS", "0"),
-            ("YON_WARM_MAX_REQUESTS", "1000001"),
-            ("YON_WARM_MAX_REQUESTS", "many"),
-            ("YON_WARM_IDLE_SECONDS", "0"),
-            ("YON_WARM_IDLE_SECONDS", "3601"),
+            ("handlers.isolation.warm.maxrequests", "0"),
+            ("handlers.isolation.warm.maxrequests", "1000001"),
+            ("handlers.isolation.warm.maxrequests", "many"),
+            ("handlers.isolation.warm.idleseconds", "0"),
+            ("handlers.isolation.warm.idleseconds", "3601"),
         ] {
             assert!(is_refused(&[(name, value)], "bounded warm setting"));
         }
@@ -303,8 +390,11 @@ mod tests {
     #[test]
     fn warm_settings_belong_to_warm_mode_only() {
         for mode in ["process", "firecracker"] {
-            for name in ["YON_WARM_MAX_REQUESTS", "YON_WARM_IDLE_SECONDS"] {
-                let rendered = parse(&[("YON_ISOLATION", mode), (name, "5")])
+            for name in [
+                "handlers.isolation.warm.maxrequests",
+                "handlers.isolation.warm.idleseconds",
+            ] {
+                let rendered = parse(&[("handlers.isolation.mode", mode), (name, "5")])
                     .expect_err("warm value outside warm mode")
                     .to_string();
                 assert!(rendered.contains("KY2010"), "{rendered}");
@@ -312,25 +402,31 @@ mod tests {
             }
         }
         assert!(is_refused(
-            &[("YON_FIRECRACKER_POOL", "tenant_a")],
+            &[("handlers.isolation.firecracker.pool", "tenant_a")],
             "firecracker value in the default warm mode"
         ));
     }
 
     #[test]
-    fn invalid_or_partial_environment_policy_fails_closed() {
+    fn invalid_or_partial_policy_fails_closed() {
         for values in [
-            vec![("YON_ISOLATION", "container")],
-            vec![("YON_ISOLATION", "firecracker")],
-            vec![("YON_FIRECRACKER_DRIVER", "/tmp/driver")],
+            vec![("handlers.isolation.mode", "container")],
+            vec![("handlers.isolation.mode", "firecracker")],
+            vec![("handlers.isolation.firecracker.driver", "/tmp/driver")],
             vec![
-                ("YON_ISOLATION", "process"),
-                ("YON_FIRECRACKER_POOL", "configured-but-disabled"),
+                ("handlers.isolation.mode", "process"),
+                (
+                    "handlers.isolation.firecracker.pool",
+                    "configured-but-disabled",
+                ),
             ],
-            vec![("YON_ISOLATION", "warm"), ("YON_FIRECRACKER_VCPUS", "2")],
             vec![
-                ("YON_ISOLATION", "firecracker"),
-                ("YON_FIRECRACKER_DRIVER", "relative/driver"),
+                ("handlers.isolation.mode", "warm"),
+                ("handlers.isolation.firecracker.vcpus", "2"),
+            ],
+            vec![
+                ("handlers.isolation.mode", "firecracker"),
+                ("handlers.isolation.firecracker.driver", "relative/driver"),
             ],
         ] {
             assert!(is_refused(&values, "invalid policy"));
@@ -403,8 +499,8 @@ mod tests {
         std::fs::write(&driver, "driver").expect("driver");
         let path = driver.to_string_lossy();
         let refused = parse(&[
-            ("YON_ISOLATION", "firecracker"),
-            ("YON_FIRECRACKER_DRIVER", &path),
+            ("handlers.isolation.mode", "firecracker"),
+            ("handlers.isolation.firecracker.driver", &path),
         ])
         .expect_err("Windows has no Firecracker host");
         let rendered = refused.to_string();
@@ -413,7 +509,7 @@ mod tests {
             "{rendered}"
         );
         assert_eq!(
-            parse(&[("YON_ISOLATION", "process")]).expect("process policy"),
+            parse(&[("handlers.isolation.mode", "process")]).expect("process policy"),
             YonIsolationPolicy::Process
         );
     }
@@ -428,26 +524,26 @@ mod tests {
         write_driver(&driver, "#!/bin/sh\nexit 0\n");
         let path = driver.to_string_lossy();
         let policy = parse(&[
-            ("YON_ISOLATION", "firecracker"),
-            ("YON_FIRECRACKER_DRIVER", &path),
-            ("YON_FIRECRACKER_POOL", "tenant_a"),
-            ("YON_FIRECRACKER_VCPUS", "2"),
-            ("YON_FIRECRACKER_MEMORY_MIB", "512"),
+            ("handlers.isolation.mode", "firecracker"),
+            ("handlers.isolation.firecracker.driver", &path),
+            ("handlers.isolation.firecracker.pool", "tenant_a"),
+            ("handlers.isolation.firecracker.vcpus", "2"),
+            ("handlers.isolation.firecracker.memorymib", "512"),
         ])
         .expect("firecracker policy");
         assert!(policy.firecracker().is_some());
 
         for (name, value) in [
-            ("YON_FIRECRACKER_POOL", "tenant/a"),
-            ("YON_FIRECRACKER_VCPUS", "0"),
-            ("YON_FIRECRACKER_VCPUS", "33"),
-            ("YON_FIRECRACKER_MEMORY_MIB", "127"),
-            ("YON_FIRECRACKER_MEMORY_MIB", "32769"),
-            ("YON_FIRECRACKER_EGRESS", "allow"),
+            ("handlers.isolation.firecracker.pool", "tenant/a"),
+            ("handlers.isolation.firecracker.vcpus", "0"),
+            ("handlers.isolation.firecracker.vcpus", "33"),
+            ("handlers.isolation.firecracker.memorymib", "127"),
+            ("handlers.isolation.firecracker.memorymib", "32769"),
+            ("handlers.isolation.firecracker.egress", "allow"),
         ] {
             let values = [
-                ("YON_ISOLATION", "firecracker"),
-                ("YON_FIRECRACKER_DRIVER", path.as_ref()),
+                ("handlers.isolation.mode", "firecracker"),
+                ("handlers.isolation.firecracker.driver", path.as_ref()),
                 (name, value),
             ];
             assert!(is_refused(&values, "bounded policy"));
@@ -456,8 +552,8 @@ mod tests {
         fs::set_permissions(&driver, fs::Permissions::from_mode(0o722))
             .expect("unsafe permissions");
         let values = [
-            ("YON_ISOLATION", "firecracker"),
-            ("YON_FIRECRACKER_DRIVER", path.as_ref()),
+            ("handlers.isolation.mode", "firecracker"),
+            ("handlers.isolation.firecracker.driver", path.as_ref()),
         ];
         assert!(is_refused(&values, "writable driver"));
     }
@@ -491,11 +587,11 @@ mod tests {
         write_driver(&driver, &framed_driver_script(request_bytes.len()));
         let path = driver.to_string_lossy();
         let isolation = parse(&[
-            ("YON_ISOLATION", "firecracker"),
-            ("YON_FIRECRACKER_DRIVER", &path),
-            ("YON_FIRECRACKER_POOL", "tenant_a"),
-            ("YON_FIRECRACKER_VCPUS", "2"),
-            ("YON_FIRECRACKER_MEMORY_MIB", "512"),
+            ("handlers.isolation.mode", "firecracker"),
+            ("handlers.isolation.firecracker.driver", &path),
+            ("handlers.isolation.firecracker.pool", "tenant_a"),
+            ("handlers.isolation.firecracker.vcpus", "2"),
+            ("handlers.isolation.firecracker.memorymib", "512"),
         ])
         .expect("isolation policy");
         let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
@@ -539,7 +635,7 @@ mod tests {
                *\"--protocol handler-v1\"*\"--pool tenant_a\"*\"--vcpus 2\"*\"--memory-mib 512\"*\"--egress deny\"*\"--source server/workers/example.py\"*\"--adapter python.v1\"*) ;;\n\
                *) echo 'invalid driver arguments' >&2; exit 9 ;;\n\
              esac\n\
-             [ \"$YON_ISOLATION\" = firecracker ] || exit 10\n\
+             [ \"$KYCKR_ISOLATION\" = firecracker ] || exit 10\n\
              dd bs=1 count={} of=/dev/null 2>/dev/null\n\
              printf '{prefix}'\n\
              printf '%s' '{}'\n",
@@ -589,8 +685,8 @@ mod tests {
         write_driver(&driver, &script);
         let path = driver.to_string_lossy();
         let isolation = parse(&[
-            ("YON_ISOLATION", "firecracker"),
-            ("YON_FIRECRACKER_DRIVER", &path),
+            ("handlers.isolation.mode", "firecracker"),
+            ("handlers.isolation.firecracker.driver", &path),
         ])
         .expect("isolation policy");
         let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
@@ -629,8 +725,8 @@ mod tests {
         write_driver(&driver, &script);
         let path = driver.to_string_lossy();
         let isolation = parse(&[
-            ("YON_ISOLATION", "firecracker"),
-            ("YON_FIRECRACKER_DRIVER", &path),
+            ("handlers.isolation.mode", "firecracker"),
+            ("handlers.isolation.firecracker.driver", &path),
         ])
         .expect("isolation policy");
         let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {

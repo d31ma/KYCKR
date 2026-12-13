@@ -24,11 +24,10 @@ impl ServerTestRunner {
         overrides: &ServerOverrides,
         results: &mut TestResults,
     ) -> Result<(), Failure> {
-        let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
-            application: ApplicationConfig::load_for_server(project, overrides)?,
-            ..HandlerSupervisorOptions::from_environment()?
-        })?
-        .timing_each_store_call();
+        let application = ApplicationConfig::load_for_server(project, overrides)?;
+        let supervisor =
+            HandlerSupervisor::new(HandlerSupervisorOptions::from_application(application)?)?
+                .timing_each_store_call();
         let extensions = units
             .iter()
             .filter_map(|relative| relative.extension().and_then(|value| value.to_str()))

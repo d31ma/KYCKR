@@ -129,7 +129,7 @@ impl RuntimeIdentity {
             ),
             Self::Firecracker => (
                 "configured Firecracker driver",
-                "Correct YON_FIRECRACKER_DRIVER.",
+                "Correct handlers.isolation.firecracker.driver in server/application.json.",
             ),
             Self::PreparedArtifact => (
                 "prepared Yon handler artifact",

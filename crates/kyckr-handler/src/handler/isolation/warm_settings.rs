@@ -1,5 +1,5 @@
 use super::YonIsolationPolicy;
-use super::environment_names::EnvironmentNames;
+use super::property_names::PropertyNames;
 use crate::Failure;
 use std::ffi::OsString;
 use std::time::Duration;
@@ -38,15 +38,15 @@ impl WarmSettings {
         F: Fn(&str) -> Option<OsString>,
     {
         let max_requests = YonIsolationPolicy::parse_number(
-            YonIsolationPolicy::optional_unicode(lookup, EnvironmentNames::WARM_MAX_REQUESTS)?,
-            EnvironmentNames::WARM_MAX_REQUESTS,
+            YonIsolationPolicy::optional_unicode(lookup, PropertyNames::WARM_MAX_REQUESTS)?,
+            PropertyNames::WARM_MAX_REQUESTS,
             Self::DEFAULT_MAX_REQUESTS,
             1,
             Self::LARGEST_MAX_REQUESTS,
         )?;
         let idle_seconds = YonIsolationPolicy::parse_number(
-            YonIsolationPolicy::optional_unicode(lookup, EnvironmentNames::WARM_IDLE_SECONDS)?,
-            EnvironmentNames::WARM_IDLE_SECONDS,
+            YonIsolationPolicy::optional_unicode(lookup, PropertyNames::WARM_IDLE_SECONDS)?,
+            PropertyNames::WARM_IDLE_SECONDS,
             Self::DEFAULT_IDLE_SECONDS,
             1,
             Self::LARGEST_IDLE_SECONDS,
