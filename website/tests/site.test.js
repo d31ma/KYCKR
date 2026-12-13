@@ -932,7 +932,7 @@ describe('documentation structure', () => {
         .replace(/\\\s*\n\s*/g, '')
         .replace(/\\"/g, '"')
         .replace(/\s+/g, ' ')
-    const coreSource = fileURLToPath(new URL('../../crates/tachyon-core/src', import.meta.url))
+    const coreSource = fileURLToPath(new URL('../../crates/kyckr/src', import.meta.url))
     const rustFiles = (await listFiles(coreSource)).filter((file) => file.name.endsWith('.rs'))
     const corpus = flatten(
       (await Promise.all(rustFiles.map((file) => readFile(file.path, 'utf8')))).join('\n'),

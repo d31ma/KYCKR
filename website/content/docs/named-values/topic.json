@@ -1,6 +1,6 @@
 {
   "title": "Named values",
-  "summary": "A text or number used twice, or a number in a condition, gets a name: a class constant. The build checks this with TY1330.",
+  "summary": "A text or number used twice, or a number in a condition, gets a name: a class constant. The build checks this with KY1330.",
   "before": [
     "small-signatures"
   ],
