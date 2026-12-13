@@ -426,7 +426,7 @@ Redis:
     `handler.storage_call` line, with the same fields, for every other store
     call; use it only while you debug. Both apply to every driver and to
     Redis commands; the drivers themselves never see these two keys.
-- `YON_RESOURCE_ENDPOINT` and `YON_RESOURCE_TOKEN` are private outputs of the
+- `KYCKR_RESOURCE_ENDPOINT` and `KYCKR_RESOURCE_TOKEN` are private outputs of the
   supervisor for one invocation. They are not application settings.
   - Do not write them in `.env`.
   - Do not expose them through an endpoint.

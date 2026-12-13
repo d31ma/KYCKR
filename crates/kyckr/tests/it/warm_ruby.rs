@@ -16,7 +16,7 @@ class Handler
   def self.POST(request)
     exit!(23) if request.body == "crash"
     @count = (@count || 0) + 1
-    { "pid" => Process.pid, "count" => @count, "token" => ENV.key?("YON_RESOURCE_TOKEN") }
+    { "pid" => Process.pid, "count" => @count, "token" => ENV.key?("KYCKR_RESOURCE_TOKEN") }
   end
 end
 "#;

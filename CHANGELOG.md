@@ -728,6 +728,13 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **The private handler channel uses `KYCKR_*` names** (KY-SET1). kyckr now
+  passes `KYCKR_RESOURCE_ENDPOINT`, `KYCKR_RESOURCE_TOKEN`,
+  `KYCKR_RESOURCE_FRAMES`, `KYCKR_SOCKET_FRAMES` and `KYCKR_HANDLER_WARM` to a
+  handler child, in place of the `YON_` names. Only kyckr's own preludes and
+  runners read them, so handler code does not change. They stay private: a
+  relay program or an allowlist never gets them, and an operator allowlist that
+  names one is refused with `KY2006`.
 - **Breaking change: a KYCKR release ships only `kyckr` files** (KY-HOME1).
   `publish.yml` builds one `kyckr-<platform>` executable for each of the six
   targets with the shipped features, and the release holds only those, the

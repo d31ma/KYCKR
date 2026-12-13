@@ -728,8 +728,8 @@ async fn a_command_receives_only_the_baseline_and_allowlisted_environment() {
                     name,
                     "YON_APPLICATION_JSON",
                     "yon_application_json",
-                    "YON_RESOURCE_TOKEN",
-                    "Yon_Resource_Future",
+                    "KYCKR_RESOURCE_TOKEN",
+                    "Kyckr_Resource_Future",
                     "YON_HANDLER_PROTOCOL",
                 ])
                 .expect("allowlist"),
@@ -761,8 +761,8 @@ fn explicit_allowlisting_never_transfers_private_environment_values() {
         ])
         .env("YON_APPLICATION_JSON", "synthetic-private-configuration")
         .env("yon_application_json", "synthetic-private-configuration")
-        .env("YON_RESOURCE_TOKEN", "synthetic-private-token")
-        .env("Yon_Resource_Future", "synthetic-private-capability")
+        .env("KYCKR_RESOURCE_TOKEN", "synthetic-private-token")
+        .env("Kyckr_Resource_Future", "synthetic-private-capability")
         .env("YON_HANDLER_PROTOCOL", "synthetic-private-protocol")
         .output()
         .expect("environment regression process");

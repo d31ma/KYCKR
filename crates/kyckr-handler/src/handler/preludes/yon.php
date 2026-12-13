@@ -86,8 +86,8 @@ final class YonManagedResources
     {
         $socket = false;
         try {
-            $endpoint = getenv('YON_RESOURCE_ENDPOINT');
-            $token = getenv('YON_RESOURCE_TOKEN');
+            $endpoint = getenv('KYCKR_RESOURCE_ENDPOINT');
+            $token = getenv('KYCKR_RESOURCE_TOKEN');
             if (!is_string($endpoint) || preg_match('~\Ahttp://127\.0\.0\.1:([0-9]{1,5})/\z~', $endpoint, $matches) !== 1 || !is_string($token) || preg_match('/\A[0-9a-f]{64}\z/', $token) !== 1) self::failed();
             $port = (int) $matches[1];
             if ($port < 1 || $port > 65535) self::failed();
@@ -602,7 +602,7 @@ final class YonRelayContext
 
     public static function warm(): bool
     {
-        return getenv('YON_HANDLER_WARM') === '1' && !YonSocket::framed();
+        return getenv('KYCKR_HANDLER_WARM') === '1' && !YonSocket::framed();
     }
 
     public static function readWarmInvocation(): ?__YonFrame
@@ -632,15 +632,15 @@ final class YonRelayContext
 
     private static function useResources(mixed $resources): void
     {
-        putenv('YON_RESOURCE_ENDPOINT');
-        putenv('YON_RESOURCE_TOKEN');
+        putenv('KYCKR_RESOURCE_ENDPOINT');
+        putenv('KYCKR_RESOURCE_TOKEN');
         $endpoint = is_array($resources) ? ($resources['endpoint'] ?? null) : null;
         $token = is_array($resources) ? ($resources['token'] ?? null) : null;
         if (!is_string($endpoint) || !is_string($token)) {
             return;
         }
-        putenv('YON_RESOURCE_ENDPOINT=' . $endpoint);
-        putenv('YON_RESOURCE_TOKEN=' . $token);
+        putenv('KYCKR_RESOURCE_ENDPOINT=' . $endpoint);
+        putenv('KYCKR_RESOURCE_TOKEN=' . $token);
     }
 
     private static function captureInvocation(array $raw): void
@@ -683,7 +683,7 @@ final class YonRelayContext
         $kept = [];
         foreach ($environment as $name => $value) {
             $upper = strtoupper((string) $name);
-            if (in_array($upper, ['YON_APPLICATION_JSON', 'YON_HANDLER_WARM'], true) || str_starts_with($upper, 'YON_RESOURCE_')) {
+            if (in_array($upper, ['YON_APPLICATION_JSON', 'KYCKR_HANDLER_WARM'], true) || str_starts_with($upper, 'KYCKR_RESOURCE_')) {
                 continue;
             }
             $kept[$name] = $value;
@@ -1245,7 +1245,7 @@ final class YonSocket
 
     public static function framed(): bool
     {
-        return getenv('YON_SOCKET_FRAMES') === '1';
+        return getenv('KYCKR_SOCKET_FRAMES') === '1';
     }
 
     public static function readFrame(): ?string

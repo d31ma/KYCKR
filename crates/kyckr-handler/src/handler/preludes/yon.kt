@@ -526,8 +526,8 @@ object Yon {
     private var relayEnvironment: Map<String, String>? = null
     private var deadlineNanos: Long? = null
     private var requestId = "unknown"
-    private var resourceEndpoint: String? = System.getenv("YON_RESOURCE_ENDPOINT")
-    private var resourceToken: String? = System.getenv("YON_RESOURCE_TOKEN")
+    private var resourceEndpoint: String? = System.getenv("KYCKR_RESOURCE_ENDPOINT")
+    private var resourceToken: String? = System.getenv("KYCKR_RESOURCE_TOKEN")
     private val daemonThreads = java.util.concurrent.Executor { task ->
         kotlin.concurrent.thread(isDaemon = true) { task.run() }
     }
@@ -597,7 +597,7 @@ object Yon {
         val kept = HashMap<String, String>()
         for ((name, value) in environment) {
             val upper = name.uppercase(java.util.Locale.ROOT)
-            if (upper == "YON_APPLICATION_JSON" || upper == "YON_HANDLER_WARM" || upper.startsWith("YON_RESOURCE_")) continue
+            if (upper == "YON_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || upper.startsWith("KYCKR_RESOURCE_")) continue
             kept[name] = value
         }
         return kept
@@ -924,7 +924,7 @@ object YonSocket {
     private val input by lazy { java.io.DataInputStream(System.`in`) }
     private val output by lazy { java.io.DataOutputStream(System.out) }
 
-    fun framed(): Boolean = System.getenv("YON_SOCKET_FRAMES") == "1"
+    fun framed(): Boolean = System.getenv("KYCKR_SOCKET_FRAMES") == "1"
 
     fun readFrame(): String? = try {
         readPayload(input.readInt())
@@ -996,7 +996,7 @@ object YonSocket {
 }
 
 private object YonWarm {
-    fun enabled(): Boolean = System.getenv("YON_HANDLER_WARM") == "1"
+    fun enabled(): Boolean = System.getenv("KYCKR_HANDLER_WARM") == "1"
 
     fun serve() {
         YonSocket.writeFrame("{\"protocol_version\":2,\"kind\":\"ready\"}")

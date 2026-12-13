@@ -37,7 +37,7 @@ if mode == "ignore-input":
     sys.exit(0)
 request = json.load(sys.stdin)
 if mode == "environment":
-    resources = [name for name in os.environ if name.upper().startswith("YON_RESOURCE_")]
+    resources = [name for name in os.environ if name.upper().startswith("KYCKR_RESOURCE_")]
     reply({
         "application": "YON_APPLICATION_JSON" in os.environ,
         "resources": resources,
@@ -83,7 +83,7 @@ export class Handler {
   static GET() {
     return {
       application: Object.hasOwn(process.env, 'YON_APPLICATION_JSON'),
-      token: Object.hasOwn(process.env, 'YON_RESOURCE_TOKEN'),
+      token: Object.hasOwn(process.env, 'KYCKR_RESOURCE_TOKEN'),
     }
   }
 
@@ -107,7 +107,7 @@ class Handler:
     def GET(request):
         return {
             "application": "YON_APPLICATION_JSON" in os.environ,
-            "token": "YON_RESOURCE_TOKEN" in os.environ,
+            "token": "KYCKR_RESOURCE_TOKEN" in os.environ,
         }
 
     @staticmethod
@@ -129,7 +129,7 @@ class Handler
   def self.GET(request)
     {
       "application" => ENV.key?("YON_APPLICATION_JSON"),
-      "token" => ENV.key?("YON_RESOURCE_TOKEN")
+      "token" => ENV.key?("KYCKR_RESOURCE_TOKEN")
     }
   end
 

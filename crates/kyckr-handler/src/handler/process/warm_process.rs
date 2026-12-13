@@ -29,7 +29,7 @@ pub(super) struct WarmProcess {
 }
 
 impl WarmProcess {
-    pub(super) const SWITCH: &'static str = "YON_HANDLER_WARM";
+    pub(super) const SWITCH: &'static str = "KYCKR_HANDLER_WARM";
     pub(super) const LABEL: &'static str = "warm_process";
 
     pub(super) fn start(start: WarmStart) -> Self {

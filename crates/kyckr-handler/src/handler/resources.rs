@@ -132,8 +132,8 @@ impl ResourceAccess {
     }
 
     pub(super) fn apply(&self, command: &mut Command) {
-        command.env("YON_RESOURCE_ENDPOINT", &self.endpoint);
-        command.env("YON_RESOURCE_TOKEN", &self.token);
+        command.env("KYCKR_RESOURCE_ENDPOINT", &self.endpoint);
+        command.env("KYCKR_RESOURCE_TOKEN", &self.token);
         Self::add_loopback_bypasses(command);
     }
 

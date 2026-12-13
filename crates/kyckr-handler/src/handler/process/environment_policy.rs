@@ -25,12 +25,13 @@ impl EnvironmentPolicy {
     ];
     #[cfg(not(windows))]
     const BASELINE_NAMES: &'static [&'static str] = &["PATH", "LANG", "LC_ALL", "TMPDIR"];
-    const PRIVATE_NAMES: [&'static str; 3] = [
+    const PRIVATE_NAMES: [&'static str; 4] = [
         "YON_APPLICATION_JSON",
         "YON_HANDLER_PROTOCOL",
-        "YON_SOCKET_FRAMES",
+        "KYCKR_SOCKET_FRAMES",
+        "KYCKR_HANDLER_WARM",
     ];
-    const PRIVATE_PREFIX: &'static str = "YON_RESOURCE_";
+    const PRIVATE_PREFIX: &'static str = "KYCKR_RESOURCE_";
 
     pub fn from_names<I, S>(names: I) -> Result<Self, Failure>
     where
@@ -123,6 +124,14 @@ impl EnvironmentPolicy {
         Self::PRIVATE_NAMES.contains(&name.as_str()) || name.starts_with(Self::PRIVATE_PREFIX)
     }
 
+    fn is_kyckr_variable(name: &str) -> bool {
+        [
+            EnvironmentAllowlist::is_reserved(name),
+            Self::is_private_environment_name(name),
+        ]
+        .contains(&true)
+    }
+
     fn check_name(name: &str) -> Result<(), Failure> {
         if !EnvironmentAllowlist::is_name(name) {
             return Err(Failure::one(diagnostic(
@@ -138,12 +147,12 @@ impl EnvironmentPolicy {
     }
 
     fn check_unreserved(name: &str) -> Result<(), Failure> {
-        if EnvironmentAllowlist::is_reserved(name) {
+        if Self::is_kyckr_variable(name) {
             return Err(Failure::one(diagnostic(
                 KyckrCode::from_number(2006),
                 format!("Environment allowlist name '{name}' is one of kyckr's own variables."),
                 Some(String::from(
-                    "YON_* and the proxy settings of the outgoing request guard stay with kyckr. Allow only the application's own variables.",
+                    "YON_*, the KYCKR_* handler channel and the proxy settings of the outgoing request guard stay with kyckr. Allow only the application's own variables.",
                 )),
                 None,
             )));
@@ -186,11 +195,11 @@ mod tests {
         let reserved = [
             "YON_APPLICATION_JSON",
             "yon_application_json",
-            "YON_RESOURCE_TOKEN",
-            "Yon_Resource_Future",
+            "KYCKR_RESOURCE_TOKEN",
+            "Kyckr_Resource_Future",
             "YON_HANDLER_PROTOCOL",
             "yon_handler_protocol",
-            "YON_SOCKET_FRAMES",
+            "KYCKR_SOCKET_FRAMES",
         ];
         let policy =
             EnvironmentPolicy::from_names(reserved.into_iter().chain(["YON_PUBLIC_SETTING"]))
@@ -246,6 +255,42 @@ mod tests {
     }
 
     #[test]
+    fn kyckr_handler_channel_values_never_reach_a_child() {
+        let channel = [
+            "KYCKR_RESOURCE_ENDPOINT",
+            "KYCKR_RESOURCE_TOKEN",
+            "KYCKR_RESOURCE_FRAMES",
+            "kyckr_resource_future",
+            "KYCKR_SOCKET_FRAMES",
+            "KYCKR_HANDLER_WARM",
+        ];
+        let policy = EnvironmentPolicy::from_names(channel.into_iter().chain(["APP_SETTING"]))
+            .expect("allowlist");
+        let mut host = channel.to_vec();
+        host.push("APP_SETTING");
+        let names = HostEnvironment::passed(&policy, &host);
+        assert_eq!(names, ["APP_SETTING"]);
+    }
+
+    #[test]
+    fn operator_allowlists_refuse_kyckr_handler_channel_names() {
+        for name in [
+            "KYCKR_RESOURCE_TOKEN",
+            "kyckr_handler_warm",
+            "KYCKR_SOCKET_FRAMES",
+        ] {
+            let failure =
+                EnvironmentPolicy::from_operator_names([name]).expect_err("reserved name");
+            let message = failure.to_string();
+            assert!(message.contains("KY2006"), "{name}: {message}");
+            assert!(
+                message.contains("kyckr's own variables"),
+                "{name}: {message}"
+            );
+        }
+    }
+
+    #[test]
     fn only_the_baseline_passes_by_default() {
         let names = HostEnvironment::passed(
             &EnvironmentPolicy::default(),
@@ -270,7 +315,7 @@ mod tests {
                 "HDX",
                 "OTHER_SECRET",
                 "HOMEPAGE",
-                "YON_RESOURCE_TOKEN",
+                "KYCKR_RESOURCE_TOKEN",
             ],
         );
         assert_eq!(names, ["PATH", "HOME", "HD_REGION", "HD_"]);

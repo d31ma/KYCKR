@@ -22,7 +22,7 @@ function isPlainObject(value) {
 }
 
 function resourcePort() {
-  const endpoint = /^http:\/\/127\.0\.0\.1:([0-9]{1,5})\/$/.exec(process.env.YON_RESOURCE_ENDPOINT ?? '')
+  const endpoint = /^http:\/\/127\.0\.0\.1:([0-9]{1,5})\/$/.exec(process.env.KYCKR_RESOURCE_ENDPOINT ?? '')
   if (!endpoint) throw new Error()
   const port = Number(endpoint[1])
   if (port < 1 || port > 65535) throw new Error()
@@ -30,7 +30,7 @@ function resourcePort() {
 }
 
 function resourceToken() {
-  const token = process.env.YON_RESOURCE_TOKEN ?? ''
+  const token = process.env.KYCKR_RESOURCE_TOKEN ?? ''
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error()
   return token
 }
@@ -205,7 +205,7 @@ function relayEnvironment(environment) {
   const kept = {}
   for (const [name, value] of Object.entries(environment)) {
     const upper = name.toUpperCase()
-    if (upper === 'YON_APPLICATION_JSON' || upper === 'YON_HANDLER_WARM' || upper.startsWith('YON_RESOURCE_')) continue
+    if (upper === 'YON_APPLICATION_JSON' || upper === 'KYCKR_HANDLER_WARM' || upper.startsWith('KYCKR_RESOURCE_')) continue
     kept[name] = value
   }
   return Object.freeze(kept)
@@ -221,7 +221,7 @@ class MiddlewarePhases {
 class RunnerState {
   static output = process.stdout
   static source = process.argv[2]
-  static warm = process.env.YON_HANDLER_WARM === '1'
+  static warm = process.env.KYCKR_HANDLER_WARM === '1'
   static relayEnvironment = relayEnvironment(process.env)
   static buffered = Buffer.alloc(0)
   static activeRequest = null
@@ -236,13 +236,13 @@ class WarmRequest {
     delete envelope.resources
     WarmRequest.forgetResources()
     if (!isPlainObject(resources)) return
-    process.env.YON_RESOURCE_ENDPOINT = String(resources.endpoint ?? '')
-    process.env.YON_RESOURCE_TOKEN = String(resources.token ?? '')
+    process.env.KYCKR_RESOURCE_ENDPOINT = String(resources.endpoint ?? '')
+    process.env.KYCKR_RESOURCE_TOKEN = String(resources.token ?? '')
   }
 
   static forgetResources() {
-    delete process.env.YON_RESOURCE_ENDPOINT
-    delete process.env.YON_RESOURCE_TOKEN
+    delete process.env.KYCKR_RESOURCE_ENDPOINT
+    delete process.env.KYCKR_RESOURCE_TOKEN
   }
 
   static keepsRunning(exitCode) {

@@ -852,8 +852,8 @@ struct YonResourceAccess {
 
 impl YonResourceAccess {
     fn from_environment() -> Option<Self> {
-        let endpoint = std::env::var("YON_RESOURCE_ENDPOINT").ok()?;
-        let token = std::env::var("YON_RESOURCE_TOKEN").ok()?;
+        let endpoint = std::env::var("KYCKR_RESOURCE_ENDPOINT").ok()?;
+        let token = std::env::var("KYCKR_RESOURCE_TOKEN").ok()?;
         Some(Self { endpoint, token })
     }
 
@@ -1302,8 +1302,8 @@ fn yon_relay_environment() -> std::collections::BTreeMap<std::ffi::OsString, std
     let mut kept = std::collections::BTreeMap::new();
     for (name, value) in std::env::vars_os() {
         let upper = name.to_string_lossy().to_uppercase();
-        if ["YON_APPLICATION_JSON", "YON_HANDLER_WARM"].contains(&upper.as_str())
-            || upper.starts_with("YON_RESOURCE_")
+        if ["YON_APPLICATION_JSON", "KYCKR_HANDLER_WARM"].contains(&upper.as_str())
+            || upper.starts_with("KYCKR_RESOURCE_")
         {
             continue;
         }
@@ -1588,7 +1588,7 @@ impl YonSocket {
         ("KY2203", "Streamed event exceeds the protocol frame limit.");
 
     fn framed() -> bool {
-        std::env::var("YON_SOCKET_FRAMES").is_ok_and(|value| value == "1")
+        std::env::var("KYCKR_SOCKET_FRAMES").is_ok_and(|value| value == "1")
     }
 
     fn read_frame() -> Option<String> {
@@ -1744,7 +1744,7 @@ struct YonWarm;
 
 impl YonWarm {
     fn enabled() -> bool {
-        std::env::var("YON_HANDLER_WARM").is_ok_and(|value| value == "1")
+        std::env::var("KYCKR_HANDLER_WARM").is_ok_and(|value| value == "1")
     }
 
     fn serve(

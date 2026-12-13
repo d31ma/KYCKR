@@ -219,14 +219,14 @@ function YonInput.decode(input)
 end
 
 function YonInput.text()
-  if os.getenv("YON_SOCKET_FRAMES") == "1" or YonResourceFrames.enabled() then
+  if os.getenv("KYCKR_SOCKET_FRAMES") == "1" or YonResourceFrames.enabled() then
     return YonFrames.read() or ""
   end
   return io.stdin:read("a") or ""
 end
 
 YonResourceFrames = {
-  SWITCH = "YON_RESOURCE_FRAMES",
+  SWITCH = "KYCKR_RESOURCE_FRAMES",
   FAILED = { error = "adapter" },
 }
 
@@ -314,8 +314,8 @@ function YonFrames.write(payload)
 end
 
 YonWarm = {
-  SWITCH = "YON_HANDLER_WARM",
-  SOCKET_SWITCH = "YON_SOCKET_FRAMES",
+  SWITCH = "KYCKR_HANDLER_WARM",
+  SOCKET_SWITCH = "KYCKR_SOCKET_FRAMES",
   SOCKET_OPEN = "socket.open",
 }
 

@@ -1562,7 +1562,7 @@ Yon. Declare it on a managed role, usually an `HTTPClient` contract, as a signat
   The program reads `{"method":"summarize","arguments":[...]}` on stdin and
   writes the bare JSON result on stdout. Exit status 0 is success; any other
   status is a failure. The program gets only the baseline environment and the
-  explicit allowlist, never `YON_APPLICATION_JSON` or a `YON_RESOURCE_*` value.
+  explicit allowlist, never `YON_APPLICATION_JSON` or a `KYCKR_RESOURCE_*` value.
   This prevents accidental inheritance; it is not a sandbox (see
   docs/THREAT_MODEL.md).
 

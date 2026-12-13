@@ -147,8 +147,8 @@ pub struct HandlerSupervisor {
 }
 
 impl HandlerSupervisor {
-    const SOCKET_FRAMES: &'static str = "YON_SOCKET_FRAMES";
-    const RESOURCE_FRAMES: &'static str = "YON_RESOURCE_FRAMES";
+    const SOCKET_FRAMES: &'static str = "KYCKR_SOCKET_FRAMES";
+    const RESOURCE_FRAMES: &'static str = "KYCKR_RESOURCE_FRAMES";
 
     pub fn from_environment() -> Result<Self, Failure> {
         Self::new(HandlerSupervisorOptions::from_environment()?)
@@ -1054,8 +1054,8 @@ impl HandlerSupervisor {
 
     fn apply_application(&self, command: &mut Command) {
         command.env_remove("YON_APPLICATION_JSON");
-        command.env_remove("YON_RESOURCE_ENDPOINT");
-        command.env_remove("YON_RESOURCE_TOKEN");
+        command.env_remove("KYCKR_RESOURCE_ENDPOINT");
+        command.env_remove("KYCKR_RESOURCE_TOKEN");
         if let Some(json) = self.options.application.handler_json() {
             command.env("YON_APPLICATION_JSON", json);
         }
@@ -1476,8 +1476,8 @@ mod tests {
         let mut command = Command::new("unused");
         let names = [
             "YON_APPLICATION_JSON",
-            "YON_RESOURCE_ENDPOINT",
-            "YON_RESOURCE_TOKEN",
+            "KYCKR_RESOURCE_ENDPOINT",
+            "KYCKR_RESOURCE_TOKEN",
         ];
         for name in names {
             command.env(name, "untrusted");

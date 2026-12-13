@@ -28,7 +28,7 @@ sealed class Handler
         var mode = request.Content is null ? "" : request.Content.ReadAsStringAsync().GetAwaiter().GetResult();
         if (mode == "crash") Environment.Exit(23);
         count += 1;
-        var token = Environment.GetEnvironmentVariable("YON_RESOURCE_TOKEN") is not null;
+        var token = Environment.GetEnvironmentVariable("KYCKR_RESOURCE_TOKEN") is not null;
         return new { pid = Environment.ProcessId, count, token };
     }
 }
@@ -46,7 +46,7 @@ type Handler() =
         let mode = if isNull request.Content then "" else request.Content.ReadAsStringAsync().Result
         if mode = "crash" then System.Environment.Exit 23
         Handler.Count <- Handler.Count + 1
-        let token = not (isNull (System.Environment.GetEnvironmentVariable "YON_RESOURCE_TOKEN"))
+        let token = not (isNull (System.Environment.GetEnvironmentVariable "KYCKR_RESOURCE_TOKEN"))
         box {| pid = System.Environment.ProcessId; count = Handler.Count; token = token |}
 "#,
         ),

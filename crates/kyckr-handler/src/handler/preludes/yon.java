@@ -49,8 +49,8 @@ final class YonManagedResources {
     static final int LIMIT = 1024 * 1024;
     private static final long ANSWER_MARGIN_NANOSECONDS = 1_000_000_000L;
     private static final long CONNECT_TIMEOUT_MILLISECONDS = 5000L;
-    private static String endpoint = System.getenv("YON_RESOURCE_ENDPOINT");
-    private static String token = System.getenv("YON_RESOURCE_TOKEN");
+    private static String endpoint = System.getenv("KYCKR_RESOURCE_ENDPOINT");
+    private static String token = System.getenv("KYCKR_RESOURCE_TOKEN");
     static void use(Object resources) {
         endpoint = null;
         token = null;
@@ -765,7 +765,7 @@ final class YonSocket {
     private static final java.io.DataOutputStream OUTPUT = new java.io.DataOutputStream(System.out);
 
     static boolean framed() {
-        return "1".equals(System.getenv("YON_SOCKET_FRAMES"));
+        return "1".equals(System.getenv("KYCKR_SOCKET_FRAMES"));
     }
 
     static String readFrame() {
@@ -1027,7 +1027,7 @@ final class Yon {
         var kept = new java.util.HashMap<String, String>();
         for (var entry : environment.entrySet()) {
             String upper = entry.getKey().toUpperCase(java.util.Locale.ROOT);
-            if (upper.equals("YON_APPLICATION_JSON") || upper.equals("YON_HANDLER_WARM") || upper.startsWith("YON_RESOURCE_")) continue;
+            if (upper.equals("YON_APPLICATION_JSON") || upper.equals("KYCKR_HANDLER_WARM") || upper.startsWith("KYCKR_RESOURCE_")) continue;
             kept.put(entry.getKey(), entry.getValue());
         }
         return java.util.Collections.unmodifiableMap(kept);
@@ -1207,7 +1207,7 @@ final class Yon {
     }
 
     private static boolean servesWarm() {
-        return "1".equals(System.getenv("YON_HANDLER_WARM")) && !YonSocket.framed();
+        return "1".equals(System.getenv("KYCKR_HANDLER_WARM")) && !YonSocket.framed();
     }
 
     private static void serveWarm() throws java.io.IOException {

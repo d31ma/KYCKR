@@ -60,7 +60,7 @@ class RunnerState:
     protocol_output = sys.stdout.buffer
     source = sys.argv[1]
     project_root = sys.argv[2]
-    warm = os.environ.get("YON_HANDLER_WARM") == "1"
+    warm = os.environ.get("KYCKR_HANDLER_WARM") == "1"
     incoming = queue.Queue()
     completed = queue.Queue()
     relay_program = None
@@ -73,8 +73,8 @@ def invalid_resource_number(_value):
 
 
 def resource_settings():
-    endpoint = re.fullmatch(r"http://127\.0\.0\.1:([0-9]+)/", os.environ.get("YON_RESOURCE_ENDPOINT", ""))
-    token = os.environ.get("YON_RESOURCE_TOKEN", "")
+    endpoint = re.fullmatch(r"http://127\.0\.0\.1:([0-9]+)/", os.environ.get("KYCKR_RESOURCE_ENDPOINT", ""))
+    token = os.environ.get("KYCKR_RESOURCE_TOKEN", "")
     if endpoint is None or re.fullmatch(r"[a-f0-9]{64}", token) is None:
         raise ValueError()
     return int(endpoint.group(1)), token
@@ -357,7 +357,7 @@ def relay_environment(environment):
     kept = {}
     for name, value in environment.items():
         upper = name.upper()
-        if upper in ("YON_APPLICATION_JSON", "YON_HANDLER_WARM") or upper.startswith("YON_RESOURCE_"):
+        if upper in ("YON_APPLICATION_JSON", "KYCKR_HANDLER_WARM") or upper.startswith("KYCKR_RESOURCE_"):
             continue
         kept[name] = value
     return kept
@@ -986,13 +986,13 @@ def use_resources(request):
     forget_resources()
     if not isinstance(resources, dict):
         return
-    os.environ["YON_RESOURCE_ENDPOINT"] = str(resources.get("endpoint", ""))
-    os.environ["YON_RESOURCE_TOKEN"] = str(resources.get("token", ""))
+    os.environ["KYCKR_RESOURCE_ENDPOINT"] = str(resources.get("endpoint", ""))
+    os.environ["KYCKR_RESOURCE_TOKEN"] = str(resources.get("token", ""))
 
 
 def forget_resources():
-    os.environ.pop("YON_RESOURCE_ENDPOINT", None)
-    os.environ.pop("YON_RESOURCE_TOKEN", None)
+    os.environ.pop("KYCKR_RESOURCE_ENDPOINT", None)
+    os.environ.pop("KYCKR_RESOURCE_TOKEN", None)
 
 
 def warm_handler(relay_program, class_name, handlers):

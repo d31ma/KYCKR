@@ -80,8 +80,8 @@ static class YonManagedResources
     {
         try
         {
-            var endpoint = Environment.GetEnvironmentVariable("YON_RESOURCE_ENDPOINT") ?? "";
-            var token = Environment.GetEnvironmentVariable("YON_RESOURCE_TOKEN") ?? "";
+            var endpoint = Environment.GetEnvironmentVariable("KYCKR_RESOURCE_ENDPOINT") ?? "";
+            var token = Environment.GetEnvironmentVariable("KYCKR_RESOURCE_TOKEN") ?? "";
             if (!System.Text.RegularExpressions.Regex.IsMatch(endpoint, "\\Ahttp://127\\.0\\.0\\.1:[0-9]{1,5}/\\z") ||
                 !System.Text.RegularExpressions.Regex.IsMatch(token, "\\A[0-9a-f]{64}\\z")) throw Failed();
             int port = int.Parse(endpoint.Substring(17, endpoint.Length - 18), System.Globalization.CultureInfo.InvariantCulture);
@@ -626,7 +626,7 @@ static class YonSocket
     static readonly Stream Input = Console.OpenStandardInput();
     static readonly Stream Output = Console.OpenStandardOutput();
 
-    internal static bool Framed() => Environment.GetEnvironmentVariable("YON_SOCKET_FRAMES") == "1";
+    internal static bool Framed() => Environment.GetEnvironmentVariable("KYCKR_SOCKET_FRAMES") == "1";
 
     internal static string ReadFrame()
     {
@@ -739,7 +739,7 @@ static class Yon
     const int CheckRejectedStatus = 422;
     static readonly long startTimestamp = ProcessStartTimestamp();
     internal static readonly bool Warm =
-        Environment.GetEnvironmentVariable("YON_HANDLER_WARM") == "1" && !YonSocket.Framed();
+        Environment.GetEnvironmentVariable("KYCKR_HANDLER_WARM") == "1" && !YonSocket.Framed();
     static Dictionary<string, string> relayEnvironment;
     static double? deadlineMilliseconds;
     static string requestId = "unknown";
@@ -805,7 +805,7 @@ static class Yon
         {
             var name = (string)entry.Key;
             var upper = name.ToUpperInvariant();
-            if (upper == "YON_APPLICATION_JSON" || upper == "YON_HANDLER_WARM" || upper.StartsWith("YON_RESOURCE_", StringComparison.Ordinal)) continue;
+            if (upper == "YON_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || upper.StartsWith("KYCKR_RESOURCE_", StringComparison.Ordinal)) continue;
             kept[name] = (string)entry.Value;
         }
         return kept;
@@ -824,14 +824,14 @@ static class Yon
         if (raw["kind"]?.ToString() != "request" || raw["operation"]?.ToString() == "socket.open") Environment.Exit(70);
         var resources = raw["resources"] as JsonObject;
         raw.Remove("resources");
-        Environment.SetEnvironmentVariable("YON_RESOURCE_ENDPOINT", resources?["endpoint"]?.ToString());
-        Environment.SetEnvironmentVariable("YON_RESOURCE_TOKEN", resources?["token"]?.ToString());
+        Environment.SetEnvironmentVariable("KYCKR_RESOURCE_ENDPOINT", resources?["endpoint"]?.ToString());
+        Environment.SetEnvironmentVariable("KYCKR_RESOURCE_TOKEN", resources?["token"]?.ToString());
     }
 
     static void ForgetWarmRequest()
     {
-        Environment.SetEnvironmentVariable("YON_RESOURCE_ENDPOINT", null);
-        Environment.SetEnvironmentVariable("YON_RESOURCE_TOKEN", null);
+        Environment.SetEnvironmentVariable("KYCKR_RESOURCE_ENDPOINT", null);
+        Environment.SetEnvironmentVariable("KYCKR_RESOURCE_TOKEN", null);
         deadlineMilliseconds = null;
         requestId = "unknown";
     }

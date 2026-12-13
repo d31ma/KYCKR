@@ -47,7 +47,7 @@ class YonResourceSettings
   HIGHEST_PORT = 65_535
 
   def self.port
-    match = ENDPOINT.match(ENV.fetch("YON_RESOURCE_ENDPOINT", ""))
+    match = ENDPOINT.match(ENV.fetch("KYCKR_RESOURCE_ENDPOINT", ""))
     raise YonResourceError unless match
 
     number = Integer(match[1], 10)
@@ -57,7 +57,7 @@ class YonResourceSettings
   end
 
   def self.token
-    token = ENV.fetch("YON_RESOURCE_TOKEN", "")
+    token = ENV.fetch("KYCKR_RESOURCE_TOKEN", "")
     raise YonResourceError unless TOKEN.match?(token)
 
     token
@@ -548,7 +548,7 @@ class YonRelayProgram
     kept = {}
     environment.each do |name, value|
       upper = name.to_s.upcase
-      next if %w[YON_APPLICATION_JSON YON_HANDLER_WARM].include?(upper) || upper.start_with?("YON_RESOURCE_")
+      next if %w[YON_APPLICATION_JSON KYCKR_HANDLER_WARM].include?(upper) || upper.start_with?("KYCKR_RESOURCE_")
 
       kept[name.to_s] = value.to_s
     end
@@ -1243,7 +1243,7 @@ end
 class YonRunner
   @incoming = Thread::Queue.new
   @completed = Thread::Queue.new
-  @warm = ENV.fetch("YON_HANDLER_WARM", "") == "1"
+  @warm = ENV.fetch("KYCKR_HANDLER_WARM", "") == "1"
 
   def self.warm?
     @warm
@@ -1325,13 +1325,13 @@ class YonRunner
     resources = request.delete("resources")
     forget_resources
     return unless resources.is_a?(Hash)
-    ENV["YON_RESOURCE_ENDPOINT"] = resources.fetch("endpoint", "").to_s
-    ENV["YON_RESOURCE_TOKEN"] = resources.fetch("token", "").to_s
+    ENV["KYCKR_RESOURCE_ENDPOINT"] = resources.fetch("endpoint", "").to_s
+    ENV["KYCKR_RESOURCE_TOKEN"] = resources.fetch("token", "").to_s
   end
 
   def self.forget_resources
-    ENV.delete("YON_RESOURCE_ENDPOINT")
-    ENV.delete("YON_RESOURCE_TOKEN")
+    ENV.delete("KYCKR_RESOURCE_ENDPOINT")
+    ENV.delete("KYCKR_RESOURCE_TOKEN")
   end
 
   def self.warm_handler(arguments, relay_program, deadline, request, handlers)

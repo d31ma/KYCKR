@@ -34,10 +34,10 @@ var current = begin()
 func begin() invocation {
 	started := time.Now()
 	environment := relayEnvironment()
-	if os.Getenv("YON_HANDLER_WARM") == "1" {
+	if os.Getenv("KYCKR_HANDLER_WARM") == "1" {
 		return invocation{requestID: "unknown", environment: environment, warm: true}
 	}
-	resources := requestResources{Endpoint: os.Getenv("YON_RESOURCE_ENDPOINT"), Token: os.Getenv("YON_RESOURCE_TOKEN")}
+	resources := requestResources{Endpoint: os.Getenv("KYCKR_RESOURCE_ENDPOINT"), Token: os.Getenv("KYCKR_RESOURCE_TOKEN")}
 	return opened(started, readRequest(), resources, environment)
 }
 
@@ -58,7 +58,7 @@ func opened(started time.Time, request []byte, resources requestResources, envir
 }
 
 func readRequest() []byte {
-	if os.Getenv("YON_SOCKET_FRAMES") != "1" {
+	if os.Getenv("KYCKR_SOCKET_FRAMES") != "1" {
 		request, _ := io.ReadAll(os.Stdin)
 		return request
 	}
@@ -156,7 +156,7 @@ func relayEnvironment() []string {
 	for _, entry := range os.Environ() {
 		name, _, _ := strings.Cut(entry, "=")
 		upper := strings.ToUpper(name)
-		if upper == "YON_APPLICATION_JSON" || upper == "YON_HANDLER_WARM" || strings.HasPrefix(upper, "YON_RESOURCE_") {
+		if upper == "YON_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || strings.HasPrefix(upper, "KYCKR_RESOURCE_") {
 			continue
 		}
 		kept = append(kept, entry)

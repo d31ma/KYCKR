@@ -70,7 +70,7 @@ async function run(command, args, { cwd, endpoint = '', timeout = 120_000, input
   return await new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'],
-      env: { ...process.env, ...environment, YON_RESOURCE_ENDPOINT: endpoint, YON_RESOURCE_TOKEN: TransportTest.token, DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1' },
+      env: { ...process.env, ...environment, KYCKR_RESOURCE_ENDPOINT: endpoint, KYCKR_RESOURCE_TOKEN: TransportTest.token, DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: '1' },
     });
     const output = [[], []];
     const size = [0, 0];

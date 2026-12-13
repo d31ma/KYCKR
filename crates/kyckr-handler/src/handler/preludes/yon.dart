@@ -279,15 +279,15 @@ abstract final class _YonRelayState {
     _started = true;
     _elapsedMilliseconds();
     environment = _relayEnvironment(yon_io.Platform.environment);
-    resourceEndpoint = yon_io.Platform.environment['YON_RESOURCE_ENDPOINT'];
-    resourceToken = yon_io.Platform.environment['YON_RESOURCE_TOKEN'];
+    resourceEndpoint = yon_io.Platform.environment['KYCKR_RESOURCE_ENDPOINT'];
+    resourceToken = yon_io.Platform.environment['KYCKR_RESOURCE_TOKEN'];
   }
 
   static Map<String, String> _relayEnvironment(Map<String, String> environment) {
     final kept = <String, String>{};
     environment.forEach((name, value) {
       final upper = name.toUpperCase();
-      if (upper == 'YON_APPLICATION_JSON' || upper == 'YON_HANDLER_WARM' || upper.startsWith('YON_RESOURCE_')) {
+      if (upper == 'YON_APPLICATION_JSON' || upper == 'KYCKR_HANDLER_WARM' || upper.startsWith('KYCKR_RESOURCE_')) {
         return;
       }
       kept[name] = value;
@@ -561,7 +561,7 @@ yon_async.Future<bool> _yonStreamEvents(String id, yon_async.Stream<Object?> eve
 }
 
 abstract final class _YonWarm {
-  static bool enabled() => yon_io.Platform.environment['YON_HANDLER_WARM'] == '1';
+  static bool enabled() => yon_io.Platform.environment['KYCKR_HANDLER_WARM'] == '1';
 
   static yon_async.Future<void> serve() async {
     await YonSocket._write(yon_convert.jsonEncode({'protocol_version': 2, 'kind': 'ready'}));
@@ -704,7 +704,7 @@ abstract final class YonSocket {
   static final List<int> _buffer = <int>[];
   static yon_async.Future<void> _pending = yon_async.Future<void>.value();
 
-  static bool framed() => yon_io.Platform.environment['YON_SOCKET_FRAMES'] == '1';
+  static bool framed() => yon_io.Platform.environment['KYCKR_SOCKET_FRAMES'] == '1';
 
   static yon_async.Future<List<int>?> _take(int length) async {
     while (_buffer.length < length) {
