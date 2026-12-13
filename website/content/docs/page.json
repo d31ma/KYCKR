@@ -4,12 +4,6 @@
     "first-app",
     "project-folders",
     "preview-and-build",
-    "pages",
-    "templates",
-    "services",
-    "browser-storage",
-    "application-events",
-    "web-components",
     "controllers",
     "models",
     "checking-values",
@@ -21,20 +15,13 @@
     "streams",
     "sockets",
     "topics",
-    "service-languages",
     "yon-languages",
-    "native-services",
-    "devices",
-    "native-hosts",
-    "platform-apis",
-    "window-controls",
-    "native-menus",
-    "dependency-injection",
-    "behavior-annotations",
     "middleware",
     "relays-and-gateways",
-    "modules-and-lifecycle",
     "isolation-and-security",
+    "dependency-injection",
+    "behavior-annotations",
+    "modules-and-lifecycle",
     "cohesive-services",
     "utilities",
     "delegates",
@@ -47,7 +34,6 @@
     "types-in-every-language",
     "test-units",
     "build-and-deploy",
-    "webassembly-compilers",
     "request-ids",
     "cookbook",
     "annotations",
@@ -58,7 +44,7 @@
   "groups": [
     {
       "title": "Get started",
-      "summary": "Install KWYCKR and KYCKR, build your first app, learn where each file goes, and preview it.",
+      "summary": "Install KYCKR, build a first backend, learn where each server file goes, and run it with `yckr --k serve`.",
       "topics": [
         "install",
         "first-app",
@@ -67,20 +53,8 @@
       ]
     },
     {
-      "title": "Pages (KWYCKR)",
-      "summary": "KWYCKR is the frontend part of the YCKR tools. Make pages, show values, and keep data in the browser.",
-      "topics": [
-        "pages",
-        "templates",
-        "services",
-        "browser-storage",
-        "application-events",
-        "web-components"
-      ]
-    },
-    {
-      "title": "Server (KYCKR)",
-      "summary": "KYCKR is the backend part of the YCKR tools. Answer requests, return models, check values, and read settings and data.",
+      "title": "Controllers",
+      "summary": "Answer requests with controllers, return models, check values, handle errors, decide who may call each route, and read settings.",
       "topics": [
         "controllers",
         "models",
@@ -88,13 +62,19 @@
         "error-handlers",
         "route-access",
         "application-configuration",
-        "calling-the-server",
+        "calling-the-server"
+      ]
+    },
+    {
+      "title": "Data",
+      "summary": "Read and write the server's data.",
+      "topics": [
         "server-data"
       ]
     },
     {
-      "title": "Real-time",
-      "summary": "Send messages while a page is open: streams, sockets and topics.",
+      "title": "Real time",
+      "summary": "Send messages while a client stays connected: streams, sockets and topics.",
       "topics": [
         "streams",
         "sockets",
@@ -103,34 +83,27 @@
     },
     {
       "title": "Languages",
-      "summary": "Choose the language of each service and controller.",
+      "summary": "Write each controller in one of the 15 controller languages.",
       "topics": [
-        "service-languages",
-        "yon-languages",
-        "native-services"
-      ]
-    },
-    {
-      "title": "Apps on devices",
-      "summary": "Build the same pages as a desktop or mobile app.",
-      "topics": [
-        "devices",
-        "native-hosts",
-        "platform-apis",
-        "window-controls",
-        "native-menus"
+        "yon-languages"
       ]
     },
     {
       "title": "Going further",
-      "summary": "Topics for later: injection, behavior annotations, middleware, other languages, modules, security, cohesive services, utilities, delegates, the design rules and simpler forms.",
+      "summary": "Middleware, relays and gateways, isolation, injection, behavior annotations, modules and lifecycle.",
       "topics": [
-        "dependency-injection",
-        "behavior-annotations",
         "middleware",
         "relays-and-gateways",
-        "modules-and-lifecycle",
         "isolation-and-security",
+        "dependency-injection",
+        "behavior-annotations",
+        "modules-and-lifecycle"
+      ]
+    },
+    {
+      "title": "Design rules",
+      "summary": "The design rules every YCKR tool follows, shared with KWYCKR.",
+      "topics": [
         "cohesive-services",
         "utilities",
         "delegates",
@@ -145,24 +118,23 @@
     },
     {
       "title": "Operations",
-      "summary": "Test, build, deploy and follow requests in the logs.",
+      "summary": "Test units, build and deploy, and follow requests in the logs.",
       "topics": [
         "test-units",
         "build-and-deploy",
-        "webassembly-compilers",
         "request-ids"
       ]
     },
     {
       "title": "Cookbook",
-      "summary": "Examples for real applications that use KWYCKR (the frontend) and KYCKR (the backend) together.",
+      "summary": "Recipes for real applications. The whole-app recipes, with pages, are on the KWYCKR site.",
       "topics": [
         "cookbook"
       ]
     },
     {
       "title": "Reference",
-      "summary": "Look up an annotation, a routing name, an error code or a word.",
+      "summary": "Look up an annotation, a backend route name, a KY error code or a word.",
       "topics": [
         "annotations",
         "routing-annotations",
@@ -173,14 +145,28 @@
   ],
   "redirects": {
     "introduction": "install",
-    "routing": "pages",
+    "routing": "controllers",
     "yon": "controllers",
-    "companions": "services",
-    "polyglot": "service-languages",
-    "native-rendering": "native-hosts",
-    "storage": "browser-storage",
+    "companions": "controllers",
+    "polyglot": "yon-languages",
+    "native-rendering": "controllers",
+    "storage": "server-data",
     "strict-annotation-layout": "project-folders",
-    "operations": "build-and-deploy"
+    "operations": "build-and-deploy",
+    "pages": "install",
+    "templates": "install",
+    "services": "install",
+    "browser-storage": "install",
+    "application-events": "install",
+    "web-components": "install",
+    "service-languages": "install",
+    "native-services": "install",
+    "devices": "install",
+    "native-hosts": "install",
+    "platform-apis": "install",
+    "window-controls": "install",
+    "native-menus": "install",
+    "webassembly-compilers": "install"
   },
   "topics": {
     "install": {
@@ -194,24 +180,6 @@
     },
     "preview-and-build": {
       "include": "preview-and-build/topic.json"
-    },
-    "pages": {
-      "include": "pages/topic.json"
-    },
-    "templates": {
-      "include": "templates/topic.json"
-    },
-    "services": {
-      "include": "services/topic.json"
-    },
-    "browser-storage": {
-      "include": "browser-storage/topic.json"
-    },
-    "application-events": {
-      "include": "application-events/topic.json"
-    },
-    "web-components": {
-      "include": "web-components/topic.json"
     },
     "controllers": {
       "include": "controllers/topic.json"
@@ -246,29 +214,8 @@
     "topics": {
       "include": "topics/topic.json"
     },
-    "service-languages": {
-      "include": "service-languages/topic.json"
-    },
     "yon-languages": {
       "include": "yon-languages/topic.json"
-    },
-    "native-services": {
-      "include": "native-services/topic.json"
-    },
-    "devices": {
-      "include": "devices/topic.json"
-    },
-    "native-hosts": {
-      "include": "native-hosts/topic.json"
-    },
-    "platform-apis": {
-      "include": "platform-apis/topic.json"
-    },
-    "window-controls": {
-      "include": "window-controls/topic.json"
-    },
-    "native-menus": {
-      "include": "native-menus/topic.json"
     },
     "dependency-injection": {
       "include": "dependency-injection/topic.json"
@@ -323,9 +270,6 @@
     },
     "build-and-deploy": {
       "include": "build-and-deploy/topic.json"
-    },
-    "webassembly-compilers": {
-      "include": "webassembly-compilers/topic.json"
     },
     "request-ids": {
       "include": "request-ids/topic.json"

@@ -1,1 +1,0 @@
-record CartTotal(int total) {}

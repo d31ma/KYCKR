@@ -1,1 +1,0 @@
-record ReleaseChanged(String release) {}

@@ -13,9 +13,6 @@
     },
     {
       "include": "when-the-project-has-a-problem/section.json"
-    },
-    {
-      "include": "../devices/preview/section.json"
     }
   ]
 }

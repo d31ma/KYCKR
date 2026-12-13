@@ -4,9 +4,6 @@
   "sections": [
     {
       "include": "words/section.json"
-    },
-    {
-      "include": "../devices/words-for-platform-target-and-environment/section.json"
     }
   ]
 }

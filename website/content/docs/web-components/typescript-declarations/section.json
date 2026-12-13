@@ -1,7 +1,0 @@
-{
-  "heading": "TypeScript declarations",
-  "body": "Beside each element module, the build writes a TypeScript declaration file (a `.d.ts` file, which describes types and holds no code): `.tachyon/elements/shop-counter.d.ts`. A TypeScript page that imports the element gets these types:\n\n`document.querySelector('shop-counter')` and `document.createElement('shop-counter')` return a `ShopCounterElement`, because the file adds the tag to `HTMLElementTagNameMap`.\n\n`ShopCounterElement` has a property for each prop, such as `label`. A prop has the type `unknown`, because a template does not declare types, so it takes any value.\n\n`addEventListener('count-changed', ...)` gives a `CustomEvent<CountChanged>`, so `event.detail.count` is a `number`. The file copies each event model as an interface. The events are the models that the component's JavaScript or TypeScript services pass to `publishEvent`. A service in another language also sends its events to the page, but the file does not list them, so the listener gets a plain `Event` type.\n\nThe second listener below does not compile: `event.detail.count` is a number, not a string. Delegates for React and Vue types are planned.",
-  "code": {
-    "file": "host.ts"
-  }
-}

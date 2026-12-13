@@ -1,7 +1,7 @@
 {
   "id": "openapi",
   "title": "Generated route schemas",
-  "group": "Yon server",
+  "group": "Server",
   "summary": "Tachyon makes a schema (a description of the data shape) for every route from the controller code. It reads the path variables, the query values, the headers, the body and the return type from the method signature. A model (a data type in `server/models/`) describes a body or an answer. JavaScript writes its types in JSDoc comments (this example imports the TypeScript model), Ruby types its method with YARD tags, and Lua with LuaLS `---@param` and `---@return` comments. Tachyon checks every marked parameter before the method runs. A value that does not fit gets 400, and so does a body with a field that the model does not declare: every model schema says `\"additionalProperties\": false`. An answer that does not match the return type gets 500. The server answers `OPTIONS` with the `Allow` header and the route schema. `/api.json` lists every public route and the models those routes name in one document, with the version of Tachyon that built it, and `/api-docs/` shows the same document as a page. The outputs here come from the TypeScript tab. Each language writes its own types, so an integer type such as Lua's `integer` becomes `\"type\": \"integer\"`, and `/items/abc` then gets \"must be a whole number\". You write no schema file. A guarded route's schema stays private: `OPTIONS` shows it only to a caller that the route's access rule lets in, and `/api.json` leaves the route out.",
   "files": [
     {

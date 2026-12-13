@@ -1,1 +1,0 @@
-record SettledOrder(long total) {}

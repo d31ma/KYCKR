@@ -1,1 +1,0 @@
-record ProbeReady(long value) {}

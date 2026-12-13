@@ -137,7 +137,7 @@ function collectExamples(docs, catalogue) {
     ['behavior-annotations', 'Create the behavior context in OnStart'],
     ['isolation-and-security', 'Security rules for browser code'],
   ]
-  for (const topic of ['services', 'browser-storage', 'calling-the-server', 'server-data', 'topics', 'devices', 'preview-and-build', 'application-events']) {
+  for (const topic of ['calling-the-server', 'server-data', 'topics', 'preview-and-build']) {
     for (const section of docs.topics[topic].sections) browserSections.push([topic, section.heading])
   }
   for (const [topic, heading] of browserSections) {

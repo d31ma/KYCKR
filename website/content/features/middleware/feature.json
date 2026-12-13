@@ -2,7 +2,7 @@
   "id": "middleware",
   "title": "Middleware",
   "summary": "Middleware is code that runs around every request. One middleware file at the project root runs before every request and again after the response. It can reject a request, or change or replace the response of the controller. Who may call a route is decided by the route itself (`Public`, `SignedIn`, `Allow(Role)`) and the one identity provider, not by middleware.",
-  "group": "Yon server",
+  "group": "Server",
   "files": [
     {
       "name": "middleware.js",

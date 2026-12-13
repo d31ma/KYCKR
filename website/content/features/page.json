@@ -1,65 +1,79 @@
 {
   "groups": [
     "Routing",
-    "Tac views",
-    "Browser storage",
+    "Server",
     "Polyglot",
-    "Yon server",
-    "Native",
     "Tooling"
   ],
   "features": [
-    { "include": "routing/feature.json" },
-    { "include": "dynamic-segments/feature.json" },
-    { "include": "interpolation/feature.json" },
-    { "include": "shared-data/feature.json" },
-    { "include": "dynamic-attributes/feature.json" },
-    { "include": "conditionals/feature.json" },
-    { "include": "iteration/feature.json" },
-    { "include": "switch/feature.json" },
-    { "include": "components/feature.json" },
-    { "include": "mount/feature.json" },
-    { "include": "events/feature.json" },
-    { "include": "companions/feature.json" },
-    { "include": "behavior-annotations/feature.json" },
-    { "include": "styles/feature.json" },
-    { "include": "persisted/feature.json" },
-    { "include": "fetch-cache/feature.json" },
-    { "include": "offline/feature.json" },
-    { "include": "native-companions/feature.json" },
-    { "include": "web-assembly-services/feature.json" },
-    { "include": "handlers/feature.json" },
-    { "include": "any-language/feature.json" },
-    { "include": "relays/feature.json" },
-    { "include": "gateways/feature.json" },
-    { "include": "middleware/feature.json" },
-    { "include": "error-handlers/feature.json" },
-    { "include": "openapi/feature.json" },
-    { "include": "realtime/feature.json" },
-    { "include": "topics/feature.json" },
-    { "include": "sockets/feature.json" },
-    { "include": "application-modules/feature.json" },
-    { "include": "native-targets/feature.json" },
-    { "include": "native-capabilities/feature.json" },
-    { "include": "native-language-reach/feature.json" },
-    { "include": "one-rendering/feature.json" },
-    { "include": "companion-publish/feature.json" },
-    { "include": "cli/feature.json" },
-    { "include": "config/feature.json" },
-    { "include": "doctor/feature.json" },
-    { "include": "diagnostics/feature.json" },
-    { "include": "determinism/feature.json" },
-    { "include": "hot-update/feature.json" },
-    { "include": "shared/feature.json" },
-    { "include": "views/feature.json" },
-    { "include": "page-metadata/feature.json" },
-    { "include": "document-assets/feature.json" },
-    { "include": "environment/feature.json" },
-    { "include": "companion-matrix/feature.json" },
-    { "include": "diagnostics-overlay/feature.json" },
-    { "include": "window-controls/feature.json" },
-    { "include": "isolation/feature.json" },
-    { "include": "serving/feature.json" },
-    { "include": "project-layout/feature.json" }
+    {
+      "include": "routing/feature.json"
+    },
+    {
+      "include": "dynamic-segments/feature.json"
+    },
+    {
+      "include": "behavior-annotations/feature.json"
+    },
+    {
+      "include": "handlers/feature.json"
+    },
+    {
+      "include": "any-language/feature.json"
+    },
+    {
+      "include": "relays/feature.json"
+    },
+    {
+      "include": "gateways/feature.json"
+    },
+    {
+      "include": "middleware/feature.json"
+    },
+    {
+      "include": "error-handlers/feature.json"
+    },
+    {
+      "include": "openapi/feature.json"
+    },
+    {
+      "include": "realtime/feature.json"
+    },
+    {
+      "include": "topics/feature.json"
+    },
+    {
+      "include": "sockets/feature.json"
+    },
+    {
+      "include": "application-modules/feature.json"
+    },
+    {
+      "include": "cli/feature.json"
+    },
+    {
+      "include": "config/feature.json"
+    },
+    {
+      "include": "doctor/feature.json"
+    },
+    {
+      "include": "diagnostics/feature.json"
+    },
+    {
+      "include": "determinism/feature.json"
+    },
+    {
+      "include": "environment/feature.json"
+    },
+    {
+      "include": "isolation/feature.json"
+    },
+    {
+      "include": "serving/feature.json"
+    },
+    {
+      "include": "project-layout/feature.json"
+    }
   ]
 }

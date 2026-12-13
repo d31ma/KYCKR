@@ -4,12 +4,6 @@
     "first-app",
     "project-folders",
     "preview-and-build",
-    "pages",
-    "templates",
-    "services",
-    "browser-storage",
-    "application-events",
-    "web-components",
     "controllers",
     "models",
     "checking-values",
@@ -21,20 +15,13 @@
     "streams",
     "sockets",
     "topics",
-    "service-languages",
     "yon-languages",
-    "native-services",
-    "devices",
-    "native-hosts",
-    "platform-apis",
-    "window-controls",
-    "native-menus",
-    "dependency-injection",
-    "behavior-annotations",
     "middleware",
     "relays-and-gateways",
-    "modules-and-lifecycle",
     "isolation-and-security",
+    "dependency-injection",
+    "behavior-annotations",
+    "modules-and-lifecycle",
     "cohesive-services",
     "utilities",
     "delegates",
@@ -47,7 +34,6 @@
     "types-in-every-language",
     "test-units",
     "build-and-deploy",
-    "webassembly-compilers",
     "request-ids",
     "cookbook",
     "annotations",
@@ -58,7 +44,7 @@
   "groups": [
     {
       "title": "Get started",
-      "summary": "Install KWYCKR and KYCKR, build your first app, learn where each file goes, and preview it.",
+      "summary": "Install KYCKR, build a first backend, learn where each server file goes, and run it with `yckr --k serve`.",
       "topics": [
         "install",
         "first-app",
@@ -67,20 +53,8 @@
       ]
     },
     {
-      "title": "Pages (KWYCKR)",
-      "summary": "KWYCKR is the frontend part of the YCKR tools. Make pages, show values, and keep data in the browser.",
-      "topics": [
-        "pages",
-        "templates",
-        "services",
-        "browser-storage",
-        "application-events",
-        "web-components"
-      ]
-    },
-    {
-      "title": "Server (KYCKR)",
-      "summary": "KYCKR is the backend part of the YCKR tools. Answer requests, return models, check values, and read settings and data.",
+      "title": "Controllers",
+      "summary": "Answer requests with controllers, return models, check values, handle errors, decide who may call each route, and read settings.",
       "topics": [
         "controllers",
         "models",
@@ -88,13 +62,19 @@
         "error-handlers",
         "route-access",
         "application-configuration",
-        "calling-the-server",
+        "calling-the-server"
+      ]
+    },
+    {
+      "title": "Data",
+      "summary": "Read and write the server's data.",
+      "topics": [
         "server-data"
       ]
     },
     {
-      "title": "Real-time",
-      "summary": "Send messages while a page is open: streams, sockets and topics.",
+      "title": "Real time",
+      "summary": "Send messages while a client stays connected: streams, sockets and topics.",
       "topics": [
         "streams",
         "sockets",
@@ -103,34 +83,27 @@
     },
     {
       "title": "Languages",
-      "summary": "Choose the language of each service and controller.",
+      "summary": "Write each controller in one of the 15 controller languages.",
       "topics": [
-        "service-languages",
-        "yon-languages",
-        "native-services"
-      ]
-    },
-    {
-      "title": "Apps on devices",
-      "summary": "Build the same pages as a desktop or mobile app.",
-      "topics": [
-        "devices",
-        "native-hosts",
-        "platform-apis",
-        "window-controls",
-        "native-menus"
+        "yon-languages"
       ]
     },
     {
       "title": "Going further",
-      "summary": "Topics for later: injection, behavior annotations, middleware, other languages, modules, security, cohesive services, utilities, delegates, the design rules and simpler forms.",
+      "summary": "Middleware, relays and gateways, isolation, injection, behavior annotations, modules and lifecycle.",
       "topics": [
-        "dependency-injection",
-        "behavior-annotations",
         "middleware",
         "relays-and-gateways",
-        "modules-and-lifecycle",
         "isolation-and-security",
+        "dependency-injection",
+        "behavior-annotations",
+        "modules-and-lifecycle"
+      ]
+    },
+    {
+      "title": "Design rules",
+      "summary": "The design rules every YCKR tool follows, shared with KWYCKR.",
+      "topics": [
         "cohesive-services",
         "utilities",
         "delegates",
@@ -145,24 +118,23 @@
     },
     {
       "title": "Operations",
-      "summary": "Test, build, deploy and follow requests in the logs.",
+      "summary": "Test units, build and deploy, and follow requests in the logs.",
       "topics": [
         "test-units",
         "build-and-deploy",
-        "webassembly-compilers",
         "request-ids"
       ]
     },
     {
       "title": "Cookbook",
-      "summary": "Examples for real applications that use KWYCKR (the frontend) and KYCKR (the backend) together.",
+      "summary": "Recipes for real applications. The whole-app recipes, with pages, are on the KWYCKR site.",
       "topics": [
         "cookbook"
       ]
     },
     {
       "title": "Reference",
-      "summary": "Look up an annotation, a routing name, an error code or a word.",
+      "summary": "Look up an annotation, a backend route name, a KY error code or a word.",
       "topics": [
         "annotations",
         "routing-annotations",
@@ -173,14 +145,28 @@
   ],
   "redirects": {
     "introduction": "install",
-    "routing": "pages",
+    "routing": "controllers",
     "yon": "controllers",
-    "companions": "services",
-    "polyglot": "service-languages",
-    "native-rendering": "native-hosts",
-    "storage": "browser-storage",
+    "companions": "controllers",
+    "polyglot": "yon-languages",
+    "native-rendering": "controllers",
+    "storage": "server-data",
     "strict-annotation-layout": "project-folders",
-    "operations": "build-and-deploy"
+    "operations": "build-and-deploy",
+    "pages": "install",
+    "templates": "install",
+    "services": "install",
+    "browser-storage": "install",
+    "application-events": "install",
+    "web-components": "install",
+    "service-languages": "install",
+    "native-services": "install",
+    "devices": "install",
+    "native-hosts": "install",
+    "platform-apis": "install",
+    "window-controls": "install",
+    "native-menus": "install",
+    "webassembly-compilers": "install"
   },
   "topics": {
     "install": {
@@ -206,50 +192,6 @@
       "summary": "`yckr --kw --k preview` runs your app while you work, and it builds the app again when you save a file. `yckr --kw bundle` builds the files that you publish. `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` serves those files.",
       "before": [
         "first-app"
-      ]
-    },
-    "pages": {
-      "title": "Pages and URLs",
-      "summary": "Each folder under `client/pages` is one part of a URL. The `tac.html` file in a folder is the page for that URL. A folder whose name starts with `_`, such as `_topic`, matches any value in that part of the URL.",
-      "before": [
-        "first-app"
-      ]
-    },
-    "templates": {
-      "title": "Templates",
-      "summary": "A template is the `tac.html` file of a page or a component. It is HTML with a few additions. Braces show values. `on:` attributes run a method when an event happens. The `loop`, `logic` and `switch` elements repeat or hide parts of the page. A component is a part of a page that you can use again.",
-      "before": [
-        "pages"
-      ]
-    },
-    "services": {
-      "title": "Services",
-      "summary": "A service is a class in `client/services` that holds the data and the actions of a view. The view names the service, and Tachyon creates it. For example, a view refers to `BasketService` as `basket` and shows `{basket.count}`. When a field changes, the page updates.",
-      "before": [
-        "templates"
-      ]
-    },
-    "browser-storage": {
-      "title": "Saving data in the browser",
-      "summary": "A service can keep data in the browser. A field marked `@LocalState` or `@SessionState` keeps its value after a reload. A browser Store keeps records, and a cache keeps answers so that the page does not ask for them again.",
-      "before": [
-        "services"
-      ]
-    },
-    "application-events": {
-      "title": "Events between services",
-      "summary": "An event is a message that one service publishes and other services receive. The publisher does not need to know who listens. This page also shows the start and stop methods of a service (lifecycle hooks), in the browser and on the server.",
-      "before": [
-        "services"
-      ]
-    },
-    "web-components": {
-      "title": "Components in other apps",
-      "summary": "A component can leave your Tac app. List it in `tac.elements`, and the build makes it a custom element: a standard HTML tag that a plain HTML page, React, Angular, Vue or another Tac app can use. Values go in as attributes or properties, events come out as DOM events, and the children of the tag show in its slots. Each element comes with TypeScript declarations, and a project can export elements without having a page.",
-      "before": [
-        "templates",
-        "services",
-        "application-events"
       ]
     },
     "controllers": {
@@ -299,7 +241,6 @@
       "title": "Calling the server from a page",
       "summary": "A page gets data from the server through a client class. Mark the class with `HTTPClient` and its methods with `GetRequest`, `PostRequest` and the other request annotations. A service gets the client with `Needs` and calls its methods. In JavaScript, TypeScript, Dart, C#, F#, Rust, Go, Kotlin, Swift, Java, Ruby, Python, Lua and C++, a client whose Setup gives it no adapter sends its request through the browser to the server of the page, without cookies. This browser transport refuses every other origin. A request to another host goes through a Setup adapter, and that host must be listed in `tac.outgoing.hosts`.",
       "before": [
-        "services",
         "controllers"
       ]
     },
@@ -329,17 +270,7 @@
     },
     "topics": {
       "title": "Topics",
-      "summary": "A topic is a model marked `Topic`. When one part of the app publishes a value of that model, Tachyon sends it to the listeners in the Yon languages that have topics and in open pages.",
-      "before": [
-        "application-events"
-      ]
-    },
-    "service-languages": {
-      "title": "Choosing a service language",
-      "summary": "You can write a Tac service in JavaScript, TypeScript, Rust, Go, C#, F#, Swift, Kotlin, Java, Dart or Ruby. Lua, Python and C++ work with limits. \"Which languages can I use?\" lists every language, what it can do, and the languages that Tachyon does not support. A service runs in the page on every target, also inside a native app. Some native hosts link Rust, Swift, Kotlin or C# services instead.",
-      "before": [
-        "services"
-      ]
+      "summary": "A topic is a model marked `Topic`. When one part of the app publishes a value of that model, Tachyon sends it to the listeners in the Yon languages that have topics and in open pages."
     },
     "yon-languages": {
       "title": "The Yon languages",
@@ -348,53 +279,10 @@
         "controllers"
       ]
     },
-    "native-services": {
-      "title": "Rust, Go and C# in the browser",
-      "summary": "A service written in Rust, Go, C#, F#, Swift, Kotlin, Java, Dart or Ruby can run in the browser as WebAssembly, a compiled format that browsers run. Lua and Python services run there too, on runtimes that Tachyon ships, and C++ services that Emscripten compiles, all with limits. In a desktop or mobile app, Swift, Kotlin, C# and Rust services can run as native code instead.",
-      "before": [
-        "service-languages"
-      ]
-    },
-    "devices": {
-      "title": "Targets",
-      "summary": "A target is the kind of app that you build: web, macos, windows, linux, ios or android. You write the pages once. The web target runs in a browser. The other targets put the same pages in a desktop or mobile app.",
-      "before": [
-        "preview-and-build"
-      ]
-    },
-    "native-hosts": {
-      "title": "Native hosts",
-      "summary": "A native host is the desktop or mobile app that Tachyon builds for a target. It shows your pages in the WebView, the browser view that is built into the operating system. So the app shows exactly what the browser shows.",
-      "before": [
-        "devices"
-      ]
-    },
-    "platform-apis": {
-      "title": "Platform APIs",
-      "summary": "A platform API is a feature of the device, such as the tray or the file system. In a native host, the page is the same as in the browser. A service that is compiled for the platform uses the platform API directly.",
-      "before": [
-        "native-hosts"
-      ]
-    },
-    "window-controls": {
-      "title": "Window controls",
-      "summary": "In a desktop or mobile app, `client/manifest.json` describes the window that the app opens. It lists the window controls that a page may ask for; by default, a page may ask for none. On macOS, it can also let the page reach the top edge of the window, with an integrated title bar.",
-      "before": [
-        "native-hosts"
-      ]
-    },
-    "native-menus": {
-      "title": "Native menus",
-      "summary": "A macOS, Linux or Windows app that Tachyon builds has a menu bar. `tac.application.menus` in `client/manifest.json` adds your own items to the File, View and Help menus, and `tac.application.tray` adds an icon with its own menu to the system tray. An item opens a page of the app, or it runs a menu action: a method of a service that lives as long as the app.",
-      "before": [
-        "window-controls"
-      ]
-    },
     "dependency-injection": {
       "title": "Dependency injection",
       "summary": "Dependency injection means that Tachyon creates the objects that a class needs and puts them into its fields. Mark a field with `Needs`, or mark the class with `NeedsAll`. `Lifetime` says how long one object lives.",
       "before": [
-        "services",
         "controllers"
       ]
     },
@@ -439,7 +327,6 @@
       "title": "Cohesive services",
       "summary": "A public method of a service or a controller only coordinates. Each private method holds at most one decision or one loop. The build checks this with KY1314.",
       "before": [
-        "services",
         "controllers"
       ]
     },
@@ -520,13 +407,6 @@
       "summary": "`yckr --kw bundle` builds the files that you publish, and `yckr --k serve --production --key-file <file>` and `yckr --kw start --backend <url> --key-file <file>` serves them. This page shows the options for a release.",
       "before": [
         "preview-and-build"
-      ]
-    },
-    "webassembly-compilers": {
-      "title": "WebAssembly compilers per language",
-      "summary": "A release build compiles each WebAssembly service language with the compiler and settings that give the smallest download. This page shows which compiler each language uses, why, and what it costs.",
-      "before": [
-        "build-and-deploy"
       ]
     },
     "request-ids": {
