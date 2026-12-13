@@ -119,6 +119,7 @@ impl DevServer {
     const SERVER_NAME: &'static str = "backend server";
     const LOOPBACK: [u8; 4] = [127, 0, 0, 1];
     const EPHEMERAL_PORT: u16 = 0;
+    const NO_FLOOR: &'static str = "warm";
 
     pub async fn bind_backend(
         project: &Project,
@@ -136,7 +137,13 @@ impl DevServer {
         binding: BackendBinding,
     ) -> Result<Self, Failure> {
         let secret = Arc::new(BackendSecret::from_text(binding.secret));
-        let supervisor = Self::supervisor(project, binding.kind, binding.application).await?;
+        let supervisor = Self::supervisor_with_floor(
+            project,
+            binding.kind,
+            binding.application,
+            &binding.isolation_floor,
+        )
+        .await?;
         let mut server =
             Self::bind_with_supervisor_on(project, supervisor, Arc::clone(&secret), binding.port)
                 .await?;
@@ -152,8 +159,18 @@ impl DevServer {
         kind: ServerKind,
         application: crate::ApplicationConfig,
     ) -> Result<Arc<HandlerSupervisor>, Failure> {
+        Self::supervisor_with_floor(project, kind, application, Self::NO_FLOOR).await
+    }
+
+    async fn supervisor_with_floor(
+        project: &Project,
+        kind: ServerKind,
+        application: crate::ApplicationConfig,
+        floor: &str,
+    ) -> Result<Arc<HandlerSupervisor>, Failure> {
         let private = application.private_hosts().clone();
         let policy = crate::HandlerSupervisorOptions::from_application(application)?;
+        policy.isolation.check_floor(floor)?;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
         let hosts =
             yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);

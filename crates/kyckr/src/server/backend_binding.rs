@@ -8,4 +8,5 @@ pub struct BackendBinding {
     pub secret: String,
     pub port: u16,
     pub life: Arc<BackendLife>,
+    pub isolation_floor: String,
 }

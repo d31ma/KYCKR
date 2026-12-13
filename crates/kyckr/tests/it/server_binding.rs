@@ -53,6 +53,7 @@ impl BindingProject {
             secret: String::from(BackendServer::SECRET),
             port,
             life: Arc::new(BackendLife::new()),
+            isolation_floor: String::from("warm"),
         };
         DevServer::bind_backend_for(&self.project, binding).await
     }

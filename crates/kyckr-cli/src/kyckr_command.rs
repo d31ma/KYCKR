@@ -77,5 +77,13 @@ pub enum KyckrCommand {
             value_name = "NAME"
         )]
         profile: Vec<String>,
+        #[arg(
+            help = "The weakest handler isolation mode the operator allows; a project whose handlers.isolation.mode is weaker does not start",
+            long,
+            value_name = "MODE",
+            default_value = "warm",
+            value_parser = ["warm", "process", "firecracker"]
+        )]
+        isolation_floor: String,
     },
 }

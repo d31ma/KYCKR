@@ -251,3 +251,12 @@ bounds and the `KY2010` refusals did not change. The Firecracker driver now
 receives `KYCKR_ISOLATION=firecracker`. This reverses the rule above that no
 project file can select isolation: whoever can change `server/application.json`
 now chooses the mode. The text above is kept as it was decided.
+
+## Note (2026-12-13): the operator's isolation floor
+
+`kyckr serve --isolation-floor <warm|process|firecracker>` sets the weakest
+mode the operator allows (default `warm`, which allows every mode). The order
+is `warm` < `process` < `firecracker`. A project whose
+`handlers.isolation.mode` is weaker than the floor does not start: it fails
+with `KY2010`, and the message names both values. The floor is a flag, not an
+environment variable. The `yckr` launcher must still pass it through.

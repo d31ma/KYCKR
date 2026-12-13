@@ -35,6 +35,7 @@ impl YonIsolationPolicy {
     const MODES: [&'static str; 3] = ["warm", "process", "firecracker"];
 
     const DRIVER_SIGNAL: &str = "KYCKR_ISOLATION";
+    const FLOOR_FLAG: &str = "--isolation-floor";
 
     pub fn from_application(application: &ApplicationConfig) -> Result<Self, Failure> {
         let document = Self::document_of(application)?;
@@ -78,6 +79,49 @@ impl YonIsolationPolicy {
         serde_json::from_str(text).map_err(|_| {
             Self::configuration_failure("The handlers.isolation settings cannot be read.")
         })
+    }
+
+    pub fn check_floor(&self, floor: &str) -> Result<(), Failure> {
+        Self::check_known_floor(floor)?;
+        let mode = self.mode_name();
+        Self::refuse_below_floor(mode, floor)
+    }
+
+    fn check_known_floor(floor: &str) -> Result<(), Failure> {
+        if !Self::MODES.contains(&floor) {
+            return Err(Self::configuration_failure(format!(
+                "{} must be 'warm', 'process' or 'firecracker', not '{floor}'.",
+                Self::FLOOR_FLAG
+            )));
+        }
+        Ok(())
+    }
+
+    fn refuse_below_floor(mode: &str, floor: &str) -> Result<(), Failure> {
+        let ranks = [mode, floor].map(Self::rank_of);
+        if ranks[0] < ranks[1] {
+            return Err(Self::configuration_failure(format!(
+                "{} '{mode}' is weaker than the operator's {} '{floor}'.",
+                PropertyNames::MODE,
+                Self::FLOOR_FLAG
+            )));
+        }
+        Ok(())
+    }
+
+    fn rank_of(mode: &str) -> usize {
+        Self::MODES
+            .iter()
+            .position(|known| *known == mode)
+            .unwrap_or_default()
+    }
+
+    fn mode_name(&self) -> &'static str {
+        match self {
+            Self::Warm(_) => "warm",
+            Self::Process => "process",
+            Self::Firecracker(_) => "firecracker",
+        }
     }
 
     pub(crate) fn apply_backend_environment(&self, command: &mut tokio::process::Command) {
@@ -316,6 +360,42 @@ mod tests {
     fn a_project_without_isolation_settings_runs_warm() {
         let policy = from_application_file("{}").expect("default policy");
         assert_eq!(policy, YonIsolationPolicy::default());
+    }
+
+    #[test]
+    fn a_mode_at_or_above_the_floor_is_accepted() {
+        let warm = YonIsolationPolicy::default();
+        let process = YonIsolationPolicy::Process;
+        assert!(warm.check_floor("warm").is_ok());
+        assert!(process.check_floor("warm").is_ok());
+        assert!(process.check_floor("process").is_ok());
+    }
+
+    #[test]
+    fn a_mode_below_the_floor_names_both_values() {
+        let cases = [
+            (YonIsolationPolicy::default(), "process", "'warm'"),
+            (YonIsolationPolicy::default(), "firecracker", "'warm'"),
+            (YonIsolationPolicy::Process, "firecracker", "'process'"),
+        ];
+        for (policy, floor, mode) in cases {
+            let rendered = policy
+                .check_floor(floor)
+                .expect_err("weaker mode")
+                .to_string();
+            assert!(rendered.contains("KY2010"), "{rendered}");
+            assert!(rendered.contains(mode), "{rendered}");
+            assert!(rendered.contains(&format!("'{floor}'")), "{rendered}");
+        }
+    }
+
+    #[test]
+    fn an_unknown_floor_is_refused() {
+        let rendered = YonIsolationPolicy::Process
+            .check_floor("container")
+            .expect_err("unknown floor")
+            .to_string();
+        assert!(rendered.contains("KY2010"), "{rendered}");
     }
 
     #[test]

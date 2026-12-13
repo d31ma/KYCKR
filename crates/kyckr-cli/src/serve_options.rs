@@ -7,4 +7,5 @@ pub struct ServeOptions {
     pub key_file: Option<PathBuf>,
     pub control: Option<ControlTransport>,
     pub profiles: Vec<String>,
+    pub isolation_floor: String,
 }

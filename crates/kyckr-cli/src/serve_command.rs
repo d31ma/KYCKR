@@ -112,6 +112,7 @@ impl ServeCommand {
             secret: secret.text().to_owned(),
             port,
             life,
+            isolation_floor: options.isolation_floor.clone(),
         };
         DevServer::bind_backend_for(&project, binding).await
     }

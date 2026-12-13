@@ -737,7 +737,9 @@ machine contracts have their own, independent major versions.
   `YON_FIRECRACKER_*`. The old variables have no effect and have no alias.
   Defaults, bounds and the `KY2010` refusals are the same. The Firecracker
   driver receives `KYCKR_ISOLATION=firecracker`. Move each value into
-  `server/application.json` before you upgrade.
+  `server/application.json` before you upgrade. The operator sets the weakest
+  mode allowed with `kyckr serve --isolation-floor <warm|process|firecracker>`
+  (default `warm`); a weaker project mode stops the server with `KY2010`.
 
 - **The private handler channel uses `KYCKR_*` names** (KY-SET1). kyckr now
   passes `KYCKR_RESOURCE_ENDPOINT`, `KYCKR_RESOURCE_TOKEN`,
