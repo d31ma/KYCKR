@@ -737,7 +737,7 @@ successful cross-build is `buildable`. It is not `native-tested` or
 | `yckr doctor [project]` | Report the toolchains the project needs; `--install` offers to install each missing tool that Tachyon can install |
 | `yckr --kw migrate check\|fix [project]` | Find what a project must change for this release; `fix` prints the automatic fixes and the manual steps, and `fix --write` applies the fixes (see [Migration](#migration-from-the-released-implementation)) |
 
-`yckr --kw cache` manages the installation and runtime cache that `TAC_CACHE_DIR`
+`yckr --kw cache` manages the installation and runtime cache that `KYCKR_CACHE_DIR`
 selects, including the shared copies of compiled Kotlin, Rust, Dart, Go and
 Groovy handlers in `runtime/handlers-v1` (ADR 0037 amendment). It does
 **not** inspect or clear a project's compiled handler cache at
@@ -864,13 +864,13 @@ These variables change how `kwyckr` and `kyckr` build and run a project.
 | `TAC_BUILD_JOBS` | How many WebAssembly toolchains run at once. Default a third of the CPU cores, from 1 to 4. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `kyckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_ALLOW_UNTESTED` | `1` lets `yckr --kw preview` start while a public method has no test. |
-| `TAC_CACHE_DIR` | The installation and runtime cache that `yckr --kw cache` manages. |
+| `KYCKR_CACHE_DIR` | The installation and runtime cache that `yckr --kw cache` manages. |
 | `TAC_DIST_PATH` | The output root instead of `dist/`. |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
 | `TAC_SWIFT_WASM_SDK` | The folder of the Swift SDK for WebAssembly, for Swift services on the web. |
 | `TAC_SWIFT_WASM_COMPILER` | The `swiftc` for Swift services on the web. Default `swiftc`. |
-| `TAC_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
-| `TAC_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
+| `KYCKR_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
+| `KYCKR_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
 
 These settings moved to `server/application.json`. The old variables
 `TAC_HANDLER_LOG_LEVEL`, `YON_EGRESS_ENFORCEMENT`, `YON_JAVASCRIPT_RUNTIME`,

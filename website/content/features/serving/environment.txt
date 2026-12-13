@@ -11,7 +11,7 @@ Serving a built bundle
   runtimes.javascript          JavaScript runtime in application.json (node)
   runtimes.python              Python runtime in application.json (python3; python on Windows)
   runtimes.ruby                Ruby runtime in application.json (ruby, 3.3 or newer)
-  TAC_CACHE_DIR                standalone runtime cache location
+  KYCKR_CACHE_DIR                standalone runtime cache location
 
 CLI host/port > profile > base file > command defaults.
 No parent application-setting or secret overrides.

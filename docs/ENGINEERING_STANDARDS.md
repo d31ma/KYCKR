@@ -221,7 +221,7 @@ Compiled and staged Yon artifacts live in the project-local
 - Pruning keeps the cache at no more than 256 entries and 512 MiB. The count
   includes nested entries.
 - A Kotlin, Rust, Dart, Go, Groovy or C++ artifact is also copied to
-  `runtime/handlers-v1` in the cache that `TAC_CACHE_DIR` selects, under the
+  `runtime/handlers-v1` in the cache that `KYCKR_CACHE_DIR` selects, under the
   same digest name. When the project cache has no valid artifact, Tachyon
   restores a regular, non-empty shared copy instead of compiling again. It
   never follows a symbolic link there. The shared folder keeps the newest 512
@@ -258,7 +258,7 @@ running. For manual recovery:
    any incident evidence you need.
 
 `yckr --kw cache status` and `yckr --kw cache clean` work on the installation/runtime cache
-that `TAC_CACHE_DIR` selects. `yckr --kw cache clean` removes the shared handler
+that `KYCKR_CACHE_DIR` selects. `yckr --kw cache clean` removes the shared handler
 copies in `runtime/handlers-v1`. Neither command inspects, repairs, or removes
 the project-local `.tachyon/handlers` cache.
 

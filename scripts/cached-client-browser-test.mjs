@@ -12,11 +12,11 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 export class CachedClientGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  static binary = process.env.KYCKR_BIN ?? CargoArtifacts.path('release/kyckr')
   static browsers = (process.env.TAC_CACHED_CLIENT_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static launchers = { chromium, firefox, webkit }
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
-  static withJava = Boolean(process.env.TAC_TEAVM_HOME) && existsSync(process.env.TAC_TEAVM_HOME)
+  static withJava = Boolean(process.env.KYCKR_TEAVM_HOME) && existsSync(process.env.KYCKR_TEAVM_HOME)
   static languages = process.env.TAC_CACHED_CLIENT_LANGUAGES?.split(',') ?? ['js', 'ts', 'go', 'kt', 'dart', 'swift', 'fs', 'rs', 'cs', 'rb', ...(CachedClientGate.withJava ? ['java'] : [])]
   static settleTimeout = 10_000
   static settleStep = 50
@@ -556,7 +556,7 @@ class JavaStampService {
   }
 
   static async main() {
-    if (process.env.TAC_BROWSER_REQUIRE_TOOLCHAINS && !CachedClientGate.withJava) throw new Error('TAC_BROWSER_REQUIRE_TOOLCHAINS is set, but TAC_TEAVM_HOME does not name the TeaVM jars for Java')
+    if (process.env.TAC_BROWSER_REQUIRE_TOOLCHAINS && !CachedClientGate.withJava) throw new Error('TAC_BROWSER_REQUIRE_TOOLCHAINS is set, but KYCKR_TEAVM_HOME does not name the TeaVM jars for Java')
     const project = mkdtempSync(path.join(tmpdir(), 'tachyon-cached-client-'))
     const server = createServer(CachedClientGate.handler(project))
     try {

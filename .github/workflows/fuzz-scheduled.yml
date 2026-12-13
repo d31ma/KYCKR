@@ -60,10 +60,10 @@ jobs:
       - name: Fuzz the target under AddressSanitizer
         env:
           FUZZ_SECONDS: ${{ inputs.seconds || '1800' }}
-          TAC_FUZZ_TARGET: ${{ matrix.target }}
+          KYCKR_FUZZ_TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
-          cargo +nightly-2026-07-20 fuzz run "${TAC_FUZZ_TARGET}" -- \
+          cargo +nightly-2026-07-20 fuzz run "${KYCKR_FUZZ_TARGET}" -- \
             -max_total_time="${FUZZ_SECONDS}" -rss_limit_mb=2048 -timeout=10
 
       - name: Publish any crashing input

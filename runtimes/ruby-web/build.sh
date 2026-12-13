@@ -62,11 +62,11 @@ unpack_sources() {
 
 build_library() {
   local work_folder="$1"
-  local jobs="${TAC_RUBY_BUILD_JOBS:-2}"
+  local jobs="${KYCKR_RUBY_BUILD_JOBS:-2}"
   local configuration="$(runtime_folder)/build-config.rb"
   (
     cd "$work_folder/mruby"
-    TAC_RUBY_BUILD_DIR="$work_folder/build" nice -n 10 ruby ./minirake -j"$jobs" \
+    KYCKR_RUBY_BUILD_DIR="$work_folder/build" nice -n 10 ruby ./minirake -j"$jobs" \
       MRUBY_CONFIG="$configuration" all
   )
 }

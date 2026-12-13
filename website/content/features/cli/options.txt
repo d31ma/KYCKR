@@ -123,7 +123,7 @@ Environment variables
   TAC_JAVASCRIPT_RUNTIME           the program that runs JavaScript and TypeScript
                                    test units (default: node, then bun, then deno)
   TAC_ALLOW_UNTESTED=1             yckr --kw preview skips the coverage check once
-  TAC_CACHE_DIR                    the Tachyon cache folder
+  KYCKR_CACHE_DIR                    the Tachyon cache folder
 
 Nothing here selects a rendering mode: --render-mode and TAC_RENDER_MODE
 are rejected.

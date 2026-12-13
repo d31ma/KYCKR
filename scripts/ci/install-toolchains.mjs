@@ -186,7 +186,7 @@ class LanguageToolchains {
     const into = join(directory, 'teavm');
     mkdirSync(into, { recursive: true });
     for (const [artifact, jar, sha256] of jars) LanguageToolchains.download(`${url}/${artifact}/${version}/${jar}`, join(into, jar), sha256);
-    LanguageToolchains.setEnvironment('TAC_TEAVM_HOME', into);
+    LanguageToolchains.setEnvironment('KYCKR_TEAVM_HOME', into);
   }
 
   /** @param {string} directory */
@@ -196,7 +196,7 @@ class LanguageToolchains {
     mkdirSync(into, { recursive: true });
     const file = join(into, url.split('/').pop() ?? 'kotlin-stdlib-wasm-js.klib');
     LanguageToolchains.download(url, file, sha256);
-    LanguageToolchains.setEnvironment('TAC_KOTLIN_WASM_STDLIB', file);
+    LanguageToolchains.setEnvironment('KYCKR_KOTLIN_WASM_STDLIB', file);
   }
 
   static cacheRoot() {
@@ -206,7 +206,7 @@ class LanguageToolchains {
       win32: () => join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Tachyon', 'Cache'),
       linux: () => join(process.env.XDG_CACHE_HOME || join(home, '.cache'), 'tachyon'),
     };
-    return process.env.TAC_CACHE_DIR || (roots[process.platform] ?? roots.linux)();
+    return process.env.KYCKR_CACHE_DIR || (roots[process.platform] ?? roots.linux)();
   }
 
   /** @param {string} directory */

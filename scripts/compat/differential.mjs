@@ -14,13 +14,13 @@ import { fileURLToPath } from 'node:url';
 class Compatibility {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static corpus = path.join(Compatibility.repo, 'corpus');
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty');
-  static legacyBinary = process.env.TAC_LEGACY_BIN;
+  static binary = process.env.KYCKR_BIN ?? CargoArtifacts.path('debug/kyckr');
+  static legacyBinary = process.env.KYCKR_LEGACY_BIN;
 }
 
 if (!Compatibility.legacyBinary) {
   throw new Error(
-    'TAC_LEGACY_BIN must name an immutable released ty executable; the in-tree legacy source is not a compatibility oracle.',
+    'KYCKR_LEGACY_BIN must name an immutable released ty executable; the in-tree legacy source is not a compatibility oracle.',
   );
 }
 

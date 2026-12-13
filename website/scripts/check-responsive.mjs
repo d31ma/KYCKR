@@ -42,7 +42,7 @@ class Sweep {
 
   /** @returns {import('playwright').BrowserType} */
   static browser() {
-    const dependencies = process.env.TAC_BROWSER_DEPENDENCIES
+    const dependencies = process.env.KYCKR_BROWSER_DEPENDENCIES
     const load = createRequire(import.meta.url)
     return load(dependencies ? path.resolve(dependencies, 'playwright') : 'playwright').chromium
   }

@@ -39,7 +39,7 @@ class Limits {
 class Settings {
   static repo = fileURLToPath(new URL('../..', import.meta.url))
   static binary = findCheckedBinary(Settings.repo)
-  static bun = process.env.TAC_BUN ?? 'bun'
+  static bun = process.env.KYCKR_BUN ?? 'bun'
   static {
     prepareToolEnvironment(Settings.repo)
   }
@@ -53,10 +53,10 @@ class Settings {
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
   static requireToolchains = process.env.TAC_SNIPPETS_REQUIRE_TOOLCHAINS === '1'
-  static recordRuns = process.env.TAC_SNIPPETS_RECORD === '1'
+  static recordRuns = process.env.KYCKR_SNIPPETS_RECORD === '1'
   static recordedRuns = RecordedRuns.forSite(RecordedRuns.scratchFolder(Settings.scratchRoot))
   static identityToken = 'ada-token'
-  static loadFailureLimit = Number(process.env.TAC_SNIPPETS_READINESS_BUDGET ?? 2)
+  static loadFailureLimit = Number(process.env.KYCKR_SNIPPETS_READINESS_BUDGET ?? 2)
 }
 
 class SiteData {
@@ -161,10 +161,10 @@ function findBuiltBinary(repo) {
 
 /** @param {string} repo */
 function findCheckedBinary(repo) {
-  const selected = process.env.TAC_BIN ?? findBuiltBinary(repo)
-  assert.ok(selected, 'Build this checkout first or set TAC_BIN to its binary; installed/PATH ty binaries are never selected')
+  const selected = process.env.KYCKR_BIN ?? findBuiltBinary(repo)
+  assert.ok(selected, 'Build this checkout first or set KYCKR_BIN to its binary; installed/PATH ty binaries are never selected')
   const binary = path.resolve(selected)
-  assert.ok(existsSync(binary), `TAC_BIN does not exist: ${binary}`)
+  assert.ok(existsSync(binary), `KYCKR_BIN does not exist: ${binary}`)
   return binary
 }
 
@@ -200,7 +200,7 @@ function isSelectedLanguage(name) {
 }
 
 function chooseScratchRoot() {
-  return process.env.TAC_SNIPPETS_SCRATCH || path.join(tmpdir(), 'tachyon-snippets')
+  return process.env.KYCKR_SNIPPETS_SCRATCH || path.join(tmpdir(), 'tachyon-snippets')
 }
 
 /** @param {string} scratchRoot */
@@ -223,7 +223,7 @@ function prepareScratchRoot() {
 }
 
 function chooseConcurrency() {
-  const configured = Number(process.env.TAC_SNIPPETS_CONCURRENCY)
+  const configured = Number(process.env.KYCKR_SNIPPETS_CONCURRENCY)
   if (Number.isFinite(configured) && configured >= 1) return Math.floor(configured)
   const idleCores = cpus().length - loadavg()[0]
   return Math.min(4, Math.max(1, Math.floor(idleCores / 2)))
@@ -1548,8 +1548,8 @@ function hasWebTarget(extension) {
 /** @param {string} extension */
 async function findWebTarget(extension) {
   if (extension === '.swift') return Boolean(process.env.TAC_SWIFT_WASM_SDK) && await isToolAvailable(process.env.TAC_SWIFT_WASM_COMPILER ?? 'swiftc')
-  if (extension === '.kt') return Boolean(process.env.TAC_KOTLIN_WASM_STDLIB) && await isToolAvailable('kotlinc-js')
-  if (extension === '.java') return Boolean(process.env.TAC_TEAVM_HOME) && await isToolAvailable('javac')
+  if (extension === '.kt') return Boolean(process.env.KYCKR_KOTLIN_WASM_STDLIB) && await isToolAvailable('kotlinc-js')
+  if (extension === '.java') return Boolean(process.env.KYCKR_TEAVM_HOME) && await isToolAvailable('javac')
   if (extension === '.rs') {
     const targets = await runCommand('rustup', ['target', 'list', '--installed'])
     return targets.split('\n').includes('wasm32-unknown-unknown')

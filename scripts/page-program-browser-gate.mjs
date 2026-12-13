@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url'
 
 class PageProgramGate {
   static fixtures = fileURLToPath(new URL('./page-program/', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  static binary = process.env.KYCKR_BIN ?? CargoArtifacts.path('release/kyckr')
   static engines = ['chromium', 'firefox', 'webkit']
-  static browsers = (process.env.TAC_PAGE_PROGRAM_BROWSERS ?? PageProgramGate.engines.join(',')).split(',')
+  static browsers = (process.env.KYCKR_PAGE_PROGRAM_BROWSERS ?? PageProgramGate.engines.join(',')).split(',')
   static programs = ['shared', 'separate']
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static manifest = { tac: { duplication: { check: false } } }
@@ -25,7 +25,7 @@ class PageProgramGate {
   static remembered = 'hello'
 
   static languages() {
-    const chosen = process.env.TAC_PAGE_PROGRAM_LANGUAGES?.split(',')
+    const chosen = process.env.KYCKR_PAGE_PROGRAM_LANGUAGES?.split(',')
     const present = readdirSync(PageProgramGate.fixtures).filter((name) => existsSync(path.join(PageProgramGate.fixtures, name, 'expected.json')))
     const unknown = (chosen ?? []).filter((name) => !present.includes(name))
     if (unknown.length) throw new Error(`no page program fixture for ${unknown.join(', ')}; the fixtures are ${present.join(', ')}`)
@@ -179,7 +179,7 @@ class PageProgramGate {
     const launchers = await import('playwright')
     const results = []
     for (const language of PageProgramGate.languages()) results.push(await PageProgramGate.language(language, launchers))
-    const receipt = process.env.TAC_PAGE_PROGRAM_RECEIPT
+    const receipt = process.env.KYCKR_PAGE_PROGRAM_RECEIPT
     if (receipt) {
       mkdirSync(path.dirname(path.resolve(receipt)), { recursive: true })
       writeFileSync(receipt, `${JSON.stringify({ browsers: PageProgramGate.browsers, results }, null, 2)}\n`)

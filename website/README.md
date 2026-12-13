@@ -58,7 +58,7 @@ relative dependency imports. Empty controller-owned Yon markers contain no impor
 | `bun run styles` | Refreshes each component's generated Tailwind region. Run it after you change a template. |
 | `bun run styles:check` | Checks generated component regions and shared variable registrations without writing files. |
 | `bun run check:responsive` | Checks the layout at many screen widths. |
-| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `yckr --kw bundle website --out-dir <dir>`. Set these environment variables first: `TAC_BIN` (the `ty` that made the build), `TAC_WEBSITE_OUTPUT` (the build folder), `TAC_WEBSITE_SOURCE_COMMIT` (the commit you built), `TAC_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `TAC_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). |
+| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `yckr --kw bundle website --out-dir <dir>`. Set these environment variables first: `KYCKR_BIN` (the `ty` that made the build), `KYCKR_WEBSITE_OUTPUT` (the build folder), `KYCKR_WEBSITE_SOURCE_COMMIT` (the commit you built), `KYCKR_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `KYCKR_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). |
 
 `verify:snippets` runs before the site is published. An example that does not
 build is worse than no example.
@@ -70,12 +70,12 @@ example's files, the `ty` binary, the lock files, the verifier scripts, the
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
 is never remembered. The cache lives in `.step-cache` inside the staging
-folder (`TAC_SNIPPETS_SCRATCH`, or `tachyon-snippets` in the system temporary
+folder (`KYCKR_SNIPPETS_SCRATCH`, or `tachyon-snippets` in the system temporary
 folder), never in the repository.
 Nothing prunes that folder, and a full run adds gigabytes to it. Delete the
 folder after a large run.
 
-The examples use the same Tachyon cache as `ty` itself: `TAC_CACHE_DIR`, or
+The examples use the same Tachyon cache as `ty` itself: `KYCKR_CACHE_DIR`, or
 the platform's default cache folder that `yckr doctor` shows. A runtime that a
 setup step installed there, such as Pyodide, is the one the examples use.
 
@@ -138,8 +138,8 @@ output in this build". The site has no API server: every page, also on
 The recordings are refreshed and committed at each release. They live in
 `runs/`, at each controller's path under `content/`:
 
-1. `TAC_SNIPPETS_RECORD=1 bun run verify:snippets` records each controller
-   that passes to `.runs/` in the staging folder (`TAC_SNIPPETS_SCRATCH`, or
+1. `KYCKR_SNIPPETS_RECORD=1 bun run verify:snippets` records each controller
+   that passes to `.runs/` in the staging folder (`KYCKR_SNIPPETS_SCRATCH`, or
    `tachyon-snippets` in the system temporary folder), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
    run used. The release gates run this on the release commit, with every
@@ -205,7 +205,7 @@ their component. The site loads no shared utility stylesheet and no script that
 makes styles.
 
 If this machine keeps dependencies outside the source folder, set
-`TAC_WEBSITE_DEPENDENCIES` to the website's `node_modules` folder when you
+`KYCKR_WEBSITE_DEPENDENCIES` to the website's `node_modules` folder when you
 run the generator. You do not need a dependency link inside the synced source.
 
 The theme is dark until the visitor picks another one. `site.css` gives the

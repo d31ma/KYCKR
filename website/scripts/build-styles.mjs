@@ -46,7 +46,7 @@ export class StyleBuild {
 
   /** @returns {string} */
   static _dependencyLocation() {
-    if (process.env.TAC_WEBSITE_DEPENDENCIES) return resolve(process.env.TAC_WEBSITE_DEPENDENCIES, '../package.json')
+    if (process.env.KYCKR_WEBSITE_DEPENDENCIES) return resolve(process.env.KYCKR_WEBSITE_DEPENDENCIES, '../package.json')
     return fileURLToPath(import.meta.url)
   }
 

@@ -2,14 +2,14 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TY="${TAC_BIN:-${CARGO_TARGET_DIR:-${REPO}/target}/release/ty}"
+TY="${KYCKR_BIN:-${CARGO_TARGET_DIR:-${REPO}/target}/release/kyckr}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/ty-verify-XXXXXX")"
 
 PAGE='<test-view />'
 VIEW='<main aria-label="T"><h1>T</h1></main>'
 SERVICE="@Service()\nexport default class TestViewService { count = 0 }"
 NAMED_VIEW='<main aria-label="T"><output>{testView.count}</output></main>'
-YON_CONTROLLER='@RequestRoute("/products")\n@Public\n@NeedsAll()\nclass ProductsController {\nproductsService;\n@GetRoute\nget() { return this.productsService.all(); }\n}'
+SERVER_CONTROLLER='@RequestRoute("/products")\n@Public\n@NeedsAll()\nclass ProductsController {\nproductsService;\n@GetRoute\nget() { return this.productsService.all(); }\n}'
 
 PASS=0
 FAIL=0
@@ -456,56 +456,56 @@ EOF
 
 check_yon_roles() {
   check "shared server role folder behind a routed controller" "ok" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 EOF
 
   check "Yon role file beside its route" "KY1310" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/routes/products/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 EOF
 
   check "Yon controller outside its controllers folder" "KY1310" <<EOF
-server/ProductsController.js	${YON_CONTROLLER}
+server/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 EOF
 
   check "Yon autowired datasource, Redis and event publisher" "ok" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service\nclass ProductsService {\n@Needs\ndataSource;\n@Needs\nredisTemplate;\n@Needs\napplicationEventPublisher;\nasync all() { /** @type {Listed} */ const listed = { count: 1 }; this.applicationEventPublisher.publishEvent(listed); await this.redisTemplate.get('k'); return this.dataSource.query('SELECT 1', []); }\n}
 EOF
 
   check_message "retired Yon Resource marker fails closed" "KY1308" "Resource is retired (ADR 0038): write @Needs on a field named dataSource" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service\nclass ProductsService {\n@Resource({"name":"dataSource"})\ndataSource;\nall() { return []; }\n}
 EOF
 
   check "Yon typed listeners, condition, Order and Async" "ok" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/models/OrderPlaced.js	/**\n * @typedef {Object} OrderPlaced\n * @property {integer} total\n */\nexport {}
 server/models/Invoice.js	/**\n * @typedef {Object} Invoice\n * @property {integer} total\n */\nexport {}
 server/services/ProductsService.js	@Service()\n@NeedsAll()\nclass ProductsService {\napplicationEventPublisher;\n_seen = 0;\nall() { /** @type {OrderPlaced} */ const order = { total: 12 }; this.applicationEventPublisher.publishEvent(order, true); return this._seen; }\n/**\n * @param {OrderPlaced} order\n * @returns {Invoice}\n */\n@OnEvent({"condition":"value.total >= 10"})\n@Order(2)\nrecord(order) { this._seen = order.total; return { total: 0 }; }\n/** @param {Invoice} invoice */\n@OnEvent\ninvoiced(invoice) { this._seen = invoice.total; }\n/** @param {OrderPlaced} order */\n@OnEvent\n@InBackground()\nasync audit(order) { this._seen = order.total; }\n}
 EOF
 
   check "retired EventPublisher marker in a Yon service" "YC1308" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\n@EventPublisher({"event":"order.placed"})\nplace() { return 1 }\n}
 EOF
 
   check "Yon Gateway to a program under server/helpers" "ok" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return this.summarize() }\n@Gateway({"command":["python3","server/helpers/report.py"]})\nasync summarize() {}\n}
 server/helpers/report.py	print("[]")
 EOF
 
   check "Yon Gateway command file outside server/helpers" "KY1312" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return this.summarize() }\n@Gateway({"command":["python3","server/report.py"]})\nasync summarize() {}\n}
 server/report.py	print("[]")
 EOF
 
   check "authored file in reserved server/gateways" "KY1310" <<EOF
-server/controllers/ProductsController.js	${YON_CONTROLLER}
+server/controllers/ProductsController.js	${SERVER_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 server/gateways/manual/yon.js	export class Handler { static GET() { return {} } }
 EOF

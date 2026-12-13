@@ -91,8 +91,8 @@ describe('the toolchain fingerprint names every setting that changes a result', 
   test('framework settings count and run-only settings do not', () => {
     const settings = ToolchainFingerprint.settings({
       TAC_SWIFT_WASM_SDK: '/sdk',
-      TAC_SNIPPETS_CONCURRENCY: '4',
-      TAC_BIN: '/ty',
+      KYCKR_SNIPPETS_CONCURRENCY: '4',
+      KYCKR_BIN: '/ty',
       RUSTUP_TOOLCHAIN: '1.90',
       HOME: '/home',
     })

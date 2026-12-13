@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 class StorageGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty');
+  static binary = process.env.KYCKR_BIN ?? CargoArtifacts.path('release/kyckr');
   static host = 'tachyon.test';
   static hostRule = `--host-resolver-rules=MAP ${StorageGate.host} 127.0.0.1`;
   static browsers = (process.env.TAC_STORAGE_BROWSERS ?? 'chromium,firefox,webkit').split(',');
@@ -546,7 +546,7 @@ final class SwiftCounterService {
 }
 
 function javaWebAvailable() {
-  const home = process.env.TAC_TEAVM_HOME;
+  const home = process.env.KYCKR_TEAVM_HOME;
   return Boolean(home) && existsSync(home);
 }
 
@@ -655,7 +655,7 @@ function csharpWebAvailable() {
 }
 
 function kotlinWebAvailable() {
-  const library = process.env.TAC_KOTLIN_WASM_STDLIB;
+  const library = process.env.KYCKR_KOTLIN_WASM_STDLIB;
   if (!library || !existsSync(library)) return false;
   const probe = spawnSync('kotlinc-js', ['-version'], { encoding: 'utf8', timeout: 60_000, maxBuffer: 1024 * 1024 });
   return !probe.error && probe.status === 0;
@@ -1716,9 +1716,9 @@ async function main() {
     if (process.env.CI) fail('CI must provide .NET wasm-tools for the C# storage check');
     console.log('skipping the C# storage check: the .NET wasm-tools workload is not installed');
   }
-  if (!StorageGate.withKotlin) console.log('skipping the Kotlin storage check: kotlinc-js or TAC_KOTLIN_WASM_STDLIB is missing');
+  if (!StorageGate.withKotlin) console.log('skipping the Kotlin storage check: kotlinc-js or KYCKR_KOTLIN_WASM_STDLIB is missing');
   if (!StorageGate.withSwift) console.log('skipping the Swift stored-field check: TAC_SWIFT_WASM_SDK is not set');
-  if (!StorageGate.withJava) console.log('skipping the Java stored-field check: TAC_TEAVM_HOME is not set');
+  if (!StorageGate.withJava) console.log('skipping the Java stored-field check: KYCKR_TEAVM_HOME is not set');
   if (!StorageGate.withLua) console.log('skipping the Lua SessionState check: emcc is missing');
   if (!StorageGate.withCpp) console.log('skipping the C++ SessionState check: emcc is missing');
   const missing = [['Kotlin', StorageGate.withKotlin], ['Swift', StorageGate.withSwift], ['Java', StorageGate.withJava], ['Lua', StorageGate.withLua], ['C++', StorageGate.withCpp]].filter(([, present]) => !present).map(([name]) => name);

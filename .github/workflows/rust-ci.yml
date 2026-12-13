@@ -414,7 +414,6 @@ jobs:
     runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 90
     env:
-      TAC_TEST_TIME_SCALE: "20"
 
     steps:
       - name: Check out source

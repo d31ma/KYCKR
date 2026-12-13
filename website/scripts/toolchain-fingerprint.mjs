@@ -9,7 +9,7 @@ export class ToolchainFingerprint {
   static versionTimeoutMilliseconds = 30_000
   static versionOutputBytes = 1024 * 1024
   static unavailable = 'unavailable'
-  static ignoredSettings = new Set(['TAC_BIN', 'TAC_CACHE_DIR', 'TAC_SNIPPETS_CONCURRENCY', 'TAC_SNIPPETS_SCRATCH'])
+  static ignoredSettings = new Set(['KYCKR_BIN', 'KYCKR_CACHE_DIR', 'KYCKR_SNIPPETS_CONCURRENCY', 'KYCKR_SNIPPETS_SCRATCH'])
   static settingPrefixes = ['TAC_', 'YON_']
   static otherSettings = ['RUSTUP_TOOLCHAIN', 'JAVA_HOME', 'DOTNET_ROOT', 'GOROOT', 'EM_CONFIG']
   static inputFiles = [

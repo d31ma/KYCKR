@@ -12,7 +12,7 @@ import { DevLoopFixture } from './dev-loop-fixture.mjs'
 
 class MacOsDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = process.env.KYCKR_BIN ?? CargoArtifacts.path('debug/kyckr')
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-dev-loop-'))
   static probe = path.join(MacOsDevLoopTest.fixture, 'page-checks-macos-probe')
   static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(MacOsDevLoopTest.fixture, 'preview.log')

@@ -49,8 +49,8 @@ archives are for macOS on Apple silicon.
 ```sh
 bash runtimes/ruby-web/install-emscripten.sh /path/to/empty/emsdk
 source /path/to/empty/emsdk/emsdk_env.sh
-TAC_RUBY_BUILD_JOBS=2 bash runtimes/ruby-web/build.sh /path/to/build-one
-TAC_RUBY_BUILD_JOBS=2 bash runtimes/ruby-web/build.sh /path/to/build-two
+KYCKR_RUBY_BUILD_JOBS=2 bash runtimes/ruby-web/build.sh /path/to/build-one
+KYCKR_RUBY_BUILD_JOBS=2 bash runtimes/ruby-web/build.sh /path/to/build-two
 cmp /path/to/build-one/tachyon-ruby.wasm /path/to/build-two/tachyon-ruby.wasm
 node scripts/ruby-runtime-test.mjs /path/to/build-one/tachyon-ruby.wasm
 ```

@@ -4,7 +4,7 @@ ready     TypeScript services            node_modules/.bin/tsc                  
 ready     Rust services on the web       rustc --target wasm32-unknown-unknown  wasm32-unknown-unknown
 ready     C# services on the web         dotnet workload wasm-tools             wasm-tools
 ready     Go services on the web         go                                     go version go1.27.1 darwin/arm64
-ready     Kotlin services on the web     kotlinc-js + TAC_KOTLIN_WASM_STDLIB    info: kotlinc-js 2.1.10 (JRE 21.0.12.1+1-LTS)
+ready     Kotlin services on the web     kotlinc-js + KYCKR_KOTLIN_WASM_STDLIB    info: kotlinc-js 2.1.10 (JRE 21.0.12.1+1-LTS)
 ready     Java services on the web       javac                                  javac 21.0.12.1
 ready     Java services on the web       teavm                                  TeaVM 0.15.0 in ~/Library/Caches/Tachyon/teavm-0.15.0
 info      small Go services on the web   tinygo                                 not on PATH

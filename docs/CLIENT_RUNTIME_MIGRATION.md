@@ -487,14 +487,14 @@ rendered, and it owns the whole `<body>` until its first render (ADR 0137).
 ## Acceptance against the installed or published binary
 
 ```sh
-TAC_BIN=/absolute/path/to/ty node scripts/runtime-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/authored-node-browser-gate.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/dom-keep-browser-gate.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/service-worker-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/storage-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/native/companion-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/website-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty bash scripts/compat/verify-ledger.sh
+KYCKR_BIN=/absolute/path/to/ty node scripts/runtime-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/ty node scripts/authored-node-browser-gate.mjs
+KYCKR_BIN=/absolute/path/to/ty node scripts/dom-keep-browser-gate.mjs
+KYCKR_BIN=/absolute/path/to/ty node scripts/service-worker-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/ty node scripts/storage-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/ty node scripts/native/companion-test.mjs
+KYCKR_BIN=/absolute/path/to/ty node scripts/website-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/ty bash scripts/compat/verify-ledger.sh
 ```
 
 Requirements of the gates:

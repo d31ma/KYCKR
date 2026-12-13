@@ -516,7 +516,7 @@ Which drivers a build has:
   `storage-sqlserver`, a Linux build needs no OpenSSL headers and does not
   load `libssl`.
 - `scripts/test-managed-storage.mjs` builds with `storage-all`. A binary
-  passed through `TAC_STORAGE_TEST_BINARY` or `KYCKR_BIN` must be built with
+  passed through `KYCKR_STORAGE_TEST_BINARY` or `KYCKR_BIN` must be built with
   it too.
 
 Redis client:
@@ -561,7 +561,7 @@ SQL Server:
   The same day it passed from Windows on ARM64 over SChannel, against that
   container served on the Mac's LAN address.
 - `node scripts/test-managed-storage.mjs --serve --drivers=sqlserver` with
-  `TAC_STORAGE_PUBLISH_ADDRESS=<LAN address>` serves the container to
+  `KYCKR_STORAGE_PUBLISH_ADDRESS=<LAN address>` serves the container to
   another machine, which runs
   `node scripts/test-managed-storage.mjs --remote=<tachyon-storage-fixtures.json>`.
   This is how a host without Docker or without an SQL Server image (Windows

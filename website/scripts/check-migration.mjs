@@ -24,11 +24,11 @@ class WebsiteMigrationAcceptance {
 
   /** @returns {Promise<void>} */
   static async run() {
-    const binary = path.resolve(WebsiteMigrationAcceptance.#required('TAC_BIN'))
-    const output = path.resolve(WebsiteMigrationAcceptance.#required('TAC_WEBSITE_OUTPUT'))
-    const receiptPath = path.resolve(WebsiteMigrationAcceptance.#required('TAC_WEBSITE_ACCEPTANCE_RECEIPT'))
+    const binary = path.resolve(WebsiteMigrationAcceptance.#required('KYCKR_BIN'))
+    const output = path.resolve(WebsiteMigrationAcceptance.#required('KYCKR_WEBSITE_OUTPUT'))
+    const receiptPath = path.resolve(WebsiteMigrationAcceptance.#required('KYCKR_WEBSITE_ACCEPTANCE_RECEIPT'))
     assert.ok(!receiptPath.startsWith(WebsiteMigrationAcceptance.#website + path.sep), 'Retain acceptance receipts outside synced website source')
-    const sourceCommit = WebsiteMigrationAcceptance.#required('TAC_WEBSITE_SOURCE_COMMIT')
+    const sourceCommit = WebsiteMigrationAcceptance.#required('KYCKR_WEBSITE_SOURCE_COMMIT')
     assert.match(sourceCommit, /^[0-9a-f]{40}$/)
     const manifest = /** @type {WebsiteManifest} */ (JSON.parse(await readFile(path.join(WebsiteMigrationAcceptance.#website, 'client/manifest.json'), 'utf8')))
     assert.equal(manifest.tac.budgets.script, WebsiteMigrationAcceptance.#scriptBudget)
@@ -123,7 +123,7 @@ class WebsiteMigrationAcceptance {
 
   /** @param {string} origin @param {AcceptanceReceipt} receipt @returns {Promise<void>} */
   static async #browser(origin, receipt) {
-    const dependencies = path.resolve(WebsiteMigrationAcceptance.#required('TAC_BROWSER_DEPENDENCIES'))
+    const dependencies = path.resolve(WebsiteMigrationAcceptance.#required('KYCKR_BROWSER_DEPENDENCIES'))
     const load = createRequire(import.meta.url)
     const { chromium } = /** @type {typeof import('playwright')} */ (load(path.join(dependencies, 'playwright')))
     const browser = await chromium.launch({ timeout: WebsiteMigrationAcceptance.#timeout })

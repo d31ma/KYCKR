@@ -25,7 +25,7 @@ class ManagedStorageTest {
   static sqlcmd = '/opt/mssql-tools18/bin/sqlcmd'
   static sqlServerFolder = '/var/opt/mssql/tachyon'
   static owned = []
-  static scratchRoot = resolve(process.env.TAC_STORAGE_TEST_ROOT || tmpdir())
+  static scratchRoot = resolve(process.env.KYCKR_STORAGE_TEST_ROOT || tmpdir())
   static scratch = null
   static localProfile = join(ManagedStorageTest.root, 'application.test.local.json')
   static savedProfile = undefined
@@ -33,12 +33,12 @@ class ManagedStorageTest {
   static drivers = process.argv.find(argument => argument.startsWith('--drivers='))?.slice('--drivers='.length).split(',').filter(Boolean) ?? []
   static serving = process.argv.includes('--serve')
   static remote = process.argv.find(argument => argument.startsWith('--remote='))?.slice('--remote='.length)
-  static publishAddress = process.env.TAC_STORAGE_PUBLISH_ADDRESS || '127.0.0.1'
-  static serveFolder = process.env.TAC_STORAGE_SERVE_DIR
-  static serveMinutes = Number(process.env.TAC_STORAGE_SERVE_MINUTES || 60)
+  static publishAddress = process.env.KYCKR_STORAGE_PUBLISH_ADDRESS || '127.0.0.1'
+  static serveFolder = process.env.KYCKR_STORAGE_SERVE_DIR
+  static serveMinutes = Number(process.env.KYCKR_STORAGE_SERVE_MINUTES || 60)
   static redisServers = [
     { name: 'redis-server', program: 'redis-server', args: port => ['--port', String(port), '--bind', '127.0.0.1', '--save', '', '--appendonly', 'no'] },
-    { name: 'Garnet', program: process.env.TAC_GARNET_SERVER || 'garnet-server', args: port => ['--port', String(port), '--bind', '127.0.0.1'] },
+    { name: 'Garnet', program: process.env.KYCKR_GARNET_SERVER || 'garnet-server', args: port => ['--port', String(port), '--bind', '127.0.0.1'] },
   ]
 }
 
@@ -68,7 +68,7 @@ async function restoreTestProfile() {
 }
 
 async function buildTests() {
-  if (process.env.TAC_STORAGE_TEST_BINARY) return resolve(process.env.TAC_STORAGE_TEST_BINARY)
+  if (process.env.KYCKR_STORAGE_TEST_BINARY) return resolve(process.env.KYCKR_STORAGE_TEST_BINARY)
   console.log('Building the storage test executable once...')
   const output = command('cargo', ['test', '-p', 'kyckr-storage', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
