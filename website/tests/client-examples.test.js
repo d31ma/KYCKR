@@ -1,7 +1,6 @@
-import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
+import { SiteArtifacts } from '../../scripts/site-artifacts.mjs'
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
@@ -21,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 class Locations {
   static repository = fileURLToPath(new URL('../../', import.meta.url))
+  static website = fileURLToPath(new URL('../', import.meta.url))
   static dataRoot = new URL('../client/shared/data/', import.meta.url)
 }
 
@@ -53,15 +53,6 @@ function generatedPageFiles(classNames) {
 }
 
 /** @param {string} repository */
-function findBinary(repository) {
-  if (process.env.TAC_BIN !== undefined) return process.env.TAC_BIN
-  const executable = process.platform === 'win32' ? 'ty.exe' : 'ty'
-  const release = CargoArtifacts.path('release', executable)
-  if (existsSync(release)) return release
-  const debug = CargoArtifacts.path('debug', executable)
-  if (existsSync(debug)) return debug
-  return null
-}
 
 /**
  * @param {string} project
@@ -192,7 +183,7 @@ test('published browser service examples compile and use the documented runtime 
   const examples = collectExamples(docs, catalogue)
   expect(examples.length).toBeGreaterThan(10)
 
-  const binary = findBinary(Locations.repository)
+  const binary = SiteArtifacts.tool(Locations.website)
   const env = {
     ...process.env,
     RUSTUP_TOOLCHAIN: '1.97.1',
@@ -203,9 +194,7 @@ test('published browser service examples compile and use the documented runtime 
     for (const [index, example] of examples.entries()) {
       const project = join(root, `example-${index}`)
       await writeProject(project, example.files)
-      const command = binary ? [binary, 'build', project]
-        : ['cargo', 'run', '--locked', '--bin', 'ty', '--manifest-path', join(Locations.repository, 'Cargo.toml'), '--', 'build', project]
-      const built = spawnSync(command[0], command.slice(1), { encoding: 'utf8', timeout: 120000, env })
+      const built = spawnSync(binary, ['build', project], { encoding: 'utf8', timeout: 120000, env })
       expect(built.status, `${example.name}\n${built.stderr || built.stdout}`).toBe(0)
       for (const className of example.classes) {
         /** @type {ServiceModule} */

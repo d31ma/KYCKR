@@ -1,6 +1,5 @@
 // @ts-check
 import { SiteArtifacts } from '../../../scripts/site-artifacts.mjs'
-import { CargoArtifacts } from '../../../scripts/cargo-artifacts.mjs'
 import { chmod, lstat, mkdir, rm, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir, userInfo } from 'node:os'
@@ -60,45 +59,13 @@ async function waitForUnlock(timeoutMs = 120_000) {
     throw new Error('Timed out waiting for the Rust website build lock to clear')
 }
 
-/** @param {'cargo' | 'rustc'} tool */
-async function rustupWhich(tool) {
-    const proc = Bun.spawn(['rustup', 'which', '--toolchain', '1.97.1', tool], {
-        stdout: 'pipe',
-        stderr: 'pipe',
-    })
-    const [stdout, stderr, exitCode] = await Promise.all([
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text(),
-        proc.exited,
-    ])
-    if (exitCode !== 0)
-        throw new Error(`Unable to locate Rust 1.97.1 ${tool}: ${stderr}`.trim())
-    return stdout.trim()
-}
-
-/** @param {string[]} paths @returns {Promise<string | undefined>} */
-export async function newestFile(paths) {
-    const found = []
-    for (const path of paths) {
-        const info = await stat(path).catch(() => null)
-        if (info) found.push({ path, modified: info.mtimeMs })
-    }
-    found.sort((left, right) => right.modified - left.modified)
-    return found[0]?.path
-}
-
 async function runBundle() {
-    const built = await newestFile([CargoArtifacts.path('release/ty'), CargoArtifacts.path('debug/ty')])
-    const binary = process.env.TAC_BIN || built
-    const command = binary
-        ? [binary, 'bundle', '.', '--out-dir', WEB_DIST]
-        : [await rustupWhich('cargo'), 'run', '--release', '--locked', '--bin', 'ty', '--manifest-path', '../Cargo.toml', '--', 'bundle', '.', '--out-dir', WEB_DIST]
-    const rustc = binary ? process.env.RUSTC : await rustupWhich('rustc')
-    const proc = Bun.spawn(command, {
+    const binary = SiteArtifacts.tool(PROJECT_ROOT)
+    const proc = Bun.spawn([binary, 'bundle', '.', '--out-dir', WEB_DIST], {
         cwd: PROJECT_ROOT,
         stdout: 'pipe',
         stderr: 'pipe',
-        env: { ...process.env, ...(rustc ? { RUSTC: rustc } : {}) },
+        env: process.env,
     })
     const [stdout, stderr, exitCode] = await Promise.all([
         new Response(proc.stdout).text(),
@@ -106,7 +73,7 @@ async function runBundle() {
         proc.exited,
     ])
     if (exitCode !== 0) {
-        throw new Error(`Rust website build failed with exit code ${exitCode}\n${stdout}\n${stderr}`.trim())
+        throw new Error(`Website build failed with exit code ${exitCode}\n${stdout}\n${stderr}`.trim())
     }
 }
 
