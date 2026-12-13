@@ -17,7 +17,7 @@ class StorageGate {
   static binary = process.env.KYCKR_BIN ?? CargoArtifacts.path('release/kyckr');
   static host = 'tachyon.test';
   static hostRule = `--host-resolver-rules=MAP ${StorageGate.host} 127.0.0.1`;
-  static browsers = (process.env.TAC_STORAGE_BROWSERS ?? 'chromium,firefox,webkit').split(',');
+  static browsers = (process.env.KYCKR_STORAGE_BROWSERS ?? 'chromium,firefox,webkit').split(',');
   static settleCaches = () => globalThis[Symbol.for('tachyon.tac.storage')].settled();
   static withCSharp = csharpWebAvailable();
   static withKotlin = kotlinWebAvailable();
