@@ -312,7 +312,11 @@ Both runs finished with `success`. In each run, these jobs passed in order:
 
 **Attested and independently verifiable: met.** On 2026-10-18 the assets of
 both public releases were downloaded from GitHub into a clean Linux container
-that had no part in the build, and checked there:
+that had no part in the build, and checked there.
+
+History: these commands record what was run on 2026-10-18. Both releases were
+published from the old `d31ma/Tachyon` repository, not from `d31ma/KYCKR`, so
+the commands name that repository. They stop working when it is deleted.
 
 ```bash
 gh api repos/d31ma/Tachyon/releases/tags/<tag>   # download every asset
