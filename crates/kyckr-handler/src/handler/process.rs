@@ -1549,7 +1549,7 @@ mod tests {
 
     #[test]
     fn missing_external_runtimes_are_ty2112_and_spawn_details_are_redacted() {
-        let canary = "tachyon-runtime-does-not-exist-secret-canary";
+        let canary = "kyckr-runtime-does-not-exist-secret-canary";
         let mut command = Command::new(canary);
         let Err(failure) = RuntimeIdentity::JavaScript { configured: true }.spawn(&mut command)
         else {

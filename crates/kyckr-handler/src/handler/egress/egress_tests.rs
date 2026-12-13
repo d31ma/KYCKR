@@ -285,7 +285,7 @@ async fn node_24_5_or_newer_and_bun_pass_the_outgoing_guard_check() {
 #[tokio::test]
 async fn a_missing_javascript_runtime_is_refused() {
     let directory = tempfile::tempdir().expect("empty directory");
-    let runtimes = runtimes_with(directory.path().join("tachyon-missing-node"));
+    let runtimes = runtimes_with(directory.path().join("kyckr-missing-node"));
     let refused = NodeProxyGate::default()
         .check(&runtimes, &EnvironmentPolicy::default())
         .await;
@@ -439,15 +439,15 @@ async fn a_program_that_is_not_on_the_path_is_still_confined() {
     else {
         return;
     };
-    let mut command = tokio::process::Command::new("tachyon-local-program");
+    let mut command = tokio::process::Command::new("kyckr-local-program");
     command.env_clear().env("PATH", "");
     confinement.apply(&mut command);
     let wrapped = command.as_std();
-    assert_ne!(wrapped.get_program(), "tachyon-local-program");
+    assert_ne!(wrapped.get_program(), "kyckr-local-program");
     assert!(
         wrapped
             .get_args()
-            .any(|argument| argument == "tachyon-local-program"),
+            .any(|argument| argument == "kyckr-local-program"),
         "{wrapped:?}"
     );
 }

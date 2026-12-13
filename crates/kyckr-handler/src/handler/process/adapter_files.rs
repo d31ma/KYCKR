@@ -17,7 +17,7 @@ impl AdapterFiles {
 
     pub(super) fn materialize(language: HandlerLanguage) -> Result<Self, Failure> {
         let directory = tempfile::Builder::new()
-            .prefix("tachyon-handler-")
+            .prefix("kyckr-handler-")
             .tempdir()
             .map_err(|error| Self::io_failure(&error))?;
         let (name, contents) = Self::runner_source(language);

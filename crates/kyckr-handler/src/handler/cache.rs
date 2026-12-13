@@ -153,9 +153,9 @@ impl CacheDirectory {
 
     pub(super) fn open_project(project: &Dir) -> std::io::Result<Self> {
         Self::create_directory_if_missing(project, Path::new(".tachyon"))?;
-        let tachyon = project.open_dir_nofollow(".tachyon")?;
-        Self::create_directory_if_missing(&tachyon, Path::new("handlers"))?;
-        let handlers = tachyon.open_dir_nofollow("handlers")?;
+        let state_folder = project.open_dir_nofollow(".tachyon")?;
+        Self::create_directory_if_missing(&state_folder, Path::new("handlers"))?;
+        let handlers = state_folder.open_dir_nofollow("handlers")?;
         Ok(Self {
             directory: Arc::new(handlers),
         })

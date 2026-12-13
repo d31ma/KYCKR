@@ -130,47 +130,47 @@ mod tests {
         );
     }
 
-    fn fylo_runs_here() -> bool {
+    fn byckr_runs_here() -> bool {
         let available = std::process::Command::new(crate::StorageProgram::name())
             .arg("version")
             .output()
             .is_ok_and(|output| output.status.success());
         assert!(
             available || !crate::handler::test_requirements::TestRequirements::storage(),
-            "fylo binary is required on this runner"
+            "byckr binary is required on this runner"
         );
         available
     }
 
-    async fn fylo_storage(root: &std::path::Path) -> ManagedStorage {
-        fylo_storage_with(root, 20_000).await
+    async fn byckr_storage(root: &std::path::Path) -> ManagedStorage {
+        byckr_storage_with(root, 20_000).await
     }
 
-    async fn fylo_storage_with(root: &std::path::Path, startup: u64) -> ManagedStorage {
+    async fn byckr_storage_with(root: &std::path::Path, startup: u64) -> ManagedStorage {
         let path = root.display().to_string().replace('\\', "/");
         let url = path.strip_prefix("//?/").unwrap_or(&path).to_owned();
         let datasource =
             json!({"driver": "byckr", "url": url, "timeout": 1000, "startup": startup});
         ManagedStorage::connect(&json!({"yon": {"datasource": datasource}}))
             .await
-            .expect("fylo storage")
+            .expect("byckr storage")
     }
 
     #[tokio::test]
     async fn store_calls_of_one_answer_share_one_deadline_while_the_root_is_held() {
-        if !fylo_runs_here() {
+        if !byckr_runs_here() {
             return;
         }
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
-        let holder = fylo_storage(&root).await;
+        let holder = byckr_storage(&root).await;
         let create = json!({"operation": "document", "command": "createCollection", "collection": "hd-events"});
         holder
             .execute(&create)
             .await
             .expect("the holder takes the root");
         let storage = InvocationStorage::new(
-            Arc::new(fylo_storage(&root).await),
+            Arc::new(byckr_storage(&root).await),
             String::from("request-8"),
         );
         let exists = json!({"operation": "document", "command": "collectionExists", "collection": "hd-events"});
@@ -199,7 +199,7 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn fylo_of(root: &std::path::Path) -> String {
+    fn byckr_of(root: &std::path::Path) -> String {
         let pattern = format!(
             "({}) exec --loop --root {}",
             crate::StorageProgram::NAMES.join("|"),
@@ -213,7 +213,7 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn pause_fylo_of(root: &std::path::Path) -> std::thread::JoinHandle<()> {
+    fn pause_byckr_of(root: &std::path::Path) -> std::thread::JoinHandle<()> {
         pause_engine_of(root, std::time::Duration::from_millis(1_500))
     }
 
@@ -222,7 +222,7 @@ mod tests {
         root: &std::path::Path,
         pause: std::time::Duration,
     ) -> std::thread::JoinHandle<()> {
-        let process_id = fylo_of(root);
+        let process_id = byckr_of(root);
         let kill = |signal: &str| {
             std::process::Command::new("kill")
                 .args([signal, process_id.as_str()])
@@ -243,16 +243,16 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn startup_time_does_not_use_up_the_deadline_of_the_answer() {
-        if !fylo_runs_here() {
+        if !byckr_runs_here() {
             return;
         }
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
         let storage = InvocationStorage::new(
-            Arc::new(fylo_storage(&root).await),
+            Arc::new(byckr_storage(&root).await),
             String::from("request-9"),
         );
-        let resumed = pause_fylo_of(&root);
+        let resumed = pause_byckr_of(&root);
         let create = json!({"operation": "document", "command": "createCollection", "collection": "hd-events"});
         let created = storage.execute(&create).await;
         resumed.join().expect("resume thread");
@@ -265,17 +265,17 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn one_answer_gets_at_most_the_startup_setting_of_extra_time() {
-        if !fylo_runs_here() {
+        if !byckr_runs_here() {
             return;
         }
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
         let storage = InvocationStorage::new(
-            Arc::new(fylo_storage_with(&root, 3_000).await),
+            Arc::new(byckr_storage_with(&root, 3_000).await),
             String::from("request-10"),
         );
         let create = |name: &str| json!({"operation": "document", "command": "createCollection", "collection": name});
-        let resumed = pause_fylo_of(&root);
+        let resumed = pause_byckr_of(&root);
         let first = storage.execute(&create("hd-first")).await;
         resumed.join().expect("resume thread");
         first.expect("the first start-up request uses the allowance");
@@ -292,18 +292,18 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn an_answer_that_waits_behind_another_answers_startup_keeps_its_time() {
-        if !fylo_runs_here() {
+        if !byckr_runs_here() {
             return;
         }
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
-        let shared = Arc::new(fylo_storage(&root).await);
+        let shared = Arc::new(byckr_storage(&root).await);
         let old =
             json!({"operation": "document", "command": "createCollection", "collection": "hd-old"});
         shared.execute(&old).await.expect("old collection");
         let first = InvocationStorage::new(Arc::clone(&shared), String::from("request-11"));
         let second = InvocationStorage::new(Arc::clone(&shared), String::from("request-12"));
-        let resumed = pause_fylo_of(&root);
+        let resumed = pause_byckr_of(&root);
         let new =
             json!({"operation": "document", "command": "createCollection", "collection": "hd-new"});
         let exists =
@@ -324,16 +324,16 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn time_outside_store_calls_does_not_use_up_the_store_budget() {
-        if !fylo_runs_here() {
+        if !byckr_runs_here() {
             return;
         }
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
-        let shared = Arc::new(fylo_storage(&root).await);
+        let shared = Arc::new(byckr_storage(&root).await);
         let storage = InvocationStorage::new(Arc::clone(&shared), String::from("request-13"));
         let create = json!({"operation": "document", "command": "createCollection", "collection": "hd-events"});
         storage.execute(&create).await.expect("collection");
-        let fylo = fylo_of(&root);
+        let byckr = byckr_of(&root);
         tokio::time::sleep(std::time::Duration::from_millis(1_200)).await;
         let exists = json!({"operation": "document", "command": "collectionExists", "collection": "hd-events"});
         let answer = storage.execute(&exists).await;
@@ -341,7 +341,7 @@ mod tests {
             answer.expect("outbound work between calls costs no store time"),
             json!(true)
         );
-        assert_eq!(fylo_of(&root), fylo, "the same fylo keeps running");
+        assert_eq!(byckr_of(&root), byckr, "the same byckr keeps running");
     }
 
     #[tokio::test]

@@ -280,7 +280,7 @@ async fn shapes_every_built_in_answer_in(extension: &str) {
 }
 
 one_test_per_case!(
-    an_error_handler_shapes_every_answer_tachyon_makes_itself,
+    an_error_handler_shapes_every_answer_kyckr_makes_itself,
     async shapes_every_built_in_answer_in,
     all ShapeLanguage::ALL.map(|language| language.extension),
     [

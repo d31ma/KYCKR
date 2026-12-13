@@ -77,7 +77,7 @@ impl GroovyHandler {
         cache: &CacheDirectory,
     ) -> Result<(), Failure> {
         let workspace = compiler_workspace(
-            "tachyon-groovy-build-",
+            "kyckr-groovy-build-",
             "Cannot create compiler workspace",
             portable,
         )?;

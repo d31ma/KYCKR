@@ -345,7 +345,7 @@ mod tests {
 
     #[test]
     fn gateway_programs_are_required_on_the_path_without_running_them() {
-        let requirements = gateway_requirements(&["sh", "tachyon-missing-gateway-program"])
+        let requirements = gateway_requirements(&["sh", "kyckr-missing-gateway-program"])
             .resolve(
                 &HandlerRuntimePrograms::default(),
                 &YonIsolationPolicy::Process,
@@ -357,7 +357,7 @@ mod tests {
         let rendered = failure.to_string();
         assert!(rendered.contains("KY2112"), "{rendered}");
         assert!(
-            rendered.contains("tachyon-missing-gateway-program"),
+            rendered.contains("kyckr-missing-gateway-program"),
             "{rendered}"
         );
         assert!(!rendered.contains("'sh'"), "{rendered}");
@@ -565,7 +565,7 @@ mod tests {
 
     #[test]
     fn a_missing_go_fails_preflight_with_the_missing_toolchain_error() {
-        let requirement = go_requirement(PathBuf::from("tachyon-missing-go-compiler"));
+        let requirement = go_requirement(PathBuf::from("kyckr-missing-go-compiler"));
         let environment = crate::handler::EnvironmentPolicy::default();
         let results =
             super::RuntimeProbe::all_sync(vec![requirement], &environment).expect("probe");

@@ -1,6 +1,6 @@
 [package]
 name = "kyckr-handler"
-description = "Yon: handler discovery, compilation and supervision for Tachyon"
+description = "Yon: handler discovery, compilation and supervision for KYCKR"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

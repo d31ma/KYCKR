@@ -4,11 +4,11 @@ use std::io::{BufRead as _, BufReader, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 
-struct FyloProject {
+struct ByckrProject {
     workspace: tempfile::TempDir,
 }
 
-impl FyloProject {
+impl ByckrProject {
     const HANDLER_TIMEOUT_MS: &'static str = "60000";
     const WINDOWS_SLOW_WRITE_TIMEOUT_MS: &'static str = "240000";
     const SLOW_WRITE_STORE_TIMEOUT_MS: u64 = 30_000;
@@ -216,9 +216,9 @@ class EventsController:
 
     fn with_datasource(files: &[(&str, &str)], extra: &serde_json::Value) -> Self {
         let workspace = tempfile::tempdir().expect("workspace");
-        let root = workspace.path().join("fylo-root");
-        std::fs::create_dir_all(&root).expect("FYLO root");
-        let root = std::fs::canonicalize(&root).expect("canonical FYLO root");
+        let root = workspace.path().join("byckr-root");
+        std::fs::create_dir_all(&root).expect("BYCKR root");
+        let root = std::fs::canonicalize(&root).expect("canonical BYCKR root");
         let url = root.display().to_string().replace('\\', "/");
         let url = url.strip_prefix("//?/").unwrap_or(&url);
         let mut datasource = serde_json::json!(
@@ -245,7 +245,7 @@ class EventsController:
     }
 
     fn root(&self) -> PathBuf {
-        std::fs::canonicalize(self.workspace.path().join("fylo-root")).expect("FYLO root")
+        std::fs::canonicalize(self.workspace.path().join("byckr-root")).expect("BYCKR root")
     }
 
     fn hold_root(&self) -> Child {
@@ -256,7 +256,7 @@ class EventsController:
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("second fylo loop");
+            .expect("second byckr loop");
         let request = r#"{"op":"createCollection","collection":"hd-events"}"#;
         writeln!(holder.stdin.as_mut().expect("input"), "{request}").expect("request");
         let mut answer = String::new();
@@ -391,37 +391,39 @@ class EventsController:
 }
 
 #[test]
-fn go_services_use_every_fylo_operation_with_typed_models() {
-    if !FyloProject::available(kyckr::StorageProgram::name()) || !FyloProject::available("go") {
+fn go_services_use_every_byckr_operation_with_typed_models() {
+    if !ByckrProject::available(kyckr::StorageProgram::name()) || !ByckrProject::available("go") {
         return;
     }
-    let project = FyloProject::with_slow_writes(&FyloProject::GO_FILES);
+    let project = ByckrProject::with_slow_writes(&ByckrProject::GO_FILES);
     let report = project.report("server/controllers/EventsController.go");
-    FyloProject::assert_report(&report);
+    ByckrProject::assert_report(&report);
 }
 
 #[test]
-fn python_services_use_every_fylo_operation() {
-    if !FyloProject::available(kyckr::StorageProgram::name()) || !FyloProject::available("python3")
+fn python_services_use_every_byckr_operation() {
+    if !ByckrProject::available(kyckr::StorageProgram::name())
+        || !ByckrProject::available("python3")
     {
         return;
     }
-    let project = FyloProject::with_slow_writes(&FyloProject::PYTHON_FILES);
+    let project = ByckrProject::with_slow_writes(&ByckrProject::PYTHON_FILES);
     let report = project.report("server/controllers/EventsController.py");
-    FyloProject::assert_report(&report);
+    ByckrProject::assert_report(&report);
 }
 
 #[test]
-fn a_root_held_by_another_fylo_loop_is_logged_with_its_fylo_code() {
-    if !FyloProject::available(kyckr::StorageProgram::name()) || !FyloProject::available("python3")
+fn a_root_held_by_another_byckr_loop_is_logged_with_its_byckr_code() {
+    if !ByckrProject::available(kyckr::StorageProgram::name())
+        || !ByckrProject::available("python3")
     {
         return;
     }
-    let project = FyloProject::new(&FyloProject::BUSY_PYTHON_FILES);
+    let project = ByckrProject::new(&ByckrProject::BUSY_PYTHON_FILES);
     let mut holder = project.hold_root();
     let output = project.invoke("server/controllers/EventsController.py");
-    holder.kill().expect("stop second fylo loop");
-    holder.wait().expect("reap second fylo loop");
+    holder.kill().expect("stop second byckr loop");
+    holder.wait().expect("reap second byckr loop");
     let stderr = String::from_utf8_lossy(&output.stderr);
     let stdout = String::from_utf8_lossy(&output.stdout);
     let event = r#"{"diagnostics":[{"code":"KY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","#;
@@ -432,7 +434,7 @@ fn a_root_held_by_another_fylo_loop_is_logged_with_its_fylo_code() {
 
 #[test]
 fn a_missing_storage_program_is_reported_as_byckr() {
-    let project = FyloProject::new(&FyloProject::PYTHON_FILES);
+    let project = ByckrProject::new(&ByckrProject::PYTHON_FILES);
     let output = project.invoke_without_storage_program("server/controllers/EventsController.py");
     let printed = format!(
         "{}{}",

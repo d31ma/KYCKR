@@ -50,12 +50,12 @@ impl ServerTestProject {
         self.workspace.path()
     }
 
-    fn seed_tachyon(&self) -> TestResult {
+    fn seed_state_folder(&self) -> TestResult {
         self.write(Self::RECORDED_CALLS, Self::SEEDED_CALLS)?;
         self.write(Self::COMPOSED_TYPES, Self::SEEDED_TYPES)
     }
 
-    fn tachyon_bytes(&self) -> Result<FolderBytes, Box<dyn Error>> {
+    fn state_folder_bytes(&self) -> Result<FolderBytes, Box<dyn Error>> {
         let mut files = BTreeMap::new();
         let mut pending = vec![self.path().join(".tachyon")];
         while let Some(folder) = pending.pop() {
@@ -201,15 +201,15 @@ fn kyckr_test_failure_hint_names_kyckr_handler_invoke() -> TestResult {
 }
 
 #[test]
-fn kyckr_test_leaves_the_tachyon_folder_unchanged_on_a_passing_run() -> TestResult {
+fn kyckr_test_leaves_the_state_folder_unchanged_on_a_passing_run() -> TestResult {
     if !ServerTestProject::node_available() {
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
-    project.seed_tachyon()?;
-    let before = project.tachyon_bytes()?;
+    project.seed_state_folder()?;
+    let before = project.state_folder_bytes()?;
     let output = project.kyckr_test()?;
-    let after = project.tachyon_bytes()?;
+    let after = project.state_folder_bytes()?;
     assert!(
         output.status.success(),
         "{}",
@@ -221,15 +221,15 @@ fn kyckr_test_leaves_the_tachyon_folder_unchanged_on_a_passing_run() -> TestResu
 }
 
 #[test]
-fn kyckr_test_leaves_the_tachyon_folder_unchanged_on_a_failing_run() -> TestResult {
+fn kyckr_test_leaves_the_state_folder_unchanged_on_a_failing_run() -> TestResult {
     if !ServerTestProject::node_available() {
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::FAILING)?;
-    project.seed_tachyon()?;
-    let before = project.tachyon_bytes()?;
+    project.seed_state_folder()?;
+    let before = project.state_folder_bytes()?;
     let output = project.kyckr_test()?;
-    let after = project.tachyon_bytes()?;
+    let after = project.state_folder_bytes()?;
     assert_eq!(
         output.status.code(),
         Some(1),
@@ -242,16 +242,16 @@ fn kyckr_test_leaves_the_tachyon_folder_unchanged_on_a_failing_run() -> TestResu
 }
 
 #[test]
-fn kyckr_test_leaves_the_tachyon_folder_unchanged_on_a_coverage_run() -> TestResult {
+fn kyckr_test_leaves_the_state_folder_unchanged_on_a_coverage_run() -> TestResult {
     if !ServerTestProject::node_available() {
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
     project.write(ServerTestProject::SERVICE_PATH, ServerTestProject::SERVICE)?;
-    project.seed_tachyon()?;
-    let before = project.tachyon_bytes()?;
+    project.seed_state_folder()?;
+    let before = project.state_folder_bytes()?;
     let output = project.kyckr_test_with(&["--coverage"])?;
-    let after = project.tachyon_bytes()?;
+    let after = project.state_folder_bytes()?;
     let stdout = ServerTestProject::text(&output.stdout);
     let stderr = ServerTestProject::text(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stdout}\n{stderr}");

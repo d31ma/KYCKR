@@ -393,11 +393,11 @@ impl SlowStore {
     }
 
     async fn answers(extension: &str, root: &std::path::Path, entry: &str) {
-        let fylo_root = Self::fylo_root(root);
+        let byckr_root = Self::byckr_root(root);
         let source = HandlerSource::discover(root, entry).expect("handler");
         let supervisor = Self::supervisor(root, extension);
         Self::assert_answer(extension, &supervisor, &source, "slow_store_warm").await;
-        let resumed = Self::pause_fylo(&fylo_root);
+        let resumed = Self::pause_byckr(&byckr_root);
         let started = std::time::Instant::now();
         Self::assert_answer(extension, &supervisor, &source, "slow_store_paused").await;
         let took = started.elapsed();
@@ -408,11 +408,11 @@ impl SlowStore {
         );
     }
 
-    fn fylo_root(project: &std::path::Path) -> std::path::PathBuf {
-        let fylo_root = project.join("fylo-root");
-        std::fs::create_dir_all(&fylo_root).expect("FYLO root");
-        let fylo_root = std::fs::canonicalize(fylo_root).expect("canonical FYLO root");
-        let url = format!("{}", fylo_root.display());
+    fn byckr_root(project: &std::path::Path) -> std::path::PathBuf {
+        let byckr_root = project.join("byckr-root");
+        std::fs::create_dir_all(&byckr_root).expect("BYCKR root");
+        let byckr_root = std::fs::canonicalize(byckr_root).expect("canonical BYCKR root");
+        let url = format!("{}", byckr_root.display());
         let datasource =
             serde_json::json!({"datasource": {"driver": "byckr", "url": url, "timeout": 10_000}});
         std::fs::create_dir_all(project.join("server")).expect("server");
@@ -421,7 +421,7 @@ impl SlowStore {
             datasource.to_string(),
         )
         .expect("configuration");
-        fylo_root
+        byckr_root
     }
 
     fn supervisor(root: &std::path::Path, extension: &str) -> HandlerSupervisor {
@@ -450,8 +450,8 @@ impl SlowStore {
         assert_eq!(response.status, 200, "{extension}: {:?}", response.error);
     }
 
-    fn pause_fylo(fylo_root: &std::path::Path) -> std::thread::JoinHandle<()> {
-        let pattern = format!("(byckr|fylo) exec --loop --root {}", fylo_root.display());
+    fn pause_byckr(byckr_root: &std::path::Path) -> std::thread::JoinHandle<()> {
+        let pattern = format!("(byckr|fylo) exec --loop --root {}", byckr_root.display());
         let found = std::process::Command::new("pgrep")
             .args(["-f", &pattern])
             .output()
@@ -462,14 +462,14 @@ impl SlowStore {
             .status();
         assert!(
             stop.is_ok_and(|status| status.success()),
-            "pause fylo {process_id}"
+            "pause byckr {process_id}"
         );
         std::thread::spawn(move || {
             std::thread::sleep(Self::PAUSE);
             let resumed = std::process::Command::new("kill")
                 .args(["-CONT", &process_id])
                 .status();
-            assert!(resumed.is_ok_and(|status| status.success()), "resume fylo");
+            assert!(resumed.is_ok_and(|status| status.success()), "resume byckr");
         })
     }
 }

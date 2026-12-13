@@ -21,7 +21,7 @@ pub enum KyckrCommand {
         after_help = "Exit status:\n  0  every backend toolchain the project needs is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe client's toolchains are checked by yckr --kw doctor."
     )]
     Doctor {
-        #[arg(help = "Tachyon project root", default_value = ".")]
+        #[arg(help = "KYCKR project root", default_value = ".")]
         project: PathBuf,
         #[arg(
             help = "Emit the machine-readable report instead of the human summary",

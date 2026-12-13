@@ -28,7 +28,7 @@ impl FsharpHandler {
     const PRELUDE_ACCESS: &'static str = "[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(\"service\")]\n[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(\"handler\")]\n";
     const PRELUDE_FOLDER: &'static str = "yon";
     const RUNTIME_FILE: &'static str = "behaviors.cs";
-    const BUILD_PREFIX: &'static str = "tachyon-fsharp-build-";
+    const BUILD_PREFIX: &'static str = "kyckr-fsharp-build-";
     const RESOURCE_TYPES: [&'static str; 2] =
         ["sealed class DataSource", "sealed class RedisTemplate"];
     const PUBLIC: &'static str = "public ";
@@ -305,7 +305,7 @@ mod tests {
     }
 
     #[test]
-    fn tachyon_attributes_are_blanked_and_others_stay() {
+    fn framework_attributes_are_blanked_and_others_stay() {
         let source = "[<Service>]\ntype A() =\n    [<GetRoute; Obsolete>]\n    member this.Get([<FromBody>] order: Order) = \"[<Service>]\"\n";
         let stripped = FsharpMarkers::strip(source);
         assert_eq!(

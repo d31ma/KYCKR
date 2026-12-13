@@ -1,6 +1,6 @@
 [package]
 name = "kyckr"
-description = "Yon: handler supervision, managed storage and the backend server for Tachyon"
+description = "Yon: handler supervision, managed storage and the backend server for KYCKR"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1207,7 +1207,7 @@ fn build_artifact(
 ) -> Result<(), Failure> {
     let compiler = build.compiler;
     let workspace = compiler_workspace(
-        "tachyon-handler-build-",
+        "kyckr-handler-build-",
         "Cannot create compiler workspace",
         portable,
     )?;
@@ -1610,7 +1610,7 @@ fn compile_csharp(
     }
     remove_incomplete_csharp_entry(cache, &digest, portable)?;
     let build = compiler_workspace(
-        "tachyon-csharp-build-",
+        "kyckr-csharp-build-",
         "Cannot create C# compiler workspace",
         portable,
     )?;
@@ -2900,7 +2900,7 @@ mod tests {
             ("go", "Yon Go compiler 'go'", "Install Go 1.27 or newer"),
         ];
         for (program, label, help) in compilers {
-            let spawn = super::bounded_compiler_output("tachyon-missing-compiler", &[], None);
+            let spawn = super::bounded_compiler_output("kyckr-missing-compiler", &[], None);
             let failure =
                 super::check_compiler_output(program, spawn, "server/workers/handler.src")
                     .expect_err("a missing compiler fails");
@@ -3089,11 +3089,11 @@ mod tests {
             let outside = tempfile::tempdir().expect("outside");
             fs::write(outside.path().join("sentinel"), "keep").expect("sentinel");
             if link_handlers {
-                fs::create_dir(root.path().join(".tachyon")).expect("tachyon");
+                fs::create_dir(root.path().join(".tachyon")).expect("state folder");
                 symlink(outside.path(), root.path().join(".tachyon/handlers"))
                     .expect("handlers link");
             } else {
-                symlink(outside.path(), root.path().join(".tachyon")).expect("tachyon link");
+                symlink(outside.path(), root.path().join(".tachyon")).expect("state folder link");
             }
             write(
                 root.path(),

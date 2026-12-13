@@ -326,7 +326,7 @@ impl GoHandler {
         cache: &CacheDirectory,
     ) -> Result<(), Failure> {
         let workspace = compiler_workspace(
-            "tachyon-go-build-",
+            "kyckr-go-build-",
             "Cannot create Go compiler workspace",
             portable,
         )?;

@@ -24,7 +24,7 @@ pub enum HandlerCommand {
     Invoke {
         #[arg(help = "Project-relative controller or worker source file")]
         source: PathBuf,
-        #[arg(help = "Tachyon project root", long, default_value = ".")]
+        #[arg(help = "KYCKR project root", long, default_value = ".")]
         project: PathBuf,
         #[arg(
             help = "Canonical route supplied to the handler",
@@ -56,7 +56,7 @@ pub enum HandlerCommand {
         #[arg(help = "Complete invocation deadline in milliseconds", long, default_value_t = 30_000, value_parser = clap::value_parser!(u64).range(1..=300_000))]
         timeout_ms: u64,
         #[arg(
-            help = "Environment variable the handler may inherit; ty's own TAC_*, TACHYON_*, YON_* and proxy variables are refused",
+            help = "Environment variable the handler may inherit; kyckr's own TAC_*, TACHYON_*, YON_* and proxy variables are refused",
             long = "allow-env"
         )]
         allow_environment: Vec<String>,

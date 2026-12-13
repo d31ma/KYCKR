@@ -352,7 +352,7 @@ impl RuntimeRequirement {
 
     fn probe_workspace() -> Result<tempfile::TempDir, Failure> {
         tempfile::Builder::new()
-            .prefix("tachyon-readiness-")
+            .prefix("kyckr-readiness-")
             .tempdir()
             .map_err(|_| Self::readiness_internal("Cannot create the runtime readiness workspace."))
     }
