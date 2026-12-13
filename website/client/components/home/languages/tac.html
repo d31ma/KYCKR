@@ -3,17 +3,16 @@
     <span class="eyebrow">Code examples</span>
     <h2 id="languages-heading" class="section-title">One project, many server languages.</h2>
     <p class="section-lede">
-      A KYCKR controller answers the requests of its routes. A KWYCKR view names a service. Both
-      are ordinary classes in ordinary files. The real toolchain of each language compiles or
-      runs them. Every KYCKR controller uses the same route annotations. A KWYCKR service can use
-      its platform.
+      A KYCKR controller answers the requests of its routes. It is an ordinary class in an
+      ordinary file. The real toolchain of each language compiles or runs it. Every KYCKR
+      controller uses the same route annotations.
     </p>
   </div>
 
   <div class="w-row ga-2 mt-8 flex-wrap justify-center" role="group" aria-label="Framework layer">
     <w-btn :variant="showcase.layer === 'tac' ? 'filled' : 'outlined'" size="sm"
            :aria-pressed="showcase.layer === 'tac' ? 'true' : 'false'"
-           on:click="showcase.pickLayer('tac')">KWYCKR · browser and native</w-btn>
+           on:click="showcase.pickLayer('tac')">Web client · browser and native</w-btn>
     <w-btn :variant="showcase.layer === 'yon' ? 'filled' : 'outlined'" size="sm"
            :aria-pressed="showcase.layer === 'yon' ? 'true' : 'false'"
            on:click="showcase.pickLayer('yon')">KYCKR · server controllers</w-btn>

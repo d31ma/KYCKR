@@ -102,7 +102,7 @@
     },
     {
       "title": "Design rules",
-      "summary": "The design rules every YCKR tool follows, shared with KWYCKR.",
+      "summary": "The design rules every YCKR tool follows.",
       "topics": [
         "cohesive-services",
         "utilities",
@@ -127,7 +127,7 @@
     },
     {
       "title": "Cookbook",
-      "summary": "Recipes for real applications. The whole-app recipes, with pages, are on the KWYCKR site.",
+      "summary": "Recipes for real applications, seen from the backend.",
       "topics": [
         "cookbook"
       ]

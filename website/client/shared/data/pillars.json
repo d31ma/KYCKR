@@ -21,6 +21,6 @@
   },
   {
     "title": "Web standards",
-    "body": "Views use HTML and brace expressions (code inside { and }). KWYCKR, the frontend part, adds no virtual DOM (an in-memory copy of the page) and no client router. Compiled services use their language's own toolchain."
+    "body": "Views use HTML and brace expressions (code inside { and }). The frontend part adds no virtual DOM (an in-memory copy of the page) and no client router. Compiled services use their language's own toolchain."
   }
 ]

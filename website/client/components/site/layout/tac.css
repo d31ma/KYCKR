@@ -5,12 +5,7 @@ display: contents;
   --site-line: color-mix(in srgb, var(--site-from) 18%, transparent);
 }
 
-[data-site="kwyckr"] {
---w-border: light-dark(color-mix(in srgb, #0e7490 20%, transparent), var(--site-line));
-  --w-divider: light-dark(color-mix(in srgb, #0e7490 14%, transparent), var(--site-line));
-}
-
-[data-site="kyckr"] {
+[data-site="amber"] {
 --site-from: light-dark(#b45309, #fbbf24);
   --site-to: light-dark(#c2410c, #fb923c);
   --w-primary: light-dark(#b45309, #fbbf24);

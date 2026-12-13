@@ -21,7 +21,7 @@ class AccentContrast {
 
   /** @param {string} name @param {number} side @returns {string} */
   static kyckr(name, side) {
-    return AccentContrast.block('[data-site="kyckr"]').match(new RegExp(`${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`))[side]
+    return AccentContrast.block('[data-site="amber"]').match(new RegExp(`${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`))[side]
   }
 
   /** @param {string} hex @returns {number} */
@@ -41,8 +41,8 @@ class AccentContrast {
 describe('site accents meet WCAG AA', () => {
   const LIGHT = 1
   const DARK = 2
-  const kwyckrLight = ':root[w-theme="light"],\n:root[w-theme="auto"]'
-  const kwyckrDark = ':root[w-theme="dark"]'
+  const baseLight = ':root[w-theme="light"],\n:root[w-theme="auto"]'
+  const baseDark = ':root[w-theme="dark"]'
 
   test('kyckr light accent and primary text', () => {
     expect(AccentContrast.ratio(AccentContrast.kyckr('--w-primary', LIGHT), AccentContrast.WHITE)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
@@ -58,14 +58,14 @@ describe('site accents meet WCAG AA', () => {
     expect(AccentContrast.ratio(AccentContrast.kyckr('--w-selected-text', DARK), AccentContrast.NIGHT)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
   })
 
-  test('kwyckr light accent and primary text', () => {
-    expect(AccentContrast.ratio(AccentContrast.value(kwyckrLight, '--w-primary'), AccentContrast.WHITE)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
-    expect(AccentContrast.ratio(AccentContrast.value(kwyckrLight, '--site-to'), AccentContrast.WHITE)).toBeGreaterThanOrEqual(AccentContrast.AA_LARGE)
+  test('base light accent and primary text', () => {
+    expect(AccentContrast.ratio(AccentContrast.value(baseLight, '--w-primary'), AccentContrast.WHITE)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
+    expect(AccentContrast.ratio(AccentContrast.value(baseLight, '--site-to'), AccentContrast.WHITE)).toBeGreaterThanOrEqual(AccentContrast.AA_LARGE)
   })
 
-  test('kwyckr dark accent and primary text', () => {
-    expect(AccentContrast.ratio(AccentContrast.value(kwyckrDark, '--w-primary'), AccentContrast.NIGHT)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
-    expect(AccentContrast.ratio(AccentContrast.value(kwyckrDark, '--w-on-primary'), AccentContrast.value(kwyckrDark, '--w-primary'))).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
-    expect(AccentContrast.ratio(AccentContrast.value(kwyckrDark, '--w-selected-text'), AccentContrast.NIGHT)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
+  test('base dark accent and primary text', () => {
+    expect(AccentContrast.ratio(AccentContrast.value(baseDark, '--w-primary'), AccentContrast.NIGHT)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
+    expect(AccentContrast.ratio(AccentContrast.value(baseDark, '--w-on-primary'), AccentContrast.value(baseDark, '--w-primary'))).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
+    expect(AccentContrast.ratio(AccentContrast.value(baseDark, '--w-selected-text'), AccentContrast.NIGHT)).toBeGreaterThanOrEqual(AccentContrast.AA_TEXT)
   })
 })

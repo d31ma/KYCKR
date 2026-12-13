@@ -131,6 +131,9 @@ color: var(--w-text);
   .mt-8 {
     margin-top: calc(var(--spacing, 0.25rem) * 8);
   }
+  .max-w-\[60ch\] {
+    max-width: 60ch;
+  }
   .flex-wrap {
     flex-wrap: wrap;
   }
@@ -140,9 +143,17 @@ color: var(--w-text);
   .text-center {
     text-align: center;
   }
+  .text-sm {
+    font-size: var(--text-sm, var(--step-sm));
+    line-height: var(--tw-leading, var(--text-sm--line-height, 1.5));
+  }
   .font-bold {
     --tw-font-weight: var(--font-weight-bold, 700);
     font-weight: var(--font-weight-bold, 700);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold, 600);
+    font-weight: var(--font-weight-semibold, 600);
   }
   .tracking-tight {
     --tw-tracking: var(--tracking-tight, -0.025em);
@@ -150,6 +161,12 @@ color: var(--w-text);
   }
   .text-balance {
     text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .text-\(--w-text-subtle\) {
+    color: var(--w-text-subtle);
   }
 }
 

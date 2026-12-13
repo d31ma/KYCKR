@@ -87,7 +87,7 @@
         },
         "/docs": {
           "title": "Documentation — KYCKR",
-          "description": "Guides for KWYCKR views, KYCKR endpoints, supported languages and build targets. Every feature has code that shows that it works.",
+          "description": "Guides for KYCKR endpoints, controller languages and builds. Every feature has code that shows that it works.",
           "canonical": "/docs"
         },
         "/docs/_topic": {
@@ -98,12 +98,12 @@
         },
         "/docs/features": {
           "title": "Features — KYCKR",
-          "description": "Every feature of KYCKR and KWYCKR, each on its own page with code that shows that it works. The features cover routing, views, storage, the server, native targets and the toolchain.",
+          "description": "Every feature of KYCKR, each on its own page with code that shows that it works. The features cover routing, storage, the server and the toolchain.",
           "canonical": "/docs/features"
         },
         "/docs/features/_id": {
           "title": "Features — KYCKR",
-          "description": "One feature of KYCKR or KWYCKR, with code that shows that it works.",
+          "description": "One feature of KYCKR, with code that shows that it works.",
           "canonical": "/docs/features",
           "noindex": true
         }
