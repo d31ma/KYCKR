@@ -189,10 +189,10 @@ The hash was the same before and after native qualification.
 
 ## Integration qualification (2026-08-31 UTC)
 
-PR [179](https://github.com/d31ma/Tachyon/pull/179) merged into main at
+PR 179 (old repository, removed) merged into main at
 `8a3016f5079bd45c6e56c85d3f40c235a9b1b0f9`. Its final head
 `8a6e86bd11bc7e43065ecd2f0633d57f6180dbe5` passed all 18 jobs in
-[the complete CI run](https://github.com/d31ma/Tachyon/actions/runs/33359303631).
+the complete CI run (old repository, removed).
 The run includes:
 
 - real Linux GTK4 and Windows WebView2 navigation, native calls, stylesheets

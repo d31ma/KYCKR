@@ -462,7 +462,7 @@ SQL and Redis:
   On Windows the FYLO contract also runs the Yon route phase: the shared
   supervised runner reads Windows processes through CIM (WG1).
 - On 2026-10-24 that Windows job passed on `windows-latest` (x64, develop
-  `34409d70`, [run 40098937901](https://github.com/d31ma/TACHYON/actions/runs/40098937901)):
+  `34409d70`, run 40098937901 (old repository, removed)):
   25 storage unit tests, the FYLO route phase ("Yon autowired resources and
   raw SQL") against FYLO v26.33.02, and
   `storage::tests::redis_real_json_ttl_and_delete` against Garnet 2.2.4.

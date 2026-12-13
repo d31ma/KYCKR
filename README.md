@@ -629,8 +629,7 @@ Other failures answer `500`.
 A handler may write any amount of standard error. Past 64 KiB in one call,
 Tachyon keeps the first 48 KiB and the last 16 KiB and drops the middle; the
 call still succeeds. `TAC_HANDLER_STDERR=1` writes that output to `kyckr`'s
-standard error, and `TAC_ACCESS_LOG=1` writes one line per request (see
-[Environment settings](#environment-settings)).
+standard error (see [Environment settings](#environment-settings)).
 
 A handler writes operational logs on every answer with `YonLog`, in every Yon
 language: `YonLog.info("payment provider slow", {"upstream_ms": 2310})`, with
@@ -863,12 +862,10 @@ These variables change how `kwyckr` and `kyckr` build and run a project.
 | Variable | What it changes |
 | --- | --- |
 | `TAC_BUILD_JOBS` | How many WebAssembly toolchains run at once. Default a third of the CPU cores, from 1 to 4. |
-| `TAC_ACCESS_LOG` | `1` or `true` writes one `{"event":"http.access","method","path","status","duration_ms","request_id"}` JSON line to standard error per request. The path has no query string. Off by default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `kyckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_ALLOW_UNTESTED` | `1` lets `yckr --kw preview` start while a public method has no test. |
 | `TAC_CACHE_DIR` | The installation and runtime cache that `yckr --kw cache` manages. |
 | `TAC_DIST_PATH` | The output root instead of `dist/`. |
-| `TAC_CPP_WASM_COMPILER` | The `em++` that compiles C++ services to WebAssembly. Default `em++` on `PATH` (Emscripten 6.0.10 or newer). |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
 | `TAC_SWIFT_WASM_SDK` | The folder of the Swift SDK for WebAssembly, for Swift services on the web. |
 | `TAC_SWIFT_WASM_COMPILER` | The `swiftc` for Swift services on the web. Default `swiftc`. |

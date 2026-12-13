@@ -227,12 +227,10 @@ request guard. That run needs two settings: `egress.enforcement` set to
 `kyckr serve --egress-floor proxy`. The variable `YON_EGRESS_ENFORCEMENT` is
 no longer read. Each run logs which enforcement it used.
 
-`--from` defaults to `TAC_DRILL_FROM`, or else to the latest published
-release. The drill needs `node` 24.5 or later on `PATH` for the sample app's
+`--from` defaults to the latest published release. The drill needs `node` 24.5 or later on `PATH` for the sample app's
 route, and `bun`, because `yckr --kw --k start` runs the sample app's JavaScript with Bun
 (KY2112 when it is missing). Every job that runs the drill installs both at the
 pinned versions. The drill also needs `git` to revert the migration.
-`TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from` release.
 
 The drill does not cover Windows. `publish.yml` does not run the drill: a
 KYCKR release ships no installer or archive.

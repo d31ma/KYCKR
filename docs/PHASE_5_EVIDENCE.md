@@ -132,7 +132,7 @@ file dist/windows/PhaseFive/bin/PhaseFive.exe
 | The artifact is a real Windows binary | `PE32+ executable (GUI) x86-64, for MS Windows` |
 | The manifest is accurate | `target` = `{os: windows, architecture: x86_64, abi: win32}`; toolchain recorded as `mingw-w64-gcc (GCC) 16.1.0` |
 | Packaging is complete | `bin/PhaseFive.exe`, `bin/PhaseFive.exe.manifest`, and the full `resources/` tree were published |
-| The generated host executes on Windows | The `windows-native` job in [run 30714886154](https://github.com/d31ma/Tachyon/actions/runs/30714886154) built, launched, inspected, controlled, and closed the generated application on `windows-latest` |
+| The generated host executes on Windows | The `windows-native` job in run 30714886154 (old repository, removed) built, launched, inspected, controlled, and closed the generated application on `windows-latest` |
 | UI Automation reaches the generated HWNDs (window handles) | UI Automation (UIA) returned `Phase Five`, `Add one`, live output `0`, and `Sales chart`. The HWND class behind the button was `Button`. |
 | Native interaction and state work | A native `BM_CLICK` moved the bound output from `0` to `1` and recorded `state.increment` |
 | Lifecycle is recorded | The log contained `controller.created`, `controller.active`, and `controller.destroyed` |
