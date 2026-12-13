@@ -194,11 +194,11 @@ mod tests {
     fn external_allowlists_cannot_include_private_protocol_values() {
         let reserved = [
             "KYCKR_APPLICATION_JSON",
-            "yon_application_json",
+            "kyckr_application_json",
             "KYCKR_RESOURCE_TOKEN",
             "Kyckr_Resource_Future",
             "KYCKR_HANDLER_PROTOCOL",
-            "yon_handler_protocol",
+            "kyckr_handler_protocol",
             "KYCKR_SOCKET_FRAMES",
         ];
         let policy =

@@ -727,7 +727,7 @@ async fn a_command_receives_only_the_baseline_and_allowlisted_environment() {
                 environment: EnvironmentPolicy::from_names([
                     name,
                     "KYCKR_APPLICATION_JSON",
-                    "yon_application_json",
+                    "kyckr_application_json",
                     "KYCKR_RESOURCE_TOKEN",
                     "Kyckr_Resource_Future",
                     "KYCKR_HANDLER_PROTOCOL",
@@ -760,7 +760,7 @@ fn explicit_allowlisting_never_transfers_private_environment_values() {
             "--nocapture",
         ])
         .env("KYCKR_APPLICATION_JSON", "synthetic-private-configuration")
-        .env("yon_application_json", "synthetic-private-configuration")
+        .env("kyckr_application_json", "synthetic-private-configuration")
         .env("KYCKR_RESOURCE_TOKEN", "synthetic-private-token")
         .env("Kyckr_Resource_Future", "synthetic-private-capability")
         .env("KYCKR_HANDLER_PROTOCOL", "synthetic-private-protocol")
