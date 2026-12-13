@@ -103,3 +103,30 @@ fn kyckr_serve_refuses_a_profile_without_its_file() -> TestResult {
     assert!(project.records()?.is_empty());
     Ok(())
 }
+
+#[test]
+fn kyckr_serve_makes_a_missing_cache_base_folder() -> TestResult {
+    let project = BackendProject::new()?;
+    project.remove_cache_base()?;
+    let (backend, _address) = RunningBackend::ready(project.command(&[]))?;
+    assert!(project.only_record()?.is_file());
+    assert_eq!(mode_of(&project.cache_base())?, 0o700);
+    drop(backend);
+    Ok(())
+}
+
+#[test]
+fn kyckr_serve_names_a_cache_base_folder_it_cannot_make() -> TestResult {
+    let project = BackendProject::new()?;
+    project.remove_cache_base()?;
+    std::fs::write(project.cache_base(), "not a folder")?;
+    let output = project.command(&[]).output()?;
+    let diagnostic = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success());
+    assert!(diagnostic.contains("KY1302"), "{diagnostic}");
+    assert!(
+        diagnostic.contains(&project.cache_base().display().to_string()),
+        "{diagnostic}"
+    );
+    Ok(())
+}

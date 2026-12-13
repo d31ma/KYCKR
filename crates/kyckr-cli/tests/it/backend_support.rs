@@ -46,6 +46,15 @@ impl BackendProject {
         Ok(home)
     }
 
+    pub(crate) fn cache_base(&self) -> PathBuf {
+        self.home.path().join(Self::CACHE_BASE)
+    }
+
+    pub(crate) fn remove_cache_base(&self) -> TestResult {
+        std::fs::remove_dir(self.cache_base())?;
+        Ok(())
+    }
+
     pub(crate) fn write(&self, relative: &str, contents: &str) -> TestResult {
         let path = self.workspace.path().join(relative);
         let folder = path.parent().ok_or("the file has no folder")?;

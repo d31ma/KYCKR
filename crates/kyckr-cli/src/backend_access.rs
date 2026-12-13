@@ -24,6 +24,10 @@ impl BackendAccess {
         "Give the key file mode 0600 and one secret: 32 random bytes in base64url without padding.";
     const FOLDER_HELP: &'static str =
         "Check that HOME (LOCALAPPDATA on Windows) names a folder you can write.";
+    const BASE_HELP: &'static str = "Make this folder yourself, or set HOME (LOCALAPPDATA on Windows) to a folder you can write.";
+    const FOLDERS_ABOVE_BASE: usize = 3;
+    #[cfg(unix)]
+    const BASE_MODE: u32 = 0o700;
     const RUNNING_HELP: &'static str =
         "Stop the running backend, or use it: a frontend finds it through the rendezvous file.";
 
@@ -66,10 +70,48 @@ impl BackendAccess {
     }
 
     fn take_lock(folder: &RendezvousFolder, project: &Path) -> Result<RendezvousLock, Failure> {
+        Self::make_base(folder.path())?;
         let taken = folder
             .lock()
             .map_err(|error| Self::folder_failure(&error))?;
         taken.ok_or_else(|| Self::already_running(folder, project))
+    }
+
+    fn make_base(folder: &Path) -> Result<(), Failure> {
+        let base = Self::base_of(folder);
+        Self::create_base(base).map_err(|error| Self::base_failure(base, &error))
+    }
+
+    fn base_of(folder: &Path) -> &Path {
+        folder
+            .ancestors()
+            .nth(Self::FOLDERS_ABOVE_BASE)
+            .unwrap_or(folder)
+    }
+
+    #[cfg(unix)]
+    fn create_base(base: &Path) -> io::Result<()> {
+        use std::os::unix::fs::DirBuilderExt as _;
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(Self::BASE_MODE)
+            .create(base)
+    }
+
+    #[cfg(windows)]
+    fn create_base(base: &Path) -> io::Result<()> {
+        std::fs::create_dir_all(base)
+    }
+
+    fn base_failure(base: &Path, error: &io::Error) -> Failure {
+        CliFailure::coded(
+            KyckrCode::from_number(Self::REFUSED),
+            format!(
+                "The folder {} cannot be made for the rendezvous file: {error}",
+                base.display()
+            ),
+            Self::BASE_HELP,
+        )
     }
 
     fn already_running(folder: &RendezvousFolder, project: &Path) -> Failure {
