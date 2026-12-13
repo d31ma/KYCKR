@@ -251,6 +251,7 @@ fn an_invalid_environment_name_is_refused() -> HandlerResult {
 }
 
 #[test]
+#[cfg(not(windows))]
 fn a_partial_isolation_policy_fails_closed() -> HandlerResult {
     let project = HandlerCommands::project(HandlerCommands::PROTOCOL)?;
     project.write(

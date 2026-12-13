@@ -12,7 +12,7 @@ impl ProductionServe {
 fn a_production_kyckr_serve_refuses_where_handlers_cannot_be_confined() -> Result<(), Box<dyn Error>>
 {
     let mut serve = WindowsServe::new()?;
-    let mut command = serve.command(&[WindowsServe::PRODUCTION]);
+    let command = serve.command(&[WindowsServe::PRODUCTION]);
     serve.start(command)?;
     let (status, text) = serve.ended(WindowsServe::WAIT)?;
     assert!(!status.success(), "{text}");
