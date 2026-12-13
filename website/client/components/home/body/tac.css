@@ -1,4 +1,8 @@
 @layer brand {
+.home-family {
+  padding-block: var(--section-space) 0;
+}
+
 w-container {
 max-width: min(94vw, 84rem);
   padding-inline: var(--gutter);

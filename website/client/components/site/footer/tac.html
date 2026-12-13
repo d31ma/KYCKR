@@ -25,6 +25,10 @@
       </loop>
     </div>
 
+    <logic :if="page.path !== '/'">
+      <div class="mt-8"><site-family /></div>
+    </logic>
+
     <w-divider class="my-8"></w-divider>
     <p class="text-sm text-(--w-text-subtle)">MIT licensed. Part of the DELMA family.</p>
   </w-container>

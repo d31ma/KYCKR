@@ -88,7 +88,7 @@ padding: .05em .35em;
   border: 1px solid var(--w-border);
   border-radius: 6px;
   background: var(--w-surface-container-low);
-  font-family: var(--tachyon-mono);
+  font-family: var(--site-mono);
   font-size: var(--inline-code-size);
   overflow-wrap: anywhere;
 }

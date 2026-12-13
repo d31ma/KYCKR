@@ -14,7 +14,7 @@ scroll-margin-top: 5rem;
 }
 
 .text-gradient {
-background: var(--tachyon-gradient);
+background: var(--site-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -60,7 +60,7 @@ content: "";
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(ellipse 55% 55% at 50% 12%,
-    color-mix(in srgb, var(--tachyon-from) 15%, transparent), transparent 70%);
+    color-mix(in srgb, var(--site-from) 15%, transparent), transparent 70%);
 }
 
 @media (pointer: coarse) {

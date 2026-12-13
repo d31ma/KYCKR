@@ -1,12 +1,12 @@
 {
   "name": "KYCKR",
   "short_name": "KYCKR",
-  "description": "A polyglot, file-system-routed full-stack framework shipped as one binary.",
+  "description": "The backend of the YCKR tools: REST controllers in many languages.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#09070f",
-  "theme_color": "#a78bfa",
+  "background_color": "#07090d",
+  "theme_color": "#b45309",
   "icons": [
     {
       "src": "/shared/assets/logo-192.png",
@@ -16,7 +16,8 @@
     {
       "src": "/shared/assets/logo-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "/shared/assets/logo-1024.png",
@@ -28,13 +29,18 @@
       "src": "/shared/assets/logo.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "/shared/assets/favicon.svg",
+      "sizes": "16x16",
+      "type": "image/svg+xml"
     }
   ],
   "tac": {
     "browserApis": [
       "preferenceStrings"
     ],
-    "origin": "https://tachyon.del.ma",
+    "origin": "https://k.yckr.dev",
     "yon": {
       "origin": "https://api.tachyon.del.ma"
     },
@@ -70,7 +76,7 @@
     ],
     "metadata": {
       "defaults": {
-        "image": "/shared/assets/logo.svg",
+        "image": "/shared/assets/social.png",
         "siteName": "KYCKR"
       },
       "routes": {
@@ -117,15 +123,15 @@
     "scriptSources": {
       "/shared/assets/duvay/duvay-wc-site.min.js": {
         "package": "duvay",
-        "version": "26.35.01",
+        "version": "26.46.03",
         "license": "MIT",
-        "sha256": "abb7402843ce907785053827fa74290c91c7758cb9209a29ec69bcf62635452c"
+        "sha256": "0140e44446a844e8a772057169fa21c3db9a2ffa842e5a171deba009b7919674"
       },
       "/shared/assets/duvay/duvay.min.js": {
         "package": "duvay",
-        "version": "26.35.01",
+        "version": "26.46.03",
         "license": "MIT",
-        "sha256": "50ca0fd49f2232e3520f9e3d1fe8efa1fec1948a69e1076d43ed649a09b80d5b"
+        "sha256": "6743f2985ce59178afb86759f70f0a392ec580b2ade6e987a3523cf862f904ae"
       }
     },
     "styleSources": {
@@ -135,9 +141,9 @@
       "/shared/assets/duvay/duvay.min.css": {
         "kind": "vendor",
         "package": "duvay",
-        "version": "26.35.01",
+        "version": "26.46.03",
         "license": "MIT",
-        "sha256": "dd0b9a6841313bc3b4bf30da476dc1aa88821a58220d662b679f83873b92c768"
+        "sha256": "2d43cbdc11d6e47b6eb7e0f3800558fe5afc0b00c65459675867f683c6dcfc7d"
       }
     }
   }

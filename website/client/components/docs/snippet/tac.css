@@ -87,7 +87,7 @@ display: flex;
 
 .demo-code-name {
 min-width: 0;
-  font-family: var(--tachyon-mono);
+  font-family: var(--site-mono);
   overflow-wrap: anywhere;
 }
 
@@ -147,7 +147,7 @@ position: relative;
 }
 
 .code-block code {
-font-family: var(--tachyon-mono);
+font-family: var(--site-mono);
 }
 
 .code-run {

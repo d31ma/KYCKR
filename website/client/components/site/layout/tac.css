@@ -1,4 +1,35 @@
 @layer brand {
+[data-site] {
+display: contents;
+  --site-gradient: linear-gradient(120deg, var(--site-from), var(--site-to));
+  --site-line: color-mix(in srgb, var(--site-from) 18%, transparent);
+}
+
+[data-site="kwyckr"] {
+--w-border: light-dark(color-mix(in srgb, #0e7490 20%, transparent), var(--site-line));
+  --w-divider: light-dark(color-mix(in srgb, #0e7490 14%, transparent), var(--site-line));
+}
+
+[data-site="kyckr"] {
+--site-from: light-dark(#b45309, #fbbf24);
+  --site-to: light-dark(#c2410c, #fb923c);
+  --w-primary: light-dark(#b45309, #fbbf24);
+  --w-on-primary: light-dark(#ffffff, #2a1602);
+  --w-primary-container: light-dark(#b4530926, #fbbf2426);
+  --w-on-primary-container: light-dark(#431407, #fff3d6);
+  --w-selected: light-dark(#b4530926, #fbbf2426);
+  --w-selected-text: light-dark(#9a3412, #fcd34d);
+  --w-hover: light-dark(#b4530914, #fbbf2414);
+  --w-border: light-dark(color-mix(in srgb, #b45309 20%, transparent), var(--site-line));
+  --w-divider: light-dark(color-mix(in srgb, #b45309 14%, transparent), var(--site-line));
+}
+
+@media (prefers-contrast: more) {
+[data-site] {
+--site-line: color-mix(in srgb, var(--site-from) 55%, transparent);
+}
+}
+
 .w-btn {
 font-size: var(--step-sm);
   line-height: 1.5;
