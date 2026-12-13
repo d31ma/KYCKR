@@ -250,9 +250,9 @@ class WebsiteMigrationAcceptance {
 
   /** @param {import('playwright').Page} page @param {string} origin @returns {Promise<Record<string, unknown>>} */
   static async #routes(page, origin) {
-    const routes = ['/', '/docs/', '/docs/pages/', '/docs/features/', '/docs/features/companion-publish/']
+    const routes = ['/', '/docs/', '/docs/controllers/', '/docs/features/', '/docs/features/openapi/']
     /** @type {Record<string, boolean>} */
-    const docsData = { '/': false, '/docs/pages/': true, '/docs/features/': false, '/docs/features/companion-publish/': false }
+    const docsData = { '/': false, '/docs/controllers/': true, '/docs/features/': false, '/docs/features/openapi/': false }
     const activated = []
     for (const route of routes) {
       if (route !== '/') await WebsiteMigrationAcceptance.#open(page, origin, route)

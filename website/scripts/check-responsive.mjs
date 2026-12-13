@@ -6,8 +6,8 @@ class Sweep {
   static origin = process.env.SITE_ORIGIN ?? 'http://127.0.0.1:4700'
 
   static paths = ['/', '/docs', '/docs/features',
-    '/docs/features/companion-publish', '/docs/install',
-    '/docs/pages', '/docs/devices', '/docs/controllers', '/docs/platform-apis',
+    '/docs/features/openapi', '/docs/install',
+    '/docs/controllers', '/docs/route-access', '/docs/sockets', '/docs/error-codes',
     '/docs/cookbook']
 
   static widths = [320, 360, 375, 414, 480, 540, 600, 700, 768, 820, 900, 1024,

@@ -19,10 +19,12 @@
           <p class="mt-2 opacity-85 text-pretty"><loop :for="part of inlineCode.parts(block.text)"><logic :if="part.code"><code class="inline-code">{part.text}</code></logic><logic :if="!part.code">{part.text}</logic></loop></p>
         </logic>
         <logic :if="block.rows">
-          <table class="mt-4 text-sm">
+          <div class="docs-table-scroll mt-4" tabindex="0" role="region" aria-label="Table">
+          <table class="text-sm">
             <thead><tr><loop :for="cell of block.header"><th class="border border-line px-4 py-2">{cell}</th></loop></tr></thead>
             <tbody><loop :for="row of block.rows"><tr><loop :for="cell of row"><td class="border border-line px-4 py-2"><loop :for="part of inlineCode.parts(cell)"><logic :if="part.code"><code class="inline-code">{part.text}</code></logic><logic :if="!part.code">{part.text}</logic></loop></td></loop></tr></loop></tbody>
           </table>
+          </div>
         </logic>
       </loop>
       <logic :if="section.code">

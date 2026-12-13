@@ -166,6 +166,18 @@ display: inline-flex;
   }
 }
 
+
+
+.site-bar__extra {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .site-bar__extra {
+    display: inline-flex;
+  }
+}
+
 /* @tachyon-generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer properties;

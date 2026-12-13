@@ -54,6 +54,13 @@ padding: .05em .35em;
   text-decoration: underline;
 }
 
+
+
+.docs-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* @tachyon-generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer properties;
