@@ -1299,7 +1299,7 @@ async function verifyFeatureFile(feature, file, hasPage) {
     skip(label, 'compiled with the view that names it')
     return
   }
-  if (/\.json$/.test(file.name) || file.name === '.tachyonrc') {
+  if (/\.json$/.test(file.name) || file.name === '.yckrrc') {
     checkJsonData(label, file.code.replace(/^\s*\/\/.*$/gm, ''))
     return
   }

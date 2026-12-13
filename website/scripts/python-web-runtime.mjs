@@ -35,8 +35,8 @@ export class PythonWebRuntime {
   /** @returns {string} */
   static cacheRoot() {
     if (process.env.KYCKR_CACHE_DIR) return process.env.KYCKR_CACHE_DIR
-    if (process.platform === 'darwin') return path.join(homedir(), 'Library/Caches/Tachyon')
-    if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA ?? path.join(homedir(), 'AppData/Local'), 'Tachyon/Cache')
-    return path.join(process.env.XDG_CACHE_HOME || path.join(homedir(), '.cache'), 'tachyon')
+    if (process.platform === 'darwin') return path.join(homedir(), 'Library/Caches/Yckr')
+    if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA ?? path.join(homedir(), 'AppData/Local'), 'Yckr/Cache')
+    return path.join(process.env.XDG_CACHE_HOME || path.join(homedir(), '.cache'), 'yckr')
   }
 }
