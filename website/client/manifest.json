@@ -50,7 +50,7 @@
       "script": 320
     },
     "application": {
-      "id": "ma.del.tachyon.website",
+      "id": "dev.yckr.website",
       "version": "26.46.02"
     },
     "blockingScripts": [

@@ -40,7 +40,7 @@ impl BackendDoctor {
         ("middleware.go", "source"),
         ("server/workers/cleanup.go", "source"),
         (
-            ".tachyonrc",
+            ".yckrrc",
             r#"{"workers":{"server/workers/cleanup.go":{"every_seconds":60}}}"#,
         ),
     ];
@@ -55,7 +55,7 @@ impl BackendDoctor {
         ("middleware.dart", "source"),
         ("server/workers/cleanup.dart", "source"),
         (
-            ".tachyonrc",
+            ".yckrrc",
             r#"{"workers":{"server/workers/cleanup.dart":{"every_seconds":60}}}"#,
         ),
     ];
@@ -69,7 +69,7 @@ impl BackendDoctor {
         ("middleware.rb", "source"),
         ("server/workers/cleanup.rb", "source"),
         (
-            ".tachyonrc",
+            ".yckrrc",
             r#"{"workers":{"server/workers/cleanup.rb":{"every_seconds":60}}}"#,
         ),
     ];

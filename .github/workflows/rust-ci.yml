@@ -163,8 +163,8 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ~/.cache/tachyon/ruby-web
-            ~/Library/Caches/Tachyon/ruby-web
+            ~/.cache/yckr/ruby-web
+            ~/Library/Caches/Yckr/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
           key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
@@ -172,8 +172,8 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ~/.cache/tachyon/lua-web
-            ~/Library/Caches/Tachyon/lua-web
+            ~/.cache/yckr/lua-web
+            ~/Library/Caches/Yckr/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
           key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
@@ -454,8 +454,8 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ~/.cache/tachyon/ruby-web
-            ~/Library/Caches/Tachyon/ruby-web
+            ~/.cache/yckr/ruby-web
+            ~/Library/Caches/Yckr/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
           key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
@@ -463,8 +463,8 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ~/.cache/tachyon/lua-web
-            ~/Library/Caches/Tachyon/lua-web
+            ~/.cache/yckr/lua-web
+            ~/Library/Caches/Yckr/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
           key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
@@ -607,8 +607,8 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ~/.cache/tachyon/ruby-web
-            ~/Library/Caches/Tachyon/ruby-web
+            ~/.cache/yckr/ruby-web
+            ~/Library/Caches/Yckr/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
           key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
@@ -616,8 +616,8 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            ~/.cache/tachyon/lua-web
-            ~/Library/Caches/Tachyon/lua-web
+            ~/.cache/yckr/lua-web
+            ~/Library/Caches/Yckr/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
           key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 

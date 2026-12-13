@@ -225,7 +225,7 @@ every 16 joins. A client disconnect also closes its bridge and reaps its
 streaming child process.
 
 Worker schedules stay fixed to the startup Project for the life of that server
-process. To change `.tachyonrc.workers`, restart the server. A web hot rebuild
+process. To change `.yckrrc.workers`, restart the server. A web hot rebuild
 does not replace live schedules.
 
 ### Isolation backends
@@ -410,7 +410,7 @@ disconnect is a lifecycle event: it terminates and reaps the group. See
 ADR 0020.
 
 The server uses this path for HTTP dispatch, middleware, and scheduled workers.
-These entry points use the same boundary in every Yon language. `.tachyonrc.workers`
+These entry points use the same boundary in every Yon language. `.yckrrc.workers`
 schedules workers but cannot register an interpreter. Root middleware and
 workers are protocol entry points with the Handler shape. Their source,
 dependencies, and working directory come from the Project's owned snapshot.

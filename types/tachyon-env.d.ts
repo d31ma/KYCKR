@@ -181,7 +181,7 @@ declare global {
     list(): Promise<TachyonShortcutListResult>;
   };
 
-  interface TachyonAppWindowState {
+  interface YckrAppWindowState {
     mode?: 'normal' | 'minimized' | 'maximized' | 'fullscreen';
     alwaysOnTop: boolean;
     opacity: number;
@@ -190,11 +190,11 @@ declare global {
   }
   /** @deprecated Historical declaration only; the current runtime does not install this global. Use the injected `WindowControls` browser API (`@Needs windowControls`) for the window controls the application declares, or a target-native companion of a service for anything else (ADR 0030). */
   const appWindow: {
-    state(): Promise<TachyonAppWindowState>;
-    setAlwaysOnTop(enabled: boolean): Promise<TachyonAppWindowState | { updated: true }>;
-    setOpacity(value: number): Promise<TachyonAppWindowState | { updated: true }>;
-    setClickThrough(enabled: boolean): Promise<TachyonAppWindowState>;
-    setCaptureProtection(enabled: boolean): Promise<TachyonAppWindowState>;
+    state(): Promise<YckrAppWindowState>;
+    setAlwaysOnTop(enabled: boolean): Promise<YckrAppWindowState | { updated: true }>;
+    setOpacity(value: number): Promise<YckrAppWindowState | { updated: true }>;
+    setClickThrough(enabled: boolean): Promise<YckrAppWindowState>;
+    setCaptureProtection(enabled: boolean): Promise<YckrAppWindowState>;
   };
 
   interface TachyonContentSurfaceState {

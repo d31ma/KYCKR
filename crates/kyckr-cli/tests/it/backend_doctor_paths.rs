@@ -38,7 +38,7 @@ impl DoctorPaths {
         ("docs/examples/yon.py", "source"),
         ("generated/preludes/prelude.php", "source"),
         (
-            ".tachyonrc",
+            ".yckrrc",
             r#"{"workers":{"server/workers/cleanup.rs":{"every_seconds":60}}}"#,
         ),
     ];

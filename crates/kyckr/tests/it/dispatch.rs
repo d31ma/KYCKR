@@ -1070,7 +1070,7 @@ async fn shutdown_cancels_and_reaps_a_hung_worker_within_the_server_bound() {
         ),
     );
     write(
-        &project.path().join(".tachyonrc"),
+        &project.path().join(".yckrrc"),
         r#"{"workers":{"server/workers/hung.py":{"every_seconds":1}}}"#,
     );
     let server = BackendServer::bind(project.path(), ServerKind::Development)
@@ -1130,7 +1130,7 @@ async fn a_failing_worker_does_not_stop_the_http_server() {
         ),
     );
     write(
-        &project.path().join(".tachyonrc"),
+        &project.path().join(".yckrrc"),
         r#"{"workers":{"server/workers/fails.py":{"every_seconds":1}}}"#,
     );
     let server = BackendServer::bind(project.path(), ServerKind::Development)
@@ -1178,7 +1178,7 @@ async fn removed_arbitrary_language_workers_fail_closed() {
         "<main aria-label=\"W\"><h1>W</h1></main>",
     );
     write(
-        &project.path().join(".tachyonrc"),
+        &project.path().join(".yckrrc"),
         r#"{"interpreters":{"rb":["ruby"]},"workers":{"server/workers/beat.rb":{"every_seconds":1}}}"#,
     );
     write(
@@ -1454,7 +1454,7 @@ func (Middleware) After(request *http.Request) *http.Response {
         write(&root.join("middleware.go"), Self::MIDDLEWARE);
         write(&root.join("server/workers/beat.go"), &Self::worker(marker));
         write(
-            &root.join(".tachyonrc"),
+            &root.join(".yckrrc"),
             r#"{"workers":{"server/workers/beat.go":{"every_seconds":1}}}"#,
         );
     }

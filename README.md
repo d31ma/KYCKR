@@ -189,7 +189,7 @@ server/
     cleanup.py
   tests/
 middleware.js
-.tachyonrc
+.yckrrc
 ```
 
 Some files in this tree have a special role:
@@ -200,7 +200,7 @@ Some files in this tree have a special role:
   `blockingScripts`, `styles`, `cache`, `metadata` and `sitemap`.
 - `server/application.json` holds Yon's settings that are not secret. It has
   no root key. Secrets go in the ignored `.env` file.
-- `.tachyonrc` holds only worker intervals.
+- `.yckrrc` holds only worker intervals.
 - `middleware.<ext>` at the project root is the root middleware, in any Yon
   language.
 
@@ -532,8 +532,8 @@ features from the deferred transaction and container capabilities.
 
 `relay(command, request)` runs an explicit program without a shell. Its
 stdout, stderr, and deadline are bounded, and Tachyon cleans up its process
-tree. `.tachyonrc.interpreters`, shebang handlers, and executable-handler
-fallbacks are removed. `.tachyonrc.workers` remains. Middleware and workers
+tree. `.yckrrc.interpreters`, shebang handlers, and executable-handler
+fallbacks are removed. `.yckrrc.workers` remains. Middleware and workers
 can use any of the 15 Yon languages.
 
 A `StreamRoute` method is a stream: it answers GET with server-sent events,
@@ -587,7 +587,7 @@ The runtime supports:
 - exact and dynamic filesystem routes;
 - standard HTTP methods, bodies, headers, and route parameters;
 - before and after middleware, through the same supervised protocol;
-- scheduled workers declared in `.tachyonrc`;
+- scheduled workers declared in `.yckrrc`;
 - bounded, append-only topic logs, exposed as server-sent events;
 - defensive response headers, and static serving that resists path traversal;
 - hot updates of semantic CSS and services for development pages, with a safe
@@ -1175,7 +1175,7 @@ Start with:
 
 A rollback across the mandatory-layer migration is one coordinated restore.
 Restore the matching release binaries, the project sources from before
-`yckr --kw migrate fix --write`, and `.tachyonrc` together. If you restore only one
+`yckr --kw migrate fix --write`, and `.yckrrc` together. If you restore only one
 of them, removed interpreter, shebang, or `Handler` fallback assumptions can
 come back, or the older release can skip the new layout without an error. That
 is not a supported rollback.

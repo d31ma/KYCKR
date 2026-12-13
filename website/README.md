@@ -102,8 +102,8 @@ Search, the reading time and the language coverage audit read both.
 
 A section folder is laid out like a small Tachyon project: each example sits
 at the path its tab shows. Three names differ so that git treats them as
-examples: `example.env`, `example.gitignore` and `example.tachyonrc` show as
-`.env`, `.gitignore` and `.tachyonrc`. A section with one example uses
+examples: `example.env`, `example.gitignore` and `example.yckrrc` show as
+`.env`, `.gitignore` and `.yckrrc`. A section with one example uses
 `example.<ext>`. A `.txt` file is text that is not code: a tree, a table or
 terminal output.
 

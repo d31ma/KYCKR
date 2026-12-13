@@ -104,7 +104,7 @@ provide them.
   only groups the entity commands that one method issues.
 
 `Scheduled` now declares the timing of a worker beside the worker. It uses the
-supervisor that already ran `.tachyonrc` workers. A browser still has no
+supervisor that already ran `.yckrrc` workers. A browser still has no
 durable scheduler, so the annotation is Yon-only.
 
 `Retryable` and `ConcurrencyLimit` adopt the resilience annotations of Spring
