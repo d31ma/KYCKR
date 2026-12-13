@@ -884,8 +884,9 @@ describe('documentation structure', () => {
         .replace(/\\\s*\n\s*/g, '')
         .replace(/\\"/g, '"')
         .replace(/\s+/g, ' ')
-    const coreSource = fileURLToPath(new URL('../../crates/kyckr/src', import.meta.url))
-    const rustFiles = (await listFiles(coreSource)).filter((file) => file.name.endsWith('.rs'))
+    const crates = ['kyckr', 'kyckr-handler', 'kyckr-cli', 'kyckr-storage']
+    const sources = crates.map((crate) => fileURLToPath(new URL(`../../crates/${crate}/src`, import.meta.url)))
+    const rustFiles = (await Promise.all(sources.map(listFiles))).flat().filter((file) => file.name.endsWith('.rs'))
     const corpus = flatten(
       (await Promise.all(rustFiles.map((file) => readFile(file.path, 'utf8')))).join('\n'),
     )
@@ -901,7 +902,7 @@ describe('documentation structure', () => {
         }
       }
     }
-    expect(quoted.length).toBeGreaterThan(0)
+    expect(quoted.length).toBeGreaterThan(2)
 
     let checked = 0
     for (const { code, help } of quoted) {

@@ -2462,7 +2462,7 @@
       "files": [
         {
           "name": "shell",
-          "code": "error[KY2112]: Required Yon JavaScript runtime 'node' was not found.\n  help: Install Node.js or Bun, or configure runtimes.javascript.\n"
+          "code": "error[KY2112]: Required Yon JavaScript runtime 'node' was not found.\n  help: Install Node.js or Bun, or configure runtimes.javascript.\n\nerror[KY2112]: Required Yon Groovy compiler 'groovyc' was not found.\n  help: Install Apache Groovy 4 or newer, then put its bin folder on PATH or set GROOVY_HOME.\n\nerror[KY2112]: Required Yon C# runtime 'dotnet' was not found.\n  help: Install the .NET SDK and Microsoft.NETCore.App runtime.\n"
         }
       ]
     },
