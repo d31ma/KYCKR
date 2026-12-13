@@ -41,15 +41,6 @@
       "preferenceStrings"
     ],
     "origin": "https://k.yckr.dev",
-    "yon": {
-      "origin": "https://api.tachyon.del.ma"
-    },
-    "outgoing": {
-      "hosts": [
-        "api.tachyon.del.ma",
-        "api.staging.tachyon.del.ma"
-      ]
-    },
     "names": {
       "words": [
         "toc"
@@ -66,7 +57,6 @@
       "/shared/scripts/ThemeDefault.js"
     ],
     "scripts": [
-      "/shared/scripts/YonOrigin.js",
       "/shared/assets/duvay/duvay-wc-site.min.js",
       "/shared/assets/duvay/duvay.min.js",
       "/shared/scripts/DocsDataPreload.js"

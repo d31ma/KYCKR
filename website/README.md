@@ -132,10 +132,8 @@ is the first 16 hex digits of the SHA-256 hash of the controller's path under
 `content/`. The id does not depend on any recording, so the generated data in
 git stays the same. The browser loads `/shared/data/runs/<id>.json` when the
 visitor presses Run; when that file is missing, the button says "No recorded
-output in this build". On `tachyon.del.ma` and `staging.tachyon.del.ma` the
-file comes from the API origin, because Tac sends every HTTP
-client call there once the page has one. So when the API is down, the recorded
-output does not show either. A local preview loads it from its own origin.
+output in this build". The site has no API server: every page, also on
+`k.yckr.dev` and on the tailnet, loads the file from its own origin.
 
 The recordings are refreshed and committed at each release. They live in
 `runs/`, at each controller's path under `content/`:
