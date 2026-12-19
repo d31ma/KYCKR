@@ -5,6 +5,7 @@ mod environment_policy;
 mod event_reader;
 mod handler_call_label;
 mod handler_cancellation;
+mod handler_deadline;
 #[cfg(test)]
 mod handler_environment_tests;
 mod handler_event;

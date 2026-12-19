@@ -1,3 +1,4 @@
+use super::handler_deadline::HandlerDeadline;
 use super::{EnvironmentPolicy, HandlerLogLevel, HandlerRuntimePrograms};
 use crate::Failure;
 use crate::KyckrCode;
@@ -23,7 +24,7 @@ impl Default for HandlerSupervisorOptions {
     fn default() -> Self {
         Self {
             application: crate::ApplicationConfig::default(),
-            default_timeout: Self::DEFAULT_TIMEOUT,
+            default_timeout: HandlerDeadline::DEFAULT,
             cancellation_grace: Self::DEFAULT_CANCEL_GRACE,
             stderr_limit: Self::DEFAULT_STDERR_LIMIT,
             max_concurrency: Self::DEFAULT_MAX_CONCURRENCY,
@@ -37,8 +38,6 @@ impl Default for HandlerSupervisorOptions {
 }
 
 impl HandlerSupervisorOptions {
-    const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
-    const MAX_TIMEOUT: Duration = Duration::from_mins(5);
     const DEFAULT_CANCEL_GRACE: Duration = Duration::from_millis(100);
     const MAX_CANCEL_GRACE: Duration = Duration::from_secs(5);
     const DEFAULT_STDERR_LIMIT: usize = 64 * 1024;
@@ -49,6 +48,7 @@ impl HandlerSupervisorOptions {
         Ok(Self {
             isolation: YonIsolationPolicy::from_document(&document)?,
             egress: EgressEnforcement::from_document(&document)?,
+            default_timeout: HandlerDeadline::from_document(&document)?,
             log_level: HandlerLogLevel::from_document(&document),
             runtimes: HandlerRuntimePrograms::from_document(&document),
             application,
@@ -74,7 +74,7 @@ impl HandlerSupervisorOptions {
     }
 
     fn check_timeout(&self) -> Result<(), Failure> {
-        if self.default_timeout.is_zero() || self.default_timeout > Self::MAX_TIMEOUT {
+        if self.default_timeout.is_zero() || self.default_timeout > HandlerDeadline::LARGEST {
             return Err(Self::invalid_limits());
         }
         Ok(())
