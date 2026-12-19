@@ -4,5 +4,5 @@ import 'models/Greeting.dart';
 @Public
 class GreetingController {
   @GetRoute
-  Greeting getGreeting() => const Greeting('Hello from Yon');
+  Greeting getGreeting() => const Greeting('Hello from the server');
 }

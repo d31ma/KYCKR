@@ -29,8 +29,8 @@ display                                       browser, native
 background_color, ...                                 browser
   Standard members for a browser's install, published as written.
 
-tac                                              Tac services
-  Tac's public configuration (ADR 0034): any nested object, bound
+tac                                              client services
+  the client's public configuration (ADR 0034): any nested object, bound
   with TAC_ names and tac. paths, so tac.api.url is TAC_API_URL.
   Lowercase keys, and no secret-shaped names such as password.
 
@@ -126,11 +126,11 @@ tac.scripts, tac.styles                                 build
   Up to 8 local paths each, linked into every page. A style is
   foundation CSS (colors, fonts, resets) unless styleSources says
   it is a pinned vendor file (KY1403). Each script is a deferred
-  module that runs after the Tac runtime.
+  module that runs after the client runtime.
 
 tac.blockingScripts                                     build
   Up to 8 local paths, each linked as a classic script before the
-  Tac runtime, such as "/shared/scripts/ThemeDefault.js". It runs
+  client runtime, such as "/shared/scripts/ThemeDefault.js". It runs
   before the first paint, so it can apply a saved theme. The page
   waits for it: keep it small, with no import or export.
 
@@ -148,11 +148,11 @@ tac.outgoing.hosts                                      build
   (KY1326).
 
 tac.yon.origin                         build, browser, native
-  The Yon server the pages call, such as https://api.example.com:
+  The server the pages call, such as https://api.example.com:
   https and a lowercase host, no path or trailing slash. http only
-  for a local Yon (http://localhost:8080); others stop the build
+  for a local server (http://localhost:8080); others stop the build
   (YC1601). Route paths go there over CORS, without cookies, and
-  connect-src allows it. A native app needs it to reach Yon; list
+  connect-src allows it. A native app needs it to reach the server; list
   the app origin in server.origins (ADR 0103).
 
 tac.python                                              build

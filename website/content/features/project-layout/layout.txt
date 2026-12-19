@@ -16,7 +16,7 @@ What `yckr --kw init` lays out
     tests/          <Name>Test files run by `yckr --kw test` and `yckr --k test`
     data/           files a controller reads or writes
     deps/           starts empty
-    application.json  Yon configuration without secrets
+    application.json  server configuration without secrets
 
   Folders you add when you need them, in client/ and server/:
     models/         data types

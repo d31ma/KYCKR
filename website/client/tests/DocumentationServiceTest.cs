@@ -5,8 +5,8 @@ sealed class DocumentationServiceTest {
 
     static Dictionary<string, object> Catalogue() => new()
     {
-        ["groups"] = new object[] { "Tac views", "Native", "Tooling" },
-        ["features"] = new object[] { Feature("loops", "Tac views"), Feature("hosts", "Native"), Feature("slots", "Tac views") },
+        ["groups"] = new object[] { "Client views", "Native", "Tooling" },
+        ["features"] = new object[] { Feature("loops", "Client views"), Feature("hosts", "Native"), Feature("slots", "Client views") },
     };
 
     static Dictionary<string, object> Docs() => new()

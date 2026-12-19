@@ -28,16 +28,16 @@ class RecordedCommands {
   }
 }
 
-describe('verify-snippets builds the Tac Ruby runtime once before the first Ruby example', () => {
+describe('verify-snippets builds the client Ruby runtime once before the first Ruby example', () => {
   test('a Ruby step needs the warm-up', () => {
-    expect([TacRubyWarmUp.needs('iteration [rb]'), TacRubyWarmUp.needs('annotations / Roles: Tac [rb native]')]).toEqual([true, true])
+    expect([TacRubyWarmUp.needs('iteration [rb]'), TacRubyWarmUp.needs('annotations / Roles: Client [rb native]')]).toEqual([true, true])
   })
 
   test('a step in another language does not need the warm-up', () => {
     expect([TacRubyWarmUp.needs('iteration [go]'), TacRubyWarmUp.needs('iteration [rs]'), TacRubyWarmUp.needs('shared-data')]).toEqual([false, false, false])
   })
 
-  test('the warm-up scaffolds a Tac Ruby project and bundles it under the long build limit', async () => {
+  test('the warm-up scaffolds a client Ruby project and bundles it under the long build limit', async () => {
     const recorded = new RecordedCommands()
     await recorded.warmUp(async () => '').ready()
     recorded.remove()
@@ -64,7 +64,7 @@ describe('verify-snippets builds the Tac Ruby runtime once before the first Ruby
     const recorded = new RecordedCommands()
     await recorded.warmUp(async () => '').ready()
     recorded.remove()
-    expect(recorded.reports[0]).toMatch(/^ {2}ok {2}Tac Ruby runtime, built once before the first Ruby example \[rb\] in \d+\.\ds$/)
+    expect(recorded.reports[0]).toMatch(/^ {2}ok {2}Client Ruby runtime, built once before the first Ruby example \[rb\] in \d+\.\ds$/)
   })
 
   test('a failed warm-up is reported and leaves each Ruby example to report its own result', async () => {

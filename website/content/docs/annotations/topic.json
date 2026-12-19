@@ -1,6 +1,6 @@
 {
   "title": "Annotations A–Z",
-  "summary": "An annotation is a marker that you put on a class, a field or a method. It tells Tachyon what to do. This page first lists every annotation from A to Z with one line about what it does. Then each group of annotations has a working example in every language that accepts it. Tac is the frontend realm (one side of the app), and Yon is the backend realm. When a realm or a language does not accept an annotation, the section says so and explains why.",
+  "summary": "An annotation is a marker that you put on a class, a field or a method. It tells Tachyon what to do. This page first lists every annotation from A to Z with one line about what it does. Then each group of annotations has a working example in every language that accepts it. The client is the frontend realm (one side of the app), and the server is the backend realm. When a realm or a language does not accept an annotation, the section says so and explains why.",
   "sections": [
     {
       "include": "a-to-z/section.json"

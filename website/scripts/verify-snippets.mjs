@@ -1373,16 +1373,16 @@ async function verifyLanguageSnippets() {
  * @param {GuideSection} section
  */
 function expectedGuideValue(slug, section) {
-  if (slug === 'annotations' && section.heading === 'Typed model mapping: Yon') {
+  if (slug === 'annotations' && section.heading === 'Typed model mapping: Server') {
     return (/** @type {Record<string,unknown>} */ value) => assert.deepEqual(value, {
       id: 7, name: 'Anvil', detail: { name: 'detail' }, items: [{ name: 'detail' }], kind: 'product',
     }, 'Typed converters must project nested models and lists, drop secrets and preserve explicit overrides')
   }
-  if (slug === 'application-configuration' && section.heading === 'Access from every Yon language') {
+  if (slug === 'application-configuration' && section.heading === 'Access from every server language') {
     return (/** @type {Record<string,unknown>} */ value) =>
       assert.deepEqual(value, { pageSize: 20, port: 0 }, 'Each language must bind the same private configuration snapshot')
   }
-  if (slug === 'annotations' && section.heading === 'Transactions: Yon') {
+  if (slug === 'annotations' && section.heading === 'Transactions: Server') {
     return (/** @type {{commands:string[],settled:{open:{transaction?:string}[]}}} */ value) => {
       const storeLogged = value.commands.some(command => command.startsWith('find@'))
       const expected = storeLogged ? ['begin', 'find@t1', 'count@t1', 'commit:t1'] : ['begin', 'commit:t1']
@@ -1390,7 +1390,7 @@ function expectedGuideValue(slug, section) {
       if (!storeLogged) assert.equal(value.settled.open[0].transaction, 't1', 'The injected store must query inside the service transaction')
     }
   }
-  if (slug === 'application-events' && section.heading.startsWith('Yon')) {
+  if (slug === 'application-events' && section.heading.startsWith('Server')) {
     return (/** @type {Record<string,unknown>} */ value) => assert.deepEqual(value, { value: 7 }, 'The listener must keep the published ProbeReady')
   }
   if (slug === 'server-data' && section.heading.startsWith('FYLO documents and queue')) {
@@ -1425,7 +1425,7 @@ function expectedGuideError(slug, section) {
   if (slug === 'error-handlers' && section.heading.startsWith('Error handlers')) {
     return { status: 404, type: 'OrderNotFound', value: { code: 'order-not-found' } }
   }
-  if (slug === 'error-handlers' && section.heading === 'Shape the answers Tachyon makes itself, in every Yon language') {
+  if (slug === 'error-handlers' && section.heading === 'Shape the answers Tachyon makes itself, in every server language') {
     return { method: 'GET', status: 500, type: 'UnexpectedError', value: { code: 'unexpected', message: '[MS0000]: Something went wrong.' } }
   }
   return undefined
@@ -1490,7 +1490,7 @@ async function verifyGuideCode(slug, section) {
 async function verifyGuideSection(slug, section, earlierSteps) {
   const files = section.files ?? []
   const label = `${slug} / ${section.heading}`
-  if (slug === 'annotations' && section.heading === 'Configuration binding: Tac') {
+  if (slug === 'annotations' && section.heading === 'Configuration binding: Client') {
     await verifyTacConfiguration(label, files)
     return
   }

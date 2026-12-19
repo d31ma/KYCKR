@@ -1,6 +1,6 @@
 {
   "title": "Your first app",
-  "summary": "Build a small app in five steps. First make a page. Then add a service with a field that updates the page. Then add a Yon controller that returns a model, and call the controller from the page. Last, test the service and the controller. Each step shows every file, where it goes, and what you see.",
+  "summary": "Build a small app in five steps. First make a page. Then add a service with a field that updates the page. Then add a server controller that returns a model, and call the controller from the page. Last, test the service and the controller. Each step shows every file, where it goes, and what you see.",
   "before": [
     "install"
   ],

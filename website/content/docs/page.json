@@ -15,7 +15,7 @@
     "streams",
     "sockets",
     "topics",
-    "yon-languages",
+    "server-languages",
     "middleware",
     "relays-and-gateways",
     "isolation-and-security",
@@ -85,7 +85,7 @@
       "title": "Languages",
       "summary": "Write each controller in one of the 15 controller languages.",
       "topics": [
-        "yon-languages"
+        "server-languages"
       ]
     },
     {
@@ -148,7 +148,8 @@
     "routing": "controllers",
     "yon": "controllers",
     "companions": "controllers",
-    "polyglot": "yon-languages",
+    "polyglot": "server-languages",
+    "yon-languages": "server-languages",
     "native-rendering": "controllers",
     "storage": "server-data",
     "strict-annotation-layout": "project-folders",
@@ -214,8 +215,8 @@
     "topics": {
       "include": "topics/topic.json"
     },
-    "yon-languages": {
-      "include": "yon-languages/topic.json"
+    "server-languages": {
+      "include": "server-languages/topic.json"
     },
     "dependency-injection": {
       "include": "dependency-injection/topic.json"

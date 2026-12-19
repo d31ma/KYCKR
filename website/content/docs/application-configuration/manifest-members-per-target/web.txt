@@ -88,10 +88,10 @@ tac.sitemap
   honored: dynamic-route entries in sitemap.xml
 
 tac.scripts
-  honored: deferred modules after the Tac runtime
+  honored: deferred modules after the client runtime
 
 tac.blockingScripts
-  honored: classic scripts before the Tac runtime
+  honored: classic scripts before the client runtime
 
 tac.styles
   honored: stylesheet links in every page head
@@ -103,7 +103,7 @@ tac.scriptSources
   honored: pinned and checked script sources
 
 tac.cache
-  honored: offline rules in the service worker; the page applies them to Yon reads at tac.yon.origin in its own Cache Storage
+  honored: offline rules in the service worker; the page applies them to server reads at tac.yon.origin in its own Cache Storage
 
 tac.metadata
   honored: head tags in every page
@@ -202,7 +202,7 @@ tac.recorder
   honored: MediaRecorder in a secure page (ADR NNNN): Recorder mixes Media audio tracks, shows one switchable video, writes a piece every second through showSaveFilePicker or a private file that is downloaded at stop, and puts the real duration into WebM; checked in Chromium, Firefox and WebKit (scripts/recorder-browser-test.mjs)
 
 tac.yon
-  honored: pages send Yon calls to tac.yon.origin over CORS without cookies, and connect-src allows it (ADR 0103)
+  honored: pages send server calls to tac.yon.origin over CORS without cookies, and connect-src allows it (ADR 0103)
 
 tac.go
   honored: the Go compiler for Go web services
@@ -214,37 +214,37 @@ tac.accessibility
   honored: the accessible-view check (KY1336)
 
 tac.cohesion
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.duplication
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.dependencies
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.names
-  honored: a Tac code rule switch and domain words
+  honored: a client code rule switch and domain words
 
 tac.signatures
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.constants
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.implicitmembers
-  honored: a Tac code suggestion switch
+  honored: a client code suggestion switch
 
 tac.visibility
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.types
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.tests
-  honored: a Tac code rule switch
+  honored: a client code rule switch
 
 tac.simplify
-  honored: a Tac code suggestion switch
+  honored: a client code suggestion switch
 
 application lifetime services
   refused with KY1406: A browser page has no application lifetime. Use a page or singleton service.
@@ -288,8 +288,8 @@ service worker
 Content-Security-Policy
   honored: sent by the server
 
-reaching Yon
-  honored: same-origin requests to the Yon server
+reaching the server
+  honored: same-origin requests to the server
 
 natively linked service languages
   not applicable: A browser runs every service in the page, as JavaScript or WebAssembly.

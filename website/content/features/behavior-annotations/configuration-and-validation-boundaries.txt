@@ -1,9 +1,9 @@
 Settings binds explicit nested tac/yon snapshots into typed JSON.
 Each underscore in prefixed names maps to a path segment; no ambient environment access.
 Unknown selected-prefix keys fail. Setting binds one field by path from the parsed application configuration
-through Behaviors.values; Tac may name only tac.*, Yon only yon.*.
+through Behaviors.values; the client may name only tac.*, the server only yon.*.
 WhenProfile/WhenSetting inspect
-snapshotted explicit inputs before configure. Never ship server secrets to Tac.
+snapshotted explicit inputs before configure. Never ship server secrets to the client.
 
 Checked marks direct DTO fields. Required/NotEmpty require values;
 Length counts UTF-8 string bytes or array/object entries. Min/Max accept finite
@@ -13,4 +13,4 @@ Behaviors.validate(Type, value) needs no context or DTO construction.
 A rejected Check answers 422 application/problem+json: sorted field/rule
 entries, at most 32, never the submitted values. validate keeps field.rule paths.
 Unknown fields remain allowed.
-No nested groups or automatic field assignment; validate again in Yon.
+No nested groups or automatic field assignment; validate again in the server.

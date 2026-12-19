@@ -6,5 +6,5 @@ GreetingController = {}
 ---@return Greeting
 -- @GetRoute
 function GreetingController:get_greeting()
-  return { message = "Hello from Yon" }
+  return { message = "Hello from the server" }
 end

@@ -1,6 +1,6 @@
 {
   "title": "Behavior annotations",
-  "summary": "Behavior annotations add common work to a method without extra code, such as caching, retries, value checks, stores and settings. The same annotations work in Tac and in Yon, in every service language. A Python Tac service writes each method that has one of them with `async def`.",
+  "summary": "Behavior annotations add common work to a method without extra code, such as caching, retries, value checks, stores and settings. The same annotations work in the client and in the server, in every service language. A Python client service writes each method that has one of them with `async def`.",
   "before": [
     "dependency-injection"
   ],

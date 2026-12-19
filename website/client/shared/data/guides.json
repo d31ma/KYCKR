@@ -15,7 +15,7 @@
     "streams",
     "sockets",
     "topics",
-    "yon-languages",
+    "server-languages",
     "middleware",
     "relays-and-gateways",
     "isolation-and-security",
@@ -85,7 +85,7 @@
       "title": "Languages",
       "summary": "Write each controller in one of the 15 controller languages.",
       "topics": [
-        "yon-languages"
+        "server-languages"
       ]
     },
     {
@@ -148,7 +148,8 @@
     "routing": "controllers",
     "yon": "controllers",
     "companions": "controllers",
-    "polyglot": "yon-languages",
+    "polyglot": "server-languages",
+    "yon-languages": "server-languages",
     "native-rendering": "controllers",
     "storage": "server-data",
     "strict-annotation-layout": "project-folders",
@@ -171,11 +172,11 @@
   "topics": {
     "install": {
       "title": "Install",
-      "summary": "Tachyon is a full-stack framework: it makes both the frontend (the pages that run in the browser) and the backend (the server that answers requests). Tac is the frontend part. Yon is the backend part. You install one program, `yckr`. It creates, previews, builds and tests your app."
+      "summary": "Tachyon is a full-stack framework: it makes both the frontend (the pages that run in the browser) and the backend (the server that answers requests). The client is the frontend part. The server is the backend part. You install one program, `yckr`. It creates, previews, builds and tests your app."
     },
     "first-app": {
       "title": "Your first app",
-      "summary": "Build a small app in five steps. First make a page. Then add a service with a field that updates the page. Then add a Yon controller that returns a model, and call the controller from the page. Last, test the service and the controller. Each step shows every file, where it goes, and what you see.",
+      "summary": "Build a small app in five steps. First make a page. Then add a service with a field that updates the page. Then add a server controller that returns a model, and call the controller from the page. Last, test the service and the controller. Each step shows every file, where it goes, and what you see.",
       "before": [
         "install"
       ]
@@ -203,14 +204,14 @@
     },
     "models": {
       "title": "Models and JSON answers",
-      "summary": "A model is a data type in `server/models`. A controller method takes models and returns them. Yon turns the value that a method returns into a JSON answer.",
+      "summary": "A model is a data type in `server/models`. A controller method takes models and returns them. The server turns the value that a method returns into a JSON answer.",
       "before": [
         "controllers"
       ]
     },
     "checking-values": {
       "title": "Checking values",
-      "summary": "Yon checks the values that a caller sends before your method runs. A wrong value gets an error answer, and your method never sees it.",
+      "summary": "The server checks the values that a caller sends before your method runs. A wrong value gets an error answer, and your method never sees it.",
       "before": [
         "controllers",
         "models"
@@ -246,7 +247,7 @@
     },
     "server-data": {
       "title": "Server data",
-      "summary": "Yon can connect to a SQL database, to the FYLO document store and to Redis for you. You name them in `server/application.json`, and a Store class gets them with `Needs`. Values always go in as parameters: Tachyon refuses query text built from pieces. With FYLO, DataSource also reads and changes documents by id, scrolls through any number of them with a cursor, manages collections and runs a durable queue.",
+      "summary": "The server can connect to a SQL database, to the FYLO document store and to Redis for you. You name them in `server/application.json`, and a Store class gets them with `Needs`. Values always go in as parameters: Tachyon refuses query text built from pieces. With FYLO, DataSource also reads and changes documents by id, scrolls through any number of them with a cursor, manages collections and runs a durable queue.",
       "before": [
         "controllers",
         "application-configuration"
@@ -270,11 +271,11 @@
     },
     "topics": {
       "title": "Topics",
-      "summary": "A topic is a model marked `Topic`. When one part of the app publishes a value of that model, Tachyon sends it to the listeners in the Yon languages that have topics and in open pages."
+      "summary": "A topic is a model marked `Topic`. When one part of the app publishes a value of that model, Tachyon sends it to the listeners in the server languages that have topics and in open pages."
     },
-    "yon-languages": {
-      "title": "The Yon languages",
-      "summary": "Yon runs controllers written in JavaScript, TypeScript, Python, Java, Groovy, Kotlin, C#, F#, PHP, Rust, Dart, Go, Ruby, Lua and C++. Every language uses the same annotations and the same folders.",
+    "server-languages": {
+      "title": "The server languages",
+      "summary": "The server runs controllers written in JavaScript, TypeScript, Python, Java, Groovy, Kotlin, C#, F#, PHP, Rust, Dart, Go, Ruby, Lua and C++. Every language uses the same annotations and the same folders.",
       "before": [
         "controllers"
       ]
@@ -288,7 +289,7 @@
     },
     "behavior-annotations": {
       "title": "Behavior annotations",
-      "summary": "Behavior annotations add common work to a method without extra code, such as caching, retries, value checks, stores and settings. The same annotations work in Tac and in Yon, in every service language. A Python Tac service writes each method that has one of them with `async def`.",
+      "summary": "Behavior annotations add common work to a method without extra code, such as caching, retries, value checks, stores and settings. The same annotations work in the client and in the server, in every service language. A Python client service writes each method that has one of them with `async def`.",
       "before": [
         "dependency-injection"
       ]
@@ -302,10 +303,10 @@
     },
     "relays-and-gateways": {
       "title": "Relays and gateways",
-      "summary": "A gateway lets a method in one language call a class that is written in another language. A relay sends a request to a program that Yon does not run itself.",
+      "summary": "A gateway lets a method in one language call a class that is written in another language. A relay sends a request to a program that the server does not run itself.",
       "before": [
         "controllers",
-        "yon-languages"
+        "server-languages"
       ]
     },
     "modules-and-lifecycle": {
@@ -332,7 +333,7 @@
     },
     "utilities": {
       "title": "Utilities",
-      "summary": "Tachyon refuses a block of code that repeats (KY1315). Move it into a static method of a utility class in client/shared/utils (Tac) or server/utils (Yon), and call it from both places.",
+      "summary": "Tachyon refuses a block of code that repeats (KY1315). Move it into a static method of a utility class in client/shared/utils (the client) or server/utils (the server), and call it from both places.",
       "before": [
         "cohesive-services"
       ]
@@ -422,7 +423,7 @@
     },
     "annotations": {
       "title": "Annotations A\u2013Z",
-      "summary": "An annotation is a marker that you put on a class, a field or a method. It tells Tachyon what to do. This page first lists every annotation from A to Z with one line about what it does. Then each group of annotations has a working example in every language that accepts it. Tac is the frontend realm (one side of the app), and Yon is the backend realm. When a realm or a language does not accept an annotation, the section says so and explains why."
+      "summary": "An annotation is a marker that you put on a class, a field or a method. It tells Tachyon what to do. This page first lists every annotation from A to Z with one line about what it does. Then each group of annotations has a working example in every language that accepts it. The client is the frontend realm (one side of the app), and the server is the backend realm. When a realm or a language does not accept an annotation, the section says so and explains why."
     },
     "routing-annotations": {
       "title": "Routing glossary",

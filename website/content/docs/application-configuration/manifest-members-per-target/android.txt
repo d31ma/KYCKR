@@ -103,7 +103,7 @@ tac.scriptSources
   honored: the same checked files, bundled into the app
 
 tac.cache
-  adapted: tac.cache rules apply to Yon reads in the Android app, but a read kept shortly before the system stops the app is not always there after a relaunch: the web view does not always keep such Cache Storage entries. In airplane mode on the Android 15 emulator, a network-first and a cache-first Yon read answered from Cache Storage (RM3).
+  adapted: tac.cache rules apply to the server reads in the Android app, but a read kept shortly before the system stops the app is not always there after a relaunch: the web view does not always keep such Cache Storage entries. In airplane mode on the Android 15 emulator, a network-first and a cache-first server read answered from Cache Storage (RM3).
 
 tac.metadata
   adapted: tac.metadata tags are written into each page, but search-engine and sharing tags do nothing inside the Android app.
@@ -283,13 +283,13 @@ stored data (IndexedDB, Cache API, LocalState)
   adapted: Store rows and LocalState values in the Android app are kept on disk. A Cache API entry written shortly before the system stops the app is not always kept, so a Cached method may run again after a relaunch.
 
 service worker
-  not applicable: The Android app registers no service worker: its pages load from the app bundle. With tac.yon.origin set, the page applies tac.cache rules to Yon reads itself; without it, tac.cache has no effect in the app.
+  not applicable: The Android app registers no service worker: its pages load from the app bundle. With tac.yon.origin set, the page applies tac.cache rules to server reads itself; without it, tac.cache has no effect in the app.
 
 Content-Security-Policy
   honored: the native host policy, which also allows the host's bridge script by its hash
 
-reaching Yon
-  adapted: The Android app's pages load from https://appassets.tachyon.local, so same-origin requests reach no Yon. HTTP calls, streams, sockets and topics from pages, and linked Kotlin and Rust HTTP clients, reach the Yon at tac.yon.origin, run on the Android 15 emulator by scripts/android/yon-origin-test.mjs and rust-services-test.mjs (NET2, MR2). The page also holds a linked Kotlin service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=kotlin yon-reach-test.mjs ran that on the Android 15 emulator (MA2). The page holds a linked Rust service's stream and socket clients and delivers their messages to it too; TAC_YON_SERVICES=rust yon-reach-test.mjs ran that on the Android 15 emulator (MA9). WebAssembly Swift and C# services reach it through HTTPClient in the Android app (scripts/native/wasm-features-app-test.mjs, MA9).
+reaching the server
+  adapted: The Android app's pages load from https://appassets.tachyon.local, so same-origin requests reach no server. HTTP calls, streams, sockets and topics from pages, and linked Kotlin and Rust HTTP clients, reach the server at tac.yon.origin, run on the Android 15 emulator by scripts/android/yon-origin-test.mjs and rust-services-test.mjs (NET2, MR2). The page also holds a linked Kotlin service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=kotlin yon-reach-test.mjs ran that on the Android 15 emulator (MA2). The page holds a linked Rust service's stream and socket clients and delivers their messages to it too; TAC_YON_SERVICES=rust yon-reach-test.mjs ran that on the Android 15 emulator (MA9). WebAssembly Swift and C# services reach it through HTTPClient in the Android app (scripts/native/wasm-features-app-test.mjs, MA9).
 
 natively linked service languages
   honored: Kotlin and Rust services are linked into the app, with Kotlin chosen when a service has both; other languages run in the page

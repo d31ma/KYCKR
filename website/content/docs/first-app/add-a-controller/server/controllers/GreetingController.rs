@@ -10,6 +10,6 @@ impl GreetingController {
 
     #[GetRoute]
     fn get_greeting(&self) -> Greeting {
-        Greeting { message: String::from("Hello from Yon") }
+        Greeting { message: String::from("Hello from the server") }
     }
 }

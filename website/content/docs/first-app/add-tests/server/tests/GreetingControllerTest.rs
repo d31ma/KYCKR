@@ -6,6 +6,6 @@ impl GreetingControllerTest {
     fn test_get_greeting_says_hello(&self) {
         let controller = GreetingController::new();
         let greeting = controller.get_greeting();
-        Assert::equals(String::from("Hello from Yon"), greeting.message);
+        Assert::equals(String::from("Hello from the server"), greeting.message);
     }
 }

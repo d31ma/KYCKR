@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/first-app/add-a-controller/server/controllers/GreetingController.lua",
   "inputs": {
-    "docs/first-app/add-a-controller/server/controllers/GreetingController.lua": "9ec0cbd675a6106bee0ef279ae89db385469e4fc1042a2ecae431d98ca148bb9",
+    "docs/first-app/add-a-controller/server/controllers/GreetingController.lua": "855898aa9f60caf54ec17e324e69274bd09c6dafbfdbb7a5e3eefd5d1ed2b88b",
     "docs/first-app/add-a-controller/server/models/Greeting.lua": "9fc1021489b36f248ae6a8a3ed1417ed20638b14103aae34b41641698c81567f"
   },
   "exchanges": [
@@ -15,7 +15,7 @@
       "response": {
         "status": 200,
         "contentType": "application/json; charset=utf-8",
-        "body": "{\"message\":\"Hello from Yon\"}"
+        "body": "{\"message\":\"Hello from the server\"}"
       }
     }
   ]

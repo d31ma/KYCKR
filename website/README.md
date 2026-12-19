@@ -1,6 +1,6 @@
 # Tachyon website
 
-This is Tachyon's own website, and it is built with Tachyon. Tac views run in
+This is the KYCKR website. Its client views run in
 the browser, and services give them their behavior (ADR 0030). The site is a
 static bundle, so search also runs in the browser.
 
@@ -16,9 +16,9 @@ client/
   tests/        a test unit for every service, plus separate test-only setups
   shared/       styles, the DuVay components, scripts, and the site data in data/
 content/        every code example as a real file, with the docs text (see "Code examples")
-runs/           one sample recorded run of a Yon example (see "Recorded runs")
-server/         the Yon site server and its configuration
-client/manifest.json   the Tac configuration: page metadata, the shared script and stylesheet,
+runs/           one sample recorded run of a server example (see "Recorded runs")
+server/         the site server and its configuration
+client/manifest.json   the client configuration: page metadata, the shared script and stylesheet,
                        the sitemap settings and the native identity (ADR 0052)
 ```
 
@@ -35,7 +35,7 @@ Published examples follow the same rule in every supported language.
 Behavior-only annotated helpers can also occupy separate files in existing
 role folders without a stereotype; composition does not make them injectable.
 Included role files retain their existing import restrictions: no relocatable
-relative dependency imports. Empty controller-owned Yon markers contain no imports.
+relative dependency imports. Empty controller-owned server markers contain no imports.
 
 ## Commands
 
@@ -54,7 +54,7 @@ relative dependency imports. Empty controller-owned Yon markers contain no impor
 | `bun run verify:snippets --section="<heading>"` | Checks one docs section, such as `--section="Security"`. It runs only the guides suite. Add `--suite=` to choose another suite, for example `--suite=tsc`. |
 | `bun run verify:snippets --shard=<index>/<count>` | Runs one share of the steps, such as `--shard=2/3`, so several machines can split a run. Shard 1 also runs the checks that are not split. The shards of one count together run every step once. |
 | `bun run verify:snippets --no-cache` | Builds every example again, even one that passed before with the same inputs. Use it for a scheduled full run. |
-| `bun run coverage:languages` | Lists, for each docs section and feature, which Tac and Yon languages have a tab and why each other language has none: a missing example, a build error that refuses it (with its `TY` code), or not applicable. A section or feature marks a language as not applicable with `"notApplicable": ["js", "ts"]`, and it counts only when its text names the language and says why. Add `--json` for a report that tools read, or `--strict` to fail on a gap that has no example and no stated reason. |
+| `bun run coverage:languages` | Lists, for each docs section and feature, which client and server languages have a tab and why each other language has none: a missing example, a build error that refuses it (with its `TY` code), or not applicable. A section or feature marks a language as not applicable with `"notApplicable": ["js", "ts"]`, and it counts only when its text names the language and says why. Add `--json` for a report that tools read, or `--strict` to fail on a gap that has no example and no stated reason. |
 | `bun run styles` | Refreshes each component's generated Tailwind region. Run it after you change a template. |
 | `bun run styles:check` | Checks generated component regions and shared variable registrations without writing files. |
 | `bun run check:responsive` | Checks the layout at many screen widths. |
@@ -79,7 +79,7 @@ The examples use the same Tachyon cache as `ty` itself: `KYCKR_CACHE_DIR`, or
 the platform's default cache folder that `yckr doctor` shows. A runtime that a
 setup step installed there, such as Pyodide, is the one the examples use.
 
-Tac Rust, Swift, Kotlin and C# examples are compiled for the web, the way the
+Client Rust, Swift, Kotlin and C# examples are compiled for the web, the way the
 site ships them. When a language's web toolchain is missing, the verifier
 stages native source instead and says so; with
 `TAC_SNIPPETS_REQUIRE_TOOLCHAINS=1` the missing toolchain is a failure. Each
@@ -121,7 +121,7 @@ check skips it.
 
 ### Recorded runs
 
-A Yon controller example with an HTTP route has a **Run** button. The button
+A server controller example with an HTTP route has a **Run** button. The button
 shows the requests that `verify:snippets` sent to the controller and the
 answers it gave: method, path, body, status, content type and response body.
 The site does not run code: it shows what the example did when the release
@@ -211,7 +211,7 @@ run the generator. You do not need a dependency link inside the synced source.
 The theme is dark until the visitor picks another one. `site.css` gives the
 page a dark background while the root has no `w-theme` attribute, so the first
 paint is dark. `shared/scripts/ThemeDefault.js` is listed in
-`tac.blockingScripts`, so the build links it as a classic script before the Tac
+`tac.blockingScripts`, so the build links it as a classic script before the client
 runtime and it runs before the first paint. It saves `dark` when nothing is
 saved, because DuVay's behaviour script falls back to `light`, and it sets the
 saved theme on the root `w-theme` attribute, so a saved light theme is light

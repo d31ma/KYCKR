@@ -1,11 +1,11 @@
 Serving a built bundle
 
-  client/manifest.json         web app manifest; its tac member is public Tac configuration
+  client/manifest.json         web app manifest; its tac member is public client configuration
   server/application.json      non-secret yon namespace
-  server/application-<profile>.json  Yon-only runtime profile overlay
+  server/application-<profile>.json  server-only runtime profile overlay
   .env                         literal YON_ secrets; ignored by builds
   YON_PROFILE                  parent profile selector
-  KYCKR_APPLICATION_JSON         reserved private output to Yon children
+  KYCKR_APPLICATION_JSON         reserved private output to server children
   /manifest.webmanifest        the published manifest, tac member included
   TAC_DIST_PATH                existing bundle location
   runtimes.javascript          JavaScript runtime in application.json (node)
@@ -16,6 +16,6 @@ Serving a built bundle
 CLI host/port > profile > base file > command defaults.
 No parent application-setting or secret overrides.
 Underscores map paths: YON_CATALOG_PAGE_SIZE -> yon.catalog.page.size.
-Restart Yon after changing private settings or .env.
-Configured datasource/Redis resources are managed per Yon server.
+Restart the server after changing private settings or .env.
+Configured datasource/Redis resources are managed per server process.
 Inject DataSource or RedisTemplate with Needs; schema changes stay explicit.

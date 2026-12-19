@@ -9,7 +9,7 @@ Which languages middleware is written in
   middleware.java, middleware.groovy, middleware.kt,
   middleware.cs, middleware.fs, middleware.rs,
   middleware.dart, middleware.go, middleware.hpp
-                   the compiled Yon languages
+                   the compiled server languages
 
 In every language, root middleware is one class named Middleware;
 Rust and Go declare a struct, Lua declares a table, and Go spells

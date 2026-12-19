@@ -20,7 +20,7 @@ Which languages a stream is written in
   .hpp       a tachyon::Generator coroutine that calls co_yield,
              framed by the prelude
 
-Every Yon language with a generator streams. A stream is a route method that answers more
+Every server language with a generator streams. A stream is a route method that answers more
 than once, and native generator syntax produces it.
 Each language adapter or protocol prelude keeps that generator open
 and emits one bounded frame per value.

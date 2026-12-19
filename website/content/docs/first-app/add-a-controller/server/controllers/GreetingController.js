@@ -5,6 +5,6 @@ export default class GreetingController {
   /** @returns {Greeting} */
   @GetRoute
   getGreeting() {
-    return { message: 'Hello from Yon' }
+    return { message: 'Hello from the server' }
   }
 }

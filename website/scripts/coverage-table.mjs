@@ -9,7 +9,7 @@ import { CoverageAudit } from './coverage-audit.mjs'
 /** @typedef {{ page: string, id: string, title: string, realm: Realm, gap: Gap }} PlacedGap */
 
 export class CoverageTable {
-  static realmNames = { tac: 'Tac', yon: 'Yon' }
+  static realmNames = { tac: 'Client', yon: 'Server' }
   static empty = '-'
 
   /**

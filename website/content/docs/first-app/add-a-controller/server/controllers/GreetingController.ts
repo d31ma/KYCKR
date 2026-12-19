@@ -5,6 +5,6 @@ import type { Greeting } from '/models/Greeting.ts'
 export default class GreetingController {
   @GetRoute
   getGreeting(): Greeting {
-    return { message: 'Hello from Yon' }
+    return { message: 'Hello from the server' }
   }
 }

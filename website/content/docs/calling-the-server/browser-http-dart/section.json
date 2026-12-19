@@ -1,5 +1,5 @@
 {
-  "heading": "Dart awaits a real Yon endpoint",
+  "heading": "Dart awaits a real server endpoint",
   "notApplicable": [
     "ts",
     "py",
@@ -16,7 +16,7 @@
     "lua",
     "hpp"
   ],
-  "summary": "A Dart service receives an HTTPClient with Needs. The empty GreetingSetup uses Tachyon’s default same-origin asynchronous browser transport; the typed Greeting answer is rendered after Yon replies. Credentials are omitted. Cached GETs may use the browser cache, and a successful ClearCache forces revalidation. OverrideSetup shows that a matching custom adapter still wins. This compiled Dart example is checked in Chromium, Firefox and WebKit (ADR 0090). Rust, Go, Kotlin, Swift, Java, Ruby, C#, F# and C++ use the same browser transport; their sections follow. The server half of this example is a plain JavaScript controller. A controller in TypeScript, Python, PHP, Java, Groovy, C#, F#, Kotlin, Rust, Go, Dart, Ruby, Lua or C++ answers in the same way (see Controllers), so this section shows only the browser side in other languages. In every Tac language, a synchronous `OnStart`, a getter and a setter cannot wait for a browser HTTP request or a socket send; to load data when the service starts, publish an event from `OnStart` and make the request in an `OnEvent` method (ADR 0119). An `async` Dart `OnStart` is different: it returns a `Future`, and the page waits for it.",
+  "summary": "A Dart service receives an HTTPClient with Needs. The empty GreetingSetup uses Tachyon’s default same-origin asynchronous browser transport; the typed Greeting answer is rendered after the server replies. Credentials are omitted. Cached GETs may use the browser cache, and a successful ClearCache forces revalidation. OverrideSetup shows that a matching custom adapter still wins. This compiled Dart example is checked in Chromium, Firefox and WebKit (ADR 0090). Rust, Go, Kotlin, Swift, Java, Ruby, C#, F# and C++ use the same browser transport; their sections follow. The server half of this example is a plain JavaScript controller. A controller in TypeScript, Python, PHP, Java, Groovy, C#, F#, Kotlin, Rust, Go, Dart, Ruby, Lua or C++ answers in the same way (see Controllers), so this section shows only the browser side in other languages. In every client language, a synchronous `OnStart`, a getter and a setter cannot wait for a browser HTTP request or a socket send; to load data when the service starts, publish an event from `OnStart` and make the request in an `OnEvent` method (ADR 0119). An `async` Dart `OnStart` is different: it returns a `Future`, and the page waits for it.",
   "files": [
     {
       "name": "client/components/greeting/panel/tac.html",

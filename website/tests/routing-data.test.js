@@ -85,7 +85,7 @@ describe('annotation routes and clients in published examples', () => {
     }
   })
 
-  test('complete Yon guide examples include all ten supported languages', async () => {
+  test('complete server guide examples include all ten supported languages', async () => {
     const docs = await PublishedData.load('docs')
     for (const heading of ['Annotated controllers and providers', 'Limited Store and Query', 'Reading settings and choosing configuration', 'Checking values and method arguments', 'Calling a method in another language']) {
       const section = Object.values(docs.topics).flatMap(topic => topic.sections).find(section => section.heading === heading)
@@ -114,7 +114,7 @@ describe('annotation routes and clients in published examples', () => {
 
   test('compiled HTTP examples declare a client contract that the service builds', async () => {
     const docs = await PublishedData.load('docs')
-    const section = docs.topics.annotations.sections.find(section => section.heading === 'Outgoing HTTP: Tac')
+    const section = docs.topics.annotations.sections.find(section => section.heading === 'Outgoing HTTP: Client')
     assert.ok(section)
     for (const extension of ['cs', 'dart', 'go', 'java', 'kt', 'rs', 'swift']) {
       /** @type {{ name: string, code: string } | undefined} */

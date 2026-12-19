@@ -5,6 +5,6 @@ using Models;
 class GreetingController {
     [GetRoute]
     public Greeting GetGreeting() {
-        return new Greeting("Hello from Yon");
+        return new Greeting("Hello from the server");
     }
 }

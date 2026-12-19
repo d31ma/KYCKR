@@ -4,5 +4,5 @@ import models.Greeting
 @Public
 class GreetingController {
     @GetRoute
-    fun getGreeting(): Greeting = Greeting("Hello from Yon")
+    fun getGreeting(): Greeting = Greeting("Hello from the server")
 }

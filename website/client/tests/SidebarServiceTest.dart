@@ -54,9 +54,9 @@ class SidebarServiceTest {
     Assert.equals('/docs/introduction,/docs/routing', joined(NavigationUtils.guides(docs), 'path'), 'guides in order');
     Assert.equals('routing,native', joined(NavigationUtils.groups(features), 'slug'), 'an empty group is dropped');
     final spaced = NavigationUtils.groups({
-      'groups': [' Tac views! '],
+      'groups': [' Client views! '],
       'features': [
-        {'id': 'views', 'title': 'Views', 'group': ' Tac views! '},
+        {'id': 'views', 'title': 'Views', 'group': ' Client views! '},
       ],
     });
     Assert.equals('tac-views', spaced.single['slug'], 'slugs are URL-safe');

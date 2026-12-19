@@ -6,6 +6,6 @@ use Models\Greeting;
 class GreetingController {
     #[GetRoute]
     public function getGreeting(): Greeting {
-        return new Greeting('Hello from Yon');
+        return new Greeting('Hello from the server');
     }
 }

@@ -103,7 +103,7 @@ tac.scriptSources
   honored: the same checked files, bundled into the app
 
 tac.cache
-  honored: the page applies the rules to Yon reads at tac.yon.origin in its own Cache Storage, which the web view keeps on disk
+  honored: the page applies the rules to server reads at tac.yon.origin in its own Cache Storage, which the web view keeps on disk
 
 tac.metadata
   adapted: tac.metadata tags are written into each page, but search-engine and sharing tags do nothing inside the Linux app.
@@ -283,13 +283,13 @@ stored data (IndexedDB, Cache API, LocalState)
   honored: kept on disk by the web view in $XDG_DATA_HOME/<application id>/webkit; a LocalState field set by a linked Rust method was read back after a page reload (LX2)
 
 service worker
-  not applicable: The Linux app registers no service worker: its pages load from the app bundle. With tac.yon.origin set, the page applies tac.cache rules to Yon reads itself; without it, tac.cache has no effect in the app.
+  not applicable: The Linux app registers no service worker: its pages load from the app bundle. With tac.yon.origin set, the page applies tac.cache rules to server reads itself; without it, tac.cache has no effect in the app.
 
 Content-Security-Policy
   honored: the native host policy; connect-src refused an undeclared host in the Linux app (RL1)
 
-reaching Yon
-  adapted: The Linux app's pages load from tachyon://app, so same-origin requests reach no Yon. HTTP calls, streams, sockets and topics from pages and linked Rust services reach the Yon at tac.yon.origin, which lists tachyon://app in server.origins, run under Xvfb and on WSL by scripts/linux/yon-origin-native-test.mjs (NET4, RL1). WebAssembly Swift, Kotlin and C# services reach it through HTTPClient in the Linux app too (scripts/native/wasm-features-app-test.mjs, LX3).
+reaching the server
+  adapted: The Linux app's pages load from tachyon://app, so same-origin requests reach no server. HTTP calls, streams, sockets and topics from pages and linked Rust services reach the server at tac.yon.origin, which lists tachyon://app in server.origins, run under Xvfb and on WSL by scripts/linux/yon-origin-native-test.mjs (NET4, RL1). WebAssembly Swift, Kotlin and C# services reach it through HTTPClient in the Linux app too (scripts/native/wasm-features-app-test.mjs, LX3).
 
 natively linked service languages
   honored: Rust services are linked into the app; other languages run in the page

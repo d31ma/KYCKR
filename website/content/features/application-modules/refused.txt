@@ -1,3 +1,3 @@
 Plain server/shared/ code holds one class and its imports, without a Tachyon annotation or file-level variables. A role belongs in its server role folder. A shared class may have any name.
 
-JavaScript and TypeScript import shared classes with relative paths. Other Yon languages compose same-language shared classes into the controller program; Go files use package main.
+JavaScript and TypeScript import shared classes with relative paths. Other server languages compose same-language shared classes into the controller program; Go files use package main.

@@ -1,6 +1,6 @@
 {
   "title": "Checking values",
-  "summary": "Yon checks the values that a caller sends before your method runs. A wrong value gets an error answer, and your method never sees it.",
+  "summary": "The server checks the values that a caller sends before your method runs. A wrong value gets an error answer, and your method never sees it.",
   "before": [
     "controllers",
     "models"

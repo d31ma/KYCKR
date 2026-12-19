@@ -7,11 +7,11 @@ type CatalogServiceTest struct {
 
 func (test *CatalogServiceTest) catalogue() Catalogue {
 	return Catalogue{
-		Groups: []string{"Tac views", "Native", "Tooling"},
+		Groups: []string{"Client views", "Native", "Tooling"},
 		Features: []Feature{
-			{ID: "loops", Title: "LOOPS", Summary: "About loops", Group: "Tac views"},
+			{ID: "loops", Title: "LOOPS", Summary: "About loops", Group: "Client views"},
 			{ID: "hosts", Title: "HOSTS", Summary: "About hosts", Group: "Native"},
-			{ID: "slots", Title: "SLOTS", Summary: "About slots", Group: "Tac views"},
+			{ID: "slots", Title: "SLOTS", Summary: "About slots", Group: "Client views"},
 		},
 	}
 }

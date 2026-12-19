@@ -40,7 +40,7 @@ class Samples {
     .needs_arguments()
     .reach(TAC, Self::NOWHERE)
     .advice(
-        "@Every runs in the page, in a Tac service",
+        "@Every runs in the page, in a client service",
     )];
   `
 
@@ -177,7 +177,7 @@ describe('the annotation rule table parser', () => {
 
 describe('the language coverage audit', () => {
   test('a section states its refusals in its summary or its body', () => {
-    const unit = SnippetUnits.sectionUnit('streams', { heading: 'Streaming: Yon', summary: 'Java stays single-response.', body: 'Stream many messages.' })
+    const unit = SnippetUnits.sectionUnit('streams', { heading: 'Streaming: Server', summary: 'Java stays single-response.', body: 'Stream many messages.' })
     expect(unit.text).toContain('Java stays single-response.')
     expect(unit.text).toContain('Stream many messages.')
   })
@@ -266,7 +266,7 @@ describe('language coverage of the published site', () => {
     }
   })
 
-  test('a section that shows every Yon language has no gap', () => {
+  test('a section that shows every server language has no gap', () => {
     const controllers = coverages.find(coverage => coverage.title === 'Annotated controllers and providers')
     expect(controllers?.realms.map(realm => [realm.realm, realm.gaps.length])).toEqual([['yon', 0]])
   })

@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/calling-the-server/browser-http-csharp/server/controllers/GreetingController.js",
   "inputs": {
-    "docs/calling-the-server/browser-http-csharp/server/controllers/GreetingController.js": "1210ca438843951cdee8c2c9af3234f5352c1f58d1c6495885812558b005f279"
+    "docs/calling-the-server/browser-http-csharp/server/controllers/GreetingController.js": "6125b5c41fec9a032cb5216a8def06aee64a204dedb2dc651a6618714d1c4c62"
   },
   "exchanges": [
     {
@@ -14,7 +14,7 @@
       "response": {
         "status": 200,
         "contentType": "application/json; charset=utf-8",
-        "body": "{\"message\":\"Hello from Yon\"}"
+        "body": "{\"message\":\"Hello from the server\"}"
       }
     }
   ]

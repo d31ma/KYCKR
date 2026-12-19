@@ -5,6 +5,6 @@ import models.Greeting
 class GreetingController {
     @GetRoute
     Greeting getGreeting() {
-        return new Greeting("Hello from Yon")
+        return new Greeting("Hello from the server")
     }
 }

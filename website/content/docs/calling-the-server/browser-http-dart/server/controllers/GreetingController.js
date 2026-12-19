@@ -6,6 +6,6 @@ export default class GreetingController {
   @GetRoute
   async getGreeting() {
     await new Promise(resolve => setTimeout(resolve, 150));
-    return { message: 'Hello from Yon' };
+    return { message: 'Hello from the server' };
   }
 }

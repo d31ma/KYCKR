@@ -1,5 +1,5 @@
 {
-  "heading": "Typed model mapping: Tac",
+  "heading": "Typed model mapping: Client",
   "axis": "language",
   "target": "web",
   "summary": "A service injects the converter and uses typed models for both implicit copying and public projection.",

@@ -29,7 +29,7 @@
       },
       {
         "label": "Controller languages",
-        "href": "/docs/yon-languages"
+        "href": "/docs/server-languages"
       },
       {
         "label": "Who may call a route",

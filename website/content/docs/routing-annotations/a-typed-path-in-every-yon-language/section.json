@@ -1,5 +1,5 @@
 {
-  "heading": "A typed path in every Yon language",
+  "heading": "A typed path in every server language",
   "axis": "language",
   "body": "Each controller answers GET /items/42. The id argument is a number. GET /items/abc fails validation before the method runs.",
   "files": [

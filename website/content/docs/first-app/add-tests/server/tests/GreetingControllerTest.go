@@ -6,5 +6,5 @@ type GreetingControllerTest struct {
 func (test *GreetingControllerTest) TestGetGreetingSaysHello() {
 	controller := &GreetingController{}
 	greeting := controller.GetGreeting()
-	Assert.Equals("Hello from Yon", greeting.Message)
+	Assert.Equals("Hello from the server", greeting.Message)
 }

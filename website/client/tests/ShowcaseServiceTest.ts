@@ -3,7 +3,7 @@ export default class ShowcaseServiceTest {
   async testTacIsShownFirst() {
     const showcase = new ShowcaseService()
     Assert.equals('tac', showcase.layer)
-    Assert.isTrue(showcase.summary().startsWith('One component runs on every target.'), 'the Tac summary')
+    Assert.isTrue(showcase.summary().startsWith('One component runs on every target.'), 'the client summary')
   }
 
   async testPickLayerChangesTheLayerAndItsSummary() {

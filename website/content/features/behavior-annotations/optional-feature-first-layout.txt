@@ -10,7 +10,7 @@ type exactly, and a plural role folder right above the file. Each file
 holds one class. Modifiers (CacheSettings, Setting, Table,
 CatalogSettings, etc.) do not rename the type.
 Tachyon finds role files in the shared role folders of their realm:
-client/<role>s for Tac and server/<role>s for Yon. Controllers are
+client/<role>s for the client and server/<role>s for the server. Controllers are
 role files too: they live in server/controllers, and RequestRoute and
 the verb annotations give their paths, so a route has no folder of its
 own (ADR 0048). Every class in a role folder carries its role marker

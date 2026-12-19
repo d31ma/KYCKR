@@ -4,6 +4,6 @@ class GreetingControllerTest
   def test_get_greeting_says_hello
     controller = construct(GreetingController)
     greeting = controller.get_greeting
-    Assert.equals("Hello from Yon", greeting.message)
+    Assert.equals("Hello from the server", greeting.message)
   end
 end

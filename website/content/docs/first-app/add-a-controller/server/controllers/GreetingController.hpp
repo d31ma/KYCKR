@@ -5,6 +5,6 @@ class [[RequestRoute("/api/greeting")]] [[Public]] GreetingController {
 public:
     [[GetRoute]]
     Greeting getGreeting() {
-        return Greeting{"Hello from Yon"};
+        return Greeting{"Hello from the server"};
     }
 };

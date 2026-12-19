@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/first-app/add-a-controller/server/controllers/GreetingController.hpp",
   "inputs": {
-    "docs/first-app/add-a-controller/server/controllers/GreetingController.hpp": "d62c942d65cac674fe4b6767533e16c9189d402353a5710f8c74aa293ca911cb",
+    "docs/first-app/add-a-controller/server/controllers/GreetingController.hpp": "9c588a432077150729c5ecb3e01e4f245a3635d9d73daa5e259885e8b19100ff",
     "docs/first-app/add-a-controller/server/models/Greeting.hpp": "b0286954f3803d2cb7711b33bc447b85fec54c23c19edebe3ac6b4a31893d81c"
   },
   "exchanges": [
@@ -15,7 +15,7 @@
       "response": {
         "status": 200,
         "contentType": "application/json",
-        "body": "{\"message\":\"Hello from Yon\"}"
+        "body": "{\"message\":\"Hello from the server\"}"
       }
     }
   ]

@@ -5,4 +5,4 @@ open Models
 type GreetingController() =
     [<GetRoute>]
     member this.GetGreeting() : Greeting =
-        { Message = "Hello from Yon" }
+        { Message = "Hello from the server" }

@@ -103,7 +103,7 @@ tac.scriptSources
   honored: the same checked files, bundled into the app
 
 tac.cache
-  honored: the page applies the rules to Yon reads at tac.yon.origin in its own Cache Storage, which the web view keeps on disk
+  honored: the page applies the rules to server reads at tac.yon.origin in its own Cache Storage, which the web view keeps on disk
 
 tac.metadata
   adapted: tac.metadata tags are written into each page, but search-engine and sharing tags do nothing inside the macOS app.
@@ -202,7 +202,7 @@ tac.recorder
   honored: the page records with MediaRecorder in the web view on tachyon-app://bundle and the host saves the file (ADR NNNN slice M5b1): NSSavePanel as a sheet on the app window, starting in Movies, then each piece written at its place; a closed dialog answers cancelled; checked with the real save dialog in a generated host (native::native_recorder_host_tests)
 
 tac.yon
-  honored: the macOS app's pages and its linked Swift and Rust HTTP clients reach tac.yon.origin from tachyon-app://bundle through URLSession, and Yon receives Origin: tachyon-app://bundle; run by scripts/native/yon-reach-test.mjs on macOS 26.6.2 with Swift services and with linked Rust services, whose page-held stream and socket also reached Yon (ADR 0103, LR1)
+  honored: the macOS app's pages and its linked Swift and Rust HTTP clients reach tac.yon.origin from tachyon-app://bundle through URLSession, and the server receives Origin: tachyon-app://bundle; run by scripts/native/yon-reach-test.mjs on macOS 26.6.2 with Swift services and with linked Rust services, whose page-held stream and socket also reached the server (ADR 0103, LR1)
 
 tac.go
   honored: the same Go WebAssembly build in the web view; a Go page service answered a click in the macOS app on macOS 26 (MA1)
@@ -283,13 +283,13 @@ stored data (IndexedDB, Cache API, LocalState)
   honored: kept on disk by the web view
 
 service worker
-  not applicable: The macOS app registers no service worker: its pages load from the app bundle. With tac.yon.origin set, the page applies tac.cache rules to Yon reads itself; without it, tac.cache has no effect in the app.
+  not applicable: The macOS app registers no service worker: its pages load from the app bundle. With tac.yon.origin set, the page applies tac.cache rules to server reads itself; without it, tac.cache has no effect in the app.
 
 Content-Security-Policy
   honored: the native host policy; connect-src refused an undeclared host in the macOS app (RM1)
 
-reaching Yon
-  adapted: The macOS app's pages load from tachyon-app://bundle, so same-origin requests reach no Yon. Pages and linked Swift and Rust HTTP clients reach the Yon at tac.yon.origin, run on macOS by scripts/native/yon-reach-test.mjs (NET1, LR1). The page holds a linked Rust service's stream and socket clients, and that run reached Yon through them too (LR1). The page holds a linked Swift service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=swift yon-reach-test.mjs ran that on macOS (MA1). WebAssembly Kotlin and C# services reach it through HTTPClient in the macOS app too (scripts/native/wasm-features-app-test.mjs, MA7).
+reaching the server
+  adapted: The macOS app's pages load from tachyon-app://bundle, so same-origin requests reach no server. Pages and linked Swift and Rust HTTP clients reach the server at tac.yon.origin, run on macOS by scripts/native/yon-reach-test.mjs (NET1, LR1). The page holds a linked Rust service's stream and socket clients, and that run reached the server through them too (LR1). The page holds a linked Swift service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=swift yon-reach-test.mjs ran that on macOS (MA1). WebAssembly Kotlin and C# services reach it through HTTPClient in the macOS app too (scripts/native/wasm-features-app-test.mjs, MA7).
 
 natively linked service languages
   honored: Rust and Swift services are linked into the app; other languages run in the page

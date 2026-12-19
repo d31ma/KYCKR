@@ -11,7 +11,7 @@ server.hosts
   tac.origin host always work; other names get 403 (KY1366).
 
 server.origins
-  App origins that may call Yon from another origin with CORS,
+  App origins that may call the server from another origin with CORS,
   such as ["tachyon-app://bundle", "https://app.example.com"]:
   scheme://host[:port], no path. *, null, paths, trailing slashes
   and uppercase hosts are refused (KY2010). yckr --kw init and yckr --kw add

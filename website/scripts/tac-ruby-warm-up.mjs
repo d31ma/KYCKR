@@ -4,7 +4,7 @@ import path from 'node:path'
 /** @typedef {(command: string, args: string[], options: {timeout: number}) => Promise<string>} CommandRunner */
 
 export class TacRubyWarmUp {
-  static label = 'Tac Ruby runtime, built once before the first Ruby example [rb]'
+  static label = 'Client Ruby runtime, built once before the first Ruby example [rb]'
   static rubyStep = /\[rb[\] ]/
   static folderPrefix = 'tac-ruby-warm-up-'
   static scaffoldLimitMilliseconds = 60_000

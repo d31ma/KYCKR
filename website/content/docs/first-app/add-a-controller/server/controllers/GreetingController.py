@@ -6,4 +6,4 @@ from models import Greeting
 class GreetingController:
     @get_route
     def get_greeting(self) -> Greeting:
-        return Greeting("Hello from Yon")
+        return Greeting("Hello from the server")

@@ -1,6 +1,6 @@
 Declaring a method that another language answers
 
-Every Yon language declares a Gateway the same way: the marker on its own
+Every server language declares a Gateway the same way: the marker on its own
 line, strict JSON options, and a signature in an HTTPClient contract (an
 interface, trait, Protocol class or abstract interface class; a class with
 empty method bodies in JavaScript, TypeScript and Ruby; a class of bodiless

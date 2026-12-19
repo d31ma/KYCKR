@@ -138,8 +138,8 @@ function collectExamples(docs, catalogue) {
   }
   const recipe = sectionNamed(docs, 'cookbook', 'Signal-driven UI')
   examples.push(...serviceExamplesFromFiles('signal recipe', recipe.files))
-  const mapping = sectionNamed(docs, 'annotations', 'Mapping: Tac')
-  examples.push(...serviceExamplesFromFiles('annotations: Mapping: Tac', mapping.files))
+  const mapping = sectionNamed(docs, 'annotations', 'Mapping: Client')
+  examples.push(...serviceExamplesFromFiles('annotations: Mapping: Client', mapping.files))
   for (const section of docs.topics['application-configuration'].sections) {
     examples.push(...serviceExamplesFromFiles('application configuration', section.files))
   }
@@ -154,7 +154,7 @@ function collectExamples(docs, catalogue) {
  * @param {ServiceModule} module
  */
 async function checkRuntimeContract(example, module) {
-  if (example.name.startsWith('annotations: Mapping: Tac')) {
+  if (example.name.startsWith('annotations: Mapping: Client')) {
     expect(typeof module.__tachyon_create_owner__, example.name).toBe('function')
     const transport = async () => { throw new Error('a mapping sends no request') }
     const service = await module.__tachyon_create_owner__({}, new AbortController().signal, transport)

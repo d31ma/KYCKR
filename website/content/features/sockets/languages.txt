@@ -14,7 +14,7 @@ Which languages a socket is written in
   .dart      a @SocketRoute class; the session has openSessions()
   .hpp       a [[SocketRoute]] class; the session has openSessions()
 
-Every Yon language holds a socket. Tachyon keeps one handler
+Every server language holds a socket. Tachyon keeps one handler
 process running for the whole connection, and the runner or
 prelude of each language reads the socket's message frames while
 the class runs. Each language names the session methods in its
@@ -29,7 +29,7 @@ When OnOpen or OnMessage fails, OnError runs and the socket stays
 open, as in Jakarta. The error text goes to the server log only.
 
 In the browser, @SocketRequest is JavaScript, TypeScript, Go, Ruby,
-Rust, Dart, Swift, Kotlin, Java, C#, Lua, Python, F# or C++. Every Tac language receives the messages with @OnEvent. A
+Rust, Dart, Swift, Kotlin, Java, C#, Lua, Python, F# or C++. Every client language receives the messages with @OnEvent. A
 Go client is an interface method; the page holds the socket for
 the Go service that keeps the client in a // @Needs field, and the
 generated Send(message any) error returns HTTP_NETWORK when 16
