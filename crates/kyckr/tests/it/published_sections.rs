@@ -305,7 +305,7 @@ impl Section {
             serde_json::from_str(&answer.body).expect("JSON greeting");
         assert_eq!(
             greeting,
-            serde_json::json!({"message": "Hello from Yon"}),
+            serde_json::json!({"message": "Hello from the server"}),
             "{label}"
         );
     }
