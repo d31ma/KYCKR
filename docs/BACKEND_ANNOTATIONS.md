@@ -398,6 +398,56 @@ route), and `HEAD` uses GET.
 Unsupported verbs on known paths return 405 with Allow. See
 [ADR 0048](adr/0048-yon-routes-come-from-annotations.md).
 
+### A variable for the rest of the path
+
+A route path may end with a variable that takes the rest of the path, slashes
+included. Write three dots after its name:
+
+```javascript
+@RequestRoute('/{bucket}')
+@Public
+class ObjectsController {
+  /**
+   * @param {string} bucket
+   * @param {string} key
+   * @returns {string}
+   */
+  @GetRoute('/{key...}')
+  getObject(@FromPath bucket, @FromPath key) {
+    return `${bucket}: ${key}`
+  }
+}
+```
+
+`GET /photos/summer/cat.jpg` gives `photos` and `summer/cat.jpg`.
+
+- The variable must be the last part of the path, so a path has at most one.
+- An exact route and a one-part variable such as `{id}` win over it.
+- It does not match an empty rest. Give `/photos` its own route.
+- A `/` at the end stays in the value: `/photos/summer/` gives `summer/`.
+- The path chooses the route first, and the method second. With
+  `GET /files/{id}` and `PUT /files/{path...}`, a `PUT /files/a` gets 405.
+
+The value is decoded once, so `%252e` becomes the text `%2e`. The server
+answers 400, and the route method does not run, when the value:
+
+- has a part that is `.` or `..`, plain or encoded;
+- has an encoded slash (`%2F`), a backslash, a control character or an empty
+  part (`a//b`);
+- is not valid percent-encoded UTF-8 text;
+- is longer than 1024 bytes after decoding;
+- starts with a drive letter such as `C:`. This rule holds on every system,
+  because the same route must be safe on Windows.
+
+The refusal is a `RequestRejected` with the part `path`, so an error handler
+can shape it. The access rule of the route runs before it. The command
+`kyckr handler invoke` gives the same 400 for such a `--target`.
+
+A one-part variable accepts neither `.` nor `..`, plain or encoded. Such a
+request matches no route and gets 404. A one-part variable still accepts a
+value such as `C:`. Neither form refuses other special Windows file names,
+such as `CON`. Check them yourself before you use a value as a file name.
+
 Scopes:
 
 - Controllers default to request scope. Other managed providers default to

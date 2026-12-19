@@ -38,6 +38,12 @@ export class ItemsController {
     return { id, limit, trace, session, item };
   }
 
+  /** @param {string} path */
+  @PutRoute('/{path...}')
+  put(@FromPath path) {
+    return { path };
+  }
+
   /** @param {Item} item */
   @PostRoute('/echo')
   postEcho(@FromBody item) {
@@ -145,6 +151,34 @@ fn an_invalid_body_gets_the_server_400_answer() {
     let refusal = body(&response);
     assert_eq!(refusal["part"], "body", "{refusal}");
     assert!(refusal["error"].is_string(), "{refusal}");
+}
+
+#[test]
+fn a_rest_route_gets_the_rest_of_the_target() {
+    let project = tempfile::tempdir().expect("project");
+    write_project(project.path());
+    let output = invoke(
+        project.path(),
+        &["--target", "/items/a/b/c.txt", "--method", "put"],
+    );
+    let response = response(&output);
+    assert_eq!(response["status"], 200, "{response}");
+    assert_eq!(body(&response), serde_json::json!({ "path": "a/b/c.txt" }));
+}
+
+#[test]
+fn a_refused_rest_value_gets_the_server_400_answer() {
+    let project = tempfile::tempdir().expect("project");
+    write_project(project.path());
+    let output = invoke(
+        project.path(),
+        &["--target", "/items/a/%2e%2e/b", "--method", "put"],
+    );
+    let response = response(&output);
+    assert_eq!(response["status"], 400, "{response}");
+    let refusal = body(&response);
+    assert_eq!(refusal["part"], "path", "{refusal}");
+    assert_eq!(refusal["field"], "path", "{refusal}");
 }
 
 #[test]

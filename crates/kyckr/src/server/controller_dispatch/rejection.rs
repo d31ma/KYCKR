@@ -16,7 +16,7 @@ impl Rejection {
     const IDENTITY_PART: &'static str = "identity";
     const IDENTITY_MISMATCH: &'static str = "This route needs the identity of the signed-in caller, and that identity is missing or does not fit its model.";
 
-    pub(super) fn new(part: &'static str, field: &str, message: &str) -> Self {
+    pub(in crate::server) fn new(part: &'static str, field: &str, message: &str) -> Self {
         Self {
             part,
             field: field.to_owned(),

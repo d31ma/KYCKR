@@ -6,6 +6,9 @@
       "include": "controller-paths/section.json"
     },
     {
+      "include": "rest-of-the-path/section.json"
+    },
+    {
       "include": "incoming-values/section.json"
     },
     {

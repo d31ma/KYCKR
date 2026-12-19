@@ -51,6 +51,7 @@ mod relay_boundaries;
 mod renamed_annotations;
 mod request_sources;
 mod requestless_methods;
+mod rest_routes;
 mod root_middleware;
 mod route_access;
 mod ruby_handlers;

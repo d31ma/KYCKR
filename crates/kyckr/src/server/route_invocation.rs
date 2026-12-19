@@ -1,5 +1,5 @@
-use super::ProtocolRequest;
 use super::controller_dispatch::{RouteArguments, RouteRequest, RouteVerbs};
+use super::{FoundRoute, ProtocolRequest};
 use crate::Failure;
 use crate::KyckrCode;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
@@ -7,7 +7,6 @@ use axum::http::{HeaderMap, HeaderName, HeaderValue, Uri};
 use yckr_contracts::{HandlerRequest, HandlerResponse};
 use yckr_core::failure::diagnostic;
 use yckr_core::plan::Route;
-use yckr_core::routing::{RouteMatch, match_route};
 
 pub struct RouteInvocation<'a> {
     source: &'a HandlerSource,
@@ -62,24 +61,24 @@ impl<'a> RouteInvocation<'a> {
         &self,
         request: &HandlerRequest,
         target: Option<&str>,
-    ) -> Result<Option<(&'a Route, RouteMatch, Uri)>, Failure> {
+    ) -> Result<Option<(&'a Route, FoundRoute, Uri)>, Failure> {
         let uri = Self::target_uri(target.unwrap_or(request.route.as_str()))?;
         let routes = self.source.routes();
         let patterns = routes.iter().filter_map(|route| route.pattern.as_deref());
-        let matched =
-            match_route(patterns, uri.path()).ok_or_else(|| Self::unanswered(uri.path()))?;
+        let found =
+            FoundRoute::find(patterns, uri.path()).ok_or_else(|| Self::unanswered(uri.path()))?;
         let wanted = RouteVerbs::wanted(request.method);
         let route = routes.iter().find(|route| {
-            let pattern = route.pattern.as_deref() == Some(matched.route.as_str());
+            let pattern = route.pattern.as_deref() == Some(found.matched.route.as_str());
             [route.verb == wanted, pattern] == [true, true]
         });
-        Ok(route.map(|route| (route, matched, uri)))
+        Ok(route.map(|route| (route, found, uri)))
     }
 
     fn bound(
         &self,
         request: HandlerRequest,
-        route: Option<(&Route, RouteMatch, Uri)>,
+        route: Option<(&Route, FoundRoute, Uri)>,
     ) -> Result<Result<HandlerRequest, HandlerResponse>, Failure> {
         match route {
             None => Ok(Ok(request)),
@@ -90,8 +89,9 @@ impl<'a> RouteInvocation<'a> {
     fn bind(
         &self,
         mut request: HandlerRequest,
-        (route, matched, uri): (&Route, RouteMatch, Uri),
+        (route, found, uri): (&Route, FoundRoute, Uri),
     ) -> Result<Result<HandlerRequest, HandlerResponse>, Failure> {
+        let FoundRoute { matched, refusal } = found;
         let headers = Self::header_map(&request)?;
         let body = request.body.as_ref().map_or("", |body| body.data.as_str());
         let route_request = RouteRequest {
@@ -101,7 +101,8 @@ impl<'a> RouteInvocation<'a> {
             body: body.as_bytes(),
             identity: None,
         };
-        let arguments = RouteArguments::build(route, &route_request, self.source.models());
+        let arguments = FoundRoute::check(refusal.as_ref())
+            .and_then(|()| RouteArguments::build(route, &route_request, self.source.models()));
         let request_id = request.request_id.clone();
         request.route = matched.route;
         request.parameters = matched.parameters;

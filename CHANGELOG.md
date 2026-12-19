@@ -10,6 +10,13 @@ machine contracts have their own, independent major versions.
 
 ### Added
 
+- **A route path may end with a variable for the rest of the path.** Write
+  `{name...}` as the last part, such as `@GetRoute("/{key...}")`. The method
+  gets the rest of the path, slashes included. A value with a `.` or `..`
+  part, an encoded slash, a backslash, a control character, an empty part or a
+  drive letter at the start, or a value over 1024 bytes, gets 400 and the
+  method does not run. The drive letter is refused on every system. See
+  `docs/BACKEND_ANNOTATIONS.md`.
 - **`server.workers` turns off scheduled workers** (ADR 0148, TAC-WK1).
   `"server": {"workers": false}` in an application profile stops `ty start`
   from running the workers under `server/workers` (`@Schedule` and
@@ -734,6 +741,9 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **A one-part path variable no longer accepts `.` and `..`.** For the route
+  `/items/{id}`, the requests `/items/..` and `/items/%2e%2e` now get 404.
+  Before, the method got the value.
 - **Breaking: the C++ namespace is `yckr`.** Write `yckr::Task`,
   `yckr::json::JsonNode` and `yckr::http::HttpRequestMessage` where C++ code
   wrote `tachyon::`. The old name has no alias, and code that still uses it

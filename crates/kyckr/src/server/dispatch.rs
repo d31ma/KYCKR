@@ -6,9 +6,9 @@ use super::controller_dispatch::{
 use super::shared_path_mark::SharedPathMark;
 use super::socket_dispatch::{SocketHub, SocketSession};
 use super::{
-    BuiltInAnswer, BuiltInCase, BuiltInRequest, CheckAnswer, DispatchRoute, HandlerEventBridge,
-    InvocationLog, Middleware, MiddlewareOutcome, ProducerTasks, ProtocolRequest, RouteAdmission,
-    RouteGuard, ServerResponse, TopicHub, TopicStream,
+    BuiltInAnswer, BuiltInCase, BuiltInRequest, CheckAnswer, DispatchRoute, FoundRoute,
+    HandlerEventBridge, InvocationLog, Middleware, MiddlewareOutcome, ProducerTasks,
+    ProtocolRequest, RouteAdmission, RouteGuard, ServerResponse, TopicHub, TopicStream,
 };
 use crate::Failure;
 use crate::backend_secret::BackendSecret;
@@ -29,7 +29,7 @@ use tower_http::services::ServeDir;
 use yckr_contracts::{
     HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
-use yckr_core::routing::{RouteMatch, RouteMethod, match_route};
+use yckr_core::routing::{RestRefusal, RouteMatch, RouteMethod};
 use yckr_serve::framework_paths::FrameworkPaths;
 use yckr_serve::topic_paths::TopicPaths;
 use yckr_source::page_navigation::PageNavigation;
@@ -179,25 +179,36 @@ impl Dispatch {
 
     async fn serve_found(
         &self,
-        found: Option<(Vec<&DispatchRoute>, RouteMatch)>,
+        found: Option<(Vec<&DispatchRoute>, FoundRoute)>,
         request: Request<Body>,
     ) -> Response<Body> {
         match found {
             None => self.clone().serve_unrouted(request).await,
-            Some((entries, matched)) => self.serve_mapped_route(&entries, matched, request).await,
+            Some((entries, found)) => self.serve_found_route(&entries, found, request).await,
         }
     }
 
-    fn find_dispatch_route(&self, path: &str) -> Option<(Vec<&DispatchRoute>, RouteMatch)> {
+    async fn serve_found_route(
+        &self,
+        entries: &[&DispatchRoute],
+        found: FoundRoute,
+        mut request: Request<Body>,
+    ) -> Response<Body> {
+        request.extensions_mut().insert(found.refusal);
+        self.serve_mapped_route(entries, found.matched, request)
+            .await
+    }
+
+    fn find_dispatch_route(&self, path: &str) -> Option<(Vec<&DispatchRoute>, FoundRoute)> {
         let patterns = self.routes.iter().map(|route| route.route.as_str());
-        let matched = match_route(patterns, path)?;
+        let found = FoundRoute::find(patterns, path)?;
         let entries: Vec<&DispatchRoute> = self
             .routes
             .iter()
-            .filter(|route| route.route == matched.route)
+            .filter(|route| route.route == found.matched.route)
             .collect();
-        let found = !entries.is_empty();
-        found.then_some((entries, matched))
+        let mapped = !entries.is_empty();
+        mapped.then_some((entries, found))
     }
 
     async fn serve_mapped_route(
@@ -471,11 +482,11 @@ impl Dispatch {
             body,
             identity,
         };
-        let arguments = RouteArguments::build(
-            entry.mapping.as_ref(),
-            &route_request,
-            entry.handler.models(),
-        );
+        let refusal = parts.extensions.get::<Option<RestRefusal>>();
+        let checked = FoundRoute::check(refusal.and_then(Option::as_ref));
+        let models = entry.handler.models();
+        let arguments = checked
+            .and_then(|()| RouteArguments::build(entry.mapping.as_ref(), &route_request, models));
         self.serve_arguments(arguments, entry, matched, parts, body)
             .await
     }
