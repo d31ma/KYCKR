@@ -12,14 +12,13 @@ impl HopHeaderProbe {
     const NODE: &'static str = "node";
     const VERSION_FLAG: &'static str = "--version";
     const KEEP_ALIVE: &'static str = "timeout=5";
-    const HIDDEN_CONNECTION: (&'static str, &'static str) =
-        ("x-tachyon-framing-connection", "close");
+    const HIDDEN_CONNECTION: (&'static str, &'static str) = ("x-yckr-framing-connection", "close");
     const HIDDEN_KEEP_ALIVE: (&'static str, &'static str) =
-        ("x-tachyon-framing-keep-alive", Self::KEEP_ALIVE);
+        ("x-yckr-framing-keep-alive", Self::KEEP_ALIVE);
     const CONNECTION_SEEN: &'static str = r#""connection":"close""#;
     const KEEP_ALIVE_SEEN: &'static str = r#""keepAlive":"timeout=5""#;
     const NO_KEEP_ALIVE_SEEN: &'static str = r#""keepAlive":null"#;
-    const FRAMING_PREFIX: &'static str = "x-tachyon-framing";
+    const FRAMING_PREFIX: &'static str = "x-yckr-framing";
     const FORGED: &'static str = "forged";
 
     fn node_is_ready() -> bool {

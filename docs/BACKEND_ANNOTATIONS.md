@@ -704,7 +704,7 @@ body of that answer. Tachyon keeps the status, so the method takes no
 | `CheckRejected` | 422 | a `@Check` argument breaks `@Checked` rules | `reference`, `violations` (each a `BrokenRule` with `field` and `rule`), `truncated` |
 | `UnexpectedError` | 500 | the route could not answer: an error no other method takes, an error inside an error handler, or a crash | `reference` |
 
-`reference` is the request id, the same value as the `x-tachyon-request-id`
+`reference` is the request id, the same value as the `x-yckr-request-id`
 header. Field names follow the language's style (`limit_bytes` in Python,
 Ruby, Rust and Lua; `LimitBytes` in Go and C#). The types need no file in
 `server/errors/`, and an app error type may not use one of these names or

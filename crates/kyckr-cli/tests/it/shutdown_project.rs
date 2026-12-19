@@ -43,7 +43,7 @@ impl ShutdownProject {
     const EVENTS: &'static str = "text/event-stream";
     const TICK: &'static str = "tick";
     const NO_CONNECTION: &'static str = "no connection";
-    const SECRET_HEADER: &'static str = "x-tachyon-backend-secret";
+    const SECRET_HEADER: &'static str = "x-yckr-backend-secret";
     const ANSWER_WAIT: Duration = Duration::from_secs(30);
     const IN_FLIGHT_SETTLE: Duration = Duration::from_secs(1);
     const READ_BUFFER: usize = 1_024;

@@ -58,7 +58,7 @@ mod tests {
             response.headers()["content-type"],
             "application/problem+json"
         );
-        assert_eq!(response.headers()["x-tachyon-request-id"], "ref7");
+        assert_eq!(response.headers()["x-yckr-request-id"], "ref7");
         let bytes = axum::body::to_bytes(response.into_body(), 4096).await?;
         assert_eq!(
             bytes.as_ref(),

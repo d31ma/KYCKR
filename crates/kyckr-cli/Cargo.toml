@@ -22,10 +22,10 @@ doc = false
 clap = { version = "4.6.4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
 yckr-cli.workspace = true
 yckr-serve.workspace = true
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "24727e183cf27537bbea459062b69d8ab079f233" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
 kyckr.workspace = true
 serde_json.workspace = true
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "24727e183cf27537bbea459062b69d8ab079f233" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
 tokio = { workspace = true, features = ["io-std", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 
 [features]
@@ -39,7 +39,7 @@ storage-sqlserver = ["kyckr/storage-sqlserver"]
 [dev-dependencies]
 serde_json.workspace = true
 tempfile.workspace = true
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "24727e183cf27537bbea459062b69d8ab079f233" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
 
 [lints]
 workspace = true

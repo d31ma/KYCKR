@@ -1223,7 +1223,7 @@ mod tests {
             assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
             let header = response
                 .headers()
-                .get("x-tachyon-request-id")
+                .get("x-yckr-request-id")
                 .and_then(|value| value.to_str().ok());
             assert_eq!(header, Some(request_id));
             let body = to_bytes(response.into_body(), 1024)

@@ -13,12 +13,12 @@ impl InternalHeaderProbe {
     const NODE: &'static str = "node";
     const VERSION_FLAG: &'static str = "--version";
     const HEADERS: [(&'static str, &'static str); 6] = [
-        ("x-tachyon-shared-path", "1"),
-        ("x-tachyon-header-list", "[]"),
-        ("x-tachyon-framing-content-length", "5"),
-        ("x-tachyon-framing-transfer-encoding", "chunked"),
-        ("x-tachyon-framing-connection", "forged"),
-        ("x-tachyon-framing-keep-alive", "forged"),
+        ("x-yckr-shared-path", "1"),
+        ("x-yckr-header-list", "[]"),
+        ("x-yckr-framing-content-length", "5"),
+        ("x-yckr-framing-transfer-encoding", "chunked"),
+        ("x-yckr-framing-connection", "forged"),
+        ("x-yckr-framing-keep-alive", "forged"),
     ];
 
     fn names_seen_by_the_handler(
@@ -61,11 +61,11 @@ one_test_per_case!(
     never_reaches_the_handler,
     all InternalHeaderProbe::HEADERS,
     [
-        shared_path => ("x-tachyon-shared-path", "1"),
-        header_list => ("x-tachyon-header-list", "[]"),
-        framing_content_length => ("x-tachyon-framing-content-length", "5"),
-        framing_transfer_encoding => ("x-tachyon-framing-transfer-encoding", "chunked"),
-        framing_connection => ("x-tachyon-framing-connection", "forged"),
-        framing_keep_alive => ("x-tachyon-framing-keep-alive", "forged"),
+        shared_path => ("x-yckr-shared-path", "1"),
+        header_list => ("x-yckr-header-list", "[]"),
+        framing_content_length => ("x-yckr-framing-content-length", "5"),
+        framing_transfer_encoding => ("x-yckr-framing-transfer-encoding", "chunked"),
+        framing_connection => ("x-yckr-framing-connection", "forged"),
+        framing_keep_alive => ("x-yckr-framing-keep-alive", "forged"),
     ]
 );

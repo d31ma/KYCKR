@@ -35,7 +35,7 @@ impl LinkedBackend {
     const JAVASCRIPT_LOG: &'static str = "javascript handler log line";
     const PYTHON_LOG: &'static str = "python handler log line";
     const RECORD_FILE: &'static str = "backend.json";
-    const SECRET_HEADER: &'static str = "x-tachyon-backend-secret";
+    const SECRET_HEADER: &'static str = "x-yckr-backend-secret";
     const MESSAGE_LIMIT: usize = 20;
     const GRACE_MS: u32 = 2_000;
     const EXIT_SECONDS: u64 = 20;

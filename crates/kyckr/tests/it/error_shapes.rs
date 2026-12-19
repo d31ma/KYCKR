@@ -158,10 +158,7 @@ impl ShapeCase {
             "{extension}: {response}"
         );
         let lower = head.to_ascii_lowercase();
-        assert!(
-            lower.contains("x-tachyon-request-id: "),
-            "{extension}: {head}"
-        );
+        assert!(lower.contains("x-yckr-request-id: "), "{extension}: {head}");
         assert!(
             lower.contains("cache-control: no-store"),
             "{extension}: {head}"

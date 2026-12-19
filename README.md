@@ -613,7 +613,7 @@ capacity is full, the server returns HTTP 503. Close the attempted
 subscription and retry with bounded backoff.
 
 When a handler or middleware invocation fails, the response has a bounded
-public message and an `x-tachyon-request-id` header. The server writes a
+public message and an `x-yckr-request-id` header. The server writes a
 redacted, structured failure event with the same request ID. The event also
 names the `route` and the `handler` file. The ID sorts by time. Operators can use it to match a failure that the client sees, without
 exposing child stderr or internal diagnostics over HTTP. A `KY2112` event adds

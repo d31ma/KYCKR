@@ -8,7 +8,7 @@ import { join } from 'node:path'
 /** @typedef {{ path: string, secret: string }} BackendKey */
 
 export class BackendKeyFile {
-    static SECRET_HEADER = 'x-tachyon-backend-secret'
+    static SECRET_HEADER = 'x-yckr-backend-secret'
     static FILE_NAME = 'backend.key'
     static SECRET_BYTES = 32
     static OWNER_ONLY_MODE = 0o600

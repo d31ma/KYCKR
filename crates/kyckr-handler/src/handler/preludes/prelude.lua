@@ -496,7 +496,7 @@ function YonInvocation.answer(handler, request)
     return YonAnswers.empty(YonLimits.MISSING_METHOD)
   end
   local argument = request
-  if not rawget(handler, "YON_FRAMES") then
+  if not rawget(handler, "KYCKR_FRAMES") then
     argument = YonRequest.of(request)
   end
   local result = method(argument)

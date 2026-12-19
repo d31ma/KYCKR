@@ -120,7 +120,7 @@ struct MiddlewareProject;
 impl MiddlewareProject {
     const MIDDLEWARE: &str = r"export class Middleware {
   static after(request) {
-    return new Response(null, { status: 204, headers: { 'x-after-status': request.headers.get('x-tachyon-status') ?? '' } })
+    return new Response(null, { status: 204, headers: { 'x-after-status': request.headers.get('x-yckr-status') ?? '' } })
   }
 }
 ";

@@ -1435,7 +1435,7 @@ final class YonMain
         if (!method_exists('__YON_HANDLER__', $method)) {
             return __YonAnswer::empty(405);
         }
-        if (defined('__YON_HANDLER__::YON_FRAMES')) {
+        if (defined('__YON_HANDLER__::KYCKR_FRAMES')) {
             return __YON_HANDLER__::{$method}($request);
         }
         return __YON_HANDLER__::{$method}();

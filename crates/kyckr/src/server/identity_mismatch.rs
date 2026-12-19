@@ -48,7 +48,7 @@ mod tests {
     fn the_answer_is_the_fixed_server_error_tagged_as_unexpected() {
         let response = IdentityMismatch::response("/me");
         assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
-        assert!(response.headers().contains_key("x-tachyon-request-id"));
+        assert!(response.headers().contains_key("x-yckr-request-id"));
         let case = BuiltInCase::of(&response).map(|case| case.error());
         assert_eq!(case, Some(BuiltInError::UNEXPECTED_ERROR));
     }

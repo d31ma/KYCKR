@@ -728,6 +728,11 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Wire names use `yckr` and `kyckr`.** The request id header is
+  `x-yckr-request-id` (was `x-tachyon-request-id`), and PHP middleware reads
+  the status as `HTTP_X_YCKR_STATUS` (was `HTTP_X_TACHYON_STATUS`). The old
+  names have no alias: change any client, log rule or middleware that reads
+  them.
 - **Breaking: handlers read their settings from `KYCKR_APPLICATION_JSON`**
   (KY-SET4). The private settings snapshot that `kyckr` gives every handler
   process moves from `YON_APPLICATION_JSON` to `KYCKR_APPLICATION_JSON`, and

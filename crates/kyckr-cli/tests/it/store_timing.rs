@@ -25,7 +25,7 @@ impl TimedProject {
     const DRAIN_SECONDS: u64 = 5;
     const READY: &'static str = "ready at ";
     const RECORD_FILE: &'static str = "backend.json";
-    const SECRET_HEADER: &'static str = "x-tachyon-backend-secret";
+    const SECRET_HEADER: &'static str = "x-yckr-backend-secret";
     const ENGINE_ROOT: &'static str = "engine-root";
     const PROFILE_OPTION: &'static str = "--profile";
     #[cfg(target_os = "macos")]

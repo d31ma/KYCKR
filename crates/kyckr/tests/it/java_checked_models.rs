@@ -167,7 +167,7 @@ impl CheckedOrders {
             "{name}: {body}"
         );
         assert!(
-            response.contains(&format!("x-tachyon-request-id: {reference}")),
+            response.contains(&format!("x-yckr-request-id: {reference}")),
             "{name}: {response}"
         );
         let expected = format!(

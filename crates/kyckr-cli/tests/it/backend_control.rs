@@ -64,7 +64,7 @@ impl ControlledBackend {
         secret: Option<&str>,
     ) -> Result<(u16, String), Box<dyn Error>> {
         let header = secret.map_or_else(String::new, |value| {
-            format!("x-tachyon-backend-secret: {value}\r\n")
+            format!("x-yckr-backend-secret: {value}\r\n")
         });
         let mut stream = TcpStream::connect(address)?;
         stream.set_read_timeout(Some(Duration::from_secs(10)))?;

@@ -34,7 +34,7 @@ fn write_project(root: &Path) {
 export class ItemsController {
   @GetRoute
   get(@FromPath id, request) {
-    return { id, method: request.method, requestId: request.headers.get('x-tachyon-request-id') }
+    return { id, method: request.method, requestId: request.headers.get('x-yckr-request-id') }
   }
   @PostRoute
   async post(@FromPath id, request) {
@@ -493,7 +493,7 @@ async fn a_stream_failure_does_not_expose_handler_error_text() {
     let request_id = streamed
         .lines()
         .find_map(|line| {
-            const HEADER: &str = "x-tachyon-request-id: ";
+            const HEADER: &str = "x-yckr-request-id: ";
             line.get(..HEADER.len())
                 .is_some_and(|name| name.eq_ignore_ascii_case(HEADER))
                 .then(|| String::from(&line[HEADER.len()..]))
@@ -524,7 +524,7 @@ async fn a_stream_failure_does_not_expose_handler_error_text() {
     let before_request_id = before_first
         .lines()
         .find_map(|line| {
-            const HEADER: &str = "x-tachyon-request-id: ";
+            const HEADER: &str = "x-yckr-request-id: ";
             line.get(..HEADER.len())
                 .is_some_and(|name| name.eq_ignore_ascii_case(HEADER))
                 .then(|| String::from(&line[HEADER.len()..]))
@@ -844,7 +844,7 @@ async fn middleware_can_adjust_a_response_after_it_is_produced() {
         r"<?php
 class Middleware {
     public static function after(): void {
-        $status = $_SERVER['HTTP_X_TACHYON_STATUS'] ?? '';
+        $status = $_SERVER['HTTP_X_YCKR_STATUS'] ?? '';
         header('x-served-by: tachyon');
         header('x-observed-status: ' . $status);
     }

@@ -1050,7 +1050,7 @@ class YonRunnerInvocation
     unless public_class_method?(handler, name)
       return YonRunnerFailures.build(request["request_id"], "KY2202", "Handler does not define self.#{name}().", 405)
     end
-    argument = handler.const_defined?(:YON_FRAMES, false) ? request : YonHttp.request(request)
+    argument = handler.const_defined?(:KYCKR_FRAMES, false) ? request : YonHttp.request(request)
     result = call(handler, name, argument)
     return stream(request["request_id"], result) if result.is_a?(Enumerator)
     YonRunnerResponses.for_result(request["request_id"], result)

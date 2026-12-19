@@ -1460,7 +1460,7 @@ Python, Ruby, PHP, Java, Groovy, Kotlin, C#, F#, Dart, Go, Rust, C++ and Lua):
 - The body has at most 32 entries. `truncated` is `true` when more rules were
   broken.
 - The body never contains the submitted values.
-- `reference` is the request ID: the same value as the `x-tachyon-request-id`
+- `reference` is the request ID: the same value as the `x-yckr-request-id`
   header and the ID in the server log.
 
 The language runner reports the broken rules to the server with the handler

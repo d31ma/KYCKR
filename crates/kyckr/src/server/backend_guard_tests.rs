@@ -62,16 +62,14 @@ async fn a_request_without_the_secret_is_refused_with_403() {
 #[tokio::test]
 async fn a_request_with_a_wrong_secret_is_refused_with_403() {
     let backend = GuardedBackend::start().await;
-    let answer =
-        GuardedBackend::ask(backend, "x-tachyon-backend-secret: guard-test-secreT\r\n").await;
+    let answer = GuardedBackend::ask(backend, "x-yckr-backend-secret: guard-test-secreT\r\n").await;
     assert!(answer.starts_with("HTTP/1.1 403"), "{answer}");
 }
 
 #[tokio::test]
 async fn a_request_with_the_secret_reaches_the_handler_without_the_secret_header() {
     let backend = GuardedBackend::start().await;
-    let answer =
-        GuardedBackend::ask(backend, "x-tachyon-backend-secret: guard-test-secret\r\n").await;
+    let answer = GuardedBackend::ask(backend, "x-yckr-backend-secret: guard-test-secret\r\n").await;
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
     assert!(
         answer.ends_with("handler ran; secret visible to the handler: false"),

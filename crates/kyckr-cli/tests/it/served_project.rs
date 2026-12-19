@@ -12,7 +12,7 @@ pub(crate) struct ProbeProject {
 }
 
 impl ProbeProject {
-    pub(crate) const SECRET_HEADER: &'static str = "x-tachyon-backend-secret";
+    pub(crate) const SECRET_HEADER: &'static str = "x-yckr-backend-secret";
     pub(crate) const OK: &'static str = "HTTP/1.1 200 OK";
     const APPLICATION_PATH: &'static str = "server/application.json";
     const APPLICATION: &'static str =

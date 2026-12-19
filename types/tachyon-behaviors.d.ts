@@ -273,7 +273,7 @@ declare global {
   /** YonBuiltInError: the base of the errors Tachyon answers itself. A @HandlesError method for one of them shapes the body; Tachyon keeps the status. */
   class YonBuiltInError extends Error {
     readonly status: number;
-    /** reference: the request id, the same value as the x-tachyon-request-id header. */
+    /** reference: the request id, the same value as the x-yckr-request-id header. */
     readonly reference: string;
   }
 
