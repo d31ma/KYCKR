@@ -1,4 +1,4 @@
-use super::{EgressPrivateReport, EgressResolver};
+use super::{EgressPrivateReport, EgressRefusalReport, EgressResolver};
 use std::net::SocketAddr;
 use tokio::net::TcpStream;
 use yckr_core::safety::DeclaredHosts;
@@ -8,6 +8,7 @@ pub(super) struct EgressRules {
     hosts: DeclaredHosts,
     resolver: EgressResolver,
     report: EgressPrivateReport,
+    refusals: EgressRefusalReport,
 }
 
 impl EgressRules {
@@ -16,11 +17,16 @@ impl EgressRules {
             hosts,
             resolver,
             report: EgressPrivateReport::default(),
+            refusals: EgressRefusalReport::default(),
         }
     }
 
     pub(super) const fn hosts(&self) -> &DeclaredHosts {
         &self.hosts
+    }
+
+    pub(super) const fn refusals(&self) -> &EgressRefusalReport {
+        &self.refusals
     }
 
     pub(super) async fn resolve(&self, host: &str, port: u16) -> std::io::Result<Vec<SocketAddr>> {

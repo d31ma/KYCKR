@@ -12,6 +12,7 @@ mod egress_launch;
 mod egress_private_report;
 mod egress_proxy;
 mod egress_pump;
+mod egress_refusal_report;
 mod egress_request;
 mod egress_resolver;
 mod egress_rules;
@@ -31,6 +32,9 @@ mod egress_launch_tests;
 mod egress_private_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod egress_refusal_tests;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod egress_tests;
 
 use command_wrapper::CommandWrapper;
@@ -47,6 +51,7 @@ pub use egress_launch::EgressLaunch;
 use egress_private_report::EgressPrivateReport;
 pub(crate) use egress_proxy::EgressProxy;
 pub(crate) use egress_pump::EgressPump;
+use egress_refusal_report::EgressRefusalReport;
 use egress_request::EgressRequest;
 use egress_resolver::EgressResolver;
 use egress_rules::EgressRules;

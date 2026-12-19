@@ -1,9 +1,10 @@
-use super::{EgressAddress, EgressHead, EgressPump, EgressRules, EgressTarget};
+use super::{
+    EgressAddress, EgressHead, EgressPump, EgressRefusalReport, EgressRules, EgressTarget,
+};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
-use yckr_core::safety::DeclaredHosts;
 
 pub(super) struct EgressTunnel;
 
@@ -42,7 +43,7 @@ impl EgressTunnel {
         target: Option<(EgressTarget, Vec<u8>)>,
         rules: &EgressRules,
     ) -> std::io::Result<()> {
-        match Self::decision(target, rules.hosts()) {
+        match Self::decision(target, rules) {
             Ok((target, rest)) => Self::connect(client, &target, &rest, rules).await,
             Err(answer) => client.write_all(answer.as_bytes()).await,
         }
@@ -50,21 +51,21 @@ impl EgressTunnel {
 
     fn decision(
         target: Option<(EgressTarget, Vec<u8>)>,
-        hosts: &DeclaredHosts,
+        rules: &EgressRules,
     ) -> Result<(EgressTarget, Vec<u8>), String> {
         let (target, rest) = target.ok_or_else(|| String::from(Self::BAD_REQUEST))?;
-        Self::allowed(target, rest, hosts)
+        Self::allowed(target, rest, rules)
     }
 
     fn allowed(
         target: EgressTarget,
         rest: Vec<u8>,
-        hosts: &DeclaredHosts,
+        rules: &EgressRules,
     ) -> Result<(EgressTarget, Vec<u8>), String> {
-        if hosts.allows(&target.host) {
+        if rules.hosts().allows(&target.host) {
             return Ok((target, rest));
         }
-        Err(Self::refusal(&target, hosts))
+        Err(Self::refusal(&target, rules))
     }
 
     async fn connect(
@@ -83,7 +84,7 @@ impl EgressTunnel {
             .map_err(|_| String::from(Self::UNREACHABLE))?;
         let addresses = Some(addresses)
             .filter(|addresses| !addresses.is_empty())
-            .ok_or_else(|| Self::private_refusal(target, rules.hosts()))?;
+            .ok_or_else(|| Self::private_refusal(target, rules))?;
         let stream = TcpStream::connect(addresses.as_slice())
             .await
             .map_err(|_| String::from(Self::UNREACHABLE))?;
@@ -141,20 +142,28 @@ impl EgressTunnel {
         &target.head
     }
 
-    fn refusal(target: &EgressTarget, hosts: &DeclaredHosts) -> String {
+    fn refusal(target: &EgressTarget, rules: &EgressRules) -> String {
+        rules
+            .refusals()
+            .note(&target.host, target.port, EgressRefusalReport::NOT_LISTED);
         let message = format!(
             "Tachyon refused a request to {}: {} does not list this host (ADR 0068).",
             target.host,
-            hosts.setting()
+            rules.hosts().setting()
         );
         Self::forbidden(&message)
     }
 
-    fn private_refusal(target: &EgressTarget, hosts: &DeclaredHosts) -> String {
+    fn private_refusal(target: &EgressTarget, rules: &EgressRules) -> String {
+        rules.refusals().note(
+            &target.host,
+            target.port,
+            EgressRefusalReport::PRIVATE_ADDRESS,
+        );
         let message = format!(
             "Tachyon refused a request to {}: the name resolves only to loopback, private or link-local addresses that are not allowed for it. To reach a service on a private network by name, add the name and its network to yon.outgoing.private; to reach a loopback service, list a localhost name or its IP address in {} (ADR 0094).",
             target.host,
-            hosts.setting()
+            rules.hosts().setting()
         );
         Self::forbidden(&message)
     }
