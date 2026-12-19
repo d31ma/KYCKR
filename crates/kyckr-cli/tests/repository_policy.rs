@@ -1,3 +1,9 @@
+#[path = "repository_policy/dispatch_paths.rs"]
+mod dispatch_paths;
+#[path = "repository_policy/server_method.rs"]
+mod server_method;
+
+use dispatch_paths::DispatchPaths;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -33,6 +39,23 @@ impl RepositoryPolicy {
     const SCRIPT_ENDINGS: [&'static str; 5] = [".mjs", ".js", ".sh", ".ps1", ".py"];
     const TOKEN_EDGES: [char; 7] = ['"', '\'', '`', ';', '(', ')', ','];
     const BUN_RUN: &'static str = "bun run ";
+    const SERVER_CRATE: &'static str = "crates/kyckr/src";
+    const CI_WORKFLOW: &'static str = ".github/workflows/rust-ci.yml";
+    const CLI_MANIFEST: &'static str = "crates/kyckr-cli/Cargo.toml";
+    const SHIPPED_BUILD: &'static str =
+        "build --release --locked -p kyckr-cli --bin kyckr --features shipped";
+    const RELEASE_BUILD_SCRIPT: &'static str = "test:release-build";
+    const TYPESCRIPT_INSTALL: &'static str = "npm install --no-save typescript@";
+    const TEST_COMMANDS: [&'static str; 3] = [" test ", "nextest", "llvm-cov"];
+    const ENGINE_SCOPES: [&'static str; 2] = ["--workspace", "-p kyckr "];
+    const JOBS_TESTING_THE_ENGINE: [&'static str; 3] = ["coverage", "native", "sanitizers"];
+    const SHIPPED_CHECKS: [&'static str; 3] = [
+        "run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail\n",
+        "run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings\n",
+        "if: runner.os == 'Linux'\n        run: cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail\n",
+    ];
+    const RUST_ENDING: &'static str = "rs";
+    const RUST_TEST_ENDING: &'static str = "_tests.rs";
 
     fn repository_root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -108,6 +131,70 @@ impl RepositoryPolicy {
             &mut files,
         )?;
         Ok(files)
+    }
+
+    fn is_job_header(line: &str) -> bool {
+        line.strip_prefix("  ")
+            .is_some_and(|rest| rest.ends_with(':') && !rest.starts_with([' ', '#']))
+    }
+
+    fn jobs_in(workflow: &str) -> Vec<(String, String)> {
+        let mut jobs: Vec<(String, String)> = Vec::new();
+        for line in workflow.lines().skip_while(|line| *line != "jobs:") {
+            Self::add_job_line(&mut jobs, line);
+        }
+        jobs
+    }
+
+    fn add_job_line(jobs: &mut Vec<(String, String)>, line: &str) {
+        if Self::is_job_header(line) {
+            let name = line.trim().trim_end_matches(':');
+            jobs.push((name.to_owned(), String::new()));
+        } else if let Some((_, body)) = jobs.last_mut() {
+            body.push_str(line);
+            body.push('\n');
+        }
+    }
+
+    fn tests_the_engine(step: &str) -> bool {
+        let names_one_of = |words: &[&str]| words.iter().any(|word| step.contains(word));
+        step.contains("cargo")
+            && names_one_of(&Self::TEST_COMMANDS)
+            && names_one_of(&Self::ENGINE_SCOPES)
+    }
+
+    fn installs_typescript_before_tests(job: &str) -> Option<bool> {
+        let steps: Vec<&str> = job.split("\n      - ").collect();
+        let first_test = steps.iter().position(|step| Self::tests_the_engine(step))?;
+        let installed = steps[..first_test]
+            .iter()
+            .any(|step| step.contains(Self::TYPESCRIPT_INSTALL));
+        Some(installed)
+    }
+
+    fn dispatch_paths() -> Result<DispatchPaths, std::io::Error> {
+        let mut files = Vec::new();
+        Self::text_files(
+            &Self::repository_root().join(Self::SERVER_CRATE),
+            &mut files,
+        )?;
+        let sources = files
+            .iter()
+            .filter(|path| Self::is_production_rust(path))
+            .map(fs::read_to_string)
+            .collect::<Result<Vec<String>, std::io::Error>>()?;
+        Ok(DispatchPaths::in_sources(&sources))
+    }
+
+    fn is_production_rust(path: &Path) -> bool {
+        let is_rust = path
+            .extension()
+            .is_some_and(|ending| ending == Self::RUST_ENDING);
+        is_rust && !path.to_string_lossy().ends_with(Self::RUST_TEST_ENDING)
+    }
+
+    fn unguarded_in(source: &str) -> Vec<String> {
+        DispatchPaths::in_sources(&[source.to_owned()]).unguarded()
     }
 
     fn script_paths_in(text: &str) -> Vec<String> {
@@ -278,4 +365,189 @@ fn the_bun_run_check_reads_each_script_name() {
         RepositoryPolicy::bun_run_names(text),
         vec![String::from("test:one"), String::from("test:two")]
     );
+}
+
+#[test]
+fn every_dispatch_path_reaches_the_route_guard_or_is_declared_public() -> Result<(), std::io::Error>
+{
+    let unguarded = RepositoryPolicy::dispatch_paths()?.unguarded();
+    assert!(
+        unguarded.is_empty(),
+        "these paths reach a handler without `RouteGuard` first and are not declared public:\n{}",
+        unguarded.join("\n")
+    );
+    Ok(())
+}
+
+#[test]
+fn every_path_declared_public_still_calls_a_handler() -> Result<(), std::io::Error> {
+    let stale = RepositoryPolicy::dispatch_paths()?.stale_declarations();
+    assert!(
+        stale.is_empty(),
+        "remove these from DECLARED_PUBLIC: {stale:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn every_route_guard_answer_comes_from_the_access_verdict() -> Result<(), std::io::Error> {
+    let paths = RepositoryPolicy::dispatch_paths()?;
+    let questions = [
+        ("RouteGuard::refusal", "AccessVerdict::of("),
+        ("RouteGuard::admission", "AccessVerdict::of("),
+        ("TopicStream::refusal", "RouteGuard::refusal("),
+    ];
+    for (guard, question) in questions {
+        assert!(
+            paths.asks(guard, question),
+            "`{guard}` no longer asks `{question}`"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn only_the_dispatcher_opens_public_files_and_framework_paths() -> Result<(), std::io::Error> {
+    let paths = RepositoryPolicy::dispatch_paths()?;
+    let owners = [
+        (".serve_unrouted(", "Dispatch::serve_found"),
+        (".files.oneshot(", "Dispatch::serve_unrouted"),
+        ("strip_prefix(TopicPaths::ENDPOINT", "Dispatch::serve_path"),
+        ("FrameworkPaths::is_endpoint(", "Dispatch::framework_answer"),
+        (".fallback(", "Dispatch::into_backend_router"),
+    ];
+    for (call, owner) in owners {
+        assert_eq!(
+            paths.methods_with(call),
+            [owner],
+            "`{call}` has new callers"
+        );
+    }
+    assert_eq!(
+        paths.methods_with("RouteInvocation::new("),
+        Vec::<String>::new(),
+        "the command line call of a route has no guard, so the server must not use it"
+    );
+    Ok(())
+}
+
+#[test]
+fn the_dispatch_check_finds_a_path_without_a_guard() {
+    let source = "impl Dispatch {
+    async fn handle(&self) -> Answer {
+        self.serve().await
+    }
+
+    async fn serve(&self) -> Answer {
+        self.supervisor
+            .invoke(&request)
+            .await
+    }
+}
+";
+    assert_eq!(
+        RepositoryPolicy::unguarded_in(source),
+        ["Dispatch::handle -> Dispatch::serve"]
+    );
+}
+
+#[test]
+fn the_dispatch_check_accepts_a_path_with_a_guard_first() {
+    let source = "impl Dispatch {
+    async fn handle(&self) -> Answer {
+        let refusal = RouteGuard::refusal(self).await;
+        refusal.unwrap_or(self.serve().await)
+    }
+
+    async fn serve(&self) -> Answer {
+        self.supervisor.invoke(&request).await
+    }
+}
+";
+    assert_eq!(RepositoryPolicy::unguarded_in(source), Vec::<String>::new());
+}
+
+#[test]
+fn the_dispatch_check_refuses_a_guard_that_comes_after_the_call() {
+    let source = "impl Dispatch {
+    async fn handle(&self) -> Answer {
+        let answer = self.supervisor.invoke(&request).await;
+        RouteGuard::refusal(self).await.unwrap_or(answer)
+    }
+}
+";
+    assert_eq!(RepositoryPolicy::unguarded_in(source), ["Dispatch::handle"]);
+}
+
+#[test]
+fn the_dispatch_check_finds_a_second_caller_in_another_type() {
+    let source = "impl Dispatch {
+    async fn handle(&self) -> Answer {
+        let refusal = RouteGuard::refusal(self).await;
+        refusal.unwrap_or(self.serve().await)
+    }
+
+    pub(crate) async fn serve(&self) -> Answer {
+        self.supervisor.invoke(&request).await
+    }
+}
+
+impl Shortcut {
+    async fn answer(state: &Dispatch) -> Answer {
+        state.serve().await
+    }
+}
+";
+    assert_eq!(
+        RepositoryPolicy::unguarded_in(source),
+        ["Shortcut::answer -> Dispatch::serve"]
+    );
+}
+
+#[test]
+fn the_local_gate_and_ci_build_the_shipped_binary() -> Result<(), std::io::Error> {
+    let scripts = RepositoryPolicy::package_scripts()?;
+    let workflow = RepositoryPolicy::workflow_text(RepositoryPolicy::CI_WORKFLOW)?;
+    let local = format!("cargo {}", RepositoryPolicy::SHIPPED_BUILD);
+    let audited = format!("cargo auditable {}\n", RepositoryPolicy::SHIPPED_BUILD);
+    assert_eq!(
+        scripts
+            .get(RepositoryPolicy::RELEASE_BUILD_SCRIPT)
+            .and_then(serde_json::Value::as_str),
+        Some(local.as_str())
+    );
+    assert!(
+        workflow.contains(&audited),
+        "rust-ci.yml audits another build"
+    );
+    Ok(())
+}
+
+#[test]
+fn ci_tests_the_shipped_feature_set() -> Result<(), std::io::Error> {
+    let workflow = RepositoryPolicy::workflow_text(RepositoryPolicy::CI_WORKFLOW)?;
+    let manifest = fs::read_to_string(
+        RepositoryPolicy::repository_root().join(RepositoryPolicy::CLI_MANIFEST),
+    )?;
+    let missing: Vec<&str> = RepositoryPolicy::SHIPPED_CHECKS
+        .into_iter()
+        .filter(|check| !workflow.contains(check))
+        .collect();
+    assert_eq!(missing, Vec::<&str>::new());
+    assert!(manifest.contains("shipped = [\"storage-all\"]"));
+    Ok(())
+}
+
+#[test]
+fn every_job_testing_the_engine_installs_typescript_first() -> Result<(), std::io::Error> {
+    let workflow = RepositoryPolicy::workflow_text(RepositoryPolicy::CI_WORKFLOW)?;
+    let found: BTreeSet<(String, bool)> = RepositoryPolicy::jobs_in(&workflow)
+        .into_iter()
+        .filter_map(|(name, body)| {
+            RepositoryPolicy::installs_typescript_before_tests(&body).map(|first| (name, first))
+        })
+        .collect();
+    let wanted = RepositoryPolicy::JOBS_TESTING_THE_ENGINE.map(|name| (name.to_owned(), true));
+    assert_eq!(found, BTreeSet::from(wanted));
+    Ok(())
 }

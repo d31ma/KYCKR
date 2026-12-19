@@ -322,6 +322,27 @@ mod tests {
     }
 
     #[test]
+    fn a_prefix_that_covers_the_handler_channel_never_passes_its_values() {
+        let allowlist =
+            EnvironmentAllowlist::parse(&["K*", "KYCKR_*"]).expect("valid configuration");
+        let mut policy = EnvironmentPolicy::default();
+        policy.include(&allowlist);
+        let names = HostEnvironment::passed(
+            &policy,
+            &[
+                "KYCKR_APPLICATION_JSON",
+                "KYCKR_HANDLER_PROTOCOL",
+                "KYCKR_SOCKET_FRAMES",
+                "KYCKR_HANDLER_WARM",
+                "KYCKR_RESOURCE_TOKEN",
+                "kyckr_resource_future",
+                "KEPT_SETTING",
+            ],
+        );
+        assert_eq!(names, ["KEPT_SETTING"]);
+    }
+
+    #[test]
     fn passed_variables_keep_their_values_unchanged() {
         let allowlist = EnvironmentAllowlist::parse(&["HD_*"]).expect("valid configuration");
         let mut policy = EnvironmentPolicy::default();
