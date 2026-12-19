@@ -315,7 +315,7 @@ def read_frames():
     while True:
         prefix = read_exact(sys.stdin.buffer, 4)
         if prefix is None:
-            return
+            break
         length = struct.unpack(">I", prefix)[0]
         if length > ProtocolLimits.MAX_FRAME_BYTES:
             exit_with_protocol_error()
@@ -326,6 +326,8 @@ def read_frames():
             RunnerState.incoming.put(json.loads(payload.decode("utf-8")))
         except Exception:
             exit_with_protocol_error()
+    if RunnerState.warm:
+        os._exit(0)
     RunnerState.incoming.put(None)
 
 

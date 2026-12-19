@@ -58,6 +58,7 @@ mod serve_handlers;
 mod serve_hop_headers;
 #[cfg(unix)]
 mod serve_internal_headers;
+mod serve_killed;
 #[cfg(windows)]
 mod serve_production;
 #[cfg(unix)]

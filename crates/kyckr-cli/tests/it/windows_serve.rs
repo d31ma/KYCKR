@@ -23,7 +23,7 @@ impl WindowsServe {
     pub(crate) const SETTLE: Duration = Duration::from_secs(5);
     const CONTROLLER_PATH: &'static str = "server/controllers/ItemsController.js";
     const CONTROLLER: &'static str = "@RequestRoute('/items')\n@Public\nexport class ItemsController {\n  /** @returns {string[]} */\n  @GetRoute\n  getItems() {\n    return ['ok']\n  }\n}\n";
-    const NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+    pub(crate) const NEW_PROCESS_GROUP: u32 = 0x0000_0200;
     const GROUP_VARIABLE: &'static str = "KYCKR_TEST_GROUP";
     const SCRIPT: &'static str = "Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class ConsoleEvents { [DllImport(\"kernel32.dll\", SetLastError = true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId); }'; if (-not [ConsoleEvents]::GenerateConsoleCtrlEvent(1, [uint32]$env:KYCKR_TEST_GROUP)) { exit 1 }\n";
     const SHELL: &'static str = "powershell";
@@ -101,10 +101,14 @@ impl WindowsServe {
     }
 
     pub(crate) fn send_ctrl_break(&self) -> Result<(), Box<dyn Error>> {
+        Self::send_ctrl_break_to(self.pid()?)
+    }
+
+    pub(crate) fn send_ctrl_break_to(group: u32) -> Result<(), Box<dyn Error>> {
         let mut shell = Command::new(Self::SHELL)
             .args(Self::SHELL_ARGUMENTS)
             .arg(Self::READ_STANDARD_INPUT)
-            .env(Self::GROUP_VARIABLE, self.pid()?.to_string())
+            .env(Self::GROUP_VARIABLE, group.to_string())
             .stdin(Stdio::piped())
             .spawn()?;
         shell
