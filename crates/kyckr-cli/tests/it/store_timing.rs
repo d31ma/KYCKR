@@ -7,13 +7,13 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-struct TimedProject {
+pub(crate) struct TimedProject {
     workspace: tempfile::TempDir,
     home: tempfile::TempDir,
 }
 
-struct RunningServer {
-    child: Child,
+pub(crate) struct RunningServer {
+    pub(crate) child: Child,
     lines: Receiver<String>,
     seen: Vec<String>,
     address: String,
@@ -83,13 +83,18 @@ class WritesController:
     }
 
     fn empty() -> Self {
+        let project = Self::without_controllers();
+        project.write("server/controllers/EventsController.py", Self::CONTROLLER);
+        project.write("server/controllers/WritesController.py", Self::WRITER);
+        project
+    }
+
+    pub(crate) fn without_controllers() -> Self {
         let workspace = tempfile::tempdir().expect("workspace");
         let home = tempfile::tempdir().expect("home");
         std::fs::create_dir_all(workspace.path().join(Self::ENGINE_ROOT)).expect("engine root");
         let project = Self { workspace, home };
         project.prepare_home();
-        project.write("server/controllers/EventsController.py", Self::CONTROLLER);
-        project.write("server/controllers/WritesController.py", Self::WRITER);
         project
     }
 
@@ -108,7 +113,7 @@ class WritesController:
         std::fs::create_dir_all(self.home.path()).expect("home");
     }
 
-    fn write(&self, relative: &str, contents: &str) {
+    pub(crate) fn write(&self, relative: &str, contents: &str) {
         let path = self.project().join(relative);
         std::fs::create_dir_all(path.parent().expect("parent")).expect("directory");
         std::fs::write(path, contents).expect("fixture");
@@ -169,10 +174,11 @@ class WritesController:
             &self.project(),
         )
         .expect("proxy enforcement on Windows");
+        RunningServer::allow_a_clean_stop(&mut command);
         command
     }
 
-    fn start(&self, profile: Option<&str>) -> RunningServer {
+    pub(crate) fn start(&self, profile: Option<&str>) -> RunningServer {
         let mut child = self.command(profile).spawn().expect("kyckr serve");
         let stderr = child.stderr.take().expect("stderr");
         let (sender, lines) = mpsc::channel();
@@ -197,7 +203,7 @@ class WritesController:
     fn start_and_get(&self, profile: Option<&str>) -> (String, String) {
         let mut server = self.start(profile);
         let answer = server.get("/events");
-        let _killed = server.child.kill();
+        server.stop();
         (answer, server.finish())
     }
 
@@ -282,6 +288,49 @@ class WritesController:
 }
 
 impl RunningServer {
+    const STOP_LIMIT: Duration = Duration::from_secs(30);
+    const STOP_POLL: Duration = Duration::from_millis(50);
+    const SOCKET_KEY: &'static str = "dGhlIHNhbXBsZSBub25jZQ==";
+
+    fn stop(&mut self) {
+        self.ask_to_stop();
+        assert!(
+            self.exits_within(Self::STOP_LIMIT),
+            "kyckr serve did not stop in time"
+        );
+    }
+
+    #[cfg(unix)]
+    fn allow_a_clean_stop(_command: &mut Command) {}
+
+    #[cfg(windows)]
+    fn allow_a_clean_stop(command: &mut Command) {
+        use std::os::windows::process::CommandExt as _;
+        command.creation_flags(crate::windows_serve::WindowsServe::NEW_PROCESS_GROUP);
+    }
+
+    #[cfg(unix)]
+    fn ask_to_stop(&self) {
+        assert!(Signals::send("-TERM", &self.child.id().to_string()));
+    }
+
+    #[cfg(windows)]
+    fn ask_to_stop(&self) {
+        crate::windows_serve::WindowsServe::send_ctrl_break_to(self.child.id())
+            .expect("stop kyckr serve");
+    }
+
+    fn exits_within(&mut self, limit: Duration) -> bool {
+        let started = Instant::now();
+        while started.elapsed() < limit {
+            if self.child.try_wait().expect("kyckr status").is_some() {
+                return true;
+            }
+            std::thread::sleep(Self::STOP_POLL);
+        }
+        false
+    }
+
     fn wait_for(&mut self, text: &str) -> String {
         let limit = Duration::from_secs(TimedProject::READY_SECONDS);
         let started = Instant::now();
@@ -297,23 +346,50 @@ impl RunningServer {
         }
     }
 
-    fn get(&self, path: &str) -> String {
+    pub(crate) fn get(&self, path: &str) -> String {
         Self::get_from(&self.address, &self.secret, path)
     }
 
+    pub(crate) fn ask(&self, path: &str) -> TcpStream {
+        Self::ask_at(&self.address, &self.secret, path)
+    }
+
+    pub(crate) fn open_socket(&self, path: &str) -> TcpStream {
+        let mut stream = Self::connect(&self.address);
+        let request = format!(
+            "GET {path} HTTP/1.1\r\nHost: {}\r\n{}: {}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: {}\r\n\r\n",
+            self.address,
+            TimedProject::SECRET_HEADER,
+            self.secret,
+            Self::SOCKET_KEY
+        );
+        stream.write_all(request.as_bytes()).expect("request");
+        stream
+    }
+
     fn get_from(address: &str, secret: &str, path: &str) -> String {
-        let mut stream = TcpStream::connect(address).expect("connect");
+        let mut stream = Self::ask_at(address, secret, path);
+        let mut answer = String::new();
+        stream.read_to_string(&mut answer).expect("answer");
+        answer
+    }
+
+    fn connect(address: &str) -> TcpStream {
+        let stream = TcpStream::connect(address).expect("connect");
         stream
             .set_read_timeout(Some(Duration::from_secs(TimedProject::READY_SECONDS)))
             .expect("read timeout");
+        stream
+    }
+
+    fn ask_at(address: &str, secret: &str, path: &str) -> TcpStream {
+        let mut stream = Self::connect(address);
         let request = format!(
             "GET {path} HTTP/1.1\r\nHost: {address}\r\n{}: {secret}\r\nConnection: close\r\n\r\n",
             TimedProject::SECRET_HEADER
         );
         stream.write_all(request.as_bytes()).expect("request");
-        let mut answer = String::new();
-        stream.read_to_string(&mut answer).expect("answer");
-        answer
+        stream
     }
 
     fn finish(mut self) -> String {
@@ -327,6 +403,15 @@ impl RunningServer {
             self.seen.push(line);
         }
         self.seen.join("\n")
+    }
+}
+
+impl Drop for RunningServer {
+    fn drop(&mut self) {
+        if matches!(self.child.try_wait(), Ok(None)) {
+            let _killed = self.child.kill();
+            let _reaped = self.child.wait();
+        }
     }
 }
 
@@ -435,17 +520,6 @@ impl Signals {
         ids.lines().next().map(str::to_owned)
     }
 
-    fn exits_within(server: &mut Child, limit: Duration) -> bool {
-        let started = Instant::now();
-        while started.elapsed() < limit {
-            if server.try_wait().expect("kyckr status").is_some() {
-                return true;
-            }
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        false
-    }
-
     fn stored_events(root: &Path) -> usize {
         let output = TimedProject::engine_command()
             .args([
@@ -499,7 +573,7 @@ fn sigterm_closes_an_idle_storage_engine_and_kyckr_exits() {
     let engine = Signals::engine_of(&project.root()).expect("kyckr started the engine");
     assert!(Signals::send("-TERM", &server.child.id().to_string()));
     assert!(
-        Signals::exits_within(&mut server.child, Duration::from_secs(3)),
+        server.exits_within(Duration::from_secs(3)),
         "kyckr exits after SIGTERM"
     );
     let stderr = server.finish();
@@ -527,7 +601,7 @@ fn sigterm_during_a_write_keeps_the_write_and_kyckr_exits() {
     assert!(Signals::send("-TERM", &server.child.id().to_string()));
     std::thread::sleep(Duration::from_millis(300));
     assert!(Signals::send("-CONT", &engine));
-    let exited = Signals::exits_within(&mut server.child, Duration::from_secs(4));
+    let exited = server.exits_within(Duration::from_secs(4));
     let written = writer.join().expect("writer thread");
     assert!(exited, "kyckr exits after SIGTERM");
     let stderr = server.finish();

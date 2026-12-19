@@ -508,6 +508,12 @@ machine contracts have their own, independent major versions.
 
 ### Fixed
 
+- **A Python handler exits when its server is gone** (KY-ORPHAN1). After a
+  crash or a hard kill of `kyckr serve`, a warm Python handler and a Python
+  socket handler waited for ever on input that could no longer arrive, so each
+  one stayed as a process without a parent. The handler now ends as soon as its
+  input closes, also in the middle of a call. Handlers in the other languages
+  already ended once their call was over.
 - **A page that only receives tracks gets `MediaTrackArrived`**
   (TAC-MEDIA-LISTEN-ONLY, ADR 0129 amendment). A page that never called Media,
   such as a listen-only call participant, got no events for the tracks that
