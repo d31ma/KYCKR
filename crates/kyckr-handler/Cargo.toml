@@ -14,8 +14,8 @@ fuzzing = ["yckr-source/fuzzing"]
 test-support = []
 
 [dependencies]
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "252018e4368a8bb4bf7424351b4a3e8ef1214f56" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "252018e4368a8bb4bf7424351b4a3e8ef1214f56" }
 yckr-serve.workspace = true
 kyckr-storage.workspace = true
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
@@ -27,8 +27,8 @@ getrandom = "0.4.2"
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
-yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "252018e4368a8bb4bf7424351b4a3e8ef1214f56" }
+yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "252018e4368a8bb4bf7424351b4a3e8ef1214f56" }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
 tokio-util = { workspace = true, features = ["io", "rt"] }
@@ -41,7 +41,7 @@ seccompiler = "0.5.0"
 [dev-dependencies]
 kyckr-storage = { workspace = true, features = ["test-support"] }
 yckr-serve = { workspace = true, features = ["test-support"] }
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "46174b5a965b0c2d36f88659b079b54f0fe4f4ae", features = ["test-support"] }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "252018e4368a8bb4bf7424351b4a3e8ef1214f56", features = ["test-support"] }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 

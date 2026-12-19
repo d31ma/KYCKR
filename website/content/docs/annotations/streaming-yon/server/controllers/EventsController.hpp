@@ -7,12 +7,12 @@ class [[RequestRoute("/events")]] [[Public]] EventsController {
 
 public:
     [[StreamRoute]]
-    tachyon::Generator<Ticket> streamEvents() {
+    yckr::Generator<Ticket> streamEvents() {
         return ticketsFor(tickets.levels());
     }
 
 private:
-    tachyon::Generator<Ticket> ticketsFor(std::vector<int> levels) {
+    yckr::Generator<Ticket> ticketsFor(std::vector<int> levels) {
         for (int level : levels) {
             co_yield Ticket{"anvil", level};
         }

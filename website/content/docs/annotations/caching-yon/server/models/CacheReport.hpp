@@ -1,8 +1,8 @@
 #pragma once
 
 struct CacheReport {
-    tachyon::json::JsonNode first;
-    tachyon::json::JsonNode repeat;
-    tachyon::json::JsonNode written;
-    tachyon::json::JsonNode refreshed;
+    yckr::json::JsonNode first;
+    yckr::json::JsonNode repeat;
+    yckr::json::JsonNode written;
+    yckr::json::JsonNode refreshed;
 };

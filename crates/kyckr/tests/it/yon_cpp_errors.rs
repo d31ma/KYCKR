@@ -46,16 +46,16 @@ public:
     }
 
     [[HandlesError]] [[ResponseStatus(410)]]
-    Problem gone(const NotFound& error, const tachyon::http::HttpRequestMessage& request) {
+    Problem gone(const NotFound& error, const yckr::http::HttpRequestMessage& request) {
         return Problem{"gone:" + request.method.toString()};
     }
 
     [[HandlesError]]
-    tachyon::http::HttpResponseMessage refused(const std::invalid_argument& error) {
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::Conflict;
+    yckr::http::HttpResponseMessage refused(const std::invalid_argument& error) {
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::Conflict;
         response.headers.add("X-Reason", "refused");
-        response.content = tachyon::http::JsonContent::create(Problem{"conflict"});
+        response.content = yckr::http::JsonContent::create(Problem{"conflict"});
         return response;
     }
 };
@@ -70,7 +70,7 @@ public:
 
 class [[IdentityProvider]] AppIdentityProvider {
 public:
-    std::optional<Identity> identify(const tachyon::http::HttpRequestMessage& request) {
+    std::optional<Identity> identify(const yckr::http::HttpRequestMessage& request) {
         std::string token = request.headers.get("Authorization").value_or("");
         if (token == "ada-token") {
             return Identity{"ada", {"Admin"}};
@@ -110,17 +110,17 @@ public:
     }
 
     [[PostRoute]] [[ResponseStatus(201)]] [[Allow(Admin)]]
-    Problem postOrder(const tachyon::http::HttpRequestMessage& request, [[FromQuery("tag")]] std::optional<std::string> tag) {
+    Problem postOrder(const yckr::http::HttpRequestMessage& request, [[FromQuery("tag")]] std::optional<std::string> tag) {
         std::string body = request.content.has_value() ? request.content->readAsString() : std::string();
         return Problem{request.method.toString() + " " + request.requestUri + " " + body + " " + tag.value_or("")};
     }
 
     [[PutRoute]]
-    tachyon::http::HttpResponseMessage putOrder() {
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::Accepted;
+    yckr::http::HttpResponseMessage putOrder() {
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::Accepted;
         response.headers.add("Location", "/orders/7");
-        response.content = tachyon::http::JsonContent::create(Problem{"accepted"});
+        response.content = yckr::http::JsonContent::create(Problem{"accepted"});
         return response;
     }
 };

@@ -5,5 +5,5 @@ class [[Service]] CatalogService {
     [[Needs]] CatalogClient& catalog;
 
 public:
-    tachyon::json::JsonNode products() const { return catalog.all(1); }
+    yckr::json::JsonNode products() const { return catalog.all(1); }
 };

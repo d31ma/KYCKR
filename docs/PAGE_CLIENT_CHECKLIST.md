@@ -71,7 +71,7 @@ Copy the closest existing client; each is 10 to 25 lines.
 - [ ] Ruby `tac_ruby/<name>.rb`, listed in `tac_ruby.rs`; the type name in
       `annotation_layout/single_class/design_check/type_rule/yard_names.rs`.
 - [ ] Lua: a table in `tac_lua/web_apis.lua`.
-- [ ] C++: a class and a `using` line in `tac_cpp/tachyon/web_apis.hpp`; the
+- [ ] C++: a class and a `using` line in `tac_cpp/yckr/web_apis.hpp`; the
       list in the error text of `tac_cpp/cpp_service_graph.rs` and its test.
 - [ ] Python `tac_python/web_apis/<name>.py`, listed in
       `tac_python/python_browser_apis.rs`.

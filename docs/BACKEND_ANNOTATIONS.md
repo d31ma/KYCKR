@@ -248,7 +248,7 @@ go on models in `server/models`, as in C++ Tac code. A route binds the private
 snapshot and opens a behavior context:
 
 ```cpp
-tachyon::json::JsonNode application = tachyon::yon::YonApplication::snapshot();
+yckr::json::JsonNode application = yckr::yon::YonApplication::snapshot();
 CatalogSettings catalog = Behaviors::properties<CatalogSettings>(application);
 BehaviorOptions options;
 options.partition = "public-catalog";
@@ -302,7 +302,7 @@ An `[[Entity]]` is a struct in `server/entities` or `server/models` with one
 `[[Id]]` field, and it may name any entity adapter. A route that returns an
 Entity, or a model that holds one, needs the Entity in `server/models`. A
 `[[Store]]` in `server/stores/<Name>Store.hpp` is a class of query methods
-without bodies, and it may extend `tachyon::Repository<ProductEntity, std::string>`.
+without bodies, and it may extend `yckr::Repository<ProductEntity, std::string>`.
 Tachyon opens the Store's behavior context from its Setup (`ProductSetup` for
 `ProductStore`, or the `"setup"` option), and a controller or service reaches
 it with `[[Needs]] ProductStore& products;`.
@@ -312,7 +312,7 @@ Its request methods return the answer, because Yon C++ code is synchronous,
 and they send through the `adapters.http` entry of the client's Setup
 (`CatalogClient` uses `CatalogSetup` and the adapter `"catalog"`). A
 `[[Gateway]]` method of the client takes and returns
-`tachyon::json::JsonNode`, and a `struct [[Topic]]` model in `server/models`
+`yckr::json::JsonNode`, and a `struct [[Topic]]` model in `server/models`
 reaches listeners in the other files and languages (ADR 0099 amendment of
 2026-10-18, "Yon C++ HTTP clients, gateways and topics"):
 
@@ -323,7 +323,7 @@ public:
     Product find([[PathVariable]] std::string id, [[RequestHeader("X-Tenant")]] std::string tenant) const;
 
     [[Gateway({"class":"server/services/ReportService.java"})]]
-    tachyon::json::JsonNode summarize(const tachyon::json::JsonNode& period) const;
+    yckr::json::JsonNode summarize(const yckr::json::JsonNode& period) const;
 };
 ```
 
@@ -335,7 +335,7 @@ case starts with new objects, and `construct<PriceService>()` gives the
 class's `[[Needs]]` fields the `[[Fake]]` objects of the test. The markers
 follow the [test-unit rules](BEHAVIOR_ANNOTATIONS.md#test-units).
 
-A `[[StreamRoute]]` method returns `tachyon::Generator<Model>` and a
+A `[[StreamRoute]]` method returns `yckr::Generator<Model>` and a
 `[[SocketRoute("/chat")]]` class holds a WebSocket (see below).
 
 ## Calling another language
@@ -376,8 +376,8 @@ type (ADR 0062): a Fetch `Request` in JavaScript and TypeScript,
 in C#, `http::Request<Vec<u8>>` in Rust, a `package:shelf` `Request` in Dart and
 `*http.Request` in Go. PHP has no request object: a PHP method takes no request
 parameter and reads `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE` and `php://input`.
-In C++ the request is `tachyon::http::HttpRequestMessage`, taken as
-`const tachyon::http::HttpRequestMessage& request` (ADR 0099). Every other
+In C++ the request is `yckr::http::HttpRequestMessage`, taken as
+`const yckr::http::HttpRequestMessage& request` (ADR 0099). Every other
 parameter of a C++ route names its source, and a second parameter without a
 source marker fails with `KY2015`. A C++ route method may be private, a static one fails with
 `KY2015`, and a parameter with a default value fails too: write
@@ -429,7 +429,7 @@ same `HttpExchange` (`getResponseHeaders()`, `sendResponseHeaders()`,
 `http::Response<Vec<u8>>` in Rust, a `package:shelf` `Response` in Dart and
 `*http.Response` in Go. A C++ route returns a value, which answers 200 as
 JSON, or `void` or an empty `std::optional`, which answers 204. It may also
-return `tachyon::http::HttpResponseMessage`, which sets its own status,
+return `yckr::http::HttpResponseMessage`, which sets its own status,
 headers and content, and `[[ResponseStatus(201)]]` sets another success
 status for a plain value (ADR 0099). Rust handlers build with Cargo and the `http` crate; Dart
 handlers fetch `shelf`. An explicit Content-Type: text/html passes through
@@ -456,7 +456,7 @@ Streaming uses native generator syntax in JS/TS/Python/PHP/Kotlin/C#/F#/Dart/Rub
 returns `iter.Seq[Model]`, or `iter.Seq2[Model, error]` when the stream can fail,
 and an `Iterator` in Rust: the method returns `impl Iterator<Item = Model>`, or
 `impl Iterator<Item = Result<Model, E>>` when the stream can fail,
-and `tachyon::Generator<Model>` with `co_yield` in C++.
+and `yckr::Generator<Model>` with `co_yield` in C++.
 `StreamRoute` marks the method: it answers GET requests with server-sent events,
 and the method name starts with `stream` (`streamTicks`, `StreamTicks`,
 `stream_ticks`). A generator under `GetRoute` is refused, and so is the retired
@@ -548,7 +548,7 @@ these cases. An `@ErrorHandler` method for `NotSignedIn`, `RoleMissing` or
 `IdentityCheckFailed` can shape the body of these answers (see "Answers
 that Tachyon makes itself" below). A guarded route without an identity provider, or two identity
 providers, stops the build with `KY1323`. In C++ the method is
-`std::optional<Identity> identify(const tachyon::http::HttpRequestMessage& request)`
+`std::optional<Identity> identify(const yckr::http::HttpRequestMessage& request)`
 and returns `std::nullopt` when nobody is signed in.
 
 ### A route receives the caller's identity

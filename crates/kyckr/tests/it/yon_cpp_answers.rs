@@ -22,17 +22,17 @@ public:
     }
 
     [[GetRoute("/raw")]]
-    tachyon::http::HttpResponseMessage getRaw() {
-        tachyon::http::HttpResponseMessage response;
+    yckr::http::HttpResponseMessage getRaw() {
+        yckr::http::HttpResponseMessage response;
         response.headers.add("Content-Type", "application/octet-stream");
-        response.content = tachyon::http::HttpContent(std::string("\x89PNG\xFF\x00!", 7));
+        response.content = yckr::http::HttpContent(std::string("\x89PNG\xFF\x00!", 7));
         return response;
     }
 
     [[PostRoute("/deep")]]
-    int postDeep([[FromBody]] tachyon::json::JsonNode body) {
+    int postDeep([[FromBody]] yckr::json::JsonNode body) {
         int depth = 0;
-        const tachyon::json::JsonNode* at = &body;
+        const yckr::json::JsonNode* at = &body;
         while (at->count() > 0) {
             at = &at->items()[0];
             depth += 1;

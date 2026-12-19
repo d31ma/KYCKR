@@ -20,7 +20,7 @@ method declarations in C++; a table with empty functions in Lua).
   F#          [<Gateway({...})>] abstract Summarize: period: BehaviorJSON -> BehaviorJSON
   Go          // @Gateway({...}) on the line before Summarize(period BehaviorValue) (BehaviorValue, error) in the interface
   Lua         -- @Gateway({...}) on the line before function ReportClient:summarize(period) end in the -- @HTTPClient table
-  C++         [[Gateway({...})]] tachyon::json::JsonNode summarize(const tachyon::json::JsonNode& period) const;
+  C++         [[Gateway({...})]] yckr::json::JsonNode summarize(const yckr::json::JsonNode& period) const;
 
 The options name one target:
 

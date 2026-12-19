@@ -8,8 +8,8 @@ public:
     [[Needs]] ProductConverter& productConverter;
 
     void load() {
-        tachyon::json::JsonNode product = tachyon::json::JsonNode::parse(R"({"detail":{"id":7},"name":"Anvil","extra":"dropped"})");
-        tachyon::json::JsonNode summary = productConverter.toSummary(product);
+        yckr::json::JsonNode product = yckr::json::JsonNode::parse(R"({"detail":{"id":7},"name":"Anvil","extra":"dropped"})");
+        yckr::json::JsonNode summary = productConverter.toSummary(product);
         title = summary["kind"].getValue<std::string>() + " " + summary["productId"].toJsonString() + ": " + summary["title"].getValue<std::string>();
     }
 };

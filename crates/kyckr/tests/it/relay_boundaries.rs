@@ -152,7 +152,7 @@ end
 class [[RequestRoute("/probe")]] [[Public]] ProbeController {
 public:
     [[PostRoute]]
-    tachyon::http::HttpResponseMessage postProbe(const tachyon::http::HttpRequestMessage& request) {
+    yckr::http::HttpResponseMessage postProbe(const yckr::http::HttpRequestMessage& request) {
         std::string text = request.content.has_value() ? request.content->readAsString() : std::string();
         std::size_t space = text.find(' ');
         std::string mode = text.substr(0, space);
@@ -165,8 +165,8 @@ public:
         }
         int first = static_cast<int>(relay({"python3", "server/helpers/probe.py", "sleep:1.5"}, request).statusCode);
         int second = static_cast<int>(relay({"python3", "server/helpers/probe.py", "sleep:1.5"}, request).statusCode);
-        tachyon::http::HttpResponseMessage response;
-        response.content = tachyon::http::HttpContent("{\"first\":" + std::to_string(first) + ",\"second\":" + std::to_string(second) + "}");
+        yckr::http::HttpResponseMessage response;
+        response.content = yckr::http::HttpContent("{\"first\":" + std::to_string(first) + ",\"second\":" + std::to_string(second) + "}");
         return response;
     }
 };
@@ -260,7 +260,7 @@ export class Handler {
                 Delegate::PATH
             ),
             "hpp" => format!(
-                "#pragma once\n\nclass [[RequestRoute(\"/probe\")]] [[Public]] ProbeController {{\npublic:\n    [[PostRoute]]\n    tachyon::http::HttpResponseMessage postProbe(const tachyon::http::HttpRequestMessage& request) {{\n        return relay({{\"{program}\", \"{}\", \"{mode}\", \"{extra}\"}}, request);\n    }}\n}};\n",
+                "#pragma once\n\nclass [[RequestRoute(\"/probe\")]] [[Public]] ProbeController {{\npublic:\n    [[PostRoute]]\n    yckr::http::HttpResponseMessage postProbe(const yckr::http::HttpRequestMessage& request) {{\n        return relay({{\"{program}\", \"{}\", \"{mode}\", \"{extra}\"}}, request);\n    }}\n}};\n",
                 Delegate::PATH
             ),
             _ => return None,
@@ -1319,7 +1319,7 @@ async fn a_cpp_relay_program_cannot_write_to_descriptors_the_handler_opened() {
         .replacen("#pragma once\n", "#pragma once\n#include <cstdio>\n", 1)
         .replacen(
             "        return relay",
-            "        std::FILE* log = std::fopen(\"/dev/stdout\", \"w\");\n        tachyon::http::HttpResponseMessage answer = relay",
+            "        std::FILE* log = std::fopen(\"/dev/stdout\", \"w\");\n        yckr::http::HttpResponseMessage answer = relay",
             1,
         )
         .replacen(

@@ -9,5 +9,5 @@ public:
     long long countByStatus(const std::string& status);
 
     [[Query({"operation":"find","where":[{"field":"status","operator":"ne","argument":0}],"orderBy":[{"field":"id","direction":"desc"}]})]]
-    std::vector<ProductEntity> excluding(const std::string& status, [[PageDefaults]] tachyon::json::JsonNode page);
+    std::vector<ProductEntity> excluding(const std::string& status, [[PageDefaults]] yckr::json::JsonNode page);
 };

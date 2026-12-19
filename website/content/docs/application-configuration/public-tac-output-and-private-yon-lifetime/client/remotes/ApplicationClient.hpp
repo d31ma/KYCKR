@@ -3,5 +3,5 @@
 class [[HTTPClient]] ApplicationClient {
 public:
     [[GetRequest("/manifest.webmanifest")]]
-    Task<tachyon::json::JsonNode> load();
+    Task<yckr::json::JsonNode> load();
 };

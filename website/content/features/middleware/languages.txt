@@ -14,7 +14,7 @@ Which languages middleware is written in
 In every language, root middleware is one class named Middleware;
 Rust and Go declare a struct, Lua declares a table, and Go spells
 the methods Before and After. A C++ phase returns
-std::optional<tachyon::http::HttpResponseMessage>, an
+std::optional<yckr::http::HttpResponseMessage>, an
 HttpResponseMessage or void. Tachyon calls its before(request)
 before the route and its after(request) after the route, for every
 request, whatever its HTTP method. A missing before or after lets the request pass.

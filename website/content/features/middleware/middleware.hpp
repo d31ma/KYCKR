@@ -3,21 +3,21 @@
 
 class Middleware {
 public:
-    std::optional<tachyon::http::HttpResponseMessage> before(const tachyon::http::HttpRequestMessage& request) {
+    std::optional<yckr::http::HttpResponseMessage> before(const yckr::http::HttpRequestMessage& request) {
         bool isPrivate = request.requestUri.rfind("/private", 0) == 0;
         if (!isPrivate || request.headers.get("Authorization") == "let-me-in") {
             return std::nullopt;
         }
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::Unauthorized;
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::Unauthorized;
         response.headers.add("content-type", "application/json");
-        response.content = tachyon::http::StringContent("{\"error\":\"Unauthorized\"}");
+        response.content = yckr::http::StringContent("{\"error\":\"Unauthorized\"}");
         return response;
     }
 
-    tachyon::http::HttpResponseMessage after(const tachyon::http::HttpRequestMessage& request) {
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::NoContent;
+    yckr::http::HttpResponseMessage after(const yckr::http::HttpRequestMessage& request) {
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::NoContent;
         response.headers.add("x-served-by", "tachyon");
         return response;
     }

@@ -9,7 +9,7 @@ public:
     [[Needs]] ApplicationClient& applicationClient;
 
     Task<void> load() {
-        tachyon::json::JsonNode application = co_await applicationClient.load();
+        yckr::json::JsonNode application = co_await applicationClient.load();
         api = Behaviors::values<PublicSettings>(application).api;
     }
 };

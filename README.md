@@ -541,7 +541,7 @@ and Yon sends each value it yields as one bounded event. Every Yon language
 streams, each with its own form of generator: an async generator in
 JavaScript and TypeScript, a `Stream` or `Iterator` in Java and Groovy,
 `iter.Seq` in Go, `impl Iterator` in Rust, `coroutine.yield` in Lua and
-`tachyon::Generator` with `co_yield` in C++
+`yckr::Generator` with `co_yield` in C++
 ([Yon annotations](docs/BACKEND_ANNOTATIONS.md) lists them all). When a
 subscriber drops or a deadline passes, Tachyon ends the whole handler process
 group.

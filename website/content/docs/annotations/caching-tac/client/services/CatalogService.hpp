@@ -6,22 +6,22 @@ public:
     std::string sku = "anvil";
     int reads = 0;
 
-    [[Cached]] tachyon::json::JsonNode find(std::string sku) {
+    [[Cached]] yckr::json::JsonNode find(std::string sku) {
         reads += 1;
         return entry(sku, reads);
     }
 
-    [[UpdateCache({"method":"find"})]] tachyon::json::JsonNode write(std::string sku, int reads) {
+    [[UpdateCache({"method":"find"})]] yckr::json::JsonNode write(std::string sku, int reads) {
         return entry(sku, reads);
     }
 
-    [[ClearCache({"method":"find"})]] tachyon::json::JsonNode invalidate(std::string sku) {
+    [[ClearCache({"method":"find"})]] yckr::json::JsonNode invalidate(std::string sku) {
         return entry(sku, reads);
     }
 
 private:
-    static tachyon::json::JsonNode entry(const std::string& sku, int reads) {
-        tachyon::json::JsonObject entry;
+    static yckr::json::JsonNode entry(const std::string& sku, int reads) {
+        yckr::json::JsonObject entry;
         entry["sku"] = sku;
         entry["reads"] = reads;
         return entry;

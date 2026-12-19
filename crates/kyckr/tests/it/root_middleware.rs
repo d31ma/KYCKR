@@ -407,18 +407,18 @@ end
 
 class Middleware {
 public:
-    tachyon::http::HttpResponseMessage before(const tachyon::http::HttpRequestMessage& request) {
+    yckr::http::HttpResponseMessage before(const yckr::http::HttpRequestMessage& request) {
         return phase("before-" + request.method.toString());
     }
 
-    static tachyon::http::HttpResponseMessage after(const tachyon::http::HttpRequestMessage& request) {
+    static yckr::http::HttpResponseMessage after(const yckr::http::HttpRequestMessage& request) {
         return phase("after-" + request.method.toString());
     }
 
 private:
-    static tachyon::http::HttpResponseMessage phase(const std::string& name) {
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::NoContent;
+    static yckr::http::HttpResponseMessage phase(const std::string& name) {
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::NoContent;
         response.headers.add("x-phase", name);
         return response;
     }
@@ -428,9 +428,9 @@ private:
 
 class Middleware {
 public:
-    tachyon::http::HttpResponseMessage after() {
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::NoContent;
+    yckr::http::HttpResponseMessage after() {
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::NoContent;
         response.headers.add("x-phase", "after");
         return response;
     }
@@ -776,17 +776,17 @@ final class Middleware
 
 class Middleware {
 public:
-    std::optional<tachyon::http::HttpResponseMessage> before(const tachyon::http::HttpRequestMessage& request) {
+    std::optional<yckr::http::HttpResponseMessage> before(const yckr::http::HttpRequestMessage& request) {
         std::string target = request.requestUri;
         bool isPrivate = target.rfind("/private", 0) == 0;
         if (!isPrivate || request.headers.get("Authorization") == "let-me-in") {
             return std::nullopt;
         }
         std::string page = target.substr(target.find("page=") + 5);
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::Unauthorized;
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::Unauthorized;
         response.headers.add("Content-Type", "application/json");
-        response.content = tachyon::http::StringContent("{\"error\":\"Unauthorized\",\"query\":\"" + page + "\"}");
+        response.content = yckr::http::StringContent("{\"error\":\"Unauthorized\",\"query\":\"" + page + "\"}");
         return response;
     }
 };

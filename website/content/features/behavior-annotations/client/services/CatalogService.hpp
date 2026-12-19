@@ -6,7 +6,7 @@ public:
     BehaviorContext behaviors;
     long long offset = 0;
 
-    tachyon::json::JsonNode page([[PageDefaults({"defaultSize":20,"maxSize":100,"sort":["id"]})]] tachyon::json::JsonNode input) {
+    yckr::json::JsonNode page([[PageDefaults({"defaultSize":20,"maxSize":100,"sort":["id"]})]] yckr::json::JsonNode input) {
         return input["offset"];
     }
 
@@ -14,6 +14,6 @@ public:
         BehaviorOptions options;
         options.partition = "public-catalog";
         behaviors = Behaviors::create<ApplicationSetup>(options);
-        offset = static_cast<long long>(page(tachyon::json::JsonNode::parse(R"({"page":1})")).getValue<double>());
+        offset = static_cast<long long>(page(yckr::json::JsonNode::parse(R"({"page":1})")).getValue<double>());
     }
 };

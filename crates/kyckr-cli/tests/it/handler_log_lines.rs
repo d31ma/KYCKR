@@ -114,7 +114,7 @@ impl LogCase {
         extension: "hpp",
         program: "clang++",
         flag: "--version",
-        controller: "#pragma once\n#include <string>\n#include <vector>\n\nclass [[RequestRoute(\"/logs\")]] [[Public]] LogsController {\npublic:\n    [[GetRoute]]\n    std::vector<std::string> getLogs() {\n        tachyon::yon::YonLog::debug(\"hidden detail\");\n        tachyon::yon::YonLog::info(\"slow upstream\", {{\"upstream_ms\", 812}});\n        return {std::string(\"ok\")};\n    }\n};\n",
+        controller: "#pragma once\n#include <string>\n#include <vector>\n\nclass [[RequestRoute(\"/logs\")]] [[Public]] LogsController {\npublic:\n    [[GetRoute]]\n    std::vector<std::string> getLogs() {\n        yckr::yon::YonLog::debug(\"hidden detail\");\n        yckr::yon::YonLog::info(\"slow upstream\", {{\"upstream_ms\", 812}});\n        return {std::string(\"ok\")};\n    }\n};\n",
     };
 
     const ALL: [Self; 15] = [

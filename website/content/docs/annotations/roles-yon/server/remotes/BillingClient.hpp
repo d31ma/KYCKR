@@ -3,5 +3,5 @@
 class [[HTTPClient("/billing")]] BillingClient {
 public:
     [[GetRequest("/surcharge")]]
-    tachyon::json::JsonNode surcharge() const;
+    yckr::json::JsonNode surcharge() const;
 };

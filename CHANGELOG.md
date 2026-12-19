@@ -728,6 +728,11 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking: the C++ namespace is `yckr`.** Write `yckr::Task`,
+  `yckr::json::JsonNode` and `yckr::http::HttpRequestMessage` where C++ code
+  wrote `tachyon::`. The old name has no alias, and code that still uses it
+  does not compile. To change a project, replace `tachyon::` with `yckr::` in
+  its C++ files.
 - **Wire names use `yckr` and `kyckr`.** The request id header is
   `x-yckr-request-id` (was `x-tachyon-request-id`), and PHP middleware reads
   the status as `HTTP_X_YCKR_STATUS` (was `HTTP_X_TACHYON_STATUS`). The old

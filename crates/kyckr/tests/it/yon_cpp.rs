@@ -286,20 +286,20 @@ impl CppStreams {
 class [[RequestRoute("/ticks")]] [[Public]] TicksController {
 public:
     [[StreamRoute]]
-    tachyon::Generator<Tick> streamTicks([[FromQuery]] std::optional<int> count) {
+    yckr::Generator<Tick> streamTicks([[FromQuery]] std::optional<int> count) {
         for (int level = 1; level <= count.value_or(3); level++) {
             co_yield Tick{"anvil", level};
         }
     }
 
     [[StreamRoute("/broken")]]
-    tachyon::Generator<Tick> streamBroken() {
+    yckr::Generator<Tick> streamBroken() {
         co_yield Tick{"gauge", 1};
         throw std::runtime_error("secret-canary");
     }
 
     [[StreamRoute("/huge")]]
-    tachyon::Generator<Tick> streamHuge() {
+    yckr::Generator<Tick> streamHuge() {
         co_yield Tick{std::string(17 * 1024 * 1024, 'x'), 1};
     }
 };
@@ -555,8 +555,8 @@ class [[Setup, WhenProfile("production"), WhenSetting({"name":"catalog.cache.ena
 public:
     static BehaviorAdapters configure(const BehaviorExecution& execution) {
         BehaviorAdapters adapters;
-        adapters.http["environment"] = [environment = execution.environment](const tachyon::http::HttpRequestMessage&) {
-            return tachyon::json::JsonNode(environment);
+        adapters.http["environment"] = [environment = execution.environment](const yckr::http::HttpRequestMessage&) {
+            return yckr::json::JsonNode(environment);
         };
         return adapters;
     }
@@ -572,14 +572,14 @@ class [[RequestRoute("/catalog")]] [[Public]] CatalogController {
 public:
     [[GetRoute]]
     Catalog getCatalog() {
-        tachyon::json::JsonNode application = tachyon::yon::YonApplication::snapshot();
+        yckr::json::JsonNode application = yckr::yon::YonApplication::snapshot();
         Endpoint endpoint = Behaviors::values<Endpoint>(application);
         CatalogSettings settings = Behaviors::properties<CatalogSettings>(application);
         BehaviorOptions options;
         options.partition = "public-catalog";
         options.profiles = {endpoint.profile};
         BehaviorContext context = Behaviors::create<CatalogSetup>(options.withApplication(application));
-        tachyon::http::HttpRequestMessage request(tachyon::http::HttpMethod::Get, "/environment");
+        yckr::http::HttpRequestMessage request(yckr::http::HttpMethod::Get, "/environment");
         std::string environment = context.adapters().http.at("environment")(request).getValue<std::string>();
         context.dispose();
         return Catalog{endpoint.profile, settings.pageSize, environment};
@@ -590,7 +590,7 @@ public:
         BehaviorOptions options;
         options.partition = "public-catalog";
         options.profiles = {"development"};
-        Behaviors::create<CatalogSetup>(options.withApplication(tachyon::yon::YonApplication::snapshot()));
+        Behaviors::create<CatalogSetup>(options.withApplication(yckr::yon::YonApplication::snapshot()));
         return Catalog{};
     }
 };
@@ -717,7 +717,7 @@ public:
         adapters.caches["notes"] = BehaviorMemory::cache();
         adapters.entities["data"] = BehaviorMemory::entities();
         adapters.authorize = [](const BehaviorCacheCall&, const BehaviorExecution& execution) { return execution.partition == "notes"; };
-        adapters.authorizeEntity = [](const tachyon::json::JsonNode&, const BehaviorExecution& execution) { return execution.partition == "note"; };
+        adapters.authorizeEntity = [](const yckr::json::JsonNode&, const BehaviorExecution& execution) { return execution.partition == "note"; };
         return adapters;
     }
 };
@@ -728,7 +728,7 @@ public:
             r#"#pragma once
 #include <vector>
 
-class [[Store(NoteEntity, {"fields":["id","text","stars"],"defaultSize":20,"maxSize":100})]] NoteStore : public tachyon::Repository<NoteEntity, std::string> {
+class [[Store(NoteEntity, {"fields":["id","text","stars"],"defaultSize":20,"maxSize":100})]] NoteStore : public yckr::Repository<NoteEntity, std::string> {
 public:
     long long countByStarsGreaterThan(int stars);
 };

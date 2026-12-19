@@ -1,6 +1,6 @@
 #pragma once
 
 struct Report {
-    tachyon::json::JsonNode summary;
-    tachyon::json::JsonNode forecast;
+    yckr::json::JsonNode summary;
+    yckr::json::JsonNode forecast;
 };

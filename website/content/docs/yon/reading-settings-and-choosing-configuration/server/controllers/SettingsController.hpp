@@ -8,7 +8,7 @@ class [[RequestRoute("/settings")]] [[Public]] SettingsController {
 public:
     [[GetRoute]]
     Settings getSettings() {
-        tachyon::json::JsonNode application = tachyon::yon::YonApplication::snapshot();
+        yckr::json::JsonNode application = yckr::yon::YonApplication::snapshot();
         CatalogSettings catalog = Behaviors::properties<CatalogSettings>(application);
         Endpoint endpoint = Behaviors::values<Endpoint>(application);
         BehaviorOptions options;

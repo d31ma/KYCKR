@@ -1,5 +1,5 @@
 #pragma once
 
 struct CatalogSummary {
-    tachyon::json::JsonNode summary;
+    yckr::json::JsonNode summary;
 };

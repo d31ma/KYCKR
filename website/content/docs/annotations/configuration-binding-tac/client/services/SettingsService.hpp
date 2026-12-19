@@ -10,7 +10,7 @@ public:
     int pageSize = 20;
 
     [[OnStart]] void start() {
-        tachyon::json::JsonNode published = tachyon::json::JsonNode::parse(R"({"tac":{"catalog":{"title":"Catalog","page":{"size":20},"cache":{"enabled":true}}}})");
+        yckr::json::JsonNode published = yckr::json::JsonNode::parse(R"({"tac":{"catalog":{"title":"Catalog","page":{"size":20},"cache":{"enabled":true}}}})");
         title = Behaviors::values<PublicValues>(published).title;
         pageSize = Behaviors::properties<CatalogSettings>(published).pageSize;
         BehaviorOptions options;

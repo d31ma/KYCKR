@@ -3,8 +3,8 @@
 class [[HTTPClient]] CatalogClient {
 public:
     [[GetRequest("/products")]]
-    tachyon::json::JsonNode all([[RequestParam("page")]] int page) const;
+    yckr::json::JsonNode all([[RequestParam("page")]] int page) const;
 
     [[PostRequest("/products")]]
-    tachyon::json::JsonNode add([[RequestBody]] const tachyon::json::JsonNode& product);
+    yckr::json::JsonNode add([[RequestBody]] const yckr::json::JsonNode& product);
 };

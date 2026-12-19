@@ -11,10 +11,10 @@ public:
     [[Needs]] OrderClient& orderClient;
 
     Task<void> send() {
-        tachyon::http::HttpRequestException failure("none");
+        yckr::http::HttpRequestException failure("none");
         try {
             co_await orderClient.send(OrderInput{"", 12});
-        } catch (const tachyon::http::HttpRequestException& error) {
+        } catch (const yckr::http::HttpRequestException& error) {
             failure = error;
         }
         Problem problem = failure.readBodyFromJson<Problem>().value_or(Problem{});

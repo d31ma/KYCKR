@@ -62,12 +62,12 @@ class ObjectsController {
 class [[RequestRoute("/objects")]] [[Public]] ObjectsController {
 public:
     [[GetRoute]]
-    tachyon::http::HttpResponseMessage getObject() {
-        tachyon::http::HttpResponseMessage response;
-        response.statusCode = tachyon::http::HttpStatusCode::NotFound;
+    yckr::http::HttpResponseMessage getObject() {
+        yckr::http::HttpResponseMessage response;
+        response.statusCode = yckr::http::HttpStatusCode::NotFound;
         response.headers.add("content-type", "application/xml");
         response.headers.add("x-bucket-region", "north-1");
-        response.content = tachyon::http::StringContent("<?xml version='1.0' encoding='UTF-8'?>\n<Error><Code>NoSuchKey</Code><Message>No key \"a &amp; b\"</Message></Error>");
+        response.content = yckr::http::StringContent("<?xml version='1.0' encoding='UTF-8'?>\n<Error><Code>NoSuchKey</Code><Message>No key \"a &amp; b\"</Message></Error>");
         return response;
     }
 };

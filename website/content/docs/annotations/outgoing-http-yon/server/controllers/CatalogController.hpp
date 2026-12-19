@@ -6,5 +6,5 @@ class [[RequestRoute("/catalog")]] [[Public]] CatalogController {
 
 public:
     [[GetRoute]]
-    tachyon::json::JsonNode getCatalog() { return catalog.products(); }
+    yckr::json::JsonNode getCatalog() { return catalog.products(); }
 };

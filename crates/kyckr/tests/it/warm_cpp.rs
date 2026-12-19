@@ -42,7 +42,7 @@ class [[RequestRoute("/warm")]] [[Public]] WarmController {
 
 public:
     [[PostRoute]]
-    WarmCount postWarm(const tachyon::http::HttpRequestMessage& request) {
+    WarmCount postWarm(const yckr::http::HttpRequestMessage& request) {
         std::string mode = request.content.has_value() ? request.content->readAsString() : std::string();
         if (mode == "crash") {
             std::_Exit(23);
@@ -53,7 +53,7 @@ public:
     }
 
     [[StreamRoute("/ticks")]]
-    tachyon::Generator<WarmCount> streamTicks() {
+    yckr::Generator<WarmCount> streamTicks() {
         for (int index = 0; index < 3; index++) {
             co_yield WarmCount{processId(), index};
         }
@@ -67,7 +67,7 @@ public:
         ),
         (
             "server/remotes/EchoClient.hpp",
-            "#pragma once\n\nclass [[HTTPClient]] EchoClient {\npublic:\n    [[Gateway({\"class\":\"server/services/EchoService.py\"})]]\n    tachyon::json::JsonNode echo(tachyon::json::JsonNode value) const;\n};\n",
+            "#pragma once\n\nclass [[HTTPClient]] EchoClient {\npublic:\n    [[Gateway({\"class\":\"server/services/EchoService.py\"})]]\n    yckr::json::JsonNode echo(yckr::json::JsonNode value) const;\n};\n",
         ),
         (
             "server/controllers/EchoController.hpp",
@@ -91,10 +91,10 @@ class [[RequestRoute("/echo")]] [[Public]] EchoController {
 
 public:
     [[PostRoute]]
-    tachyon::json::JsonNode postEcho([[FromBody]] tachyon::json::JsonNode input) {
+    yckr::json::JsonNode postEcho([[FromBody]] yckr::json::JsonNode input) {
         static int served = 0;
         served += 1;
-        tachyon::json::JsonObject answer;
+        yckr::json::JsonObject answer;
         answer["echo"] = echoClient.echo(input);
         answer["pid"] = processId();
         answer["count"] = served;

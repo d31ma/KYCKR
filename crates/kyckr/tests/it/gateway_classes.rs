@@ -376,23 +376,23 @@ class [[Service]] ReportService {
     [[Needs]] ReportLabels& labels;
 
 public:
-    tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail) {
-        std::string written = mode.getValueKind() == tachyon::json::JsonValueKind::String ? mode.getValue<std::string>() : std::string();
+    yckr::json::JsonNode summarize(yckr::json::JsonNode mode, const yckr::json::JsonNode& detail) {
+        std::string written = mode.getValueKind() == yckr::json::JsonValueKind::String ? mode.getValue<std::string>() : std::string();
         if (written == "fail") {
             throw std::runtime_error("secret-canary target failure");
         }
         if (written == "nothing") {
-            return tachyon::json::JsonNode(nullptr);
+            return yckr::json::JsonNode(nullptr);
         }
-        tachyon::json::JsonObject answer;
+        yckr::json::JsonObject answer;
         answer["language"] = labels.language();
         answer["mode"] = mode;
         answer["detail"] = detail;
         return answer;
     }
 
-    tachyon::json::JsonNode count() const {
-        return tachyon::json::JsonNode(3);
+    yckr::json::JsonNode count() const {
+        return yckr::json::JsonNode(3);
     }
 };
 "#,
@@ -622,13 +622,13 @@ impl Callers {
             (
                 String::from("server/remotes/ReportClient.hpp"),
                 format!(
-                    "#pragma once\n\nclass [[HTTPClient]] ReportClient {{\npublic:\n    [[Gateway({{\"class\":\"{target}\"}})]]\n    tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail) const;\n}};\n"
+                    "#pragma once\n\nclass [[HTTPClient]] ReportClient {{\npublic:\n    [[Gateway({{\"class\":\"{target}\"}})]]\n    yckr::json::JsonNode summarize(yckr::json::JsonNode mode, const yckr::json::JsonNode& detail) const;\n}};\n"
                 ),
             ),
             (
                 String::from("server/controllers/ReportController.hpp"),
                 String::from(
-                    "#pragma once\n\nclass [[RequestRoute(\"/report\")]] [[Public]] ReportController {\n    [[Needs]] ReportClient& reportClient;\n\npublic:\n    [[PostRoute]]\n    tachyon::json::JsonNode postReport([[FromBody]] tachyon::json::JsonNode input) {\n        try {\n            return reportClient.summarize(input[0], input[1]);\n        } catch (const tachyon::TacCodedError& error) {\n            tachyon::json::JsonObject failed;\n            failed[\"code\"] = error.code();\n            failed[\"message\"] = std::string(error.what());\n            return failed;\n        }\n    }\n};\n",
+                    "#pragma once\n\nclass [[RequestRoute(\"/report\")]] [[Public]] ReportController {\n    [[Needs]] ReportClient& reportClient;\n\npublic:\n    [[PostRoute]]\n    yckr::json::JsonNode postReport([[FromBody]] yckr::json::JsonNode input) {\n        try {\n            return reportClient.summarize(input[0], input[1]);\n        } catch (const yckr::TacCodedError& error) {\n            yckr::json::JsonObject failed;\n            failed[\"code\"] = error.code();\n            failed[\"message\"] = std::string(error.what());\n            return failed;\n        }\n    }\n};\n",
                 ),
             ),
         ]
@@ -1119,26 +1119,26 @@ async fn a_cpp_service_calls_a_python_class() {
 
 #[test]
 fn cpp_gateway_targets_are_public_json_instance_methods() {
-    let summarize = "tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail) {";
+    let summarize = "yckr::json::JsonNode summarize(yckr::json::JsonNode mode, const yckr::json::JsonNode& detail) {";
     let cases = [
         (
             summarize,
-            "std::string summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail) {",
+            "std::string summarize(yckr::json::JsonNode mode, const yckr::json::JsonNode& detail) {",
             "JSON value type",
         ),
         (
             summarize,
-            "static tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail) {",
+            "static yckr::json::JsonNode summarize(yckr::json::JsonNode mode, const yckr::json::JsonNode& detail) {",
             "not a concrete instance method",
         ),
         (
-            "public:\n    tachyon::json::JsonNode summarize(",
-            "    tachyon::json::JsonNode summarize(",
+            "public:\n    yckr::json::JsonNode summarize(",
+            "    yckr::json::JsonNode summarize(",
             "not a concrete instance method",
         ),
         (
             summarize,
-            "tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode) {",
+            "yckr::json::JsonNode summarize(yckr::json::JsonNode mode) {",
             "takes 1 arguments",
         ),
     ];

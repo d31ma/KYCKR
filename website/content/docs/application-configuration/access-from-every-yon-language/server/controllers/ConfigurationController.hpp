@@ -7,7 +7,7 @@ class [[RequestRoute("/configuration")]] [[Public]] ConfigurationController {
 public:
     [[GetRoute]]
     Configuration getConfiguration() {
-        tachyon::json::JsonNode application = tachyon::yon::YonApplication::snapshot();
+        yckr::json::JsonNode application = yckr::yon::YonApplication::snapshot();
         CatalogSettings settings = Behaviors::properties<CatalogSettings>(application);
         Endpoint endpoint = Behaviors::values<Endpoint>(application);
         return Configuration{settings.pageSize, endpoint.port};

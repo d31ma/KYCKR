@@ -6,7 +6,7 @@
 
 class [[IdentityProvider]] AppIdentityProvider {
 public:
-    std::optional<Identity> identify(const tachyon::http::HttpRequestMessage& request) {
+    std::optional<Identity> identify(const yckr::http::HttpRequestMessage& request) {
         std::string token = request.headers.get("authorization").value_or("");
         refuseBroken(token);
         return find(token);

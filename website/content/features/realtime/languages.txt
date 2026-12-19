@@ -17,7 +17,7 @@ Which languages a stream is written in
   .go        an iter.Seq or iter.Seq2 iterator, framed by
              the prelude
   .rs        an impl Iterator, framed by the prelude
-  .hpp       a tachyon::Generator coroutine that calls co_yield,
+  .hpp       a yckr::Generator coroutine that calls co_yield,
              framed by the prelude
 
 Every server language with a generator streams. A stream is a route method that answers more
@@ -30,7 +30,7 @@ method returns a Stream, an Iterator or an impl Iterator, which
 gives its values one at a time.
 
 C++20 has coroutines but no generator type, so a C++ stream
-method returns tachyon::Generator<Model>, which Tachyon provides,
+method returns yckr::Generator<Model>, which Tachyon provides,
 and sends each value with co_yield. A thrown exception ends the
 stream, and the browser gets event: error without the exception
 text.

@@ -20,17 +20,17 @@ class [[Setup]] CatalogSetup {
 public:
     static BehaviorAdapters configure(const BehaviorExecution& execution) {
         BehaviorAdapters adapters;
-        adapters.http["catalog"] = [partition = execution.partition](const tachyon::http::HttpRequestMessage& request) {
-            tachyon::json::JsonObject sent;
+        adapters.http["catalog"] = [partition = execution.partition](const yckr::http::HttpRequestMessage& request) {
+            yckr::json::JsonObject sent;
             sent["method"] = request.method.toString();
             sent["uri"] = request.requestUri;
             sent["tenant"] = request.headers.contains("X-Tenant") ? request.headers.all().at("X-Tenant") : std::string();
-            sent["body"] = request.content.has_value() ? tachyon::json::JsonNode::parse(request.content->readAsString()) : tachyon::json::JsonNode(nullptr);
+            sent["body"] = request.content.has_value() ? yckr::json::JsonNode::parse(request.content->readAsString()) : yckr::json::JsonNode(nullptr);
             sent["partition"] = partition;
-            if (request.method == tachyon::http::HttpMethod::Post) {
-                return tachyon::json::JsonNode::parse(request.content->readAsString());
+            if (request.method == yckr::http::HttpMethod::Post) {
+                return yckr::json::JsonNode::parse(request.content->readAsString());
             }
-            return tachyon::json::JsonNode(sent);
+            return yckr::json::JsonNode(sent);
         };
         return adapters;
     }
@@ -46,7 +46,7 @@ public:
 class [[HTTPClient("/api")]] CatalogClient {
 public:
     [[GetRequest("/products/{id}")]]
-    tachyon::json::JsonNode find([[PathVariable("id")]] std::string sku, [[RequestParam("view")]] std::string view, [[RequestHeader("X-Tenant")]] std::string tenant) const;
+    yckr::json::JsonNode find([[PathVariable("id")]] std::string sku, [[RequestParam("view")]] std::string view, [[RequestHeader("X-Tenant")]] std::string tenant) const;
 
     [[PostRequest("/products")]]
     Product save([[RequestBody]] const Product& product);
@@ -55,10 +55,10 @@ public:
     void touch([[PathVariable]] int id);
 
     [[PatchRequest("/products/{id}")]]
-    tachyon::json::JsonNode rename([[PathVariable]] int id, [[RequestBody]] const Product& product);
+    yckr::json::JsonNode rename([[PathVariable]] int id, [[RequestBody]] const Product& product);
 
     [[DeleteRequest("/products/{id}")]]
-    tachyon::json::JsonNode remove([[PathVariable]] int id);
+    yckr::json::JsonNode remove([[PathVariable]] int id);
 };
 "#,
         ),
@@ -72,8 +72,8 @@ class [[RequestRoute("/catalog")]] [[Public]] CatalogController {
 
 public:
     [[GetRoute]]
-    tachyon::json::JsonNode getCatalog() {
-        tachyon::json::JsonObject answer;
+    yckr::json::JsonNode getCatalog() {
+        yckr::json::JsonObject answer;
         answer["found"] = catalog.find("anvil", "full", "acme");
         answer["saved"] = catalog.save(Product{"anvil", 3}).level;
         catalog.touch(5);
@@ -107,7 +107,7 @@ print(json.dumps({"method": call["method"], "arguments": call["arguments"], "lan
 class [[HTTPClient]] ReportClient {
 public:
     [[Gateway({"command":["python3","server/helpers/report.py"]})]]
-    tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail) const;
+    yckr::json::JsonNode summarize(yckr::json::JsonNode mode, const yckr::json::JsonNode& detail) const;
 };
 "#,
         ),
@@ -120,11 +120,11 @@ class [[RequestRoute("/report")]] [[Public]] ReportController {
 
 public:
     [[PostRoute]]
-    tachyon::json::JsonNode postReport([[FromBody]] tachyon::json::JsonNode input) {
+    yckr::json::JsonNode postReport([[FromBody]] yckr::json::JsonNode input) {
         try {
             return reportClient.summarize(input[0], input[1]);
-        } catch (const tachyon::TacCodedError& error) {
-            tachyon::json::JsonObject failed;
+        } catch (const yckr::TacCodedError& error) {
+            yckr::json::JsonObject failed;
             failed["code"] = error.code();
             failed["message"] = std::string(error.what());
             return failed;
@@ -271,12 +271,12 @@ fn a_cpp_gateway_is_a_json_signature_in_an_http_client() {
     let failure = CppOutbound::refusal(
         files,
         "server/remotes/ReportClient.hpp",
-        "const tachyon::json::JsonNode& detail",
+        "const yckr::json::JsonNode& detail",
         "int detail",
     );
     assert!(failure.contains("YC1312"), "{failure}");
     assert!(
-        failure.contains("tachyon::json::JsonNode parameters"),
+        failure.contains("yckr::json::JsonNode parameters"),
         "{failure}"
     );
     let failure = CppOutbound::refusal(

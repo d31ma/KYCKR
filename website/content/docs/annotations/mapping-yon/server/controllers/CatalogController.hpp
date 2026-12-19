@@ -8,7 +8,7 @@ class [[RequestRoute("/catalog")]] [[Public]] CatalogController {
 public:
     [[GetRoute]]
     CatalogSummary getCatalog() {
-        tachyon::json::JsonNode product = tachyon::json::JsonNode::parse(R"({"detail":{"id":7},"name":"Anvil","extra":"dropped"})");
+        yckr::json::JsonNode product = yckr::json::JsonNode::parse(R"({"detail":{"id":7},"name":"Anvil","extra":"dropped"})");
         return CatalogSummary{converter.toSummary(product)};
     }
 };
