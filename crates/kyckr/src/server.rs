@@ -22,6 +22,8 @@ mod identity_answer;
 mod identity_mismatch;
 mod invocation_log;
 mod life_view;
+mod lingering_listener;
+mod lingering_stream;
 mod middleware;
 mod operator_floors;
 use yckr_serve::middleware_outcome;
@@ -58,6 +60,7 @@ use crate::handler::{HandlerSupervisor, RuntimeRequirements};
 use crate::{Failure, Project};
 use access_verdict::AccessVerdict;
 use axum::Router;
+use axum::serve::ListenerExt;
 use built_in_answer::BuiltInAnswer;
 use built_in_case::BuiltInCase;
 use built_in_request::BuiltInRequest;
@@ -70,6 +73,7 @@ use handler_event_bridge::HandlerEventBridge;
 use identity_answer::IdentityAnswer;
 use identity_mismatch::IdentityMismatch;
 use invocation_log::InvocationLog;
+use lingering_listener::LingeringListener;
 use middleware::Middleware;
 pub(crate) use middleware_outcome::MiddlewareOutcome;
 use protocol_request::ProtocolRequest;
@@ -389,7 +393,7 @@ impl DevServer {
     {
         let draining = runtime.cancellation.clone();
         let served = axum::serve(
-            listener,
+            LingeringListener::new(listener).tap_io(|_stream| {}),
             application.into_make_service_with_connect_info::<std::net::SocketAddr>(),
         )
         .with_graceful_shutdown(async move {
