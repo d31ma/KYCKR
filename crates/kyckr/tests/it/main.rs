@@ -18,6 +18,7 @@ mod controller_models;
 mod controller_routes;
 mod coverage_fsharp;
 mod dispatch;
+mod early_answer;
 mod error_shapes;
 mod events_fsharp;
 mod forwarded_headers;
