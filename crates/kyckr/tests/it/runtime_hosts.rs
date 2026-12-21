@@ -43,18 +43,26 @@ impl RuntimeProject {
     ];
 
     fn create(service: u16) -> tempfile::TempDir {
+        Self::create_with(service, false)
+    }
+
+    fn create_with(service: u16, local: bool) -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
         for (relative, source) in Self::FILES {
             Self::write(&root.path().join(relative), source);
         }
+        let mut group = serde_json::json!({
+            "ports": [service],
+            "networks": ["10.0.0.0/8"],
+            "most": 4
+        });
+        if local {
+            group["local"] = serde_json::Value::Bool(true);
+        }
         let application = serde_json::json!({
             "datasource": { "driver": "sqlite", "url": "sqlite::memory:" },
             "cohesion": { "check": false },
-            "outgoing": { "runtime": { Self::GROUP: {
-                "ports": [service],
-                "networks": ["10.0.0.0/8"],
-                "most": 4
-            } } }
+            "outgoing": { "runtime": { Self::GROUP: group } }
         });
         Self::write(
             &root.path().join("server/application.json"),
@@ -117,7 +125,10 @@ impl RuntimeProject {
     }
 
     async fn probe(port: u16) -> String {
-        let (target, service) = (Self::TARGET, Self::TARGET_PORT);
+        Self::probe_target(port, Self::TARGET, Self::TARGET_PORT).await
+    }
+
+    async fn probe_target(port: u16, target: &str, service: u16) -> String {
         let raw = format!(
             "GET /probe?target=http://{target}:{service}/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
         );
@@ -141,6 +152,28 @@ impl RuntimeProject {
 
     fn list(host: &str, service: u16) -> String {
         serde_json::json!([{ "host": host, "port": service }]).to_string()
+    }
+
+    fn marked(host: &str, service: u16) -> String {
+        serde_json::json!([{ "host": host, "port": service, "local": true }]).to_string()
+    }
+
+    async fn loopback_service() -> u16 {
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .expect("service");
+        let port = listener.local_addr().expect("service address").port();
+        tokio::spawn(async move {
+            loop {
+                let (mut stream, _) = listener.accept().await.expect("accept");
+                let mut request = vec![0_u8; 4096];
+                let _read = stream.read(&mut request).await.expect("read");
+                let answer =
+                    "HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nreached";
+                stream.write_all(answer.as_bytes()).await.expect("write");
+            }
+        });
+        port
     }
 
     fn saved(root: &Path) -> Option<String> {
@@ -257,5 +290,45 @@ async fn the_changed_list_survives_a_restart() {
     let _stopped = stop.send(());
     let (port, stop) = RuntimeProject::run(root.path()).await;
     RuntimeProject::assert_let_through(&RuntimeProject::probe(port).await);
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn an_admin_lists_one_marked_loopback_entry_and_only_that_entry_is_reached() {
+    if !LoopbackProbe::available(RuntimeProject::NODE) {
+        return;
+    }
+    let service = RuntimeProject::loopback_service().await;
+    let root = RuntimeProject::create_with(service, true);
+    let (port, stop) = RuntimeProject::run(root.path()).await;
+    let unmarked = RuntimeProject::list("127.0.0.1", service);
+    let refused = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &unmarked).await;
+    assert!(refused.starts_with("HTTP/1.1 422"), "{refused}");
+    let metadata = RuntimeProject::marked("169.254.169.254", service);
+    let refused = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &metadata).await;
+    assert!(refused.starts_with("HTTP/1.1 422"), "{refused}");
+    RuntimeProject::assert_refused_by_guard(
+        &RuntimeProject::probe_target(port, "127.0.0.1", service).await,
+    );
+    let marked = RuntimeProject::marked("127.0.0.1", service);
+    let changed = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &marked).await;
+    assert!(changed.starts_with("HTTP/1.1 200"), "{changed}");
+    let body = RuntimeProject::probe_target(port, "127.0.0.1", service).await;
+    assert!(body.contains("reached"), "{body}");
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn a_marked_entry_is_refused_when_the_group_does_not_allow_marked_entries() {
+    if !LoopbackProbe::available(RuntimeProject::NODE) {
+        return;
+    }
+    let service = RuntimeProject::loopback_service().await;
+    let root = RuntimeProject::create_with(service, false);
+    let (port, stop) = RuntimeProject::run(root.path()).await;
+    let marked = RuntimeProject::marked("127.0.0.1", service);
+    let refused = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &marked).await;
+    assert!(refused.starts_with("HTTP/1.1 422"), "{refused}");
+    assert!(refused.contains("KY2221"), "{refused}");
     let _stopped = stop.send(());
 }
