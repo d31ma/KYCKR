@@ -102,7 +102,7 @@ impl StreamEvents {
     fn count_bytes(&mut self, length: usize) -> Result<(), Failure> {
         self.sent_bytes = self.sent_bytes.saturating_add(length);
         if self.sent_bytes > HandlerEvent::MAX_TOTAL_BYTES_PER_STREAM {
-            return Err(ProcessFailure::stream(
+            return Err(ProcessFailure::stream_limit(
                 "A streamed handler exceeded the 64 MiB aggregate delivery limit.",
             ));
         }
@@ -112,7 +112,7 @@ impl StreamEvents {
     fn count_event(&mut self) -> Result<(), Failure> {
         self.sent += 1;
         if self.sent > HandlerEvent::MAX_EVENTS_PER_STREAM {
-            return Err(ProcessFailure::stream(
+            return Err(ProcessFailure::stream_limit(
                 "A streamed handler exceeded the 100,000 event limit.",
             ));
         }

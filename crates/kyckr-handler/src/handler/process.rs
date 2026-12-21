@@ -325,6 +325,16 @@ impl HandlerSupervisor {
             .await
     }
 
+    pub fn stream_handler_time(&self, request: &HandlerRequest) -> Duration {
+        let default_timeout = self.options.default_timeout;
+        let requested_timeout = request
+            .deadline_ms
+            .map_or(default_timeout, Duration::from_millis);
+        requested_timeout
+            .min(default_timeout)
+            .saturating_sub(self.options.cancellation_grace)
+    }
+
     pub async fn invoke_streaming_cancellable(
         &self,
         source: &HandlerSource,
