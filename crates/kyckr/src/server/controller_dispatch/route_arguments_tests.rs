@@ -34,6 +34,9 @@ fn route(parameters: Vec<RouteParameter>) -> Route {
         dispatcher: false,
         access: yckr_core::route_access::RouteAccess::Public,
         file_answer: None,
+        changes_outgoing_hosts: None,
+        starts_job: None,
+        stops_job: None,
     }
 }
 
