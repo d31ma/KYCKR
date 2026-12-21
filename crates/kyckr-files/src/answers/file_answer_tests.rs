@@ -74,6 +74,18 @@ fn absolute_paths_are_refused() {
 }
 
 #[test]
+fn windows_absolute_paths_are_refused_as_absolute() {
+    let reason = |text: &str| PathCheck::relative(text).expect_err("refused").reason;
+    assert!(reason("C:\\Windows\\win.ini").contains("absolute"));
+    assert!(reason("C:/Windows/win.ini").contains("absolute"));
+    assert!(reason("\\\\server\\share\\data.bin").contains("absolute"));
+    assert!(reason("\\Windows\\win.ini").contains("absolute"));
+    assert!(reason("//server/share/data.bin").contains("absolute"));
+    assert!(reason("\\\\?\\C:\\data.bin").contains("absolute"));
+    assert!(reason("/etc/passwd").contains("absolute"));
+}
+
+#[test]
 fn empty_and_dot_parts_are_refused() {
     let folder = folder();
     refused(folder.path(), "");

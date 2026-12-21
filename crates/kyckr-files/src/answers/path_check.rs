@@ -9,6 +9,8 @@ impl PathCheck {
         "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
     ];
     const FORBIDDEN_CHARACTERS: [char; 3] = ['\\', ':', '\0'];
+    const ROOT_CHARACTERS: [char; 2] = ['/', '\\'];
+    const DRIVE_COLON: &'static str = ":";
 
     pub fn relative(text: &str) -> Result<PathBuf, FileRefusal> {
         Self::check_not_empty(text)?;
@@ -26,10 +28,14 @@ impl PathCheck {
     }
 
     fn check_not_absolute(text: &str) -> Result<(), FileRefusal> {
-        if text.starts_with('/') {
+        if text.starts_with(Self::ROOT_CHARACTERS) || Self::has_drive_prefix(text) {
             return Err(FileRefusal::because("the path is absolute"));
         }
         Ok(())
+    }
+
+    fn has_drive_prefix(text: &str) -> bool {
+        text.get(1..2) == Some(Self::DRIVE_COLON)
     }
 
     fn check_characters(text: &str) -> Result<(), FileRefusal> {
