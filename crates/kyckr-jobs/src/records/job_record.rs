@@ -121,8 +121,7 @@ mod tests {
         let mut job = record();
         let text = job
             .change_to(JobState::Done, 20)
-            .err()
-            .expect("refused")
+            .expect_err("refused")
             .to_string();
         assert!(text.contains("KY2233"), "{text}");
         assert_eq!(job.state, JobState::Waiting);
