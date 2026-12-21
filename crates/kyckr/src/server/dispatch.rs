@@ -145,7 +145,7 @@ impl Dispatch {
         let answer = Self::opened(topic)
             .await
             .or_else(|| Self::framework_answer(path));
-        self.serve_unless_answered(answer, path, request).await
+        Box::pin(self.serve_unless_answered(answer, path, request)).await
     }
 
     async fn opened(topic: Option<impl Future<Output = Response<Body>>>) -> Option<Response<Body>> {
