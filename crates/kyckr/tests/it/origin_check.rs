@@ -45,7 +45,11 @@ export class NotesController {
 
     fn create() -> tempfile::TempDir {
         let project = tempfile::tempdir().expect("project");
-        Self::write(project.path(), "server/controllers/NotesController.js", Self::CONTROLLER);
+        Self::write(
+            project.path(),
+            "server/controllers/NotesController.js",
+            Self::CONTROLLER,
+        );
         Self::write(project.path(), "server/application.json", Self::APPLICATION);
         project
     }
@@ -110,7 +114,8 @@ async fn unsafe_methods_from_another_site_are_refused_with_403() {
     let form_post = "Origin: https://attacker.example.test\r\nSec-Fetch-Site: cross-site\r\nContent-Type: application/x-www-form-urlencoded\r\n";
     let other_port = "Origin: http://notes.example.test:9090\r\n";
     let other_scheme = "Origin: https://notes.example.test:8080\r\n";
-    let twice = "Origin: http://notes.example.test:8080\r\nOrigin: https://attacker.example.test\r\n";
+    let twice =
+        "Origin: http://notes.example.test:8080\r\nOrigin: https://attacker.example.test\r\n";
 
     NotesProject::assert_refused(&NotesProject::send(&server, "POST", form_post).await);
     NotesProject::assert_refused(&NotesProject::send(&server, "PUT", form_post).await);

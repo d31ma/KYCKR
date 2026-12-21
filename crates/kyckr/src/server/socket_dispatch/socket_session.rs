@@ -8,7 +8,7 @@ use crate::server::{Dispatch, DispatchRoute, InvocationLog, ProtocolRequest, Ser
 use axum::body::Body;
 use axum::extract::FromRequestParts as _;
 use axum::extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade};
-use axum::http::header::{HOST, ORIGIN, UPGRADE};
+use axum::http::header::UPGRADE;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
 use std::future::Future;
@@ -138,44 +138,7 @@ impl SocketSession {
     }
 
     fn allows_origin(headers: &HeaderMap, origins: &yckr_core::safety::AppOrigins) -> bool {
-        Self::same_origin(headers) || Self::app_origin(headers, origins)
-    }
-
-    fn same_origin(headers: &HeaderMap) -> bool {
-        headers
-            .get(ORIGIN)
-            .is_none_or(|origin| Self::origin_matches_host(origin, headers))
-    }
-
-    fn app_origin(headers: &HeaderMap, origins: &yckr_core::safety::AppOrigins) -> bool {
-        headers
-            .get(ORIGIN)
-            .and_then(|origin| origin.to_str().ok())
-            .is_some_and(|origin| origins.allows(origin))
-    }
-
-    fn origin_matches_host(origin: &HeaderValue, headers: &HeaderMap) -> bool {
-        let origin = origin
-            .to_str()
-            .ok()
-            .and_then(|text| url::Url::parse(text).ok());
-        let host = headers.get(HOST).and_then(|value| value.to_str().ok());
-        origin
-            .zip(host)
-            .is_some_and(|(origin, host)| Self::authority_matches(&origin, host))
-    }
-
-    fn authority_matches(origin: &url::Url, host: &str) -> bool {
-        origin.host_str().is_some_and(|origin_host| {
-            Self::authority(origin_host, origin.port()).eq_ignore_ascii_case(host)
-        })
-    }
-
-    fn authority(origin_host: &str, port: Option<u16>) -> String {
-        port.map_or_else(
-            || origin_host.to_owned(),
-            |port| format!("{origin_host}:{port}"),
-        )
+        super::super::origin_check::OriginCheck::allows(headers, origins)
     }
 
     async fn run(self, mut socket: WebSocket, mut peers: mpsc::Receiver<String>) {
@@ -499,6 +462,7 @@ mod tests {
     fn allowed(origin: Option<&str>, listed: &[&str]) -> bool {
         let mut headers = HeaderMap::new();
         headers.insert(HOST, HeaderValue::from_static("api.example.com"));
+        headers.insert("x-forwarded-proto", HeaderValue::from_static("https"));
         if let Some(origin) = origin {
             headers.insert(ORIGIN, HeaderValue::from_str(origin).expect("origin"));
         }

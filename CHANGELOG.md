@@ -10,6 +10,18 @@ own, independent major versions.
 
 ## [Unreleased]
 
+### Security
+
+- **Unsafe methods from another site are refused.** A `POST`, `PUT`, `PATCH`
+  or `DELETE` whose `Origin` is another site gets `403` (`KY2237`) before the
+  identity class runs or the body is read. Allowed: no `Origin`, an origin in
+  `server.origins`, `Sec-Fetch-Site: same-origin` (this covers
+  `Origin: null`), or, in older browsers, the request's own scheme, host and
+  port. On for every app. Sockets use the same rule and now also compare the
+  scheme. Upgrade note: list every other origin that posts to Yon in
+  `server.origins`; behind a TLS proxy, list the proxy in `server.proxies`
+  for older browsers (ADR 0151).
+
 ### Added
 
 - **Big uploads go to a file.** A parameter marked `@FromBodyFile` gets the
