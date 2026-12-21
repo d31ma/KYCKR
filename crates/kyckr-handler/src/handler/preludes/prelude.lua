@@ -599,22 +599,22 @@ function YonStream.frame(output, payload)
   output:flush()
 end
 
-YonParentWatch = {
+KyckrParentWatch = {
   UNIX_SEPARATOR = "/",
-  SCRIPT = [[PATH=/bin:/usr/bin; h=$PPID; (while kill -0 $h 2>/dev/null; do pgrep -P 1 | grep -qx $h && kill -TERM $h; sleep 1; done) </dev/null >/dev/null 2>&1 &]],
+  SCRIPT = [[PATH=/bin:/usr/bin; h=$PPID; s=$(ps -o ppid= -p $h 2>/dev/null | tr -d ' '); (while kill -0 $h 2>/dev/null; do if [ -n "$s" ]; then pgrep -P $s | grep -qx $h || kill -TERM $h; else pgrep -P 1 | grep -qx $h && kill -TERM $h; fi; sleep 1; done) </dev/null >/dev/null 2>&1 &]],
 }
 
-function YonParentWatch.start()
-  if package.config:sub(1, 1) ~= YonParentWatch.UNIX_SEPARATOR then
+function KyckrParentWatch.start()
+  if package.config:sub(1, 1) ~= KyckrParentWatch.UNIX_SEPARATOR then
     return
   end
-  os.execute(YonParentWatch.SCRIPT)
+  os.execute(KyckrParentWatch.SCRIPT)
 end
 
 YonRunner = { loaded = false }
 
 function YonRunner.main(program)
-  YonParentWatch.start()
+  KyckrParentWatch.start()
   YonFrames.output = io.stdout
   io.output(io.stderr)
   print = YonRunner.print
