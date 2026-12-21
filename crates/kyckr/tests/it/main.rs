@@ -27,6 +27,7 @@ mod file_languages;
 mod forwarded_headers;
 mod gateway_classes;
 mod gateway_commands;
+mod go_body_streams;
 mod go_markers;
 mod go_package_types;
 mod go_streams;
