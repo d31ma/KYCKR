@@ -3,6 +3,7 @@ use kyckr_files::settings::{NumberRule, SettingFailure, SwitchSetting, WholeNumb
 use serde_json::Value;
 use yckr_core::failure::Failure;
 
+#[derive(Clone, Copy)]
 pub struct JobLimits {
     pub most_seconds: u64,
     pub most_at_once: u64,

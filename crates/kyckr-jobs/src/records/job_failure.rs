@@ -9,6 +9,8 @@ impl JobFailure {
     pub const TAKEN: u16 = 2231;
     pub const FOLDER: u16 = 2232;
     pub const CHANGE: u16 = 2233;
+    pub const FULL: u16 = 2234;
+    pub const UNKNOWN: u16 = 2235;
 
     #[must_use]
     pub fn taken(folder: &Path) -> Failure {
@@ -37,6 +39,24 @@ impl JobFailure {
             Self::CHANGE,
             format!("The job {id} cannot change from {from} to {to}."),
             "Change a job only to a state that may follow its current state.",
+        )
+    }
+
+    #[must_use]
+    pub fn full(job: &str) -> Failure {
+        Self::build(
+            Self::FULL,
+            format!("The job {job} has the most waiting jobs its @Job marker allows."),
+            "Try again later, or raise mostwaiting in the @Job marker.",
+        )
+    }
+
+    #[must_use]
+    pub fn unknown(id: &str) -> Failure {
+        Self::build(
+            Self::UNKNOWN,
+            format!("There is no job with the id {id}."),
+            "Use an id from the job list.",
         )
     }
 
