@@ -18,6 +18,19 @@ impl LocalFolder {
         Ok(path)
     }
 
+    pub fn read_later(&self, value: &Value) -> Result<PathBuf, Failure> {
+        let path = self.absolute(self.text(value)?)?;
+        std::fs::symlink_metadata(&path)
+            .iter()
+            .try_for_each(|metadata| self.present(metadata))?;
+        Ok(path)
+    }
+
+    fn present(&self, metadata: &Metadata) -> Result<(), Failure> {
+        self.not_link(metadata)?;
+        self.folder(metadata)
+    }
+
     fn text<'value>(&self, value: &'value Value) -> Result<&'value str, Failure> {
         value
             .as_str()

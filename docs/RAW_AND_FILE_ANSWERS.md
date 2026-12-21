@@ -189,6 +189,24 @@ getFile(@FromPath name) { return name }
 - A route that names a folder that `handlers.files` does not name stops the
   server start with KY2211.
 
+### Drives mounted while the server runs
+
+Name a parent folder, such as `/Volumes`, and return a path under it, such
+as `Photos/2026/a.jpg`. A drive mounted under the parent after the start is
+served. To name the drive itself, which may not exist at start, add
+`"mountlater": true`:
+
+```json
+{ "handlers": { "files": { "photos": { "folder": "/Volumes/Photos", "mountlater": true } } } }
+```
+
+- The server starts without the folder. Until it is there, requests get 404.
+- A link put in place of the folder gets 404. A drive mounted inside the
+  folder is served.
+- A file removed during a send still ends with its full length. A read error
+  closes the connection.
+- See ADR 0152 for every check.
+
 ## Body files
 
 A parameter marked `@FromBodyFile` gets the full path of a file that holds the

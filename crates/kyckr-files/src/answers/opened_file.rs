@@ -1,5 +1,4 @@
 use super::FileRefusal;
-use cap_std::ambient_authority;
 use cap_std::fs::{Dir, Metadata, OpenOptions};
 use std::fs::File;
 use std::path::Path;
@@ -18,9 +17,25 @@ impl OpenedFile {
         Self::open_checked(&root, relative)
     }
 
+    #[cfg(unix)]
     fn open_root(folder: &Path) -> Result<Dir, FileRefusal> {
-        Dir::open_ambient_dir(folder, ambient_authority())
-            .map_err(|_| FileRefusal::because("the named folder cannot be opened"))
+        use std::os::unix::fs::OpenOptionsExt as _;
+        let file = std::fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
+            .open(folder)
+            .map_err(|_| Self::root_refusal())?;
+        Ok(Dir::from_std_file(file))
+    }
+
+    #[cfg(not(unix))]
+    fn open_root(folder: &Path) -> Result<Dir, FileRefusal> {
+        Dir::open_ambient_dir(folder, cap_std::ambient_authority())
+            .map_err(|_| Self::root_refusal())
+    }
+
+    fn root_refusal() -> FileRefusal {
+        FileRefusal::because("the named folder is missing, is a link or cannot be opened")
     }
 
     fn look(root: &Dir, relative: &Path) -> Result<Metadata, FileRefusal> {

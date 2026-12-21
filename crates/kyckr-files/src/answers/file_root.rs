@@ -10,14 +10,24 @@ pub struct FileRoot {
 
 impl FileRoot {
     pub const CODE: u16 = 2211;
+    const INLINE: &'static str = "inline";
+    const MOUNT_LATER: &'static str = "mountlater";
 
     pub fn from_entry(name: &str, entry: &Value) -> Result<Self, Failure> {
         Self::check_name(name)?;
         let folder = Self::folder_value(name, entry)?;
+        let mount_later = Self::switch(name, Self::MOUNT_LATER).read(entry)?;
         Ok(Self {
-            folder: Self::folder_reader(name).read(folder)?,
-            inline: Self::inline_switch(name).read(entry)?,
+            folder: Self::read_folder(name, folder, mount_later)?,
+            inline: Self::switch(name, Self::INLINE).read(entry)?,
         })
+    }
+
+    fn read_folder(name: &str, folder: &Value, mount_later: bool) -> Result<PathBuf, Failure> {
+        if mount_later {
+            return Self::folder_reader(name).read_later(folder);
+        }
+        Self::folder_reader(name).read(folder)
     }
 
     fn check_name(name: &str) -> Result<(), Failure> {
@@ -68,10 +78,10 @@ impl FileRoot {
         }
     }
 
-    fn inline_switch(name: &str) -> SwitchSetting {
+    fn switch(name: &str, key: &str) -> SwitchSetting {
         SwitchSetting {
-            pointer: String::from("/inline"),
-            property: format!("handlers.files.{name}.inline"),
+            pointer: format!("/{key}"),
+            property: format!("handlers.files.{name}.{key}"),
             code: Self::CODE,
         }
     }

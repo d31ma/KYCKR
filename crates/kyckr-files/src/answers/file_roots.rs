@@ -130,4 +130,49 @@ mod tests {
     fn a_list_is_refused() {
         refused(&json!(["/"]));
     }
+
+    #[test]
+    fn a_missing_folder_marked_mountlater_is_kept() {
+        let parent = tempfile::tempdir().expect("parent");
+        let missing = parent.path().join("drive");
+        let text = missing.to_str().expect("text");
+        let roots = FileRoots::from_document(&document(
+            &json!({ "drive": { "folder": text, "mountlater": true } }),
+        ))
+        .expect("roots");
+        assert_eq!(roots.get("drive").expect("drive").folder, missing);
+    }
+
+    #[test]
+    fn a_missing_folder_without_mountlater_is_refused() {
+        let parent = tempfile::tempdir().expect("parent");
+        let missing = parent.path().join("drive");
+        let text = refused(&json!({ "drive": { "folder": missing.to_str().expect("text") } }));
+        assert!(text.contains("exists"), "{text}");
+    }
+
+    #[test]
+    fn a_mountlater_folder_that_is_a_file_is_refused() {
+        let parent = tempfile::tempdir().expect("parent");
+        let file = parent.path().join("drive");
+        std::fs::write(&file, "x").expect("file");
+        let text = refused(&json!({ "drive": { "folder": file.to_str().expect("text"), "mountlater": true } }));
+        assert!(text.contains("folder"), "{text}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_mountlater_folder_that_is_a_link_is_refused() {
+        let parent = tempfile::tempdir().expect("parent");
+        let link = parent.path().join("drive");
+        std::os::unix::fs::symlink(parent.path(), &link).expect("link");
+        let text = refused(&json!({ "drive": { "folder": link.to_str().expect("text"), "mountlater": true } }));
+        assert!(text.contains("link"), "{text}");
+    }
+
+    #[test]
+    fn mountlater_text_is_refused() {
+        let text = refused(&json!({ "drive": { "folder": "/absent-drive", "mountlater": "yes" } }));
+        assert!(text.contains("handlers.files.drive.mountlater"), "{text}");
+    }
 }
