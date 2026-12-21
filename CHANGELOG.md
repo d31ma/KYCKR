@@ -12,6 +12,58 @@ own, independent major versions.
 
 ### Added
 
+- **Big uploads go to a file.** A parameter marked `@FromBodyFile` gets the
+  path of a private temporary file with the exact request body (any bytes,
+  past `server.maxbody`). Set it up with `handlers.bodyfile.*`. Size, place,
+  disk and speed limits answer 413, 503, 507 and 408. The file is deleted
+  after the answer. New crate `kyckr-files` (KY2210).
+- **A route can answer with a file.** A method marked `@FileAnswer("name")`
+  sends the file at the returned path inside the folder `handlers.files.name`,
+  in 64 KiB pieces, with one byte range (206 or 416), ETag and date checks
+  (304) and `HEAD`. A path that leaves the folder gets 404. A route that names
+  an unknown folder stops the start with `KY2211`.
+- **A real `HEAD`.** A method marked `@HeadRoute` answers `HEAD` itself and may
+  send its own `Content-Length` with no body. Without it `HEAD` runs the `GET`
+  method as before. The identity class sees the real method in the header
+  `yckr-request-method`; a copy sent by the client is replaced.
+- **XML and text answers.** A handler in each of the 15 languages can answer
+  XML or other text with its own status and headers. See
+  `docs/RAW_AND_FILE_ANSWERS.md`.
+- **`handlers.deadlineseconds`** sets the time limit of a handler call: a whole
+  number from 1 to 300, default 30, in `server/application.json`. It covers
+  requests, streams and scheduled workers. Any other value stops the server
+  with `KY2213`.
+- **Outgoing hosts that change while the app runs** (ADR 0149). Declare an
+  `outgoing.runtime.<group>` and start with
+  `kyckr serve --allow-runtime-hosts <group>`. A route marked
+  `@ChangesOutgoingHosts("<group>")` with `@Allow` and a role replaces the
+  group's host list with its answer. Only exact hosts and ports, private
+  addresses only in named networks; loopback, link-local and metadata
+  addresses are always refused. A refused list answers 422 (`KY2221`) and
+  changes nothing. Only one allowed group for now (`KY2220`). The list is
+  saved and checked again at start.
+- **The outgoing guard writes refused calls to the log.** A
+  `handler.egress_refused` line names the host, port and reason, at most once
+  per host per minute.
+- **Jobs: work longer than a request** (ADR 0150, `docs/JOBS.md`). A worker
+  marked `@Job` runs from a `@StartsJob` route (202 with the job id) and stops
+  from a `@StopsJob` route; both need `@Allow` with a role. A job runs in its
+  own process with its own longest time, a 5 s stop grace for its whole
+  process group, and its own store-call deadline. Job records are saved with
+  a lock and crash-safe writes (`KY2231` to `KY2233`). A full queue answers
+  503 with `Retry-After` (`KY2234`); an unknown id gives `KY2235`. Shutdown
+  marks running jobs `interrupted`; `restart` starts them again.
+  `server.workers: false` turns jobs off (`KY2236`). New crate `kyckr-jobs`
+  (`KY2230`).
+- **`@FromJobs("<job>")`** gives a role-holder route the job's list
+  (`{id, state, started, ended}`; never the input). New operator commands
+  `yckr --k jobs list [--json]` and `yckr --k jobs stop <id>` use the backend
+  secret from the rendezvous file (no secret: 403). Every job marker is now
+  served.
+- **Tests in all 15 languages** prove body files and file answers (bytes that
+  are not UTF-8, a move, a range answer) and jobs and host lists (start a job
+  with a model, list it, change a host list).
+
 - **A route path may end with a variable for the rest of the path.** Write
   `{name...}` as the last part, such as `@GetRoute("/{key...}")`. The method
   gets the rest of the path, slashes included. A value with a `.` or `..`
@@ -516,6 +568,11 @@ own, independent major versions.
   (ADR 0120).
 
 ### Fixed
+
+- A handler that is in a call now ends within about a second when its
+  `kyckr serve` is killed, in warm and in process mode, in every language
+  (JavaScript, TypeScript, Python, Ruby, Lua, PHP, Go, Java, Groovy, Kotlin,
+  C#, F#, Rust, Dart).
 
 - **A Python handler exits when its server is gone** (KY-ORPHAN1). After a
   crash or a hard kill of `kyckr serve`, a warm Python handler and a Python

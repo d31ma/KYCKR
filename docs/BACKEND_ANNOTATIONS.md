@@ -394,7 +394,8 @@ cannot be read, the record accepts extra fields instead of refusing them.
 JavaScript uses JSDoc types. Input mismatches return 400; response mismatches
 return 500. `OPTIONS` publishes the generated schema of the routes on the
 path that the caller may call, after the access rule (see Who may call a
-route), and `HEAD` uses GET.
+route), and `HEAD` uses GET unless the class has a `@HeadRoute` method (see
+Files, raw answers, jobs and host lists below).
 Unsupported verbs on known paths return 405 with Allow. See
 [ADR 0048](adr/0048-yon-routes-come-from-annotations.md).
 
@@ -463,6 +464,58 @@ Scopes:
   invocation's container fills before the constructor body runs, so the
   container owns every object and destroys them in reverse order after
   `OnStop`.
+
+## Files, raw answers, jobs and host lists
+
+These markers serve big files, S3-like answers, long work and outgoing
+hosts that change while the app runs. Each marker has the same spelling
+rules as the other markers: `@Name` in most languages, `[Name]` in C#,
+`[<Name>]` in F#, `#[Name]` in PHP, Ruby and Rust, `[[Name]]` in C++,
+`// @Name` in Go, `-- @Name` in Lua and snake case in Python
+(`@starts_job`, `from_jobs`, `@changes_outgoing_hosts`, `from_body_file`).
+
+| Marker | On | What it does | Settings and codes |
+| --- | --- | --- | --- |
+| `@FromBodyFile` | one parameter (text) | Gets the path of a private temporary file with the exact request body, any bytes, past `server.maxbody`. The file is deleted after the answer; move it to keep it. | `handlers.bodyfile.*`; 413, 503, 507, 408; `KY2210` |
+| `@FileAnswer("name")` | a route method that returns a path | Sends the file at that path inside the folder `handlers.files.name`, in 64 KiB pieces, with one byte range (206 or 416), ETag and date checks (304) and `HEAD`. A path that leaves the folder gets 404. | `handlers.files.<name>`; `KY2211` |
+| `@HeadRoute` | a route method | Answers `HEAD` itself and may send its own `Content-Length` with no body. Without it, `HEAD` runs the `GET` method. | none |
+| `@Job({...})` | a worker class in `server/workers` | Makes the worker a job. Its `POST` input is the model that the `@StartsJob` route returns (`YC1504` when the two types differ). | `mostseconds`, `mostatonce`, `mostwaiting`, `restart`; `handlers.jobs.keep`; `KY2230` |
+| `@StartsJob("job")` | a route method | The return value is the job input. Answers 202 `{id, job, state}`. A full queue answers 503 with `Retry-After` (`KY2234`); jobs turned off answer 503 (`KY2236`). | needs `@Allow` with a role |
+| `@StopsJob("job")` | a route method that returns a job id | Stops that job. Answers 200 `{id, job, state}`; an id of another job gives 404 (`KY2235`). | needs `@Allow` with a role |
+| `@FromJobs("job")` | one parameter (a list of models) | Gets the job's list `[{id, state, started, ended}]`. The input is never in it. | needs `@Allow` with a role |
+| `@ChangesOutgoingHosts("group")` | a route method that returns a list of `{host, port}` | Replaces the host list of the group with the answer. A refused list answers 422 (`KY2221`) and nothing changes. | `outgoing.runtime.<group>`, `kyckr serve --allow-runtime-hosts <group>`; `KY2220` |
+
+A route that answers XML or other text returns the language's raw answer
+with its own status and headers; see
+[RAW_AND_FILE_ANSWERS.md](RAW_AND_FILE_ANSWERS.md). Jobs are described in
+[JOBS.md](JOBS.md), and run-time host lists in
+[ADR 0149](adr/0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).
+
+Example in Java (the test `job_languages.rs` has the same controller in all
+15 languages):
+
+```java
+@RequestRoute("/mirrors")
+@Allow(Admin.class)
+class MirrorsController {
+    @PostRoute
+    @StartsJob("mirror")
+    Mirror postMirror(@FromBody Mirror input) {
+        return input;
+    }
+
+    @GetRoute
+    List<Run> getMirrors(@FromJobs("mirror") List<Run> runs) {
+        return runs;
+    }
+
+    @PostRoute("/hosts")
+    @ChangesOutgoingHosts("buckets")
+    List<Endpoint> postHosts(@FromBody List<Endpoint> hosts) {
+        return hosts;
+    }
+}
+```
 
 ## Responses, streams and boundaries
 
