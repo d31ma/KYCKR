@@ -957,12 +957,35 @@ final class KyckrParentWatch
 {
     private const SCRIPT = 'PATH=/bin:/usr/bin; h=$PPID; s=$(ps -o ppid= -p $h 2>/dev/null | tr -d \' \'); (while kill -0 $h 2>/dev/null; do if [ -n "$s" ]; then pgrep -P $s | grep -qx $h || kill -TERM $h; else pgrep -P 1 | grep -qx $h && kill -TERM $h; fi; sleep 1; done) </dev/null >/dev/null 2>&1 &';
 
+    private const QUIET_FILE = '/dev/null';
+
     public static function start(): void
     {
         if (PHP_OS_FAMILY === 'Windows') {
             return;
         }
-        exec(self::SCRIPT);
+        $process = @proc_open(self::SCRIPT, self::descriptors(), $pipes);
+        self::waitForShell($process);
+    }
+
+    private static function descriptors(): array
+    {
+        $descriptors = [
+            0 => ['file', self::QUIET_FILE, 'r'],
+            1 => ['file', self::QUIET_FILE, 'w'],
+            2 => ['file', self::QUIET_FILE, 'w'],
+        ];
+        foreach (Yon::openDescriptorsAboveStandard() as $number) {
+            $descriptors[$number] = ['file', self::QUIET_FILE, 'r'];
+        }
+        return $descriptors;
+    }
+
+    private static function waitForShell(mixed $process): void
+    {
+        if (is_resource($process)) {
+            proc_close($process);
+        }
     }
 }
 
@@ -1041,7 +1064,7 @@ final class Yon
         return $descriptors;
     }
 
-    private static function openDescriptorsAboveStandard(): array
+    public static function openDescriptorsAboveStandard(): array
     {
         foreach (['/proc/self/fd', '/dev/fd'] as $directory) {
             $names = @scandir($directory);
