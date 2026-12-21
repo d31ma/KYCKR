@@ -156,7 +156,9 @@ mod tests {
         let parent = tempfile::tempdir().expect("parent");
         let file = parent.path().join("drive");
         std::fs::write(&file, "x").expect("file");
-        let text = refused(&json!({ "drive": { "folder": file.to_str().expect("text"), "mountlater": true } }));
+        let text = refused(
+            &json!({ "drive": { "folder": file.to_str().expect("text"), "mountlater": true } }),
+        );
         assert!(text.contains("folder"), "{text}");
     }
 
@@ -166,7 +168,9 @@ mod tests {
         let parent = tempfile::tempdir().expect("parent");
         let link = parent.path().join("drive");
         std::os::unix::fs::symlink(parent.path(), &link).expect("link");
-        let text = refused(&json!({ "drive": { "folder": link.to_str().expect("text"), "mountlater": true } }));
+        let text = refused(
+            &json!({ "drive": { "folder": link.to_str().expect("text"), "mountlater": true } }),
+        );
         assert!(text.contains("link"), "{text}");
     }
 

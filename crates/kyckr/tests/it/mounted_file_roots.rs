@@ -77,10 +77,21 @@ async fn a_drive_mounted_under_the_parent_after_start_is_sent_with_a_range() {
         return;
     }
     let parent = tempfile::tempdir().expect("parent");
-    let (_project, server) = MountedProject::start(&serde_json::json!({ "folder": parent.path() })).await;
-    let before = server.exchange(&MountedProject::get("drive1/photos/a.txt", MountedProject::RANGE)).await;
+    let (_project, server) =
+        MountedProject::start(&serde_json::json!({ "folder": parent.path() })).await;
+    let before = server
+        .exchange(&MountedProject::get(
+            "drive1/photos/a.txt",
+            MountedProject::RANGE,
+        ))
+        .await;
     MountedProject::make_drive(&parent.path().join("drive1"));
-    let after = server.exchange(&MountedProject::get("drive1/photos/a.txt", MountedProject::RANGE)).await;
+    let after = server
+        .exchange(&MountedProject::get(
+            "drive1/photos/a.txt",
+            MountedProject::RANGE,
+        ))
+        .await;
     server.stop().await;
     assert_eq!(MountedProject::status(&before), "404", "{before}");
     assert_eq!(MountedProject::status(&after), "206", "{after}");
@@ -96,11 +107,17 @@ async fn a_folder_marked_mountlater_may_be_missing_at_start_and_is_served_once_i
     let drive = parent.path().join("drive2");
     let entry = serde_json::json!({ "folder": drive, "mountlater": true });
     let (_project, server) = MountedProject::start(&entry).await;
-    let before = server.exchange(&MountedProject::get("photos/a.txt", "")).await;
+    let before = server
+        .exchange(&MountedProject::get("photos/a.txt", ""))
+        .await;
     MountedProject::make_drive(&drive);
-    let after = server.exchange(&MountedProject::get("photos/a.txt", MountedProject::RANGE)).await;
+    let after = server
+        .exchange(&MountedProject::get("photos/a.txt", MountedProject::RANGE))
+        .await;
     std::fs::remove_dir_all(&drive).expect("unmount");
-    let gone = server.exchange(&MountedProject::get("photos/a.txt", "")).await;
+    let gone = server
+        .exchange(&MountedProject::get("photos/a.txt", ""))
+        .await;
     server.stop().await;
     assert_eq!(MountedProject::status(&before), "404", "{before}");
     assert_eq!(MountedProject::status(&after), "206", "{after}");
@@ -115,7 +132,10 @@ async fn a_missing_folder_without_mountlater_still_stops_the_start() {
     }
     let parent = tempfile::tempdir().expect("parent");
     let project = tempfile::tempdir().expect("project");
-    MountedProject::write(project.path(), &serde_json::json!({ "folder": parent.path().join("absent") }));
+    MountedProject::write(
+        project.path(),
+        &serde_json::json!({ "folder": parent.path().join("absent") }),
+    );
     let text = BackendServer::bind(project.path(), ServerKind::Development)
         .await
         .err()
@@ -146,7 +166,8 @@ async fn escapes_links_folders_and_missing_files_get_404_under_a_parent() {
         String::from("drive3/photos"),
         String::from("drive3/photos/none.txt"),
     ];
-    let (_project, server) = MountedProject::start(&serde_json::json!({ "folder": parent.path() })).await;
+    let (_project, server) =
+        MountedProject::start(&serde_json::json!({ "folder": parent.path() })).await;
     let mut answers = Vec::new();
     for path in &paths {
         answers.push(server.exchange(&MountedProject::get(path, "")).await);
@@ -170,7 +191,9 @@ async fn a_link_swapped_in_for_a_mountlater_folder_gets_404() {
     let entry = serde_json::json!({ "folder": drive, "mountlater": true });
     let (_project, server) = MountedProject::start(&entry).await;
     std::os::unix::fs::symlink(outside.path(), &drive).expect("swapped link");
-    let answer = server.exchange(&MountedProject::get("photos/a.txt", "")).await;
+    let answer = server
+        .exchange(&MountedProject::get("photos/a.txt", ""))
+        .await;
     server.stop().await;
     assert_eq!(MountedProject::status(&answer), "404", "{answer}");
 }
@@ -185,10 +208,17 @@ async fn a_file_removed_while_it_is_sent_still_ends_with_its_full_length() {
     MountedProject::make_drive(&parent.path().join("drive5"));
     let big = parent.path().join("drive5/big.bin");
     std::fs::write(&big, vec![b'x'; 4 * 1024 * 1024]).expect("big");
-    let (_project, server) = MountedProject::start(&serde_json::json!({ "folder": parent.path() })).await;
-    let head = server.head(&MountedProject::get("drive5/big.bin", "")).await;
+    let (_project, server) =
+        MountedProject::start(&serde_json::json!({ "folder": parent.path() })).await;
+    let head = server
+        .head(&MountedProject::get("drive5/big.bin", ""))
+        .await;
     std::fs::remove_file(&big).expect("remove");
     server.stop().await;
     assert!(head.starts_with("HTTP/1.1 200"), "{head}");
-    assert!(head.to_ascii_lowercase().contains("content-length: 4194304"), "{head}");
+    assert!(
+        head.to_ascii_lowercase()
+            .contains("content-length: 4194304"),
+        "{head}"
+    );
 }
