@@ -19,7 +19,8 @@
     "test:window-controls-browser": "node scripts/window-controls-browser-test.mjs",
     "test:storage-browser": "node scripts/storage-browser-test.mjs",
     "test:install-fylo": "node --test scripts/ci/install-fylo.test.mjs",
-    "test:server-probe": "node scripts/release/server-probe-test.mjs"
+    "test:server-probe": "node scripts/release/server-probe-test.mjs",
+    "test:release-version": "node --test scripts/release/release-version.test.mjs"
   },
   "keywords": [
     "tachyon",

@@ -22,6 +22,26 @@ and in the artifact manifest. The build embeds `VERSION` at compile time in
 `ty --version` and in native artifact manifests. So when the release identity
 changes, the executable cannot keep reporting the internal Cargo version.
 
+The version form is `YY.MM.WW.DD`, taken from the UTC release date: the
+two-digit year, the month, the week of the month and the ISO weekday
+(Monday is `01`). Weeks start on Monday, and week `01` is the week that holds
+the 1st, so a month can have a week `06`. For example, 2026-12-20 is
+`26.12.03.07`. `VERSION`, the tag (`v26.12.03.07`), the release branch and
+`website/client/manifest.json` use this four-part form. `package.json` and
+`website/package.json` use the three-part form of the same date,
+`YY.MM.WWDD` (`26.12.307`), because npm takes only three numbers. A second
+release on the same day adds `-1`, `-2` to both forms. Old tags keep the old
+form `YY.WW.DD` (ISO week), for example `v26.46.02`, and stay readable.
+
+Versions are ordered by date, never by number: in 2026 a new version such as
+`26.12.03.07` is a smaller number than an old one such as `26.46.02`.
+`scripts/release/release-version.mjs` is the one rule that reads, checks,
+converts and compares both forms. It is an unchanged copy of the YCKR file;
+its test checks the copy's SHA-256. The publish workflow checks `VERSION`
+with it, compares the package files with the three-part form, and checks that
+the changelog heading's date gives the version. The release smoke test
+compares `kyckr --version` with the exact four-part text.
+
 ## Branch Model
 
 - The Rust cutover is complete. `develop` is the integration branch, and
@@ -31,8 +51,8 @@ changes, the executable cannot keep reporting the internal Cargo version.
   `develop`.
 - A release reaches `main` through a pull request from `develop`. That pull
   request is the only time GitHub Actions runs the full CI.
-- Release branches use `release/<UTC-CalVer>`. Create them from the updated
-  remote default branch after the implementation is merged. Keep them forever.
+- Release branches use `release/<YY.MM.WW.DD>` (UTC date). Create them from the
+  updated remote default branch after the implementation is merged. Keep them forever.
 - Keep old rewrite branches and local-recovery branches for comparison. Do
   not replace all of main with a recovered source tree.
 - Never force-push release history. Never move an existing version tag.

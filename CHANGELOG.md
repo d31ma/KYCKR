@@ -3,8 +3,10 @@
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Released Tachyon products use calendar versioning (CalVer) in UTC. Public
-machine contracts have their own, independent major versions.
+Released products use calendar versioning (CalVer) in UTC, in the form
+`YY.MM.WW.DD` (packages `YY.MM.WWDD`); releases before 2026-12-21 use
+`YY.WW.DD`. Versions are ordered by date. Public machine contracts have their
+own, independent major versions.
 
 ## [Unreleased]
 

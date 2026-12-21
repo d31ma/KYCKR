@@ -186,3 +186,12 @@ the gate counts as unsupported in that browser, not as passed. A gate counts
 as run in a branded browser only when it passes and its launch receipt names
 that browser. `docs/SUPPORT_TIERS.md` ("Branded browsers") lists the runs.
 
+## Amendment: the version form `YY.MM.WW.DD` (2026-12-21)
+
+The product version form changes from `YY.WW.DD` (ISO week) to
+`YY.MM.WW.DD`, from the UTC release date: year, month, week of the month
+(`01` to `06`, weeks start on Monday, week `01` holds the 1st) and ISO weekday.
+Package files that take three numbers use `YY.MM.WWDD`. Old tags keep their
+form and stay readable. Versions are compared as dates, never as numbers,
+through `scripts/release/release-version.mjs`, an unchanged copy of the
+shared YCKR rule. The UTC CalVer identity above still holds.

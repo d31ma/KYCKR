@@ -26,6 +26,7 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | `scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
+| `scripts/release/release-version.mjs`, `.github/workflows/publish.yml` | `test:release-version` |
 | YCKR's `crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
 | YCKR's `crates/yckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
