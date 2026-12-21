@@ -1,0 +1,290 @@
+use super::folder_lock::FolderLock;
+use super::record_file::RecordFile;
+use super::{JobFailure, JobLimits, JobRecord, JobState};
+use crate::settings::JobSettings;
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use yckr_core::failure::Failure;
+
+pub struct JobFolder {
+    records: PathBuf,
+    _lock: File,
+}
+
+impl JobFolder {
+    const RECORDS: &'static str = "records";
+
+    pub fn open(project: &Path, settings: &JobSettings) -> Result<Self, Failure> {
+        let folder = project.join(&settings.folder);
+        let records = folder.join(Self::RECORDS);
+        fs::create_dir_all(&records).map_err(|error| JobFailure::folder(&records, &error))?;
+        let lock = FolderLock::take(&folder)?;
+        Ok(Self {
+            records,
+            _lock: lock,
+        })
+    }
+
+    pub fn save(&self, record: &JobRecord) -> Result<(), Failure> {
+        RecordFile::write(&self.records, record)
+    }
+
+    pub fn records(&self) -> Result<Vec<JobRecord>, Failure> {
+        RecordFile::read_all(&self.records)
+    }
+
+    pub fn recover(&self, now: u64) -> Result<Vec<JobRecord>, Failure> {
+        self.records()?
+            .into_iter()
+            .map(|record| self.recover_one(record, now))
+            .collect()
+    }
+
+    pub fn has_room_for_waiting(&self, job: &str, limits: &JobLimits) -> Result<bool, Failure> {
+        let records = self.records()?;
+        Ok(limits.has_room_for_waiting(Self::waiting_count(&records, job)))
+    }
+
+    pub fn remove_old(&self, keep: u64) -> Result<usize, Failure> {
+        let finished = Self::finished_oldest_first(self.records()?);
+        let extra = finished.len().saturating_sub(Self::as_count(keep));
+        finished[..extra]
+            .iter()
+            .try_for_each(|record| RecordFile::remove(&self.records, &record.id))?;
+        Ok(extra)
+    }
+
+    fn recover_one(&self, record: JobRecord, now: u64) -> Result<JobRecord, Failure> {
+        let interrupted = Self::interrupt_running(record.clone(), now)?;
+        let recovered = Self::restart_interrupted(interrupted, now)?;
+        self.save_changed(&record, &recovered)?;
+        Ok(recovered)
+    }
+
+    fn interrupt_running(mut record: JobRecord, now: u64) -> Result<JobRecord, Failure> {
+        if record.state == JobState::Running {
+            record.change_to(JobState::Interrupted, now)?;
+        }
+        Ok(record)
+    }
+
+    fn restart_interrupted(mut record: JobRecord, now: u64) -> Result<JobRecord, Failure> {
+        if (record.state, record.restart) == (JobState::Interrupted, true) {
+            record.change_to(JobState::Waiting, now)?;
+        }
+        Ok(record)
+    }
+
+    fn save_changed(&self, before: &JobRecord, after: &JobRecord) -> Result<(), Failure> {
+        if before == after {
+            return Ok(());
+        }
+        self.save(after)
+    }
+
+    fn waiting_count(records: &[JobRecord], job: &str) -> usize {
+        records
+            .iter()
+            .filter(|record| (record.state, record.job.as_str()) == (JobState::Waiting, job))
+            .count()
+    }
+
+    fn finished_oldest_first(records: Vec<JobRecord>) -> Vec<JobRecord> {
+        let mut finished: Vec<JobRecord> = records
+            .into_iter()
+            .filter(|record| record.state.is_finished())
+            .collect();
+        finished.sort_by_key(|record| (record.ended, record.created));
+        finished
+    }
+
+    fn as_count(keep: u64) -> usize {
+        usize::try_from(keep).unwrap_or(usize::MAX)
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod tests {
+    use super::JobFolder;
+    use crate::records::{JobLimits, JobRecord, JobState};
+    use crate::settings::JobSettings;
+    use serde_json::json;
+    use std::path::{Path, PathBuf};
+    use tempfile::TempDir;
+
+    fn settings(keep: u64) -> JobSettings {
+        JobSettings {
+            folder: PathBuf::from("data/jobs"),
+            keep,
+        }
+    }
+
+    fn records_folder(project: &Path) -> PathBuf {
+        project.join("data/jobs/records")
+    }
+
+    fn open(project: &TempDir) -> JobFolder {
+        JobFolder::open(project.path(), &settings(1000)).expect("open")
+    }
+
+    fn record(id: &str, restart: bool) -> JobRecord {
+        JobRecord::new(id.into(), "mirror".into(), restart, json!({}), 1)
+    }
+
+    fn saved_in(folder: &JobFolder, id: &str, restart: bool, path: &[JobState]) {
+        let mut job = record(id, restart);
+        for (step, state) in path.iter().enumerate() {
+            job.change_to(*state, 2 + step as u64).expect("change");
+        }
+        folder.save(&job).expect("save");
+    }
+
+    fn state_of(records: &[JobRecord], id: &str) -> JobState {
+        records
+            .iter()
+            .find(|job| job.id == id)
+            .expect("record")
+            .state
+    }
+
+    #[test]
+    fn a_saved_record_reads_back() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        folder.save(&record("a1", false)).expect("save");
+        assert_eq!(
+            folder.records().expect("records"),
+            vec![record("a1", false)]
+        );
+    }
+
+    #[test]
+    fn running_becomes_interrupted_at_start() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        saved_in(&folder, "a1", false, &[JobState::Running]);
+        let recovered = folder.recover(50).expect("recover");
+        assert_eq!(state_of(&recovered, "a1"), JobState::Interrupted);
+        assert_eq!(
+            state_of(&folder.records().expect("records"), "a1"),
+            JobState::Interrupted
+        );
+    }
+
+    #[test]
+    fn restart_puts_it_back_to_waiting() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        saved_in(&folder, "a1", true, &[JobState::Running]);
+        folder.recover(50).expect("recover");
+        assert_eq!(
+            state_of(&folder.records().expect("records"), "a1"),
+            JobState::Waiting
+        );
+    }
+
+    #[test]
+    fn waiting_and_finished_jobs_stay_as_they_are_at_start() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        saved_in(&folder, "w", false, &[]);
+        saved_in(&folder, "d", true, &[JobState::Running, JobState::Done]);
+        let recovered = folder.recover(50).expect("recover");
+        assert_eq!(state_of(&recovered, "w"), JobState::Waiting);
+        assert_eq!(state_of(&recovered, "d"), JobState::Done);
+    }
+
+    #[test]
+    fn waiting_jobs_stop_at_the_most_waiting() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        let limits =
+            JobLimits::from_marker(&json!({ "mostseconds": 1, "mostwaiting": 2 })).expect("limits");
+        saved_in(&folder, "a", false, &[]);
+        assert!(
+            folder
+                .has_room_for_waiting("mirror", &limits)
+                .expect("room")
+        );
+        saved_in(&folder, "b", false, &[]);
+        assert!(
+            !folder
+                .has_room_for_waiting("mirror", &limits)
+                .expect("room")
+        );
+        assert!(folder.has_room_for_waiting("other", &limits).expect("room"));
+    }
+
+    #[test]
+    fn old_finished_jobs_are_removed_over_keep() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        saved_in(&folder, "old", false, &[JobState::Running, JobState::Done]);
+        saved_in(&folder, "w", false, &[]);
+        let mut newer = record("new", false);
+        newer.change_to(JobState::Running, 90).expect("run");
+        newer.change_to(JobState::Failed, 99).expect("fail");
+        folder.save(&newer).expect("save");
+        assert_eq!(folder.remove_old(1).expect("remove"), 1);
+        let left: Vec<String> = folder
+            .records()
+            .expect("records")
+            .into_iter()
+            .map(|job| job.id)
+            .collect();
+        assert_eq!(left.len(), 2);
+        assert!(left.contains(&"new".to_owned()));
+        assert!(left.contains(&"w".to_owned()));
+    }
+
+    #[test]
+    fn a_half_written_record_does_not_stop_the_start() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        saved_in(&folder, "good", false, &[JobState::Running]);
+        let records = records_folder(project.path());
+        std::fs::write(records.join("cut.json"), "{\"id\":\"cut\",\"job\":\"mi").expect("cut");
+        std::fs::write(records.join("part.part"), "{").expect("part");
+        let recovered = folder.recover(50).expect("recover");
+        assert_eq!(recovered.len(), 1);
+        assert_eq!(state_of(&recovered, "good"), JobState::Interrupted);
+    }
+
+    #[test]
+    fn a_second_server_gets_ky2231() {
+        let project = tempfile::tempdir().expect("project");
+        let _first = open(&project);
+        let text = JobFolder::open(project.path(), &settings(1000))
+            .err()
+            .expect("taken")
+            .to_string();
+        assert!(text.contains("KY2231"), "{text}");
+    }
+
+    #[test]
+    fn the_folder_is_free_again_when_the_first_server_ends() {
+        let project = tempfile::tempdir().expect("project");
+        drop(open(&project));
+        assert!(JobFolder::open(project.path(), &settings(1000)).is_ok());
+    }
+
+    #[test]
+    fn a_save_leaves_no_part_file() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        folder.save(&record("a1", false)).expect("save");
+        folder.save(&record("a1", true)).expect("save again");
+        let names: Vec<String> = std::fs::read_dir(records_folder(project.path()))
+            .expect("list")
+            .map(|entry| {
+                entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        assert_eq!(names, vec!["a1.json".to_owned()]);
+    }
+}

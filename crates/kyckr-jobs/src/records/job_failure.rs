@@ -1,0 +1,51 @@
+use kyckr_files::KyckrCode;
+use std::io;
+use std::path::Path;
+use yckr_core::failure::{Failure, diagnostic};
+
+pub struct JobFailure;
+
+impl JobFailure {
+    pub const TAKEN: u16 = 2231;
+    pub const FOLDER: u16 = 2232;
+    pub const CHANGE: u16 = 2233;
+
+    #[must_use]
+    pub fn taken(folder: &Path) -> Failure {
+        Self::build(
+            Self::TAKEN,
+            format!(
+                "The job folder {} is used by another server.",
+                folder.display()
+            ),
+            "Give each server its own handlers.jobs.folder, or stop the other server.",
+        )
+    }
+
+    #[must_use]
+    pub fn folder(path: &Path, error: &io::Error) -> Failure {
+        Self::build(
+            Self::FOLDER,
+            format!("The job folder {} cannot be used: {error}.", path.display()),
+            "Check that the folder exists, is a folder and can be written.",
+        )
+    }
+
+    #[must_use]
+    pub fn change(id: &str, from: &str, to: &str) -> Failure {
+        Self::build(
+            Self::CHANGE,
+            format!("The job {id} cannot change from {from} to {to}."),
+            "Change a job only to a state that may follow its current state.",
+        )
+    }
+
+    fn build(code: u16, message: String, help: &str) -> Failure {
+        Failure::one(diagnostic(
+            KyckrCode::from_number(code),
+            message,
+            Some(help.to_owned()),
+            None,
+        ))
+    }
+}
