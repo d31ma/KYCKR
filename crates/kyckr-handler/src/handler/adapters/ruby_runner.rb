@@ -1240,6 +1240,20 @@ class YonSocket
   end
 end
 
+class YonParentWatch
+  POLL_SECONDS = 1
+
+  def self.start
+    parent = Process.ppid
+    Thread.new { watch(parent) }
+  end
+
+  def self.watch(parent)
+    sleep(POLL_SECONDS) while Process.ppid == parent
+    exit!(0)
+  end
+end
+
 class YonRunner
   @incoming = Thread::Queue.new
   @completed = Thread::Queue.new
@@ -1252,6 +1266,7 @@ class YonRunner
   def self.main(arguments)
     trap("INT", "SYSTEM_DEFAULT")
     trap("TERM", "SYSTEM_DEFAULT")
+    YonParentWatch.start
     started_at = YonClock.now
     environment = YonRelayProgram.environment(ENV.to_h)
     YonRunnerFrames.take_standard_input

@@ -29,6 +29,8 @@ mod handler_invoke_signals;
 #[cfg(windows)]
 mod handler_invoke_signals_windows;
 mod handler_log_lines;
+#[cfg(unix)]
+mod handler_orphans_scripts;
 mod handler_project;
 #[cfg(unix)]
 mod handler_served_log_lines;

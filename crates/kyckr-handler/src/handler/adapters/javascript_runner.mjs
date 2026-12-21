@@ -218,6 +218,19 @@ class MiddlewarePhases {
   ])
 }
 
+class ParentWatch {
+  static pollMilliseconds = 1000
+  static parent = process.ppid
+
+  static start() {
+    setInterval(ParentWatch.check, ParentWatch.pollMilliseconds).unref()
+  }
+
+  static check() {
+    if (process.ppid !== ParentWatch.parent) process.exit(0)
+  }
+}
+
 class RunnerState {
   static output = process.stdout
   static source = process.argv[2]
@@ -894,5 +907,6 @@ process.stdin.on('error', () => process.exit(74))
 process.stdin.on('end', () => {
   if (RunnerState.warm) process.exit(0)
 })
+ParentWatch.start()
 if (RunnerState.warm) WarmRequest.announceReady()
 process.stdin.resume()
