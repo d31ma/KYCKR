@@ -21,7 +21,9 @@ impl ListenerProject {
     const NOT_FOUND: &'static str = "HTTP/1.1 404";
     const PAGE_REQUEST: &'static str = "GET /page HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
     const OBJECT_REQUEST: &'static str = "GET /demo HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
-    const OTHER_HOST_REQUEST: &'static str = "GET /demo HTTP/1.1\r\nHost: objects.example.test\r\nConnection: close\r\n\r\n";
+    const LISTED_HOST_REQUEST: &'static str = "GET /demo HTTP/1.1\r\nHost: objects.example.test\r\nConnection: close\r\n\r\n";
+    const UNLISTED_HOST_REQUEST: &'static str = "GET /demo HTTP/1.1\r\nHost: other.example.test\r\nConnection: close\r\n\r\n";
+    const FORBIDDEN: &'static str = "HTTP/1.1 403";
 
     fn node_is_available() -> bool {
         let found = ProgramProbe::answers(Self::NODE, Self::VERSION_FLAG);
@@ -60,7 +62,7 @@ impl ListenerProject {
     }
 
     async fn on_group(port: u16, request: &str) -> String {
-        BackendServer::exchange_on(port, &BackendServer::with_secret(request)).await
+        BackendServer::exchange_on(port, request).await
     }
 }
 
@@ -113,11 +115,11 @@ async fn a_group_listener_answers_its_own_host_list() {
     let port = ListenerProject::free_port();
     let project = ListenerProject::create(&ListenerProject::group_application(port));
     let server = BackendServer::start(project.root.path(), kyckr::ServerKind::Development).await;
-    let group = ListenerProject::on_group(port, ListenerProject::OTHER_HOST_REQUEST).await;
-    let main = server.exchange(ListenerProject::OTHER_HOST_REQUEST).await;
+    let listed = ListenerProject::on_group(port, ListenerProject::LISTED_HOST_REQUEST).await;
+    let unlisted = ListenerProject::on_group(port, ListenerProject::UNLISTED_HOST_REQUEST).await;
     server.stop().await;
-    assert!(group.starts_with(ListenerProject::OK), "{group}");
-    assert!(main.contains("KY1366"), "{main}");
+    assert!(listed.starts_with(ListenerProject::OK), "{listed}");
+    assert!(unlisted.starts_with(ListenerProject::FORBIDDEN), "{unlisted}");
 }
 
 #[tokio::test]

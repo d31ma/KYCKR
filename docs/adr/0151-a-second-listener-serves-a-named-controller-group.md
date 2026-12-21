@@ -16,9 +16,11 @@ page path (`/about`, `/assets`) would clash.
 
 `yon.server` is a closed set checked by the shared YCKR crate
 (`yckr-source`, `application/shape.rs`): any new member there stops the
-start. The `Host` check (`KY1366`), the security headers, CORS
-(`server.origins`) and the identify step run in the backend router, one
-set per server.
+start. The public front door is the KWYCKR page server
+(`kwyckr/src/page_server/host_guard.rs`): it runs the `Host` check
+(`server.hosts`), CORS (`server.origins`) and the security headers, then
+forwards Yon calls to the private `kyckr` backend, which accepts only
+calls that carry the backend secret header (`BackendGuard`).
 
 Proof that it is missing: `crates/kyckr/tests/it/listener_groups.rs` runs
 the real server with a group config. On develop `f7fe8dc41` the group
@@ -72,12 +74,19 @@ client, in local use and behind a proxy.
    main port or on another listener's port stop the start, and the message
    names the member, such as `listeners.mirror.port`. No source marker is
    needed, so the shared YCKR annotation checks stay as they are.
-3. **Each listener has its own front door.** The `Host` check uses the
-   listener's `hosts`; CORS uses its `origins` (empty means no CORS, the
-   right default for an API used by non-browser clients). The security
-   headers, the body limit (`server.maxbody`), identify and middleware are
-   the same as the main listener. The Origin check of KY-ORIGIN1 reads the
-   listener's own `origins` when it lands.
+3. **A group listener is public and has its own front door in KYCKR.**
+   S3 clients cannot send the backend secret and need no page, so the
+   group listener does not go through the KWYCKR page server. `kyckr`
+   binds it itself, without the secret guard, and puts in front of it: a
+   `Host` check against the listener's `hosts` (localhost names and IP
+   addresses always pass; others get `403`), CORS from its `origins`
+   (empty means no CORS, the right default for non-browser clients), the
+   same security headers and body limit as the page server, then
+   identify and middleware as usual. The Origin check of KY-ORIGIN1 reads
+   the listener's own `origins` when it lands. This duplicates about 100
+   lines of the KWYCKR host guard; moving that guard into the shared
+   `yckr-serve` crate, so both products call one copy, is a YCKR change
+   for the hub to schedule (not needed for this ADR to work).
 4. **Shared state stays shared.** Jobs, topics, workers, the handler
    supervisor and file roots are one set for the whole server. Only the
    route table and the front door differ.
