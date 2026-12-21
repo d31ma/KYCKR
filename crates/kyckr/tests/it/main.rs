@@ -48,6 +48,7 @@ mod mounted_file_roots;
 mod needs_fsharp;
 #[cfg(unix)]
 mod opened_project_execution;
+mod origin_check;
 mod outgoing_loopback;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 mod outgoing_raw_sockets;
