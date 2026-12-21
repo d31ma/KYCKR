@@ -70,6 +70,10 @@ impl GoStreamResume {
     }
 
     async fn connect(port: u16, last_event_id: Option<&str>) -> Connection {
+        Self::connect_to(port, "/feed", last_event_id).await
+    }
+
+    async fn connect_to(port: u16, path: &str, last_event_id: Option<&str>) -> Connection {
         let mut stream = TcpStream::connect(("127.0.0.1", port))
             .await
             .expect("connect");
@@ -77,7 +81,7 @@ impl GoStreamResume {
             .map(|id| format!("Last-Event-ID: {id}\r\n"))
             .unwrap_or_default();
         let request = format!(
-            "GET /feed HTTP/1.1\r\nHost: 127.0.0.1\r\nAccept: text/event-stream\r\n{resume}Connection: close\r\n\r\n"
+            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nAccept: text/event-stream\r\n{resume}Connection: close\r\n\r\n"
         );
         stream
             .write_all(BackendServer::with_secret(&request).as_bytes())
@@ -153,6 +157,48 @@ async fn a_go_stream_cut_at_the_deadline_resumes_after_the_last_event_id() {
     assert!(
         connections.len() > 1,
         "the deadline cut the first connection"
+    );
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn a_go_stream_resumes_from_the_query_value_and_the_header_wins_over_it() {
+    if !GoStreamResume::go_available() {
+        eprintln!("skipping: go is unavailable");
+        return;
+    }
+    let root = GoStreamResume::project();
+    let (port, stop) = GoStreamResume::serve(root.path()).await;
+    let from_query = GoStreamResume::connect_to(port, "/feed?lastEventId=10", None).await;
+    assert_eq!(from_query.ids(), ["11", "12"], "{}", from_query.text);
+    assert_eq!(from_query.numbers(), [11, 12], "{}", from_query.text);
+    assert!(from_query.finished(), "{}", from_query.text);
+    let header_wins = GoStreamResume::connect_to(port, "/feed?lastEventId=3", Some("10")).await;
+    assert_eq!(header_wins.ids(), ["11", "12"], "{}", header_wins.text);
+    assert_eq!(header_wins.numbers(), [11, 12], "{}", header_wins.text);
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn a_go_stream_refuses_a_bad_last_event_id() {
+    if !GoStreamResume::go_available() {
+        eprintln!("skipping: go is unavailable");
+        return;
+    }
+    let root = GoStreamResume::project();
+    let (port, stop) = GoStreamResume::serve(root.path()).await;
+    let bad_query = GoStreamResume::connect_to(port, "/feed?lastEventId=abc", None).await;
+    assert!(
+        bad_query.text.starts_with("HTTP/1.1 400"),
+        "{}",
+        bad_query.text
+    );
+    assert!(!bad_query.text.contains("abc"), "{}", bad_query.text);
+    let bad_header = GoStreamResume::connect_to(port, "/feed", Some("-1")).await;
+    assert!(
+        bad_header.text.starts_with("HTTP/1.1 400"),
+        "{}",
+        bad_header.text
     );
     let _stopped = stop.send(());
 }
