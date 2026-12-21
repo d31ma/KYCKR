@@ -80,13 +80,19 @@ continues after the last event it received.
    second before it reconnects.
 2. **Every data event has `id: <n>`.** `n` is a whole number that counts
    up by 1 for each data event of the connection. It starts at 1. When the
-   request carries a valid `Last-Event-ID` header, it starts at that
-   number plus 1. A valid value has only the digits 0 to 9, fits a 64-bit
-   unsigned number, and is not the largest such number. Any other value
-   (empty, negative, a sign, spaces, letters, too large) counts as no
-   header. The handler cannot set or change `n`.
+   request carries a last event id, it starts at that number plus 1. The
+   id comes from the `Last-Event-ID` header, or from the query value
+   `lastEventId` when there is no header, because a new `EventSource`
+   cannot set headers. When both are present, the header wins. A valid
+   value has 1 to 20 of the digits 0 to 9 and fits a 64-bit unsigned
+   number. Any other value (empty, negative, a sign, spaces, letters, too
+   large), in the header or the query, gets `400` before the handler runs.
+   The server never writes the value to a log. The handler cannot set or
+   change `n`.
 3. **The handler reads `Last-Event-ID`.** It is an ordinary request header
-   (Go: `request.Header.Get("Last-Event-ID")`). The handler continues
+   (Go: `request.Header.Get("Last-Event-ID")`). The server puts the chosen
+   value there, also when it came from the query, so the handler has one
+   place to read. The handler continues
    after that event number: its first event is event number
    `Last-Event-ID + 1`. The header is caller input, so the handler checks
    it like any other input.
@@ -130,9 +136,12 @@ numbers show that the reconnects cost too much.
   from `Last-Event-ID + 1`. The page then receives events again that it
   already has. Examples and docs show the resume pattern.
 - **The browser must let `EventSource` reconnect.** Only the browser's
-  own reconnect sends `Last-Event-ID`; a new `EventSource` object sends
-  no header. The KWYCKR bus must change for this (its own work, in its
-  own repository).
+  own reconnect sends `Last-Event-ID`. A client that opens a new
+  `EventSource` itself (after a backoff, a silence timer or coming back
+  online) keeps the last id and passes it as `?lastEventId=`. The KWYCKR
+  bus must change for this (its own work, in its own repository).
+- **An id is not a secret.** It can appear in URLs, browser history and
+  proxy logs. It is only a number and must never carry private data.
 - **A clean close is not a failure.** Logs and metrics count `KY2110` and
   `KY2121` closes as normal ends of a connection, not as errors.
 - **More stream requests.** Each open page makes one stream request per
