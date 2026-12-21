@@ -4,9 +4,9 @@ Most server methods return a model, and KYCKR writes it as JSON. A method can
 also send any other text, with its own status and its own headers. Use this for
 XML, HTML, CSV or plain text.
 
-File answers are not available yet. This page describes text answers. Until
-file answers exist, the whole answer goes through the handler as one message,
-so the size limits below apply.
+A text answer goes through the handler as one message, so the size limits
+below apply. To send a large file or binary data, use a file answer (see
+"File answers" below).
 
 ## How to send text
 
@@ -220,6 +220,421 @@ putFile(@FromPath name, @FromBodyFile file) { return { stored: file } }
   `handlers.bodyfile.public` is not `true`, or when `handlers.isolation.mode`
   is `firecracker` (the handler cannot read the host's files).
 - After a crash, the next start removes the old run folders.
+
+## Example: receive a file, move it, send it back
+
+Each language below has the same controller. `postFile` receives the request
+body as a file, moves it to the path in the `x-target` header, and answers
+`"moved"`. `getFile` sends a file from the `media` folder; a `Range` header
+gives 206 with only those bytes. The settings are:
+
+```json
+{ "handlers": {
+  "bodyfile": { "folder": "/srv/uploads", "public": true },
+  "files": { "media": { "folder": "/srv/media" } }
+} }
+```
+
+Put the uploads folder and the target on the same disk, so the move is a
+rename. In a real application, never take the target path from the client:
+build it from a checked name inside your own folder. The test
+`crates/kyckr/tests/it/file_languages.rs` runs this controller in every
+language with bytes that are not UTF-8.
+
+Java:
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+@RequestRoute("/files")
+@Public
+class FilesController {
+    @PostRoute("/{name}")
+    String postFile(@FromPath String name, @FromBodyFile String file, @FromHeader("x-target") String target) throws java.io.IOException {
+        Files.move(Path.of(file), Path.of(target), StandardCopyOption.REPLACE_EXISTING);
+        return "moved";
+    }
+
+    @GetRoute("/{name}")
+    @FileAnswer("media")
+    String getFile(@FromPath String name) {
+        return name;
+    }
+}
+```
+
+Groovy:
+
+```groovy
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+
+@RequestRoute('/files')
+@Public
+class FilesController {
+    @PostRoute("/{name}")
+    String postFile(@FromPath String name, @FromBodyFile String file, @FromHeader('x-target') String target) {
+        Files.move(Path.of(file), Path.of(target), StandardCopyOption.REPLACE_EXISTING)
+        return 'moved'
+    }
+
+    @GetRoute("/{name}")
+    @FileAnswer('media')
+    String getFile(@FromPath String name) {
+        return name
+    }
+}
+```
+
+C++:
+
+```cpp
+#pragma once
+#include <filesystem>
+#include <string>
+
+class [[RequestRoute("/files")]] [[Public]] FilesController {
+public:
+    [[PostRoute("/{name}")]]
+    std::string postFile([[FromPath]] std::string name, [[FromBodyFile]] std::string file, [[FromHeader("x-target")]] std::string target) {
+        std::filesystem::rename(file, target);
+        return "moved";
+    }
+
+    [[GetRoute("/{name}")]]
+    [[FileAnswer("media")]]
+    std::string getFile([[FromPath]] std::string name) {
+        return name;
+    }
+};
+```
+
+C#:
+
+```csharp
+using System.IO;
+
+[RequestRoute("/files")]
+[Public]
+class FilesController {
+    [PostRoute("/{name}")]
+    public string PostFile([FromPath] string name, [FromBodyFile] string file, [FromHeader("x-target")] string target) {
+        File.Move(file, target, true);
+        return "moved";
+    }
+
+    [GetRoute("/{name}")]
+    [FileAnswer("media")]
+    public string GetFile([FromPath] string name) {
+        return name;
+    }
+}
+```
+
+F#:
+
+```fsharp
+open System.IO
+
+[<RequestRoute("/files")>]
+[<Public>]
+type FilesController() =
+    [<PostRoute("/{name}")>]
+    member this.PostFile([<FromPath>] name: string, [<FromBodyFile>] file: string, [<FromHeader("x-target")>] target: string) : string =
+        File.Move(file, target, true)
+        "moved"
+
+    [<GetRoute("/{name}")>]
+    [<FileAnswer("media")>]
+    member this.GetFile([<FromPath>] name: string) : string =
+        name
+```
+
+JavaScript:
+
+```js
+@RequestRoute("/files")
+@Public
+export class FilesController {
+  static #FILE_SYSTEM = process.getBuiltinModule('node:fs')
+
+  /**
+   * @param {string} name
+   * @param {string} file
+   * @param {string} target
+   * @returns {string}
+   */
+  @PostRoute("/{name}")
+  postFile(@FromPath name, @FromBodyFile file, @FromHeader("x-target") target) {
+    FilesController.#FILE_SYSTEM.renameSync(file, target)
+    return 'moved'
+  }
+
+  /**
+   * @param {string} name
+   * @returns {string}
+   */
+  @GetRoute("/{name}")
+  @FileAnswer("media")
+  getFile(@FromPath name) {
+    return name
+  }
+}
+```
+
+TypeScript:
+
+```ts
+import { renameSync } from 'node:fs'
+
+@RequestRoute("/files")
+@Public
+export class FilesController {
+  @PostRoute("/{name}")
+  postFile(@FromPath name: string, @FromBodyFile file: string, @FromHeader("x-target") target: string): string {
+    renameSync(file, target)
+    return 'moved'
+  }
+
+  @GetRoute("/{name}")
+  @FileAnswer("media")
+  getFile(@FromPath name: string): string {
+    return name
+  }
+}
+```
+
+Kotlin:
+
+```kotlin
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+
+@RequestRoute("/files")
+@Public
+class FilesController {
+    @PostRoute("/{name}")
+    fun postFile(@FromPath name: String, @FromBodyFile file: String, @FromHeader("x-target") target: String): String {
+        Files.move(Path.of(file), Path.of(target), StandardCopyOption.REPLACE_EXISTING)
+        return "moved"
+    }
+
+    @GetRoute("/{name}")
+    @FileAnswer("media")
+    fun getFile(@FromPath name: String): String {
+        return name
+    }
+}
+```
+
+Dart:
+
+```dart
+import 'dart:io';
+
+@RequestRoute("/files")
+@Public
+class FilesController {
+  @PostRoute("/{name}")
+  String postFile(@FromPath String name, @FromBodyFile String file, @FromHeader("x-target") String target) {
+    File(file).renameSync(target);
+    return 'moved';
+  }
+
+  @GetRoute("/{name}")
+  @FileAnswer("media")
+  String getFile(@FromPath String name) {
+    return name;
+  }
+}
+```
+
+PHP:
+
+```php
+<?php
+#[RequestRoute("/files")]
+#[Public]
+class FilesController {
+    #[PostRoute("/{name}")]
+    public function postFile(#[FromPath] string $name, #[FromBodyFile] string $file, #[FromHeader("x-target")] string $target): string {
+        rename($file, $target);
+        return 'moved';
+    }
+
+    #[GetRoute("/{name}")]
+    #[FileAnswer("media")]
+    public function getFile(#[FromPath] string $name): string {
+        return $name;
+    }
+}
+```
+
+Ruby:
+
+```ruby
+#[RequestRoute("/files")]
+#[Public]
+class FilesController
+  # @param name [String]
+  # @param file [String]
+  # @param target [String]
+  # @return [String]
+  #[PostRoute("/{name}")]
+  def post_file(
+    #[FromPath]
+    name,
+    #[FromBodyFile]
+    file,
+    #[FromHeader("x-target")]
+    target
+  )
+    File.rename(file, target)
+    "moved"
+  end
+
+  # @param name [String]
+  # @return [String]
+  #[GetRoute("/{name}")]
+  #[FileAnswer("media")]
+  def get_file(
+    #[FromPath]
+    name
+  )
+    name
+  end
+end
+```
+
+Python:
+
+```python
+import os
+from typing import Annotated
+
+
+@request_route("/files")
+@public
+class FilesController:
+    @post_route("/{name}")
+    def post_file(self, name: Annotated[str, from_path], file: Annotated[str, from_body_file], target: Annotated[str, from_header("x-target")]) -> str:
+        os.replace(file, target)
+        return "moved"
+
+    @get_route("/{name}")
+    @file_answer("media")
+    def get_file(self, name: Annotated[str, from_path]) -> str:
+        return name
+```
+
+Go:
+
+```go
+import (
+	"os"
+)
+
+// @RequestRoute("/files")
+// @Public
+type FilesController struct {
+}
+
+// @PostRoute("/{name}")
+func (controller *FilesController) PostFile(
+// @FromPath
+ name string,
+// @FromBodyFile
+ file string,
+// @FromHeader("x-target")
+ target string) string {
+	return controller.answer(os.Rename(file, target))
+}
+
+func (controller *FilesController) answer(failure error) string {
+	if failure != nil {
+		return "not moved"
+	}
+	return "moved"
+}
+
+// @GetRoute("/{name}")
+// @FileAnswer("media")
+func (controller *FilesController) GetFile(
+// @FromPath
+ name string) string {
+	return name
+}
+```
+
+Rust:
+
+```rust
+#[RequestRoute("/files")]
+#[Public]
+struct FilesController {}
+impl FilesController {
+    fn new() -> Self { Self {} }
+
+    #[PostRoute("/{name}")]
+    fn post_file(&self, #[FromPath] name: String, #[FromBodyFile] file: String, #[FromHeader("x-target")] target: String) -> String {
+        Self::answer(std::fs::rename(&file, &target))
+    }
+
+    fn answer(result: std::io::Result<()>) -> String {
+        match result {
+            Ok(()) => String::from("moved"),
+            Err(_) => String::from("not moved"),
+        }
+    }
+
+    #[GetRoute("/{name}")]
+    #[FileAnswer("media")]
+    fn get_file(&self, #[FromPath] name: String) -> String {
+        name
+    }
+}
+```
+
+Lua:
+
+```lua
+-- @RequestRoute("/files")
+-- @Public
+---@class FilesController
+FilesController = {}
+
+---@param name string
+---@param file string
+---@param target string
+---@return string
+-- @PostRoute("/{name}")
+function FilesController:post_file(
+  -- @FromPath
+  name,
+  -- @FromBodyFile
+  file,
+  -- @FromHeader("x-target")
+  target
+)
+  assert(os.rename(file, target))
+  return "moved"
+end
+
+---@param name string
+---@return string
+-- @GetRoute("/{name}")
+-- @FileAnswer("media")
+function FilesController:get_file(
+  -- @FromPath
+  name
+)
+  return name
+end
+```
 
 ## Limits
 
