@@ -31,7 +31,7 @@ impl RouteArguments {
         models: &ModelTable,
     ) -> Result<Value, Rejection> {
         match parameter.source {
-            ParameterSource::Request => Ok(Value::Null),
+            ParameterSource::Request | ParameterSource::BodyFile => Ok(Value::Null),
             ParameterSource::Body => Self::body(request.body, &parameter.shape, models),
             ParameterSource::Query => Self::query(
                 parameter,
@@ -57,7 +57,7 @@ impl RouteArguments {
             ParameterSource::Header => "header",
             ParameterSource::Cookie => "cookie",
             ParameterSource::Identity => "identity",
-            ParameterSource::Body | ParameterSource::Request => "body",
+            ParameterSource::Body | ParameterSource::BodyFile | ParameterSource::Request => "body",
         }
     }
 

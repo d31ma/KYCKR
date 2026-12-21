@@ -46,6 +46,10 @@ mod topic_replay;
 mod topic_state;
 mod topic_stream;
 mod topic_tailer;
+mod unconnected_markers;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod unconnected_markers_tests;
 mod worker_runner;
 
 pub use backend_binding::BackendBinding;
@@ -260,6 +264,9 @@ impl DevServer {
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let routes = DispatchRoute::discover(&prepared);
+        unconnected_markers::UnconnectedMarkers::check(
+            routes.iter().map(|route| route.mapping.as_ref()),
+        )?;
         let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
         let (listener, address) =
             ServerListener::bind(Self::LOOPBACK.into(), port, Self::SERVER_NAME).await?;
