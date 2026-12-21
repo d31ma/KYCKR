@@ -28,6 +28,7 @@ export class Handler {
 }
 ";
 
+    #[cfg(unix)]
     const STUBBORN_JAVASCRIPT: &'static str = r"
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'

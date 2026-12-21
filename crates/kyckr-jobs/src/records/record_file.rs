@@ -61,7 +61,7 @@ impl RecordFile {
     }
 
     #[cfg(not(unix))]
-    fn sync_folder(_folder: &Path) -> std::io::Result<()> {
-        Ok(())
+    fn sync_folder(folder: &Path) -> std::io::Result<()> {
+        fs::metadata(folder).map(|_| ())
     }
 }
