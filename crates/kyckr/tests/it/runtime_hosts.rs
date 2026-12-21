@@ -38,7 +38,7 @@ impl RuntimeProject {
         ),
         (
             "server/controllers/ProbeController.js",
-            "@RequestRoute('/probe')\n@Public\nexport class ProbeController {\n  @GetRoute\n  async get(@FromQuery('target') target) {\n    try {\n      const answer = await fetch(target, { signal: AbortSignal.timeout(3000) })\n      return `${answer.status} ${await answer.text()}`\n    } catch (error) {\n      return `failed ${error} ${error.cause}`\n    }\n  }\n}\n",
+            "@RequestRoute('/probe')\n@Public\nexport class ProbeController {\n  @GetRoute\n  async get(@FromQuery('target') target) {\n    try {\n      const answer = await fetch(target, { signal: AbortSignal.timeout(3000) })\n      return `${answer.status} ${await answer.text()}`\n    } catch (error) {\n      return `failed ${this.#causes(error)}`\n    }\n  }\n\n  #causes(error) {\n    const parts = []\n    for (let reason = error; reason; reason = reason.cause) {\n      parts.push(String(reason))\n    }\n    return parts.join(' <- ')\n  }\n}\n",
         ),
     ];
 
