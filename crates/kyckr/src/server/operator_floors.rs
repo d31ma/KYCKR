@@ -5,6 +5,7 @@ use crate::handler::{EgressEnforcement, HandlerSupervisorOptions};
 pub struct OperatorFloors {
     pub isolation: String,
     pub egress: String,
+    pub runtime_hosts: Vec<String>,
 }
 
 impl Default for OperatorFloors {
@@ -12,6 +13,7 @@ impl Default for OperatorFloors {
         Self {
             isolation: String::from(Self::ISOLATION),
             egress: String::from(Self::EGRESS),
+            runtime_hosts: Vec::new(),
         }
     }
 }

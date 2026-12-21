@@ -9,4 +9,5 @@ pub struct ServeOptions {
     pub profiles: Vec<String>,
     pub isolation_floor: String,
     pub egress_floor: String,
+    pub runtime_hosts: Vec<String>,
 }

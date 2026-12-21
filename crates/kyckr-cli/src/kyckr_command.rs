@@ -93,5 +93,11 @@ pub enum KyckrCommand {
             value_parser = ["os", "proxy"]
         )]
         egress_floor: String,
+        #[arg(
+            help = "An outgoing.runtime group whose hosts a marked route may change at run time; repeat for more groups. A project that declares a group not named here does not start",
+            long,
+            value_name = "GROUP"
+        )]
+        allow_runtime_hosts: Vec<String>,
     },
 }

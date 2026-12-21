@@ -115,6 +115,7 @@ impl ServeCommand {
             floors: OperatorFloors {
                 isolation: options.isolation_floor.clone(),
                 egress: options.egress_floor.clone(),
+                runtime_hosts: options.runtime_hosts.clone(),
             },
         };
         DevServer::bind_backend_for(&project, binding).await

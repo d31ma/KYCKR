@@ -1,0 +1,181 @@
+use crate::handler::{RuntimeHostGroup, RuntimeHosts};
+use crate::{Failure, KyckrCode};
+use serde_json::{Map, Value};
+use std::path::{Component, Path, PathBuf};
+use yckr_core::failure::diagnostic;
+
+pub(in crate::server) struct OutgoingHostsRoute;
+
+impl OutgoingHostsRoute {
+    const CODE: u16 = 2220;
+    const RUNTIME_POINTER: &'static str = "/yon/outgoing/runtime";
+    const PORTS: &'static str = "ports";
+    const MOST: &'static str = "most";
+    const NETWORKS: &'static str = "networks";
+    const FILE: &'static str = "file";
+    const KNOWN: [&'static str; 4] = [Self::PORTS, Self::MOST, Self::NETWORKS, Self::FILE];
+    const DEFAULT_PORT: u16 = 443;
+    const DEFAULT_MOST: usize = 32;
+    const FOLDER: &'static str = "data/outgoing";
+    const EXTENSION: &'static str = "json";
+    const RUNTIME_NAME: &'static str = "runtime";
+    const NOT_OBJECT: &'static str = "outgoing.runtime must be an object of named groups";
+    const NOT_ALLOWED: &'static str = "the operator did not allow it; start the server with --allow-runtime-hosts and the group name";
+    const WRONG: &'static str = "a setting has the wrong type or is unknown";
+    const HINT: &'static str = "A group takes ports, most, networks and file (a relative path inside the project). The operator must also name the group with --allow-runtime-hosts.";
+
+    pub(in crate::server) fn check(
+        handler_json: Option<&str>,
+        allowed: &[String],
+        root: &Path,
+    ) -> Result<(), Failure> {
+        let groups = Self::groups(handler_json)?;
+        groups
+            .iter()
+            .try_for_each(|(name, value)| Self::check_group(name, value, allowed, root))
+    }
+
+    fn groups(handler_json: Option<&str>) -> Result<Map<String, Value>, Failure> {
+        let runtime = Self::document(handler_json)
+            .pointer(Self::RUNTIME_POINTER)
+            .cloned()
+            .unwrap_or_else(|| Value::Object(Map::new()));
+        runtime
+            .as_object()
+            .cloned()
+            .ok_or_else(|| Self::failure(Self::RUNTIME_NAME, Self::NOT_OBJECT))
+    }
+
+    fn document(handler_json: Option<&str>) -> Value {
+        handler_json
+            .and_then(|text| serde_json::from_str::<Value>(text).ok())
+            .unwrap_or(Value::Null)
+    }
+
+    fn check_group(
+        name: &str,
+        value: &Value,
+        allowed: &[String],
+        root: &Path,
+    ) -> Result<(), Failure> {
+        Self::allowed_by_operator(name, allowed)?;
+        let group = Self::group(name, value, root)?;
+        RuntimeHosts::open(group).map(drop)
+    }
+
+    fn allowed_by_operator(name: &str, allowed: &[String]) -> Result<(), Failure> {
+        let named = allowed.iter().any(|group| group == name);
+        named
+            .then_some(())
+            .ok_or_else(|| Self::failure(name, Self::NOT_ALLOWED))
+    }
+
+    fn group(name: &str, value: &Value, root: &Path) -> Result<RuntimeHostGroup, Failure> {
+        let fields = Self::fields(name, value)?;
+        let ports = Self::ports(name, fields.get(Self::PORTS))?;
+        let most = Self::most(name, fields.get(Self::MOST))?;
+        let networks = Self::networks(name, fields.get(Self::NETWORKS))?;
+        let file = Self::file(name, fields.get(Self::FILE), root)?;
+        let network_names = networks.iter().map(String::as_str).collect::<Vec<_>>();
+        RuntimeHostGroup::new(name, &ports, most, &network_names, file)
+    }
+
+    fn fields<'a>(name: &str, value: &'a Value) -> Result<&'a Map<String, Value>, Failure> {
+        value
+            .as_object()
+            .filter(|fields| Self::only_known(fields))
+            .ok_or_else(|| Self::wrong(name))
+    }
+
+    fn only_known(fields: &Map<String, Value>) -> bool {
+        fields.keys().all(|key| Self::KNOWN.contains(&key.as_str()))
+    }
+
+    fn ports(name: &str, value: Option<&Value>) -> Result<Vec<u16>, Failure> {
+        value.map_or_else(
+            || Ok(vec![Self::DEFAULT_PORT]),
+            |value| Self::list(name, value, Self::port),
+        )
+    }
+
+    fn list<T>(
+        name: &str,
+        value: &Value,
+        read: fn(&Value) -> Option<T>,
+    ) -> Result<Vec<T>, Failure> {
+        let entries = value.as_array().ok_or_else(|| Self::wrong(name))?;
+        entries
+            .iter()
+            .map(|entry| read(entry).ok_or_else(|| Self::wrong(name)))
+            .collect()
+    }
+
+    fn port(value: &Value) -> Option<u16> {
+        value.as_u64().and_then(|port| u16::try_from(port).ok())
+    }
+
+    fn text(value: &Value) -> Option<String> {
+        value.as_str().map(str::to_owned)
+    }
+
+    fn most(name: &str, value: Option<&Value>) -> Result<usize, Failure> {
+        value.map_or(Ok(Self::DEFAULT_MOST), |value| Self::count(name, value))
+    }
+
+    fn count(name: &str, value: &Value) -> Result<usize, Failure> {
+        value
+            .as_u64()
+            .and_then(|most| usize::try_from(most).ok())
+            .ok_or_else(|| Self::wrong(name))
+    }
+
+    fn networks(name: &str, value: Option<&Value>) -> Result<Vec<String>, Failure> {
+        value.map_or_else(
+            || Ok(Vec::new()),
+            |value| Self::list(name, value, Self::text),
+        )
+    }
+
+    fn file(name: &str, value: Option<&Value>, root: &Path) -> Result<PathBuf, Failure> {
+        value.map_or_else(
+            || Ok(Self::default_file(name, root)),
+            |value| Self::named_file(name, value, root),
+        )
+    }
+
+    fn default_file(name: &str, root: &Path) -> PathBuf {
+        root.join(Self::FOLDER)
+            .join(name)
+            .with_extension(Self::EXTENSION)
+    }
+
+    fn named_file(name: &str, value: &Value, root: &Path) -> Result<PathBuf, Failure> {
+        value
+            .as_str()
+            .map(Path::new)
+            .filter(|path| Self::inside_project(path))
+            .map(|path| root.join(path))
+            .ok_or_else(|| Self::wrong(name))
+    }
+
+    fn inside_project(path: &Path) -> bool {
+        path.components().all(Self::is_normal)
+    }
+
+    fn is_normal(component: Component<'_>) -> bool {
+        matches!(component, Component::Normal(_))
+    }
+
+    fn wrong(name: &str) -> Failure {
+        Self::failure(name, Self::WRONG)
+    }
+
+    fn failure(name: &str, reason: &str) -> Failure {
+        Failure::one(diagnostic(
+            KyckrCode::from_number(Self::CODE),
+            format!("The outgoing.runtime group {name:?} cannot start: {reason}."),
+            Some(String::from(Self::HINT)),
+            None,
+        ))
+    }
+}

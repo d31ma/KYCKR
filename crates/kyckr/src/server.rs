@@ -36,6 +36,10 @@ mod route_invocation;
 mod server_kind;
 use yckr_serve::server_listener;
 use yckr_serve::server_response;
+mod outgoing_hosts_route;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod outgoing_hosts_route_tests;
 mod server_runtime;
 mod shared_path_mark;
 mod socket_dispatch;
@@ -181,6 +185,11 @@ impl DevServer {
         application: crate::ApplicationConfig,
         floors: &OperatorFloors,
     ) -> Result<Arc<HandlerSupervisor>, Failure> {
+        outgoing_hosts_route::OutgoingHostsRoute::check(
+            application.handler_json(),
+            &floors.runtime_hosts,
+            project.root(),
+        )?;
         let private = application.private_hosts().clone();
         let policy = crate::HandlerSupervisorOptions::from_application(application)?;
         floors.check(&policy)?;
