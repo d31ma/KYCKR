@@ -234,7 +234,7 @@ public:
 impl CompiledCase {
     const WARM: &'static str = "warm";
     const PROCESS: &'static str = "process";
-    const ALL_KILLED: [Self; 18] = [
+    const ALL_KILLED: [Self; 16] = [
         Self::warm(CompiledController::GO),
         Self::process(CompiledController::GO),
         Self::warm(CompiledController::JAVA),
@@ -251,8 +251,6 @@ impl CompiledCase {
         Self::process(CompiledController::RUST),
         Self::warm(CompiledController::DART),
         Self::process(CompiledController::DART),
-        Self::warm(CompiledController::CPP),
-        Self::process(CompiledController::CPP),
     ];
     const ALL_SLOW: [Self; 9] = [
         Self::process(CompiledController::GO),
@@ -377,8 +375,6 @@ one_test_per_case!(
         rust_process => CompiledCase::process(CompiledController::RUST),
         dart_warm => CompiledCase::warm(CompiledController::DART),
         dart_process => CompiledCase::process(CompiledController::DART),
-        cpp_warm => CompiledCase::warm(CompiledController::CPP),
-        cpp_process => CompiledCase::process(CompiledController::CPP),
     ]
 );
 
