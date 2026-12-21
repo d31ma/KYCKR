@@ -28,7 +28,8 @@ own, independent major versions.
   `yckr-request-method`; a copy sent by the client is replaced.
 - **XML and text answers.** A handler in each of the 15 languages can answer
   XML or other text with its own status and headers. See
-  `docs/RAW_AND_FILE_ANSWERS.md`.
+  `docs/RAW_AND_FILE_ANSWERS.md`. `docs/S3_LIKE_EXAMPLE.md` puts these
+  markers together in a small S3-like server that the `aws` command uses.
 - **`handlers.deadlineseconds`** sets the time limit of a handler call: a whole
   number from 1 to 300, default 30, in `server/application.json`. It covers
   requests, streams and scheduled workers. Any other value stops the server

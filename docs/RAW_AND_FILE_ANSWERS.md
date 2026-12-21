@@ -33,6 +33,8 @@ at the end. Each of the 15 languages has a test for this in
 
 ## Example: an S3 error answer
 
+A whole S3-like server is in [S3_LIKE_EXAMPLE.md](S3_LIKE_EXAMPLE.md).
+
 An S3 client expects an XML body when an object does not exist.
 
 JavaScript:
