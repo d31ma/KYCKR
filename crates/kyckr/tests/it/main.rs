@@ -23,7 +23,6 @@ mod early_answer;
 mod error_shapes;
 mod events_fsharp;
 mod file_answers;
-mod mounted_file_roots;
 mod file_languages;
 mod forwarded_headers;
 mod gateway_classes;
@@ -45,6 +44,7 @@ mod lua_yon_markers_tests;
 mod managed_resources;
 mod migrated_projects;
 mod models_yon;
+mod mounted_file_roots;
 mod needs_fsharp;
 #[cfg(unix)]
 mod opened_project_execution;
