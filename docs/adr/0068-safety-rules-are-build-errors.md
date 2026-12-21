@@ -245,3 +245,9 @@ refused in the app and that the host receives no request
   Android 15 emulator with System WebView 124): a fetch to a loopback host
   that `adb reverse` would have reached raised a `connect-src` violation,
   and the host saw no request.
+
+## Amendment (2026-12-21): hosts that a running server may change
+
+A declared and operator-allowed `outgoing.runtime` group adds hosts at run
+time, changed only by a `@ChangesOutgoingHosts` route with a role. See
+[ADR 0149](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).

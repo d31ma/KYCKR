@@ -296,3 +296,9 @@ operator's `--egress-floor proxy`. Windows cannot confine handlers, so
 production on Windows needs both. A development server and `kyckr test` use
 the default floor `os`; `kyckr test` does not guard egress. The floor is a
 flag, not an environment variable. The text above is kept as it was decided.
+
+## Amendment (2026-12-21): hosts that a running server may change
+
+A declared and operator-allowed `outgoing.runtime` group adds hosts at run
+time, changed only by a `@ChangesOutgoingHosts` route with a role. See
+[ADR 0149](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).
