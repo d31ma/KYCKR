@@ -1,4 +1,6 @@
-use super::{EgressProxy, EgressResolver, EgressRules, RuntimeHostGroup, RuntimeHosts};
+use super::{
+    EgressProxy, EgressResolver, EgressRules, RuntimeHostEntry, RuntimeHostGroup, RuntimeHosts,
+};
 use std::net::{IpAddr, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -27,8 +29,16 @@ fn opened(file: &Path, ports: &[u16], networks: &[&str]) -> RuntimeHosts {
     RuntimeHosts::open(group(file, ports, networks)).expect("runtime hosts")
 }
 
-fn entry(host: &str, port: u16) -> (String, u16) {
-    (host.to_owned(), port)
+fn entry(host: &str, port: u16) -> RuntimeHostEntry {
+    RuntimeHostEntry::new(host, port)
+}
+
+fn marked(host: &str, port: u16) -> RuntimeHostEntry {
+    RuntimeHostEntry::local(host, port)
+}
+
+fn local_group(file: &Path, ports: &[u16]) -> RuntimeHosts {
+    RuntimeHosts::open(group(file, ports, &[]).with_local_entries()).expect("runtime hosts")
 }
 
 fn rules(runtime: &Arc<RuntimeHosts>, answers: &[IpAddr]) -> EgressRules {
@@ -423,4 +433,133 @@ fn runtime_hosts_do_not_mix_two_changes_made_at_once() {
     assert_eq!(runtime.allows("d.partner.example", 443), !memory_first);
     assert_eq!(reopened.allows("a.partner.example", 443), memory_first);
     assert_eq!(reopened.allows("c.partner.example", 443), !memory_first);
+}
+
+#[tokio::test]
+async fn runtime_hosts_reach_a_marked_loopback_entry_when_the_group_allows_it() {
+    let port = answering_service(address("127.0.0.1")).await;
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = Arc::new(local_group(&list_file(&folder), &[port]));
+    runtime
+        .replace(CALLER, &[marked("127.0.0.1", port)])
+        .expect("added");
+
+    let reply = answer_through(rules(&runtime, &[]), "127.0.0.1", port).await;
+
+    assert!(reply.ends_with("reached"), "{reply}");
+}
+
+#[test]
+fn runtime_hosts_refuse_a_marked_entry_when_the_group_does_not_allow_it() {
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = opened(&list_file(&folder), &[9000], &[]);
+
+    let refused = runtime.replace(CALLER, &[marked("127.0.0.1", 9000)]);
+
+    assert!(refused.is_err_and(|failure| refused_code(&failure, "KY2221")));
+    assert!(!runtime.allows("127.0.0.1", 9000));
+}
+
+#[test]
+fn runtime_hosts_refuse_an_unmarked_loopback_entry_in_a_group_that_allows_marks() {
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = local_group(&list_file(&folder), &[9000]);
+
+    let refused = runtime.replace(CALLER, &[entry("127.0.0.1", 9000)]);
+
+    assert!(refused.is_err_and(|failure| refused_code(&failure, "KY2221")));
+}
+
+#[test]
+fn runtime_hosts_refuse_a_metadata_address_even_when_it_is_marked() {
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = local_group(&list_file(&folder), &[80]);
+    for host in [
+        "169.254.169.254",
+        "::ffff:169.254.169.254",
+        "fd00:ec2::254",
+        "100.100.100.200",
+        "0.0.0.0",
+        "::",
+    ] {
+        let refused = runtime.replace(CALLER, &[marked(host, 80)]);
+        assert!(
+            refused.is_err_and(|failure| refused_code(&failure, "KY2221")),
+            "{host}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn runtime_hosts_refuse_a_name_that_answers_loopback_unless_that_entry_is_marked() {
+    let port = answering_service(address("127.0.0.1")).await;
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = Arc::new(local_group(&list_file(&folder), &[port]));
+    runtime
+        .replace(
+            CALLER,
+            &[entry(ADDED_HOST, port), marked("store.partner.example", port)],
+        )
+        .expect("added");
+    let loopback = [address("127.0.0.1")];
+
+    let unmarked = answer_through(rules(&runtime, &loopback), ADDED_HOST, port).await;
+    let marked_reply =
+        answer_through(rules(&runtime, &loopback), "store.partner.example", port).await;
+
+    assert!(unmarked.starts_with("HTTP/1.1 403"), "{unmarked}");
+    assert!(marked_reply.ends_with("reached"), "{marked_reply}");
+}
+
+#[tokio::test]
+async fn runtime_hosts_refuse_a_marked_name_that_answers_a_metadata_address() {
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = Arc::new(local_group(&list_file(&folder), &[80]));
+    runtime
+        .replace(CALLER, &[marked(ADDED_HOST, 80)])
+        .expect("added");
+    for answer in ["169.254.169.254", "::ffff:169.254.169.254", "fd00:ec2::254"] {
+        let reply = answer_through(rules(&runtime, &[address(answer)]), ADDED_HOST, 80).await;
+        assert!(reply.starts_with("HTTP/1.1 403"), "{answer}: {reply}");
+    }
+}
+
+#[test]
+fn runtime_hosts_refuse_an_address_written_as_a_number_or_in_octal() {
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = local_group(&list_file(&folder), &[443]);
+    for host in ["2130706433", "0177.0.0.1", "0x7f000001", "0x7f.0.0.1", "127.1"] {
+        let unmarked = runtime.replace(CALLER, &[entry(host, 443)]);
+        let marked_entry = runtime.replace(CALLER, &[marked(host, 443)]);
+        assert!(unmarked.is_err(), "{host}");
+        assert!(marked_entry.is_err(), "{host}");
+    }
+}
+
+#[test]
+fn runtime_hosts_compare_a_name_without_its_trailing_dot_or_case() {
+    let folder = tempfile::tempdir().expect("folder");
+    let runtime = opened(&list_file(&folder), &[443], &[]);
+
+    runtime
+        .replace(CALLER, &[entry("API.Partner.Example.", 443)])
+        .expect("added");
+
+    assert!(runtime.allows(ADDED_HOST, 443));
+    assert!(runtime.allows("api.partner.example.", 443));
+    assert!(runtime.allows("API.PARTNER.EXAMPLE", 443));
+}
+
+#[test]
+fn runtime_hosts_keep_the_mark_across_a_restart() {
+    let folder = tempfile::tempdir().expect("folder");
+    let file = list_file(&folder);
+    local_group(&file, &[9000])
+        .replace(CALLER, &[marked("127.0.0.1", 9000)])
+        .expect("added");
+
+    let reopened = local_group(&file, &[9000]);
+
+    assert!(reopened.allows("127.0.0.1", 9000));
+    assert!(RuntimeHosts::open(group(&file, &[9000], &[])).is_err());
 }
