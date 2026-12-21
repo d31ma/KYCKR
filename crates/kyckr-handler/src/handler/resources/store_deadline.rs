@@ -139,6 +139,16 @@ mod tests {
     }
 
     #[test]
+    fn a_job_store_call_still_works_after_the_whole_store_budget_is_spent() {
+        let deadline = StoreDeadline::new();
+        deadline.use_per_call();
+        deadline.begin_call(Duration::from_millis(100));
+        std::thread::sleep(Duration::from_millis(150));
+        deadline.end_call(Duration::ZERO);
+        assert_eq!(deadline.begin_call(Duration::from_millis(100)), None);
+    }
+
+    #[test]
     fn a_stream_or_socket_gives_each_store_call_its_own_deadline() {
         let deadline = StoreDeadline::new();
         deadline.use_per_call();

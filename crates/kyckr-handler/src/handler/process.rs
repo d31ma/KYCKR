@@ -16,6 +16,10 @@ mod handler_runtime_programs;
 #[cfg(any(test, feature = "test-support"))]
 mod handler_runtime_programs_tests;
 mod handler_supervisor_options;
+mod job_outcome;
+mod job_process;
+#[cfg(test)]
+mod job_process_tests;
 mod planned_command;
 mod process_failure;
 mod process_outcome;
@@ -66,6 +70,8 @@ pub use handler_runtime_programs::HandlerRuntimePrograms;
 #[cfg(any(test, feature = "test-support"))]
 pub use handler_runtime_programs_tests::InstalledPrograms;
 pub use handler_supervisor_options::HandlerSupervisorOptions;
+pub use job_outcome::JobOutcome;
+pub use job_process::JobProcess;
 pub(in crate::handler) use process_reaper::ProcessReaper;
 pub use socket::{SocketChannels, SocketInput, SocketOutput};
 pub(in crate::handler) use stop_exit::StopExit;
@@ -145,6 +151,7 @@ pub struct HandlerSupervisor {
     node_proxy_gate: crate::handler::NodeProxyGate,
     warm: Arc<WarmPool>,
     each_store_call_timed: bool,
+    runs_job: bool,
 }
 
 impl HandlerSupervisor {
@@ -170,6 +177,7 @@ impl HandlerSupervisor {
             node_proxy_gate: crate::handler::NodeProxyGate::default(),
             warm,
             each_store_call_timed: false,
+            runs_job: false,
         })
     }
 
@@ -535,9 +543,25 @@ impl HandlerSupervisor {
         direct_protocol: bool,
         deadline: Instant,
     ) -> Result<Vec<u8>, Failure> {
-        let timed_request =
-            Self::timed_request(request, deadline, self.options.cancellation_grace)?;
+        let timed_request = self.handler_request(request, deadline)?;
         Self::encode_request(direct_protocol, &timed_request)
+    }
+
+    fn handler_request(
+        &self,
+        request: &HandlerRequest,
+        deadline: Instant,
+    ) -> Result<HandlerRequest, Failure> {
+        if self.runs_job {
+            return Ok(Self::untimed_request(request));
+        }
+        Self::timed_request(request, deadline, self.options.cancellation_grace)
+    }
+
+    fn untimed_request(request: &HandlerRequest) -> HandlerRequest {
+        let mut untimed_request = request.clone();
+        untimed_request.deadline_ms = None;
+        untimed_request
     }
 
     fn warm_request(
@@ -929,6 +953,7 @@ impl HandlerSupervisor {
         } = self
             .start_process(source, request, deadline, cancellation, frames)
             .await?;
+        Self::time_store_calls_one_by_one(resource_access.as_ref().filter(|_| self.runs_job));
         let pipes = ProcessPipes {
             child,
             stdin,
