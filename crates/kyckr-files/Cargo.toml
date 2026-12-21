@@ -14,6 +14,8 @@ yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", 
 yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "3d605b85610e9a41326af0418addad0d4299dd09" }
 serde_json.workspace = true
 fs4 = "0.13.1"
+cap-std.workspace = true
+httpdate = "1.0.3"
 
 [dev-dependencies]
 tempfile.workspace = true
