@@ -20,6 +20,16 @@ impl BindingProject {
     const VERSION_FLAG: &'static str = "--version";
     const FREE_PORT: u16 = 0;
     const PORT_IN_USE: &'static str = "YC1302";
+    const NOT_SERVED_YET: &'static str = "KY2214";
+    const BODY_FILE_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @PostRoute\n  postHome(@FromBodyFile upload) { return {}; }\n}\n";
+    const HEAD_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @HeadRoute\n  headHome() { return {}; }\n}\n";
+    const FILE_ANSWER_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @GetRoute\n  @FileAnswer(\"reports\")\n  getHome() { return \"a.txt\"; }\n}\n";
+
+    async fn refusal(controller: &str) -> String {
+        let project = Self::create_with(controller);
+        let failure = project.bind(Self::FREE_PORT).await.expect_err("refused");
+        failure.to_string()
+    }
 
     fn node_is_available() -> bool {
         let found = ProgramProbe::answers(Self::NODE, Self::VERSION_FLAG);
@@ -27,11 +37,15 @@ impl BindingProject {
     }
 
     fn create() -> Self {
+        Self::create_with(Self::CONTROLLER)
+    }
+
+    fn create_with(controller: &str) -> Self {
         let root = tempfile::tempdir().expect("project");
         let path = root.path().join(Self::CONTROLLER_PATH);
         std::fs::create_dir_all(path.parent().expect("controller folder"))
             .expect("controller folder");
-        std::fs::write(path, Self::CONTROLLER).expect("controller");
+        std::fs::write(path, controller).expect("controller");
         let project = BackendServer::discover(root.path()).expect("discovery");
         Self {
             _root: root,
@@ -86,4 +100,43 @@ async fn an_occupied_binding_has_a_stable_diagnostic() {
     let failure = project.bind(port).await.expect_err("occupied");
     let rendered = failure.to_string();
     assert!(rendered.contains(BindingProject::PORT_IN_USE), "{rendered}");
+}
+
+#[tokio::test]
+async fn a_body_file_route_stops_the_start_and_names_the_marker() {
+    if !BindingProject::node_is_available() {
+        return;
+    }
+    let rendered = BindingProject::refusal(BindingProject::BODY_FILE_CONTROLLER).await;
+    assert!(
+        rendered.contains(BindingProject::NOT_SERVED_YET),
+        "{rendered}"
+    );
+    assert!(rendered.contains("@FromBodyFile"), "{rendered}");
+}
+
+#[tokio::test]
+async fn a_head_route_stops_the_start_and_names_the_marker() {
+    if !BindingProject::node_is_available() {
+        return;
+    }
+    let rendered = BindingProject::refusal(BindingProject::HEAD_CONTROLLER).await;
+    assert!(
+        rendered.contains(BindingProject::NOT_SERVED_YET),
+        "{rendered}"
+    );
+    assert!(rendered.contains("@HeadRoute"), "{rendered}");
+}
+
+#[tokio::test]
+async fn a_file_answer_route_stops_the_start_and_names_the_marker() {
+    if !BindingProject::node_is_available() {
+        return;
+    }
+    let rendered = BindingProject::refusal(BindingProject::FILE_ANSWER_CONTROLLER).await;
+    assert!(
+        rendered.contains(BindingProject::NOT_SERVED_YET),
+        "{rendered}"
+    );
+    assert!(rendered.contains("@FileAnswer"), "{rendered}");
 }
