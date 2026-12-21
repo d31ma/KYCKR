@@ -8,4 +8,5 @@ pub(in crate::server) struct BackgroundPlan {
         crate::handler::HandlerSource,
     )>,
     pub(in crate::server) topics: TopicDeliveries,
+    pub(in crate::server) jobs: Option<crate::server::JobRunner>,
 }

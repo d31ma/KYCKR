@@ -36,6 +36,9 @@ mod route_invocation;
 mod server_kind;
 use yckr_serve::server_listener;
 use yckr_serve::server_response;
+mod job_answer;
+mod job_route;
+mod job_runner;
 mod outgoing_hosts_answer;
 #[cfg(test)]
 mod outgoing_hosts_answer_tests;
@@ -86,6 +89,7 @@ use handler_event_bridge::HandlerEventBridge;
 use identity_answer::IdentityAnswer;
 use identity_mismatch::IdentityMismatch;
 use invocation_log::InvocationLog;
+use job_runner::JobRunner;
 use lingering_listener::LingeringListener;
 use middleware::Middleware;
 pub(crate) use middleware_outcome::MiddlewareOutcome;
@@ -280,7 +284,11 @@ impl DevServer {
         let routes = DispatchRoute::discover(&prepared);
         unconnected_markers::UnconnectedMarkers::check(
             routes.iter().map(|route| route.mapping.as_ref()),
+        )?;
+        job_route::JobRoute::check(
+            routes.iter().map(|route| route.mapping.as_ref()),
             prepared.project().jobs(),
+            supervisor.application(),
         )?;
         outgoing_hosts_route::OutgoingHostsRoute::check_routes(
             routes.iter().map(|route| route.mapping.as_ref()),
@@ -295,6 +303,7 @@ impl DevServer {
             routes.iter().map(|route| route.mapping.as_ref()),
             &file_roots,
         )?;
+        let jobs = job_route::JobRoute::runner(&prepared, &supervisor, project.root())?;
         let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
         let (listener, address) =
             ServerListener::bind(Self::LOOPBACK.into(), port, Self::SERVER_NAME).await?;
@@ -305,6 +314,7 @@ impl DevServer {
         let runtime = ServerRuntime::new(BackgroundPlan {
             supervisor: Arc::clone(&supervisor),
             workers: Self::scheduled_workers(&prepared, supervisor.application()),
+            jobs: jobs.clone(),
             topics: crate::handler::TopicDeliveries::with_folder(
                 topic_folder.clone(),
                 &supervisor,
@@ -326,6 +336,7 @@ impl DevServer {
             producers: runtime.producers.clone(),
             file_roots,
             body_files,
+            jobs,
         };
         let application = dispatch_state.into_backend_router(secret);
         Ok(Self {
@@ -555,6 +566,7 @@ mod tests {
 
     fn runtime_without_plan() -> ServerRuntime {
         ServerRuntime {
+            jobs: None,
             supervisor: Arc::new(
                 HandlerSupervisor::new(HandlerSupervisorOptions::default()).expect("supervisor"),
             ),

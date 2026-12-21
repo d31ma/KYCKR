@@ -35,6 +35,7 @@ mod head_routes;
 mod identity_parameter;
 mod implicit_mapping;
 mod java_checked_models;
+mod jobs;
 mod local_events;
 mod lua_schema_models;
 mod lua_yon_markers_tests;
