@@ -35,8 +35,8 @@ mod tests {
     use super::JobOutcome;
     use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 
-    fn answer() -> Result<HandlerResponse, crate::Failure> {
-        Ok(HandlerResponse::success(
+    fn answer() -> HandlerResponse {
+        HandlerResponse::success(
             "job-1",
             200,
             HandlerHeaders::default(),
@@ -44,13 +44,13 @@ mod tests {
                 encoding: HandlerBodyEncoding::Utf8,
                 data: String::new(),
             },
-        ))
+        )
     }
 
     #[test]
     fn a_stop_wins_over_the_longest_time_and_the_answer() {
         assert!(matches!(
-            JobOutcome::of(answer(), true, true),
+            JobOutcome::of(Ok(answer()), true, true),
             JobOutcome::Stopped
         ));
     }
@@ -58,7 +58,7 @@ mod tests {
     #[test]
     fn the_longest_time_wins_over_the_answer() {
         assert!(matches!(
-            JobOutcome::of(answer(), false, true),
+            JobOutcome::of(Ok(answer()), false, true),
             JobOutcome::TimedOut
         ));
     }
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn an_answer_in_time_is_finished() {
         assert!(matches!(
-            JobOutcome::of(answer(), false, false),
+            JobOutcome::of(Ok(answer()), false, false),
             JobOutcome::Finished(_)
         ));
     }

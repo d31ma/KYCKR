@@ -28,7 +28,7 @@ pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
 pub use process::InstalledPrograms;
 pub use process::{
     EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerLogLevel, HandlerRuntimePrograms,
-    HandlerSupervisor, HandlerSupervisorOptions,
+    HandlerSupervisor, HandlerSupervisorOptions, JobOutcome, JobProcess,
 };
 pub use process::{SocketChannels, SocketInput, SocketOutput};
 pub use readiness::{
