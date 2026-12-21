@@ -298,6 +298,8 @@ export {}
  * @typedef {Object} Run
  * @property {string} id
  * @property {string} state
+ * @property {number|null} started
+ * @property {number|null} ended
  */
 export {}
 ",
@@ -366,6 +368,8 @@ export class MirrorsController {
                     r"export interface Run {
   id: string;
   state: string;
+  started: number | null;
+  ended: number | null;
 }
 ",
                 ),

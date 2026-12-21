@@ -29,6 +29,8 @@ impl GroovyHandler {
     const COMPILER_CLASS: &'static str = "org.codehaus.groovy.tools.FileSystemCompiler";
     const RUNTIME_MANIFEST: [&'static str; 2] = ["META-INF", "MANIFEST.MF"];
     const SOURCE_NAMES: [&'static str; 2] = [".groovy:", ".java:"];
+    const GROOVY_DEFAULT_IMPORTS: &'static str =
+        "import java.io.*;\nimport java.math.*;\nimport java.net.*;\nimport java.util.*;\n";
 
     pub(super) fn compile(
         bytes: &[u8],
@@ -38,7 +40,7 @@ impl GroovyHandler {
         let program = String::from_utf8_lossy(bytes).into_owned();
         let (groovy, generated) = GroovySource::split(&program);
         let prelude = protocol_prelude(Self::JAVA, groovy, EntryClass::of(portable));
-        let java = format!("{prelude}\n{generated}");
+        let java = format!("{}{prelude}\n{generated}", Self::GROOVY_DEFAULT_IMPORTS);
         let home = GroovyHome::find().ok_or_else(|| missing_compiler(Self::LAUNCHER, portable))?;
         let runtime_jar = home
             .runtime_jar()
