@@ -36,6 +36,7 @@ mod head_routes;
 mod identity_parameter;
 mod implicit_mapping;
 mod java_checked_models;
+mod job_languages;
 mod jobs;
 mod local_events;
 mod lua_schema_models;
