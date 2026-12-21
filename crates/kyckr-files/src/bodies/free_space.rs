@@ -1,3 +1,4 @@
+use super::DiskSpace;
 use std::path::Path;
 
 pub struct FreeSpace;
@@ -5,6 +6,12 @@ pub struct FreeSpace;
 impl FreeSpace {
     pub fn available(folder: &Path) -> std::io::Result<u64> {
         fs4::available_space(folder)
+    }
+}
+
+impl DiskSpace for FreeSpace {
+    fn available(&self, folder: &Path) -> std::io::Result<u64> {
+        Self::available(folder)
     }
 }
 

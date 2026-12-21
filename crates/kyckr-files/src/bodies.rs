@@ -1,5 +1,21 @@
+mod body_file;
+mod body_file_receiver;
 mod body_file_settings;
+mod body_files;
+mod body_folder;
+mod body_refusal;
+mod body_space;
+mod body_ticket;
+mod disk_space;
 mod free_space;
 
+pub use body_file::BodyFile;
+pub use body_file_receiver::BodyFileReceiver;
 pub use body_file_settings::BodyFileSettings;
+pub use body_files::BodyFiles;
+pub use body_folder::BodyFolder;
+pub use body_refusal::BodyRefusal;
+pub use body_space::BodySpace;
+pub use body_ticket::BodyTicket;
+pub use disk_space::DiskSpace;
 pub use free_space::FreeSpace;
