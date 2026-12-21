@@ -1819,33 +1819,18 @@ impl YonWarm {
     }
 }
 
-struct KyckrParentWatch;
-
-impl KyckrParentWatch {
-    const POLL: std::time::Duration = std::time::Duration::from_secs(1);
-
-    fn start() {
-        std::thread::spawn(Self::watch);
-    }
-
-    #[cfg(unix)]
-    fn watch() {
-        let parent = std::os::unix::process::parent_id();
-        while parent != 1 && std::os::unix::process::parent_id() == parent {
-            std::thread::sleep(Self::POLL);
-        }
-        std::process::exit(0);
-    }
-
-    #[cfg(not(unix))]
-    fn watch() {}
-}
-
 fn main() {
     use std::io::{Read as _, Write as _};
 
     let started = std::time::Instant::now();
-    KyckrParentWatch::start();
+    #[cfg(unix)]
+    std::thread::spawn(|| {
+        let parent = std::os::unix::process::parent_id();
+        while parent != 1 && std::os::unix::process::parent_id() == parent {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+        }
+        std::process::exit(0);
+    });
     let environment = yon_relay_environment();
     if YonWarm::enabled() {
         YonWarm::serve(&environment);
