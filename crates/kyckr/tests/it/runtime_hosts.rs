@@ -20,6 +20,7 @@ impl RuntimeProject {
     const TARGET: &'static str = "10.255.255.1";
     const TARGET_PORT: u16 = 9000;
     const GUARD_REFUSAL: &'static str = "403 ";
+    const TUNNEL_REFUSAL: &'static str = "Proxy response (403)";
     const ADMIN_KEY: &'static str = "admin";
     const READER_KEY: &'static str = "reader";
     const ANSWER_DEADLINE: Duration = Duration::from_mins(2);
@@ -37,7 +38,7 @@ impl RuntimeProject {
         ),
         (
             "server/controllers/ProbeController.js",
-            "@RequestRoute('/probe')\n@Public\nexport class ProbeController {\n  @GetRoute\n  async get(@FromQuery('target') target) {\n    try {\n      const answer = await fetch(target, { signal: AbortSignal.timeout(3000) })\n      return `${answer.status} ${await answer.text()}`\n    } catch (error) {\n      return `failed ${error}`\n    }\n  }\n}\n",
+            "@RequestRoute('/probe')\n@Public\nexport class ProbeController {\n  @GetRoute\n  async get(@FromQuery('target') target) {\n    try {\n      const answer = await fetch(target, { signal: AbortSignal.timeout(3000) })\n      return `${answer.status} ${await answer.text()}`\n    } catch (error) {\n      return `failed ${error} ${error.cause}`\n    }\n  }\n}\n",
         ),
     ];
 
@@ -151,11 +152,13 @@ impl RuntimeProject {
     }
 
     fn assert_refused_by_guard(body: &str) {
-        assert!(body.starts_with(Self::GUARD_REFUSAL), "{body}");
+        let refused = body.starts_with(Self::GUARD_REFUSAL) || body.contains(Self::TUNNEL_REFUSAL);
+        assert!(refused, "{body}");
     }
 
     fn assert_let_through(body: &str) {
         assert!(!body.starts_with(Self::GUARD_REFUSAL), "{body}");
+        assert!(!body.contains(Self::TUNNEL_REFUSAL), "{body}");
     }
 }
 
