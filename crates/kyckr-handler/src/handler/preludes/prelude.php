@@ -953,6 +953,19 @@ final class YonRelayWatchdog
     }
 }
 
+final class YonParentWatch
+{
+    private const SCRIPT = 'PATH=/bin:/usr/bin; h=$PPID; (while kill -0 $h 2>/dev/null; do pgrep -P 1 | grep -qx $h && kill -TERM $h; sleep 1; done) </dev/null >/dev/null 2>&1 &';
+
+    public static function start(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            return;
+        }
+        exec(self::SCRIPT);
+    }
+}
+
 final class Yon
 {
     private const FAILURE_MESSAGE = 'Component invocation failed.';
@@ -1462,3 +1475,4 @@ final class YonMain
 }
 
 YonRelayContext::captureStart();
+YonParentWatch::start();

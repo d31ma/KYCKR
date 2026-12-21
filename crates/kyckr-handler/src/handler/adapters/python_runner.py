@@ -1031,9 +1031,20 @@ def serve_warm(environment):
         forget_resources()
 
 
+class ParentWatch:
+    POLL_SECONDS = 1
+
+
+def watch_parent(parent):
+    while os.getppid() == parent:
+        time.sleep(ParentWatch.POLL_SECONDS)
+    os._exit(0)
+
+
 def main():
     signal.signal(signal.SIGINT, signal.SIG_DFL)
     environment = relay_environment(os.environ)
+    threading.Thread(target=watch_parent, args=(os.getppid(),), daemon=True).start()
     threading.Thread(target=read_frames, daemon=True).start()
     if RunnerState.warm:
         serve_warm(environment)
