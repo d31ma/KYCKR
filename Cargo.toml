@@ -6,6 +6,8 @@ members = [
   "crates/kyckr",
   "crates/kyckr-storage",
   "crates/kyckr-handler",
+  "crates/kyckr-files",
+  "crates/kyckr-jobs",
   "tools/cohesion-scan",
 ]
 
@@ -27,6 +29,8 @@ kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
 kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
 kyckr-storage = { path = "crates/kyckr-storage", version = "=0.0.0-phase4" }
 kyckr-handler = { path = "crates/kyckr-handler", version = "=0.0.0-phase4" }
+kyckr-files = { path = "crates/kyckr-files", version = "=0.0.0-phase4" }
+kyckr-jobs = { path = "crates/kyckr-jobs", version = "=0.0.0-phase4" }
 cap-std = "4.0.2"
 notify = "8.2.0"
 serde = { version = "1.0.229", features = ["derive"] }
