@@ -167,8 +167,8 @@ async fn a_declared_group_without_the_operator_flag_does_not_start() {
     let root = RuntimeProject::create(443);
     let failure = RuntimeProject::bind(root.path(), &[])
         .await
-        .err()
-        .expect("refused")
+        .map(drop)
+        .expect_err("refused")
         .to_string();
     assert!(failure.contains("KY2220"), "{failure}");
     assert!(failure.contains("--allow-runtime-hosts"), "{failure}");

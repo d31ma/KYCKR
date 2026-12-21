@@ -421,8 +421,7 @@ impl Dispatch {
         let response = match admission {
             RouteAdmission::Refused(response) => response,
             RouteAdmission::Admitted(identity) => {
-                self.serve_admitted_route(entry, matched, request, identity)
-                    .await
+                Box::pin(self.serve_admitted_route(entry, matched, request, identity)).await
             }
         };
         BuiltInAnswer::shape(self, entry, &built_in, response).await
