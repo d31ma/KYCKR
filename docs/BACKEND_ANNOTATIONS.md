@@ -578,11 +578,19 @@ connections, not one long one (ADR NNNN). The rules:
 - The server first sends `retry: 1000`, so the browser waits one second
   before it reconnects.
 - Every event has `id: <n>`. The number starts at 1 and goes up by 1.
-- A request with a whole-number `Last-Event-ID` header starts the numbers
-  at that value plus 1. Any other value counts as no header.
-- The handler reads the same header and continues after that event. In Go:
-  `request.Header.Get("Last-Event-ID")`. Without the header, it starts at
-  the beginning.
+- A request with a `Last-Event-ID` header starts the numbers at that value
+  plus 1. A client that cannot set headers (a new `EventSource`) passes the
+  same value as the query value `lastEventId`, for example
+  `/feed?lastEventId=41`. When both are present, the header wins.
+- The value must be 1 to 20 digits and fit a 64-bit whole number. Any other
+  value, in the header or the query, gets `400` before the handler runs. The
+  server never writes the value to a log.
+- The handler reads the `Last-Event-ID` header and continues after that
+  event. The server puts the chosen value there, also when it came from the
+  query. In Go: `request.Header.Get("Last-Event-ID")`. Without it, the
+  handler starts at the beginning.
+- An id is not a secret. It can appear in URLs, browser history and proxy
+  logs, so it must never carry private data: it is only a number.
 - At `handlers.deadlineseconds`, the server closes the connection with no
   `end` and no `error` event. A Go handler that stops because its request
   context ended also gets this clean close. The browser's `EventSource`
