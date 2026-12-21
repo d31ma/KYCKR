@@ -176,7 +176,7 @@ impl Dispatch {
     ) -> Response<Body> {
         match answer {
             Some(response) => response,
-            None => self.serve_route_or_file(path, request).await,
+            None => Box::pin(self.serve_route_or_file(path, request)).await,
         }
     }
 
