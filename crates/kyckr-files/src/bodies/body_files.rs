@@ -71,6 +71,14 @@ impl BodyFiles {
     }
 
     pub fn available_when(&self, due: bool) -> Result<u64, BodyRefusal> {
+        self.read_disk_when(due)
+    }
+
+    pub fn check_room(&self, available: u64) -> Result<(), BodyRefusal> {
+        self.check_room_left(available)
+    }
+
+    fn read_disk_when(&self, due: bool) -> Result<u64, BodyRefusal> {
         if !due {
             return Ok(u64::MAX);
         }
@@ -79,7 +87,7 @@ impl BodyFiles {
             .map_err(BodyRefusal::failed)
     }
 
-    pub fn check_room(&self, available: u64) -> Result<(), BodyRefusal> {
+    fn check_room_left(&self, available: u64) -> Result<(), BodyRefusal> {
         if available.saturating_sub(Self::STEP) < self.free_bytes {
             return Err(BodyRefusal::disk_full());
         }
