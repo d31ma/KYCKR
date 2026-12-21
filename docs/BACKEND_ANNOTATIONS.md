@@ -564,11 +564,37 @@ and `yckr::Generator<Model>` with `co_yield` in C++.
 and the method name starts with `stream` (`streamTicks`, `StreamTicks`,
 `stream_ticks`). A generator under `GetRoute` is refused, and so is the retired
 `Stream`; `yckr --kw migrate fix --write` converts `GetRoute` with `Stream`. The server
-sends `event: end` when the method finishes (ADR 0058). Python supports
+sends `event: end` when the method finishes before its deadline (ADR 0058). Python supports
 synchronous generators, not async generators. Java and Groovy return a `Stream` or an `Iterator`. The existing limits for
 deadline, output, cancellation and process-tree cleanup apply. Delegate
 grants no extra process permissions. Outside programs use explicit relay
 calls or a Gateway command.
+
+### Streams resume after the last event id
+
+A stream that a page keeps open (live updates) is a chain of short
+connections, not one long one (ADR NNNN). The rules:
+
+- The server first sends `retry: 1000`, so the browser waits one second
+  before it reconnects.
+- Every event has `id: <n>`. The number starts at 1 and goes up by 1.
+- A request with a whole-number `Last-Event-ID` header starts the numbers
+  at that value plus 1. Any other value counts as no header.
+- The handler reads the same header and continues after that event. In Go:
+  `request.Header.Get("Last-Event-ID")`. Without the header, it starts at
+  the beginning.
+- At `handlers.deadlineseconds`, the server closes the connection with no
+  `end` and no `error` event. A Go handler that stops because its request
+  context ended also gets this clean close. The browser's `EventSource`
+  reconnects by itself and sends `Last-Event-ID`.
+- The 64 MiB and 100,000 event limits count per connection. The event that
+  would pass a limit is not sent; the connection closes in the same clean
+  way, and the next connection continues after the last id (`KY2121` in the
+  server log).
+- `event: end` means the handler finished before its time: do not reconnect.
+  `event: error` means it failed.
+- For a heartbeat, the handler yields its own small event, for example every
+  15 seconds. It counts as an event and has an id.
 
 `SocketRoute("/chat")` marks a controller class that keeps a WebSocket open
 (ADR 0060). It works like Jakarta's `@ServerEndpoint`: Tachyon starts one
