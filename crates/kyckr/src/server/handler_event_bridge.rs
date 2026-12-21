@@ -1,3 +1,5 @@
+use super::event_ids::EventIds;
+use super::handler_stream_end::HandlerStreamEnd;
 use super::{Dispatch, DispatchRoute, EventStream, InvocationLog, ServerResponse};
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerEvent, HandlerSource, HandlerSupervisor};
@@ -8,6 +10,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 use tokio::io::DuplexStream;
 use tokio::sync::{mpsc, oneshot};
+use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 use yckr_contracts::HandlerRequest;
 use yckr_core::sorted_json::SortedJson;
@@ -16,6 +19,7 @@ pub(in crate::server) struct HandlerEventBridge;
 
 impl HandlerEventBridge {
     const END_FRAME: &'static [u8] = b"event: end\ndata: {}\n\n";
+    const RETRY_FRAME: &'static [u8] = b"retry: 1000\n\n";
 
     pub(in crate::server) fn start(
         state: &Dispatch,
@@ -23,8 +27,9 @@ impl HandlerEventBridge {
         request: HandlerRequest,
     ) -> Response<Body> {
         let (sender, receiver) = mpsc::channel::<HandlerEvent>(Dispatch::STREAM_EVENT_QUEUE);
-        let (completion_sender, completion_receiver) = oneshot::channel::<bool>();
+        let (completion_sender, completion_receiver) = oneshot::channel::<HandlerStreamEnd>();
         let request_id = request.request_id.clone();
+        let ids = EventIds::after_request(&request);
         let producer = Self::produce(
             Arc::clone(&state.supervisor),
             entry.handler.clone(),
@@ -40,6 +45,7 @@ impl HandlerEventBridge {
             writer,
             receiver,
             completion_receiver,
+            ids,
             request_id.clone(),
             state.cancellation.clone(),
         );
@@ -55,10 +61,12 @@ impl HandlerEventBridge {
         handler: HandlerSource,
         request: HandlerRequest,
         sender: mpsc::Sender<HandlerEvent>,
-        completion_sender: oneshot::Sender<bool>,
+        completion_sender: oneshot::Sender<HandlerStreamEnd>,
         cancellation: CancellationToken,
     ) {
         let handler_cancellation = HandlerCancellation::default();
+        let started = Instant::now();
+        let handler_time = supervisor.stream_handler_time(&request);
         let invocation = supervisor.invoke_streaming_cancellable(
             &handler,
             &request,
@@ -69,7 +77,8 @@ impl HandlerEventBridge {
         let failure =
             Self::failure_unless_stopped(invocation, &handler_cancellation, &cancellation).await;
         Self::log_unless_stopped(failure.as_ref(), &request, &handler, &cancellation);
-        let _sent = completion_sender.send(failure.is_none());
+        let end = HandlerStreamEnd::from_outcome(failure.as_ref(), started.elapsed(), handler_time);
+        let _sent = completion_sender.send(end);
     }
 
     async fn failure_unless_stopped<F>(
@@ -105,16 +114,18 @@ impl HandlerEventBridge {
     async fn bridge(
         mut writer: DuplexStream,
         mut receiver: mpsc::Receiver<HandlerEvent>,
-        mut completion_receiver: oneshot::Receiver<bool>,
+        mut completion_receiver: oneshot::Receiver<HandlerStreamEnd>,
+        mut ids: EventIds,
         request_id: String,
         cancellation: CancellationToken,
     ) {
-        let mut open = true;
+        let mut open = EventStream::write(&mut writer, Self::RETRY_FRAME, &cancellation).await;
         while open {
             open = Self::bridge_next(
                 &mut writer,
                 &mut receiver,
                 &mut completion_receiver,
+                &mut ids,
                 &request_id,
                 &cancellation,
             )
@@ -125,7 +136,8 @@ impl HandlerEventBridge {
     async fn bridge_next(
         writer: &mut DuplexStream,
         receiver: &mut mpsc::Receiver<HandlerEvent>,
-        completion_receiver: &mut oneshot::Receiver<bool>,
+        completion_receiver: &mut oneshot::Receiver<HandlerStreamEnd>,
+        ids: &mut EventIds,
         request_id: &str,
         cancellation: &CancellationToken,
     ) -> bool {
@@ -133,11 +145,11 @@ impl HandlerEventBridge {
             biased;
             () = cancellation.cancelled() => false,
             completion = &mut *completion_receiver => {
-                Self::drain(writer, receiver, completion, request_id, cancellation).await;
+                Self::drain(writer, receiver, completion, ids, request_id, cancellation).await;
                 false
             }
             event = receiver.recv() => {
-                Self::forward_event(writer, event, completion_receiver, request_id, cancellation).await
+                Self::forward_event(writer, event, completion_receiver, ids, request_id, cancellation).await
             }
         }
     }
@@ -145,7 +157,8 @@ impl HandlerEventBridge {
     async fn forward_event(
         writer: &mut DuplexStream,
         event: Option<HandlerEvent>,
-        completion_receiver: &mut oneshot::Receiver<bool>,
+        completion_receiver: &mut oneshot::Receiver<HandlerStreamEnd>,
+        ids: &mut EventIds,
         request_id: &str,
         cancellation: &CancellationToken,
     ) -> bool {
@@ -155,18 +168,19 @@ impl HandlerEventBridge {
                 Self::finish(writer, completion, request_id, cancellation).await;
                 false
             }
-            Some(event) => Self::write_event(writer, &event, cancellation).await,
+            Some(event) => Self::write_event(writer, &event, ids, cancellation).await,
         }
     }
 
     async fn drain(
         writer: &mut DuplexStream,
         receiver: &mut mpsc::Receiver<HandlerEvent>,
-        completion: Result<bool, oneshot::error::RecvError>,
+        completion: Result<HandlerStreamEnd, oneshot::error::RecvError>,
+        ids: &mut EventIds,
         request_id: &str,
         cancellation: &CancellationToken,
     ) {
-        if Self::write_remaining(writer, receiver, cancellation).await {
+        if Self::write_remaining(writer, receiver, ids, cancellation).await {
             Self::finish(writer, completion, request_id, cancellation).await;
         }
     }
@@ -174,11 +188,12 @@ impl HandlerEventBridge {
     async fn write_remaining(
         writer: &mut DuplexStream,
         receiver: &mut mpsc::Receiver<HandlerEvent>,
+        ids: &mut EventIds,
         cancellation: &CancellationToken,
     ) -> bool {
         let mut outcome = None;
         while outcome.is_none() {
-            outcome = Self::write_next_remaining(writer, receiver, cancellation).await;
+            outcome = Self::write_next_remaining(writer, receiver, ids, cancellation).await;
         }
         outcome.unwrap_or(false)
     }
@@ -186,12 +201,13 @@ impl HandlerEventBridge {
     async fn write_next_remaining(
         writer: &mut DuplexStream,
         receiver: &mut mpsc::Receiver<HandlerEvent>,
+        ids: &mut EventIds,
         cancellation: &CancellationToken,
     ) -> Option<bool> {
         match receiver.recv().await {
             None => Some(true),
             Some(event) => {
-                let written = Self::write_event(writer, &event, cancellation).await;
+                let written = Self::write_event(writer, &event, ids, cancellation).await;
                 (!written).then_some(false)
             }
         }
@@ -199,7 +215,7 @@ impl HandlerEventBridge {
 
     async fn finish(
         writer: &mut DuplexStream,
-        completion: Result<bool, oneshot::error::RecvError>,
+        completion: Result<HandlerStreamEnd, oneshot::error::RecvError>,
         request_id: &str,
         cancellation: &CancellationToken,
     ) {
@@ -208,12 +224,17 @@ impl HandlerEventBridge {
     }
 
     fn final_frame(
-        completion: Result<bool, oneshot::error::RecvError>,
+        completion: Result<HandlerStreamEnd, oneshot::error::RecvError>,
         request_id: &str,
     ) -> Vec<u8> {
-        if completion.is_ok_and(|completed| completed) {
-            return Self::END_FRAME.to_vec();
+        match completion {
+            Ok(HandlerStreamEnd::Finished) => Self::END_FRAME.to_vec(),
+            Ok(HandlerStreamEnd::Resumable) => Vec::new(),
+            Ok(HandlerStreamEnd::Failed) | Err(_) => Self::error_frame(request_id),
         }
+    }
+
+    fn error_frame(request_id: &str) -> Vec<u8> {
         let data = serde_json::json!({
             "code": "KY2107",
             "message": "The handler stream ended unexpectedly.",
@@ -225,9 +246,10 @@ impl HandlerEventBridge {
     async fn write_event(
         writer: &mut DuplexStream,
         event: &HandlerEvent,
+        ids: &mut EventIds,
         cancellation: &CancellationToken,
     ) -> bool {
-        let frame = format!("data: {}\n\n", event.data);
+        let frame = format!("id: {}\ndata: {}\n\n", ids.take(), event.data);
         EventStream::write(writer, frame.as_bytes(), cancellation).await
     }
 }

@@ -150,6 +150,9 @@ async fn a_go_stream_cut_at_the_deadline_resumes_after_the_last_event_id() {
     let expected_ids: Vec<String> = expected.iter().map(u64::to_string).collect();
     assert_eq!(numbers, expected, "{}", connections.len());
     assert_eq!(ids, expected_ids);
-    assert!(connections.len() > 1, "the deadline cut the first connection");
+    assert!(
+        connections.len() > 1,
+        "the deadline cut the first connection"
+    );
     let _stopped = stop.send(());
 }

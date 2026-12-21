@@ -68,6 +68,17 @@ impl ProcessFailure {
         ))
     }
 
+    pub(super) fn stream_limit(message: &str) -> Failure {
+        Failure::one(diagnostic(
+            KyckrCode::from_number(2121),
+            format!("Streamed handler reached a connection limit: {message}"),
+            Some(String::from(
+                "The client reconnects with Last-Event-ID; the handler continues after that event.",
+            )),
+            None,
+        ))
+    }
+
     pub(super) fn stream(message: &str) -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(2107),
