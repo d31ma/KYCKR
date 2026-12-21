@@ -57,12 +57,7 @@ impl JobState {
     }
 
     fn find(text: &str) -> Option<Self> {
-        for state in Self::ALL {
-            if state.text() == text {
-                return Some(state);
-            }
-        }
-        None
+        Self::ALL.into_iter().find(|state| state.text() == text)
     }
 }
 

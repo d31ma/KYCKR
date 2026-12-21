@@ -35,7 +35,7 @@ impl JobFolder {
 
     pub fn recover(&self, now: u64) -> Result<Vec<JobRecord>, Failure> {
         self.records()?
-            .into_iter()
+            .iter()
             .map(|record| self.recover_one(record, now))
             .collect()
     }
@@ -54,10 +54,10 @@ impl JobFolder {
         Ok(extra)
     }
 
-    fn recover_one(&self, record: JobRecord, now: u64) -> Result<JobRecord, Failure> {
+    fn recover_one(&self, record: &JobRecord, now: u64) -> Result<JobRecord, Failure> {
         let interrupted = Self::interrupt_running(record.clone(), now)?;
         let recovered = Self::restart_interrupted(interrupted, now)?;
-        self.save_changed(&record, &recovered)?;
+        self.save_changed(record, &recovered)?;
         Ok(recovered)
     }
 
