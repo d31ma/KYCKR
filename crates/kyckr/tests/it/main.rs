@@ -59,6 +59,7 @@ mod rest_routes;
 mod root_middleware;
 mod route_access;
 mod ruby_handlers;
+mod runtime_hosts;
 mod rust_check_rejections;
 mod rust_streams;
 mod schedule_workers_switch;

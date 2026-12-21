@@ -148,6 +148,7 @@ pub struct HandlerSupervisor {
     resources: Arc<tokio::sync::OnceCell<Arc<ManagedStorage>>>,
     topics: Arc<std::sync::OnceLock<Arc<TopicBus>>>,
     egress: Arc<std::sync::OnceLock<crate::handler::EgressSetup>>,
+    runtime_hosts: Arc<std::sync::OnceLock<Arc<crate::handler::RuntimeHosts>>>,
     node_proxy_gate: crate::handler::NodeProxyGate,
     warm: Arc<WarmPool>,
     each_store_call_timed: bool,
@@ -174,6 +175,7 @@ impl HandlerSupervisor {
             resources: Arc::new(tokio::sync::OnceCell::new()),
             topics: Arc::new(std::sync::OnceLock::new()),
             egress: Arc::new(std::sync::OnceLock::new()),
+            runtime_hosts: Arc::new(std::sync::OnceLock::new()),
             node_proxy_gate: crate::handler::NodeProxyGate::default(),
             warm,
             each_store_call_timed: false,
@@ -191,11 +193,38 @@ impl HandlerSupervisor {
         &self,
         hosts: yckr_core::safety::DeclaredHosts,
         required: bool,
+        runtime: Option<Arc<crate::handler::RuntimeHosts>>,
     ) -> Result<(), Failure> {
-        let setup =
-            crate::handler::EgressSetup::start(hosts, required, self.options.egress).await?;
+        let setup = self.egress_setup(hosts, required, runtime.clone()).await?;
         let _ = self.egress.set(setup);
+        let _ = runtime.map(|runtime| self.runtime_hosts.set(runtime));
         Ok(())
+    }
+
+    async fn egress_setup(
+        &self,
+        hosts: yckr_core::safety::DeclaredHosts,
+        required: bool,
+        runtime: Option<Arc<crate::handler::RuntimeHosts>>,
+    ) -> Result<crate::handler::EgressSetup, Failure> {
+        let enforcement = self.options.egress;
+        match runtime {
+            Some(runtime) => {
+                crate::handler::EgressSetup::start_with_runtime(
+                    hosts,
+                    runtime,
+                    required,
+                    enforcement,
+                )
+                .await
+            }
+            None => crate::handler::EgressSetup::start(hosts, required, enforcement).await,
+        }
+    }
+
+    #[must_use]
+    pub fn runtime_hosts(&self) -> Option<&crate::handler::RuntimeHosts> {
+        self.runtime_hosts.get().map(Arc::as_ref)
     }
 
     pub async fn invoke_socket(

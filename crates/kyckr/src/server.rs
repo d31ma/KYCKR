@@ -36,6 +36,9 @@ mod route_invocation;
 mod server_kind;
 use yckr_serve::server_listener;
 use yckr_serve::server_response;
+mod outgoing_hosts_answer;
+#[cfg(test)]
+mod outgoing_hosts_answer_tests;
 mod outgoing_hosts_route;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -185,7 +188,7 @@ impl DevServer {
         application: crate::ApplicationConfig,
         floors: &OperatorFloors,
     ) -> Result<Arc<HandlerSupervisor>, Failure> {
-        outgoing_hosts_route::OutgoingHostsRoute::check(
+        let runtime = outgoing_hosts_route::OutgoingHostsRoute::check(
             application.handler_json(),
             &floors.runtime_hosts,
             project.root(),
@@ -197,7 +200,7 @@ impl DevServer {
         let hosts =
             yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
         supervisor
-            .guard_outgoing_requests(hosts, kind == ServerKind::Production)
+            .guard_outgoing_requests(hosts, kind == ServerKind::Production, runtime)
             .await?;
         Ok(supervisor)
     }
@@ -278,6 +281,10 @@ impl DevServer {
         unconnected_markers::UnconnectedMarkers::check(
             routes.iter().map(|route| route.mapping.as_ref()),
             prepared.project().jobs(),
+        )?;
+        outgoing_hosts_route::OutgoingHostsRoute::check_routes(
+            routes.iter().map(|route| route.mapping.as_ref()),
+            supervisor.runtime_hosts(),
         )?;
         let body_files = body_file_route::BodyFileRoute::start(
             routes.iter().map(|route| route.mapping.as_ref()),

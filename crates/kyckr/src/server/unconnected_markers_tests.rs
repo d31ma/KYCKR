@@ -59,12 +59,12 @@ fn a_file_answer_route_is_accepted() {
 }
 
 #[test]
-fn a_changes_outgoing_hosts_route_is_refused_and_named() {
+fn a_changes_outgoing_hosts_route_is_no_longer_refused() {
     let changes = Route {
         changes_outgoing_hosts: Some(String::from("partners")),
         ..route(Vec::new())
     };
-    assert_refused(&changes, "@ChangesOutgoingHosts");
+    assert!(UnconnectedMarkers::check([&changes], &[]).is_ok());
 }
 
 #[test]
