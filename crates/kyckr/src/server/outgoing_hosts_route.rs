@@ -2,7 +2,10 @@ use crate::handler::{RuntimeHostGroup, RuntimeHosts};
 use crate::{Failure, KyckrCode};
 use serde_json::{Map, Value};
 use std::path::{Component, Path, PathBuf};
+use std::sync::Arc;
 use yckr_core::failure::diagnostic;
+use yckr_core::outgoing_hosts_rule::OutgoingHostsRule;
+use yckr_core::plan::Route;
 
 pub(in crate::server) struct OutgoingHostsRoute;
 
@@ -22,17 +25,72 @@ impl OutgoingHostsRoute {
     const NOT_OBJECT: &'static str = "outgoing.runtime must be an object of named groups";
     const NOT_ALLOWED: &'static str = "the operator did not allow it; start the server with --allow-runtime-hosts and the group name";
     const WRONG: &'static str = "a setting has the wrong type or is unknown";
+    const MORE_THAN_ONE: &'static str =
+        "this server serves only one allowed group for now; keep one group in outgoing.runtime";
+    const NO_ROLE: &'static str =
+        "it needs @Allow with a role; @Public and @SignedIn are not enough";
+    const ROUTE_HINT: &'static str = "A @ChangesOutgoingHosts route names a group from outgoing.runtime that the operator allowed with --allow-runtime-hosts, and it needs @Allow with a role.";
     const HINT: &'static str = "A group takes ports, most, networks and file (a relative path inside the project). The operator must also name the group with --allow-runtime-hosts.";
 
     pub(in crate::server) fn check(
         handler_json: Option<&str>,
         allowed: &[String],
         root: &Path,
-    ) -> Result<(), Failure> {
+    ) -> Result<Option<Arc<RuntimeHosts>>, Failure> {
         let groups = Self::groups(handler_json)?;
-        groups
+        let opened = groups
             .iter()
-            .try_for_each(|(name, value)| Self::check_group(name, value, allowed, root))
+            .map(|(name, value)| Self::check_group(name, value, allowed, root))
+            .collect::<Result<Vec<_>, _>>()?;
+        Self::at_most_one(opened)
+    }
+
+    pub(in crate::server) fn check_routes<'a>(
+        routes: impl IntoIterator<Item = &'a Route>,
+        runtime: Option<&RuntimeHosts>,
+    ) -> Result<(), Failure> {
+        let served = runtime.map(RuntimeHosts::group_name);
+        routes
+            .into_iter()
+            .try_for_each(|route| Self::check_route(route, served))
+    }
+
+    fn at_most_one(opened: Vec<RuntimeHosts>) -> Result<Option<Arc<RuntimeHosts>>, Failure> {
+        if opened.len() > 1 {
+            let names = opened
+                .iter()
+                .map(RuntimeHosts::group_name)
+                .collect::<Vec<_>>();
+            return Err(Self::failure(&names.join(", "), Self::MORE_THAN_ONE));
+        }
+        Ok(opened.into_iter().next().map(Arc::new))
+    }
+
+    fn check_route(route: &Route, served: Option<&str>) -> Result<(), Failure> {
+        route
+            .changes_outgoing_hosts
+            .as_deref()
+            .map_or(Ok(()), |group| Self::check_marked(route, group, served))
+    }
+
+    fn check_marked(route: &Route, group: &str, served: Option<&str>) -> Result<(), Failure> {
+        Self::check_role(route)?;
+        Self::check_served(route, group, served)
+    }
+
+    fn check_role(route: &Route) -> Result<(), Failure> {
+        OutgoingHostsRule::may_change(&route.access)
+            .then_some(())
+            .ok_or_else(|| Self::route_failure(route, Self::NO_ROLE))
+    }
+
+    fn check_served(route: &Route, group: &str, served: Option<&str>) -> Result<(), Failure> {
+        let reason = format!(
+            "the group {group:?} is not declared in outgoing.runtime and allowed with --allow-runtime-hosts"
+        );
+        (served == Some(group))
+            .then_some(())
+            .ok_or_else(|| Self::route_failure(route, &reason))
     }
 
     fn groups(handler_json: Option<&str>) -> Result<Map<String, Value>, Failure> {
@@ -57,10 +115,10 @@ impl OutgoingHostsRoute {
         value: &Value,
         allowed: &[String],
         root: &Path,
-    ) -> Result<(), Failure> {
+    ) -> Result<RuntimeHosts, Failure> {
         Self::allowed_by_operator(name, allowed)?;
         let group = Self::group(name, value, root)?;
-        RuntimeHosts::open(group).map(drop)
+        RuntimeHosts::open(group)
     }
 
     fn allowed_by_operator(name: &str, allowed: &[String]) -> Result<(), Failure> {
@@ -168,6 +226,18 @@ impl OutgoingHostsRoute {
 
     fn wrong(name: &str) -> Failure {
         Self::failure(name, Self::WRONG)
+    }
+
+    fn route_failure(route: &Route, reason: &str) -> Failure {
+        Failure::one(diagnostic(
+            KyckrCode::from_number(Self::CODE),
+            format!(
+                "The route method '{}' cannot change outgoing hosts: {reason}.",
+                route.method
+            ),
+            Some(String::from(Self::ROUTE_HINT)),
+            None,
+        ))
     }
 
     fn failure(name: &str, reason: &str) -> Failure {

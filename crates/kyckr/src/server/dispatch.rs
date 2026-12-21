@@ -5,6 +5,7 @@ use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
 use super::file_route::FileRoute;
+use super::outgoing_hosts_answer::OutgoingHostsAnswer;
 use super::shared_path_mark::SharedPathMark;
 use super::socket_dispatch::{SocketHub, SocketSession};
 use super::{
@@ -420,11 +421,25 @@ impl Dispatch {
         let response = match admission {
             RouteAdmission::Refused(response) => response,
             RouteAdmission::Admitted(identity) => {
-                self.serve_allowed_route(entry, matched, request, identity.as_ref())
+                self.serve_admitted_route(entry, matched, request, identity)
                     .await
             }
         };
         BuiltInAnswer::shape(self, entry, &built_in, response).await
+    }
+
+    async fn serve_admitted_route(
+        &self,
+        entry: &DispatchRoute,
+        matched: RouteMatch,
+        request: Request<Body>,
+        identity: Option<Value>,
+    ) -> Response<Body> {
+        let answer = self
+            .serve_allowed_route(entry, matched, request, identity.as_ref())
+            .await;
+        let runtime = self.supervisor.runtime_hosts();
+        OutgoingHostsAnswer::apply(runtime, entry.mapping.as_ref(), identity.as_ref(), answer).await
     }
 
     async fn serve_allowed_route(

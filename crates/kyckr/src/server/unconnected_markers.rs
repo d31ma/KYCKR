@@ -7,7 +7,6 @@ pub(in crate::server) struct UnconnectedMarkers;
 
 impl UnconnectedMarkers {
     const CODE: u16 = 2214;
-    const CHANGES_OUTGOING_HOSTS: &'static str = "@ChangesOutgoingHosts";
     const STARTS_JOB: &'static str = "@StartsJob";
     const STOPS_JOB: &'static str = "@StopsJob";
     const FROM_JOBS: &'static str = "@FromJobs";
@@ -32,10 +31,6 @@ impl UnconnectedMarkers {
 
     fn marker(route: &Route) -> Option<&'static str> {
         [
-            route
-                .changes_outgoing_hosts
-                .as_ref()
-                .map(|_| Self::CHANGES_OUTGOING_HOSTS),
             route.starts_job.as_ref().map(|_| Self::STARTS_JOB),
             route.stops_job.as_ref().map(|_| Self::STOPS_JOB),
             Self::jobs_parameter(route),

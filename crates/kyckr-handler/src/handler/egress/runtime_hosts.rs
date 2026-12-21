@@ -39,6 +39,11 @@ impl RuntimeHosts {
         Self::with(RuntimeHostGroup::default(), HostList::new())
     }
 
+    #[must_use]
+    pub fn group_name(&self) -> &str {
+        self.group.name()
+    }
+
     pub fn allows(&self, host: &str, port: u16) -> bool {
         let key = (host.to_owned(), port);
         self.current().contains(&key)
