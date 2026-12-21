@@ -91,6 +91,7 @@ mod warm_lua;
 mod warm_php;
 mod warm_ruby;
 mod warm_rust;
+mod warm_shared_file;
 mod worker_needs;
 mod yon_annotations_discovery;
 mod yon_compiled_annotations;
