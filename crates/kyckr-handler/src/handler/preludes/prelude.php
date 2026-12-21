@@ -955,7 +955,7 @@ final class YonRelayWatchdog
 
 final class KyckrParentWatch
 {
-    private const SCRIPT = 'PATH=/bin:/usr/bin; h=$PPID; s=$(ps -o ppid= -p $h 2>/dev/null | tr -d \' \'); (while kill -0 $h 2>/dev/null; do if [ -n "$s" ]; then pgrep -P $s | grep -qx $h || kill -TERM $h; else pgrep -P 1 | grep -qx $h && kill -TERM $h; fi; sleep 1; done) </dev/null >/dev/null 2>&1 &';
+    private const SCRIPT = 'PATH=/bin:/usr/bin; h=$PPID; s=$(ps -o ppid= -p $h 2>/dev/null | tr -d \' \'); o=0; [ -n "$s" ] || pgrep -P 1 | grep -qx $h || o=1; (exec 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&-; while kill -0 $h 2>/dev/null; do if [ -n "$s" ]; then pgrep -P $s | grep -qx $h || kill -TERM $h; elif [ $o = 1 ]; then pgrep -P 1 | grep -qx $h && kill -TERM $h; fi; sleep 1; done) </dev/null >/dev/null 2>&1 &';
 
     private const QUIET_FILE = '/dev/null';
 
