@@ -1115,7 +1115,9 @@ dependencies = [
 name = "kyckr-files"
 version = "0.0.0-phase4"
 dependencies = [
+ "cap-std",
  "fs4",
+ "httpdate",
  "serde_json",
  "tempfile",
  "yckr-core",
