@@ -270,3 +270,9 @@ without an entry refused; rebinding outside the networks, to loopback, to
 link-local and to the metadata addresses refused), `safety::private_hosts_tests`
 and the `outgoing_private` tests in `application::tests`.
 
+
+## Amendment (2026-12-21): hosts that a running server may change
+
+A declared and operator-allowed `outgoing.runtime` group adds hosts at run
+time, changed only by a `@ChangesOutgoingHosts` route with a role. See
+[ADR 0149](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).
