@@ -29,10 +29,7 @@ async fn a_production_server_refuses_to_start_where_handlers_cannot_be_confined(
         refusal.contains("cannot limit a process's network access without an administrator"),
         "{refusal}"
     );
-    assert!(
-        refusal.contains("YON_EGRESS_ENFORCEMENT=proxy"),
-        "{refusal}"
-    );
+    assert!(refusal.contains("--egress-floor proxy"), "{refusal}");
 }
 
 #[tokio::test]
