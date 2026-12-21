@@ -20,6 +20,9 @@ mod egress_setup;
 mod egress_target;
 mod egress_tunnel;
 mod node_proxy_gate;
+mod runtime_host_file;
+mod runtime_host_group;
+mod runtime_hosts;
 #[cfg(target_os = "macos")]
 mod seatbelt_profile;
 #[cfg(target_os = "linux")]
@@ -36,6 +39,9 @@ mod egress_refusal_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod egress_tests;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod runtime_hosts_tests;
 
 use command_wrapper::CommandWrapper;
 #[cfg(target_os = "linux")]
@@ -59,6 +65,9 @@ pub(crate) use egress_setup::EgressSetup;
 use egress_target::EgressTarget;
 use egress_tunnel::EgressTunnel;
 pub(crate) use node_proxy_gate::NodeProxyGate;
+use runtime_host_file::RuntimeHostFile;
+pub use runtime_host_group::RuntimeHostGroup;
+pub use runtime_hosts::RuntimeHosts;
 #[cfg(target_os = "macos")]
 use seatbelt_profile::SeatbeltProfile;
 #[cfg(target_os = "linux")]

@@ -1,4 +1,4 @@
-use super::{EgressConfinement, EgressEnforcement, EgressProxy};
+use super::{EgressConfinement, EgressEnforcement, EgressProxy, RuntimeHosts};
 use crate::Failure;
 use crate::handler::resources::ResourceDoor;
 use std::sync::Arc;
@@ -18,7 +18,16 @@ impl EgressSetup {
         required: bool,
         enforcement: EgressEnforcement,
     ) -> Result<Self, Failure> {
-        let guard = EgressProxy::start(hosts).await?;
+        Self::start_with_runtime(hosts, Arc::new(RuntimeHosts::off()), required, enforcement).await
+    }
+
+    pub(crate) async fn start_with_runtime(
+        hosts: DeclaredHosts,
+        runtime: Arc<RuntimeHosts>,
+        required: bool,
+        enforcement: EgressEnforcement,
+    ) -> Result<Self, Failure> {
+        let guard = EgressProxy::start_guarded(hosts, runtime).await?;
         let door = ResourceDoor::open().await?;
         let confinement =
             EgressConfinement::prepare(enforcement, required, &[guard.port(), door.port()]).await?;

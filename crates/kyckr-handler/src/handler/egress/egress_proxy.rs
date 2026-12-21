@@ -1,4 +1,4 @@
-use super::{EgressResolver, EgressRules, EgressTunnel};
+use super::{EgressResolver, EgressRules, EgressTunnel, RuntimeHosts};
 use crate::Failure;
 use crate::KyckrCode;
 use std::collections::HashSet;
@@ -31,8 +31,17 @@ impl EgressProxy {
     const MAX_CONNECTIONS: usize = 256;
     const ACCEPT_PAUSE: Duration = Duration::from_millis(100);
 
+    #[cfg(test)]
     pub(crate) async fn start(hosts: DeclaredHosts) -> Result<SocketAddr, Failure> {
-        Self::start_with(EgressRules::new(hosts, EgressResolver::system())).await
+        Self::start_guarded(hosts, Arc::new(RuntimeHosts::off())).await
+    }
+
+    pub(crate) async fn start_guarded(
+        hosts: DeclaredHosts,
+        runtime: Arc<RuntimeHosts>,
+    ) -> Result<SocketAddr, Failure> {
+        let rules = EgressRules::new(hosts, EgressResolver::system()).with_runtime(runtime);
+        Self::start_with(rules).await
     }
 
     pub(super) async fn start_with(rules: EgressRules) -> Result<SocketAddr, Failure> {

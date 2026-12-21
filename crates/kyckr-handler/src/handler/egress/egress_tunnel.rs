@@ -1,6 +1,4 @@
-use super::{
-    EgressAddress, EgressHead, EgressPump, EgressRefusalReport, EgressRules, EgressTarget,
-};
+use super::{EgressHead, EgressPump, EgressRefusalReport, EgressRules, EgressTarget};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
@@ -62,7 +60,7 @@ impl EgressTunnel {
         rest: Vec<u8>,
         rules: &EgressRules,
     ) -> Result<(EgressTarget, Vec<u8>), String> {
-        if rules.hosts().allows(&target.host) {
+        if rules.allows(&target.host, target.port) {
             return Ok((target, rest));
         }
         Err(Self::refusal(&target, rules))
@@ -75,11 +73,12 @@ impl EgressTunnel {
         rules: &EgressRules,
     ) -> std::io::Result<()> {
         let upstream = Self::open(target, rules).await;
-        Self::bridge(client, upstream, target, rest).await
+        Self::bridge(client, upstream, target, rest, rules).await
     }
 
     async fn open(target: &EgressTarget, rules: &EgressRules) -> Result<TcpStream, String> {
-        let addresses = EgressAddress::candidates(&target.host, target.port, rules)
+        let addresses = rules
+            .candidates(&target.host, target.port)
             .await
             .map_err(|_| String::from(Self::UNREACHABLE))?;
         let addresses = Some(addresses)
@@ -97,9 +96,10 @@ impl EgressTunnel {
         upstream: Result<TcpStream, String>,
         target: &EgressTarget,
         rest: &[u8],
+        rules: &EgressRules,
     ) -> std::io::Result<()> {
         match upstream {
-            Ok(mut upstream) => Self::pipe(&mut client, &mut upstream, target, rest).await,
+            Ok(mut upstream) => Self::pipe(&mut client, &mut upstream, target, rest, rules).await,
             Err(answer) => client.write_all(answer.as_bytes()).await,
         }
     }
@@ -109,10 +109,24 @@ impl EgressTunnel {
         upstream: &mut TcpStream,
         target: &EgressTarget,
         rest: &[u8],
+        rules: &EgressRules,
     ) -> std::io::Result<()> {
         client.write_all(Self::client_greeting(target)).await?;
         upstream.write_all(Self::upstream_head(target)).await?;
-        Self::exchange(client, upstream, target, rest).await
+        Self::exchange_until_removed(client, upstream, target, rest, rules).await
+    }
+
+    async fn exchange_until_removed(
+        client: &mut TcpStream,
+        upstream: &mut TcpStream,
+        target: &EgressTarget,
+        rest: &[u8],
+        rules: &EgressRules,
+    ) -> std::io::Result<()> {
+        tokio::select! {
+            exchanged = Self::exchange(client, upstream, target, rest) => exchanged,
+            () = rules.removed(&target.host, target.port) => Ok(()),
+        }
     }
 
     async fn exchange(

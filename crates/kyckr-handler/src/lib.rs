@@ -32,8 +32,8 @@ pub use handler::{
     BackendLanguage, CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy,
     FirecrackerIsolation, HandlerCancellation, HandlerEvent, HandlerLanguage, HandlerLogLevel,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
-    PreparedProject, RouteSchema, RuntimeProbe, RuntimeProbeResult, RuntimeProbeState,
-    RuntimeRequirements, SocketChannels, SocketInput, SocketOutput, TopicDeliveries, TopicFolder,
-    WarmSettings, Workers, YonIsolationPolicy,
+    PreparedProject, RouteSchema, RuntimeHostGroup, RuntimeHosts, RuntimeProbe, RuntimeProbeResult,
+    RuntimeProbeState, RuntimeRequirements, SocketChannels, SocketInput, SocketOutput,
+    TopicDeliveries, TopicFolder, WarmSettings, Workers, YonIsolationPolicy,
 };
 pub use kyckr_storage::KyckrCode;
