@@ -1,6 +1,6 @@
 [package]
 name = "kyckr-jobs"
-description = "Yon: settings and module folders for jobs"
+description = "KYCKR: settings and module folders for jobs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

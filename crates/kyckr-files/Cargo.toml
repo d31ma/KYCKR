@@ -1,6 +1,6 @@
 [package]
 name = "kyckr-files"
-description = "Yon: settings and module folders for request body files and file answers"
+description = "KYCKR: settings and module folders for request body files and file answers"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
