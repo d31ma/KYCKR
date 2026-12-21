@@ -1,4 +1,5 @@
 use crate::handler_command::HandlerCommand;
+use crate::jobs_command::JobsCommand;
 use clap::Subcommand;
 use std::path::PathBuf;
 use yckr_cli::control::ControlTransport;
@@ -10,6 +11,14 @@ pub enum KyckrCommand {
     Handler {
         #[command(subcommand)]
         command: Box<HandlerCommand>,
+    },
+    #[command(
+        about = "List or stop the jobs of a running backend (needs the backend secret)",
+        after_help = "Rules and states: docs/JOBS.md"
+    )]
+    Jobs {
+        #[command(subcommand)]
+        command: JobsCommand,
     },
     #[command(about = "Inspect or clear the installation cache")]
     Cache {

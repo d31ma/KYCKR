@@ -95,6 +95,7 @@ impl<'a> RouteInvocation<'a> {
         let headers = Self::header_map(&request)?;
         let body = request.body.as_ref().map_or("", |body| body.data.as_str());
         let route_request = RouteRequest {
+            jobs: &std::collections::BTreeMap::new(),
             parameters: &matched.parameters,
             query: uri.query(),
             headers: &headers,

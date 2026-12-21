@@ -1,3 +1,4 @@
+use super::job_listing::JobListing;
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor, JobProcess};
 use kyckr_handler::JobOutcome;
@@ -56,6 +57,21 @@ impl JobRunner {
         Ok(stopped)
     }
 
+    pub(in crate::server) fn stop_any(&self, id: &str) -> Result<JobRecord, Failure> {
+        let job = self.job_of(id)?;
+        self.stop(&job, id)
+    }
+
+    pub(in crate::server) fn listing(&self, job: &str) -> Value {
+        let records = self.queue.list(job);
+        Self::entries(records)
+    }
+
+    pub(in crate::server) fn list_all(&self) -> Result<Vec<JobRecord>, Failure> {
+        let names = self.job_names();
+        self.records_of(&names)
+    }
+
     pub(in crate::server) fn start_waiting(&self) {
         self.jobs.keys().for_each(|job| self.pump(job));
     }
@@ -81,6 +97,38 @@ impl JobRunner {
             .into_iter()
             .find(|record| record.id == id)
             .ok_or_else(|| JobFailure::unknown(id))
+    }
+
+    fn job_of(&self, id: &str) -> Result<String, Failure> {
+        self.list_all()?
+            .into_iter()
+            .find(|record| record.id == id)
+            .map(|record| record.job)
+            .ok_or_else(|| JobFailure::unknown(id))
+    }
+
+    fn job_names(&self) -> Vec<String> {
+        let mut names: Vec<String> = self.jobs.keys().cloned().collect();
+        names.sort();
+        names
+    }
+
+    fn records_of(&self, names: &[String]) -> Result<Vec<JobRecord>, Failure> {
+        let mut records = Vec::new();
+        for name in names {
+            records.extend(self.queue.list(name)?);
+        }
+        Ok(records)
+    }
+
+    fn entries(records: Result<Vec<JobRecord>, Failure>) -> Value {
+        records.map_or_else(
+            |failure| {
+                Self::report(&failure);
+                Value::Array(Vec::new())
+            },
+            |records| Value::Array(records.iter().map(JobListing::route_entry).collect()),
+        )
     }
 
     fn running_jobs(&self) -> MutexGuard<'_, HashMap<String, HandlerCancellation>> {

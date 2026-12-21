@@ -68,6 +68,7 @@ fn order_body() -> RouteParameter {
 fn build(route: &Route, headers: &HeaderMap, body: &[u8]) -> Result<Vec<Value>, Value> {
     let parameters = BTreeMap::from([(String::from("shop"), String::from("42"))]);
     let request = RouteRequest {
+        jobs: &std::collections::BTreeMap::new(),
         parameters: &parameters,
         query: Some("tag=a&tag=b"),
         headers,
@@ -270,6 +271,7 @@ fn build_with_identity(identity: Option<&Value>) -> Result<Vec<Value>, Rejection
     let parameters = BTreeMap::from([(String::from("shop"), String::from("42"))]);
     let headers = HeaderMap::new();
     let request = RouteRequest {
+        jobs: &std::collections::BTreeMap::new(),
         parameters: &parameters,
         query: None,
         headers: &headers,

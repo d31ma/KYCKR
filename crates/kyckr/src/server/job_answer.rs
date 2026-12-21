@@ -95,7 +95,14 @@ impl JobAnswer {
             .unwrap_or_else(|_| String::from_utf8_lossy(bytes).trim().to_owned())
     }
 
-    fn answer(result: Result<JobRecord, Failure>, status: StatusCode) -> Response<Body> {
+    pub(in crate::server) fn answer(
+        result: Result<JobRecord, Failure>,
+        status: StatusCode,
+    ) -> Response<Body> {
+        Self::answer_with(result, status)
+    }
+
+    fn answer_with(result: Result<JobRecord, Failure>, status: StatusCode) -> Response<Body> {
         result.map_or_else(
             |failure| Self::refused(&failure),
             |record| Self::record(&record, status),

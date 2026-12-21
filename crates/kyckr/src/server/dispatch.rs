@@ -66,12 +66,14 @@ impl Dispatch {
 
     pub(in crate::server) fn into_backend_router(self, secret: Arc<BackendSecret>) -> Router {
         let calls = self.clone();
+        let jobs = super::jobs_answer::JobsAnswer::router(self.jobs.clone());
         Router::new()
             .fallback(axum::routing::any(Self::handle).with_state(self))
             .layer(axum::middleware::from_fn_with_state(
                 calls,
                 BackendCall::answer,
             ))
+            .merge(jobs)
             .layer(axum::middleware::from_fn_with_state(
                 secret,
                 BackendGuard::check,
@@ -535,7 +537,10 @@ impl Dispatch {
         body: &Bytes,
         identity: Option<&Value>,
     ) -> Response<Body> {
+        let jobs =
+            super::job_listing::JobListing::for_route(self.jobs.as_ref(), entry.mapping.as_ref());
         let route_request = RouteRequest {
+            jobs: &jobs,
             parameters: &matched.parameters,
             query: parts.uri.query(),
             headers: &parts.headers,

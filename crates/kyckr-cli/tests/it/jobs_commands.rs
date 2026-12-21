@@ -75,6 +75,23 @@ impl JobsCommands {
         Ok(command.output()?)
     }
 
+    fn wait_for_state(
+        project: &ProbeProject,
+        id: &str,
+        wanted: &str,
+    ) -> Result<(), Box<dyn Error>> {
+        let end = std::time::Instant::now() + Duration::from_secs(Self::ANSWER_SECONDS);
+        let wanted_line = format!("{id}  slow  {wanted}");
+        while std::time::Instant::now() < end {
+            let output = Self::jobs(project, &["list"])?;
+            if Self::text(&output.stdout).contains(&wanted_line) {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        Err(format!("job {id} did not become {wanted}").into())
+    }
+
     fn text(bytes: &[u8]) -> String {
         String::from_utf8_lossy(bytes).into_owned()
     }
@@ -118,7 +135,8 @@ fn jobs_stop_stops_a_running_job() -> Result<(), Box<dyn Error>> {
     let stdout = JobsCommands::text(&output.stdout);
     assert!(output.status.success(), "{output:?}");
     assert!(stdout.contains(&id), "{stdout}");
-    assert!(stdout.contains("stopped"), "{stdout}");
+    assert!(stdout.contains("Stop sent"), "{stdout}");
+    JobsCommands::wait_for_state(&project, &id, "stopped")?;
     Ok(())
 }
 

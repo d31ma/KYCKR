@@ -32,7 +32,8 @@ impl RouteArguments {
         models: &ModelTable,
     ) -> Result<Value, Rejection> {
         match parameter.source {
-            ParameterSource::Request | ParameterSource::Jobs => Ok(Value::Null),
+            ParameterSource::Request => Ok(Value::Null),
+            ParameterSource::Jobs => Ok(Self::jobs(request.jobs, &parameter.name)),
             ParameterSource::BodyFile => Ok(Self::body_file(request.body_file)),
             ParameterSource::Body => Self::body(request.body, &parameter.shape, models),
             ParameterSource::Query => Self::query(
@@ -62,6 +63,13 @@ impl RouteArguments {
             ParameterSource::Jobs => "jobs",
             ParameterSource::Body | ParameterSource::BodyFile | ParameterSource::Request => "body",
         }
+    }
+
+    fn jobs(lists: &BTreeMap<String, Value>, job: &str) -> Value {
+        lists
+            .get(job)
+            .cloned()
+            .unwrap_or_else(|| Value::Array(Vec::new()))
     }
 
     fn text(parameter: &RouteParameter, text: Option<String>) -> Result<Value, Rejection> {

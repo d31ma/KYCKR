@@ -377,7 +377,13 @@ async fn a_from_jobs_route_lists_the_jobs_of_its_job_without_their_input() {
     );
     let (port, _stop, _running) = JobProject::run(root.path()).await;
     let id = JobProject::started_id(
-        &JobProject::post(port, "/jobs/quick", JobProject::ADMIN_KEY, JobProject::INPUT).await,
+        &JobProject::post(
+            port,
+            "/jobs/quick",
+            JobProject::ADMIN_KEY,
+            JobProject::INPUT,
+        )
+        .await,
     );
     JobProject::wait_for_state(root.path(), &id, "done", JobProject::STATE_DEADLINE).await;
     let answer = JobProject::get(port, "/runs", JobProject::ADMIN_KEY).await;
@@ -431,7 +437,7 @@ async fn a_from_jobs_route_for_an_unknown_job_does_not_start() {
         .await
         .expect_err("refused")
         .to_string();
-    assert!(text.contains("@FromJobs"), "{text}");
+    assert!(text.contains("missing"), "{text}");
 }
 
 #[tokio::test]

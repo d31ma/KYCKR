@@ -10,4 +10,5 @@ pub(in crate::server) struct RouteRequest<'a> {
     pub body: &'a [u8],
     pub identity: Option<&'a Value>,
     pub body_file: Option<&'a Path>,
+    pub jobs: &'a BTreeMap<String, Value>,
 }

@@ -37,8 +37,10 @@ mod server_kind;
 use yckr_serve::server_listener;
 use yckr_serve::server_response;
 mod job_answer;
+mod job_listing;
 mod job_route;
 mod job_runner;
+mod jobs_answer;
 mod outgoing_hosts_answer;
 #[cfg(test)]
 mod outgoing_hosts_answer_tests;
@@ -58,10 +60,6 @@ mod topic_replay;
 mod topic_state;
 mod topic_stream;
 mod topic_tailer;
-mod unconnected_markers;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod unconnected_markers_tests;
 mod worker_runner;
 
 pub use backend_binding::BackendBinding;
@@ -282,9 +280,6 @@ impl DevServer {
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let routes = DispatchRoute::discover(&prepared);
-        unconnected_markers::UnconnectedMarkers::check(
-            routes.iter().map(|route| route.mapping.as_ref()),
-        )?;
         job_route::JobRoute::check(
             routes.iter().map(|route| route.mapping.as_ref()),
             prepared.project().jobs(),

@@ -116,6 +116,7 @@ impl RouteGuard {
     ) -> Result<Vec<serde_json::Value>, IdentityAnswer> {
         let parameters = BTreeMap::new();
         let request = RouteRequest {
+            jobs: &std::collections::BTreeMap::new(),
             parameters: &parameters,
             query: uri.query(),
             headers,

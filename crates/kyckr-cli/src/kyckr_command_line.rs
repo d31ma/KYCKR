@@ -52,6 +52,7 @@ impl KyckrCommandLine {
             KyckrCommand::Handler { command } => {
                 Box::pin(command.execute(CommandWords::YCKR)).await
             }
+            KyckrCommand::Jobs { command } => Box::pin(command.execute()).await,
             KyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
             KyckrCommand::Doctor { project, json } => BackendDoctorCommand::execute(project, *json),
             KyckrCommand::Test {

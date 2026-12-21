@@ -1,4 +1,5 @@
 use super::JobRunner;
+use super::job_listing::JobListing;
 use crate::handler::{HandlerSupervisor, PreparedProject};
 use crate::{ApplicationConfig, Failure, KyckrCode, YonIsolationPolicy};
 use kyckr_jobs::records::{JobFolder, JobLimits, JobQueue};
@@ -18,6 +19,7 @@ impl JobRoute {
     const CODE: u16 = 2230;
     const STARTS_JOB: &'static str = "@StartsJob";
     const STOPS_JOB: &'static str = "@StopsJob";
+    const FROM_JOBS: &'static str = "@FromJobs";
     const NO_ROLE: &'static str =
         "needs @Allow with a role, so that only named callers start or stop jobs";
     const FIRECRACKER: &'static str = "Jobs do not run in Firecracker isolation yet.";
@@ -54,7 +56,9 @@ impl JobRoute {
             .starts_job
             .as_deref()
             .map(|job| (Self::STARTS_JOB, job));
-        starts.or_else(|| route.stops_job.as_deref().map(|job| (Self::STOPS_JOB, job)))
+        let stops = || route.stops_job.as_deref().map(|job| (Self::STOPS_JOB, job));
+        let lists = || JobListing::listed_job(route).map(|job| (Self::FROM_JOBS, job));
+        starts.or_else(stops).or_else(lists)
     }
 
     fn check_marked(
