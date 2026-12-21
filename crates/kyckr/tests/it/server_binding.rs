@@ -22,7 +22,6 @@ impl BindingProject {
     const PORT_IN_USE: &'static str = "YC1302";
     const NOT_SERVED_YET: &'static str = "KY2214";
     const BODY_FILE_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @PostRoute\n  postHome(@FromBodyFile upload) { return {}; }\n}\n";
-    const HEAD_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @HeadRoute\n  headHome() { return {}; }\n}\n";
     const FILE_ANSWER_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @GetRoute\n  @FileAnswer(\"reports\")\n  getHome() { return \"a.txt\"; }\n}\n";
 
     async fn refusal(controller: &str) -> String {
@@ -113,19 +112,6 @@ async fn a_body_file_route_stops_the_start_and_names_the_marker() {
         "{rendered}"
     );
     assert!(rendered.contains("@FromBodyFile"), "{rendered}");
-}
-
-#[tokio::test]
-async fn a_head_route_stops_the_start_and_names_the_marker() {
-    if !BindingProject::node_is_available() {
-        return;
-    }
-    let rendered = BindingProject::refusal(BindingProject::HEAD_CONTROLLER).await;
-    assert!(
-        rendered.contains(BindingProject::NOT_SERVED_YET),
-        "{rendered}"
-    );
-    assert!(rendered.contains("@HeadRoute"), "{rendered}");
 }
 
 #[tokio::test]

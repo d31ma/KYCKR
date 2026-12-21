@@ -6,8 +6,6 @@ pub(in crate::server) struct UnconnectedMarkers;
 
 impl UnconnectedMarkers {
     const CODE: u16 = 2214;
-    const HEAD_VERB: &'static str = "HEAD";
-    const HEAD_ROUTE: &'static str = "@HeadRoute";
     const FILE_ANSWER: &'static str = "@FileAnswer";
     const FROM_BODY_FILE: &'static str = "@FromBodyFile";
 
@@ -22,13 +20,7 @@ impl UnconnectedMarkers {
     }
 
     fn marker(route: &Route) -> Option<&'static str> {
-        Self::head_marker(route)
-            .or_else(|| Self::file_answer_marker(route))
-            .or_else(|| Self::body_file_marker(route))
-    }
-
-    fn head_marker(route: &Route) -> Option<&'static str> {
-        (route.verb == Self::HEAD_VERB).then_some(Self::HEAD_ROUTE)
+        Self::file_answer_marker(route).or_else(|| Self::body_file_marker(route))
     }
 
     fn file_answer_marker(route: &Route) -> Option<&'static str> {
