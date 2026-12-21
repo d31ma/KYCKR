@@ -1240,7 +1240,7 @@ class YonSocket
   end
 end
 
-class YonParentWatch
+class KyckrParentWatch
   POLL_SECONDS = 1
 
   def self.start
@@ -1266,7 +1266,7 @@ class YonRunner
   def self.main(arguments)
     trap("INT", "SYSTEM_DEFAULT")
     trap("TERM", "SYSTEM_DEFAULT")
-    YonParentWatch.start
+    KyckrParentWatch.start
     started_at = YonClock.now
     environment = YonRelayProgram.environment(ENV.to_h)
     YonRunnerFrames.take_standard_input
