@@ -58,14 +58,14 @@ impl UnconnectedMarkers {
     }
 
     fn route_refusal(route: &Route, marker: &str) -> Failure {
-        Self::refusal(format!("The route method '{}'", route.method), marker)
+        Self::refusal(&format!("The route method '{}'", route.method), marker)
     }
 
     fn job_refusal(job: &DeclaredJob) -> Failure {
-        Self::refusal(format!("The job worker '{}'", job.relative()), Self::JOB)
+        Self::refusal(&format!("The job worker '{}'", job.relative()), Self::JOB)
     }
 
-    fn refusal(subject: String, marker: &str) -> Failure {
+    fn refusal(subject: &str, marker: &str) -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(Self::CODE),
             format!("{subject} uses {marker}, which this server does not serve yet."),
