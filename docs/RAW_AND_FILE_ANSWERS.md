@@ -187,6 +187,40 @@ getFile(@FromPath name) { return name }
 - A route that names a folder that `handlers.files` does not name stops the
   server start with KY2211.
 
+## Body files
+
+A parameter marked `@FromBodyFile` gets the full path of a file that holds the
+exact bytes of the request body. Use it for bodies larger than `server.maxbody`,
+and for bytes that are not UTF-8. It needs `handlers.bodyfile.folder`:
+
+```json
+{ "handlers": { "bodyfile": { "folder": "/srv/uploads", "maxbytes": 5368709120 } } }
+```
+
+```js
+@PutRoute("/{name}") @Allow(Writer)
+putFile(@FromPath name, @FromBodyFile file) { return { stored: file } }
+```
+
+- The access check runs first. A refused caller's body is never stored.
+- The body goes to a new file with a random name, mode 0600, in a folder of
+  this server run with mode 0700. Memory use does not grow with the body size.
+- The handler may move (rename) the file. Put the folder on the same disk as
+  the place you move it to, or the move becomes a slow copy. After the answer,
+  KYCKR deletes the file if it is still there: after success, a handler error,
+  a time-out, a client that goes away, and a server shutdown.
+- 413 over `maxbytes` or over `Content-Length`; 503 when all places
+  (`mostatonce`) or the total size (`totalbytes`) are used, and during
+  shutdown; 507 when the disk would keep less than `freebytes`; 408 when the
+  sender stops for `idleseconds` or sends fewer than `slowestbytes` per second;
+  400 for a body shorter than its `Content-Length`. Each also deletes the file.
+- Other routes keep the `server.maxbody` limit.
+- The server does not start (KY2210) when a route uses `@FromBodyFile` and
+  `handlers.bodyfile.folder` is not set, when such a route is `@Public` and
+  `handlers.bodyfile.public` is not `true`, or when `handlers.isolation.mode`
+  is `firecracker` (the handler cannot read the host's files).
+- After a crash, the next start removes the old run folders.
+
 ## Limits
 
 | What | Limit |

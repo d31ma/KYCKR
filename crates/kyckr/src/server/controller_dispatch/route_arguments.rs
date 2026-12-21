@@ -4,6 +4,7 @@ use axum::http::HeaderMap;
 use axum::http::header::COOKIE;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use std::path::Path;
 use yckr_core::plan::{ParameterSource, Route, RouteParameter};
 use yckr_core::shape::Shape;
 use yckr_core::sorted_json::SortedJson;
@@ -31,7 +32,8 @@ impl RouteArguments {
         models: &ModelTable,
     ) -> Result<Value, Rejection> {
         match parameter.source {
-            ParameterSource::Request | ParameterSource::BodyFile => Ok(Value::Null),
+            ParameterSource::Request => Ok(Value::Null),
+            ParameterSource::BodyFile => Ok(Self::body_file(request.body_file)),
             ParameterSource::Body => Self::body(request.body, &parameter.shape, models),
             ParameterSource::Query => Self::query(
                 parameter,
@@ -186,6 +188,12 @@ impl RouteArguments {
             )
         })?;
         Ok(value)
+    }
+
+    fn body_file(path: Option<&Path>) -> Value {
+        path.map_or(Value::Null, |path| {
+            Value::String(path.to_string_lossy().into_owned())
+        })
     }
 
     fn identity(

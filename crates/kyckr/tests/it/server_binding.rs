@@ -20,7 +20,7 @@ impl BindingProject {
     const VERSION_FLAG: &'static str = "--version";
     const FREE_PORT: u16 = 0;
     const PORT_IN_USE: &'static str = "YC1302";
-    const NOT_SERVED_YET: &'static str = "KY2214";
+    const BODY_FILE_SETTING: &'static str = "KY2210";
     const BODY_FILE_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @PostRoute\n  postHome(@FromBodyFile upload) { return {}; }\n}\n";
     const FILE_ANSWER_CONTROLLER: &'static str = "@RequestRoute(\"/\")\n@Public\nclass HomeController {\n  @GetRoute\n  @FileAnswer(\"reports\")\n  getHome() { return \"a.txt\"; }\n}\n";
 
@@ -102,16 +102,16 @@ async fn an_occupied_binding_has_a_stable_diagnostic() {
 }
 
 #[tokio::test]
-async fn a_body_file_route_stops_the_start_and_names_the_marker() {
+async fn a_body_file_route_without_its_folder_stops_the_start() {
     if !BindingProject::node_is_available() {
         return;
     }
     let rendered = BindingProject::refusal(BindingProject::BODY_FILE_CONTROLLER).await;
     assert!(
-        rendered.contains(BindingProject::NOT_SERVED_YET),
+        rendered.contains(BindingProject::BODY_FILE_SETTING),
         "{rendered}"
     );
-    assert!(rendered.contains("@FromBodyFile"), "{rendered}");
+    assert!(rendered.contains("handlers.bodyfile.folder"), "{rendered}");
 }
 
 #[tokio::test]

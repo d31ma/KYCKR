@@ -100,6 +100,7 @@ impl<'a> RouteInvocation<'a> {
             headers: &headers,
             body: body.as_bytes(),
             identity: None,
+            body_file: None,
         };
         let arguments = FoundRoute::check(refusal.as_ref())
             .and_then(|()| RouteArguments::build(route, &route_request, self.source.models()));

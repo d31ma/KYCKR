@@ -16,6 +16,7 @@ mod controller_dispatch;
 mod dispatch;
 mod dispatch_route;
 use yckr_serve::event_stream;
+mod body_file_route;
 mod file_route;
 mod found_route;
 mod handler_event_bridge;
@@ -47,10 +48,6 @@ mod topic_replay;
 mod topic_state;
 mod topic_stream;
 mod topic_tailer;
-mod unconnected_markers;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod unconnected_markers_tests;
 mod worker_runner;
 
 pub use backend_binding::BackendBinding;
@@ -265,8 +262,9 @@ impl DevServer {
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let routes = DispatchRoute::discover(&prepared);
-        unconnected_markers::UnconnectedMarkers::check(
+        let body_files = body_file_route::BodyFileRoute::start(
             routes.iter().map(|route| route.mapping.as_ref()),
+            supervisor.application(),
         )?;
         let file_roots = file_route::FileRoute::roots(supervisor.application().handler_json())?;
         file_route::FileRoute::check(
@@ -303,6 +301,7 @@ impl DevServer {
             stopping: runtime.stopping.clone(),
             producers: runtime.producers.clone(),
             file_roots,
+            body_files,
         };
         let application = dispatch_state.into_backend_router(secret);
         Ok(Self {

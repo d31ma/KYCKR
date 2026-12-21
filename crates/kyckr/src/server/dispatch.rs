@@ -1,5 +1,6 @@
 use super::backend_call::BackendCall;
 use super::backend_guard::BackendGuard;
+use super::body_file_route::BodyFileRoute;
 use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
@@ -23,7 +24,9 @@ use axum::http::header::VARY;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
 use kyckr_files::answers::FileRoots;
+use kyckr_files::bodies::{BodyFile, BodyFiles};
 use serde_json::Value;
+use std::path::PathBuf;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
 use tower::ServiceExt as _;
@@ -50,6 +53,7 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) stopping: CancellationToken,
     pub(in crate::server) producers: ProducerTasks,
     pub(in crate::server) file_roots: Arc<FileRoots>,
+    pub(in crate::server) body_files: Option<Arc<BodyFiles>>,
 }
 
 impl Dispatch {
@@ -430,29 +434,69 @@ impl Dispatch {
         request: Request<Body>,
         identity: Option<&Value>,
     ) -> Response<Body> {
-        let limit = self.supervisor.application().max_request_bytes();
-        let (parts, body) = request.into_parts();
-        let body = axum::body::to_bytes(body, Self::DRAINED_REQUEST_BYTES)
-            .await
-            .ok()
-            .filter(|body| body.len() <= limit);
-        self.serve_route_body(entry, matched, &parts, body, identity)
+        let (mut parts, body) = request.into_parts();
+        let received = self.read_body(entry, &mut parts, body).await;
+        self.serve_read_body(entry, matched, &parts, received, identity)
             .await
     }
 
-    async fn serve_route_body(
+    async fn read_body(
+        &self,
+        entry: &DispatchRoute,
+        parts: &mut Parts,
+        body: Body,
+    ) -> Result<(Bytes, Option<BodyFile>), Response<Body>> {
+        if BodyFileRoute::marked(&entry.mapping) {
+            return self.read_body_file(parts, body).await;
+        }
+        self.read_small_body(body).await
+    }
+
+    async fn read_small_body(
+        &self,
+        body: Body,
+    ) -> Result<(Bytes, Option<BodyFile>), Response<Body>> {
+        let limit = self.supervisor.application().max_request_bytes();
+        axum::body::to_bytes(body, Self::DRAINED_REQUEST_BYTES)
+            .await
+            .ok()
+            .filter(|body| body.len() <= limit)
+            .map(|body| (body, None))
+            .ok_or_else(|| self.body_too_large())
+    }
+
+    async fn read_body_file(
+        &self,
+        parts: &mut Parts,
+        body: Body,
+    ) -> Result<(Bytes, Option<BodyFile>), Response<Body>> {
+        let file = BodyFileRoute::receive(
+            self.body_files.as_ref(),
+            &parts.headers,
+            body,
+            &self.stopping,
+        )
+        .await?;
+        parts.extensions.insert(file.path().to_path_buf());
+        Ok((Bytes::new(), Some(file)))
+    }
+
+    async fn serve_read_body(
         &self,
         entry: &DispatchRoute,
         matched: RouteMatch,
         parts: &Parts,
-        body: Option<Bytes>,
+        received: Result<(Bytes, Option<BodyFile>), Response<Body>>,
         identity: Option<&Value>,
     ) -> Response<Body> {
-        match body {
-            None => self.body_too_large(),
-            Some(body) => {
-                self.serve_route_with_body(entry, matched, parts, &body, identity)
-                    .await
+        match received {
+            Err(response) => response,
+            Ok((body, file)) => {
+                let response = self
+                    .serve_route_with_body(entry, matched, parts, &body, identity)
+                    .await;
+                drop(file);
+                response
             }
         }
     }
@@ -478,6 +522,7 @@ impl Dispatch {
             headers: &parts.headers,
             body,
             identity,
+            body_file: parts.extensions.get::<PathBuf>().map(PathBuf::as_path),
         };
         let refusal = parts.extensions.get::<Option<RestRefusal>>();
         let checked = FoundRoute::check(refusal.and_then(Option::as_ref));

@@ -70,6 +70,7 @@ fn build(route: &Route, headers: &HeaderMap, body: &[u8]) -> Result<Vec<Value>, 
         headers,
         body,
         identity: None,
+        body_file: None,
     };
     RouteArguments::build(route, &request, &order_models()).map_err(|rejection| {
         let answer = rejection.handler_response("request-1");
@@ -271,6 +272,7 @@ fn build_with_identity(identity: Option<&Value>) -> Result<Vec<Value>, Rejection
         headers: &headers,
         body: b"",
         identity,
+        body_file: None,
     };
     RouteArguments::build(&identity_route(), &request, &identity_models())
 }
