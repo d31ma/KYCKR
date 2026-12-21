@@ -40,16 +40,27 @@ impl JobSettings {
 
     fn inside_project(text: &str) -> Result<PathBuf, Failure> {
         let path = Path::new(text);
-        if Self::is_inside(path) {
-            return Ok(path.to_path_buf());
-        }
-        Err(Self::invalid(
-            "must be a path inside the project, without .. and not absolute.",
-        ))
+        Self::check_not_empty(path)?;
+        Self::check_plain_parts(path)?;
+        Ok(path.to_path_buf())
     }
 
-    fn is_inside(path: &Path) -> bool {
-        path.components().next().is_some() && path.components().all(Self::is_plain)
+    fn check_not_empty(path: &Path) -> Result<(), Failure> {
+        if path.as_os_str().is_empty() {
+            return Err(Self::outside());
+        }
+        Ok(())
+    }
+
+    fn check_plain_parts(path: &Path) -> Result<(), Failure> {
+        if path.components().all(Self::is_plain) {
+            return Ok(());
+        }
+        Err(Self::outside())
+    }
+
+    fn outside() -> Failure {
+        Self::invalid("must be a path inside the project, without .. and not absolute.")
     }
 
     fn is_plain(component: Component<'_>) -> bool {

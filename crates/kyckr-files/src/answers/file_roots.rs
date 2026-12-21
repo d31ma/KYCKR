@@ -97,6 +97,11 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_name_is_refused() {
+        refused(&json!({ "": { "folder": "/" } }));
+    }
+
+    #[test]
     fn a_name_with_a_dash_is_refused() {
         refused(&json!({ "my-media": { "folder": "/" } }));
     }

@@ -21,18 +21,30 @@ impl FileRoot {
     }
 
     fn check_name(name: &str) -> Result<(), Failure> {
-        if Self::is_plain_name(name) {
+        Self::check_not_empty(name)?;
+        Self::check_plain_bytes(name)
+    }
+
+    fn check_not_empty(name: &str) -> Result<(), Failure> {
+        if name.is_empty() {
+            return Err(Self::bad_name(name));
+        }
+        Ok(())
+    }
+
+    fn check_plain_bytes(name: &str) -> Result<(), Failure> {
+        if name.bytes().all(Self::is_plain_byte) {
             return Ok(());
         }
-        Err(SettingFailure::build(
+        Err(Self::bad_name(name))
+    }
+
+    fn bad_name(name: &str) -> Failure {
+        SettingFailure::build(
             Self::CODE,
             &format!("handlers.files.{name}"),
             "must have a name of lowercase letters and digits only.",
-        ))
-    }
-
-    fn is_plain_name(name: &str) -> bool {
-        !name.is_empty() && name.bytes().all(Self::is_plain_byte)
+        )
     }
 
     fn is_plain_byte(byte: u8) -> bool {
