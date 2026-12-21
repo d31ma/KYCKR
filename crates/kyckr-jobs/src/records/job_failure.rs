@@ -11,6 +11,7 @@ impl JobFailure {
     pub const CHANGE: u16 = 2233;
     pub const FULL: u16 = 2234;
     pub const UNKNOWN: u16 = 2235;
+    pub const OFF: u16 = 2236;
 
     #[must_use]
     pub fn taken(folder: &Path) -> Failure {
@@ -57,6 +58,17 @@ impl JobFailure {
             Self::UNKNOWN,
             format!("There is no job with the id {id}."),
             "Use an id from the job list.",
+        )
+    }
+
+    #[must_use]
+    pub fn off(job: &str) -> Failure {
+        Self::build(
+            Self::OFF,
+            format!(
+                "The job {job} was not started: jobs are off on this server (yon.server.workers is false)."
+            ),
+            "Turn server.workers on to run jobs. Nothing was started.",
         )
     }
 

@@ -1081,6 +1081,7 @@ dependencies = [
  "idna_adapter",
  "kyckr-files",
  "kyckr-handler",
+ "kyckr-jobs",
  "kyckr-storage",
  "serde_json",
  "tempfile",

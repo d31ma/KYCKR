@@ -3,7 +3,7 @@ mod background_plan;
 pub(in crate::server) use background_plan::BackgroundPlan;
 pub(crate) use yckr_serve::producer_tasks::ProducerTasks;
 
-use super::WorkerRunner;
+use super::{JobRunner, WorkerRunner};
 use crate::handler::HandlerSupervisor;
 use std::sync::Arc;
 use std::time::Duration;
@@ -19,6 +19,7 @@ pub(crate) struct ServerRuntime {
     pub(in crate::server) tasks: JoinSet<()>,
     pub(in crate::server) producers: ProducerTasks,
     pub(in crate::server) plan: Option<BackgroundPlan>,
+    pub(in crate::server) jobs: Option<JobRunner>,
 }
 
 impl std::fmt::Debug for ServerRuntime {
@@ -49,6 +50,7 @@ impl ServerRuntime {
     pub(in crate::server) fn new(plan: BackgroundPlan) -> Self {
         Self {
             supervisor: Arc::clone(&plan.supervisor),
+            jobs: plan.jobs.clone(),
             cancellation: CancellationToken::new(),
             stopping: CancellationToken::new(),
             tasks: JoinSet::new(),
@@ -67,6 +69,11 @@ impl ServerRuntime {
     }
 
     pub(in crate::server) async fn shutdown_until(&mut self, hard_deadline: Instant) {
+        Self::stop_jobs(
+            self.jobs.as_ref(),
+            Self::cooperative_shutdown_deadline(hard_deadline),
+        )
+        .await;
         self.cancellation.cancel();
         self.stopping.cancel();
         let mut background = std::mem::take(&mut self.tasks);
@@ -96,8 +103,15 @@ impl ServerRuntime {
         }
     }
 
+    async fn stop_jobs(jobs: Option<&JobRunner>, deadline: Instant) {
+        if let Some(jobs) = jobs {
+            jobs.shutdown(deadline).await;
+        }
+    }
+
     fn spawn_background(&mut self, plan: BackgroundPlan) {
         self.spawn_workers(&plan.workers, &plan.supervisor);
+        plan.jobs.iter().for_each(JobRunner::start_waiting);
         self.tasks.spawn(
             plan.topics
                 .run(Arc::clone(&plan.supervisor), self.stopping.clone()),

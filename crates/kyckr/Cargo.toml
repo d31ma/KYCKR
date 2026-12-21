@@ -25,6 +25,7 @@ yckr-serve.workspace = true
 kyckr-storage.workspace = true
 kyckr-handler.workspace = true
 kyckr-files.workspace = true
+kyckr-jobs.workspace = true
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 cap-fs-ext.workspace = true
 cap-std.workspace = true

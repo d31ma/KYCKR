@@ -55,6 +55,7 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) producers: ProducerTasks,
     pub(in crate::server) file_roots: Arc<FileRoots>,
     pub(in crate::server) body_files: Option<Arc<BodyFiles>>,
+    pub(in crate::server) jobs: Option<super::JobRunner>,
 }
 
 impl Dispatch {
@@ -438,7 +439,11 @@ impl Dispatch {
             .serve_allowed_route(entry, matched, request, identity.as_ref())
             .await;
         let runtime = self.supervisor.runtime_hosts();
-        OutgoingHostsAnswer::apply(runtime, entry.mapping.as_ref(), identity.as_ref(), answer).await
+        let answer =
+            OutgoingHostsAnswer::apply(runtime, entry.mapping.as_ref(), identity.as_ref(), answer)
+                .await;
+        super::job_answer::JobAnswer::apply(self.jobs.as_ref(), entry.mapping.as_ref(), answer)
+            .await
     }
 
     async fn serve_allowed_route(
