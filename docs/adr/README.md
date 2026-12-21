@@ -168,3 +168,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [154. Streams Resume with Last-Event-ID](0154-streams-resume-with-last-event-id.md)
 - [155. A Running Job Reports Progress Through a File That KYCKR Reads](0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md)
 - [156. An S3-Style API Lives Under a Prefix Now, and on a Second Listener Later](0156-an-s3-style-api-lives-under-a-prefix-now-and-on-a-second-listener-later.md)
+- [157. Handlers Share Named Locks Held by the Server](0157-handlers-share-named-locks-held-by-the-server.md)
