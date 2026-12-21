@@ -5,6 +5,7 @@ pub struct FreeSpace;
 
 impl FreeSpace {
     pub fn available(folder: &Path) -> std::io::Result<u64> {
+        std::fs::metadata(folder)?;
         fs4::available_space(folder)
     }
 }
