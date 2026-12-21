@@ -37,3 +37,19 @@ fn kyckr_help_names_yckr_k_and_the_two_command_flow() -> Result<(), Box<dyn Erro
     assert!(doctor.contains("checked by yckr --kw doctor"), "{doctor}");
     Ok(())
 }
+
+#[test]
+fn jobs_help_names_the_list_and_stop_commands_and_the_secret() -> Result<(), Box<dyn Error>> {
+    let root = HelpNames::help(&["--help"])?;
+    let jobs = HelpNames::help(&["jobs", "--help"])?;
+    let list = HelpNames::help(&["jobs", "list", "--help"])?;
+    let stop = HelpNames::help(&["jobs", "stop", "--help"])?;
+    assert!(root.contains("jobs"), "{root}");
+    assert!(jobs.contains("list"), "{jobs}");
+    assert!(jobs.contains("stop"), "{jobs}");
+    assert!(list.contains("--json"), "{list}");
+    assert!(list.contains("rendezvous file"), "{list}");
+    assert!(stop.contains("<ID>"), "{stop}");
+    assert!(stop.contains("docs/JOBS.md"), "{stop}");
+    Ok(())
+}

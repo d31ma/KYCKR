@@ -74,10 +74,14 @@ impl BackendProject {
     }
 
     pub(crate) fn command(&self, arguments: &[&str]) -> Command {
+        let mut command = self.tool_command(&["serve"]);
+        command.arg(self.workspace.path()).args(arguments);
+        command
+    }
+
+    pub(crate) fn tool_command(&self, arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kyckr"));
         command
-            .arg("serve")
-            .arg(self.workspace.path())
             .args(arguments)
             .env("HOME", self.home.path())
             .env("LOCALAPPDATA", self.home.path())

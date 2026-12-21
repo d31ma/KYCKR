@@ -136,7 +136,11 @@ impl ProbeProject {
         Ok((status, body.to_owned()))
     }
 
-    fn secret(&self) -> Result<String, Box<dyn Error>> {
+    pub(crate) fn tool_command(&self, arguments: &[&str]) -> Command {
+        self.project.tool_command(arguments)
+    }
+
+    pub(crate) fn secret(&self) -> Result<String, Box<dyn Error>> {
         let record = self.project.only_record()?;
         let value: serde_json::Value = serde_json::from_slice(&std::fs::read(record)?)?;
         let secret = value[Self::RECORD_SECRET]

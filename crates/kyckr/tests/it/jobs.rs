@@ -22,6 +22,7 @@ impl JobProject {
     const SHUTDOWN_DEADLINE: Duration = Duration::from_secs(11);
     const RECORDS: &'static str = "data/jobs/records";
     const INPUT: &'static str = "{\"name\":\"a\"}";
+    const RUNS_CONTROLLER: &'static str = "@RequestRoute(\"/runs\")\n@Allow(Admin)\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"quick\") jobs) {\n    return jobs\n  }\n}\n";
     const FILES: [(&'static str, &'static str); 7] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),
         ("server/roles/Reader.js", "export default class Reader {}\n"),
@@ -110,10 +111,25 @@ impl JobProject {
             "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nx-key: {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
             body.len()
         );
+        Self::exchange(port, &BackendServer::with_secret(&raw)).await
+    }
+
+    async fn get(port: u16, path: &str, key: &str) -> String {
+        let raw = format!(
+            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nx-key: {key}\r\nConnection: close\r\n\r\n"
+        );
+        Self::exchange(port, &BackendServer::with_secret(&raw)).await
+    }
+
+    async fn get_without_secret(port: u16, path: &str) -> String {
+        let raw = format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+        Self::exchange(port, &raw).await
+    }
+
+    async fn exchange(port: u16, raw: &str) -> String {
         let mut stream = TcpStream::connect(("127.0.0.1", port))
             .await
             .expect("connect");
-        let raw = BackendServer::with_secret(&raw);
         stream.write_all(raw.as_bytes()).await.expect("write");
         let mut answer = Vec::new();
         tokio::time::timeout(Self::ANSWER_DEADLINE, stream.read_to_end(&mut answer))
@@ -353,16 +369,77 @@ async fn a_job_route_without_a_role_does_not_start() {
 }
 
 #[tokio::test]
-async fn a_from_jobs_parameter_is_still_refused_at_start() {
+async fn a_from_jobs_route_lists_the_jobs_of_its_job_without_their_input() {
     let root = JobProject::create(&serde_json::json!({}));
     JobProject::write(
         &root.path().join("server/controllers/RunsController.js"),
-        "@RequestRoute(\"/runs\")\n@Allow(Admin)\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"slow\") jobs) {\n    return jobs\n  }\n}\n",
+        JobProject::RUNS_CONTROLLER,
+    );
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let id = JobProject::started_id(
+        &JobProject::post(port, "/jobs/quick", JobProject::ADMIN_KEY, JobProject::INPUT).await,
+    );
+    JobProject::wait_for_state(root.path(), &id, "done", JobProject::STATE_DEADLINE).await;
+    let answer = JobProject::get(port, "/runs", JobProject::ADMIN_KEY).await;
+    let (head, body) = answer.split_once("\r\n\r\n").expect("HTTP answer");
+    assert!(head.starts_with("HTTP/1.1 200"), "{answer}");
+    let list: Value = serde_json::from_str(body).expect("json list");
+    let first = &list.as_array().expect("array")[0];
+    assert_eq!(first["id"], Value::from(id));
+    assert_eq!(first["state"], Value::from("done"));
+    assert!(first["started"].is_u64(), "{body}");
+    assert!(first["ended"].is_u64(), "{body}");
+    assert!(first.get("input").is_none(), "{body}");
+    assert!(!body.contains("\"name\""), "{body}");
+}
+
+#[tokio::test]
+async fn a_from_jobs_route_refuses_a_caller_without_the_role() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::write(
+        &root.path().join("server/controllers/RunsController.js"),
+        JobProject::RUNS_CONTROLLER,
+    );
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let answer = JobProject::get(port, "/runs", JobProject::READER_KEY).await;
+    assert!(answer.starts_with("HTTP/1.1 403"), "{answer}");
+}
+
+#[tokio::test]
+async fn a_from_jobs_route_without_a_role_does_not_start() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::write(
+        &root.path().join("server/controllers/RunsController.js"),
+        "@RequestRoute(\"/runs\")\n@Public\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"slow\") jobs) {\n    return jobs\n  }\n}\n",
     );
     let text = JobProject::bind(root.path())
         .await
         .expect_err("refused")
         .to_string();
-    assert!(text.contains("KY2214"), "{text}");
+    assert!(text.contains("KY2230"), "{text}");
     assert!(text.contains("@FromJobs"), "{text}");
+}
+
+#[tokio::test]
+async fn a_from_jobs_route_for_an_unknown_job_does_not_start() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::write(
+        &root.path().join("server/controllers/RunsController.js"),
+        &JobProject::RUNS_CONTROLLER.replace("\"quick\"", "\"missing\""),
+    );
+    let text = JobProject::bind(root.path())
+        .await
+        .expect_err("refused")
+        .to_string();
+    assert!(text.contains("@FromJobs"), "{text}");
+}
+
+#[tokio::test]
+async fn the_operator_job_list_without_the_backend_secret_answers_403() {
+    let root = JobProject::create(&serde_json::json!({}));
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let answer = JobProject::get_without_secret(port, "/.yckr/jobs").await;
+    assert!(answer.starts_with("HTTP/1.1 403"), "{answer}");
+    let answer = JobProject::get(port, "/.yckr/jobs", JobProject::ADMIN_KEY).await;
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
 }

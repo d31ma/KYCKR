@@ -40,6 +40,8 @@ mod handler_toolchain;
 mod help_names;
 mod html_responses;
 #[cfg(unix)]
+mod jobs_commands;
+#[cfg(unix)]
 mod linked_serve;
 mod lua_yon_cli;
 #[cfg(unix)]
