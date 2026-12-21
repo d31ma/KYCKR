@@ -7,7 +7,6 @@ use crate::support::toolchain::Toolchain;
 use kyckr::{BackendBinding, BackendLife, DevServer, ServerHost, ServerKind};
 use serde_json::Value;
 use std::net::{IpAddr, Ipv4Addr};
-use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -28,18 +27,18 @@ impl JobLanguage {
             files: &[
                 (
                     "server/models/Mirror.java",
-                    r#"record Mirror(String name) {}
-"#,
+                    r"record Mirror(String name) {}
+",
                 ),
                 (
                     "server/models/Run.java",
-                    r#"record Run(String id, String state) {}
-"#,
+                    r"record Run(String id, String state) {}
+",
                 ),
                 (
                     "server/models/Endpoint.java",
-                    r#"record Endpoint(String host, long port) {}
-"#,
+                    r"record Endpoint(String host, long port) {}
+",
                 ),
                 (
                     "server/controllers/MirrorsController.java",
@@ -78,18 +77,18 @@ class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.groovy",
-                    r#"record Mirror(String name) {}
-"#,
+                    r"record Mirror(String name) {}
+",
                 ),
                 (
                     "server/models/Run.groovy",
-                    r#"record Run(String id, String state) {}
-"#,
+                    r"record Run(String id, String state) {}
+",
                 ),
                 (
                     "server/models/Endpoint.groovy",
-                    r#"record Endpoint(String host, long port) {}
-"#,
+                    r"record Endpoint(String host, long port) {}
+",
                 ),
                 (
                     "server/controllers/MirrorsController.groovy",
@@ -127,28 +126,28 @@ class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.hpp",
-                    r#"#pragma once
+                    r"#pragma once
 #include <string>
 
 struct Mirror {
     std::string name;
 };
-"#,
+",
                 ),
                 (
                     "server/models/Run.hpp",
-                    r#"#pragma once
+                    r"#pragma once
 #include <string>
 
 struct Run {
     std::string id;
     std::string state;
 };
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.hpp",
-                    r#"#pragma once
+                    r"#pragma once
 #include <cstdint>
 #include <string>
 
@@ -156,7 +155,7 @@ struct Endpoint {
     std::string host;
     std::int64_t port = 0;
 };
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.hpp",
@@ -195,18 +194,18 @@ public:
             files: &[
                 (
                     "server/models/Mirror.cs",
-                    r#"public record Mirror(string Name);
-"#,
+                    r"public record Mirror(string Name);
+",
                 ),
                 (
                     "server/models/Run.cs",
-                    r#"public record Run(string Id, string State);
-"#,
+                    r"public record Run(string Id, string State);
+",
                 ),
                 (
                     "server/models/Endpoint.cs",
-                    r#"public record Endpoint(string Host, long Port);
-"#,
+                    r"public record Endpoint(string Host, long Port);
+",
                 ),
                 (
                     "server/controllers/MirrorsController.cs",
@@ -243,18 +242,18 @@ class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.fs",
-                    r#"type Mirror = { Name: string }
-"#,
+                    r"type Mirror = { Name: string }
+",
                 ),
                 (
                     "server/models/Run.fs",
-                    r#"type Run = { Id: string; State: string }
-"#,
+                    r"type Run = { Id: string; State: string }
+",
                 ),
                 (
                     "server/models/Endpoint.fs",
-                    r#"type Endpoint = { Host: string; Port: int64 }
-"#,
+                    r"type Endpoint = { Host: string; Port: int64 }
+",
                 ),
                 (
                     "server/controllers/MirrorsController.fs",
@@ -286,32 +285,32 @@ type MirrorsController() =
             files: &[
                 (
                     "server/models/Mirror.js",
-                    r#"/**
+                    r"/**
  * @typedef {Object} Mirror
  * @property {string} name
  */
 export {}
-"#,
+",
                 ),
                 (
                     "server/models/Run.js",
-                    r#"/**
+                    r"/**
  * @typedef {Object} Run
  * @property {string} id
  * @property {string} state
  */
 export {}
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.js",
-                    r#"/**
+                    r"/**
  * @typedef {Object} Endpoint
  * @property {string} host
  * @property {number} port
  */
 export {}
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.js",
@@ -357,26 +356,26 @@ export class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.ts",
-                    r#"export interface Mirror {
+                    r"export interface Mirror {
   name: string;
 }
-"#,
+",
                 ),
                 (
                     "server/models/Run.ts",
-                    r#"export interface Run {
+                    r"export interface Run {
   id: string;
   state: string;
 }
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.ts",
-                    r#"export interface Endpoint {
+                    r"export interface Endpoint {
   host: string;
   port: number;
 }
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.ts",
@@ -414,18 +413,18 @@ export class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.kt",
-                    r#"data class Mirror(val name: String)
-"#,
+                    r"data class Mirror(val name: String)
+",
                 ),
                 (
                     "server/models/Run.kt",
-                    r#"data class Run(val id: String, val state: String)
-"#,
+                    r"data class Run(val id: String, val state: String)
+",
                 ),
                 (
                     "server/models/Endpoint.kt",
-                    r#"data class Endpoint(val host: String, val port: Long)
-"#,
+                    r"data class Endpoint(val host: String, val port: Long)
+",
                 ),
                 (
                     "server/controllers/MirrorsController.kt",
@@ -463,32 +462,32 @@ class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.dart",
-                    r#"class Mirror {
+                    r"class Mirror {
   final String name;
 
   const Mirror(this.name);
 }
-"#,
+",
                 ),
                 (
                     "server/models/Run.dart",
-                    r#"class Run {
+                    r"class Run {
   final String id;
   final String state;
 
   const Run(this.id, this.state);
 }
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.dart",
-                    r#"class Endpoint {
+                    r"class Endpoint {
   final String host;
   final int port;
 
   const Endpoint(this.host, this.port);
 }
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.dart",
@@ -526,27 +525,27 @@ class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.php",
-                    r#"<?php
+                    r"<?php
 class Mirror {
     public function __construct(public string $name) {}
 }
-"#,
+",
                 ),
                 (
                     "server/models/Run.php",
-                    r#"<?php
+                    r"<?php
 class Run {
     public function __construct(public string $id, public string $state) {}
 }
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.php",
-                    r#"<?php
+                    r"<?php
 class Endpoint {
     public function __construct(public string $host, public int $port) {}
 }
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.php",
@@ -593,28 +592,28 @@ class MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.rb",
-                    r#"# @!attribute [r] name
+                    r"# @!attribute [r] name
 #   @return [String]
 Mirror = Data.define(:name)
-"#,
+",
                 ),
                 (
                     "server/models/Run.rb",
-                    r#"# @!attribute [r] id
+                    r"# @!attribute [r] id
 #   @return [String]
 # @!attribute [r] state
 #   @return [String]
 Run = Data.define(:id, :state)
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.rb",
-                    r#"# @!attribute [r] host
+                    r"# @!attribute [r] host
 #   @return [String]
 # @!attribute [r] port
 #   @return [Integer]
 Endpoint = Data.define(:host, :port)
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.rb",
@@ -663,35 +662,35 @@ end
             files: &[
                 (
                     "server/models/Mirror.py",
-                    r#"from dataclasses import dataclass
+                    r"from dataclasses import dataclass
 
 
 @dataclass
 class Mirror:
     name: str
-"#,
+",
                 ),
                 (
                     "server/models/Run.py",
-                    r#"from dataclasses import dataclass
+                    r"from dataclasses import dataclass
 
 
 @dataclass
 class Run:
     id: str
     state: str
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.py",
-                    r#"from dataclasses import dataclass
+                    r"from dataclasses import dataclass
 
 
 @dataclass
 class Endpoint:
     host: str
     port: int
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.py",
@@ -788,26 +787,26 @@ func (controller *MirrorsController) PostHosts(
             files: &[
                 (
                     "server/models/Mirror.rs",
-                    r#"pub struct Mirror {
+                    r"pub struct Mirror {
     pub name: String,
 }
-"#,
+",
                 ),
                 (
                     "server/models/Run.rs",
-                    r#"pub struct Run {
+                    r"pub struct Run {
     pub id: String,
     pub state: String,
 }
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.rs",
-                    r#"pub struct Endpoint {
+                    r"pub struct Endpoint {
     pub host: String,
     pub port: i64,
 }
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.rs",
@@ -846,26 +845,26 @@ impl MirrorsController {
             files: &[
                 (
                     "server/models/Mirror.lua",
-                    r#"---@class Mirror
+                    r"---@class Mirror
 ---@field name string
 Mirror = {}
-"#,
+",
                 ),
                 (
                     "server/models/Run.lua",
-                    r#"---@class Run
+                    r"---@class Run
 ---@field id string
 ---@field state string
 Run = {}
-"#,
+",
                 ),
                 (
                     "server/models/Endpoint.lua",
-                    r#"---@class Endpoint
+                    r"---@class Endpoint
 ---@field host string
 ---@field port integer
 Endpoint = {}
-"#,
+",
                 ),
                 (
                     "server/controllers/MirrorsController.lua",
