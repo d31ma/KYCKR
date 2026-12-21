@@ -95,10 +95,12 @@ impl RuntimeHostGroup {
     }
 
     fn is_group_name(name: &str) -> bool {
-        let characters = name
-            .chars()
-            .all(|character| character.is_ascii_lowercase() || character.is_ascii_digit());
+        let characters = name.chars().all(Self::is_group_character);
         [!name.is_empty(), characters] == [true, true]
+    }
+
+    fn is_group_character(character: char) -> bool {
+        character.is_ascii_lowercase() || character.is_ascii_digit()
     }
 
     fn is_host_name(host: &str) -> bool {
@@ -112,17 +114,17 @@ impl RuntimeHostGroup {
     }
 
     fn is_label(label: &str) -> bool {
-        let characters = label.chars().all(|character| {
-            character.is_ascii_lowercase()
-                || character.is_ascii_digit()
-                || character == Self::HYPHEN
-        });
+        let characters = label.chars().all(Self::is_label_character);
         let edges = [
             label.starts_with(Self::HYPHEN),
             label.ends_with(Self::HYPHEN),
         ];
         let length = (1..=Self::MOST_LABEL_LENGTH).contains(&label.len());
         [length, characters, edges == [false, false]] == [true; 3]
+    }
+
+    fn is_label_character(character: char) -> bool {
+        character.is_ascii_lowercase() || character.is_ascii_digit() || character == Self::HYPHEN
     }
 
     fn network_rules(networks: &[&str]) -> Option<PrivateHosts> {
