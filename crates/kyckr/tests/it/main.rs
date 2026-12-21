@@ -21,6 +21,7 @@ mod dispatch;
 mod early_answer;
 mod error_shapes;
 mod events_fsharp;
+mod file_answers;
 mod forwarded_headers;
 mod gateway_classes;
 mod gateway_commands;

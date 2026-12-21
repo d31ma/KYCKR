@@ -6,7 +6,6 @@ pub(in crate::server) struct UnconnectedMarkers;
 
 impl UnconnectedMarkers {
     const CODE: u16 = 2214;
-    const FILE_ANSWER: &'static str = "@FileAnswer";
     const FROM_BODY_FILE: &'static str = "@FromBodyFile";
 
     pub(in crate::server) fn check<'a>(
@@ -20,14 +19,6 @@ impl UnconnectedMarkers {
     }
 
     fn marker(route: &Route) -> Option<&'static str> {
-        Self::file_answer_marker(route).or_else(|| Self::body_file_marker(route))
-    }
-
-    fn file_answer_marker(route: &Route) -> Option<&'static str> {
-        route.file_answer.as_ref().map(|_| Self::FILE_ANSWER)
-    }
-
-    fn body_file_marker(route: &Route) -> Option<&'static str> {
         route
             .parameters
             .iter()

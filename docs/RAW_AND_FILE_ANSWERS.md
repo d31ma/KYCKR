@@ -155,6 +155,38 @@ to check a signature that covers the method, such as an S3 signature. KYCKR
 removes any `yckr-request-method` header that the client sends, so the value
 always comes from the server.
 
+## File answers
+
+A method marked `@FileAnswer("media")` returns a path. KYCKR sends the file at
+that path inside the folder named `media` in `server/application.json`:
+
+```json
+{ "handlers": { "files": { "media": { "folder": "/srv/media" } } } }
+```
+
+```js
+@GetRoute("/{name}") @FileAnswer("media") @Allow(Reader)
+getFile(@FromPath name) { return name }
+```
+
+- The access check runs first. The handler runs next and gives back its place
+  before the first byte of the file is sent.
+- The file is sent in pieces of 64 KiB, so memory use does not grow with the
+  file size.
+- One byte range gives 206 with `Content-Range`. A range outside the file gives
+  416. Several ranges give the whole file with 200.
+- `ETag`, `Last-Modified`, `If-None-Match`, `If-Modified-Since` and `If-Range`
+  work. A match gives 304.
+- `HEAD` gives the same headers, with the real `Content-Length`, and no body.
+- An empty path gives 404. A missing file, a folder, a pipe, a device, `..`, an
+  absolute path, a Windows drive or device name, or a link that leads out of the
+  folder also gives 404. The server log says why; the client never sees why.
+- The handler may return its native answer type with the path as the body.
+  Its status and its own headers stay (for example `Cache-Control`). KYCKR sets
+  `Content-Length` and `Content-Range` itself.
+- A route that names a folder that `handlers.files` does not name stops the
+  server start with KY2211.
+
 ## Limits
 
 | What | Limit |

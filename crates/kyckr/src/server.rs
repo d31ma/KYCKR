@@ -16,6 +16,7 @@ mod controller_dispatch;
 mod dispatch;
 mod dispatch_route;
 use yckr_serve::event_stream;
+mod file_route;
 mod found_route;
 mod handler_event_bridge;
 mod identity_answer;
@@ -267,6 +268,11 @@ impl DevServer {
         unconnected_markers::UnconnectedMarkers::check(
             routes.iter().map(|route| route.mapping.as_ref()),
         )?;
+        let file_roots = file_route::FileRoute::roots(supervisor.application().handler_json())?;
+        file_route::FileRoute::check(
+            routes.iter().map(|route| route.mapping.as_ref()),
+            &file_roots,
+        )?;
         let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
         let (listener, address) =
             ServerListener::bind(Self::LOOPBACK.into(), port, Self::SERVER_NAME).await?;
@@ -296,6 +302,7 @@ impl DevServer {
             cancellation: runtime.cancellation.clone(),
             stopping: runtime.stopping.clone(),
             producers: runtime.producers.clone(),
+            file_roots,
         };
         let application = dispatch_state.into_backend_router(secret);
         Ok(Self {
