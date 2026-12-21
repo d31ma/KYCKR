@@ -1,0 +1,127 @@
+# A small S3-like server
+
+This page shows a small S3-like server in one controller. The `aws` command
+talks to it: it stores a 1 GiB object, reads its size with `HEAD`, reads a
+byte range, gets an XML error, and uses keys with slashes. It uses the markers
+in [RAW_AND_FILE_ANSWERS.md](RAW_AND_FILE_ANSWERS.md).
+
+This example has no sign-in. A real server checks the S3 signature in its
+identity class (see "The request method for the identity class" in
+[RAW_AND_FILE_ANSWERS.md](RAW_AND_FILE_ANSWERS.md)) and uses `@Allow`
+instead of `@Public`.
+
+## Settings
+
+`server/application.json`. Put both folders on the same disk, so the move
+of an upload is a rename:
+
+```json
+{ "handlers": {
+  "bodyfile": { "folder": "/srv/s3-like/uploads", "public": true, "maxbytes": 5368709120 },
+  "files": { "objects": { "folder": "/srv/s3-like/store" } }
+} }
+```
+
+## The controller
+
+`server/controllers/ObjectsController.js`:
+
+```javascript
+import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
+@RequestRoute('/{bucket}')
+@Public
+export class ObjectsController {
+  static #STORE = '/srv/s3-like/store'
+  static #OK = 200
+  static #NOT_FOUND = 404
+  static #XML_START = '<?xml version="1.0" encoding="UTF-8"?>\n'
+
+  /**
+   * @param {string} bucket
+   * @returns {Response}
+   */
+  @GetRoute
+  getObjects(@FromPath bucket) {
+    return this.#listing(bucket)
+  }
+
+  /**
+   * @param {string} bucket
+   * @param {string} key
+   * @param {string} file
+   * @returns {Response}
+   */
+  @PutRoute('/{key...}')
+  putObject(@FromPath bucket, @FromPath key, @FromBodyFile file) {
+    const target = join(ObjectsController.#STORE, bucket, key)
+    mkdirSync(dirname(target), { recursive: true })
+    renameSync(file, target)
+    const tag = `"${statSync(target).size}"`
+    return new Response('', { status: ObjectsController.#OK, headers: { etag: tag } })
+  }
+
+  /**
+   * @param {string} bucket
+   * @param {string} key
+   * @returns {string}
+   */
+  @GetRoute('/{key...}')
+  @FileAnswer('objects')
+  getObject(@FromPath bucket, @FromPath key) {
+    return `${bucket}/${key}`
+  }
+
+  #listing(bucket) {
+    const name = bucket.replace(/[&<>]/g, '')
+    if (existsSync(join(ObjectsController.#STORE, bucket))) {
+      return this.#xml(ObjectsController.#OK, `<ListBucketResult><Name>${name}</Name><KeyCount>0</KeyCount><IsTruncated>false</IsTruncated></ListBucketResult>`)
+    }
+    return this.#xml(ObjectsController.#NOT_FOUND, `<Error><Code>NoSuchBucket</Code><Message>The specified bucket does not exist.</Message><BucketName>${name}</BucketName></Error>`)
+  }
+
+  #xml(status, body) {
+    const text = ObjectsController.#XML_START + body
+    return new Response(text, { status, headers: { 'content-type': 'application/xml' } })
+  }
+}
+```
+
+- `PUT /{bucket}/{key...}` gets the body as a file, past `server.maxbody`,
+  and moves it into the store. The key keeps its slashes.
+- `GET /{bucket}/{key...}` is a file answer: it sends the file in pieces,
+  with one byte range (206), `ETag` and a real `HEAD`.
+- `GET /{bucket}` answers XML: an empty list, or the S3 error
+  `NoSuchBucket` with status 404.
+- A missing key gets a plain 404 without a body, because a file answer does
+  not tell the client why. The `aws` command shows it as `(404) Not Found`.
+
+## The aws command
+
+Use `path` addressing, so the bucket is the first part of the path:
+
+```ini
+[default]
+region = us-east-1
+s3 =
+  addressing_style = path
+```
+
+```sh
+export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+A="aws --endpoint-url http://127.0.0.1:8080 s3api"
+$A put-object --bucket demo --key photos/2026/summer/big.bin --body big.bin
+$A head-object --bucket demo --key photos/2026/summer/big.bin
+$A get-object --bucket demo --key photos/2026/summer/big.bin --range bytes=1000-1999 range.out
+$A list-objects-v2 --bucket nobucket
+```
+
+`AWS_REQUEST_CHECKSUM_CALCULATION=when_required` asks the `aws` command to
+send the plain body. This example does not read the `aws-chunked` form.
+
+The last command prints:
+
+```text
+An error occurred (NoSuchBucket) when calling the ListObjectsV2 operation: The specified bucket does not exist.
+```
