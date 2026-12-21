@@ -5,7 +5,7 @@ use super::{
 use crate::Failure;
 use crate::handler::HandlerSource;
 use axum::body::Body;
-use axum::http::{HeaderMap, Response, Uri};
+use axum::http::{HeaderMap, Method, Response, Uri};
 use std::collections::BTreeMap;
 use yckr_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 use yckr_core::plan::Route;
@@ -19,20 +19,18 @@ impl RouteGuard {
     pub(in crate::server) async fn refusal(
         state: &Dispatch,
         access: &RouteAccess,
-        uri: &Uri,
-        headers: &HeaderMap,
+        asked: (&Method, &Uri, &HeaderMap),
     ) -> Option<Response<Body>> {
-        let answer = Self::answer_when_needed(state, access, uri, headers).await;
+        let answer = Self::answer_when_needed(state, access, asked).await;
         AccessVerdict::of(access, &answer).response()
     }
 
     pub(in crate::server) async fn admission(
         state: &Dispatch,
         access: &RouteAccess,
-        uri: &Uri,
-        headers: &HeaderMap,
+        asked: (&Method, &Uri, &HeaderMap),
     ) -> RouteAdmission {
-        let answer = Self::answer_when_needed(state, access, uri, headers).await;
+        let answer = Self::answer_when_needed(state, access, asked).await;
         let refusal = AccessVerdict::of(access, &answer).response();
         RouteAdmission::new(refusal, answer.into_identity())
     }
@@ -54,21 +52,20 @@ impl RouteGuard {
     async fn answer_when_needed(
         state: &Dispatch,
         access: &RouteAccess,
-        uri: &Uri,
-        headers: &HeaderMap,
+        asked: (&Method, &Uri, &HeaderMap),
     ) -> IdentityAnswer {
         if !access.needs_identity() {
             return IdentityAnswer::NotAsked;
         }
-        Self::ask(state, uri, headers).await
+        Self::ask(state, asked).await
     }
 
-    async fn ask(state: &Dispatch, uri: &Uri, headers: &HeaderMap) -> IdentityAnswer {
+    async fn ask(state: &Dispatch, asked: (&Method, &Uri, &HeaderMap)) -> IdentityAnswer {
         let source = state.identity.clone();
         let request = source
             .as_deref()
             .map_or(Err(IdentityAnswer::Failed), |source| {
-                Self::request(source, uri, headers)
+                Self::request(source, asked)
             });
         Self::invoke_prepared(state, source.as_deref(), request).await
     }
@@ -97,10 +94,10 @@ impl RouteGuard {
 
     fn request(
         source: &HandlerSource,
-        uri: &Uri,
-        headers: &HeaderMap,
+        (method, uri, headers): (&Method, &Uri, &HeaderMap),
     ) -> Result<HandlerRequest, IdentityAnswer> {
         let route = source.routes().first().ok_or(IdentityAnswer::Failed)?;
+        let headers = &ProtocolRequest::with_method(headers, method);
         let arguments = Self::arguments(source, route, uri, headers)?;
         let pattern = route.pattern.clone().unwrap_or_default();
         let mut request =

@@ -45,11 +45,9 @@ fn a_plain_route_is_accepted() {
 }
 
 #[test]
-fn a_head_route_is_refused_and_named() {
-    let text = refusal_text(&route("HEAD", Vec::new(), None));
-    assert!(text.contains("KY2214"), "{text}");
-    assert!(text.contains("@HeadRoute"), "{text}");
-    assert!(text.contains("sendReport"), "{text}");
+fn a_head_route_is_accepted() {
+    let head = route("HEAD", Vec::new(), None);
+    assert!(UnconnectedMarkers::check([&head]).is_ok());
 }
 
 #[test]

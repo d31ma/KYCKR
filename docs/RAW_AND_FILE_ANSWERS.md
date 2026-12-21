@@ -125,6 +125,36 @@ class ObjectsController {
   `referrer-policy`, `x-frame-options` and `content-security-policy` when the
   answer does not set them.
 
+## HEAD answers
+
+Mark a method with `@HeadRoute` to answer `HEAD` yourself. The method sends
+headers only. KYCKR keeps one `Content-Length` that the handler sends, when it
+is plain digits, so a method can tell the size of a 5 GiB file without
+reading it. KYCKR never sends a body for `HEAD`.
+
+```javascript
+@RequestRoute("/objects")
+@Public
+export class ObjectsController {
+  /** @returns {Response} */
+  @HeadRoute
+  headObject() {
+    return new Response(null, { headers: { 'content-length': '5368709120' } })
+  }
+}
+```
+
+A class without `@HeadRoute` answers `HEAD` with its `GET` method, as before.
+`Allow` lists `HEAD` once.
+
+## The request method for the identity class
+
+The identity class always sees the header `yckr-request-method` with the real
+method of the request: `GET`, `HEAD`, `PUT`, `DELETE` and so on. It can use it
+to check a signature that covers the method, such as an S3 signature. KYCKR
+removes any `yckr-request-method` header that the client sends, so the value
+always comes from the server.
+
 ## Limits
 
 | What | Limit |
@@ -133,4 +163,4 @@ class ObjectsController {
 | Request text | UTF-8 only. Other bytes get 400. |
 | Answer | 16 MiB for the whole handler message. A larger answer gets 500. |
 | Binary answer | Go and C++ only. |
-| `HEAD` | Runs the `GET` method and sends no body. The handler sees `GET`. |
+| `HEAD` | Runs the `@HeadRoute` method when the class has one. Otherwise it runs the `GET` method, and the handler sees `GET`. No body is sent. |

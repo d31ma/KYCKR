@@ -20,7 +20,7 @@ use axum::body::{Body, Bytes};
 use axum::extract::State;
 use axum::http::header::VARY;
 use axum::http::request::Parts;
-use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode, Uri};
+use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
 use serde_json::Value;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
@@ -51,6 +51,7 @@ pub(in crate::server) struct Dispatch {
 
 impl Dispatch {
     const DRAINED_REQUEST_BYTES: usize = 16 * 1024 * 1024;
+    const HEAD_VERB: &'static str = "HEAD";
     pub(in crate::server) const SSE_BRIDGE_BYTES: usize = 16 * 1024;
     pub(in crate::server) const STREAM_EVENT_QUEUE: usize = 2;
 
@@ -244,13 +245,8 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let refusal = RouteGuard::refusal(
-            self,
-            &entry.mapping.access,
-            request.uri(),
-            request.headers(),
-        )
-        .await;
+        let asked = (request.method(), request.uri(), request.headers());
+        let refusal = RouteGuard::refusal(self, &entry.mapping.access, asked).await;
         match refusal {
             Some(response) => response,
             None => SocketSession::open(self, entry, matched, request).await,
@@ -307,7 +303,9 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let wanted = RouteVerbs::wanted(method);
+        let mappings: Vec<&yckr_core::plan::Route> =
+            entries.iter().map(|entry| entry.mapping.as_ref()).collect();
+        let wanted = RouteVerbs::wanted_among(method, &mappings);
         let entry = entries
             .iter()
             .find(|entry| entry.mapping.verb == wanted)
@@ -373,7 +371,8 @@ impl Dispatch {
         let mut callable = Vec::new();
         let mut refusals = Vec::new();
         for entry in entries {
-            let refusal = RouteGuard::refusal(self, &entry.mapping.access, uri, headers).await;
+            let asked = (&Method::OPTIONS, uri, headers);
+            let refusal = RouteGuard::refusal(self, &entry.mapping.access, asked).await;
             callable.extend(refusal.is_none().then_some(*entry));
             refusals.extend(refusal);
         }
@@ -408,13 +407,8 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let admission = RouteGuard::admission(
-            self,
-            &entry.mapping.access,
-            request.uri(),
-            request.headers(),
-        )
-        .await;
+        let asked = (request.method(), request.uri(), request.headers());
+        let admission = RouteGuard::admission(self, &entry.mapping.access, asked).await;
         let built_in = BuiltInRequest::of(&request);
         let response = match admission {
             RouteAdmission::Refused(response) => response,
@@ -622,7 +616,9 @@ impl Dispatch {
         let unhandled = Self::is_unhandled(&response);
         let problem = RouteResult::problem(mapping, entry.handler.models(), &response);
         let unexpected = [unhandled, problem.is_some()].contains(&true);
-        let answer = Self::answer_or_mismatch(problem, response, mapping, request_id);
+        let writer = Self::answer_writer(mapping);
+        let mismatch = problem.map(|problem| RouteResult::mismatch(mapping, &problem, request_id));
+        let answer = mismatch.unwrap_or_else(|| writer(response));
         Self::unexpected_when(unexpected, answer)
     }
 
@@ -636,16 +632,11 @@ impl Dispatch {
         BuiltInCase::tag_option(case, response)
     }
 
-    fn answer_or_mismatch(
-        problem: Option<String>,
-        response: HandlerResponse,
-        mapping: &yckr_core::plan::Route,
-        request_id: &str,
-    ) -> Response<Body> {
-        match problem {
-            Some(problem) => RouteResult::mismatch(mapping, &problem, request_id),
-            None => ServerResponse::from_handler(response),
+    fn answer_writer(mapping: &yckr_core::plan::Route) -> fn(HandlerResponse) -> Response<Body> {
+        if mapping.verb == Self::HEAD_VERB {
+            return ServerResponse::from_head_handler;
         }
+        ServerResponse::from_handler
     }
 
     fn route_handler_request(

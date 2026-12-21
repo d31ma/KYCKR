@@ -3,7 +3,7 @@ use super::{
     TopicHub, TopicRecord, TopicReplay, TopicState,
 };
 use axum::body::Body;
-use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
+use axum::http::{HeaderMap, Method, Request, Response, StatusCode, Uri};
 use std::sync::Arc;
 use tokio::io::DuplexStream;
 use tokio::sync::broadcast;
@@ -49,7 +49,7 @@ impl TopicStream {
     ) -> Option<Response<Body>> {
         match Self::declared_access(state, topic) {
             Err((status, message)) => Some(ServerResponse::text(status, message)),
-            Ok(access) => RouteGuard::refusal(state, access, &uri, &headers).await,
+            Ok(access) => RouteGuard::refusal(state, access, (&Method::GET, &uri, &headers)).await,
         }
     }
 
