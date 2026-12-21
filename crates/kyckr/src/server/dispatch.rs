@@ -5,6 +5,7 @@ use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
 use super::file_route::FileRoute;
+use super::origin_check::OriginCheck;
 use super::outgoing_hosts_answer::OutgoingHostsAnswer;
 use super::shared_path_mark::SharedPathMark;
 use super::socket_dispatch::{SocketHub, SocketSession};
@@ -67,6 +68,7 @@ impl Dispatch {
     pub(in crate::server) fn into_backend_router(self, secret: Arc<BackendSecret>) -> Router {
         let calls = self.clone();
         let jobs = super::jobs_answer::JobsAnswer::router(self.jobs.clone());
+        let origins = Arc::new(self.supervisor.application().app_origins().clone());
         Router::new()
             .fallback(axum::routing::any(Self::handle).with_state(self))
             .layer(axum::middleware::from_fn_with_state(
@@ -74,6 +76,10 @@ impl Dispatch {
                 BackendCall::answer,
             ))
             .merge(jobs)
+            .layer(axum::middleware::from_fn_with_state(
+                origins,
+                OriginCheck::check,
+            ))
             .layer(axum::middleware::from_fn_with_state(
                 secret,
                 BackendGuard::check,
