@@ -3,6 +3,7 @@ use super::backend_guard::BackendGuard;
 use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
+use super::file_route::FileRoute;
 use super::shared_path_mark::SharedPathMark;
 use super::socket_dispatch::{SocketHub, SocketSession};
 use super::{
@@ -21,6 +22,7 @@ use axum::extract::State;
 use axum::http::header::VARY;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
+use kyckr_files::answers::FileRoots;
 use serde_json::Value;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
@@ -47,6 +49,7 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) cancellation: CancellationToken,
     pub(in crate::server) stopping: CancellationToken,
     pub(in crate::server) producers: ProducerTasks,
+    pub(in crate::server) file_roots: Arc<FileRoots>,
 }
 
 impl Dispatch {
@@ -547,18 +550,35 @@ impl Dispatch {
     ) -> Response<Body> {
         protocol_request.arguments = Some(arguments);
         protocol_request.target = ProtocolRequest::target(&parts.uri);
-        self.stream_or_answer(entry, protocol_request).await
+        self.stream_or_answer(entry, protocol_request, parts).await
     }
 
     async fn stream_or_answer(
         &self,
         entry: &DispatchRoute,
         protocol_request: HandlerRequest,
+        parts: &Parts,
     ) -> Response<Body> {
         if entry.mapping.streaming {
             return HandlerEventBridge::start(self, entry, protocol_request);
         }
-        self.answer(entry, &protocol_request).await
+        self.answer_or_file(entry, &protocol_request, parts).await
+    }
+
+    async fn answer_or_file(
+        &self,
+        entry: &DispatchRoute,
+        protocol_request: &HandlerRequest,
+        parts: &Parts,
+    ) -> Response<Body> {
+        let answer = self.answer(entry, protocol_request).await;
+        FileRoute::answer_if_file(
+            &self.file_roots,
+            entry.mapping.as_ref(),
+            (&parts.method, &parts.headers),
+            answer,
+        )
+        .await
     }
 
     async fn answer(

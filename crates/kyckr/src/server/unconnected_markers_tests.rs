@@ -51,10 +51,9 @@ fn a_head_route_is_accepted() {
 }
 
 #[test]
-fn a_file_answer_route_is_refused_and_named() {
-    let text = refusal_text(&route("GET", Vec::new(), Some(String::from("reports"))));
-    assert!(text.contains("KY2214"), "{text}");
-    assert!(text.contains("@FileAnswer"), "{text}");
+fn a_file_answer_route_is_accepted() {
+    let file_answer = route("GET", Vec::new(), Some(String::from("reports")));
+    assert!(UnconnectedMarkers::check([&file_answer]).is_ok());
 }
 
 #[test]

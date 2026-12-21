@@ -159,6 +159,28 @@ fn a_pipe_is_refused_without_blocking() {
 
 #[cfg(unix)]
 #[test]
+fn a_pipe_swapped_in_after_the_look_is_refused_without_blocking() {
+    let folder = folder();
+    let status = std::process::Command::new("mkfifo")
+        .arg(folder.path().join("pipe"))
+        .status()
+        .expect("mkfifo");
+    assert!(status.success());
+    let root = cap_std::fs::Dir::open_ambient_dir(folder.path(), cap_std::ambient_authority())
+        .expect("root");
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let refused = crate::answers::OpenedFile::open_checked(&root, Path::new("pipe")).is_err();
+        sender.send(refused).expect("send");
+    });
+    let refused = receiver
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("the open did not block");
+    assert!(refused);
+}
+
+#[cfg(unix)]
+#[test]
 fn a_device_link_is_refused() {
     let folder = folder();
     std::os::unix::fs::symlink("/dev/null", folder.path().join("null")).expect("link");

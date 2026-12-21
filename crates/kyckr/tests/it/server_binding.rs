@@ -115,14 +115,11 @@ async fn a_body_file_route_stops_the_start_and_names_the_marker() {
 }
 
 #[tokio::test]
-async fn a_file_answer_route_stops_the_start_and_names_the_marker() {
+async fn a_file_answer_route_without_its_folder_stops_the_start() {
     if !BindingProject::node_is_available() {
         return;
     }
     let rendered = BindingProject::refusal(BindingProject::FILE_ANSWER_CONTROLLER).await;
-    assert!(
-        rendered.contains(BindingProject::NOT_SERVED_YET),
-        "{rendered}"
-    );
-    assert!(rendered.contains("@FileAnswer"), "{rendered}");
+    assert!(rendered.contains("KY2211"), "{rendered}");
+    assert!(rendered.contains("handlers.files"), "{rendered}");
 }
