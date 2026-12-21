@@ -509,20 +509,20 @@ final class KyckrParentWatch {
       .lookupFunction<kyckr_ffi.Int32 Function(), int Function()>('getppid')();
 
   static void _check(int parent) {
-    if (parent == 1 || _parentId() != parent) yon_io.exit(0);
+    if (_parentId() != parent) yon_io.exit(0);
   }
 }
 
 yon_async.Future<void> main() async {
   final watch = KyckrParentWatch.start();
   try {
-    await _yonMain();
+    await _handlerMain();
   } finally {
     watch?.cancel();
   }
 }
 
-yon_async.Future<void> _yonMain() async {
+yon_async.Future<void> _handlerMain() async {
   _YonRelayState.captureStart();
   if (_YonWarm.enabled()) return _YonWarm.serve();
   final bytes = <int>[];

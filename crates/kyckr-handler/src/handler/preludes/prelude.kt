@@ -1098,10 +1098,8 @@ object KyckrParentWatch {
 
     private fun parentId(): Long = ProcessHandle.current().parent().map { it.pid() }.orElse(NO_PARENT)
 
-    private fun stillChildOf(parent: Long): Boolean = parent != 1L && parentId() == parent
-
     private fun waitForNewParent(parent: Long) {
-        while (stillChildOf(parent)) {
+        while (parentId() == parent) {
             Thread.sleep(POLL_MILLISECONDS)
         }
         Runtime.getRuntime().halt(0)

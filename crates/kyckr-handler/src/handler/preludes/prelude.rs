@@ -1826,7 +1826,7 @@ fn main() {
     #[cfg(unix)]
     std::thread::spawn(|| {
         let parent = std::os::unix::process::parent_id();
-        while parent != 1 && std::os::unix::process::parent_id() == parent {
+        while std::os::unix::process::parent_id() == parent {
             std::thread::sleep(std::time::Duration::from_secs(1));
         }
         std::process::exit(0);

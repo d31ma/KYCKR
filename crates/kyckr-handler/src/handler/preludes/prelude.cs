@@ -1177,7 +1177,7 @@ static class KyckrParentWatch
 
     static void WaitForNewParent(int parent)
     {
-        while (parent != 1 && getppid() == parent) System.Threading.Thread.Sleep(PollMilliseconds);
+        while (getppid() == parent) System.Threading.Thread.Sleep(PollMilliseconds);
         System.Environment.Exit(0);
     }
 }

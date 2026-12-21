@@ -1068,7 +1068,7 @@ func main() {
 
 func kyckrWatchParent() {
 	parent := os.Getppid()
-	for parent != 1 && os.Getppid() == parent {
+	for os.Getppid() == parent {
 		time.Sleep(time.Second)
 	}
 	os.Exit(0)

@@ -20,14 +20,10 @@ final class KyckrParentWatch {
     }
 
     private static void waitForNewParent(long parent) {
-        while (stillChildOf(parent)) {
+        while (parentId() == parent) {
             pause();
         }
         Runtime.getRuntime().halt(0);
-    }
-
-    private static boolean stillChildOf(long parent) {
-        return parent != 1 && parentId() == parent;
     }
 
     private static void pause() {
