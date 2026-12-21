@@ -30,6 +30,8 @@ mod handler_invoke_signals;
 mod handler_invoke_signals_windows;
 mod handler_log_lines;
 #[cfg(unix)]
+mod handler_orphans_compiled;
+#[cfg(unix)]
 mod handler_orphans_scripts;
 mod handler_project;
 #[cfg(unix)]

@@ -1,5 +1,6 @@
 import 'dart:async' as yon_async;
 import 'dart:convert' as yon_convert;
+import 'dart:ffi' as kyckr_ffi;
 import 'dart:io' as yon_io;
 import 'package:shelf/shelf.dart' as yon_shelf;
 //__YON_BODY__
@@ -497,7 +498,31 @@ Object? _yonDispatch(__YON_HANDLER__ handler, __YonFrame request) {
   }
 }
 
+final class KyckrParentWatch {
+  static const Duration _poll = Duration(seconds: 1);
+
+  static yon_async.Timer? start() => yon_io.Platform.isWindows ? null : _watch(_parentId());
+
+  static yon_async.Timer _watch(int parent) => yon_async.Timer.periodic(_poll, (_) => _check(parent));
+
+  static int _parentId() => kyckr_ffi.DynamicLibrary.process()
+      .lookupFunction<kyckr_ffi.Int32 Function(), int Function()>('getppid')();
+
+  static void _check(int parent) {
+    if (parent == 1 || _parentId() != parent) yon_io.exit(0);
+  }
+}
+
 yon_async.Future<void> main() async {
+  final watch = KyckrParentWatch.start();
+  try {
+    await _yonMain();
+  } finally {
+    watch?.cancel();
+  }
+}
+
+yon_async.Future<void> _yonMain() async {
   _YonRelayState.captureStart();
   if (_YonWarm.enabled()) return _YonWarm.serve();
   final bytes = <int>[];

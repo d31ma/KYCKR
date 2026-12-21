@@ -1052,6 +1052,7 @@ func yonSendLoopbackThroughGuard() {
 }
 
 func main() {
+	go kyckrWatchParent()
 	yonSendLoopbackThroughGuard()
 	if !yoninvocation.Warm() {
 		yonServe(yoninvocation.Request())
@@ -1063,6 +1064,14 @@ func main() {
 			return
 		}
 	}
+}
+
+func kyckrWatchParent() {
+	parent := os.Getppid()
+	for parent != 1 && os.Getppid() == parent {
+		time.Sleep(time.Second)
+	}
+	os.Exit(0)
 }
 
 func yonServe(raw string) bool {

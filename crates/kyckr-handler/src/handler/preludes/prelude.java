@@ -4,6 +4,41 @@ final class YonLauncher {
     }
 }
 
+final class KyckrParentWatch {
+    private static final long POLL_MILLISECONDS = 1000;
+    private static final long NO_PARENT = -1;
+
+    static void start() {
+        long parent = parentId();
+        Thread watch = new Thread(() -> waitForNewParent(parent));
+        watch.setDaemon(true);
+        watch.start();
+    }
+
+    private static long parentId() {
+        return ProcessHandle.current().parent().map(ProcessHandle::pid).orElse(NO_PARENT);
+    }
+
+    private static void waitForNewParent(long parent) {
+        while (stillChildOf(parent)) {
+            pause();
+        }
+        Runtime.getRuntime().halt(0);
+    }
+
+    private static boolean stillChildOf(long parent) {
+        return parent != 1 && parentId() == parent;
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(POLL_MILLISECONDS);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
+
 final class DataSource {
     Object query(String sql, java.util.List<?> parameters) {
         return YonManagedResources.call(YonManagedResources.command("operation", "sql", "sql", sql, "parameters", parameters, "mode", "rows"));
@@ -1192,6 +1227,7 @@ final class Yon {
     }
 
     public static void main(String[] args) throws java.io.IOException {
+        KyckrParentWatch.start();
         sendOutgoingThroughGuard();
         captureStart();
         if (servesWarm()) {

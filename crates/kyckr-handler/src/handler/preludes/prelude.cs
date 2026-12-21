@@ -1035,6 +1035,7 @@ static class Yon
     {
         AppContext.SetSwitch("System.Net.DisableIPv6", true);
         entryType = entry;
+        KyckrParentWatch.Start();
         CaptureStart();
         if (!Warm)
         {
@@ -1152,5 +1153,31 @@ static class Yon
         };
         WriteResponse(response.Envelope());
         return true;
+    }
+}
+
+static class KyckrParentWatch
+{
+    const int PollMilliseconds = 1000;
+
+    [System.Runtime.InteropServices.DllImport("libc")]
+    static extern int getppid();
+
+    internal static void Start()
+    {
+        var watch = new System.Threading.Thread(Watch) { IsBackground = true };
+        watch.Start();
+    }
+
+    static void Watch()
+    {
+        if (System.OperatingSystem.IsWindows()) return;
+        WaitForNewParent(getppid());
+    }
+
+    static void WaitForNewParent(int parent)
+    {
+        while (parent != 1 && getppid() == parent) System.Threading.Thread.Sleep(PollMilliseconds);
+        System.Environment.Exit(0);
     }
 }

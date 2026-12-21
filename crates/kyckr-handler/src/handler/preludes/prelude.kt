@@ -1085,7 +1085,31 @@ private object YonDispatch {
     }
 }
 
+object KyckrParentWatch {
+    private const val POLL_MILLISECONDS = 1000L
+    private const val NO_PARENT = -1L
+
+    fun start() {
+        val parent = parentId()
+        val watch = Thread { waitForNewParent(parent) }
+        watch.isDaemon = true
+        watch.start()
+    }
+
+    private fun parentId(): Long = ProcessHandle.current().parent().map { it.pid() }.orElse(NO_PARENT)
+
+    private fun stillChildOf(parent: Long): Boolean = parent != 1L && parentId() == parent
+
+    private fun waitForNewParent(parent: Long) {
+        while (stillChildOf(parent)) {
+            Thread.sleep(POLL_MILLISECONDS)
+        }
+        Runtime.getRuntime().halt(0)
+    }
+}
+
 fun main() {
+    KyckrParentWatch.start()
     Yon.sendOutgoingThroughGuard()
     Yon.captureStart()
     if (YonWarm.enabled()) {
