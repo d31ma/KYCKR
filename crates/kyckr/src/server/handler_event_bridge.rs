@@ -1,10 +1,10 @@
 use super::event_ids::EventIds;
 use super::handler_stream_end::HandlerStreamEnd;
-use super::{Dispatch, DispatchRoute, EventStream, InvocationLog, ServerResponse};
+use super::{BuiltInCase, Dispatch, DispatchRoute, EventStream, InvocationLog, ServerResponse};
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerEvent, HandlerSource, HandlerSupervisor};
 use axum::body::Body;
-use axum::http::Response;
+use axum::http::{Response, StatusCode};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -24,12 +24,26 @@ impl HandlerEventBridge {
     pub(in crate::server) fn start(
         state: &Dispatch,
         entry: &DispatchRoute,
+        mut request: HandlerRequest,
+    ) -> Response<Body> {
+        EventIds::after_request(&mut request)
+            .map_or_else(Self::refused, |ids| Self::open(state, entry, request, ids))
+    }
+
+    fn refused(message: &'static str) -> Response<Body> {
+        let response = ServerResponse::text(StatusCode::BAD_REQUEST, message);
+        BuiltInCase::request_rejected("header", "last-event-id", message).tag(response)
+    }
+
+    fn open(
+        state: &Dispatch,
+        entry: &DispatchRoute,
         request: HandlerRequest,
+        ids: EventIds,
     ) -> Response<Body> {
         let (sender, receiver) = mpsc::channel::<HandlerEvent>(Dispatch::STREAM_EVENT_QUEUE);
         let (completion_sender, completion_receiver) = oneshot::channel::<HandlerStreamEnd>();
         let request_id = request.request_id.clone();
-        let ids = EventIds::after_request(&request);
         let producer = Self::produce(
             Arc::clone(&state.supervisor),
             entry.handler.clone(),
