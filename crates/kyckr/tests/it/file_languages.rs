@@ -5,7 +5,7 @@ use crate::support::one_test_per_case::one_test_per_case;
 use crate::support::program_probe::ProgramProbe;
 use crate::support::toolchain::Toolchain;
 use kyckr::ServerKind;
-use std::path::Path;
+use std::path::PathBuf;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
@@ -476,7 +476,7 @@ impl FileRoundTrip {
         project
     }
 
-    fn target(&self) -> std::path::PathBuf {
+    fn target(&self) -> PathBuf {
         self.media.path().join(Self::NAME)
     }
 
