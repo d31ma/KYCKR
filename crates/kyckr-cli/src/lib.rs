@@ -10,6 +10,7 @@ mod jobs_command;
 mod kyckr_command;
 mod kyckr_command_line;
 mod life_lines;
+mod old_setting_names;
 mod other_realm;
 mod product_info;
 mod project_rule_pass;

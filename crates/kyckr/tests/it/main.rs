@@ -47,6 +47,7 @@ mod jobs;
 mod jobs_of_a_person;
 mod listener_groups;
 mod local_events;
+mod long_body_calls;
 mod lua_schema_models;
 mod lua_yon_markers_tests;
 mod managed_resources;

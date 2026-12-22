@@ -67,6 +67,9 @@ mod tests {
     impl DeadlineProject {
         const HANDLER: &'static str = "server/workers/slow.js";
         const SLOW_ANSWER: &'static str = "export class Handler {\n  static async GET() {\n    await new Promise((resolve) => setTimeout(resolve, 10000))\n    return { ok: true }\n  }\n}\n";
+        const QUICK_HANDLER: &'static str = "server/workers/quick.js";
+        const QUICK_ANSWER: &'static str =
+            "export class Handler {\n  static async GET() {\n    return { ok: true }\n  }\n}\n";
         const SLOW_STREAM: &'static str = "export class Handler {\n  static async *GET() {\n    yield { tick: 1 }\n    await new Promise((resolve) => setTimeout(resolve, 10000))\n    yield { tick: 2 }\n  }\n}\n";
 
         fn new(settings: &str) -> Self {
@@ -187,6 +190,39 @@ mod tests {
         assert!(failure.to_string().contains("KY2110"), "{failure}");
         let answer = ServerResponse::failure_answer("Handler execution", "slow_call", &failure);
         assert_eq!(answer.status(), 504);
+    }
+
+    #[tokio::test]
+    async fn a_long_call_leaves_every_normal_place_free() {
+        let settings = r#"{"handlers":{"deadlineseconds":5}}"#;
+        let project = DeadlineProject::new(settings);
+        let mut options = project.options().expect("options");
+        options.max_concurrency = 1;
+        let supervisor = HandlerSupervisor::new(options).expect("supervisor");
+        let slow = project.source(DeadlineProject::SLOW_ANSWER);
+        let request = DeadlineProject::request();
+        let cancellation = HandlerCancellation::default();
+        let long_call =
+            supervisor.invoke_for(&slow, &request, Some(Duration::from_mins(1)), &cancellation);
+        let normal_call = async {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            std::fs::write(
+                project.root.path().join(DeadlineProject::QUICK_HANDLER),
+                DeadlineProject::QUICK_ANSWER,
+            )
+            .expect("quick handler");
+            let quick =
+                HandlerSource::discover(project.root.path(), DeadlineProject::QUICK_HANDLER)
+                    .expect("quick source");
+            let answer = supervisor.invoke(&quick, &request, &cancellation).await;
+            (answer, Instant::now())
+        };
+        let long_call = async { (long_call.await, Instant::now()) };
+        let ((long_answer, long_end), (normal_answer, normal_end)) =
+            tokio::join!(long_call, normal_call);
+        long_answer.expect("the long call has more than five seconds");
+        normal_answer.expect("the normal call has its own place");
+        assert!(normal_end < long_end);
     }
 
     #[tokio::test]

@@ -28,10 +28,11 @@ use axum::http::header::VARY;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
 use kyckr_files::answers::FileRoots;
-use kyckr_files::bodies::{BodyFile, BodyFiles};
+use kyckr_files::bodies::{BodyFile, BodyFiles, LongCalls};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 use tower::ServiceExt as _;
 use tower_http::services::ServeDir;
@@ -58,6 +59,7 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) producers: ProducerTasks,
     pub(in crate::server) file_roots: Arc<FileRoots>,
     pub(in crate::server) body_files: Option<Arc<BodyFiles>>,
+    pub(in crate::server) long_calls: Arc<LongCalls>,
     pub(in crate::server) jobs: Option<super::JobRunner>,
 }
 
@@ -114,7 +116,7 @@ impl Dispatch {
         source: &HandlerSource,
         request: &HandlerRequest,
     ) -> Result<HandlerResponse, Failure> {
-        self.invoke_until_stopped(source, request).await
+        self.invoke_until_stopped(source, request, None).await
     }
 
     async fn handle(State(state): State<Self>, request: Request<Body>) -> Response<Body> {
@@ -701,8 +703,9 @@ impl Dispatch {
         entry: &DispatchRoute,
         protocol_request: &HandlerRequest,
     ) -> Response<Body> {
+        let longest = BodyFileRoute::longest(&self.long_calls, entry.mapping.as_ref());
         let result = self
-            .invoke_until_stopped(&entry.handler, protocol_request)
+            .invoke_until_stopped(&entry.handler, protocol_request, longest)
             .await;
         Self::mapped_answer(result, entry, protocol_request)
     }
@@ -791,9 +794,12 @@ impl Dispatch {
         &self,
         source: &HandlerSource,
         request: &HandlerRequest,
+        longest: Option<Duration>,
     ) -> Result<HandlerResponse, Failure> {
         let cancellation = HandlerCancellation::default();
-        let invocation = self.supervisor.invoke(source, request, &cancellation);
+        let invocation = self
+            .supervisor
+            .invoke_for(source, request, longest, &cancellation);
         tokio::pin!(invocation);
         tokio::select! {
             result = &mut invocation => result,

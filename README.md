@@ -837,8 +837,9 @@ file is the `yon` namespace, so it has no root key.
   takes the same option, and without it reads `server/application.test.json`
   when that file exists.
 - CLI endpoint arguments take precedence over file values.
-- Secrets are literal `YON_` assignments in the ignored `.env` file at the
-  project root. Underscores map to nested paths.
+- Secrets are `NAME=value` lines in the ignored `.env` file at the project
+  root. A property reads one through a `${NAME}` placeholder. No name in
+  `.env` or the environment changes a property by itself.
 - The private resolved Yon snapshot never enters client bundles. Builds never
   open `.env`.
 - Datasource and Redis settings configure adapters that the application owns.

@@ -293,8 +293,13 @@ putFile(@FromPath name, @FromBodyFile file) { return { stored: file } }
 - The access check runs first. A refused caller's body is never stored.
 - The body goes to a new file with a random name, mode 0600, in a folder of
   this server run with mode 0700. Memory use does not grow with the body size.
-- The handler may move (rename) the file. Put the folder on the same disk as
-  the place you move it to, or the move becomes a slow copy. After the answer,
+- The handler may move (rename) the file. Put the folder on the same drive as
+  the place you move it to when you can: that move takes no time. A move to
+  another drive is a copy of all the bytes. Some calls copy by themselves
+  (`Files.move` in Java, `shutil.move` in Python); others fail, and the handler
+  must copy the file (`os.Rename` in Go, `renameSync` in Node.js). The copy
+  runs inside the handler call, so its time counts (see
+  [More time for a slow drive](#more-time-for-a-slow-drive)). After the answer,
   KYCKR deletes the file if it is still there: after success, a handler error,
   a time-out, a client that goes away, and a server shutdown.
 - 413 over `maxbytes` or over `Content-Length`; 503 when all places
@@ -308,6 +313,38 @@ putFile(@FromPath name, @FromBodyFile file) { return { stored: file } }
   `handlers.bodyfile.public` is not `true`, or when `handlers.isolation.mode`
   is `firecracker` (the handler cannot read the host's files).
 - After a crash, the next start removes the old run folders.
+- `kyckr serve` uses the folder. `kyckr test` calls handlers directly and
+  receives no request body, so it creates no body file.
+- Only the property sets the folder. An old name such as
+  `YON_HANDLERS_BODYFILE_FOLDER` in `.env` or in the environment changes
+  nothing and gives the warning `KY2242`. See
+  [Settings are properties, not environment names](APPLICATION_CONFIGURATION.md#settings-are-properties-not-environment-names).
+
+### More time for a slow drive
+
+Receiving the body has no total time limit; only `idleseconds` and
+`slowestbytes` apply. The handler starts after the last byte, so a slow sender
+holds no handler process. The handler call then has
+`handlers.deadlineseconds`, at most 300 seconds. When it copies large files to
+a slow drive, give its route more:
+
+```json
+{ "handlers": { "bodyfile": {
+  "folder": "/srv/uploads",
+  "longcalls": [ { "method": "PUT", "path": "/files/{name}", "mostseconds": 7200 } ]
+} } }
+```
+
+- `mostseconds` is a whole number from 1 to 86400 (one day). It replaces
+  `handlers.deadlineseconds` for this route only.
+- `method` and `path` are those of the route, with the names in braces as the
+  controller writes them. An entry that names no route with `@FromBodyFile`
+  stops the start with `KY2210`, and the message lists the routes that have it.
+- The access check and the size limits still run before the body is received.
+- Long calls have their own places, so they do not slow down other routes.
+  Each keeps its `mostatonce` place until it ends.
+- The client gets no byte during the copy. Give a proxy in front of the server
+  a time limit for silent answers above `mostseconds`.
 
 ## Example: receive a file, move it, send it back
 
