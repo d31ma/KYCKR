@@ -161,10 +161,11 @@ impl RuntimeHostGroup {
     }
 
     fn is_number_form(host: &str) -> bool {
-        let last = host.rsplit(Self::LABEL_SEPARATOR).next().unwrap_or_default();
-        let hex = host
-            .split(Self::LABEL_SEPARATOR)
-            .any(Self::is_hex_label);
+        let last = host
+            .rsplit(Self::LABEL_SEPARATOR)
+            .next()
+            .unwrap_or_default();
+        let hex = host.split(Self::LABEL_SEPARATOR).any(Self::is_hex_label);
         let digits = last.chars().all(|character| character.is_ascii_digit());
         [digits, hex].contains(&true)
     }
