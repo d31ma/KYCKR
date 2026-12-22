@@ -6,6 +6,7 @@ use yckr_core::failure::Failure;
 pub struct FileRoot {
     pub folder: PathBuf,
     pub inline: bool,
+    pub mount_later: bool,
 }
 
 impl FileRoot {
@@ -20,6 +21,7 @@ impl FileRoot {
         Ok(Self {
             folder: Self::read_folder(name, folder, mount_later)?,
             inline: Self::switch(name, Self::INLINE).read(entry)?,
+            mount_later,
         })
     }
 

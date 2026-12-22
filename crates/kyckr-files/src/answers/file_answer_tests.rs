@@ -25,6 +25,7 @@ fn root(folder: &Path) -> FileRoot {
     FileRoot {
         folder: folder.to_path_buf(),
         inline: false,
+        mount_later: false,
     }
 }
 
@@ -564,4 +565,33 @@ fn request_headers_are_read_without_case() {
 #[test]
 fn a_refusal_is_a_404() {
     assert_eq!(FileRefusal::STATUS, 404);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_fixed_root_reached_through_a_link_is_still_served() {
+    let folder = folder();
+    let links = tempfile::tempdir().expect("links");
+    let link = links.path().join("media");
+    std::os::unix::fs::symlink(folder.path(), &link).expect("link");
+    let reply = FileAnswer::prepare(&root(&link), "data.bin", &FileRequest::default());
+    assert_eq!(reply.expect("reply").status, 200);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_mountlater_root_that_is_a_link_is_refused() {
+    let folder = folder();
+    let links = tempfile::tempdir().expect("links");
+    let link = links.path().join("drive");
+    std::os::unix::fs::symlink(folder.path(), &link).expect("link");
+    let later = FileRoot {
+        folder: link,
+        inline: false,
+        mount_later: true,
+    };
+    let refusal = FileAnswer::prepare(&later, "data.bin", &FileRequest::default())
+        .err()
+        .expect("refused");
+    assert!(refusal.reason.contains("link"), "{}", refusal.reason);
 }

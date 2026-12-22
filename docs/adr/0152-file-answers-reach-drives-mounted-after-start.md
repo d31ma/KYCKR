@@ -43,9 +43,16 @@ stopped the server with KY2211.
    - The path text is checked first (unchanged): no empty, `.` or `..`
      part, no absolute path, no backslash, colon or zero byte, no Windows
      device name, no part that ends with a dot or a space.
-   - The named folder is opened as a directory handle. On Unix it is
-     opened with `O_DIRECTORY | O_NOFOLLOW`, so a link put in its place
-     after start is refused.
+   - The named folder is opened as a directory handle. For a
+     `mountlater` folder on Unix it is opened with
+     `O_DIRECTORY | O_NOFOLLOW`, so a link put in its place after start is
+     refused. A folder without `mountlater` is opened as before, so
+     working applications do not change.
+   - `O_NOFOLLOW` guards only the last part of the folder path. The parts
+     before it (for example `/Volumes`) come from the operator's own
+     configuration and are resolved by the system as usual; the operator
+     owns them and keeps them writable only by trusted accounts. The
+     start check refuses a folder that is itself a link.
    - The file is opened relative to that handle with `cap-std`, which
      resolves each part beneath the handle. A link (relative or absolute)
      or a `..` that leads out is refused by the open itself. There is no

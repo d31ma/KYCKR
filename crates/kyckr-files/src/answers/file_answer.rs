@@ -17,7 +17,7 @@ impl FileAnswer {
         request: &FileRequest,
     ) -> Result<FileReply, FileRefusal> {
         let relative = PathCheck::relative(path)?;
-        let opened = OpenedFile::open(&root.folder, &relative)?;
+        let opened = OpenedFile::open(root, &relative)?;
         let validators = Validators::of(&opened);
         let mut headers = SafetyHeaders::for_file(path, root.inline);
         headers.push((String::from("etag"), validators.etag.clone()));

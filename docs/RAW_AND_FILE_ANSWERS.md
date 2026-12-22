@@ -201,7 +201,7 @@ served. To name the drive itself, which may not exist at start, add
 ```
 
 - The server starts without the folder. Until it is there, requests get 404.
-- A link put in place of the folder gets 404. A drive mounted inside the
+- A link put in place of a `mountlater` folder gets 404. A drive mounted inside the
   folder is served.
 - A file removed during a send still ends with its full length. A read error
   closes the connection.

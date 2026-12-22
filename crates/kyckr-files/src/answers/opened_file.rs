@@ -1,4 +1,4 @@
-use super::FileRefusal;
+use super::{FileRefusal, FileRoot};
 use cap_std::fs::{Dir, Metadata, OpenOptions};
 use std::fs::File;
 use std::path::Path;
@@ -11,14 +11,27 @@ pub struct OpenedFile {
 }
 
 impl OpenedFile {
-    pub fn open(folder: &Path, relative: &Path) -> Result<Self, FileRefusal> {
-        let root = Self::open_root(folder)?;
+    pub fn open(root: &FileRoot, relative: &Path) -> Result<Self, FileRefusal> {
+        let root = Self::open_root(root)?;
         Self::check_regular(&Self::look(&root, relative)?)?;
         Self::open_checked(&root, relative)
     }
 
     #[cfg(unix)]
-    fn open_root(folder: &Path) -> Result<Dir, FileRefusal> {
+    fn open_root(root: &FileRoot) -> Result<Dir, FileRefusal> {
+        if root.mount_later {
+            return Self::open_not_link(&root.folder);
+        }
+        Self::open_ambient(&root.folder)
+    }
+
+    #[cfg(not(unix))]
+    fn open_root(root: &FileRoot) -> Result<Dir, FileRefusal> {
+        Self::open_ambient(&root.folder)
+    }
+
+    #[cfg(unix)]
+    fn open_not_link(folder: &Path) -> Result<Dir, FileRefusal> {
         use std::os::unix::fs::OpenOptionsExt as _;
         let file = std::fs::OpenOptions::new()
             .read(true)
@@ -28,8 +41,7 @@ impl OpenedFile {
         Ok(Dir::from_std_file(file))
     }
 
-    #[cfg(not(unix))]
-    fn open_root(folder: &Path) -> Result<Dir, FileRefusal> {
+    fn open_ambient(folder: &Path) -> Result<Dir, FileRefusal> {
         Dir::open_ambient_dir(folder, cap_std::ambient_authority())
             .map_err(|_| Self::root_refusal())
     }
