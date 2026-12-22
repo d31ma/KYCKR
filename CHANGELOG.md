@@ -83,6 +83,15 @@ own, independent major versions.
   and a failed job shows its error text. A Go job reads its id with
   `JobProgress{}.JobId()`, and an error it returns is the failure text.
   `@ClearsJobs("<job>")` removes the caller's finished jobs from the list.
+- **A worker or the server starts a job** (ADR 0167). `@StartsJob("<job>")`
+  on the `POST` method of a `@Schedule` worker starts the job with the
+  returned value; an empty value starts none, and a full job ends the worker
+  run quietly. `"startwithserver":true` on `@Job` starts one run with the
+  server, and `restartafterseconds` starts it again after a failure, at most
+  `handlers.jobs.mostrestarts` times in a row (default 5). These runs belong
+  to no person: only an admin, a role holder and the operator see them. A job
+  with `mostwaiting: 0` now runs while a place is free; before, it could
+  never start.
 - **`@FromJobs("<job>")`** gives a role-holder route the job's list
   (`{id, state, started, ended}`; never the input). New operator commands
   `yckr --k jobs list [--json]` and `yckr --k jobs stop <id>` use the backend

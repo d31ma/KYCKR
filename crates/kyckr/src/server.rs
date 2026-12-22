@@ -42,6 +42,8 @@ mod protocol_request;
 mod route_admission;
 mod route_guard;
 mod route_invocation;
+mod server_job;
+mod server_jobs;
 mod server_kind;
 use yckr_serve::server_listener;
 use yckr_serve::server_response;
@@ -75,6 +77,7 @@ mod topic_state;
 mod topic_stream;
 mod topic_tailer;
 mod worker_hosts;
+mod worker_job;
 mod worker_runner;
 
 pub use backend_binding::BackendBinding;

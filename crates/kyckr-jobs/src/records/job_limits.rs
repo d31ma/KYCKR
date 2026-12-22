@@ -51,8 +51,13 @@ impl JobLimits {
     }
 
     #[must_use]
-    pub fn has_room_for_waiting(&self, waiting: usize) -> bool {
-        u64::try_from(waiting).unwrap_or(u64::MAX) < self.most_waiting
+    pub fn has_room(&self, waiting: usize, running: usize) -> bool {
+        let free = u64::from(Self::as_number(running) < self.most_at_once);
+        Self::as_number(waiting) < self.most_waiting.max(free)
+    }
+
+    fn as_number(count: usize) -> u64 {
+        u64::try_from(count).unwrap_or(u64::MAX)
     }
 
     fn require_most_seconds(marker: &Value) -> Result<(), Failure> {
@@ -137,7 +142,17 @@ mod tests {
     fn waiting_jobs_stop_at_the_most_waiting() {
         let limits =
             JobLimits::from_marker(&json!({ "mostseconds": 1, "mostwaiting": 2 })).expect("limits");
-        assert!(limits.has_room_for_waiting(1));
-        assert!(!limits.has_room_for_waiting(2));
+        assert!(limits.has_room(1, 1));
+        assert!(!limits.has_room(2, 1));
+        assert!(!limits.has_room(2, 0));
+    }
+
+    #[test]
+    fn a_job_without_a_queue_has_room_only_while_a_place_is_free() {
+        let mut limits = JobLimits::from_marker(&json!({ "mostseconds": 1 })).expect("limits");
+        limits.most_waiting = 0;
+        assert!(limits.has_room(0, 0));
+        assert!(!limits.has_room(1, 0));
+        assert!(!limits.has_room(0, 1));
     }
 }

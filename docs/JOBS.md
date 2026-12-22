@@ -21,8 +21,10 @@ export class Handler {
 | --- | --- |
 | `mostseconds` | The longest time one run may take. A run that passes it ends as `failed`. |
 | `mostatonce` | How many runs of this job may run at the same time. |
-| `mostwaiting` | How many runs may wait. One more start answers 503 with `Retry-After: 30` (`KY2234`). |
+| `mostwaiting` | How many runs may wait. One more start answers 503 with `Retry-After: 30` (`KY2234`). With `0` no run waits: a start works only while a place is free. |
 | `restart` | When `true`, a run that the server interrupted starts again at the next start. |
+| `startwithserver` | When `true`, one run starts with the server. See "Start a job with the server". |
+| `restartafterseconds` | Only with `startwithserver`: how long KYCKR waits after a failed run before it starts the job again. |
 
 `handlers.jobs.keep` in `server/application.json` sets how many finished
 jobs are kept in the list (default 1000).
@@ -56,6 +58,60 @@ or ended. `title`, `error` and `progress` are there only when the job has
 them. A job's input is never in a list, an answer or a log line; the one
 exception is the title field that the application names.
 
+## Start a job from a worker
+
+A `@Schedule` worker ends after at most `handlers.deadlineseconds`. For
+longer work it starts a job. Put `@StartsJob` on its `POST` method; the
+return value is the job input:
+
+```go
+// @Schedule({"fixedDelaySeconds":60})
+type Handler struct{}
+
+// @StartsJob("mirror")
+func (handler Handler) POST() (*Mirror, error) {
+	if !handler.isTime() {
+		return nil, nil
+	}
+	return &Mirror{Name: "photos"}, nil
+}
+```
+
+- An empty value (nil, null, `None`) starts no job.
+- An error starts no job, and the worker run is logged as failed.
+- The worker does not wait for the job.
+- When the job is full, the worker run ends well and nothing is logged. The
+  next run tries again. Use `"mostwaiting":0` when a run must not wait
+  behind a run that takes hours.
+
+## Start a job with the server
+
+```go
+// @Job({"mostseconds":86400,"startwithserver":true,"restartafterseconds":30})
+type Handler struct{}
+
+func (Handler) POST() error {
+	return watchFolders()
+}
+```
+
+One run starts each time the server starts. The job takes no input, so no
+route and no worker can start it.
+
+| The run ends as | What KYCKR does |
+| --- | --- |
+| `failed` (an error, 400 or more, a crash, or `mostseconds` passed) | waits `restartafterseconds`, then starts a new run |
+| `done` | nothing, until the next server start |
+| `stopped` | nothing, until the next server start |
+| `interrupted` (the server stopped) | the next server start begins a new run |
+
+- Without `restartafterseconds` a failed run is not started again.
+- `handlers.jobs.mostrestarts` in `server/application.json` limits the
+  restarts in a row (default 5). A failed run that ran for 10 minutes or
+  more starts the count again. After the limit KYCKR logs one line and
+  waits for the next server start.
+- Each restart is a new run in the list. The failed ones keep their error.
+
 ## Whose jobs
 
 A job belongs to the person who started it: the `id` of their identity, or
@@ -84,6 +140,10 @@ export class CopiesController {
 }
 ```
 
+- A run that a worker or the server started belongs to no person. Only an
+  admin, a role holder on an `@Allow` route and the operator see and stop
+  it. The operator list shows its owner as `worker:<file name>` or
+  `server:start`.
 - A clear removes only finished jobs. Waiting and running jobs stay.
 - `Run` is a model of the application with the fields it wants from the
   list, or leave the parameter untyped in JavaScript.
@@ -221,5 +281,6 @@ or stop answers 503 (`KY2236`) and the list is empty.
 | `KY2240` | The caller's identity has no `id` and no `user`, so the job would have no owner. |
 
 See [ADR 0150](adr/0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md),
-[ADR 0155](adr/0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md)
-and [ADR 0164](adr/0164-a-job-belongs-to-the-person-who-started-it.md).
+[ADR 0155](adr/0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md),
+[ADR 0164](adr/0164-a-job-belongs-to-the-person-who-started-it.md) and
+[ADR 0167](adr/0167-a-worker-or-the-server-starts-a-job.md).

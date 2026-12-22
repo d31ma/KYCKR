@@ -178,4 +178,5 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [164. A Job Belongs to the Person Who Started It](0164-a-job-belongs-to-the-person-who-started-it.md)
 - [165. A Marked Route Tries a New Outgoing Host in Its Own Request](0165-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md)
 - [166. A Body-File Route May Have a Longer Call Limit](0166-a-body-file-route-may-have-a-longer-call-limit.md)
+- [167. A Worker or the Server Starts a Job](0167-a-worker-or-the-server-starts-a-job.md)
 - [168. A Scheduled Worker Changes the Outgoing Hosts of a Group](0168-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)
