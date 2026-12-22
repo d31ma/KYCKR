@@ -36,6 +36,17 @@ func (Handler) POST(request *http.Request) any {
 	return map[string]int{"pid": os.Getpid(), "count": count}
 }
 "#;
+    const TALLY_PATH: &str = "server/controllers/TalliesController.go";
+    const TALLY_FILES: [(&str, &str); 2] = [
+        (
+            "server/models/Tally.go",
+            "type Tally struct {\n\tCount uint8 `json:\"count\"`\n}\n",
+        ),
+        (
+            "server/controllers/TalliesController.go",
+            "import \"os\"\n\n// @RequestRoute(\"/tallies\")\n// @Public\ntype TalliesController struct{}\n\n// @PostRoute\nfunc (controller *TalliesController) PostTally(\n\t// @FromBody\n\ttally Tally,\n) map[string]int {\n\treturn map[string]int{\"pid\": os.Getpid(), \"count\": int(tally.Count)}\n}\n",
+        ),
+    ];
     const STREAM_PATH: &str = "server/controllers/BeatsController.go";
     const STREAM_FILES: [(&str, &str); 2] = [
         (
@@ -77,6 +88,23 @@ func (Handler) POST(request *http.Request) any {
             Self::write(root.path(), relative, contents);
         }
         HandlerSource::discover(root.path(), Self::STREAM_PATH).expect("validated source")
+    }
+
+    fn tally(root: &tempfile::TempDir) -> HandlerSource {
+        for (relative, contents) in Self::TALLY_FILES {
+            Self::write(root.path(), relative, contents);
+        }
+        HandlerSource::discover(root.path(), Self::TALLY_PATH).expect("validated source")
+    }
+
+    fn tally_request(id: &str, body: &str, argument: serde_json::Value) -> HandlerRequest {
+        let mut request = HandlerRequest::route(id, "/tallies", HttpMethod::Post);
+        request.body = Some(HandlerBody {
+            encoding: HandlerBodyEncoding::Utf8,
+            data: String::from(body),
+        });
+        request.arguments = Some(vec![argument]);
+        request
     }
 
     fn request(id: &str, mode: &str) -> HandlerRequest {
@@ -214,4 +242,49 @@ async fn a_warm_go_stream_ends_with_its_end_frame_and_stays_warm() {
         pids.push(first["pid"].as_u64().expect("pid"));
     }
     assert_eq!(pids[0], pids[1], "the Go stream process stayed warm");
+}
+
+#[tokio::test]
+async fn a_warm_go_process_refuses_a_body_number_and_answers_the_next_call() {
+    if !WarmGo::go_usable() {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let source = WarmGo::tally(&root);
+    let supervisor = WarmGo::warm();
+    let mut answers = Vec::new();
+    for (id, count) in [("first", 1), ("refused", -1), ("last", 2)] {
+        let argument = serde_json::json!({ "count": count });
+        let request = WarmGo::tally_request(id, &argument.to_string(), argument);
+        let response = supervisor
+            .invoke(&source, &request, &HandlerCancellation::default())
+            .await
+            .expect("Go response");
+        answers.push((response.status, WarmGo::body_json(&response)));
+    }
+    let [(200, first), (400, refused), (200, last)] = answers.as_slice() else {
+        panic!("{answers:?}");
+    };
+    assert_eq!(
+        refused["error"],
+        "The request body does not fit: 'body.count' must be a whole number from 0 to 255."
+    );
+    assert_eq!(first["count"], 1);
+    assert_eq!(last["count"], 2);
+    assert_eq!(first["pid"], last["pid"]);
+}
+
+#[tokio::test]
+async fn a_go_argument_that_is_not_the_body_and_does_not_fit_fails_the_call() {
+    if !WarmGo::go_usable() {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let source = WarmGo::tally(&root);
+    let argument = serde_json::json!({"count": -1});
+    let request = WarmGo::tally_request("identity", r#"{"count":1}"#, argument);
+    let outcome = WarmGo::warm()
+        .invoke(&source, &request, &HandlerCancellation::default())
+        .await;
+    assert!(outcome.is_err(), "{outcome:?}");
 }

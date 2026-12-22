@@ -67,6 +67,15 @@ fn order_body() -> RouteParameter {
 }
 
 fn build(route: &Route, headers: &HeaderMap, body: &[u8]) -> Result<Vec<Value>, Value> {
+    build_in("ts", route, headers, body)
+}
+
+fn build_in(
+    extension: &str,
+    route: &Route,
+    headers: &HeaderMap,
+    body: &[u8],
+) -> Result<Vec<Value>, Value> {
     let parameters = BTreeMap::from([(String::from("shop"), String::from("42"))]);
     let request = RouteRequest {
         jobs: &std::collections::BTreeMap::new(),
@@ -76,6 +85,7 @@ fn build(route: &Route, headers: &HeaderMap, body: &[u8]) -> Result<Vec<Value>, 
         body,
         identity: None,
         body_file: None,
+        extension,
     };
     RouteArguments::build(route, &request, &order_models()).map_err(|rejection| {
         let answer = rejection.handler_response("request-1");
@@ -216,6 +226,36 @@ fn a_header_or_cookie_that_does_not_fit_is_refused_without_echoing_its_value() {
 }
 
 #[test]
+fn a_number_outside_its_declared_type_is_refused_in_every_language_with_widths() {
+    for (extension, type_text, sent, range) in [
+        ("go", "uint64", "-1", "0 to 18446744073709551615"),
+        ("rs", "u8", "256", "0 to 255"),
+        ("cs", "ulong", "-1", "0 to 18446744073709551615"),
+        ("fs", "uint64", "-1", "0 to 18446744073709551615"),
+        ("java", "byte", "300", "-128 to 127"),
+        ("groovy", "short", "70000", "-32768 to 32767"),
+        ("kt", "Int", "4294967297", "-2147483648 to 2147483647"),
+        ("hpp", "std::uint32_t", "-1", "0 to 4294967295"),
+    ] {
+        let mut count = parameter(ParameterSource::Header, "X-Count", Shape::Integer);
+        count.type_text = type_text.to_owned();
+        let headers = HeaderMap::from_iter([(
+            HeaderName::from_static("x-count"),
+            HeaderValue::from_static(sent),
+        )]);
+        assert_eq!(
+            build_in(extension, &route(vec![count]), &headers, b""),
+            Err(json!({
+                "error": format!("The header value 'X-Count' must be a whole number from {range}."),
+                "part": "header",
+                "field": "X-Count",
+            })),
+            "{extension} {type_text}"
+        );
+    }
+}
+
+#[test]
 fn a_missing_required_value_names_its_part() {
     let route = route(vec![
         parameter(ParameterSource::Header, "X-Count", Shape::Integer),
@@ -279,6 +319,7 @@ fn build_with_identity(identity: Option<&Value>) -> Result<Vec<Value>, Rejection
         body: b"",
         identity,
         body_file: None,
+        extension: "ts",
     };
     RouteArguments::build(&identity_route(), &request, &identity_models())
 }
