@@ -96,7 +96,7 @@ impl WarmExchange<'_> {
             WarmReply::Whole(frame) => {
                 WarmResponse::read(&frame, self.process, &self.context).await
             }
-            WarmReply::Head(head) => WarmBodyPump::start(head, self.process),
+            WarmReply::Head(head) => WarmBodyPump::start(head, self.process, self.context.label),
             WarmReply::Stopped(stop) => {
                 let failure = stop.into_failure(self.process, &self.context).await;
                 WarmAnswer::without_process(Err(failure))

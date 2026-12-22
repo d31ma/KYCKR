@@ -1,6 +1,7 @@
 mod adapter_files;
 mod body_frame;
 mod body_frame_fields;
+mod body_length;
 mod direct_response;
 mod drained;
 mod environment_policy;
@@ -94,6 +95,7 @@ use crate::KyckrCode;
 use crate::storage::ManagedStorage;
 use adapter_files::AdapterFiles;
 use body_frame_fields::BodyFrameFields;
+use body_length::BodyLength;
 use command_group::AsyncGroupChild;
 use event_reader::EventReader;
 use futures_util::future::OptionFuture;

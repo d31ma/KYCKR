@@ -1110,12 +1110,27 @@ type yonPieceWriter struct{}
 
 func (response *yonResponse) readBody(native *http.Response) {
 	if yonStreamsBody(native) {
-		response.reader = native.Body
+		response.streamBody(native.ContentLength, native.Body)
 		return
 	}
 	body, _ := io.ReadAll(native.Body)
 	native.Body.Close()
+	if yonWrongLength(native.ContentLength, len(body)) {
+		response.streamBody(native.ContentLength, io.NopCloser(bytes.NewReader(body)))
+		return
+	}
 	response.body = string(body)
+}
+
+func (response *yonResponse) streamBody(length int64, body io.ReadCloser) {
+	response.reader = body
+	if length >= 0 {
+		response.headers["content-length"] = []string{strconv.FormatInt(length, 10)}
+	}
+}
+
+func yonWrongLength(declared int64, size int) bool {
+	return yoninvocation.Warm() && declared > 0 && declared != int64(size)
 }
 
 func yonStreamsBody(native *http.Response) bool {

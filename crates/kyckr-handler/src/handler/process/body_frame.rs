@@ -1,4 +1,4 @@
-use super::{BodyFrameFields, ProcessFailure};
+use super::{BodyFrameFields, BodyLength, ProcessFailure};
 use crate::Failure;
 use base64::Engine as _;
 use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
@@ -83,7 +83,7 @@ impl BodyFrame {
             encoding: HandlerBodyEncoding::Utf8,
             data: String::new(),
         };
-        let headers = Self::with_default_type(head.headers);
+        let headers = BodyLength::without_invalid(Self::with_default_type(head.headers));
         HandlerResponse::success(head.request_id, head.status, headers, empty)
     }
 
