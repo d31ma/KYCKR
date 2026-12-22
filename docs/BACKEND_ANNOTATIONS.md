@@ -573,7 +573,7 @@ calls or a Gateway command.
 ### Streams resume after the last event id
 
 A stream that a page keeps open (live updates) is a chain of short
-connections, not one long one (ADR NNNN). The rules:
+connections, not one long one (ADR 0153). The rules:
 
 - The server first sends `retry: 1000`, so the browser waits one second
   before it reconnects.

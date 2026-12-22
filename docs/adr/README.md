@@ -164,3 +164,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [149. A Marked Route Changes Outgoing Hosts in a Declared Group](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md)
 - [150. Jobs Are Listed and Stopped by Role Holders and the Operator](0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md)
 - [152. File Answers Reach Drives Mounted After Start](0152-file-answers-reach-drives-mounted-after-start.md)
+- [153. Streams Resume with Last-Event-ID](0153-streams-resume-with-last-event-id.md)
