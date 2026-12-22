@@ -1,4 +1,5 @@
 use super::ResourceAccess;
+use super::held_locks::HeldLocks;
 use super::invocation_storage::InvocationStorage;
 use super::resource_request::ResourceRequest;
 use crate::handler::gateway::GatewayCalls;
@@ -19,6 +20,7 @@ pub(super) struct Access {
     pub(super) storage: Option<InvocationStorage>,
     pub(super) gateways: Option<Arc<GatewayCalls>>,
     pub(super) topics: Option<Arc<TopicOutbox>>,
+    pub(super) locks: Option<HeldLocks>,
     pub(super) token: String,
     pub(super) host: String,
     pub(super) deadline: Instant,
@@ -122,6 +124,7 @@ impl Access {
         match kind {
             "gateway" => self.answer_gateway(&command).await,
             "topic" => self.publish_topic(command).await,
+            "lock" => self.answer_lock(&command).await,
             _ => self.execute_storage(&command).await,
         }
     }
@@ -129,6 +132,13 @@ impl Access {
     async fn answer_gateway(&self, command: &Value) -> Result<Vec<u8>, StatusCode> {
         let gateways = self.gateways.as_ref().ok_or(StatusCode::BAD_REQUEST)?;
         Ok(gateways.answer(command).await)
+    }
+
+    async fn answer_lock(&self, command: &Value) -> Result<Vec<u8>, StatusCode> {
+        let locks = self.locks.as_ref().ok_or(StatusCode::BAD_REQUEST)?;
+        let answer = self.bounded(locks.answer(command)).await?;
+        let answer = answer.ok_or(StatusCode::BAD_REQUEST)?;
+        Ok(SortedJson::text(&answer).into_bytes())
     }
 
     async fn publish_topic(&self, command: Value) -> Result<Vec<u8>, StatusCode> {
