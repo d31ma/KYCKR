@@ -15,9 +15,11 @@ impl PrefixedProject {
     const VERSION_FLAG: &'static str = "--version";
     const OK: &'static str = "HTTP/1.1 200";
     const NOT_FOUND: &'static str = "HTTP/1.1 404";
-    const OBJECT_REQUEST: &'static str = "GET /s3/demo/photos/2026/a.bin HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+    const OBJECT_REQUEST: &'static str =
+        "GET /s3/demo/photos/2026/a.bin HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
     const LIST_REQUEST: &'static str = "GET /s3/demo?list-type=2&encoding-type=url HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
-    const PAGE_REQUEST: &'static str = "GET /about HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+    const PAGE_REQUEST: &'static str =
+        "GET /about HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
 
     fn node_is_available() -> bool {
         let found = ProgramProbe::answers(Self::NODE, Self::VERSION_FLAG);
@@ -34,7 +36,8 @@ impl PrefixedProject {
 
     async fn answer(request: &str) -> String {
         let project = Self::create();
-        let server = BackendServer::start(project.root.path(), kyckr::ServerKind::Development).await;
+        let server =
+            BackendServer::start(project.root.path(), kyckr::ServerKind::Development).await;
         let answer = server.exchange(request).await;
         server.stop().await;
         answer
