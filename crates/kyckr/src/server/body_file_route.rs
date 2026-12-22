@@ -16,6 +16,7 @@ use tokio_util::sync::CancellationToken;
 use yckr_core::failure::diagnostic;
 use yckr_core::plan::{ParameterSource, Route, RouteParameter};
 use yckr_core::route_access::RouteAccess;
+use yckr_core::routing::RoutePath;
 use yckr_source::application::ApplicationConfig;
 
 pub(in crate::server) struct BodyFileRoute;
@@ -50,7 +51,7 @@ impl BodyFileRoute {
     }
 
     pub(in crate::server) fn longest(calls: &LongCalls, route: &Route) -> Option<Duration> {
-        calls.longest(&route.verb, Self::pattern(route))
+        calls.longest(&route.verb, &Self::path(route))
     }
 
     pub(in crate::server) fn marked(route: &Route) -> bool {
@@ -70,11 +71,11 @@ impl BodyFileRoute {
     }
 
     fn name(route: &Route) -> String {
-        LongCall::route_name(&route.verb, Self::pattern(route))
+        LongCall::route_name(&route.verb, &Self::path(route))
     }
 
-    fn pattern(route: &Route) -> &str {
-        route.pattern.as_deref().unwrap_or_default()
+    fn path(route: &Route) -> String {
+        RoutePath::template(route.pattern.as_deref().unwrap_or_default())
     }
 
     fn start_when_marked(

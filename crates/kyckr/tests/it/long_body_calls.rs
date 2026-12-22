@@ -71,7 +71,7 @@ impl LongCallProject {
     );
     const FILES: (&'static str, &'static str) = (
         "server/controllers/FileController.js",
-        "@RequestRoute(\"/files/{name}\")\n@Allow(Reader)\nexport class FileController {\n  static #FILE_SYSTEM = process.getBuiltinModule('node:fs')\n\n  static async #slow(mark, wait) {\n    FileController.#FILE_SYSTEM.writeFileSync(mark, 'started')\n    await new Promise((resolve) => setTimeout(resolve, Number(wait)))\n    return { stored: true }\n  }\n\n  @PostRoute(\"/long\")\n  async postLong(@FromPath name, @FromBodyFile file, @FromHeader(\"x-mark\") mark, @FromHeader(\"x-wait\") wait) {\n    return await FileController.#slow(mark, wait)\n  }\n\n  @PostRoute(\"/normal\")\n  async postNormal(@FromPath name, @FromBodyFile file, @FromHeader(\"x-mark\") mark, @FromHeader(\"x-wait\") wait) {\n    return await FileController.#slow(mark, wait)\n  }\n\n  @PostRoute(\"/plain\")\n  postPlain(@FromPath name) {\n    return { name }\n  }\n}\n",
+        "@RequestRoute(\"/files/{name}\")\n@Allow(Reader)\nexport class FileController {\n  static #FILE_SYSTEM = process.getBuiltinModule('node:fs')\n\n  static async #slow(mark, wait) {\n    FileController.#FILE_SYSTEM.writeFileSync(mark, 'started')\n    await new Promise((resolve) => setTimeout(resolve, Number(wait)))\n    return { stored: true }\n  }\n\n  @PostRoute(\"/long\")\n  async postLong(@FromPath name, @FromBodyFile file, @FromHeader(\"x-mark\") mark, @FromHeader(\"x-wait\") wait) {\n    return await FileController.#slow(mark, wait)\n  }\n\n  @PostRoute(\"/normal\")\n  async postNormal(@FromPath name, @FromBodyFile file, @FromHeader(\"x-mark\") mark, @FromHeader(\"x-wait\") wait) {\n    return await FileController.#slow(mark, wait)\n  }\n\n  @PostRoute(\"/tree/{key...}\")\n  postTree(@FromPath name, @FromPath key, @FromBodyFile file) {\n    return { key }\n  }\n\n  @PostRoute(\"/plain\")\n  postPlain(@FromPath name) {\n    return { name }\n  }\n}\n",
     );
     const PLAIN: (&'static str, &'static str) = (
         "server/controllers/PlainController.js",
@@ -319,6 +319,10 @@ async fn an_entry_for_a_route_without_a_body_file_is_refused_at_start() {
             .await;
     assert!(refusal.contains("POST /files/{name}/plain"), "{refusal}");
     assert!(refusal.contains("POST /files/{name}/long"), "{refusal}");
+    assert!(
+        refusal.contains("POST /files/{name}/tree/{key...}"),
+        "{refusal}"
+    );
 }
 
 #[tokio::test]
