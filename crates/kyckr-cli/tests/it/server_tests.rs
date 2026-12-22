@@ -26,6 +26,8 @@ impl ServerTestProject {
     const RECORDED_CALLS: &'static str = ".tachyon/coverage/calls.json";
     const SEEDED_CALLS: &'static str = "{\n  \"seeded\": true\n}\n";
     const SEEDED_TYPES: &'static str = "// seeded before kyckr test\n";
+    const SETTINGS_PATH: &'static str = "server/application.json";
+    const SETTINGS_WITHOUT_VISIBILITY: &'static str = r#"{"visibility":{"check":false}}"#;
     const SERVICE_PATH: &'static str = "server/services/CounterService.js";
     const SERVICE: &'static str =
         "@Service()\nclass CounterService {\n  count() { return 1; }\n}\n";
@@ -261,6 +263,10 @@ fn kyckr_test_leaves_the_state_folder_unchanged_on_a_coverage_run() -> TestResul
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
     project.write(ServerTestProject::SERVICE_PATH, ServerTestProject::SERVICE)?;
+    project.write(
+        ServerTestProject::SETTINGS_PATH,
+        ServerTestProject::SETTINGS_WITHOUT_VISIBILITY,
+    )?;
     project.seed_state_folder()?;
     let before = project.state_folder_bytes()?;
     let output = project.kyckr_test_with(&["--coverage"])?;
@@ -268,7 +274,7 @@ fn kyckr_test_leaves_the_state_folder_unchanged_on_a_coverage_run() -> TestResul
     let stdout = ServerTestProject::text(&output.stdout);
     let stderr = ServerTestProject::text(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stdout}\n{stderr}");
-    assert!(stdout.contains("coverage: 0 of 1"), "{stdout}");
+    assert!(stdout.contains("coverage: 0 of 2"), "{stdout}");
     assert!(stderr.contains("2022"), "{stderr}");
     assert_eq!(before.len(), 2);
     assert_eq!(before, after);
