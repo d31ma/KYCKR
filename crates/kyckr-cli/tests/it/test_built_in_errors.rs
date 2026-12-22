@@ -17,6 +17,14 @@ impl TestBuiltInErrors {
         program: "go",
         files: &[
             (
+                "server/application.json",
+                "{\"visibility\":{\"check\":false}}",
+            ),
+            (
+                "server/controllers/StatusController.go",
+                "// @RequestRoute(\"/status\")\n// @Public\ntype StatusController struct {\n}\n\n// @GetRoute\nfunc (controller *StatusController) GetStatus() any {\n\treturn []int{1, 2}\n}\n",
+            ),
+            (
                 "server/models/Problem.go",
                 "type Problem struct {\n\tCode string `json:\"code\"`\n}\n",
             ),
@@ -39,6 +47,14 @@ impl TestBuiltInErrors {
         extension: "py",
         program: "python3",
         files: &[
+            (
+                "server/application.json",
+                "{\"visibility\":{\"check\":false}}",
+            ),
+            (
+                "server/controllers/StatusController.py",
+                "@RequestRoute(\"/status\")\n@Public\nclass StatusController:\n    @GetRoute\n    async def get_status(self) -> str:\n        return 'ok'\n",
+            ),
             (
                 "server/models/Problem.py",
                 "from dataclasses import dataclass\n\n\n@dataclass\nclass Problem:\n    code: str\n",
