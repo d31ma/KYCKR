@@ -37,6 +37,7 @@ func (handler *PhotosErrorHandler) Missing(failure *PhotoMissing) Problem {
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -60,6 +61,46 @@ func (controller *PhotosController) GetNative(
 	name string,
 ) (*http.Response, error) {
 	return controller.native(name, controller.failure(name))
+}
+
+// @GetRoute("/sized/{declared}/{name}")
+// @FileAnswer("media")
+func (controller *PhotosController) GetSized(
+	// @FromPath
+	declared string,
+	// @FromPath
+	name string,
+) *http.Response {
+	return controller.sized(http.StatusOK, declared, name)
+}
+
+// @GetRoute("/marked/{declared}/{name}")
+// @FileAnswer("media")
+func (controller *PhotosController) GetMarked(
+	// @FromPath
+	declared string,
+	// @FromPath
+	name string,
+) *http.Response {
+	answer := controller.sized(http.StatusOK, "-1", name)
+	answer.Header.Set("content-length", declared)
+	return answer
+}
+
+// @GetRoute("/gone/{declared}/{name}")
+// @FileAnswer("media")
+func (controller *PhotosController) GetGone(
+	// @FromPath
+	declared string,
+	// @FromPath
+	name string,
+) *http.Response {
+	return controller.sized(http.StatusGone, declared, name)
+}
+
+func (controller *PhotosController) sized(status int, declared string, name string) *http.Response {
+	length, _ := strconv.ParseInt(declared, 10, 64)
+	return &http.Response{StatusCode: status, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(name)), ContentLength: length}
 }
 
 func (controller *PhotosController) native(name string, failure error) (*http.Response, error) {
@@ -112,6 +153,26 @@ func (controller *PhotosController) failure(name string) error {
         JsonHttp::get_all(root.path(), &paths.each_ref().map(String::as_str)).await
     }
 
+    async fn exchange(requests: &[String]) -> Vec<String> {
+        let root = tempfile::tempdir().expect("project");
+        let media = tempfile::tempdir().expect("media");
+        Self::write(root.path(), media.path());
+        JsonHttp::exchange_all(root.path(), requests).await
+    }
+
+    fn request(method: &str, path: &str) -> String {
+        format!("{method} /photos/{path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+    }
+
+    fn assert_real_size(answer: &str, body: &str) {
+        let (head, sent) = answer.split_once("\r\n\r\n").expect("HTTP answer");
+        let head = head.to_ascii_lowercase();
+        assert!(head.starts_with("http/1.1 200 "), "{answer}");
+        assert!(head.contains("\r\ncontent-length: 10"), "{answer}");
+        assert!(!head.contains("transfer-encoding"), "{answer}");
+        assert_eq!(sent, body, "{answer}");
+    }
+
     fn verify(answers: &[String]) {
         let [file, handled, unhandled] = answers else {
             panic!("three answers expected: {answers:?}");
@@ -147,4 +208,51 @@ async fn a_go_file_answer_may_return_a_native_response_and_an_error() {
         "{}",
         answers[0]
     );
+}
+
+#[tokio::test]
+async fn a_go_file_answer_sends_the_file_whatever_its_content_length_says() {
+    if !GoFileAnswers::usable() {
+        return;
+    }
+    let paths = [
+        "sized/10/a.txt",
+        "sized/5/a.txt",
+        "sized/3/a.txt",
+        "sized/9000000/a.txt",
+        "sized/-1/a.txt",
+        "marked/10/a.txt",
+        "sized/10/a.txt",
+    ];
+    let requests = paths.map(|path| GoFileAnswers::request("GET", path));
+    for answer in GoFileAnswers::exchange(&requests).await {
+        GoFileAnswers::assert_real_size(&answer, GoFileAnswers::CONTENT);
+    }
+}
+
+#[tokio::test]
+async fn a_go_file_answer_with_a_content_length_answers_head_and_a_missing_file() {
+    if !GoFileAnswers::usable() {
+        return;
+    }
+    let requests = [
+        GoFileAnswers::request("HEAD", "sized/10/a.txt"),
+        GoFileAnswers::request("GET", "sized/10/none.txt"),
+    ];
+    let answers = GoFileAnswers::exchange(&requests).await;
+    GoFileAnswers::assert_real_size(&answers[0], "");
+    assert!(answers[1].starts_with("HTTP/1.1 404 "), "{}", answers[1]);
+}
+
+#[tokio::test]
+async fn a_go_file_method_that_answers_an_error_status_keeps_the_length_check() {
+    if !GoFileAnswers::usable() {
+        return;
+    }
+    let requests =
+        ["gone/9/gone-text", "gone/99/gone-text"].map(|path| GoFileAnswers::request("GET", path));
+    let answers = GoFileAnswers::exchange(&requests).await;
+    assert!(answers[0].starts_with("HTTP/1.1 410 "), "{}", answers[0]);
+    assert!(answers[0].ends_with("gone-text"), "{}", answers[0]);
+    assert!(!answers[1].contains("gone-text"), "{}", answers[1]);
 }
