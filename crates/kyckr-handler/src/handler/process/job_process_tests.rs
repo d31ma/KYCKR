@@ -86,17 +86,11 @@ func (Handler) POST(request *http.Request) *http.Response {
 	first := JobProgress{}.Report(3, 9, "bytes", "copying")
 	second := JobProgress{}.Report(4, 9, "bytes", "copying")
 	last := JobProgress{}.Report(9, 9, "bytes", "")
-	answer := `{"failed":` + strings.TrimSpace(fmtErrors(first, second, last)) + `}`
-	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(answer))}
-}
-
-func fmtErrors(failures ...error) string {
-	for _, failure := range failures {
-		if failure != nil {
-			return "true"
-		}
+	answer := `{"failed":false}`
+	if first != nil || second != nil || last != nil {
+		answer = `{"failed":true}`
 	}
-	return "false"
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(answer))}
 }
 "#;
 
