@@ -7,12 +7,14 @@ pub struct FileRoot {
     pub folder: PathBuf,
     pub inline: bool,
     pub mount_later: bool,
+    pub active_types: bool,
 }
 
 impl FileRoot {
     pub const CODE: u16 = 2211;
     const INLINE: &'static str = "inline";
     const MOUNT_LATER: &'static str = "mountlater";
+    const ACTIVE_TYPES: &'static str = "activetypes";
 
     pub fn from_entry(name: &str, entry: &Value) -> Result<Self, Failure> {
         Self::check_name(name)?;
@@ -22,6 +24,7 @@ impl FileRoot {
             folder: Self::read_folder(name, folder, mount_later)?,
             inline: Self::switch(name, Self::INLINE).read(entry)?,
             mount_later,
+            active_types: Self::switch(name, Self::ACTIVE_TYPES).read(entry)?,
         })
     }
 
