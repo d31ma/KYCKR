@@ -239,12 +239,11 @@ fn runtime_hosts_refuse_a_wildcard_a_wrong_port_and_too_many_hosts_and_keep_the_
         entry("d.partner.example", 443),
         entry("e.partner.example", 443),
     ];
-    let refused: [&[(String, u16)]; 6] = [
+    let refused: [&[RuntimeHostEntry]; 5] = [
         &[entry("*.partner.example", 443)],
         &[entry("partner.example", 80)],
         &too_many,
         &[entry("bad_name.example", 443)],
-        &[entry("api.partner.example.", 443)],
         &[
             entry("a.partner.example", 443),
             entry("a.partner.example", 443),

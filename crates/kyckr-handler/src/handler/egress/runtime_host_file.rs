@@ -1,3 +1,5 @@
+use super::RuntimeHostEntry;
+use serde_json::Value;
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
@@ -8,18 +10,37 @@ impl RuntimeHostFile {
     #[cfg(unix)]
     const OWNER_ONLY: u32 = 0o600;
 
-    pub(super) fn read(path: &Path) -> std::io::Result<Vec<(String, u16)>> {
+    pub(super) fn read(path: &Path) -> std::io::Result<Vec<RuntimeHostEntry>> {
         let text = Self::text_or_empty(std::fs::read(path))?;
-        serde_json::from_slice(&text).map_err(std::io::Error::other)
+        let rows = serde_json::from_slice::<Vec<(String, u16, bool)>>(&text)
+            .or_else(|_| Self::short_rows(&text))
+            .map_err(std::io::Error::other)?;
+        Ok(rows.into_iter().map(Self::entry).collect())
     }
 
-    pub(super) fn write(path: &Path, entries: &[(String, u16)]) -> std::io::Result<()> {
-        let text = serde_json::to_vec(entries).map_err(std::io::Error::other)?;
+    pub(super) fn write(path: &Path, entries: &[RuntimeHostEntry]) -> std::io::Result<()> {
+        let rows = entries
+            .iter()
+            .map(RuntimeHostEntry::to_value)
+            .collect::<Vec<_>>();
+        let text = serde_json::to_vec(&Value::Array(rows)).map_err(std::io::Error::other)?;
         let temporary = Self::temporary(path);
         Self::create_folder(path)?;
         let _removed = std::fs::remove_file(&temporary);
         Self::write_new(&temporary, &text)?;
         std::fs::rename(&temporary, path)
+    }
+
+    fn short_rows(text: &[u8]) -> serde_json::Result<Vec<(String, u16, bool)>> {
+        let rows = serde_json::from_slice::<Vec<(String, u16)>>(text)?;
+        Ok(rows
+            .into_iter()
+            .map(|(host, port)| (host, port, false))
+            .collect())
+    }
+
+    fn entry((host, port, local): (String, u16, bool)) -> RuntimeHostEntry {
+        RuntimeHostEntry::with_mark(&host, port, local)
     }
 
     fn text_or_empty(read: std::io::Result<Vec<u8>>) -> std::io::Result<Vec<u8>> {
