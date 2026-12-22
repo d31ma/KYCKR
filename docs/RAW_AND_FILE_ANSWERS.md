@@ -638,12 +638,50 @@ function FilesController:get_file(
 end
 ```
 
+## Streamed answers
+
+A Go method can send a body that it writes while it is sent, of any size, for
+example a zip of a folder built on the fly. Return an `*http.Response` whose
+`Body` is an `io.Reader` and whose `ContentLength` is `-1` (size not known) or
+the real size when that is above 8 MiB. The headers you set, such as
+`content-type` and `content-disposition`, are sent first.
+
+```go
+// @GetRoute("/{name}")
+func (controller *ArchiveController) GetArchive(
+	// @FromPath
+	name string,
+) *http.Response {
+	reader, writer := io.Pipe()
+	go controller.zipFolder(name, writer)
+	header := http.Header{}
+	header.Set("content-type", "application/zip")
+	header.Set("content-disposition", "attachment; filename=\"folder.zip\"")
+	return &http.Response{StatusCode: http.StatusOK, Header: header, Body: reader, ContentLength: -1}
+}
+```
+
+- The body travels in pieces of 256 KiB. It has no size limit.
+- A slow client slows the handler: the server keeps only a few pieces.
+- When the reader fails (for example `writer.CloseWithError`), the
+  connection ends without the closing chunk. The client sees a failed
+  download, never a short success.
+- When the client goes away, the handler process is ended.
+- The route deadline counts until the headers are sent. After that, the
+  handler must send a piece at least once every 60 seconds.
+- For byte ranges, read the `range` header yourself, seek, and answer `206`
+  with `content-range` and the range's `content-length`.
+- This works in the default `warm` isolation mode. In `process` mode, and in
+  the other languages, the 16 MiB answer limit below still applies.
+  [ADR 0149](adr/0149-handler-answer-bodies-stream-in-pieces.md) has the
+  design.
+
 ## Limits
 
 | What | Limit |
 | --- | --- |
 | Request body | 1 MiB. Set `server.maxbody` for more, up to 12 MiB. A larger body gets 413. |
 | Request text | UTF-8 only. Other bytes get 400. |
-| Answer | 16 MiB for the whole handler message. A larger answer gets 500. |
+| Answer | 16 MiB for the whole handler message. A larger answer gets 500. A Go streamed answer has no limit (see Streamed answers). |
 | Binary answer | Go and C++ only. |
 | `HEAD` | Runs the `@HeadRoute` method when the class has one. Otherwise it runs the `GET` method, and the handler sees `GET`. No body is sent. |
