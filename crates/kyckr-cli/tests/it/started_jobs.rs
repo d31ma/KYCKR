@@ -20,6 +20,7 @@ impl StartedJobs {
     const QUIET: Duration = Duration::from_secs(4);
     const STOP_LIMIT: Duration = Duration::from_secs(10);
     const RECORDS: &'static str = "data/jobs/records";
+    const SAVED: &'static str = "json";
     const RUNS: &'static str = "runs.txt";
     const RUNS_MARK: &'static str = "__RUNS__";
     const BY_WORKER: &'static str = "worker:beat";
@@ -127,7 +128,9 @@ impl StartedJobs {
             return Ok(Vec::new());
         };
         let mut records: Vec<Value> = folder
-            .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
+            .filter_map(|entry| Some(entry.ok()?.path()))
+            .filter(|path| path.extension().is_some_and(|name| name == Self::SAVED))
+            .filter_map(|path| std::fs::read_to_string(path).ok())
             .filter_map(|text| serde_json::from_str(&text).ok())
             .collect();
         records.sort_by_key(|record| (record["created"].as_u64(), record["ended"].as_u64()));
