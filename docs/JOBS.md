@@ -36,7 +36,7 @@ signed-in-only route stops the start (`KY2230`).
 | --- | --- | --- |
 | `@StartsJob("mirror")` | a method; its return value is the job input | 202 `{id, job, state}` |
 | `@StopsJob("mirror")` | a method; it returns the job id as text | 200 `{id, job, state}`; an id of another job gives 404 |
-| `@FromJobs("mirror")` | one parameter | the list of that job: `[{id, state, started, ended}]` |
+| `@FromJobs("mirror")` | one parameter | the list of that job: `[{id, state, started, ended, progress}]` |
 
 ```ts
 @RequestRoute("/mirrors")
@@ -51,6 +51,45 @@ export class MirrorsController {
 
 Times are seconds since 1970 (UTC), or `null` when a job has not started
 or ended. A job's input is never in a list, an answer or a log line.
+
+## Progress
+
+A running job can report how far it is. In Go, call the prelude:
+
+```go
+func (Handler) POST(input Mirror) (Mirror, error) {
+	for done := uint64(0); done < total; done += chunk {
+		copyChunk(input, done)
+		_ = JobProgress{}.Report(done, total, "bytes", "copying photos")
+	}
+	_ = JobProgress{}.Report(total, total, "bytes", "")
+	return input, nil
+}
+```
+
+A list then shows:
+
+```json
+{"done": 1048576, "total": 4194304, "unit": "bytes", "text": "copying photos"}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `done` | A whole number, 0 or more. |
+| `total` | A whole number, 0 or more. |
+| `unit` | A short word, at most 32 characters, such as `bytes` or `files`. |
+| `text` | Optional, at most 200 characters. An empty note leaves it out. |
+
+- The prelude writes the job's progress file (new file, then rename), at
+  most once every 250 ms; a report that reaches `total` is always written.
+- KYCKR writes nothing when a job reports. It reads the file when a list
+  is asked for, and saves the last value in the job record once, when the
+  job ends.
+- Outside a job the call does nothing. Only Go has the call so far.
+- A job that never reports has no `progress` field. A broken, missing or
+  too large file (over 4096 bytes) is ignored.
+- A job that fails, stops or is interrupted keeps its last progress.
+- Progress never changes a job's state.
 
 ## States
 
@@ -77,7 +116,7 @@ yckr --k jobs stop <id> <root>
 
 - `jobs list` prints one line per job: id, job, state and the times. With
   `--json` it prints an array of `{id, job, state, created, started,
-  ended}`. It never prints a job's input.
+  ended, progress}`. It never prints a job's input.
 - `jobs stop` stops a job of any name. A waiting job becomes `stopped` at
   once. A running job gets a stop signal and becomes `stopped` when its
   process ends. An unknown id fails with `KY2235`.
@@ -105,4 +144,5 @@ or stop answers 503 (`KY2236`) and the list is empty.
 | `KY2235` | No job has this id. |
 | `KY2236` | Jobs are off (`server.workers: false`). |
 
-See [ADR 0150](adr/0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md).
+See [ADR 0150](adr/0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md)
+and [ADR 0151](adr/0151-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md).

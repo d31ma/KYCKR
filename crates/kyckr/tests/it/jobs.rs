@@ -449,3 +449,209 @@ async fn the_operator_job_list_without_the_backend_secret_answers_403() {
     let answer = JobProject::get(port, "/.yckr/jobs", JobProject::ADMIN_KEY).await;
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
 }
+
+struct ProgressProject;
+
+impl ProgressProject {
+    const CONTROLLER: &'static str = "@RequestRoute(\"/counted\")\n@Allow(Admin)\nexport class CountedController {\n  @PostRoute(\"/start\")\n  @StartsJob(\"counted\")\n  postCounted(@FromBody input: Mirror): Mirror {\n    return input\n  }\n}\n";
+    const LIST_CONTROLLER: &'static str = "@RequestRoute(\"/counted\")\n@Allow(Admin)\nexport class CountedRunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getCounted(@FromJobs(\"counted\") runs) {\n    return runs\n  }\n}\n";
+    const MODEL: &'static str = "type Mirror struct {\n\tName string `json:\"name\"`\n}\n";
+    const WORKER: &'static str = r#"package main
+
+import (
+	"errors"
+	"time"
+)
+
+// @Job({"mostseconds":60})
+type Handler struct{}
+
+func (Handler) steps() int { return STEPS }
+
+func (Handler) total() int { return TOTAL }
+
+func (Handler) pause() int { return PAUSE }
+
+func (Handler) fails() bool { return FAILS }
+
+func (Handler) POST(input Mirror) (Mirror, error) {
+	for step := 1; step <= (Handler{}).steps(); step++ {
+		_ = JobProgress{}.Report(uint64(step), uint64((Handler{}).total()), "files", "copying")
+		time.Sleep(time.Duration((Handler{}).pause()) * time.Millisecond)
+	}
+	if (Handler{}).fails() {
+		return input, errors.New("the copy broke")
+	}
+	return input, nil
+}
+"#;
+
+    fn create(steps: u32, total: u32, pause: u32, fails: bool) -> tempfile::TempDir {
+        let root = JobProject::create(&serde_json::json!({}));
+        let worker = Self::WORKER
+            .replace("STEPS", &steps.to_string())
+            .replace("TOTAL", &total.to_string())
+            .replace("PAUSE", &pause.to_string())
+            .replace("FAILS", &fails.to_string());
+        JobProject::write(&root.path().join("server/workers/counted.go"), &worker);
+        JobProject::write(&root.path().join("server/models/Mirror.go"), Self::MODEL);
+        JobProject::write(
+            &root.path().join("server/controllers/CountedController.ts"),
+            Self::CONTROLLER,
+        );
+        JobProject::write(
+            &root
+                .path()
+                .join("server/controllers/CountedRunsController.js"),
+            Self::LIST_CONTROLLER,
+        );
+        root
+    }
+
+    fn go_usable() -> bool {
+        std::process::Command::new("go")
+            .arg("version")
+            .output()
+            .is_ok_and(|output| output.status.success())
+    }
+
+    async fn listed(port: u16, path: &str) -> Value {
+        let answer = JobProject::get(port, path, JobProject::ADMIN_KEY).await;
+        let (head, body) = answer.split_once("\r\n\r\n").expect("HTTP answer");
+        assert!(head.starts_with("HTTP/1.1 200"), "{answer}");
+        serde_json::from_str(body).expect("json list")
+    }
+
+    async fn progress_of(port: u16, path: &str, id: &str) -> Value {
+        let list = Self::listed(port, path).await;
+        list.as_array()
+            .expect("array")
+            .iter()
+            .find(|entry| entry["id"] == id)
+            .map_or(Value::Null, |entry| {
+                entry.get("progress").cloned().unwrap_or(Value::Null)
+            })
+    }
+
+    fn saved_record(root: &Path, id: &str) -> Value {
+        let path = root.join(JobProject::RECORDS).join(format!("{id}.json"));
+        let text = std::fs::read_to_string(path).unwrap_or_default();
+        serde_json::from_str(&text).unwrap_or(Value::Null)
+    }
+
+    async fn seen_while_running(root: &Path, port: u16, id: &str) -> Vec<u64> {
+        let mut seen = Vec::new();
+        loop {
+            let saved = Self::saved_record(root, id);
+            let progress = Self::progress_of(port, "/counted", id).await;
+            if saved["state"] == "done" {
+                return seen;
+            }
+            assert!(saved.get("progress").is_none(), "{saved}");
+            seen.extend(progress["done"].as_u64());
+            tokio::time::sleep(Duration::from_millis(150)).await;
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_go_job_reports_progress_and_the_lists_show_it_rising_and_final() {
+    if !ProgressProject::go_usable() {
+        return;
+    }
+    let root = ProgressProject::create(5, 5, 600, false);
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let id = JobProject::started_id(
+        &JobProject::post(
+            port,
+            "/counted/start",
+            JobProject::ADMIN_KEY,
+            JobProject::INPUT,
+        )
+        .await,
+    );
+    let seen = ProgressProject::seen_while_running(root.path(), port, &id).await;
+    let mut distinct = seen.clone();
+    distinct.dedup();
+    assert!(distinct.len() >= 2, "{seen:?}");
+    assert!(seen.windows(2).all(|pair| pair[0] <= pair[1]), "{seen:?}");
+    let route = ProgressProject::progress_of(port, "/counted", &id).await;
+    assert_eq!(
+        route,
+        serde_json::json!({"done": 5, "total": 5, "unit": "files", "text": "copying"})
+    );
+    let operator = ProgressProject::progress_of(port, "/.yckr/jobs", &id).await;
+    assert_eq!(operator, route);
+    assert_eq!(
+        ProgressProject::saved_record(root.path(), &id)["progress"],
+        route
+    );
+}
+
+#[tokio::test]
+async fn a_failed_job_keeps_its_last_progress() {
+    if !ProgressProject::go_usable() {
+        return;
+    }
+    let root = ProgressProject::create(3, 10, 400, true);
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let id = JobProject::started_id(
+        &JobProject::post(
+            port,
+            "/counted/start",
+            JobProject::ADMIN_KEY,
+            JobProject::INPUT,
+        )
+        .await,
+    );
+    JobProject::wait_for_state(root.path(), &id, "failed", JobProject::STATE_DEADLINE).await;
+    let progress = ProgressProject::progress_of(port, "/counted", &id).await;
+    assert_eq!(progress["done"], 3, "{progress}");
+    assert_eq!(progress["total"], 10, "{progress}");
+}
+
+#[tokio::test]
+async fn a_job_that_never_reports_has_no_progress_field() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::write(
+        &root.path().join("server/controllers/RunsController.js"),
+        JobProject::RUNS_CONTROLLER,
+    );
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let id = JobProject::started_id(
+        &JobProject::post(
+            port,
+            "/jobs/quick",
+            JobProject::ADMIN_KEY,
+            JobProject::INPUT,
+        )
+        .await,
+    );
+    JobProject::wait_for_state(root.path(), &id, "done", JobProject::STATE_DEADLINE).await;
+    for path in ["/runs", "/.yckr/jobs"] {
+        let list = ProgressProject::listed(port, path).await;
+        let entry = &list.as_array().expect("array")[0];
+        assert!(entry.get("progress").is_none(), "{list}");
+    }
+}
+
+#[tokio::test]
+async fn a_tight_loop_of_100000_reports_writes_the_record_once_at_the_end() {
+    if !ProgressProject::go_usable() {
+        return;
+    }
+    let root = ProgressProject::create(100_000, 100_000, 0, false);
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let id = JobProject::started_id(
+        &JobProject::post(
+            port,
+            "/counted/start",
+            JobProject::ADMIN_KEY,
+            JobProject::INPUT,
+        )
+        .await,
+    );
+    let _seen = ProgressProject::seen_while_running(root.path(), port, &id).await;
+    let saved = ProgressProject::saved_record(root.path(), &id);
+    assert_eq!(saved["progress"]["done"], 100_000, "{saved}");
+}

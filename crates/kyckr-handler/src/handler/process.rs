@@ -153,11 +153,13 @@ pub struct HandlerSupervisor {
     warm: Arc<WarmPool>,
     each_store_call_timed: bool,
     runs_job: bool,
+    job_progress: Option<std::path::PathBuf>,
 }
 
 impl HandlerSupervisor {
     const SOCKET_FRAMES: &'static str = "KYCKR_SOCKET_FRAMES";
     const RESOURCE_FRAMES: &'static str = "KYCKR_RESOURCE_FRAMES";
+    const JOB_PROGRESS: &'static str = "KYCKR_JOB_PROGRESS";
 
     pub fn new(mut options: HandlerSupervisorOptions) -> Result<Self, Failure> {
         options.check_limits()?;
@@ -180,6 +182,7 @@ impl HandlerSupervisor {
             warm,
             each_store_call_timed: false,
             runs_job: false,
+            job_progress: None,
         })
     }
 
@@ -661,6 +664,7 @@ impl HandlerSupervisor {
         let resource_access = Self::still_in_time(resource_access, deadline, cancellation).await?;
         Self::apply_resource_access(resource_access.as_ref(), &mut planned.command);
         self.apply_egress(&mut planned.command);
+        self.apply_job_progress(&mut planned.command);
         self.options
             .isolation
             .apply_backend_environment(&mut planned.command);
@@ -688,6 +692,12 @@ impl HandlerSupervisor {
         self.node_proxy_gate
             .check(&self.options.runtimes, &self.options.environment)
             .await
+    }
+
+    fn apply_job_progress(&self, command: &mut Command) {
+        if let Some(path) = &self.job_progress {
+            command.env(Self::JOB_PROGRESS, path);
+        }
     }
 
     fn apply_egress(&self, command: &mut Command) {

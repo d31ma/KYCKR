@@ -7,6 +7,8 @@ use yckr_core::plan::{ParameterSource, Route, RouteParameter};
 pub(in crate::server) struct JobListing;
 
 impl JobListing {
+    const PROGRESS: &'static str = "progress";
+
     pub(in crate::server) fn for_route(
         runner: Option<&JobRunner>,
         route: &Route,
@@ -19,23 +21,32 @@ impl JobListing {
     }
 
     pub(in crate::server) fn route_entry(record: &JobRecord) -> Value {
-        json!({
+        let entry = json!({
             "id": record.id,
             "state": record.state.text(),
             "started": record.started,
             "ended": record.ended,
-        })
+        });
+        Self::with_progress(entry, record)
     }
 
     pub(in crate::server) fn operator_entry(record: &JobRecord) -> Value {
-        json!({
+        let entry = json!({
             "id": record.id,
             "job": record.job,
             "state": record.state.text(),
             "created": record.created,
             "started": record.started,
             "ended": record.ended,
-        })
+        });
+        Self::with_progress(entry, record)
+    }
+
+    fn with_progress(mut entry: Value, record: &JobRecord) -> Value {
+        if let (Some(fields), Some(progress)) = (entry.as_object_mut(), &record.progress) {
+            fields.insert(String::from(Self::PROGRESS), progress.to_value());
+        }
+        entry
     }
 
     fn named_lists(runner: Option<&JobRunner>, route: &Route) -> BTreeMap<String, Value> {

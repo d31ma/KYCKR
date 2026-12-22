@@ -1,5 +1,6 @@
 use super::{JobFailure, JobFolder, JobId, JobLimits, JobRecord, JobState};
 use serde_json::Value;
+use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use yckr_core::failure::Failure;
 
@@ -53,8 +54,17 @@ impl JobQueue {
     }
 
     pub fn list(&self, job: &str) -> Result<Vec<JobRecord>, Failure> {
-        let records = self.locked().records()?;
-        Ok(Self::of_job(records, job))
+        let folder = self.locked();
+        let records = Self::of_job(folder.records()?, job);
+        Ok(records
+            .into_iter()
+            .map(|record| folder.live_progress(record))
+            .collect())
+    }
+
+    #[must_use]
+    pub fn progress_path(&self, id: &str) -> PathBuf {
+        self.locked().progress_path(id)
     }
 
     pub fn interrupt_running(&self) -> Result<usize, Failure> {
@@ -129,8 +139,15 @@ impl JobQueue {
         state: JobState,
     ) -> Result<JobRecord, Failure> {
         record.change_to(state, JobId::seconds())?;
+        Self::keep_finished_progress(folder, &mut record);
         folder.save(&record)?;
         Ok(record)
+    }
+
+    fn keep_finished_progress(folder: &JobFolder, record: &mut JobRecord) {
+        if record.state.is_finished() {
+            folder.keep_progress(record);
+        }
     }
 
     fn of_job(records: Vec<JobRecord>, job: &str) -> Vec<JobRecord> {

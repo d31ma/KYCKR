@@ -273,6 +273,38 @@ func (YonResourceError) Error() string {
 	return "Yon managed resource operation failed."
 }
 
+type JobProgress struct{}
+
+var yonProgressWritten time.Time
+
+func (JobProgress) Report(done uint64, total uint64, unit string, note string) error {
+	path := os.Getenv("KYCKR_JOB_PROGRESS")
+	if path == "" {
+		return nil
+	}
+	if done < total && time.Since(yonProgressWritten) < 250*time.Millisecond {
+		return nil
+	}
+	yonProgressWritten = time.Now()
+	return yonWriteProgress(path, done, total, unit, note)
+}
+
+func yonWriteProgress(path string, done uint64, total uint64, unit string, note string) error {
+	report := map[string]any{"done": done, "total": total, "unit": unit}
+	if note != "" {
+		report["text"] = note
+	}
+	payload, failure := json.Marshal(report)
+	if failure != nil {
+		return failure
+	}
+	next := path + ".next"
+	if failure := os.WriteFile(next, payload, 0o600); failure != nil {
+		return failure
+	}
+	return os.Rename(next, path)
+}
+
 type DataSource struct{}
 
 func (DataSource) Query(sql string, parameters []any) (any, error) {
