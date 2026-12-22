@@ -72,10 +72,17 @@ What develop allowed before this change (checked with tests):
 
 ## Not decided here
 
-- **The scheme.** The guard carries both `CONNECT` tunnels (normally
-  TLS) and plain `http://` requests, and an entry does not name a
-  scheme. A rule "https only unless the entry allows http" needs the
-  guard to tell the two apart per entry. It is left for a later slice.
+- **The scheme.** An entry does not name a scheme, and this decision
+  keeps today's behaviour. The guard takes two forms for a run-time
+  entry, with the same check: an absolute-form `http://` request, which
+  it forwards in clear text (port 80 when none is given), and a
+  `CONNECT` tunnel, whose bytes it relays without reading them. So plain
+  http works today for every entry whose port is in the group's `ports`.
+  The rule "https only by default; plain http only for an entry marked
+  for it and also marked local; never plain http to a public address"
+  changes behaviour that is already on develop, and it needs the guard
+  to check for a TLS ClientHello inside tunnels. It is left for a later
+  slice (KY-HOSTS3).
 - Name entries with a local mark still use the system resolver. A
   resolver that the attacker controls can only point a marked name to a
   non-metadata address, which the admin already allowed by marking it.
