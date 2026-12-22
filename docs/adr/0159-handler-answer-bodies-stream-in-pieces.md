@@ -5,6 +5,7 @@
 - Amends: [ADR 0003](0003-supervised-handler-process-protocol.md) (the "future
   streaming extension" for large bodies)
 - Requested by: an application that builds a zip of a folder while it sends it
+- Amended: 2026-12-22 (a declared length reaches the client and is checked)
 
 ## Context
 
@@ -31,7 +32,8 @@ annotation.
 Frames, each one a normal length-prefixed v2 frame with the request id:
 
 1. `{"kind":"head","status":200,"headers":{...}}`: the status and headers.
-   No body field. The server sends the body with chunked transfer. A head
+   No body field. The server sends the body with chunked transfer, or with
+   `content-length` when the head has one (see "Declared length"). A head
    without `content-type` gets `application/octet-stream`, so the route's JSON
    answer check never reads a streamed body.
 2. `{"kind":"piece","body":{"encoding":"base64","data":"..."}}`: up to
@@ -51,6 +53,22 @@ Rules:
 - **Failure after the head.** The status line is already sent, so the server
   ends the connection without the closing chunk. A client then sees a failed
   download, never a short success.
+- **Declared length.** A head may have one `content-length` header with a
+  plain decimal number. The server sends it to the client and does not use
+  chunked transfer, so the client can show the total size. Any other
+  `content-length` value is dropped, and the body is sent chunked. The server
+  counts the bytes. The piece that reaches the declared length waits until
+  the `end` frame arrives, so the client never has all the declared bytes of
+  a wrong body:
+  - *Shorter*: the handler ends before the declared length. The server ends
+    the connection.
+  - *Longer*: the handler sends a byte past the declared length. The server
+    stops at once. It does not send the waiting piece or the extra bytes,
+    ends the connection and retires the process.
+
+  Both cases write one `handler.body_failed` log line with `KY2240`, the
+  route and the handler. Every other failure after the head writes the same
+  event with its own code. The log never has the bytes of the body.
 - **Client goes away.** The server drops the piece queue, stops reading and
   retires the warm process (its stdout may hold half a piece).
 - **Deadline.** The route deadline applies to the time until the head frame.
@@ -73,6 +91,15 @@ Go first: a method that returns `*http.Response` whose `Body` is an
 frames, in the default `warm` isolation mode. Small answers keep the single
 `response` frame, so nothing changes for them. `process` isolation mode and
 the other languages keep the single frame for now.
+
+The Go prelude writes a `ContentLength` of 0 or more into the head as
+`content-length`; it replaces a header that the handler set. With
+`ContentLength` -1 the body is chunked, unless the handler set a
+`content-length` header itself: then that header is the declared length.
+A small answer always has a `content-length` with its real size. When
+`ContentLength` is above 0 and is not the real size, the prelude sends the
+small body with the frames above, so the same check fails the answer. A
+`ContentLength` of 0 with a body is Go's "not set" value and is not an error.
 
 The server keeps the piece queue of a head in a table by request id until the
 route's answer writer claims it. A queue that no one claims in 30 seconds is

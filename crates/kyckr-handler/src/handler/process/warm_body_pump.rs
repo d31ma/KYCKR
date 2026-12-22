@@ -1,15 +1,19 @@
 use super::{
-    ProcessFailure, StreamedBodies, WarmAnswer, WarmOutput, WarmProcess, body_frame::BodyFrame,
+    BodyLength, HandlerCallLabel, ProcessFailure, StreamedBodies, WarmAnswer, WarmOutput,
+    WarmProcess, body_frame::BodyFrame,
 };
 use crate::Failure;
+use serde_json::Value;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::timeout;
 use yckr_contracts::HandlerResponse;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct WarmBodyPump {
     process: WarmProcess,
-    request_id: String,
+    label: HandlerCallLabel,
+    length: BodyLength,
     pieces: mpsc::Sender<Result<Vec<u8>, std::io::Error>>,
     claimed: oneshot::Receiver<()>,
 }
@@ -17,18 +21,21 @@ pub(super) struct WarmBodyPump {
 impl WarmBodyPump {
     const CLAIM_LIMIT: Duration = Duration::from_secs(30);
     const IDLE_LIMIT: Duration = Duration::from_mins(1);
+    const FAILED_EVENT: &'static str = "handler.body_failed";
     const FAILED: &'static str = "The handler body failed.";
 
     pub(super) fn start(
         head: HandlerResponse,
         process: WarmProcess,
+        label: HandlerCallLabel,
     ) -> WarmAnswer<HandlerResponse> {
         let (sender, receiver) = mpsc::channel(StreamedBodies::QUEUE);
         let (claimed_sender, claimed) = oneshot::channel();
         StreamedBodies::park(head.request_id.clone(), receiver, claimed_sender);
         let pump = Self {
             process,
-            request_id: head.request_id.clone(),
+            label,
+            length: BodyLength::of(&head.headers),
             pieces: sender,
             claimed,
         };
@@ -44,7 +51,7 @@ impl WarmBodyPump {
 
     async fn claim_in_time(&mut self) -> bool {
         let claimed = timeout(Self::CLAIM_LIMIT, &mut self.claimed).await;
-        StreamedBodies::forget(&self.request_id);
+        StreamedBodies::forget(&self.label.request_id);
         claimed.is_ok_and(|signal| signal.is_ok())
     }
 
@@ -65,20 +72,33 @@ impl WarmBodyPump {
 
     async fn step(&mut self) -> Result<Option<bool>, Failure> {
         let frame = self.next_frame().await?;
-        let piece = BodyFrame::piece(&frame, &self.request_id)?;
-        Ok(self.deliver(piece).await)
+        let piece = BodyFrame::piece(&frame, &self.label.request_id)?;
+        self.deliver(piece).await
     }
 
-    async fn deliver(&self, piece: Option<Vec<u8>>) -> Option<bool> {
+    async fn deliver(&mut self, piece: Option<Vec<u8>>) -> Result<Option<bool>, Failure> {
         match piece {
-            None => Some(true),
-            Some(bytes) => self.send(bytes).await,
+            None => self.complete().await,
+            Some(bytes) => self.forward(bytes).await,
         }
     }
 
-    async fn send(&self, bytes: Vec<u8>) -> Option<bool> {
-        let sent = self.pieces.send(Ok(bytes)).await;
-        sent.err().map(|_| false)
+    async fn forward(&mut self, bytes: Vec<u8>) -> Result<Option<bool>, Failure> {
+        let ready = self.length.accept(bytes)?;
+        let delivered = self.send(ready).await;
+        Ok((!delivered).then_some(false))
+    }
+
+    async fn complete(&mut self) -> Result<Option<bool>, Failure> {
+        let last = self.length.finish()?;
+        Ok(Some(self.send(last).await))
+    }
+
+    async fn send(&self, ready: Option<Vec<u8>>) -> bool {
+        match ready {
+            None => true,
+            Some(bytes) => self.pieces.send(Ok(bytes)).await.is_ok(),
+        }
     }
 
     async fn next_frame(&mut self) -> Result<Vec<u8>, Failure> {
@@ -105,11 +125,42 @@ impl WarmBodyPump {
 
     async fn finish(self, outcome: Result<bool, Failure>) {
         let Self {
-            process, pieces, ..
+            process,
+            pieces,
+            label,
+            ..
         } = self;
-        Self::report(&pieces, outcome.is_err()).await;
+        let failure = outcome.err();
+        Self::log(&label, failure.as_ref());
+        Self::report(&pieces, failure.is_some()).await;
         drop(pieces);
         process.retire().await;
+    }
+
+    fn log(label: &HandlerCallLabel, failure: Option<&Failure>) {
+        if let Some(failure) = failure {
+            eprintln!("{}", SortedJson::text(&Self::failure_event(label, failure)));
+        }
+    }
+
+    fn failure_event(label: &HandlerCallLabel, failure: &Failure) -> Value {
+        let codes: Vec<String> = failure
+            .diagnostics()
+            .iter()
+            .map(|diagnostic| diagnostic.code.to_string())
+            .collect();
+        let message = failure
+            .diagnostics()
+            .first()
+            .map(|diagnostic| diagnostic.message.as_str());
+        serde_json::json!({
+            "event": Self::FAILED_EVENT,
+            "request_id": label.request_id,
+            "route": label.route,
+            "handler": label.handler,
+            "diagnostic_codes": codes,
+            "message": message,
+        })
     }
 
     async fn report(pieces: &mpsc::Sender<Result<Vec<u8>, std::io::Error>>, failed: bool) {

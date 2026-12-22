@@ -9,8 +9,7 @@ pub(in crate::server) struct StreamedAnswer;
 impl StreamedAnswer {
     pub(in crate::server) fn from_handler(response: HandlerResponse) -> Response<Body> {
         let body = StreamedBodies::claim(&response.request_id);
-        let answer = ServerResponse::from_handler(response);
-        Self::with_body(answer, body)
+        Self::whole_or_streamed(response, body)
     }
 
     pub(in crate::server) fn from_head_handler(response: HandlerResponse) -> Response<Body> {
@@ -18,10 +17,15 @@ impl StreamedAnswer {
         ServerResponse::from_head_handler(response)
     }
 
-    fn with_body(answer: Response<Body>, body: Option<Body>) -> Response<Body> {
+    fn whole_or_streamed(response: HandlerResponse, body: Option<Body>) -> Response<Body> {
         match body {
-            None => answer,
-            Some(body) => Response::from_parts(answer.into_parts().0, body),
+            None => ServerResponse::from_handler(response),
+            Some(body) => Self::with_body(response, body),
         }
+    }
+
+    fn with_body(response: HandlerResponse, body: Body) -> Response<Body> {
+        let head = ServerResponse::from_head_handler(response);
+        Response::from_parts(head.into_parts().0, body)
     }
 }

@@ -747,6 +747,15 @@ func (controller *ArchiveController) GetArchive(
 ```
 
 - The body travels in pieces of 256 KiB. It has no size limit.
+- When `ContentLength` is the real size, the client gets a `content-length`
+  header and can show the total size and the time left. With `-1` the body is
+  sent chunked, without a size. A `content-length` header that you set
+  yourself together with `-1` counts as the size.
+- The body must have exactly the size you set. When it is shorter or longer,
+  the server ends the connection before the client has all the bytes, and
+  writes one `handler.body_failed` log line with `KY2240`. This also holds for
+  small answers with a `ContentLength` above 0. The last piece waits until
+  your reader ends, so end the reader right after the last byte.
 - A slow client slows the handler: the server keeps only a few pieces.
 - When the reader fails (for example `writer.CloseWithError`), the
   connection ends without the closing chunk. The client sees a failed
@@ -755,7 +764,7 @@ func (controller *ArchiveController) GetArchive(
 - The route deadline counts until the headers are sent. After that, the
   handler must send a piece at least once every 60 seconds.
 - For byte ranges, read the `range` header yourself, seek, and answer `206`
-  with `content-range` and the range's `content-length`.
+  with `content-range` and the range's size in `ContentLength`.
 - This works in the default `warm` isolation mode. In `process` mode, and in
   the other languages, the 16 MiB answer limit below still applies.
   [ADR 0159](adr/0159-handler-answer-bodies-stream-in-pieces.md) has the
