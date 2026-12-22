@@ -29,7 +29,6 @@ impl JobProject {
     const GO_QUICK: &'static str = "// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\treturn mirror, nil\n}\n";
     const GO_SLOW: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":120,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) Mirror {\n\ttime.Sleep(60 * time.Second)\n\treturn mirror\n}\n";
     const GO_SHORT_DEADLINE: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":1,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) Mirror {\n\ttime.Sleep(60 * time.Second)\n\treturn mirror\n}\n";
-    const RUNS_CONTROLLER: &'static str = "@RequestRoute(\"/runs\")\n@Allow(Admin)\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"quick\") jobs) {\n    return jobs\n  }\n}\n";
     const FILES: [(&'static str, &'static str); 7] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),
         ("server/roles/Reader.js", "export default class Reader {}\n"),
