@@ -539,6 +539,21 @@ or runs the tests again when a source is newer. Only when the units of a
 language cannot run on the machine does `ty` fall back to checking names, and
 the report labels those classes `[name check]`.
 
+**Each tool judges its own realm.** A project with both `client/` and
+`server/` is tested by two tools, so the record holds one part per realm.
+- `yckr --k test` writes only the `server` part of the record after its cases
+  run. It marks that part failed when a case failed.
+- `yckr --k test --coverage` fails only for an untested public method under
+  `server/`.
+- It shows the `client` classes only when the `client` part is current: that
+  part passed, and the record is newer than every file under `client/`. The
+  check runs before `yckr --k test` writes, because its own write makes the
+  file newer.
+- When the `client` part is missing or out of date, it prints one line that
+  says to run `yckr --kw test`, and it does not count those methods.
+- So `yckr --kw --k test --coverage` passes exactly when both halves pass and
+  are fully tested. A project with one realm works as before.
+
 Methods that the compiler writes are exempt, because they contain no authored
 logic to test. A derived repository query, a declared HTTP request and a
 `@Convert` all arrive as a bare signature.
