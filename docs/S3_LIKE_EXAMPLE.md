@@ -137,8 +137,12 @@ aws --endpoint-url http://127.0.0.1:8080/s3 s3api head-object --bucket demo --ke
 ```
 
 The `aws` command keeps the endpoint path, so it sends
-`HEAD /s3/demo/photos/2026/summer/big.bin`. A client that refuses an
-endpoint with a path needs a second listener, which ADR 0151 plans.
+`HEAD /s3/demo/photos/2026/summer/big.bin` (tested with aws-cli 2.39.4).
+The `Host` header is always the endpoint host, such as `127.0.0.1:8080`,
+so a route by host name such as `s3.<host>` needs DNS or a hosts file for
+local use. Some clients refuse an endpoint with a path; minio-go is said
+to (not tested). Such a client needs a second listener, which ADR 0151
+plans.
 
 The last command prints:
 
