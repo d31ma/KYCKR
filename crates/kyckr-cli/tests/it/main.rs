@@ -79,6 +79,7 @@ mod server_tests;
 #[cfg(unix)]
 mod shutdown_project;
 mod store_timing;
+mod test_built_in_errors;
 mod test_coverage;
 mod test_preflight;
 mod test_requirements;
