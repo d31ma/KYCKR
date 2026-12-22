@@ -692,7 +692,7 @@ func (controller *ArchiveController) GetArchive(
   with `content-range` and the range's `content-length`.
 - This works in the default `warm` isolation mode. In `process` mode, and in
   the other languages, the 16 MiB answer limit below still applies.
-  [ADR 0149](adr/0149-handler-answer-bodies-stream-in-pieces.md) has the
+  [ADR 0159](adr/0159-handler-answer-bodies-stream-in-pieces.md) has the
   design.
 
 ## Limits

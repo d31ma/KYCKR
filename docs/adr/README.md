@@ -161,7 +161,6 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [146. Links Between Page Apps Swap the Outlet Without a Reload](0146-links-between-page-apps-swap-the-outlet-without-a-reload.md)
 - [147. A Page App Deployed Apart Reads the Shell Plan From One File](0147-a-page-app-deployed-apart-reads-the-shell-plan-from-one-file.md)
 - [148. A Server Can Leave Schedule Workers to an Outside Scheduler](0148-a-server-can-leave-schedule-workers-to-an-outside-scheduler.md)
-- [149. Handler Answer Bodies Stream in Pieces](0149-handler-answer-bodies-stream-in-pieces.md)
 - [149. A Marked Route Changes Outgoing Hosts in a Declared Group](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md)
 - [150. Jobs Are Listed and Stopped by Role Holders and the Operator](0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md)
 - [152. File Answers Reach Drives Mounted After Start](0152-file-answers-reach-drives-mounted-after-start.md)
@@ -171,3 +170,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [156. An S3-Style API Lives Under a Prefix Now, and on a Second Listener Later](0156-an-s3-style-api-lives-under-a-prefix-now-and-on-a-second-listener-later.md)
 - [157. A Marked Run-Time Entry May Reach Loopback or a LAN Address](0157-a-marked-run-time-entry-may-reach-loopback-or-a-lan-address.md)
 - [158. Handlers Share Named Locks Held by the Server](0158-handlers-share-named-locks-held-by-the-server.md)
+- [159. Handler Answer Bodies Stream in Pieces](0159-handler-answer-bodies-stream-in-pieces.md)
