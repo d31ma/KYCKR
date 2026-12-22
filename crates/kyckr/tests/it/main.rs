@@ -35,6 +35,7 @@ mod go_streams;
 mod groovy_recorded_calls;
 mod handler_process;
 mod head_routes;
+mod header_bytes;
 mod identity_parameter;
 mod implicit_mapping;
 mod java_checked_models;
