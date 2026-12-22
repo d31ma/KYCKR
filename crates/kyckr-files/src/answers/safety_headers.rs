@@ -1,20 +1,23 @@
+use super::ContentKind;
 use std::fmt::Write as _;
 
 pub struct SafetyHeaders;
 
 impl SafetyHeaders {
-    const CONTENT_TYPE: &'static str = "application/octet-stream";
     const PAGE_EXTENSIONS: [&'static str; 7] = ["html", "htm", "xhtml", "svg", "xml", "js", "mjs"];
 
     #[must_use]
-    pub fn for_file(path: &str, inline: bool) -> Vec<(String, String)> {
+    pub fn for_file(path: &str, inline: bool, kind: &ContentKind) -> Vec<(String, String)> {
         let name = path.rsplit('/').next().unwrap_or(path);
         let mut headers = vec![
-            Self::pair("content-type", Self::CONTENT_TYPE),
+            Self::pair("content-type", kind.value),
             Self::pair("x-content-type-options", "nosniff"),
             Self::pair("cache-control", "no-store"),
             Self::pair("accept-ranges", "bytes"),
-            Self::pair("content-disposition", &Self::disposition(name, inline)),
+            Self::pair(
+                "content-disposition",
+                &Self::disposition(name, inline && kind.known),
+            ),
         ];
         headers.extend(Self::sandbox(name));
         headers
