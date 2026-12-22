@@ -122,3 +122,46 @@ impl GroupDoor {
         ServerResponse::text(StatusCode::FORBIDDEN, &failure.to_string())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::GroupDoor;
+
+    #[test]
+    fn forwarding_headers_from_an_untrusted_peer_are_removed() {
+        assert!(GroupDoor::removed("x-forwarded-for", false));
+    }
+
+    #[test]
+    fn forwarding_headers_from_a_trusted_proxy_are_kept() {
+        assert!(!GroupDoor::removed("x-forwarded-for", true));
+    }
+
+    #[test]
+    fn a_forwarded_header_from_an_untrusted_peer_is_removed() {
+        assert!(GroupDoor::removed("forwarded", false));
+    }
+
+    #[test]
+    fn internal_headers_are_removed_even_from_a_trusted_proxy() {
+        assert!(GroupDoor::removed("x-yckr-backend-secret", true));
+    }
+
+    #[test]
+    fn ordinary_headers_are_kept() {
+        assert!(!GroupDoor::removed("authorization", false));
+    }
+
+    #[test]
+    fn a_host_with_a_port_is_compared_without_the_port() {
+        assert_eq!(
+            GroupDoor::host_name("Objects.Example.Test:9000"),
+            "objects.example.test"
+        );
+    }
+
+    #[test]
+    fn an_ipv6_loopback_host_is_local() {
+        assert!(GroupDoor::local(&GroupDoor::host_name("[::1]:9000")));
+    }
+}
