@@ -21,6 +21,10 @@ impl NamedLocks {
 
     pub(super) fn forget_unused(&self, name: &str) {
         let mut locks = self.locks.lock().unwrap_or_else(PoisonError::into_inner);
+        Self::remove_when_unused(&mut locks, name);
+    }
+
+    fn remove_when_unused(locks: &mut HashMap<String, Arc<FairLock<()>>>, name: &str) {
         let unused = locks
             .get(name)
             .is_some_and(|lock| Arc::strong_count(lock) == 1);
@@ -29,10 +33,13 @@ impl NamedLocks {
         }
     }
 
+    fn is_full(locks: &HashMap<String, Arc<FairLock<()>>>, name: &str) -> bool {
+        [locks.len() >= Self::MAX_NAMES, !locks.contains_key(name)] == [true, true]
+    }
+
     fn lock_for(&self, name: &str) -> Option<Arc<FairLock<()>>> {
         let mut locks = self.locks.lock().unwrap_or_else(PoisonError::into_inner);
-        let full = locks.len() >= Self::MAX_NAMES && !locks.contains_key(name);
-        if full {
+        if Self::is_full(&locks, name) {
             return None;
         }
         let lock = locks.entry(name.to_owned()).or_default();
