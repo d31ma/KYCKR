@@ -13,6 +13,8 @@ pub(crate) struct EgressSetup {
 }
 
 impl EgressSetup {
+    const SCHEME: &'static str = "http://";
+
     pub(crate) async fn start(
         hosts: DeclaredHosts,
         required: bool,
@@ -32,7 +34,7 @@ impl EgressSetup {
         let confinement =
             EgressConfinement::prepare(enforcement, required, &[guard.port(), door.port()]).await?;
         Ok(Self {
-            proxy: format!("http://{guard}"),
+            proxy: format!("{}{guard}", Self::SCHEME),
             door,
             confinement,
         })
@@ -40,6 +42,10 @@ impl EgressSetup {
 
     pub(crate) fn apply_environment(&self, command: &mut Command) {
         EgressProxy::apply(&self.proxy, command);
+    }
+
+    pub(crate) fn guard_address(&self) -> &str {
+        self.proxy.trim_start_matches(Self::SCHEME)
     }
 
     pub(crate) fn confine(&self, command: &mut Command) {

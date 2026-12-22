@@ -1,4 +1,6 @@
-use super::{EgressResolver, RuntimeHostEntry, RuntimeHostFile, RuntimeHostGroup};
+use super::{
+    EgressResolver, HostTrialList, HostTrials, RuntimeHostEntry, RuntimeHostFile, RuntimeHostGroup,
+};
 use crate::Failure;
 use crate::KyckrCode;
 use std::collections::BTreeMap;
@@ -17,6 +19,7 @@ pub struct RuntimeHosts {
     hosts: RwLock<Arc<HostList>>,
     change: Mutex<()>,
     version: watch::Sender<u64>,
+    trials: HostTrials,
 }
 
 impl RuntimeHosts {
@@ -24,6 +27,7 @@ impl RuntimeHosts {
     const REFUSED_CODE: u16 = 2221;
     const MOST_CALLER_LENGTH: usize = 128;
     const CHANGED_EVENT: &'static str = "handler.outgoing_hosts_changed";
+    const TRIED_EVENT: &'static str = "handler.outgoing_host_tried";
     const FILE_HINT: &'static str = "The server writes this file itself. Fix or remove it: every entry must be one exact host and an allowed port of the group, and the list must fit the group's most setting.";
     const REFUSED_HINT: &'static str = "Each entry must be one exact host name (no wildcard, no localhost name, no address written as a number) or an IP address inside the group's networks, with a port of the group. A loopback, LAN or link-local entry needs \"local\": true and a group with \"local\": true; metadata addresses are always refused. The list must have no repeats and fit the group's most setting. Nothing was changed.";
 
@@ -71,8 +75,40 @@ impl RuntimeHosts {
     ) -> std::io::Result<Vec<SocketAddr>> {
         let host = RuntimeHostEntry::normal_host(host);
         let marked = self.is_marked(&host, port);
-        let addresses = Self::literal_or_resolved(&host, port, resolver).await?;
-        Ok(self.kept(addresses, marked))
+        let entry = RuntimeHostEntry::with_mark(&host, port, marked);
+        self.entry_candidates(&entry, resolver).await
+    }
+
+    pub(super) async fn entry_candidates(
+        &self,
+        entry: &RuntimeHostEntry,
+        resolver: &EgressResolver,
+    ) -> std::io::Result<Vec<SocketAddr>> {
+        let addresses = Self::literal_or_resolved(entry.host(), entry.port(), resolver).await?;
+        Ok(self.kept(addresses, entry.is_local()))
+    }
+
+    pub(super) fn begin_trial(&self, key: [u8; 32]) -> Arc<HostTrialList> {
+        self.trials.begin(key)
+    }
+
+    pub(super) fn trial(&self, key: &[u8; 32]) -> Option<Arc<HostTrialList>> {
+        self.trials.find(key)
+    }
+
+    pub(super) fn end_trial(&self, key: &[u8; 32]) {
+        self.trials.end(key);
+    }
+
+    pub(super) fn try_host(
+        &self,
+        list: &HostTrialList,
+        entry: RuntimeHostEntry,
+        request_id: &str,
+    ) -> Result<(), &'static str> {
+        list.add(entry.clone(), |entries| self.group.accepts(entries))
+            .then(|| self.report_trial(&entry, request_id))
+            .ok_or(Self::REFUSED_HINT)
     }
 
     pub(super) async fn removed(&self, host: &str, port: u16) {
@@ -86,6 +122,7 @@ impl RuntimeHosts {
             hosts: RwLock::new(Arc::new(hosts)),
             change: Mutex::new(()),
             version: watch::Sender::new(0),
+            trials: HostTrials::default(),
         }
     }
 
@@ -159,6 +196,19 @@ impl RuntimeHosts {
                 "group": self.group.name(),
                 "added": Self::missing_from(&after, before),
                 "removed": Self::missing_from(before, &after),
+            }))
+        );
+    }
+
+    fn report_trial(&self, entry: &RuntimeHostEntry, request_id: &str) {
+        eprintln!(
+            "{}",
+            SortedJson::text(&serde_json::json!({
+                "event": Self::TRIED_EVENT,
+                "at": Self::seconds_now(),
+                "request": request_id,
+                "group": self.group.name(),
+                "host": entry.to_value(),
             }))
         );
     }

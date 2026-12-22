@@ -116,7 +116,8 @@ impl Dispatch {
         source: &HandlerSource,
         request: &HandlerRequest,
     ) -> Result<HandlerResponse, Failure> {
-        self.invoke_until_stopped(source, request, None).await
+        self.invoke_until_stopped(&self.supervisor, source, request, None)
+            .await
     }
 
     async fn handle(State(state): State<Self>, request: Request<Body>) -> Response<Body> {
@@ -704,8 +705,9 @@ impl Dispatch {
         protocol_request: &HandlerRequest,
     ) -> Response<Body> {
         let longest = BodyFileRoute::longest(&self.long_calls, entry.mapping.as_ref());
+        let supervisor = self.route_supervisor(entry);
         let result = self
-            .invoke_until_stopped(&entry.handler, protocol_request, longest)
+            .invoke_until_stopped(&supervisor, &entry.handler, protocol_request, longest)
             .await;
         Self::mapped_answer(result, entry, protocol_request)
     }
@@ -792,14 +794,13 @@ impl Dispatch {
 
     async fn invoke_until_stopped(
         &self,
+        supervisor: &HandlerSupervisor,
         source: &HandlerSource,
         request: &HandlerRequest,
         longest: Option<Duration>,
     ) -> Result<HandlerResponse, Failure> {
         let cancellation = HandlerCancellation::default();
-        let invocation = self
-            .supervisor
-            .invoke_for(source, request, longest, &cancellation);
+        let invocation = supervisor.invoke_for(source, request, longest, &cancellation);
         tokio::pin!(invocation);
         tokio::select! {
             result = &mut invocation => result,
@@ -808,6 +809,13 @@ impl Dispatch {
                 invocation.await
             }
         }
+    }
+
+    fn route_supervisor(&self, entry: &DispatchRoute) -> Arc<HandlerSupervisor> {
+        entry.mapping.changes_outgoing_hosts.as_deref().map_or_else(
+            || Arc::clone(&self.supervisor),
+            |group| Arc::new(self.supervisor.trying_outgoing_hosts(group)),
+        )
     }
 
     async fn serve_unrouted(self, request: Request<Body>) -> Response<Body> {

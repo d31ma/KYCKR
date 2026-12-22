@@ -425,6 +425,49 @@ func yonLockCall(action string, name string) (bool, error) {
 	return held, err
 }
 
+type OutgoingHosts struct{}
+
+type OutgoingHostRefusedError struct {
+	Reason string
+}
+
+func (refused OutgoingHostRefusedError) Error() string {
+	return "The outgoing host cannot be tried: " + refused.Reason
+}
+
+func (OutgoingHosts) Try(group string, host string, port int) (*http.Client, error) {
+	return kyckrTryHost(group, host, port, false)
+}
+
+func (OutgoingHosts) TryLocal(group string, host string, port int) (*http.Client, error) {
+	return kyckrTryHost(group, host, port, true)
+}
+
+func kyckrTryHost(group string, host string, port int, local bool) (*http.Client, error) {
+	command := map[string]any{"operation": "outgoingHost", "group": group, "host": host, "port": port, "local": local}
+	var answer struct {
+		Proxy   string `json:"proxy"`
+		Refused string `json:"refused"`
+	}
+	_, err := yonResourceInto(command, &answer, yonResourceWait())
+	if err != nil {
+		return nil, OutgoingHostRefusedError{Reason: "only a method that changes the outgoing hosts of a group may try a host, and only while its request runs."}
+	}
+	if answer.Refused != "" {
+		return nil, OutgoingHostRefusedError{Reason: answer.Refused}
+	}
+	return kyckrTrialClient(answer.Proxy)
+}
+
+func kyckrTrialClient(address string) (*http.Client, error) {
+	proxy, err := yonurl.Parse(address)
+	if err != nil {
+		return nil, OutgoingHostRefusedError{Reason: "the server gave no usable guard address."}
+	}
+	transport := &http.Transport{Proxy: http.ProxyURL(proxy), DisableKeepAlives: true, ForceAttemptHTTP2: true}
+	return &http.Client{Transport: transport}, nil
+}
+
 func (DataSource) Publish(topic string, payload any, key string) (string, error) {
 	command := map[string]any{"operation": "queue", "command": "publish", "topic": topic, "payload": payload}
 	if key != "" {
