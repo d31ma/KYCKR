@@ -179,7 +179,8 @@ impl GoBodyStreams {
         }
         let (head, body) = Self::split(&Self::exchange(port, "GET", "/archive/1").await);
         assert!(head.starts_with("http/1.1 200"), "{head}");
-        assert!(Self::dechunk(&body) == Some(Self::expected(1)));
+        let body = Self::dechunk(&body).expect("complete chunked body");
+        assert!(body == Self::expected(1), "body differs");
     }
 
     async fn assert_cut(declared: usize, pieces: usize) {
