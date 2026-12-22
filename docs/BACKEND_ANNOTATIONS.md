@@ -602,12 +602,16 @@ same `HttpExchange` (`getResponseHeaders()`, `sendResponseHeaders()`,
 JSON, or `void` or an empty `std::optional`, which answers 204. It may also
 return `yckr::http::HttpResponseMessage`, which sets its own status,
 headers and content, and `[[ResponseStatus(201)]]` sets another success
-status for a plain value (ADR 0099). A Go route that returns only `error`, or nothing, answers 204 with no body
-and no Content-Type when it succeeds; a returned error takes the usual error
-path. A Go route that returns `any` and gives back `nil` also answers 204. A
-nil pointer to a model still answers 200 with the JSON body `null`. A Go
-route may return `*http.Response` or `(*http.Response, error)`; KYCKR sends
-the native answer as it is and does not check its body as JSON. Rust handlers build with Cargo and the `http` crate; Dart
+status for a plain value (ADR 0099). A route method that declares no value answers 204 with no body and no
+Content-Type when it succeeds, in every language: `void`, `Unit`, `unit`,
+`None`, `()`, `nil`, `Task`, `Promise<void>`, a JSDoc or YARD
+`@returns {void}`, or in Go only `error` or no result. In Go, Rust and
+Kotlin a controller method with no written result type declares no value
+too. A returned error takes the usual error path. A declared value that is
+null at run time, such as a nil pointer, `null` or `None` from an `Object`
+or `any` method, still answers 200 with the JSON body `null`. A Go route may
+return `*http.Response` or `(*http.Response, error)`; KYCKR sends the native
+answer as it is and does not check its body as JSON. Rust handlers build with Cargo and the `http` crate; Dart
 handlers fetch `shelf`. An explicit Content-Type: text/html passes through
 without interpolation or rendering. Tac stays client-rendered. Support for
 ordinary asynchronous methods in compiled languages is separate from

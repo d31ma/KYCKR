@@ -179,16 +179,11 @@ func yonAnswer(value any, failures ...error) *yonResponse {
 	return yonJSON(string(body))
 }
 
-func yonRouteAnswer(value any, failures ...error) *yonResponse {
-	for _, failure := range failures {
-		if failure != nil {
-			return yonAnswer(nil, failure)
-		}
+func yonNoValue(failure error) *yonResponse {
+	if failure != nil {
+		return yonAnswer(nil, failure)
 	}
-	if value == nil {
-		return yonEmpty(204)
-	}
-	return yonAnswer(value)
+	return yonEmpty(204)
 }
 
 func yonNativeRequest(request *yonRequest) *http.Request {

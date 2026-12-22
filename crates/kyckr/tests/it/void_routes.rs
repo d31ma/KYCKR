@@ -244,7 +244,7 @@ func (controller *ObjectsController) GetObject() error {
 }
 
 // @GetRoute("/nothing")
-func (controller *ObjectsController) Nothing() {
+func (controller *ObjectsController) GetNothing() {
 }
 "#;
     const GO_NATIVE_ANSWER_AND_ERROR: &'static str = r#"import (
