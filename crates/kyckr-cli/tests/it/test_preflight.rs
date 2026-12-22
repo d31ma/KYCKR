@@ -10,7 +10,7 @@ impl TestPreflight {
     const VERSION_FLAG: &'static str = "--version";
     const MISSING_PROGRAM: &'static str = "missing-gateway-program-for-a-test";
     const MISSING_TOOL: &'static str = "KY2112";
-    const GATEWAY_FILES: [(&'static str, &'static str); 5] = [
+    const GATEWAY_FILES: [(&'static str, &'static str); 6] = [
         ("server/helpers/report.py", "print(1)\n"),
         (
             "server/remotes/ReportClient.js",
@@ -19,6 +19,10 @@ impl TestPreflight {
         (
             "server/services/ReportService.js",
             "@Service()\nclass ReportService {\n  @Needs()\n  reportClient;\n  total() { return this.reportClient.summarize('q3'); }\n}\n",
+        ),
+        (
+            "server/controllers/ReportController.js",
+            "@RequestRoute(\"/api/report\")\n@Public\nclass ReportController {\n  /** @type {ReportService} */\n  @Needs\n  reportService;\n\n  /** @returns {Promise<number>} */\n  @GetRoute\n  async getReport() { return this.reportService.total(); }\n}\n",
         ),
         (
             "server/tests/ReportTestConfiguration.js",
@@ -36,7 +40,7 @@ impl TestPreflight {
         ),
         (
             "server/tests/ACrashTest.js",
-            "@Test(UnitTestSetup)\nexport default class ACrashTest {\n  async testExits() {\n    process.exit(3)\n  }\n}\n",
+            "@Test(UnitTestSetup)\nexport default class ACrashTest {\n  async testExits() {\n    Assert.equals(1, 1)\n    process.exit(3)\n  }\n}\n",
         ),
         (
             "server/tests/BOkTest.js",
@@ -50,6 +54,7 @@ impl TestPreflight {
 
     fn kyckr_test(files: &[(&str, &str)]) -> Result<(Output, String), Box<dyn Error>> {
         let project = HandlerProject::new()?;
+        project.write_status_controller()?;
         for (relative, contents) in files {
             project.write(relative, contents)?;
         }

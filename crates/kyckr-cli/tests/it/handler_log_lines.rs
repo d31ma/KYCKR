@@ -271,6 +271,7 @@ fn a_test_unit_writes_the_same_log_lines_under_kyckr_test() -> HandlerResult {
         return Ok(());
     }
     let project = HandlerProject::new()?;
+    project.write_status_controller()?;
     project.write(LogCase::TEST_SETUP_PATH, LogCase::TEST_SETUP)?;
     project.write(LogCase::TEST_UNIT_PATH, LogCase::TEST_UNIT)?;
     let output = HandlerProject::output(&mut project.kyckr_test())?;
