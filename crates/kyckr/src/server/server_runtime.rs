@@ -110,8 +110,8 @@ impl ServerRuntime {
     }
 
     fn spawn_background(&mut self, plan: BackgroundPlan) {
-        self.spawn_workers(&plan.workers, &plan.supervisor);
-        plan.jobs.iter().for_each(JobRunner::start_waiting);
+        self.spawn_workers(&plan.workers, &plan.supervisor, plan.jobs.as_ref());
+        plan.jobs.iter().for_each(JobRunner::start_with_server);
         self.tasks.spawn(
             plan.topics
                 .run(Arc::clone(&plan.supervisor), self.stopping.clone()),
@@ -129,10 +129,11 @@ impl ServerRuntime {
             crate::handler::HandlerSource,
         )],
         supervisor: &Arc<HandlerSupervisor>,
+        jobs: Option<&JobRunner>,
     ) {
         for (worker, source) in workers {
             WorkerRunner::spawn(
-                (worker, source),
+                (worker, source, jobs),
                 supervisor,
                 &self.cancellation,
                 &self.stopping,

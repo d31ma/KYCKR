@@ -1,5 +1,6 @@
 use super::worker_hosts::WorkerHosts;
-use super::{InvocationLog, ServerRuntime};
+use super::worker_job::WorkerJob;
+use super::{InvocationLog, JobRunner, ServerRuntime};
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use std::future::Future;
@@ -13,6 +14,7 @@ use yckr_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 pub(in crate::server) struct WorkerRunner {
     supervisor: Arc<HandlerSupervisor>,
     hosts: Option<WorkerHosts>,
+    job: Option<WorkerJob>,
     source: HandlerSource,
     relative: String,
     interval: Duration,
@@ -22,7 +24,11 @@ pub(in crate::server) struct WorkerRunner {
 
 impl WorkerRunner {
     pub(in crate::server) fn spawn(
-        (worker, source): (&crate::project::ScheduledWorker, &HandlerSource),
+        (worker, source, jobs): (
+            &crate::project::ScheduledWorker,
+            &HandlerSource,
+            Option<&JobRunner>,
+        ),
         supervisor: &Arc<HandlerSupervisor>,
         cancellation: &CancellationToken,
         stopping: &CancellationToken,
@@ -31,6 +37,7 @@ impl WorkerRunner {
         let runner = Self {
             supervisor: WorkerHosts::supervisor(worker, supervisor),
             hosts: WorkerHosts::of(worker),
+            job: WorkerJob::of(worker, jobs),
             source: source.clone(),
             relative: worker.relative().to_owned(),
             interval: Duration::from_secs(worker.every_seconds()),
@@ -85,12 +92,12 @@ impl WorkerRunner {
             .invoke(&self.source, &request, &cancellation);
         tokio::pin!(invocation);
         let outcome = self.outcome_unless_stopped(invocation, &cancellation).await;
-        let outcome = outcome.map(|answer| self.with_new_hosts(answer));
+        let outcome = outcome.map(|answer| self.apply_answer(answer));
         self.report(outcome.as_ref(), &request);
         outcome.is_some()
     }
 
-    fn with_new_hosts(
+    fn apply_answer(
         &self,
         answer: Result<HandlerResponse, Failure>,
     ) -> Result<HandlerResponse, Failure> {
@@ -98,6 +105,7 @@ impl WorkerRunner {
         self.hosts.as_ref().map_or(Ok(()), |hosts| {
             hosts.change(self.supervisor.runtime_hosts(), &answer)
         })?;
+        self.job.as_ref().map_or(Ok(()), |job| job.start(&answer))?;
         Ok(answer)
     }
 
