@@ -1,6 +1,7 @@
 use crate::handler_declaration::{DeclaredHandler, lowercase_extension};
 use crate::yon::built_in_error::BuiltInError;
 use crate::yon::built_in_errors::BuiltInErrors;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use yckr_core::plan::{ErrorMethod, Plan};
 
@@ -9,7 +10,9 @@ pub(super) struct TestUnitBuiltInErrors;
 impl TestUnitBuiltInErrors {
     const TEST_FOLDER: &'static str = "server/tests";
     const SERVER_FOLDER: &'static str = "server";
-    const HANDLER_MARK: &'static str = "HandlesError";
+    const HANDLER_MARKS: [&'static str; 2] = ["HandlesError", "handles_error"];
+    const PARAMETER_MARK: &'static str = "@param";
+    const SIGNATURE_ENDS: [&'static str; 5] = ["{", "):", ") ->", ")\n", ")\r\n"];
 
     pub(super) fn lowered(declared: &DeclaredHandler) -> Option<String> {
         let declarations = Self::declarations(declared);
@@ -30,13 +33,22 @@ impl TestUnitBuiltInErrors {
     fn project_declarations(root: &Path, extension: &str) -> String {
         let mut files = Vec::new();
         Self::collect_files(root, &root.join(Self::SERVER_FOLDER), &mut files);
+        files.retain(|relative| Self::has_extension(relative, extension));
+        let own_types = Self::type_names(&files);
         files
             .iter()
-            .filter(|relative| Self::has_extension(relative, extension))
-            .map(|relative| Self::file_declarations(root, relative, extension))
+            .map(|relative| Self::file_declarations(root, relative, extension, &own_types))
             .find(Self::is_present)
             .map(Self::on_new_line)
             .unwrap_or_default()
+    }
+
+    fn type_names(files: &[PathBuf]) -> BTreeSet<String> {
+        files
+            .iter()
+            .filter_map(|relative| relative.file_stem())
+            .map(|name| name.to_string_lossy().into_owned())
+            .collect()
     }
 
     fn collect_files(root: &Path, folder: &Path, files: &mut Vec<PathBuf>) {
@@ -66,26 +78,58 @@ impl TestUnitBuiltInErrors {
         lowercase_extension(relative) == extension
     }
 
-    fn file_declarations(root: &Path, relative: &Path, extension: &str) -> &'static str {
+    fn file_declarations(
+        root: &Path,
+        relative: &Path,
+        extension: &str,
+        own_types: &BTreeSet<String>,
+    ) -> &'static str {
         let contents = std::fs::read_to_string(root.join(relative)).unwrap_or_default();
-        let plan = Self::plan_naming(Self::handled_built_in(&contents));
+        let plan = Self::plan_naming(Self::handled_built_in(&contents, own_types));
         BuiltInErrors::source(extension, &plan)
     }
 
-    fn handled_built_in(contents: &str) -> Option<&str> {
-        if !contents.contains(Self::HANDLER_MARK) {
+    fn handled_built_in(contents: &str, own_types: &BTreeSet<String>) -> Option<BuiltInError> {
+        let mut signatures = Self::handler_signatures(contents);
+        if signatures.is_empty() {
             return None;
         }
-        Self::first_built_in(contents)
+        signatures.extend(Self::parameter_lines(contents));
+        Self::first_built_in(&signatures.join("\n"), &BTreeSet::new())
+            .or_else(|| Self::first_built_in(contents, own_types))
     }
 
-    fn first_built_in(contents: &str) -> Option<&str> {
+    fn handler_signatures(contents: &str) -> Vec<&str> {
+        Self::HANDLER_MARKS
+            .into_iter()
+            .flat_map(|mark| contents.split(mark).skip(1))
+            .map(Self::signature)
+            .collect()
+    }
+
+    fn signature(after_mark: &str) -> &str {
+        let end = Self::SIGNATURE_ENDS
+            .into_iter()
+            .filter_map(|end| after_mark.find(end))
+            .min()
+            .unwrap_or(after_mark.len());
+        &after_mark[..end]
+    }
+
+    fn parameter_lines(contents: &str) -> Vec<&str> {
         contents
-            .split(|letter: char| !letter.is_alphanumeric())
-            .find(|word| BuiltInError::named(word).is_some())
+            .lines()
+            .filter(|line| line.contains(Self::PARAMETER_MARK))
+            .collect()
     }
 
-    fn plan_naming(error_type: Option<&str>) -> Plan {
+    fn first_built_in(text: &str, own_types: &BTreeSet<String>) -> Option<BuiltInError> {
+        text.split(|letter: char| !letter.is_alphanumeric())
+            .filter(|word| !own_types.contains(*word))
+            .find_map(BuiltInError::named)
+    }
+
+    fn plan_naming(error_type: Option<BuiltInError>) -> Plan {
         Plan {
             providers: Vec::new(),
             controller: String::new(),
@@ -94,11 +138,11 @@ impl TestUnitBuiltInErrors {
         }
     }
 
-    fn error_method(error_type: &str) -> ErrorMethod {
+    fn error_method(error_type: BuiltInError) -> ErrorMethod {
         ErrorMethod {
             owner: String::new(),
             method: String::new(),
-            error_type: error_type.to_owned(),
+            error_type: error_type.name().to_owned(),
             takes_request: false,
             status: 0,
             returns: String::new(),
@@ -114,3 +158,6 @@ impl TestUnitBuiltInErrors {
         !declarations.is_empty()
     }
 }
+
+#[cfg(test)]
+mod tests;

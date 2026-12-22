@@ -94,6 +94,23 @@ impl TestBuiltInErrors {
         passed_case: "  ok  OrdersErrorHandlerTest.test_sign_in_needed",
     };
 
+    const PYTHON_SNAKE_CASE: Self = Self {
+        extension: "py",
+        program: "python3",
+        files: &[
+            Self::PYTHON.files[0],
+            Self::PYTHON.files[1],
+            Self::PYTHON.files[2],
+            (
+                "server/controllers/OrdersErrorHandler.py",
+                "from models import Problem\n\n\n@error_handler\nclass OrdersErrorHandler:\n    @handles_error\n    def sign_in_needed(self, error: NotSignedIn) -> Problem:\n        return Problem(error.reference)\n",
+            ),
+            Self::PYTHON.files[4],
+            Self::PYTHON.files[5],
+        ],
+        passed_case: Self::PYTHON.passed_case,
+    };
+
     fn check(&self) -> TestResult {
         if !CoverageProject::available(self.program) {
             eprintln!(
@@ -139,4 +156,9 @@ fn a_go_test_unit_builds_beside_an_error_handler_that_names_both_built_in_errors
 #[test]
 fn a_python_test_unit_can_name_the_built_in_error_its_error_handler_takes() -> TestResult {
     TestBuiltInErrors::PYTHON.check()
+}
+
+#[test]
+fn a_python_test_unit_can_name_the_built_in_error_of_a_snake_case_error_method() -> TestResult {
+    TestBuiltInErrors::PYTHON_SNAKE_CASE.check()
 }
