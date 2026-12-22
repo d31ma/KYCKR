@@ -1133,6 +1133,7 @@ name = "kyckr-handler"
 version = "0.0.0-phase4"
 dependencies = [
  "axum",
+ "base64",
  "cap-fs-ext",
  "cap-std",
  "command-group",
