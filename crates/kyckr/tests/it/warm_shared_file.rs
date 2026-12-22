@@ -17,6 +17,8 @@ impl WarmSharedFile {
     const REQUESTS: usize = 24;
     const HANDLER_PATH: &str = "server/workers/tally.go";
     const DATA_NAME: &str = "tally.json";
+    const MODEL_PATH: &str = "server/models/Tally.go";
+    const MODEL: &str = "type Tally struct {\n\tCount   int    `json:\"count\"`\n\tPadding string `json:\"padding\"`\n}\n";
     const HANDLER: &str = r#"import (
 	"encoding/json"
 	"errors"
@@ -27,11 +29,6 @@ impl WarmSharedFile {
 	"strings"
 	"time"
 )
-
-type Tally struct {
-	Count   int    `json:"count"`
-	Padding string `json:"padding"`
-}
 
 type Handler struct{}
 
@@ -46,9 +43,9 @@ func (Handler) POST(request *http.Request) any {
 	}
 	var failure error
 	if mode == "locked" {
-		failure = NamedLock{}.Hold("tally", addOne)
+		failure = NamedLock{}.Hold("tally", Handler{}.addOne)
 	} else {
-		failure = addOne()
+		failure = Handler{}.addOne()
 	}
 	if failure != nil {
 		return map[string]any{"pid": os.Getpid(), "error": failure.Error()}
@@ -56,7 +53,7 @@ func (Handler) POST(request *http.Request) any {
 	return map[string]any{"pid": os.Getpid()}
 }
 
-func addOne() error {
+func (Handler) addOne() error {
 	path := "DATA_PATH"
 	text, err := os.ReadFile(path)
 	if err != nil {
@@ -69,10 +66,10 @@ func addOne() error {
 	time.Sleep(20 * time.Millisecond)
 	tally.Count++
 	tally.Padding = strings.Repeat("x", 200000)
-	return replaceFile(path, tally)
+	return Handler{}.replaceFile(path, tally)
 }
 
-func replaceFile(path string, tally Tally) error {
+func (Handler) replaceFile(path string, tally Tally) error {
 	text, err := json.Marshal(tally)
 	if err != nil {
 		return err
@@ -107,6 +104,9 @@ func replaceFile(path string, tally Tally) error {
         let data = root.join("data").join(Self::DATA_NAME);
         fs::create_dir_all(data.parent().expect("data parent")).expect("data directory");
         fs::write(&data, r#"{"count":0,"padding":""}"#).expect("data file");
+        let model = root.join(Self::MODEL_PATH);
+        fs::create_dir_all(model.parent().expect("model parent")).expect("model directory");
+        fs::write(model, Self::MODEL).expect("model source");
         let path = root.join(Self::HANDLER_PATH);
         fs::create_dir_all(path.parent().expect("handler parent")).expect("handler directory");
         let text = Self::HANDLER.replace("DATA_PATH", &data.to_string_lossy());
