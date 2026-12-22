@@ -20,6 +20,8 @@ mod body_file_route;
 mod event_ids;
 mod file_route;
 mod found_route;
+mod group_door;
+mod group_listeners;
 mod handler_event_bridge;
 mod handler_stream_end;
 mod identity_answer;
@@ -28,6 +30,9 @@ mod invocation_log;
 mod life_view;
 mod lingering_listener;
 mod lingering_stream;
+mod listener_group;
+mod listener_groups;
+mod listener_settings;
 mod middleware;
 mod operator_floors;
 mod origin_check;
@@ -86,12 +91,14 @@ use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
 pub(crate) use event_stream::EventStream;
 use found_route::FoundRoute;
+use group_listeners::GroupListeners;
 use handler_event_bridge::HandlerEventBridge;
 use identity_answer::IdentityAnswer;
 use identity_mismatch::IdentityMismatch;
 use invocation_log::InvocationLog;
 use job_runner::JobRunner;
 use lingering_listener::LingeringListener;
+use listener_groups::ListenerGroups;
 use middleware::Middleware;
 pub(crate) use middleware_outcome::MiddlewareOutcome;
 use protocol_request::ProtocolRequest;
@@ -127,6 +134,7 @@ pub struct DevServer {
     listener: Option<TcpListener>,
     application: Option<Router>,
     address: SocketAddr,
+    groups: GroupListeners,
     runtime: ServerRuntime,
     _backend_root: tempfile::TempDir,
 }
@@ -215,6 +223,11 @@ impl DevServer {
         self.address
     }
 
+    #[must_use]
+    pub fn listener_lines(&self) -> Vec<String> {
+        self.groups.ready_lines()
+    }
+
     pub async fn run_until<F>(self, shutdown: F) -> Result<(), Failure>
     where
         F: Future<Output = ()> + Send + 'static,
@@ -283,6 +296,11 @@ impl DevServer {
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let routes = DispatchRoute::discover(&prepared);
+        let groups = ListenerGroups::read(
+            supervisor.application().handler_json(),
+            &[port, supervisor.application().port().unwrap_or_default()],
+        )?;
+        groups.check_known(&routes)?;
         job_route::JobRoute::check(
             routes.iter().map(|route| route.mapping.as_ref()),
             prepared.project().jobs(),
@@ -321,7 +339,7 @@ impl DevServer {
         });
         let topic_hub = TopicHub::open(topic_folder, &runtime)?;
         let dispatch_state = Dispatch {
-            routes: Arc::new(routes),
+            routes: Arc::new(groups.main_routes(&routes)),
             supervisor: Arc::clone(&supervisor),
             files: Self::empty_files(empty.path()),
             middleware,
@@ -336,11 +354,19 @@ impl DevServer {
             body_files,
             jobs,
         };
+        let group_listeners = GroupListeners::bind(
+            &groups,
+            &routes,
+            &dispatch_state,
+            supervisor.application().trusted_proxies(),
+        )
+        .await?;
         let application = dispatch_state.into_backend_router(secret);
         Ok(Self {
             listener: Some(listener),
             application: Some(application),
             address,
+            groups: group_listeners,
             runtime,
             _backend_root: empty,
         })
@@ -413,6 +439,7 @@ impl DevServer {
     where
         F: Future<Output = Option<Duration>> + Send + 'static,
     {
+        let groups = std::mem::take(&mut self.groups).serve(&self.runtime.cancellation);
         let served = Self::serve_until_shutdown(
             listener,
             application,
@@ -421,10 +448,17 @@ impl DevServer {
             shutdown,
         )
         .await;
+        self.runtime.cancellation.cancel();
+        Self::join_groups(groups).await;
         self.runtime
             .shutdown_until(Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         ServerListener::served_result(served)
+    }
+
+    async fn join_groups(groups: Vec<tokio::task::JoinHandle<()>>) {
+        let joined = futures_util::future::join_all(groups);
+        let _ = tokio::time::timeout(ServerDrain::SHUTDOWN, joined).await;
     }
 
     async fn serve_until_shutdown<F>(

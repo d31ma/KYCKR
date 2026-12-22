@@ -141,11 +141,34 @@ The `aws` command keeps the endpoint path, so it sends
 The `Host` header is always the endpoint host, such as `127.0.0.1:8080`,
 so a route by host name such as `s3.<host>` needs DNS or a hosts file for
 local use. Some clients refuse an endpoint with a path; minio-go is said
-to (not tested). Such a client needs a second listener, which ADR 0156
-plans.
+to (not tested). Such a client needs a second listener: see
+[On its own port](#on-its-own-port).
 
 The last command prints:
 
 ```text
 An error occurred (NoSuchBucket) when calling the ListObjectsV2 operation: The specified bucket does not exist.
 ```
+
+## On its own port
+
+Some clients refuse an endpoint with a path. Give the S3 controller its own
+listener instead. Add this to `server/application.json`:
+
+```json
+{
+  "listeners": {
+    "objects": {
+      "port": 9000,
+      "controllers": ["ObjectController"],
+      "hosts": ["objects.example.test"]
+    }
+  }
+}
+```
+
+The client then uses `--endpoint-url http://127.0.0.1:9000`, with no path.
+The controller's routes answer only on port 9000. The page and its other
+routes answer only on the main port. The listener binds loopback unless
+`host` names another address. See `listeners` in
+[Application configuration](APPLICATION_CONFIGURATION.md) and ADR 0159.
