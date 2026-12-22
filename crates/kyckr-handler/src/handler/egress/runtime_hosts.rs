@@ -103,11 +103,11 @@ impl RuntimeHosts {
     pub(super) fn try_host(
         &self,
         list: &HostTrialList,
-        entry: RuntimeHostEntry,
+        entry: &RuntimeHostEntry,
         request_id: &str,
     ) -> Result<(), &'static str> {
         list.add(entry.clone(), |entries| self.group.accepts(entries))
-            .then(|| self.report_trial(&entry, request_id))
+            .then(|| self.report_trial(entry, request_id))
             .ok_or(Self::REFUSED_HINT)
     }
 

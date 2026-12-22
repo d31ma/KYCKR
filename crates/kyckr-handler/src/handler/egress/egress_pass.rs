@@ -26,28 +26,31 @@ impl<'a> EgressPass<'a> {
     }
 
     pub(super) fn allows(&self) -> bool {
-        self.trial.is_some() || self.rules.allows(&self.target.host, self.target.port)
+        let listed = self.rules.allows(&self.target.host, self.target.port);
+        [self.trial.is_some(), listed].contains(&true)
     }
 
     pub(super) async fn candidates(&self) -> std::io::Result<Vec<SocketAddr>> {
-        match &self.trial {
-            Some((_, entry)) => self.rules.trial_candidates(entry).await,
-            None => {
-                self.rules
-                    .candidates(&self.target.host, self.target.port)
-                    .await
-            }
-        }
+        self.trial_or_listed_candidates().await
     }
 
     pub(super) async fn removed(&self) {
+        self.trial_ended_or_host_removed().await;
+    }
+
+    async fn trial_or_listed_candidates(&self) -> std::io::Result<Vec<SocketAddr>> {
+        let (host, port) = (&self.target.host, self.target.port);
+        match &self.trial {
+            Some((_, entry)) => self.rules.trial_candidates(entry).await,
+            None => self.rules.candidates(host, port).await,
+        }
+    }
+
+    async fn trial_ended_or_host_removed(&self) {
+        let (host, port) = (&self.target.host, self.target.port);
         match &self.trial {
             Some((list, _)) => list.ended().await,
-            None => {
-                self.rules
-                    .removed(&self.target.host, self.target.port)
-                    .await;
-            }
+            None => self.rules.removed(host, port).await,
         }
     }
 }
