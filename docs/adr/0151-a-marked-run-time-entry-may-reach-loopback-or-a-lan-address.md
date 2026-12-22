@@ -1,6 +1,6 @@
-# ADR NNNN: A Marked Run-Time Entry May Reach Loopback or a LAN Address
+# ADR 0151: A Marked Run-Time Entry May Reach Loopback or a LAN Address
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-21
 - Amends: [ADR 0149](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md)
   (run-time outgoing hosts in a declared group)
