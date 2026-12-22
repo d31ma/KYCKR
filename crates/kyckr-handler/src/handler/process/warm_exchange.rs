@@ -93,7 +93,9 @@ impl WarmExchange<'_> {
 
     async fn settle(self, reply: Result<Vec<u8>, WarmStop>) -> WarmAnswer<HandlerResponse> {
         match WarmReply::sort(reply, &self.context.label.request_id) {
-            WarmReply::Whole(frame) => WarmResponse::read(&frame, self.process, &self.context).await,
+            WarmReply::Whole(frame) => {
+                WarmResponse::read(&frame, self.process, &self.context).await
+            }
             WarmReply::Head(head) => WarmBodyPump::start(head, self.process),
             WarmReply::Stopped(stop) => {
                 let failure = stop.into_failure(self.process, &self.context).await;
