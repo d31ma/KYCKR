@@ -67,7 +67,8 @@ what its C code does.
 - Turning cgo on gives C code the handler's rights. KYCKR's in-language
   checks do not see inside C code. Set the egress guard to `os`
   enforcement when cgo is on.
-- `kyckr test` does not compile handlers today, so a handler that fails
-  `KY1378` in `serve` still passes `test`. Making `test` build handlers is
-  follow-up work in the test command.
+- The proxy-only outgoing rule does not hold for C code.
+- `kyckr test` does not compile Go handlers yet, so a `KY1378` or `KY1379`
+  failure shows only in `serve` and `start`. Ticket KY-TEST-COMPILES
+  makes the test command build Go handlers through the same path.
 - cgo on Windows is not tested.

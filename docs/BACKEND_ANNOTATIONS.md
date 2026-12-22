@@ -338,6 +338,46 @@ follow the [test-unit rules](BEHAVIOR_ANNOTATIONS.md#test-units).
 A `[[StreamRoute]]` method returns `yckr::Generator<Model>` and a
 `[[SocketRoute("/chat")]]` class holds a WebSocket (see below).
 
+## C code in Go handlers (cgo)
+
+A Go handler reaches a C library only through cgo. cgo is off unless
+`server/application.json` sets it:
+
+```json
+{ "handlers": { "go": { "cgo": true } } }
+```
+
+```go
+// #include <string.h>
+import "C"
+
+import "net/http"
+
+type Handler struct{}
+
+func (Handler) POST(request *http.Request) any {
+	return map[string]int{"length": int(C.strlen(C.CString("seven!!")))}
+}
+```
+
+- Without the property, a Go file with `import "C"` stops the build with
+  `KY1378`, which names the file and the property.
+- With it, the build uses the system C compiler (`/usr/bin/cc`,
+  `/usr/bin/clang` or `/usr/bin/gcc` first, then `cc`, `clang` or `gcc` on
+  `PATH`). With none, the build stops with `KY1379`.
+- The build removes `CC`, `CXX`, `CGO_CFLAGS`, `CGO_CPPFLAGS`,
+  `CGO_CXXFLAGS`, `CGO_FFLAGS`, `CGO_LDFLAGS` and `PKG_CONFIG` from its
+  environment. `#cgo` lines in your own source are your own choice.
+- C code runs with the handler's rights. KYCKR's in-language checks do
+  not see inside it. The proxy-only outgoing rule does not hold for C
+  code: set `egress.enforcement` to `os`, where the operating system
+  confines the whole process. The handler environment list, the time
+  limit and the output limits still hold. File access and memory have no
+  limit, as for plain Go. In warm mode, C state stays between requests.
+- `kyckr test` does not compile Go handlers yet, so a `KY1378` or
+  `KY1379` failure shows only in `serve` and `start`.
+- cgo on Windows is not tested.
+
 ## Calling another language
 
 A managed role may declare a method that another language answers. The
