@@ -174,3 +174,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [160. A Second Listener Serves a Named Controller Group](0160-a-second-listener-serves-a-named-controller-group.md)
 - [161. A Go Handler May Use cgo When the Application File Asks](0161-a-go-handler-may-use-cgo-when-the-application-file-asks.md)
 - [162. Header Values That Are Not UTF-8 Are Refused](0162-header-values-that-are-not-utf8-are-refused.md)
+- [163. A Route Without a Value Answers 204](0163-a-route-without-a-value-answers-204.md)
