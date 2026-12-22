@@ -497,7 +497,10 @@ async fn runtime_hosts_refuse_a_name_that_answers_loopback_unless_that_entry_is_
     runtime
         .replace(
             CALLER,
-            &[entry(ADDED_HOST, port), marked("store.partner.example", port)],
+            &[
+                entry(ADDED_HOST, port),
+                marked("store.partner.example", port),
+            ],
         )
         .expect("added");
     let loopback = [address("127.0.0.1")];
@@ -527,7 +530,13 @@ async fn runtime_hosts_refuse_a_marked_name_that_answers_a_metadata_address() {
 fn runtime_hosts_refuse_an_address_written_as_a_number_or_in_octal() {
     let folder = tempfile::tempdir().expect("folder");
     let runtime = local_group(&list_file(&folder), &[443]);
-    for host in ["2130706433", "0177.0.0.1", "0x7f000001", "0x7f.0.0.1", "127.1"] {
+    for host in [
+        "2130706433",
+        "0177.0.0.1",
+        "0x7f000001",
+        "0x7f.0.0.1",
+        "127.1",
+    ] {
         let unmarked = runtime.replace(CALLER, &[entry(host, 443)]);
         let marked_entry = runtime.replace(CALLER, &[marked(host, 443)]);
         assert!(unmarked.is_err(), "{host}");

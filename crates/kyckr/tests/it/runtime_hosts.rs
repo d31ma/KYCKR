@@ -158,6 +158,25 @@ impl RuntimeProject {
         serde_json::json!([{ "host": host, "port": service, "local": true }]).to_string()
     }
 
+    async fn redirecting_service() -> u16 {
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
+            .await
+            .expect("service");
+        let port = listener.local_addr().expect("service address").port();
+        tokio::spawn(async move {
+            loop {
+                let (mut stream, _) = listener.accept().await.expect("accept");
+                let mut request = vec![0_u8; 4096];
+                let _read = stream.read(&mut request).await.expect("read");
+                let answer = format!(
+                    "HTTP/1.1 302 Found\r\nLocation: http://[::1]:{port}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                );
+                stream.write_all(answer.as_bytes()).await.expect("write");
+            }
+        });
+        port
+    }
+
     async fn loopback_service() -> u16 {
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
             .await
@@ -330,5 +349,22 @@ async fn a_marked_entry_is_refused_when_the_group_does_not_allow_marked_entries(
     let refused = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &marked).await;
     assert!(refused.starts_with("HTTP/1.1 422"), "{refused}");
     assert!(refused.contains("KY2221"), "{refused}");
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn a_redirect_from_a_marked_entry_to_another_loopback_address_is_refused() {
+    if !LoopbackProbe::available(RuntimeProject::NODE) {
+        return;
+    }
+    let service = RuntimeProject::redirecting_service().await;
+    let root = RuntimeProject::create_with(service, true);
+    let (port, stop) = RuntimeProject::run(root.path()).await;
+    let marked = RuntimeProject::marked("127.0.0.1", service);
+    let changed = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &marked).await;
+    assert!(changed.starts_with("HTTP/1.1 200"), "{changed}");
+    RuntimeProject::assert_refused_by_guard(
+        &RuntimeProject::probe_target(port, "127.0.0.1", service).await,
+    );
     let _stopped = stop.send(());
 }

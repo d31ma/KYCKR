@@ -21,7 +21,9 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
 
 pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
 pub use compiler_groups::CompilerGroups;
-pub use egress::{EgressEnforcement, EgressLaunch, RuntimeHostEntry, RuntimeHostGroup, RuntimeHosts};
+pub use egress::{
+    EgressEnforcement, EgressLaunch, RuntimeHostEntry, RuntimeHostGroup, RuntimeHosts,
+};
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
 #[cfg(any(test, feature = "test-support"))]
