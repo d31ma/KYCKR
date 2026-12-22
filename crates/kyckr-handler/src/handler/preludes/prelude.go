@@ -178,6 +178,18 @@ func yonAnswer(value any, failures ...error) *yonResponse {
 	return yonJSON(string(body))
 }
 
+func yonRouteAnswer(value any, failures ...error) *yonResponse {
+	for _, failure := range failures {
+		if failure != nil {
+			return yonAnswer(nil, failure)
+		}
+	}
+	if value == nil {
+		return yonEmpty(204)
+	}
+	return yonAnswer(value)
+}
+
 func yonNativeRequest(request *yonRequest) *http.Request {
 	host := request.Header("host")
 	if host == "" {

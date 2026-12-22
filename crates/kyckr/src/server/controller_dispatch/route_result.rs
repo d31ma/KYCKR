@@ -62,7 +62,7 @@ impl RouteResult {
     }
 
     fn checks_answer(route: &Route, response: &HandlerResponse) -> bool {
-        route.return_shape != Shape::Any && Self::is_json(response)
+        *route.return_shape.inner() != Shape::Any && Self::is_json(response)
     }
 
     fn answer_problem(
