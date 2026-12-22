@@ -22,11 +22,15 @@ impl ServerTestProject {
     const STATUS_CONTROLLER: &'static str = "@RequestRoute(\"/api/status\")\n@Public\nclass StatusController {\n  /** @returns {string} */\n  @GetRoute\n  getStatus() { return 'ok'; }\n}\n";
     const COMPOSED_TYPES: &'static str = ".tachyon/types/composed.d.ts";
     const RECORDED_CALLS: &'static str = ".tachyon/coverage/calls.json";
-    const CLIENT_RECORD: &'static str = "{\"realms\":{\"client\":{\"ViewStore.show\":\"ViewTest.testShows\"}},\"results\":{\"client\":true},\"successful\":true,\"version\":2}";
+    const CLIENT_RECORD: &'static str = "{\"realms\":{\"client\":{\"ViewStoreService.show\":\"ViewTest.testShows\"}},\"results\":{\"client\":true},\"successful\":true,\"version\":2}";
     const CLIENT_RECORD_WITHOUT_CALLS: &'static str =
         "{\"realms\":{},\"results\":{\"client\":true},\"successful\":true,\"version\":2}";
-    const CLIENT_STORE_PATH: &'static str = "client/services/ViewStore.js";
-    const CLIENT_STORE: &'static str = "@Service()\nclass ViewStore {\n  show() { return 1; }\n}\n";
+    const CLIENT_STORE_PATH: &'static str = "client/services/ViewStoreService.js";
+    const CLIENT_STORE: &'static str =
+        "@Service()\nclass ViewStoreService {\n  show() { return 1; }\n}\n";
+    const CLIENT_MANIFEST_PATH: &'static str = "client/manifest.json";
+    const CLIENT_MANIFEST_WITHOUT_VISIBILITY: &'static str =
+        r#"{"tac":{"visibility":{"check":false}}}"#;
     const CLOCK_STEP_MILLISECONDS: u64 = 1100;
     const SEEDED_TYPES: &'static str = "// seeded before kyckr test\n";
     const SETTINGS_PATH: &'static str = "server/application.json";
@@ -225,7 +229,7 @@ fn kyckr_test_writes_only_the_server_realm_into_the_record_on_a_passing_run() ->
     assert_eq!(record["results"]["server"], serde_json::Value::Bool(true));
     assert_eq!(record["results"]["client"], serde_json::Value::Bool(true));
     assert_eq!(
-        record["realms"]["client"]["ViewStore.show"],
+        record["realms"]["client"]["ViewStoreService.show"],
         "ViewTest.testShows"
     );
     assert_eq!(
@@ -284,6 +288,10 @@ fn kyckr_test_coverage_leaves_an_unrecorded_client_method_out() -> TestResult {
         ServerTestProject::CLIENT_STORE,
     )?;
     project.write(
+        ServerTestProject::CLIENT_MANIFEST_PATH,
+        ServerTestProject::CLIENT_MANIFEST_WITHOUT_VISIBILITY,
+    )?;
+    project.write(
         ServerTestProject::SETTINGS_PATH,
         ServerTestProject::SETTINGS_WITHOUT_VISIBILITY,
     )?;
@@ -309,6 +317,10 @@ fn kyckr_test_shows_a_current_client_record() -> TestResult {
     project.write(
         ServerTestProject::CLIENT_STORE_PATH,
         ServerTestProject::CLIENT_STORE,
+    )?;
+    project.write(
+        ServerTestProject::CLIENT_MANIFEST_PATH,
+        ServerTestProject::CLIENT_MANIFEST_WITHOUT_VISIBILITY,
     )?;
     project.write(
         ServerTestProject::SETTINGS_PATH,
