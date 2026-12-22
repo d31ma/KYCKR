@@ -41,23 +41,25 @@ impl EgressTunnel {
         target: Option<(EgressTarget, Vec<u8>)>,
         rules: &EgressRules,
     ) -> std::io::Result<()> {
-        match target {
-            Some((target, rest)) => {
-                Self::relay_allowed(client, &EgressPass::of(&target, rules), &rest).await
-            }
-            None => client.write_all(Self::BAD_REQUEST.as_bytes()).await,
+        match Self::decision(target.as_ref(), rules) {
+            Ok((pass, rest)) => Self::connect(client, &pass, rest).await,
+            Err(answer) => client.write_all(answer.as_bytes()).await,
         }
     }
 
-    async fn relay_allowed(
-        mut client: TcpStream,
-        pass: &EgressPass<'_>,
-        rest: &[u8],
-    ) -> std::io::Result<()> {
+    fn decision<'a>(
+        target: Option<&'a (EgressTarget, Vec<u8>)>,
+        rules: &'a EgressRules,
+    ) -> Result<(EgressPass<'a>, &'a [u8]), String> {
+        let (target, rest) = target.ok_or_else(|| String::from(Self::BAD_REQUEST))?;
+        Ok((Self::allowed(EgressPass::of(target, rules))?, rest))
+    }
+
+    fn allowed(pass: EgressPass<'_>) -> Result<EgressPass<'_>, String> {
         if pass.allows() {
-            return Self::connect(client, pass, rest).await;
+            return Ok(pass);
         }
-        client.write_all(Self::refusal(pass).as_bytes()).await
+        Err(Self::refusal(&pass))
     }
 
     async fn connect(client: TcpStream, pass: &EgressPass<'_>, rest: &[u8]) -> std::io::Result<()> {
@@ -87,27 +89,33 @@ impl EgressTunnel {
         rest: &[u8],
     ) -> std::io::Result<()> {
         match upstream {
-            Ok(mut upstream) => {
-                Self::exchange_until_removed(&mut client, &mut upstream, pass, rest).await
-            }
+            Ok(mut upstream) => Self::pipe(&mut client, &mut upstream, pass, rest).await,
             Err(answer) => client.write_all(answer.as_bytes()).await,
         }
     }
 
-    async fn exchange_until_removed(
+    async fn pipe(
         client: &mut TcpStream,
         upstream: &mut TcpStream,
         pass: &EgressPass<'_>,
         rest: &[u8],
     ) -> std::io::Result<()> {
+        let exchange = Self::greet_and_exchange(client, upstream, pass.target(), rest);
+        Self::until_removed(pass, exchange).await
+    }
+
+    async fn until_removed(
+        pass: &EgressPass<'_>,
+        exchange: impl Future<Output = std::io::Result<()>>,
+    ) -> std::io::Result<()> {
         tokio::select! {
             biased;
             () = pass.removed() => Ok(()),
-            exchanged = Self::pipe(client, upstream, pass.target(), rest) => exchanged,
+            exchanged = exchange => exchanged,
         }
     }
 
-    async fn pipe(
+    async fn greet_and_exchange(
         client: &mut TcpStream,
         upstream: &mut TcpStream,
         target: &EgressTarget,
