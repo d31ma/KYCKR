@@ -1,7 +1,7 @@
 use crate::other_realm::OtherRealm;
+use kyckr::Failure;
 use std::path::Path;
 use yckr_cli::CliFailure;
-use kyckr::Failure;
 use yckr_source::method_coverage::{ClassCoverage, CoverageReport, CoverageText, RecordedCalls};
 
 pub struct RealmCoverage;
@@ -32,15 +32,17 @@ impl RealmCoverage {
     }
 
     fn has_untested(classes: &[ClassCoverage]) -> bool {
-        classes
-            .iter()
-            .any(|class| !class.uncovered().is_empty())
+        classes.iter().any(|class| !class.uncovered().is_empty())
     }
 
     fn print(report: &CoverageReport, strict: bool) {
         if report.total() == 0 {
             return;
         }
+        Self::show(report, strict);
+    }
+
+    fn show(report: &CoverageReport, strict: bool) {
         println!("{}", CoverageText::summary(report));
         Self::print_lines(&Self::lines(report, strict));
     }
