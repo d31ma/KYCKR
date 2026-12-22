@@ -1,13 +1,15 @@
 use crate::handler_declaration::{DeclaredHandler, lowercase_extension};
+use crate::yon::built_in_error::BuiltInError;
 use crate::yon::built_in_errors::BuiltInErrors;
-use crate::yon::parser;
 use std::path::{Path, PathBuf};
+use yckr_core::plan::{ErrorMethod, Plan};
 
 pub(super) struct TestUnitBuiltInErrors;
 
 impl TestUnitBuiltInErrors {
     const TEST_FOLDER: &'static str = "server/tests";
     const SERVER_FOLDER: &'static str = "server";
+    const HANDLER_MARK: &'static str = "HandlesError";
 
     pub(super) fn lowered(declared: &DeclaredHandler) -> Option<String> {
         let declarations = Self::declarations(declared);
@@ -66,8 +68,42 @@ impl TestUnitBuiltInErrors {
 
     fn file_declarations(root: &Path, relative: &Path, extension: &str) -> &'static str {
         let contents = std::fs::read_to_string(root.join(relative)).unwrap_or_default();
-        let parsed = parser::parse(relative, &contents).ok().flatten();
-        parsed.map_or("", |parsed| BuiltInErrors::source(extension, &parsed.plan))
+        let plan = Self::plan_naming(Self::handled_built_in(&contents));
+        BuiltInErrors::source(extension, &plan)
+    }
+
+    fn handled_built_in(contents: &str) -> Option<&str> {
+        if !contents.contains(Self::HANDLER_MARK) {
+            return None;
+        }
+        Self::first_built_in(contents)
+    }
+
+    fn first_built_in(contents: &str) -> Option<&str> {
+        contents
+            .split(|letter: char| !letter.is_alphanumeric())
+            .find(|word| BuiltInError::named(word).is_some())
+    }
+
+    fn plan_naming(error_type: Option<&str>) -> Plan {
+        Plan {
+            providers: Vec::new(),
+            controller: String::new(),
+            routes: Vec::new(),
+            errors: error_type.map(Self::error_method).into_iter().collect(),
+        }
+    }
+
+    fn error_method(error_type: &str) -> ErrorMethod {
+        ErrorMethod {
+            owner: String::new(),
+            method: String::new(),
+            error_type: error_type.to_owned(),
+            takes_request: false,
+            status: 0,
+            returns: String::new(),
+            documentation: String::new(),
+        }
     }
 
     fn on_new_line(declarations: &str) -> String {
