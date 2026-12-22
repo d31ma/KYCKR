@@ -38,7 +38,7 @@ export class NotesController {
   }
 }
 ";
-    const APPLICATION: &str = r#"{"yon":{"server":{"origins":["https://partner.example.test"]}}}"#;
+    const APPLICATION: &str = r#"{"server":{"origins":["https://partner.example.test"]}}"#;
     const HOST: &str = "notes.example.test:8080";
     const REFUSED: &str = "HTTP/1.1 403";
     const CODE: &str = "KY2237";
