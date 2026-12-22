@@ -71,6 +71,34 @@ Every other handler could then reach a host that nobody has accepted.
 A route can still tell its caller whether a host answered. That is the
 purpose of a trial, and it is why the route needs a role.
 
+### The credential cannot be used after the request
+
+- The server keeps the hash of the credential in a table that holds only
+  running requests. The end of the request removes that entry, for every
+  kind of end: an answer, a failure, a stop or a deadline. The guard then
+  finds no trial for the credential and answers 403.
+- A connection that was opened before the end is closed at the end.
+- Each request gets a new random credential of 256 bits. So an old one does
+  not work for a later request, also when that request tries the same host.
+- Test: `a_tried_host_is_refused_after_the_request_ends` sends the old
+  credential after the end, and again while a later request tries the same
+  host. `an_open_trial_connection_closes_when_the_request_ends` covers the
+  open connection.
+
+### The credential cannot reach another group
+
+- The credential does not name a group or a host. It only points to the
+  list of hosts that its own request tried, and the guard opens nothing
+  else for it.
+- A host enters that list only when the group in the call is both the group
+  in the method's `@ChangesOutgoingHosts` and the group that the server
+  serves, and when the host passes that group's rules. A call that names
+  another group is refused before the host is looked at.
+- Test: `a_method_marked_for_another_group_tries_nothing`,
+  `a_trial_keeps_every_rule_of_the_final_list`, and
+  `a_tried_host_is_reached_only_with_the_credential_of_its_own_request`,
+  where one request's credential does not open the host of another request.
+
 ## Limits
 
 - The Go prelude has this call today. Handlers in other languages get it in
