@@ -656,6 +656,19 @@ waits for the watchdog. When the deadline comes first, the relay ends the
 program and answers 502 on time, and the watchdog ends the rest of the
 program's process tree once it has started.
 
+## Request headers a handler receives
+
+- A handler gets every request header whose value is UTF-8 text, in every
+  handler language. Values that are not ASCII, such as `Zoë`, arrive too.
+- A request with any header value that is not valid UTF-8 (for example the
+  Latin-1 byte `0xEB`) never reaches a handler, a job route, a topic stream or
+  a socket. The server answers `400` with `KY2238` before any route runs.
+  The log and the answer name no header value (ADR 0159).
+- So a missing header in a handler always means the caller did not send it.
+  A header can never disappear on the way.
+- Header names are always ASCII tokens: the HTTP parser refuses other names
+  before KYCKR sees the request.
+
 ## Who may call a route
 
 Every route says who may call it (ADR 0068). Tachyon refuses every route by
