@@ -11,6 +11,8 @@ pub(crate) struct HandlerProject {
 
 impl HandlerProject {
     pub(crate) const LOG_EVENT: &'static str = "handler.log";
+    const STATUS_CONTROLLER_PATH: &'static str = "server/controllers/StatusController.js";
+    const STATUS_CONTROLLER: &'static str = "@RequestRoute(\"/api/status\")\n@Public\nclass StatusController {\n  /** @returns {string} */\n  @GetRoute\n  getStatus() { return 'ok'; }\n}\n";
 
     pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
         let workspace = tempfile::tempdir()?;
@@ -29,6 +31,10 @@ impl HandlerProject {
             _workspace: workspace,
             root,
         })
+    }
+
+    pub(crate) fn write_status_controller(&self) -> HandlerResult {
+        self.write(Self::STATUS_CONTROLLER_PATH, Self::STATUS_CONTROLLER)
     }
 
     pub(crate) fn write(&self, relative: &str, contents: &str) -> HandlerResult {

@@ -17,6 +17,8 @@ struct NamedMethod {
 impl NamedMethod {
     const CHECK: &'static str = "CHECK";
     const MISSING_CODE: &'static str = "YC2022";
+    const SETTINGS_PATH: &'static str = "server/application.json";
+    const SETTINGS: &'static str = r#"{"visibility":{"check":false}}"#;
     const CASES: [Self; 13] = [
         Self {
             extension: "js",
@@ -195,7 +197,8 @@ impl NamedMethod {
             return Ok(());
         }
         let label = format!("server {}", self.extension);
-        let project = CoverageProject::new()?;
+        let project = CoverageProject::with_controller_units(self.extension)?;
+        project.write(Self::SETTINGS_PATH, Self::SETTINGS)?;
         self.write(&project, self.named)?;
         let missing = format!("missing  {}", self.method);
         project.fails_with(&label, &[missing.as_str(), Self::MISSING_CODE])?;
