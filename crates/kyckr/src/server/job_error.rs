@@ -35,7 +35,7 @@ impl JobError {
 
     fn body_error(response: &HandlerResponse) -> Option<String> {
         let body = response.body.as_ref()?;
-        let text = Some(&body.data).filter(|_| body.encoding == HandlerBodyEncoding::Utf8)?;
+        let text = (body.encoding == HandlerBodyEncoding::Utf8).then_some(&body.data)?;
         let value = serde_json::from_str::<Value>(text).ok()?;
         value.get(Self::ERROR_FIELD)?.as_str().map(str::to_owned)
     }
