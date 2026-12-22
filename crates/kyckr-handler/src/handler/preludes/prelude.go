@@ -338,6 +338,33 @@ func (DataSource) CollectionExists(name string) (bool, error) {
 	return yonDocumentFlag(map[string]any{"command": "collectionExists", "collection": name})
 }
 
+type NamedLock struct{}
+
+type YonLockBusyError struct{}
+
+func (YonLockBusyError) Error() string {
+	return "Yon named lock was not free in time."
+}
+
+func (NamedLock) Hold(name string, work func() error) error {
+	held, err := yonLockCall("hold", name)
+	if err != nil {
+		return err
+	}
+	if !held {
+		return YonLockBusyError{}
+	}
+	defer yonLockCall("release", name)
+	return work()
+}
+
+func yonLockCall(action string, name string) (bool, error) {
+	value, err := yonResourceCall(map[string]any{"operation": "lock", "action": action, "name": name})
+	answer, _ := value.(map[string]any)
+	held, _ := answer["held"].(bool)
+	return held, err
+}
+
 func (DataSource) Publish(topic string, payload any, key string) (string, error) {
 	command := map[string]any{"operation": "queue", "command": "publish", "topic": topic, "payload": payload}
 	if key != "" {
