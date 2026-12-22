@@ -1,9 +1,9 @@
-use super::EgressAddress;
+use super::{EgressAddress, RuntimeHostEntry};
 use crate::Failure;
 use crate::KyckrCode;
 use serde_json::json;
 use std::collections::BTreeSet;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::path::{Path, PathBuf};
 use yckr_core::failure::diagnostic;
 use yckr_core::safety::{LocalHostName, PrivateHosts};
@@ -16,6 +16,7 @@ pub struct RuntimeHostGroup {
     networks: PrivateHosts,
     file: PathBuf,
     declared: bool,
+    local_entries: bool,
 }
 
 impl RuntimeHostGroup {
@@ -27,6 +28,13 @@ impl RuntimeHostGroup {
     const LABEL_SEPARATOR: char = '.';
     const HYPHEN: char = '-';
     const NETWORK_OWNER: &'static str = "runtime";
+    const HEX_PREFIX: &'static str = "0x";
+    const METADATA: [IpAddr; 4] = [
+        IpAddr::V4(Ipv4Addr::new(169, 254, 169, 254)),
+        IpAddr::V4(Ipv4Addr::new(169, 254, 170, 2)),
+        IpAddr::V4(Ipv4Addr::new(100, 100, 100, 200)),
+        IpAddr::V6(Ipv6Addr::new(0xfd00, 0x0ec2, 0, 0, 0, 0, 0, 0x0254)),
+    ];
     const HINT: &'static str = "An outgoing.runtime group needs a name of lowercase letters and digits, 1 to 16 ports from 1 to 65535, most from 1 to 256, and networks only inside the private ranges that outgoing.private allows.";
 
     pub fn new(
@@ -44,8 +52,17 @@ impl RuntimeHostGroup {
             networks,
             file,
             declared: true,
+            local_entries: false,
         };
         group.checked().ok_or_else(|| Self::failure(name))
+    }
+
+    #[must_use]
+    pub fn with_local_entries(self) -> Self {
+        Self {
+            local_entries: true,
+            ..self
+        }
     }
 
     pub(super) fn name(&self) -> &str {
@@ -56,14 +73,29 @@ impl RuntimeHostGroup {
         &self.file
     }
 
-    pub(super) fn accepts(&self, entries: &[(String, u16)]) -> bool {
-        let distinct = entries.iter().collect::<BTreeSet<_>>().len() == entries.len();
+    pub(super) fn accepts(&self, entries: &[RuntimeHostEntry]) -> bool {
+        let keys = entries.iter().map(RuntimeHostEntry::key);
+        let distinct = keys.collect::<BTreeSet<_>>().len() == entries.len();
         let each = entries.iter().all(|entry| self.accepts_entry(entry));
         [self.declared, entries.len() <= self.most, distinct, each] == [true; 4]
     }
 
     pub(super) fn admits(&self, address: IpAddr) -> bool {
         self.public_or_inside(address.to_canonical())
+    }
+
+    pub(super) fn admits_marked(&self, address: IpAddr) -> bool {
+        let address = address.to_canonical();
+        [self.local_entries, Self::is_reachable(address)] == [true, true]
+    }
+
+    fn is_reachable(address: IpAddr) -> bool {
+        let refused = [
+            Self::METADATA.contains(&address),
+            address.is_unspecified(),
+            address.is_multicast(),
+        ];
+        !refused.contains(&true)
     }
 
     fn public_or_inside(&self, address: IpAddr) -> bool {
@@ -80,13 +112,27 @@ impl RuntimeHostGroup {
         (checks == [true; 4]).then_some(self)
     }
 
-    fn accepts_entry(&self, (host, port): &(String, u16)) -> bool {
-        let address = host.parse::<IpAddr>().ok();
-        let host_valid = address.map_or_else(
+    fn accepts_entry(&self, entry: &RuntimeHostEntry) -> bool {
+        let host_valid = if entry.is_local() {
+            self.accepts_marked_host(entry.host())
+        } else {
+            self.accepts_plain_host(entry.host())
+        };
+        [self.ports.contains(&entry.port()), host_valid] == [true, true]
+    }
+
+    fn accepts_plain_host(&self, host: &str) -> bool {
+        host.parse::<IpAddr>().ok().map_or_else(
             || Self::is_host_name(host),
             |address| self.inside_networks(address),
-        );
-        [self.ports.contains(port), host_valid] == [true, true]
+        )
+    }
+
+    fn accepts_marked_host(&self, host: &str) -> bool {
+        host.parse::<IpAddr>().ok().map_or_else(
+            || [self.local_entries, Self::is_host_name(host)] == [true, true],
+            |address| self.admits_marked(address),
+        )
     }
 
     fn inside_networks(&self, address: IpAddr) -> bool {
@@ -109,8 +155,18 @@ impl RuntimeHostGroup {
             host.len() <= Self::MOST_NAME_LENGTH,
             labels,
             !LocalHostName::is_local(host),
+            !Self::is_number_form(host),
         ];
-        checks == [true; 3]
+        checks == [true; 4]
+    }
+
+    fn is_number_form(host: &str) -> bool {
+        let last = host.rsplit(Self::LABEL_SEPARATOR).next().unwrap_or_default();
+        let hex = host
+            .split(Self::LABEL_SEPARATOR)
+            .any(Self::is_hex_label);
+        let digits = last.chars().all(|character| character.is_ascii_digit());
+        [digits, hex].contains(&true)
     }
 
     fn is_label(label: &str) -> bool {
@@ -125,6 +181,12 @@ impl RuntimeHostGroup {
 
     fn is_label_character(character: char) -> bool {
         character.is_ascii_lowercase() || character.is_ascii_digit() || character == Self::HYPHEN
+    }
+
+    fn is_hex_label(label: &str) -> bool {
+        label
+            .strip_prefix(Self::HEX_PREFIX)
+            .is_some_and(|rest| rest.chars().all(|character| character.is_ascii_hexdigit()))
     }
 
     fn network_rules(networks: &[&str]) -> Option<PrivateHosts> {
