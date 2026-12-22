@@ -22,6 +22,9 @@ impl WarmReply {
     }
 
     fn from_head(head: Result<HandlerResponse, Failure>) -> Self {
-        head.map_or_else(|failure| Self::Stopped(WarmStop::Broken(failure)), Self::Head)
+        head.map_or_else(
+            |failure| Self::Stopped(WarmStop::Broken(failure)),
+            Self::Head,
+        )
     }
 }

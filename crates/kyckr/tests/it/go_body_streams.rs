@@ -163,7 +163,10 @@ async fn a_go_body_far_above_the_frame_limit_arrives_byte_exact() {
     let (head, body) = GoBodyStreams::split(&response);
     assert!(head.starts_with("http/1.1 200"), "{head}");
     assert!(head.contains("content-type: application/zip"), "{head}");
-    assert!(head.contains("attachment; filename=\"folder.zip\""), "{head}");
+    assert!(
+        head.contains("attachment; filename=\"folder.zip\""),
+        "{head}"
+    );
     let body = GoBodyStreams::dechunk(&body).expect("complete chunked body");
     assert_eq!(body.len(), GoBodyStreams::BIG_BYTES);
     assert!(body == GoBodyStreams::expected(pieces), "body differs");
@@ -214,9 +217,12 @@ async fn a_stalled_client_does_not_make_server_memory_grow() {
         after.saturating_sub(before) < GoBodyStreams::GROWTH_LIMIT_KIB,
         "grew from {before} KiB to {after} KiB"
     );
-    let rest = tokio::time::timeout(Duration::from_mins(3), GoBodyStreams::read_rest(&mut stream))
-        .await
-        .expect("body within the deadline");
+    let rest = tokio::time::timeout(
+        Duration::from_mins(3),
+        GoBodyStreams::read_rest(&mut stream),
+    )
+    .await
+    .expect("body within the deadline");
     assert!(first + rest > GoBodyStreams::HUGE_BYTES);
 }
 
