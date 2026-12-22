@@ -1115,7 +1115,7 @@ func (response *yonResponse) readBody(native *http.Response) {
 	}
 	body, _ := io.ReadAll(native.Body)
 	native.Body.Close()
-	if yonWrongLength(native.ContentLength, len(body)) {
+	if kyckrWrongLength(native.ContentLength, len(body)) {
 		response.streamBody(native.ContentLength, io.NopCloser(bytes.NewReader(body)))
 		return
 	}
@@ -1129,7 +1129,7 @@ func (response *yonResponse) streamBody(length int64, body io.ReadCloser) {
 	}
 }
 
-func yonWrongLength(declared int64, size int) bool {
+func kyckrWrongLength(declared int64, size int) bool {
 	return yoninvocation.Warm() && declared > 0 && declared != int64(size)
 }
 
