@@ -20,7 +20,7 @@ struct PersonalJobs {
 impl PersonalJobs {
     const DEADLINE: Duration = Duration::from_mins(2);
     const IDENTITY: &'static str = "@IdentityProvider\nexport class AppIdentityProvider {\n  identify(@FromHeader(\"x-key\") key) {\n    if (key === 'unnamed') {\n      return { name: 'Ada', roles: [] }\n    }\n    if (key === 'numbered') {\n      return { id: 7, roles: [] }\n    }\n    return { user: key, roles: key === 'boss' ? ['Admin'] : [] }\n  }\n}\n";
-    const CONTROLLER: &'static str = "@RequestRoute(\"/copies\")\n@SignedIn\nexport class CopiesController {\n  @PostRoute\n  @StartsJob(\"copy\")\n  postCopy(@FromBody input: Copy): Copy {\n    return input\n  }\n\n  @PostRoute(\"/stop\")\n  @StopsJob(\"copy\")\n  postStop(@FromBody id: string): string {\n    return id\n  }\n}\n";
+    const CONTROLLER: &'static str = "@RequestRoute(\"/copies\")\n@SignedIn\nexport class CopiesController {\n  @PostRoute\n  @StartsJob(\"copy\")\n  postCopy(@FromBody input: Copy): Copy {\n    return input\n  }\n\n  @PostRoute(\"/stop\")\n  @StopsJob(\"copy\")\n  postStop(@FromBody id: string): string {\n    return id\n  }\n\n  @PostRoute(\"/clear\")\n  @ClearsJobs(\"copy\")\n  postClear(): string {\n    return \"\"\n  }\n}\n";
     const LIST_CONTROLLER: &'static str = "@RequestRoute(\"/copies\")\n@SignedIn\nexport class CopyListController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getCopies(@FromJobs(\"copy\") copies) {\n    return copies\n  }\n}\n";
     const MODEL: &'static str = "export interface Copy {\n  title: string;\n  secret: string;\n}\n";
     const GO_MODEL: &'static str = "type Copy struct {\n\tTitle  string `json:\"title\"`\n\tSecret string `json:\"secret\"`\n}\n";
@@ -188,6 +188,28 @@ async fn a_stop_of_the_job_of_another_person_answers_like_an_unknown_job() {
     assert!(app.list("ada").await[0]["ended"].is_null());
     assert_eq!(app.stop("ada", &adas).await.0, 200);
     assert_eq!(app.ended("ada").await["state"], "stopped");
+}
+
+#[tokio::test]
+async fn a_caller_clears_only_their_own_finished_jobs_and_an_admin_clears_all() {
+    let app = PersonalJobs::slow().await;
+    let done = app.start("ada").await;
+    let bobs = app.start("bob").await;
+    app.stop("ada", &done).await;
+    app.stop("bob", &bobs).await;
+    app.ended("ada").await;
+    app.ended("bob").await;
+    let running = app.start("ada").await;
+    let (status, body) = app.ask("POST", "/copies/clear", "ada", "").await;
+    assert_eq!(
+        (status, body.as_str()),
+        (200, r#"{"cleared":1,"job":"copy"}"#)
+    );
+    assert_eq!(app.ids("ada").await, vec![running.clone()]);
+    assert_eq!(app.ids("bob").await, vec![bobs]);
+    let (_, body) = app.ask("POST", "/copies/clear", "boss", "").await;
+    assert_eq!(body, r#"{"cleared":1,"job":"copy"}"#);
+    assert_eq!(app.ids("boss").await, vec![running]);
 }
 
 #[tokio::test]

@@ -81,6 +81,14 @@ impl JobRunner {
         Ok(stopped)
     }
 
+    pub(in crate::server) fn clear(
+        &self,
+        job: &str,
+        caller: JobCaller<'_>,
+    ) -> Result<usize, Failure> {
+        self.queue.clear_finished(job, &self.viewer(caller))
+    }
+
     pub(in crate::server) fn stop_any(&self, id: &str) -> Result<JobRecord, Failure> {
         let job = self.job_of(id)?;
         self.stop_seen(&job, id, &JobViewer::everyone())
