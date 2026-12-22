@@ -182,6 +182,10 @@ async fn a_go_body_that_fails_midway_is_not_a_complete_answer() {
     let response = GoBodyStreams::exchange(port, "GET", "/archive/broken/40").await;
     let (head, body) = GoBodyStreams::split(&response);
     assert!(head.starts_with("http/1.1 200"), "{head}");
+    assert!(
+        head.contains("content-type: application/octet-stream"),
+        "{head}"
+    );
     assert_eq!(GoBodyStreams::dechunk(&body), None);
 }
 

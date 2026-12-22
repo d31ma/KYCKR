@@ -1,7 +1,7 @@
 use super::{BodyFrameFields, ProcessFailure};
 use crate::Failure;
 use base64::Engine as _;
-use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerResponse};
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 
 pub(super) struct BodyFrame;
 
@@ -11,6 +11,8 @@ impl BodyFrame {
     const PIECE: &'static str = "piece";
     const END: &'static str = "end";
     const PROTOCOL_VERSION: u8 = 2;
+    const CONTENT_TYPE: &'static str = "content-type";
+    const OCTET_STREAM: &'static str = "application/octet-stream";
 
     pub(super) fn head(frame: &[u8], request_id: &str) -> Option<Result<HandlerResponse, Failure>> {
         let fields = serde_json::from_slice::<BodyFrameFields>(frame).ok();
@@ -81,6 +83,18 @@ impl BodyFrame {
             encoding: HandlerBodyEncoding::Utf8,
             data: String::new(),
         };
-        HandlerResponse::success(head.request_id, head.status, head.headers, empty)
+        let headers = Self::with_default_type(head.headers);
+        HandlerResponse::success(head.request_id, head.status, headers, empty)
+    }
+
+    fn with_default_type(mut headers: HandlerHeaders) -> HandlerHeaders {
+        let typed = headers
+            .keys()
+            .any(|name| name.eq_ignore_ascii_case(Self::CONTENT_TYPE));
+        if !typed {
+            let value = vec![String::from(Self::OCTET_STREAM)];
+            headers.insert(String::from(Self::CONTENT_TYPE), value);
+        }
+        headers
     }
 }
