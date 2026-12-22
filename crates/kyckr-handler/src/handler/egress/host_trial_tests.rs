@@ -148,6 +148,12 @@ async fn a_tried_host_is_refused_after_the_request_ends() {
     drop(trial);
     let refused = trials.get(LOOPBACK, port, &credential).await;
     assert!(refused.starts_with("HTTP/1.1 403"), "{refused}");
+    let later = trials.begin();
+    let later_credential = Trials::accepted(&later, LOOPBACK, port, true);
+    let replayed = trials.get(LOOPBACK, port, &credential).await;
+    assert!(replayed.starts_with("HTTP/1.1 403"), "{replayed}");
+    let reached = trials.get(LOOPBACK, port, &later_credential).await;
+    assert!(reached.ends_with("reached"), "{reached}");
 }
 
 #[tokio::test]
