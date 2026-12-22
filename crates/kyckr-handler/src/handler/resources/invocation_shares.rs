@@ -9,7 +9,7 @@ pub(in crate::handler) struct InvocationShares {
 }
 
 impl InvocationShares {
-    pub(in crate::handler) const fn is_empty(&self) -> bool {
-        self.locks.is_none() && self.trial.is_none()
+    pub(in crate::handler) fn is_empty(&self) -> bool {
+        [self.locks.is_some(), self.trial.is_some()] == [false, false]
     }
 }
