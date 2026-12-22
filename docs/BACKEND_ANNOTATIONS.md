@@ -537,6 +537,27 @@ with its own status and headers; see
 [JOBS.md](JOBS.md), and run-time host lists in
 [ADR 0149](adr/0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).
 
+A job worker's `POST` gets the job input as its model. In Go the worker
+names the model as its one parameter:
+
+```go
+// @Job({"mostseconds":60})
+type Handler struct{}
+
+func (Handler) POST(mirror Mirror) (Mirror, error) {
+	return mirror, nil
+}
+```
+
+The Go worker reads the input with the rules of a request body: an
+unknown field, a missing field (one that is not a pointer and has no
+`omitempty`) or a wrong type answers 400 with
+`{"error": "The job input does not fit: ...", "part": "body", "field": ""}`.
+The job then ends `failed` and is not run again. A worker that is not
+started by a route may still take `request *http.Request` or
+`request *yonRequest`. The test `job_languages.rs` runs one worker per
+language in `JobWorker::ALL` (TypeScript and Go today).
+
 Example in Java (the test `job_languages.rs` has the same controller in all
 15 languages):
 
