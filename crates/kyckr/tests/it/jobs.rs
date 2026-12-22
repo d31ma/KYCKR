@@ -23,6 +23,12 @@ impl JobProject {
     const RECORDS: &'static str = "data/jobs/records";
     const INPUT: &'static str = "{\"name\":\"a\"}";
     const RUNS_CONTROLLER: &'static str = "@RequestRoute(\"/runs\")\n@Allow(Admin)\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"quick\") jobs) {\n    return jobs\n  }\n}\n";
+    const GO_MIRROR: &'static str = "type Mirror struct {\n\tName string `json:\"name\"`\n}\n";
+    const GO_MIRROR_WITH_SIZE: &'static str = "type Mirror struct {\n\tName string `json:\"name\"`\n\tSize int64  `json:\"size\"`\n}\n";
+    const GO_QUICK: &'static str = "// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\treturn mirror, nil\n}\n";
+    const GO_SLOW: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":120,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) Mirror {\n\ttime.Sleep(60 * time.Second)\n\treturn mirror\n}\n";
+    const GO_SHORT_DEADLINE: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":1,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) Mirror {\n\ttime.Sleep(60 * time.Second)\n\treturn mirror\n}\n";
+    const RUNS_CONTROLLER: &'static str = "@RequestRoute(\"/runs\")\n@Allow(Admin)\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"quick\") jobs) {\n    return jobs\n  }\n}\n";
     const FILES: [(&'static str, &'static str); 7] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),
         ("server/roles/Reader.js", "export default class Reader {}\n"),
@@ -169,6 +175,12 @@ impl JobProject {
 
     fn record_count(root: &Path) -> usize {
         std::fs::read_dir(root.join(Self::RECORDS)).map_or(0, Iterator::count)
+    }
+
+    fn use_go_worker(root: &Path, job: &str, model: &str, worker: &str) {
+        std::fs::remove_file(root.join(format!("server/workers/{job}.ts"))).expect("worker");
+        Self::write(&root.join("server/models/Mirror.go"), model);
+        Self::write(&root.join(format!("server/workers/{job}.go")), worker);
     }
 
     fn write_controller(root: &Path, source: &str) {
@@ -637,4 +649,67 @@ async fn a_tight_loop_of_100000_reports_writes_the_record_once_at_the_end() {
     let _seen = ProgressProject::seen_while_running(root.path(), port, &id).await;
     let saved = ProgressProject::saved_record(root.path(), &id);
     assert_eq!(saved["progress"]["done"], 100_000, "{saved}");
+}
+
+#[tokio::test]
+async fn a_go_worker_whose_model_no_longer_fits_the_stored_input_fails_the_job() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::use_go_worker(
+        root.path(),
+        "quick",
+        JobProject::GO_MIRROR_WITH_SIZE,
+        JobProject::GO_QUICK,
+    );
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let id = JobProject::started_id(
+        &JobProject::post(
+            port,
+            "/jobs/quick",
+            JobProject::ADMIN_KEY,
+            JobProject::INPUT,
+        )
+        .await,
+    );
+    JobProject::wait_for_state(root.path(), &id, "failed", JobProject::STATE_DEADLINE).await;
+}
+
+#[tokio::test]
+async fn a_stop_route_stops_a_running_go_worker_that_takes_a_model() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::use_go_worker(
+        root.path(),
+        "slow",
+        JobProject::GO_MIRROR,
+        JobProject::GO_SLOW,
+    );
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let slow = JobProject::started_id(
+        &JobProject::post(port, "/jobs/slow", JobProject::ADMIN_KEY, JobProject::INPUT).await,
+    );
+    JobProject::wait_for_state(root.path(), &slow, "running", JobProject::STATE_DEADLINE).await;
+    let stopped = JobProject::post(
+        port,
+        "/jobs/stop",
+        JobProject::ADMIN_KEY,
+        &format!("\"{slow}\""),
+    )
+    .await;
+    assert!(stopped.starts_with("HTTP/1.1 200"), "{stopped}");
+    JobProject::wait_for_state(root.path(), &slow, "stopped", JobProject::SHUTDOWN_DEADLINE).await;
+}
+
+#[tokio::test]
+async fn a_go_worker_that_takes_a_model_fails_at_its_deadline() {
+    let root = JobProject::create(&serde_json::json!({}));
+    JobProject::use_go_worker(
+        root.path(),
+        "slow",
+        JobProject::GO_MIRROR,
+        JobProject::GO_SHORT_DEADLINE,
+    );
+    let (port, _stop, _running) = JobProject::run(root.path()).await;
+    let slow = JobProject::started_id(
+        &JobProject::post(port, "/jobs/slow", JobProject::ADMIN_KEY, JobProject::INPUT).await,
+    );
+    JobProject::wait_for_state(root.path(), &slow, "failed", JobProject::STATE_DEADLINE).await;
 }
