@@ -172,3 +172,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [158. Handlers Share Named Locks Held by the Server](0158-handlers-share-named-locks-held-by-the-server.md)
 - [159. Handler Answer Bodies Stream in Pieces](0159-handler-answer-bodies-stream-in-pieces.md)
 - [160. A Second Listener Serves a Named Controller Group](0160-a-second-listener-serves-a-named-controller-group.md)
+- [161. A Go Handler May Use cgo When the Application File Asks](0161-a-go-handler-may-use-cgo-when-the-application-file-asks.md)

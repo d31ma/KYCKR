@@ -28,11 +28,13 @@ use std::time::{Duration, Instant};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_source::application::ServerOverrides;
 
+mod c_compiler;
 mod compiler_error_line;
 mod compiler_identities;
 mod fsharp_handler;
 mod fsharp_program;
 mod go;
+mod go_cgo;
 mod go_native_module;
 mod groovy_build;
 mod groovy_handler;
@@ -40,11 +42,13 @@ mod java_launch;
 mod rust_error_place;
 mod shared_handler_artifacts;
 mod test_unit_asserts;
+use c_compiler::CCompiler;
 use compiler_error_line::CompilerErrorLine;
 use compiler_identities::CompilerIdentities;
 use fsharp_handler::FsharpHandler;
 use go::GoHandler;
 pub(crate) use go::GoSharedCode;
+use go_cgo::GoCgo;
 use go_native_module::GoNativeModule;
 use groovy_handler::GroovyHandler;
 use java_launch::JavaLaunch;
@@ -2438,7 +2442,8 @@ fn language(
         let cache = handler_cache(project, portable)?;
         let mut program_files = models.separate_files();
         program_files.extend(GoSharedCode::read(source_root.path())?);
-        let native = GoNativeModule::read(source_root.path())?;
+        let native =
+            GoNativeModule::read(source_root.path())?.with_cgo(GoCgo::read(project, portable)?);
         return GoHandler::compile(bytes, portable, &cache, &program_files, &native)
             .map(prepared_resolution);
     }
