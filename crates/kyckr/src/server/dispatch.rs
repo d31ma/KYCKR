@@ -5,6 +5,7 @@ use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
 use super::file_route::FileRoute;
+use super::header_check::HeaderCheck;
 use super::origin_check::OriginCheck;
 use super::outgoing_hosts_answer::OutgoingHostsAnswer;
 use super::shared_path_mark::SharedPathMark;
@@ -84,6 +85,7 @@ impl Dispatch {
                 secret,
                 BackendGuard::check,
             ))
+            .layer(axum::middleware::from_fn(HeaderCheck::check))
     }
 
     pub(in crate::server) async fn invoke(
