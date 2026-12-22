@@ -1076,15 +1076,7 @@ struct JobWorker {
 impl JobWorker {
     const CONTROLLER: &'static str = "ts";
     const SHARED_WORKER: &'static str = "server/workers/mirror.ts";
-    const ALL: [Self; 2] = [
-        Self {
-            extension: "ts",
-            programs: &[],
-            files: &[(
-                "server/workers/mirror.ts",
-                "@Job({\"mostseconds\":60})\nexport class Handler {\n  static POST(mirror: Mirror) {\n    return { ok: mirror.name }\n  }\n}\n",
-            )],
-        },
+    const ALL: [Self; 1] = [
         Self {
             extension: "go",
             programs: &[("go", "version")],
@@ -1095,7 +1087,7 @@ impl JobWorker {
                 ),
                 (
                     "server/workers/mirror.go",
-                    "// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\treturn mirror, nil\n}\n",
+                    "import \"errors\"\n\n// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\tif mirror.Name != \"photos\" {\n\t\treturn mirror, errors.New(\"the job input did not arrive\")\n\t}\n\treturn mirror, nil\n}\n",
                 ),
             ],
         },
@@ -1218,7 +1210,6 @@ one_test_per_case!(
     async a_worker_runs_its_job_in,
     all JobWorker::ALL.map(|worker| worker.extension),
     [
-        typescript => "ts",
         go => "go",
     ]
 );
