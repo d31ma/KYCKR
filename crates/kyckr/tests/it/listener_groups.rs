@@ -161,6 +161,7 @@ async fn two_listeners_on_one_port_stop_the_start() {
         .expect_err("refused");
     let rendered = failure.to_string();
     assert!(rendered.contains("listeners.mirror.port"), "{rendered}");
+    assert!(rendered.contains("listeners.objects.port"), "{rendered}");
 }
 
 async fn refused_start(application: &str) -> String {

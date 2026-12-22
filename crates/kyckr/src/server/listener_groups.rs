@@ -3,7 +3,7 @@ use super::listener_group::ListenerGroup;
 use super::listener_settings::ListenerSettings;
 use crate::Failure;
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 #[derive(Clone, Debug, Default)]
@@ -13,6 +13,7 @@ pub(in crate::server) struct ListenerGroups {
 
 impl ListenerGroups {
     const POINTER: &'static str = "/yon/listeners";
+    const SERVER_OWNER: &'static str = "the server";
 
     pub(in crate::server) fn read(
         handler_json: Option<&str>,
@@ -45,23 +46,28 @@ impl ListenerGroups {
     }
 
     fn check_ports(groups: &[ListenerGroup], taken_ports: &[u16]) -> Result<(), Failure> {
-        let mut used: BTreeSet<u16> = taken_ports
-            .iter()
-            .copied()
-            .filter(|port| *port != 0)
-            .collect();
+        let mut used = Self::server_ports(taken_ports);
         groups
             .iter()
             .try_for_each(|group| Self::claim_port(&mut used, group))
     }
 
-    fn claim_port(used: &mut BTreeSet<u16>, group: &ListenerGroup) -> Result<(), Failure> {
-        if used.insert(group.port) {
+    fn server_ports(taken_ports: &[u16]) -> BTreeMap<u16, String> {
+        taken_ports
+            .iter()
+            .filter(|port| **port != 0)
+            .map(|port| (*port, String::from(Self::SERVER_OWNER)))
+            .collect()
+    }
+
+    fn claim_port(used: &mut BTreeMap<u16, String>, group: &ListenerGroup) -> Result<(), Failure> {
+        let owner = format!("listeners.{}.port", group.name);
+        let Some(earlier) = used.insert(group.port, owner.clone()) else {
             return Ok(());
-        }
+        };
         Err(ListenerSettings::refused(&format!(
-            "listeners.{}.port {} is already used by the server or by another listener.",
-            group.name, group.port
+            "{owner} {} is already used by {earlier}.",
+            group.port
         )))
     }
 
