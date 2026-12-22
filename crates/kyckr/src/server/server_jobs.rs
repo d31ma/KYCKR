@@ -33,7 +33,7 @@ impl ServerJobs {
         job: &str,
         ran: Duration,
     ) -> Option<Duration> {
-        let wait = self.jobs.get(job)?.restart_after()?;
+        let wait = self.jobs.get(job)?.restart_after?;
         self.count_restart(job, ran).then_some(wait)
     }
 
