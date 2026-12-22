@@ -24,8 +24,12 @@ impl ListenerSettings {
         members: &Map<String, Value>,
         known: &[&str],
     ) -> Result<(), Failure> {
-        let unknown = members.keys().find(|key| !known.contains(&key.as_str()));
+        let unknown = Self::first_unknown(members, known);
         Self::refuse_unknown(name, unknown)
+    }
+
+    fn first_unknown<'a>(members: &'a Map<String, Value>, known: &[&str]) -> Option<&'a String> {
+        members.keys().find(|key| !known.contains(&key.as_str()))
     }
 
     fn refuse_unknown(name: &str, unknown: Option<&String>) -> Result<(), Failure> {
@@ -42,6 +46,10 @@ impl ListenerSettings {
         value: Option<&Value>,
         default: IpAddr,
     ) -> Result<IpAddr, Failure> {
+        Self::host_or(name, value, default)
+    }
+
+    fn host_or(name: &str, value: Option<&Value>, default: IpAddr) -> Result<IpAddr, Failure> {
         value.map_or(Ok(default), |value| Self::written_host(name, value))
     }
 
@@ -54,6 +62,10 @@ impl ListenerSettings {
     }
 
     pub(in crate::server) fn port(name: &str, value: Option<&Value>) -> Result<u16, Failure> {
+        Self::port_number(name, value)
+    }
+
+    fn port_number(name: &str, value: Option<&Value>) -> Result<u16, Failure> {
         value
             .and_then(Value::as_u64)
             .and_then(|port| u16::try_from(port).ok())
@@ -66,6 +78,14 @@ impl ListenerSettings {
     }
 
     pub(in crate::server) fn names(
+        name: &str,
+        member: &str,
+        value: Option<&Value>,
+    ) -> Result<Vec<String>, Failure> {
+        Self::listed_names(name, member, value)
+    }
+
+    fn listed_names(
         name: &str,
         member: &str,
         value: Option<&Value>,
@@ -83,6 +103,10 @@ impl ListenerSettings {
         name: &str,
         value: Option<&Value>,
     ) -> Result<AppOrigins, Failure> {
+        Self::listed_origins(name, value)
+    }
+
+    fn listed_origins(name: &str, value: Option<&Value>) -> Result<AppOrigins, Failure> {
         let texts = value.map_or(Some(Vec::new()), |value| Self::texts(Some(value)));
         texts
             .and_then(|texts| {

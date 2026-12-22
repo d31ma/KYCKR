@@ -89,10 +89,14 @@ impl ListenerGroups {
 
     pub(in crate::server) fn check_known(&self, routes: &[DispatchRoute]) -> Result<(), Failure> {
         let known: BTreeSet<String> = routes.iter().map(Self::controller).collect();
+        self.check_known_names(&known)
+    }
+
+    fn check_known_names(&self, known: &BTreeSet<String>) -> Result<(), Failure> {
         self.groups
             .iter()
             .flat_map(|group| group.controllers.iter().map(move |name| (group, name)))
-            .try_for_each(|(group, name)| Self::known_controller(&known, group, name))
+            .try_for_each(|(group, name)| Self::known_controller(known, group, name))
     }
 
     fn known_controller(
@@ -110,6 +114,10 @@ impl ListenerGroups {
     }
 
     pub(in crate::server) fn main_routes(&self, routes: &[DispatchRoute]) -> Vec<DispatchRoute> {
+        self.routes_without_owner(routes)
+    }
+
+    fn routes_without_owner(&self, routes: &[DispatchRoute]) -> Vec<DispatchRoute> {
         routes
             .iter()
             .filter(|route| self.owner_of(route).is_none())
@@ -121,6 +129,10 @@ impl ListenerGroups {
         group: &ListenerGroup,
         routes: &[DispatchRoute],
     ) -> Vec<DispatchRoute> {
+        Self::routes_of(group, routes)
+    }
+
+    fn routes_of(group: &ListenerGroup, routes: &[DispatchRoute]) -> Vec<DispatchRoute> {
         routes
             .iter()
             .filter(|route| group.owns(&Self::controller(route)))
