@@ -26,7 +26,7 @@ pub use compiler_groups::CompilerGroups;
 pub use egress::{
     EgressEnforcement, EgressLaunch, RuntimeHostEntry, RuntimeHostGroup, RuntimeHosts,
 };
-pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
+pub(crate) use egress::{EgressPump, EgressSetup, HostTrial, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
 #[cfg(any(test, feature = "test-support"))]
 pub use process::InstalledPrograms;

@@ -1,4 +1,4 @@
-use super::{EgressFraming, EgressHead};
+use super::{EgressFraming, EgressHead, HostTrials};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct EgressTarget {
@@ -7,9 +7,11 @@ pub(super) struct EgressTarget {
     pub(super) tunnel: bool,
     pub(super) head: Vec<u8>,
     pub(super) framing: EgressFraming,
+    pub(super) trial_key: Option<[u8; 32]>,
 }
 
 impl EgressTarget {
+    const PROXY_CREDENTIAL: &'static str = "proxy-authorization";
     const CONNECT: &'static str = "CONNECT";
     const PLAIN_SCHEME: &'static str = "http://";
     const PLAIN_PORT: u16 = 80;
@@ -28,12 +30,12 @@ impl EgressTarget {
 
     fn from_parts(method: &str, target: &str, version: &str, fields: &str) -> Option<Self> {
         if method == Self::CONNECT {
-            return Self::tunnel(target);
+            return Self::tunnel(target, fields);
         }
         Self::plain(method, target, version, fields)
     }
 
-    fn tunnel(authority: &str) -> Option<Self> {
+    fn tunnel(authority: &str, fields: &str) -> Option<Self> {
         let (host, port) = Self::authority(authority)?;
         Some(Self {
             host,
@@ -41,6 +43,7 @@ impl EgressTarget {
             tunnel: true,
             head: Vec::new(),
             framing: EgressFraming::Length(0),
+            trial_key: Self::trial_key(fields),
         })
     }
 
@@ -57,7 +60,14 @@ impl EgressTarget {
             tunnel: false,
             head: head.into_bytes(),
             framing: EgressFraming::read(fields)?,
+            trial_key: Self::trial_key(fields),
         })
+    }
+
+    fn trial_key(fields: &str) -> Option<[u8; 32]> {
+        let credentials = EgressHead::values(fields, Self::PROXY_CREDENTIAL)?;
+        let only = credentials.first().filter(|_| credentials.len() == 1)?;
+        Some(HostTrials::key(only))
     }
 
     fn path_or_root(path: &str) -> &str {
