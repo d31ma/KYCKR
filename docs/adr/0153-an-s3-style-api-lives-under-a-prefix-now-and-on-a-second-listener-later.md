@@ -1,4 +1,4 @@
-# ADR 0151: An S3-Style API Lives Under a Prefix Now, and on a Second Listener Later
+# ADR 0153: An S3-Style API Lives Under a Prefix Now, and on a Second Listener Later
 
 - Status: Accepted for decision 0; Proposed for decisions 1 to 4
 - Date: 2026-12-21
