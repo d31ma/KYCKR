@@ -28,6 +28,7 @@ impl OtherRealm {
         let calls = self.record.clone().unwrap_or_default();
         let report = CoverageReport::build(project, calls)?;
         let classes = Self::in_realm(report.classes, self.name);
+        Self::print_note(self.note(classes.is_empty()));
         Ok(self.shown(classes))
     }
 
@@ -47,18 +48,23 @@ impl OtherRealm {
         if self.record.is_some() {
             return classes;
         }
-        self.print_note(classes.is_empty());
         Vec::new()
     }
 
-    fn print_note(&self, nothing_to_cover: bool) {
-        if nothing_to_cover {
-            return;
+    fn note(&self, nothing_to_cover: bool) -> Option<String> {
+        if [self.record.is_none(), nothing_to_cover] != [true, false] {
+            return None;
         }
-        println!(
+        Some(format!(
             "{} coverage: not recorded or out of date. Run {} test to record it.",
             self.name, self.command
-        );
+        ))
+    }
+
+    fn print_note(note: Option<String>) {
+        if let Some(line) = note {
+            println!("{line}");
+        }
     }
 
     fn is_current(
@@ -67,10 +73,17 @@ impl OtherRealm {
         recorded: Option<SystemTime>,
         changed: Option<SystemTime>,
     ) -> bool {
-        let passed = record.is_some_and(|calls| calls.realm_successful(name));
-        let fresh =
-            recorded.is_some_and(|recorded| changed.is_none_or(|changed| changed <= recorded));
+        let passed = Self::passed(record, name);
+        let fresh = Self::fresh(recorded, changed.unwrap_or(SystemTime::UNIX_EPOCH));
         [passed, fresh] == [true, true]
+    }
+
+    fn passed(record: Option<&RecordedCalls>, name: &str) -> bool {
+        record.is_some_and(|calls| calls.realm_successful(name))
+    }
+
+    fn fresh(recorded: Option<SystemTime>, changed: SystemTime) -> bool {
+        recorded.is_some_and(|recorded| changed <= recorded)
     }
 
     fn newest_in(folder: &Path) -> Option<SystemTime> {

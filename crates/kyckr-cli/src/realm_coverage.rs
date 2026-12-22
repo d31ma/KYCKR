@@ -39,6 +39,10 @@ impl RealmCoverage {
         if report.total() == 0 {
             return;
         }
+        Self::show(report, strict);
+    }
+
+    fn show(report: &CoverageReport, strict: bool) {
         println!("{}", CoverageText::summary(report));
         Self::print_lines(&Self::lines(report, strict));
     }
