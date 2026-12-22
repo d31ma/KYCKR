@@ -166,3 +166,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [152. File Answers Reach Drives Mounted After Start](0152-file-answers-reach-drives-mounted-after-start.md)
 - [153. Unsafe Methods From Another Site Are Refused](0153-unsafe-methods-from-another-site-are-refused.md)
 - [154. Streams Resume with Last-Event-ID](0154-streams-resume-with-last-event-id.md)
+- [155. Header Values That Are Not UTF-8 Are Refused](0155-header-values-that-are-not-utf8-are-refused.md)

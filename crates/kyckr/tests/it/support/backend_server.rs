@@ -85,6 +85,11 @@ impl BackendServer {
         Ok(request)
     }
 
+    #[must_use]
+    pub const fn port(&self) -> u16 {
+        self.port
+    }
+
     pub async fn exchange(&self, request: &str) -> String {
         Self::exchange_on(self.port, &Self::with_secret(request)).await
     }
