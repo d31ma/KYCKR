@@ -32,7 +32,7 @@ pub use process::{
     EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerLogLevel, HandlerRuntimePrograms,
     HandlerSupervisor, HandlerSupervisorOptions, JobOutcome, JobProcess,
 };
-pub use process::{SocketChannels, SocketInput, SocketOutput};
+pub use process::{SocketChannels, SocketInput, SocketOutput, StreamedBodies};
 pub use readiness::{
     BackendLanguage, RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements,
 };

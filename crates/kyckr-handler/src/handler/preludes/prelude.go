@@ -81,6 +81,7 @@ type yonResponse struct {
 	status     int
 	headers    map[string][]string
 	body       string
+	reader     io.ReadCloser
 	stream     *yonEventStream
 	violations []map[string]string
 }
@@ -220,9 +221,7 @@ func yonNativeAnswer(native *http.Response) *yonResponse {
 		response.headers[strings.ToLower(name)] = append([]string{}, values...)
 	}
 	if native.Body != nil {
-		body, _ := io.ReadAll(native.Body)
-		native.Body.Close()
-		response.body = string(body)
+		response.readBody(native)
 	}
 	return response
 }
@@ -1069,6 +1068,53 @@ func yonStreamSend(item any) error {
 	return yonWriteFrame(frame, yoninvocation.RequestID())
 }
 
+const yonInlineBodyLimit = 8 * 1024 * 1024
+const yonBodyPieceBytes = 256 * 1024
+
+type yonPieceWriter struct{}
+
+func (response *yonResponse) readBody(native *http.Response) {
+	if yonStreamsBody(native) {
+		response.reader = native.Body
+		return
+	}
+	body, _ := io.ReadAll(native.Body)
+	native.Body.Close()
+	response.body = string(body)
+}
+
+func yonStreamsBody(native *http.Response) bool {
+	unknown := native.ContentLength < 0
+	large := native.ContentLength > yonInlineBodyLimit
+	return yoninvocation.Warm() && (unknown || large)
+}
+
+func (response *yonResponse) sendPieces() bool {
+	defer response.reader.Close()
+	head := map[string]any{"kind": "head", "status": response.status, "headers": response.headers}
+	if yonWriteFrame(head, yoninvocation.RequestID()) != nil {
+		return false
+	}
+	source := struct{ io.Reader }{response.reader}
+	_, failure := io.CopyBuffer(yonPieceWriter{}, source, make([]byte, yonBodyPieceBytes))
+	return yonEndPieces(failure)
+}
+
+func (yonPieceWriter) Write(piece []byte) (int, error) {
+	body := map[string]string{"encoding": "base64", "data": base64.StdEncoding.EncodeToString(piece)}
+	failure := yonWriteFrame(map[string]any{"kind": "piece", "body": body}, yoninvocation.RequestID())
+	return len(piece), failure
+}
+
+func yonEndPieces(failure error) bool {
+	end := map[string]any{"kind": "end"}
+	if failure != nil {
+		end["error"] = map[string]any{"code": "KY2204", "message": "The handler body failed.", "retryable": false}
+	}
+	written := yonWriteFrame(end, yoninvocation.RequestID())
+	return written == nil && failure == nil
+}
+
 func yonSendLoopbackThroughGuard() {
 	guard := os.Getenv("YON_OUTGOING_PROXY")
 	if guard == "" {
@@ -1116,6 +1162,9 @@ func yonServe(raw string) bool {
 	response := yonDispatch(request)
 	if response.stream != nil {
 		return response.stream.answer()
+	}
+	if response.reader != nil {
+		return response.sendPieces()
 	}
 	answer := yonResponseFields{Status: response.status, Headers: response.headers, Body: yonResponseBody(response.body), Violations: response.violations}
 	output, err := json.Marshal(answer)
