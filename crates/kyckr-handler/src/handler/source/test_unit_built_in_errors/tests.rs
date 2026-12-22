@@ -1,9 +1,9 @@
-use super::TestUnitBuiltInErrors;
+use super::{BuiltInError, TestUnitBuiltInErrors};
 use std::collections::BTreeSet;
 
 fn found(contents: &str) -> Option<&'static str> {
     let own_types = BTreeSet::from([String::from("UnexpectedError")]);
-    TestUnitBuiltInErrors::handled_built_in(contents, &own_types).map(|error| error.name())
+    TestUnitBuiltInErrors::handled_built_in(contents, &own_types).map(BuiltInError::name)
 }
 
 #[test]
