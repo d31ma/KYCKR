@@ -233,18 +233,15 @@ impl HandlerEventBridge {
         request_id: &str,
         cancellation: &CancellationToken,
     ) {
-        let frame = Self::final_frame(&completion, request_id);
+        let frame = Self::final_frame(completion.unwrap_or(HandlerStreamEnd::Failed), request_id);
         let _written = EventStream::write(writer, &frame, cancellation).await;
     }
 
-    fn final_frame(
-        completion: &Result<HandlerStreamEnd, oneshot::error::RecvError>,
-        request_id: &str,
-    ) -> Vec<u8> {
-        match completion {
-            Ok(HandlerStreamEnd::Finished) => Self::END_FRAME.to_vec(),
-            Ok(HandlerStreamEnd::Resumable) => Vec::new(),
-            Ok(HandlerStreamEnd::Failed) | Err(_) => Self::error_frame(request_id),
+    fn final_frame(end: HandlerStreamEnd, request_id: &str) -> Vec<u8> {
+        match end {
+            HandlerStreamEnd::Finished => Self::END_FRAME.to_vec(),
+            HandlerStreamEnd::Resumable => Vec::new(),
+            HandlerStreamEnd::Failed => Self::error_frame(request_id),
         }
     }
 
