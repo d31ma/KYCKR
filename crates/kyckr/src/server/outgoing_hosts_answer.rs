@@ -80,7 +80,7 @@ impl OutgoingHostsAnswer {
         }
     }
 
-    fn entries(bytes: &Bytes) -> Result<Vec<RuntimeHostEntry>, Failure> {
+    pub(in crate::server) fn entries(bytes: &[u8]) -> Result<Vec<RuntimeHostEntry>, Failure> {
         let value = serde_json::from_slice::<Value>(bytes).map_err(|_| Self::not_a_list())?;
         let items = value.as_array().ok_or_else(Self::not_a_list)?;
         items.iter().map(Self::entry).collect()
