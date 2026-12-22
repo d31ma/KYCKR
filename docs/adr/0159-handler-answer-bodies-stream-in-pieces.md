@@ -66,7 +66,10 @@ Rules:
     stops at once. It does not send the waiting piece or the extra bytes,
     ends the connection and retires the process.
 
-  Both cases write one `handler.body_failed` log line with `KY2240`, the
+  When this happens before the first bytes left the server, the client may
+  get a closed connection without any answer.
+
+  Both cases write one `handler.body_failed` log line with `KY2241`, the
   route and the handler. Every other failure after the head writes the same
   event with its own code. The log never has the bytes of the body.
 - **Client goes away.** The server drops the piece queue, stops reading and

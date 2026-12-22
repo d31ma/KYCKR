@@ -753,7 +753,7 @@ func (controller *ArchiveController) GetArchive(
   yourself together with `-1` counts as the size.
 - The body must have exactly the size you set. When it is shorter or longer,
   the server ends the connection before the client has all the bytes, and
-  writes one `handler.body_failed` log line with `KY2240`. This also holds for
+  writes one `handler.body_failed` log line with `KY2241`. This also holds for
   small answers with a `ContentLength` above 0. The last piece waits until
   your reader ends, so end the reader right after the last byte.
 - A slow client slows the handler: the server keeps only a few pieces.

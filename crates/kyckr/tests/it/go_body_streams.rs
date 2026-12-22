@@ -167,6 +167,21 @@ impl GoBodyStreams {
         assert!(!head.contains("transfer-encoding"), "{head}");
     }
 
+    async fn assert_small_cut(declared: usize, pieces: usize) {
+        let root = Self::project();
+        let (port, _stop) = Self::serve(root.path()).await;
+        let path = format!("/archive/sized/{declared}/{pieces}");
+        let response = Self::exchange(port, "GET", &path).await;
+        if !response.is_empty() {
+            let (head, body) = Self::split(&response);
+            Self::assert_length(&head, declared);
+            assert!(body.len() < declared, "{} of {declared}", body.len());
+        }
+        let (head, body) = Self::split(&Self::exchange(port, "GET", "/archive/1").await);
+        assert!(head.starts_with("http/1.1 200"), "{head}");
+        assert!(Self::dechunk(&body) == Some(Self::expected(1)));
+    }
+
     async fn assert_cut(declared: usize, pieces: usize) {
         let (head, body) =
             Self::answer("GET", &format!("/archive/sized/{declared}/{pieces}")).await;
@@ -372,14 +387,14 @@ async fn a_streamed_body_longer_than_its_length_is_not_a_complete_answer() {
 #[tokio::test]
 async fn a_small_body_shorter_than_its_length_is_not_a_complete_answer() {
     if GoBodyStreams::go_available() {
-        GoBodyStreams::assert_cut(2 * GoBodyStreams::PIECE_BYTES, 1).await;
+        GoBodyStreams::assert_small_cut(2 * GoBodyStreams::PIECE_BYTES, 1).await;
     }
 }
 
 #[tokio::test]
 async fn a_small_body_longer_than_its_length_is_not_a_complete_answer() {
     if GoBodyStreams::go_available() {
-        GoBodyStreams::assert_cut(GoBodyStreams::PIECE_BYTES, 2).await;
+        GoBodyStreams::assert_small_cut(GoBodyStreams::PIECE_BYTES, 2).await;
     }
 }
 

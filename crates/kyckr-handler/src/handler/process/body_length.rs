@@ -117,7 +117,7 @@ mod tests {
         let mut length = BodyLength::of(&headers(&["2"]));
         assert_eq!(length.accept(vec![1, 2]).expect("fits"), None);
         let failure = length.accept(vec![3]).expect_err("longer");
-        assert!(failure.to_string().contains("KY2240"), "{failure}");
+        assert!(failure.to_string().contains("KY2241"), "{failure}");
     }
 
     #[test]
@@ -125,7 +125,7 @@ mod tests {
         let mut length = BodyLength::of(&headers(&["3"]));
         assert_eq!(length.accept(vec![1]).expect("fits"), Some(vec![1]));
         let failure = length.finish().expect_err("shorter");
-        assert!(failure.to_string().contains("KY2240"), "{failure}");
+        assert!(failure.to_string().contains("KY2241"), "{failure}");
     }
 
     #[test]

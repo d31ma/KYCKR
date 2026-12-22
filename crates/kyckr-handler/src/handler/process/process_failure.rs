@@ -81,7 +81,7 @@ impl ProcessFailure {
 
     pub(super) fn body_length(message: &str) -> Failure {
         Failure::one(diagnostic(
-            KyckrCode::from_number(2240),
+            KyckrCode::from_number(2241),
             message,
             Some(String::from(
                 "Set the content length to the exact size of the body, or leave it unknown.",
