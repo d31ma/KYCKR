@@ -414,7 +414,7 @@ fn only_the_dispatcher_opens_public_files_and_framework_paths() -> Result<(), st
         (".files.oneshot(", "Dispatch::serve_unrouted"),
         ("strip_prefix(TopicPaths::ENDPOINT", "Dispatch::serve_path"),
         ("FrameworkPaths::is_endpoint(", "Dispatch::framework_answer"),
-        (".fallback(", "Dispatch::into_backend_router"),
+        (".fallback(", "Dispatch::routed"),
     ];
     for (call, owner) in owners {
         assert_eq!(
