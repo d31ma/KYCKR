@@ -644,7 +644,8 @@ A Go method can send a body that it writes while it is sent, of any size, for
 example a zip of a folder built on the fly. Return an `*http.Response` whose
 `Body` is an `io.Reader` and whose `ContentLength` is `-1` (size not known) or
 the real size when that is above 8 MiB. The headers you set, such as
-`content-type` and `content-disposition`, are sent first.
+`content-type` and `content-disposition`, are sent first. Without a
+`content-type`, the body is sent as `application/octet-stream`.
 
 ```go
 // @GetRoute("/{name}")
