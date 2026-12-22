@@ -14,6 +14,8 @@ mod backend_serve;
 mod backend_serve_windows;
 #[cfg(unix)]
 mod backend_support;
+#[cfg(unix)]
+mod body_length_log;
 mod byckr_datasource;
 mod coverage_project;
 #[cfg_attr(not(unix), allow(dead_code))]
