@@ -238,6 +238,17 @@ only for a folder whose every file you trust. It is off by default.
 - A route that names a folder that `handlers.files` does not name stops the
   server start with KY2211.
 
+### Behaviour changes in this version
+
+- A control character anywhere in the path now gives 404. Before, only the
+  zero byte did.
+- A handler's own `Content-Type` no longer reaches a file answer unless it is
+  in the allowed table. Before, a native answer could send a stored file as
+  `text/html`.
+- Unknown and active types are now attachments even on an `inline` root.
+- Colons, trailing dots or spaces and Windows device names are served on macOS
+  and Linux.
+
 ### Drives mounted while the server runs
 
 Name a parent folder, such as `/Volumes`, and return a path under it, such
