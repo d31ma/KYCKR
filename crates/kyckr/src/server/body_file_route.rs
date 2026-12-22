@@ -5,7 +5,8 @@ use axum::http::header::CONTENT_LENGTH;
 use axum::http::{HeaderMap, Response, StatusCode};
 use futures_util::StreamExt as _;
 use kyckr_files::bodies::{
-    BodyFile, BodyFileReceiver, BodyFileSettings, BodyFiles, BodyRefusal, FreeSpace,
+    BodyFile, BodyFileReceiver, BodyFileSettings, BodyFiles, BodyRefusal, FreeSpace, LongCall,
+    LongCalls,
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -34,6 +35,24 @@ impl BodyFileRoute {
         Self::start_when_marked(&marked, application)
     }
 
+    pub(in crate::server) fn long_calls<'a>(
+        routes: impl IntoIterator<Item = &'a Route>,
+        application: &ApplicationConfig,
+    ) -> Result<Arc<LongCalls>, Failure> {
+        let known: Vec<String> = routes
+            .into_iter()
+            .filter(|route| Self::marked(route))
+            .map(Self::name)
+            .collect();
+        let calls = LongCalls::from_document(&Self::document(application))?;
+        calls.check_routes(&known)?;
+        Ok(Arc::new(calls))
+    }
+
+    pub(in crate::server) fn longest(calls: &LongCalls, route: &Route) -> Option<Duration> {
+        calls.longest(&route.verb, Self::pattern(route))
+    }
+
     pub(in crate::server) fn marked(route: &Route) -> bool {
         route.parameters.iter().any(Self::is_body_file)
     }
@@ -48,6 +67,14 @@ impl BodyFileRoute {
         Self::receive_all(files, Self::length(headers), body, stopping)
             .await
             .map_err(|refusal| Self::answer(&refusal))
+    }
+
+    fn name(route: &Route) -> String {
+        LongCall::route_name(&route.verb, Self::pattern(route))
+    }
+
+    fn pattern(route: &Route) -> &str {
+        route.pattern.as_deref().unwrap_or_default()
     }
 
     fn start_when_marked(

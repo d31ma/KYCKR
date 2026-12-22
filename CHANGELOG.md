@@ -24,6 +24,13 @@ own, independent major versions.
 
 ### Added
 
+- **More time for a slow drive.** `handlers.bodyfile.longcalls` gives a named
+  route with `@FromBodyFile` its own limit for the handler call, up to one
+  day, such as `{"method": "PUT", "path": "/files/{name}", "mostseconds":
+  7200}`. Other routes keep `handlers.deadlineseconds` (ADR 0166).
+- **A warning for old setting names.** `kyckr serve` and `kyckr test` print
+  `KY2242` when `.env` or the environment has a `YON_HANDLERS_*` name. The
+  line names the property to use. The name itself changes nothing (ADR 0166).
 - **Big uploads go to a file.** A parameter marked `@FromBodyFile` gets the
   path of a private temporary file with the exact request body (any bytes,
   past `server.maxbody`). Set it up with `handlers.bodyfile.*`. Size, place,

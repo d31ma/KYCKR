@@ -153,9 +153,9 @@ impl HandlerFrame {
             Self::valid_identifier(&request.request_id),
             Self::valid_operation(&request.operation),
             Self::valid_route(&request.route),
-            request
-                .deadline_ms
-                .is_none_or(|deadline| (1..=300_000).contains(&deadline)),
+            request.deadline_ms.is_none_or(|deadline| {
+                (1..=FrameLimits::LONGEST_DEADLINE_MILLISECONDS).contains(&deadline)
+            }),
             Self::valid_headers(&request.headers),
             request.body.as_ref().is_none_or(Self::valid_body),
         ])
@@ -316,6 +316,15 @@ mod tests {
         assert!(HandlerFrame::response(&frame, "req_1").is_err());
         frame.pop();
         assert!(HandlerFrame::response(&frame, "other").is_err());
+    }
+
+    #[test]
+    fn a_deadline_of_one_day_is_the_longest() {
+        let mut request = HandlerRequest::route("req_1", "/", HttpMethod::Get);
+        request.deadline_ms = Some(86_400_000);
+        assert!(HandlerFrame::request(&request).is_ok());
+        request.deadline_ms = Some(86_400_001);
+        assert!(HandlerFrame::request(&request).is_err());
     }
 
     #[test]

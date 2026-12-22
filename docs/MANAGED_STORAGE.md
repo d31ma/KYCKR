@@ -16,9 +16,15 @@ the `yon` namespace itself:
 {
   "datasource": {
     "driver": "postgresql",
-    "url": "postgresql://db.example.com:5432/catalog"
+    "url": "postgresql://db.example.com:5432/catalog",
+    "username": "${DATABASE_USERNAME}",
+    "password": "${DATABASE_PASSWORD}"
   },
-  "redis": { "url": "rediss://cache.example.com:6379/0" }
+  "redis": {
+    "url": "rediss://cache.example.com:6379/0",
+    "username": "${REDIS_USERNAME}",
+    "password": "${REDIS_PASSWORD}"
+  }
 }
 ```
 
@@ -26,17 +32,17 @@ Put the secrets in the `.env` file at the project root. Replace the example
 values. Never commit this file.
 
 ```dotenv
-YON_DATASOURCE_USERNAME=replace-me
-YON_DATASOURCE_PASSWORD=replace-me
-YON_REDIS_USERNAME=replace-me
-YON_REDIS_PASSWORD=replace-me
+DATABASE_USERNAME=replace-me
+DATABASE_PASSWORD=replace-me
+REDIS_USERNAME=replace-me
+REDIS_PASSWORD=replace-me
 ```
 
 Credentials:
 
 - You must supply network SQL usernames and passwords explicitly.
-- Passwords belong in the root `.env`. The example keeps both credential
-  fields there.
+- Passwords belong in the root `.env` or in the environment of `kyckr`. The
+  properties name them with `${NAME}` placeholders.
 - Tachyon rejects driver-specific ambient PostgreSQL configuration. It does not
   read settings from `PG*` variables or from `.pgpass`.
 

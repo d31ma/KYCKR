@@ -1,3 +1,4 @@
+use crate::old_setting_names::OldSettingNames;
 use crate::project_rule_pass::ProjectRulePass;
 use crate::server_test_results::ServerTestResults;
 use crate::server_test_runner::ServerTestRunner;
@@ -22,6 +23,7 @@ impl ServerTestCommand {
         let resolved = ProjectRoot::resolve(project)?;
         let project = resolved.as_path();
         eprint!("{}", SimplerForms::report(project));
+        OldSettingNames::warn(project);
         ProjectRulePass::check(project)?;
         let units = ServerTestRunner::units(project);
         let overrides = TestProfiles::overrides(project, profiles);

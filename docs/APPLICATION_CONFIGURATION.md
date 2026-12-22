@@ -39,7 +39,7 @@ The `byckr` driver ([ADR 0032](adr/0032-fylo-datasource.md)) has special rules:
 - Its root directory must already exist, and the path must be written in
   canonical form.
 - It runs a local `fylo` subprocess. It does not connect to a database server.
-- So `YON_DATASOURCE_USERNAME` and `YON_DATASOURCE_PASSWORD` do not apply to it.
+- So `datasource.username` and `datasource.password` do not apply to it.
 - Its collections are created by the application with
   `dataSource.createCollection(name)`, not by this file. See
   [MANAGED_STORAGE](MANAGED_STORAGE.md#fylo) for names, documents, scroll and
@@ -74,70 +74,54 @@ this file:
 real credentials:
 
 ```dotenv
-YON_DATASOURCE_USERNAME=replace-me
-YON_DATASOURCE_PASSWORD=replace-me
-YON_AUTH_SIGNING_KEY=replace-me
+DATABASE_USERNAME=replace-me
+DATABASE_PASSWORD=replace-me
 ```
 
 Rules for `.env`:
 
 - Do not commit `.env`.
 - When it helps, commit a `.env.example` file without secrets.
-- Tachyon loads only the exact `.env` file in the project root.
+- KYCKR loads only the exact `.env` file in the project root.
 - A production secret manager may create that file. The file must pass the
   same checks as other private configuration inputs: it must be a regular file,
-  and Tachyon does not follow links to it.
+  and KYCKR does not follow links to it.
 
-Each underscore in a name starts another nested key:
+### Settings are properties, not environment names
 
-| Application name | Canonical path |
-| --- | --- |
-| TAC_API_URL | tac.api.url |
-| YON_SERVER_PORT | yon.server.port |
-| YON_CATALOG_PAGE_SIZE | yon.catalog.page.size |
-| YON_DATASOURCE_PASSWORD | yon.datasource.password |
-| YON_AUTH_SIGNING_KEY | yon.auth.signing.key |
+A setting is a property in `server/application.json`, or a flag of the
+command. The [field reference](#field-reference) lists every property. A name
+in `.env` or in the environment of `kyckr` does not change a property by
+itself. KYCKR reads it only where a property asks for it with a placeholder
+that is the whole value:
 
-Path rules:
+```json
+{
+  "datasource": {
+    "driver": "postgresql",
+    "url": "postgresql://localhost:5432/catalog",
+    "username": "${DATABASE_USERNAME}",
+    "password": "${DATABASE_PASSWORD}"
+  }
+}
+```
 
-- A JSON path segment starts with a lowercase ASCII letter. The rest is
-  lowercase letters or digits.
-- Underscores, dots and empty segments are never literal JSON keys.
-- Arrays are values. Environment names cannot index into an array.
-- Numbers and booleans stay typed JSON values. A `.env` value is a string,
-  unless the JSON configuration declares the type of its path (see
-  [Typed `.env` overrides](#typed-env-overrides)).
-- Tachyon does not silently pick one value when paths conflict. These cases
-  fail:
-  - one path is a scalar and another path needs an object at the same place;
-  - a `.env` name tries to replace a list or an object from the JSON
-    configuration.
+- The value in the environment of `kyckr` wins over the value in `.env`.
+- The result is always text, so a placeholder cannot fill a property that
+  needs a number, `true` or `false`, or a list.
+- A placeholder whose name is not set stops the start with an error that names
+  the property.
 
-### Typed `.env` overrides
+Old names such as `YON_HANDLERS_BODYFILE_FOLDER` once set a property. They no
+longer do. When `kyckr serve` or `kyckr test` finds `YON_HANDLERS_*` names in
+`.env` or in the environment, it prints one line and does not use them:
 
-A `.env` name may replace a single value of `server/application.json` or the
-selected profile. The JSON value declares the type, and Tachyon converts the
-`.env` text to it (ADR 0026, amendment 2026-11-11):
+```text
+warning[KY2242]: kyckr does not read YON_HANDLERS_BODYFILE_FOLDER from .env or the environment. Set handlers.bodyfile.folder in server/application.json.
+```
 
-| Value in the JSON configuration | The `.env` value must be | It becomes |
-| --- | --- | --- |
-| none | anything | a string |
-| a string or `null` | anything | a string |
-| `true` or `false` | exactly `true` or `false` | a boolean |
-| a whole number, such as `60` | a whole JSON number, such as `90` | a number |
-| a number with a fraction, such as `0.5` | any JSON number | a number |
-| a list or an object | refused | - |
-
-For example, with `{"mailout": {"directenabled": false, "maxageminutes":
-7200}}` in `server/application.json`, the `.env` lines
-`YON_MAILOUT_DIRECTENABLED=true` and `YON_MAILOUT_MAXAGEMINUTES=60` give
-handlers `true` and `60`, so a Go `bool` or a Java `int` field decodes them.
-
-A value that does not fit stops `yckr --kw --k start` with `KY2010`. The message names
-the `.env` name and the expected type. It never shows the value, because a
-`.env` value may be a secret. `TRUE`, `yes` and `1` are not booleans, and
-`12.5` is not a whole number. Declare a default in the JSON file for every
-setting that an operator may set from `.env`.
+The line never shows a value. A name that a placeholder asks for gives no
+warning (ADR 0166).
 
 ## Field reference
 
@@ -370,8 +354,8 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `handlers.isolation.warm.maxrequests`, `handlers.isolation.warm.idleseconds` | Warm mode only. Requests one warm process serves before it is replaced (default `1000`, 1 to 1000000) and seconds an unused warm process waits before it stops (default `60`, 1 to 3600). Set with another mode, they are refused with `KY2010`. |
 | `handlers.isolation.firecracker.driver`, `.pool`, `.vcpus`, `.memorymib`, `.egress` | Firecracker mode only. `driver` is required: an absolute path to a regular, executable file that its group and other users cannot write. `pool` defaults to `default` (1 to 64 letters, digits, `_` or `-`), `vcpus` to `1` (1 to 32), `memorymib` to `256` (128 to 32768), and `egress` accepts only `deny`. Set outside Firecracker mode, they are refused with `KY2010`. |
 | `handlers.go.cgo` | `true` or `false`, `false` unless set. `true` builds Go handlers with cgo (`CGO_ENABLED=1`) and the system C compiler, so a Go file may `import "C"`. Without it, a Go handler file with `import "C"` stops the build with `KY1378`, which names the file; another value also stops it with `KY1378`. With it and no C compiler, the build stops with `KY1379`, which says what to install. The build never takes `CC`, `CGO_CFLAGS`, `CGO_LDFLAGS` or other C flags from the environment; `#cgo` lines in your own source are your choice. C code runs with the handler's rights, and KYCKR's in-language checks do not see inside it: the proxy-only outgoing rule does not hold for C code, so set `egress.enforcement` to `os` when cgo is on. The OS egress guard, the handler environment list, the time limit and the output limits still hold; file access and memory have no limit, as for plain Go. `kyckr test` does not compile Go handlers yet, so a `KY1378` or `KY1379` failure shows only in `serve` and `start` (ADR 0161). |
-| `handlers.deadlineseconds` | The most seconds one handler call may take: a whole number from `1` to `300` (default `30`). It covers requests, streams and scheduled workers. Each call has its own time, and that time includes the wait for a free place and the start of the handler process. A request that needs longer gets 504. A stream connection ends cleanly, with no `end` event, and the browser reconnects with `Last-Event-ID` (see [Streams resume after the last event id](BACKEND_ANNOTATIONS.md#streams-resume-after-the-last-event-id)). Any other value, also a number in quotes, stops the server with `KY2213`. The setting does not change the time limits of sockets and of managed storage. |
-| `handlers.bodyfile.*` | Body files for `@FromBodyFile`. `folder`: an absolute path of a local folder, not a link (no default; without it a route that uses `@FromBodyFile` stops the server). `maxbytes`: largest body (default 1 GiB, 1 to 5 TiB). `totalbytes`: all body files at once (default 10 GiB, at least `maxbytes`). `freebytes`: disk space that must stay free (default 5 GiB). `mostatonce`: uploads at once (default 16, 1 to 1024). `idleseconds`: seconds without a byte before 408 (default 30, 1 to 300). `slowestbytes`: lowest average bytes per second after the first `idleseconds` (default 1024). `public`: `true` lets a `@Public` route use `@FromBodyFile` (default `false`). A wrong value stops the server with `KY2210`. See `docs/RAW_AND_FILE_ANSWERS.md`. |
+| `handlers.deadlineseconds` | The most seconds one handler call may take: a whole number from `1` to `300` (default `30`). It covers requests, streams and scheduled workers. Each call has its own time, and that time includes the wait for a free place and the start of the handler process. A request that needs longer gets 504. A stream connection ends cleanly, with no `end` event, and the browser reconnects with `Last-Event-ID` (see [Streams resume after the last event id](BACKEND_ANNOTATIONS.md#streams-resume-after-the-last-event-id)). Any other value, also a number in quotes, stops the server with `KY2213`. The setting does not change the time limits of sockets and of managed storage. A route with `@FromBodyFile` may have a longer limit of its own: `handlers.bodyfile.longcalls`. |
+| `handlers.bodyfile.*` | Body files for `@FromBodyFile`. `folder`: an absolute path of a local folder, not a link (no default; without it a route that uses `@FromBodyFile` stops the server). `maxbytes`: largest body (default 1 GiB, 1 to 5 TiB). `totalbytes`: all body files at once (default 10 GiB, at least `maxbytes`). `freebytes`: disk space that must stay free (default 5 GiB). `mostatonce`: uploads at once (default 16, 1 to 1024). `idleseconds`: seconds without a byte before 408 (default 30, 1 to 300). `slowestbytes`: lowest average bytes per second after the first `idleseconds` (default 1024). `public`: `true` lets a `@Public` route use `@FromBodyFile` (default `false`). `longcalls`: a list of routes whose handler call may take longer than `handlers.deadlineseconds`, such as `[{"method": "PUT", "path": "/files/{name}", "mostseconds": 7200}]` (`mostseconds` from 1 to 86400; ADR 0166). A wrong value stops the server with `KY2210`. See `docs/RAW_AND_FILE_ANSWERS.md`. |
 | `handlers.files.*` | Folders for `@FileAnswer("name")`, one entry per name (lowercase letters and digits). `folder`: an absolute path of a local folder, not a link. `inline`: `true` or `false` (default `false`). `mountlater`: `true` lets `folder` be missing at start, for a drive that is mounted later (default `false`). A wrong value stops the server with `KY2211`. See `docs/RAW_AND_FILE_ANSWERS.md` and ADR 0152. |
 | `handlers.loglevel` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. An unknown value means `info`. It replaces `TAC_HANDLER_LOG_LEVEL`, which is no longer read and has no alias (ADR 0127). |
 | `egress.enforcement` | How handler network access is confined: `os` (the default; the operating system confines it, and `yckr --kw --k start` refuses with `KY2113` where it cannot) or `proxy` (only the outgoing request guard, for a platform that limits egress itself). Any other value fails with `KY2113`, and the message names `egress.enforcement`. `proxy` also needs the operator's `kyckr serve --egress-floor proxy`: the default floor is `os`, `proxy` is weaker than `os`, and a project weaker than the floor does not start (`KY2113` names both values). Windows cannot confine handlers, so production on Windows needs both. It replaces `YON_EGRESS_ENFORCEMENT`, which is no longer read and has no alias (ADR 0113). |
@@ -385,10 +369,10 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `datasource.slowcall` | The time in milliseconds after which a store call of a Yon handler writes a `handler.storage_slow` line to the standard error of `kyckr`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
 | `datasource.startup` | FYLO only: the extra time in milliseconds that start-up requests may take beyond `timeout`, per handler answer in all, a whole number from 1000 to 120000. Default 20000. After each start of a FYLO process, the first request for each collection or topic is a start-up request (ADR 0128, amendment 4). Keep `timeout` plus `startup` below the request limit of the platform, such as a Lambda function's timeout. |
 | `datasource.logcalls` | `true` writes a `handler.storage_call` line for every store call that is not slow. Default `false`. For debugging only. |
-| `datasource.username` | The database user. Usually it is `YON_DATASOURCE_USERNAME` in `.env`, next to `YON_DATASOURCE_PASSWORD`. Only `.env` may hold the password. SQLite and FYLO take neither. |
+| `datasource.username` | The database user. Usually it is a placeholder such as `${DATABASE_USERNAME}`, next to `datasource.password` with `${DATABASE_PASSWORD}`. The file never holds the password itself. SQLite and FYLO take neither. |
 | `datasource.tls.ca` | Absolute path of a CA (certificate authority) certificate to trust. |
 | `redis.url` | `redis://`, or `rediss://` for TLS. |
-| `redis.username` | The Redis user. Usually it is `YON_REDIS_USERNAME` in `.env`, next to `YON_REDIS_PASSWORD`. Only `.env` may hold the password. |
+| `redis.username` | The Redis user. Usually it is a placeholder such as `${REDIS_USERNAME}`, next to `redis.password` with `${REDIS_PASSWORD}`. The file never holds the password itself. |
 | `topics.directory` | The folder of the topic logs (ADR 0061). `data/topics` unless set. A plain path inside the project, such as `storage/events`, or an absolute path with no symbolic link in it. A path with `..`, a path inside `.tachyon`, and a folder that a symbolic link leads out of the project stop the server (`KY1303`). |
 | `outgoing.hosts` | The hosts that Yon code may send requests to (`yon.outgoing.hosts`), such as `["api.example.com"]`: names without scheme or port, or `*.example.com`. The build refuses a request to another host (`KY1326`), and at run time handler processes send their requests through a local guard that answers 403 to other hosts. With no list, every outgoing request is refused (ADR 0068). |
 | `outgoing.private` | Lets a listed name reach a service on a private network (`yon.outgoing.private`), such as a container name on a Docker network: `[{"host": "keycloak", "networks": ["172.16.0.0/12"]}]`. Each entry has only `host`, one exact name that is also in `outgoing.hosts` (no wildcard, IP address or localhost name), and `networks`, IP addresses or CIDR ranges inside `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` or `fc00::/7`. The guard then connects the name to the addresses it resolves inside those networks, and to public addresses. Loopback, link-local (`169.254.169.254` included) and the metadata addresses `100.100.100.200` and `fd00:ec2::254` stay refused for every name. A bad entry stops the server with `KY2010`. Empty by default, so every private address of a name is refused (ADR 0094, amendment of 2026-11-11). |
@@ -400,7 +384,7 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `tests.check` | `false` turns off the test-case rule (`KY1339`) for Yon code. Use it only while you migrate. |
 | `simplify.suggest` | `false` hides the simpler-form suggestions for Yon code. |
 | `names.words` | Words of your domain that Yon names may use (`KY1328`, ADR 0069), for example `["fylo"]`. Lowercase. |
-| anything else | The application's own settings. For example, `catalog.page.size` is `yon.catalog.page.size` and `YON_CATALOG_PAGE_SIZE`. |
+| anything else | The application's own settings. For example, `catalog.page.size` is `yon.catalog.page.size`. |
 
 Keys use lowercase letters and digits. A file holds at most 128 keys, 16
 levels and 64 KiB.
@@ -409,11 +393,12 @@ levels and 64 KiB.
 
 ### Which secrets are allowed
 
-- `.env` accepts only YON_ secret names. Tachyon rejects TAC_ secrets.
-- `yckr --kw --k start` stops with `KY2010` on a name in `.env` that is not a `YON_`
-  name, or on a `YON_` name that sets the framework's transport, profile,
-  endpoint, runtime or isolation, such as `YON_PORT`, `YON_HOST` or
-  `YON_SKIP_BUNDLE`. `yckr --kw migrate check` lists each one
+- A name in `.env` starts with an uppercase ASCII letter and has only uppercase
+  letters, digits and underscores, at most 128 bytes.
+- `yckr --kw --k start` stops with `KY2010` on a name in `.env` that has
+  another form, or on a name that KYCKR gives to its handler processes or once
+  used for its own server, runtime or isolation, such as `YON_PORT`,
+  `YON_HOST` or `YON_SKIP_BUNDLE`. `yckr --kw migrate check` lists each one
   (`environment.env_name`) with the name or setting to use instead, and
   `yckr --kw migrate fix --write` renames them in `.env.example` only.
 - Treat everything that goes to a browser or a native client as public.
@@ -439,7 +424,8 @@ Parsing rules:
 - An unquoted # is literal data. It does not start an inline comment.
 - It does not run a shell, run an export command, interpolate variables, read
   multiline secrets or change the process environment.
-- JSON environment placeholders are no longer supported.
+- A property reads a name only through a `${NAME}` placeholder (see
+  [Settings are properties, not environment names](#settings-are-properties-not-environment-names)).
 - Reserved supervisor names and deployment-policy names cannot be secret
   assignments.
 
@@ -464,8 +450,8 @@ Yon language as ordinary environment variables (`process.env`, `os.environ`,
 in the environment of `kyckr`: they are never written to the configuration, to
 logs or to diagnostics. A refused entry names the entry, never a value.
 Settings that belong to the application itself, such as a database password,
-still go in `.env` as `YON_` names and reach handlers through the
-configuration snapshot.
+still go in `.env`, are named by a `${NAME}` placeholder and reach handlers
+through the configuration snapshot.
 
 ### Request body limit
 
@@ -552,9 +538,8 @@ Endpoint precedence, from highest to lowest:
 
 Other rules:
 
-- Application variables in the parent process, such as YON_PORT and
-  YON_DATASOURCE_PASSWORD, do not override file settings. They do not supply
-  secrets either.
+- Variables in the environment of `kyckr` and in `.env` do not override file
+  settings. They only fill the `${NAME}` placeholders of those files.
 - The operator's environment policy for runtime and isolation is separate. It
   does not change.
 - Exposure on an address that is not loopback still requires
