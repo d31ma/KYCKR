@@ -616,7 +616,12 @@ own, independent major versions.
   cookie is now accepted. Upgrade note: a Go body value that does not fit its
   field type in any other way (for example a text that is no `time.Time`) is
   also a `400` now; before, the field was silently empty.
-
+- **An app type with the name of a built-in error passes its tests.** In
+  Java, C#, Kotlin, Dart, Ruby, JavaScript and TypeScript, `kyckr test` added
+  the built-in `UnexpectedError` beside the app's own class of that name when
+  an error handler used it, and the test build failed. `serve` accepted the
+  same app. Go refuses the name (see Changed). A Python test build now also
+  finds the built-in type of a `@handles_error` method.
 - A handler that is in a call now ends within about a second when its
   `kyckr serve` is killed, in warm and in process mode, in every language
   (JavaScript, TypeScript, Python, Ruby, Lua, PHP, Go, Java, Groovy, Kotlin,
@@ -848,6 +853,14 @@ own, independent major versions.
 
 ### Changed
 
+- **One rule for Go names that KYCKR uses.** `serve`, `handler invoke`,
+  `test` and `test --coverage` now refuse the same names with the same error
+  (`KY1380`), before the Go compiler runs. The check now also covers
+  `server/shared/`. Before, an app with its own `UnexpectedError` could run
+  and then fail its tests with `YC2004`.
+  Upgrade note: rename a Go type that has a listed name, such as `Assert` or
+  `UnexpectedError`, or a name that starts with `Yon` or `Behavior`; the list
+  is in `docs/BACKEND_ANNOTATIONS.md`.
 - **`kyckr test` runs the same project checks as `kyckr serve`.** Before it
   runs a unit, `kyckr test` now runs every project rule that `kyckr serve`
   checks at start, with the same code. So duplicated code (`KY1315`), the
