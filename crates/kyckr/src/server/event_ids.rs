@@ -77,6 +77,7 @@ impl EventIds {
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used)]
 mod tests {
     use super::EventIds;
     use yckr_contracts::{HandlerRequest, HttpMethod};
