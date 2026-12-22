@@ -1,0 +1,102 @@
+use crate::coverage_project::CoverageProject;
+use std::error::Error;
+use std::process::Command;
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+struct TestBuiltInErrors {
+    extension: &'static str,
+    program: &'static str,
+    files: &'static [(&'static str, &'static str)],
+    passed_case: &'static str,
+}
+
+impl TestBuiltInErrors {
+    const GO: Self = Self {
+        extension: "go",
+        program: "go",
+        files: &[
+            (
+                "server/models/Problem.go",
+                "type Problem struct {\n\tCode string `json:\"code\"`\n}\n",
+            ),
+            (
+                "server/controllers/OrdersErrorHandler.go",
+                "// @ErrorHandler\ntype OrdersErrorHandler struct{}\n\n// @HandlesError\nfunc (handler *OrdersErrorHandler) SignInNeeded(failure *NotSignedIn) Problem {\n\treturn Problem{Code: failure.Reference}\n}\n",
+            ),
+            (
+                "server/tests/OrdersTestSetup.go",
+                "// @TestSetup\ntype OrdersTestSetup struct{}\n\nfunc (OrdersTestSetup) Configure(execution *BehaviorExecution) (*BehaviorConfiguration, error) {\n\treturn NewBehaviorConfiguration(), nil\n}\n",
+            ),
+            (
+                "server/tests/OrdersErrorHandlerTest.go",
+                "// @Test(OrdersTestSetup, {\"partition\":\"tests\"})\ntype OrdersErrorHandlerTest struct {\n\tbehaviors *BehaviorContext\n}\n\nfunc (test *OrdersErrorHandlerTest) TestSignInNeeded() {\n\tanswer := (&OrdersErrorHandler{}).SignInNeeded(&NotSignedIn{Reference: \"r1\"})\n\tAssert.IsTrue(answer.Code == \"r1\", \"answered\")\n}\n",
+            ),
+        ],
+        passed_case: "  ok  OrdersErrorHandlerTest.TestSignInNeeded",
+    };
+    const PYTHON: Self = Self {
+        extension: "py",
+        program: "python3",
+        files: &[
+            (
+                "server/models/Problem.py",
+                "from dataclasses import dataclass\n\n\n@dataclass\nclass Problem:\n    code: str\n",
+            ),
+            (
+                "server/controllers/OrdersErrorHandler.py",
+                "from models import Problem\n\n\n@ErrorHandler\nclass OrdersErrorHandler:\n    @HandlesError\n    def sign_in_needed(self, error: NotSignedIn) -> Problem:\n        return Problem(error.reference)\n",
+            ),
+            (
+                "server/tests/OrdersTestSetup.py",
+                "@TestSetup\nclass OrdersTestSetup:\n    @staticmethod\n    def configure(execution):\n        return {}\n",
+            ),
+            (
+                "server/tests/OrdersErrorHandlerTest.py",
+                "@Test(OrdersTestSetup, {\"partition\":\"tests\"})\nclass OrdersErrorHandlerTest:\n    async def test_sign_in_needed(self):\n        answer = OrdersErrorHandler().sign_in_needed(NotSignedIn({\"reference\": \"r1\"}))\n        Assert.is_true(answer.code == \"r1\", 'answered')\n",
+            ),
+        ],
+        passed_case: "  ok  OrdersErrorHandlerTest.test_sign_in_needed",
+    };
+
+    fn check(&self) -> TestResult {
+        if !CoverageProject::available(self.program) {
+            eprintln!(
+                "skipping built-in errors in {}: {} is unavailable",
+                self.extension, self.program
+            );
+            return Ok(());
+        }
+        let project = CoverageProject::new()?;
+        for (relative, contents) in self.files {
+            project.write(relative, contents)?;
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_kyckr"))
+            .arg("test")
+            .arg(project.path())
+            .output()?;
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stdout.contains(self.passed_case),
+            "{}: {stdout}\n{stderr}",
+            self.extension
+        );
+        assert!(
+            stdout.contains("1 passed, 0 failed."),
+            "{}: {stdout}\n{stderr}",
+            self.extension
+        );
+        Ok(())
+    }
+}
+
+#[test]
+fn a_go_test_unit_builds_when_an_error_handler_names_a_built_in_error() -> TestResult {
+    TestBuiltInErrors::GO.check()
+}
+
+#[test]
+fn a_python_test_unit_can_name_the_built_in_error_its_error_handler_takes() -> TestResult {
+    TestBuiltInErrors::PYTHON.check()
+}
