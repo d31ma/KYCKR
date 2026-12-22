@@ -15,8 +15,13 @@ impl ServerTestProject {
         "@TestSetup()\nclass CounterTestSetup {\n  static configure() { return {}; }\n}\n";
     const PASSING: &'static str = "@Test(CounterTestSetup)\nexport default class CounterTest {\n  async testCounts() {\n    Assert.equals(1, 1)\n  }\n}\n";
     const FAILING: &'static str = "@Test(CounterTestSetup)\nexport default class CounterTest {\n  async testCounts() {\n    Assert.equals(1, 2)\n  }\n}\n";
-    const CLIENT_UNIT: &'static str = "@Test()\nexport default class ViewTest {\n  testShows() {\n    Assert.equals(1, 2)\n  }\n}\n";
+    const CLIENT_UNIT: &'static str = "@Test(ViewTestSetup)\nexport default class ViewTest {\n  testShows() {\n    Assert.equals(1, 2)\n  }\n}\n";
     const CLIENT_UNIT_PATH: &'static str = "client/tests/ViewTest.js";
+    const CLIENT_SETUP_PATH: &'static str = "client/tests/ViewTestSetup.js";
+    const CLIENT_SETUP: &'static str =
+        "@TestSetup()\nclass ViewTestSetup {\n  static configure() { return {}; }\n}\n";
+    const STATUS_CONTROLLER_PATH: &'static str = "server/controllers/StatusController.js";
+    const STATUS_CONTROLLER: &'static str = "@RequestRoute(\"/api/status\")\n@Public\nclass StatusController {\n  /** @returns {string} */\n  @GetRoute\n  getStatus() { return 'ok'; }\n}\n";
     const COMPOSED_TYPES: &'static str = ".tachyon/types/composed.d.ts";
     const RECORDED_CALLS: &'static str = ".tachyon/coverage/calls.json";
     const SEEDED_CALLS: &'static str = "{\n  \"seeded\": true\n}\n";
@@ -31,9 +36,12 @@ impl ServerTestProject {
     const SECOND_COPY: &'static str = "@Service()\nclass SecondPriceService {\n  total(first, second) {\n    const sum = first.amount + second.amount;\n    const tax = sum * first.rate + second.rate;\n    const fee = tax + first.fee + second.fee;\n    const shipping = fee + first.weight * second.weight;\n    const discount = shipping - first.coupon - second.coupon;\n    const rounded = Math.round(discount * first.scale) / second.scale;\n    const limited = Math.min(rounded, first.limit, second.limit);\n    const floored = Math.max(limited, first.floor, second.floor);\n    const label = String(floored) + first.unit + second.unit;\n    const result = { label, floored, limited, rounded };\n    return result;\n  }\n}\n";
 
     fn new() -> Result<Self, Box<dyn Error>> {
-        Ok(Self {
+        let project = Self {
             workspace: tempfile::tempdir()?,
-        })
+        };
+        project.write(Self::STATUS_CONTROLLER_PATH, Self::STATUS_CONTROLLER)?;
+        project.write(Self::CLIENT_SETUP_PATH, Self::CLIENT_SETUP)?;
+        Ok(project)
     }
 
     fn with_server_unit(unit: &str) -> Result<Self, Box<dyn Error>> {

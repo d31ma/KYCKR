@@ -17,6 +17,19 @@ func (service *EventsService) Write(number int) error {
 }
 ";
 
+    const GO_CONTROLLER: &'static str = "// @RequestRoute(\"/events\")
+// @Public
+type EventsController struct {
+	// @Needs
+	events *EventsService
+}
+
+// @GetRoute
+func (controller *EventsController) GetEvent() error {
+	return controller.events.Write(1)
+}
+";
+
     const GO_SETUP: &'static str = "// @TestSetup
 type EventsTestSetup struct{}
 
@@ -88,6 +101,10 @@ func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
         let application = serde_json::json!({ "datasource": datasource });
         project.write("server/application.json", &application.to_string())?;
         project.write("server/services/EventsService.go", Self::GO_SERVICE)?;
+        project.write(
+            "server/controllers/EventsController.go",
+            Self::GO_CONTROLLER,
+        )?;
         project.write("server/tests/EventsTestSetup.go", Self::GO_SETUP)?;
         project.write("server/tests/EventsServiceTest.go", Self::GO_UNIT)?;
         Ok(project)

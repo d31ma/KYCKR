@@ -206,6 +206,7 @@ fn without_configuration_handlers_get_no_application_variables() -> HandlerResul
 #[test]
 fn test_units_get_the_configured_variables_and_no_others() -> HandlerResult {
     let project = HandlerEnvironment::project(Some(HandlerEnvironment::ALLOWLIST))?;
+    project.write_status_controller()?;
     project.write(
         HandlerEnvironment::TEST_SETUP_PATH,
         HandlerEnvironment::TEST_SETUP,
