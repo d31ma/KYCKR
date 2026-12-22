@@ -387,13 +387,29 @@ func (Handler) POST(request *http.Request) any {
 
 ### Names that KYCKR's Go code already uses
 
-KYCKR adds its own Go code to every Go handler, and Go allows each type name
-only once. So an app type (a model, an error, a service or a controller) may
-not use one of these names: `DataSource`, `DocumentWindow`, `JobProgress`,
-`NamedLock`, `OutgoingHostRefusedError`, `OutgoingHosts`, `QueueDelivery`,
-`RedisTemplate`, `Relay`, `SocketPeer`, `SocketSession` or a name that starts
-with `Yon`. Such a type stops the build with `KY1380`, which names the type
-and its file. Give the type another name.
+KYCKR adds its own Go code to the Go handlers and tests of an app, and Go
+allows each name only once. So the app may not declare a Go type with one of
+these names:
+
+- errors: `NotSignedIn`, `RoleMissing`, `IdentityCheckFailed`,
+  `RequestRejected`, `BodyTooLarge`, `CheckRejected`, `UnexpectedError`,
+  `BrokenRule` and `OutgoingHostRefusedError`;
+- server types: `ApplicationEventPublisher`, `DataSource`, `DocumentWindow`,
+  `JobProgress`, `NamedLock`, `OutgoingHosts`, `QueueDelivery`,
+  `RedisTemplate`, `Relay`, `SocketPeer` and `SocketSession`;
+- tests and the program: `Assert` and `main`;
+- a name that starts with one of these words, followed by anything but a
+  small letter: `Yon`, `yon`, `__Yon`, `__yon`, `kyckr`, `Behavior`,
+  `Behaviors`, `NewBehavior` or `behavior`. So `BehaviorReport` is reserved,
+  and `Yonder` is free.
+
+The rule is the same for `serve`, `test`, `test --coverage` and
+`handler invoke`, also when the app does not use the KYCKR type. It covers
+controllers, services and the other annotated types, `server/models/`,
+`server/errors/` and `server/shared/`. It does not cover
+`server/packages/`: a package there has its own names. A reserved name stops
+the build with `KY1380`, which names the file and the name, before the Go
+compiler runs. Give the type another name.
 
 ## Calling another language
 
