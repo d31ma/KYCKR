@@ -12,8 +12,8 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, Semaphore};
 use yckr_source::application::ServerOverrides;
 
-struct HeldService {
-    port: u16,
+pub(crate) struct HeldService {
+    pub(crate) port: u16,
     asked: Arc<Notify>,
     released: Arc<Semaphore>,
 }
@@ -22,7 +22,7 @@ impl HeldService {
     const ANSWER: &'static str =
         "HTTP/1.1 200 OK\r\nContent-Length: 7\r\nConnection: close\r\n\r\nreached";
 
-    async fn start() -> Self {
+    pub(crate) async fn start() -> Self {
         let listener = TcpListener::bind((TrialProject::LOOPBACK, 0))
             .await
             .expect("service");
@@ -49,19 +49,19 @@ impl HeldService {
         service
     }
 
-    fn release(&self) {
+    pub(crate) fn release(&self) {
         self.released.add_permits(Semaphore::MAX_PERMITS / 2);
     }
 }
 
-struct TrialProject;
+pub(crate) struct TrialProject;
 
 impl TrialProject {
-    const GO: &'static str = "go";
+    pub(crate) const GO: &'static str = "go";
     const LOOPBACK: &'static str = "127.0.0.1";
-    const GROUP: &'static str = "buckets";
+    pub(crate) const GROUP: &'static str = "buckets";
     const LIST_FILE: &'static str = "data/outgoing/buckets.json";
-    const ANSWER_DEADLINE: Duration = Duration::from_mins(3);
+    pub(crate) const ANSWER_DEADLINE: Duration = Duration::from_mins(3);
     const FILES: [(&'static str, &'static str); 7] = [
         ("server/roles/Admin.go", "type Admin struct{}\n"),
         (
@@ -165,7 +165,7 @@ func (controller *ProbeController) GetProbe(
         ),
     ];
 
-    fn create(service: u16) -> tempfile::TempDir {
+    pub(crate) fn create(service: u16) -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
         for (relative, source) in Self::FILES {
             Self::write(&root.path().join(relative), source);
@@ -173,6 +173,7 @@ func (controller *ProbeController) GetProbe(
         let application = serde_json::json!({
             "datasource": { "driver": "sqlite", "url": "sqlite::memory:" },
             "cohesion": { "check": false },
+            "constants": { "check": false },
             "visibility": { "check": false },
             "outgoing": { "runtime": { Self::GROUP: { "ports": [service], "local": true } } }
         });
@@ -183,12 +184,30 @@ func (controller *ProbeController) GetProbe(
         root
     }
 
-    fn write(path: &Path, text: &str) {
+    pub(crate) fn write(path: &Path, text: &str) {
         std::fs::create_dir_all(path.parent().expect("folder")).expect("folder");
         std::fs::write(path, text).expect("file");
     }
 
-    async fn run(root: &Path) -> (u16, tokio::sync::oneshot::Sender<()>) {
+    pub(crate) async fn run(root: &Path) -> (u16, tokio::sync::oneshot::Sender<()>) {
+        let server = Self::bind(root).await.expect("bind");
+        let port = server.address().port();
+        let (stop, wait) = tokio::sync::oneshot::channel::<()>();
+        tokio::spawn(server.run_until(async {
+            let _stopped = wait.await;
+        }));
+        (port, stop)
+    }
+
+    pub(crate) async fn start_failure(root: &Path) -> String {
+        Self::bind(root)
+            .await
+            .map(|_| ())
+            .expect_err("the start is refused")
+            .to_string()
+    }
+
+    async fn bind(root: &Path) -> Result<DevServer, kyckr::Failure> {
         let project = BackendServer::discover(root).expect("project");
         let overrides = ServerOverrides {
             profiles: Vec::new(),
@@ -209,15 +228,7 @@ func (controller *ProbeController) GetProbe(
             },
         };
         kyckr::cache::ensure_runtime().expect("cache");
-        let server = DevServer::bind_backend_for(&project, binding)
-            .await
-            .expect("bind");
-        let port = server.address().port();
-        let (stop, wait) = tokio::sync::oneshot::channel::<()>();
-        tokio::spawn(server.run_until(async {
-            let _stopped = wait.await;
-        }));
-        (port, stop)
+        DevServer::bind_backend_for(&project, binding).await
     }
 
     async fn send(port: u16, raw: String) -> String {
@@ -244,19 +255,19 @@ func (controller *ProbeController) GetProbe(
         Self::send(port, raw).await
     }
 
-    async fn probe(port: u16, service: u16) -> String {
+    pub(crate) async fn probe(port: u16, service: u16) -> String {
         let raw = format!(
             "GET /probe?target=http://127.0.0.1:{service}/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
         );
         Self::send(port, raw).await
     }
 
-    async fn assert_closed(port: u16, service: u16) {
+    pub(crate) async fn assert_closed(port: u16, service: u16) {
         let probe = Self::probe(port, service).await;
         assert!(probe.contains("403 Forbidden"), "{probe}");
     }
 
-    fn saved(root: &Path) -> Option<String> {
+    pub(crate) fn saved(root: &Path) -> Option<String> {
         std::fs::read_to_string(root.join(Self::LIST_FILE)).ok()
     }
 }

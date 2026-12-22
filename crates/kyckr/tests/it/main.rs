@@ -106,6 +106,7 @@ mod warm_ruby;
 mod warm_rust;
 mod warm_shared_file;
 mod worker_needs;
+mod worker_outgoing_hosts;
 mod yon_annotations_discovery;
 mod yon_compiled_annotations;
 mod yon_cpp;

@@ -1,4 +1,5 @@
 use crate::handler::{RuntimeHostGroup, RuntimeHosts};
+use crate::project::ScheduledWorker;
 use crate::{Failure, KyckrCode};
 use serde_json::{Map, Value};
 use std::path::{Component, Path, PathBuf};
@@ -37,6 +38,7 @@ impl OutgoingHostsRoute {
     const NO_ROLE: &'static str =
         "it needs @Allow with a role; @Public and @SignedIn are not enough";
     const ROUTE_HINT: &'static str = "A @ChangesOutgoingHosts route names a group from outgoing.runtime that the operator allowed with --allow-runtime-hosts, and it needs @Allow with a role.";
+    const WORKER_HINT: &'static str = "The changesOutgoingHosts setting of @Schedule names a group from outgoing.runtime that the operator allowed with --allow-runtime-hosts.";
     const HINT: &'static str = "A group takes ports, most, networks, file (a relative path inside the project) and local (true lets an admin list loopback or LAN entries that carry \"local\": true). The operator must also name the group with --allow-runtime-hosts.";
 
     pub(in crate::server) fn check(
@@ -60,6 +62,22 @@ impl OutgoingHostsRoute {
         routes
             .into_iter()
             .try_for_each(|route| Self::check_route(route, served))
+    }
+
+    pub(in crate::server) fn check_workers(
+        workers: &[ScheduledWorker],
+        runtime: Option<&RuntimeHosts>,
+    ) -> Result<(), Failure> {
+        let served = runtime.map(RuntimeHosts::group_name);
+        workers
+            .iter()
+            .try_for_each(|worker| Self::check_worker(worker, served))
+    }
+
+    fn check_worker(worker: &ScheduledWorker, served: Option<&str>) -> Result<(), Failure> {
+        worker.changes_outgoing_hosts().map_or(Ok(()), |group| {
+            Self::served(group, served).map_err(|reason| Self::worker_failure(worker, &reason))
+        })
     }
 
     fn at_most_one(opened: Vec<RuntimeHosts>) -> Result<Option<Arc<RuntimeHosts>>, Failure> {
@@ -92,12 +110,15 @@ impl OutgoingHostsRoute {
     }
 
     fn check_served(route: &Route, group: &str, served: Option<&str>) -> Result<(), Failure> {
-        let reason = format!(
-            "the group {group:?} is not declared in outgoing.runtime and allowed with --allow-runtime-hosts"
-        );
-        (served == Some(group))
-            .then_some(())
-            .ok_or_else(|| Self::route_failure(route, &reason))
+        Self::served(group, served).map_err(|reason| Self::route_failure(route, &reason))
+    }
+
+    fn served(group: &str, served: Option<&str>) -> Result<(), String> {
+        (served == Some(group)).then_some(()).ok_or_else(|| {
+            format!(
+                "the group {group:?} is not declared in outgoing.runtime and allowed with --allow-runtime-hosts"
+            )
+        })
     }
 
     fn groups(handler_json: Option<&str>) -> Result<Map<String, Value>, Failure> {
@@ -258,6 +279,18 @@ impl OutgoingHostsRoute {
                 route.method
             ),
             Some(String::from(Self::ROUTE_HINT)),
+            None,
+        ))
+    }
+
+    fn worker_failure(worker: &ScheduledWorker, reason: &str) -> Failure {
+        Failure::one(diagnostic(
+            KyckrCode::from_number(Self::CODE),
+            format!(
+                "The worker '{}' cannot change outgoing hosts: {reason}.",
+                worker.relative()
+            ),
+            Some(String::from(Self::WORKER_HINT)),
             None,
         ))
     }
