@@ -1,4 +1,4 @@
-# ADR 0165: A Scheduled Worker Changes the Outgoing Hosts of a Group
+# ADR 0168: A Scheduled Worker Changes the Outgoing Hosts of a Group
 
 - Status: Accepted
 - Date: 2026-12-22
@@ -28,7 +28,7 @@ example after a restart or when another server changed the store.
    refused list, and `null` or an empty body. `null` means "nothing to
    change". An empty list `[]` removes every host.
 5. **A marked worker may try a host first,** as in
-   [ADR 0164](0164-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md).
+   [ADR 0165](0165-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md).
 
 ## Consequences
 
