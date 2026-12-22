@@ -3,7 +3,6 @@
 use crate::support::backend_server::BackendServer;
 use kyckr::ServerKind;
 use std::fs;
-use std::path::Path;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
