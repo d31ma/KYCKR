@@ -21,9 +21,9 @@ repository = "https://github.com/d31ma/KYCKR"
 
 [workspace.dependencies]
 cap-fs-ext = "4.0.2"
-yckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "5881f6f341736707191f4959ffcb24652efafde5" }
-yckr-cli = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "5881f6f341736707191f4959ffcb24652efafde5" }
-yckr-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "5881f6f341736707191f4959ffcb24652efafde5" }
+yckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "59290d2612c385800c3cf8a0c3ac77bc578d4c32" }
+yckr-cli = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "59290d2612c385800c3cf8a0c3ac77bc578d4c32" }
+yckr-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "59290d2612c385800c3cf8a0c3ac77bc578d4c32" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
 kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
