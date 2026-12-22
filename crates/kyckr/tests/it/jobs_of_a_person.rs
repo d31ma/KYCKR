@@ -11,10 +11,10 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 use yckr_source::application::ServerOverrides;
 
-struct PersonalJobs {
-    root: tempfile::TempDir,
+pub(crate) struct PersonalJobs {
+    pub(crate) root: tempfile::TempDir,
     port: u16,
-    _stop: tokio::sync::oneshot::Sender<()>,
+    pub(crate) running: tokio::sync::oneshot::Sender<()>,
 }
 
 impl PersonalJobs {
@@ -29,7 +29,11 @@ impl PersonalJobs {
     const GO_FAILS: &'static str = "import \"errors\"\n\n// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(copied Copy) (Copy, error) {\n\treturn copied, errors.New(\"the disk is full: \" + JobProgress{}.JobId())\n}\n";
     const INPUT: &'static str = "{\"title\":\"Copy 3 items\",\"secret\":\"input-secret\"}";
 
-    async fn serve(worker: (&str, &str), jobs: &Value) -> Self {
+    pub(crate) async fn serve(worker: (&str, &str), jobs: &Value) -> Self {
+        Self::serve_files(&[worker], jobs).await
+    }
+
+    pub(crate) async fn serve_files(more: &[(&str, &str)], jobs: &Value) -> Self {
         let root = tempfile::tempdir().expect("project");
         let application = json!({
             "datasource": { "driver": "sqlite", "url": "sqlite::memory:" },
@@ -47,9 +51,8 @@ impl PersonalJobs {
             ("server/models/Copy.ts", Self::MODEL),
             ("server/models/Copy.go", Self::GO_MODEL),
             ("server/application.json", &application.to_string()),
-            worker,
         ];
-        for (relative, text) in files {
+        for (relative, text) in files.iter().chain(more) {
             Self::write(&root.path().join(relative), text);
         }
         let server = Self::bind(root.path()).await.expect("bind");
@@ -61,7 +64,7 @@ impl PersonalJobs {
         Self {
             root,
             port,
-            _stop: stop,
+            running: stop,
         }
     }
 
@@ -95,7 +98,7 @@ impl PersonalJobs {
         DevServer::bind_backend_for(&project, binding).await
     }
 
-    async fn ask(&self, verb: &str, path: &str, key: &str, body: &str) -> (u16, String) {
+    pub(crate) async fn ask(&self, verb: &str, path: &str, key: &str, body: &str) -> (u16, String) {
         let raw = format!(
             "{verb} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nx-key: {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
             body.len()
@@ -123,12 +126,12 @@ impl PersonalJobs {
         value["id"].as_str().expect("id").to_owned()
     }
 
-    async fn stop(&self, key: &str, id: &str) -> (u16, String) {
+    pub(crate) async fn stop(&self, key: &str, id: &str) -> (u16, String) {
         self.ask("POST", "/copies/stop", key, &format!("\"{id}\""))
             .await
     }
 
-    async fn list(&self, key: &str) -> Vec<Value> {
+    pub(crate) async fn list(&self, key: &str) -> Vec<Value> {
         let (status, body) = self.ask("GET", "/copies", key, "").await;
         assert_eq!(status, 200, "{body}");
         assert!(!body.contains("input-secret"), "{body}");
@@ -142,7 +145,7 @@ impl PersonalJobs {
             .collect()
     }
 
-    async fn ended(&self, key: &str) -> Value {
+    pub(crate) async fn ended(&self, key: &str) -> Value {
         let end = tokio::time::Instant::now() + Self::DEADLINE;
         while tokio::time::Instant::now() < end {
             let job = self.list(key).await.remove(0);
@@ -154,7 +157,7 @@ impl PersonalJobs {
         panic!("the job did not end");
     }
 
-    fn records(&self) -> usize {
+    pub(crate) fn records(&self) -> usize {
         std::fs::read_dir(self.root.path().join("data/jobs/records")).map_or(0, Iterator::count)
     }
 }

@@ -24,6 +24,10 @@ own, independent major versions.
 
 ### Added
 
+- **A Go job sees its stop.** `JobProgress{}.Context()` is cancelled, and
+  `JobProgress{}.Stopped()` is `true`, when the job is stopped or the server
+  shuts down. The job then has 5 seconds (2.5 at a shutdown) to clean up
+  before it is killed, and its state is `stopped` (ADR 0169).
 - **More time for a slow drive.** `handlers.bodyfile.longcalls` gives a named
   route with `@FromBodyFile` its own limit for the handler call, up to one
   day, such as `{"method": "PUT", "path": "/files/{name}", "mostseconds":
