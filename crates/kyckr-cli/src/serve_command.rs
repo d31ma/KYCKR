@@ -75,6 +75,7 @@ impl ServeCommand {
             return access.withdraw();
         }
         Self::announce(server.address());
+        Self::announce_listeners(&server.listener_lines());
         let lines = LifeLines::watch(Arc::clone(life));
         let outcome = server.run_until_with_grace(watch.grace()).await;
         let withdrawn = access.withdraw();
@@ -126,6 +127,12 @@ impl ServeCommand {
             return ServerKind::Production;
         }
         ServerKind::Development
+    }
+
+    fn announce_listeners(lines: &[String]) {
+        lines
+            .iter()
+            .for_each(|line| eprintln!("yckr: kyckr {line}"));
     }
 
     fn announce(address: SocketAddr) {
