@@ -39,10 +39,20 @@ impl JobQueue {
         limits: &JobLimits,
     ) -> Result<Option<JobRecord>, Failure> {
         let folder = self.locked();
-        if Self::waits_for_server(&folder.records()?, job) {
+        let waits = Self::waits_for_server(&folder.records()?, job);
+        Self::add_unless_waiting(&folder, job, limits, waits)
+    }
+
+    fn add_unless_waiting(
+        folder: &JobFolder,
+        job: &str,
+        limits: &JobLimits,
+        waits: bool,
+    ) -> Result<Option<JobRecord>, Failure> {
+        if waits {
             return Ok(None);
         }
-        Self::add_in(&folder, job, limits, Value::Null, JobAbout::by_server()).map(Some)
+        Self::add_in(folder, job, limits, Value::Null, JobAbout::by_server()).map(Some)
     }
 
     fn add_in(
