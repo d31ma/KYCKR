@@ -1,3 +1,4 @@
+use super::whole_number_range::WholeNumberRange;
 use super::{Rejection, RouteRequest};
 use crate::route_types::{ModelTable, TextValue};
 use axum::http::HeaderMap;
@@ -39,15 +40,19 @@ impl RouteArguments {
             ParameterSource::Query => Self::query(
                 parameter,
                 &query.get(&parameter.name).cloned().unwrap_or_default(),
+                request.extension,
             ),
             ParameterSource::Path => {
-                Self::text(parameter, request.parameters.get(&parameter.name).cloned())
+                let text = request.parameters.get(&parameter.name).cloned();
+                Self::text(parameter, text, request.extension)
             }
             ParameterSource::Header => {
-                Self::text(parameter, Self::header(request.headers, &parameter.name))
+                let text = Self::header(request.headers, &parameter.name);
+                Self::text(parameter, text, request.extension)
             }
             ParameterSource::Cookie => {
-                Self::text(parameter, Self::cookie(request.headers, &parameter.name))
+                let text = Self::cookie(request.headers, &parameter.name);
+                Self::text(parameter, text, request.extension)
             }
             ParameterSource::Identity => Self::identity(request.identity, &parameter.shape, models),
         }
@@ -72,11 +77,15 @@ impl RouteArguments {
             .unwrap_or_else(|| Value::Array(Vec::new()))
     }
 
-    fn text(parameter: &RouteParameter, text: Option<String>) -> Result<Value, Rejection> {
+    fn text(
+        parameter: &RouteParameter,
+        text: Option<String>,
+        extension: &str,
+    ) -> Result<Value, Rejection> {
         let place = Self::place(parameter.source);
         text.map_or_else(
             || Self::missing_text(parameter, place),
-            |text| Self::converted_text(parameter, place, &text),
+            |text| Self::converted_text(parameter, place, &text, extension),
         )
     }
 
@@ -92,21 +101,44 @@ impl RouteArguments {
         parameter: &RouteParameter,
         place: &'static str,
         text: &str,
+        extension: &str,
     ) -> Result<Value, Rejection> {
-        TextValue::convert(&parameter.shape, text).ok_or_else(|| {
-            let message = format!(
-                "The {place} value '{}' must be {}.",
-                parameter.name,
-                TextValue::plain_name(&parameter.shape)
-            );
+        let range = Self::range(parameter, &parameter.shape, extension);
+        Self::converted(&parameter.shape, range, text).map_err(|expected| {
+            let message = format!("The {place} value '{}' must be {expected}.", parameter.name);
             Rejection::new(place, &parameter.name, &message)
         })
     }
 
-    fn query(parameter: &RouteParameter, values: &[String]) -> Result<Value, Rejection> {
+    fn range(
+        parameter: &RouteParameter,
+        shape: &Shape,
+        extension: &str,
+    ) -> Option<WholeNumberRange> {
+        matches!(shape.inner(), Shape::Integer)
+            .then(|| WholeNumberRange::of(extension, &parameter.type_text))
+            .flatten()
+    }
+
+    fn converted(
+        shape: &Shape,
+        range: Option<WholeNumberRange>,
+        text: &str,
+    ) -> Result<Value, String> {
+        range.map_or_else(
+            || TextValue::convert(shape, text).ok_or_else(|| TextValue::plain_name(shape)),
+            |range| range.read(text),
+        )
+    }
+
+    fn query(
+        parameter: &RouteParameter,
+        values: &[String],
+        extension: &str,
+    ) -> Result<Value, Rejection> {
         Self::list_item(&parameter.shape).map_or_else(
-            || Self::text(parameter, values.first().cloned()),
-            |item| Self::query_list(parameter, item, values),
+            || Self::text(parameter, values.first().cloned(), extension),
+            |item| Self::query_list(parameter, item, values, extension),
         )
     }
 
@@ -132,10 +164,12 @@ impl RouteArguments {
         parameter: &RouteParameter,
         item: &Shape,
         values: &[String],
+        extension: &str,
     ) -> Result<Value, Rejection> {
+        let range = Self::range(parameter, item, extension);
         values
             .iter()
-            .map(|value| Self::query_item(parameter, item, value))
+            .map(|value| Self::query_item(parameter, item, range, value))
             .collect::<Result<Vec<Value>, Rejection>>()
             .map(Value::Array)
     }
@@ -143,14 +177,11 @@ impl RouteArguments {
     fn query_item(
         parameter: &RouteParameter,
         item: &Shape,
+        range: Option<WholeNumberRange>,
         value: &str,
     ) -> Result<Value, Rejection> {
-        TextValue::convert(item, value).ok_or_else(|| {
-            let message = format!(
-                "Each query value '{}' must be {}.",
-                parameter.name,
-                TextValue::plain_name(item)
-            );
+        Self::converted(item, range, value).map_err(|expected| {
+            let message = format!("Each query value '{}' must be {expected}.", parameter.name);
             Rejection::new("query", &parameter.name, &message)
         })
     }

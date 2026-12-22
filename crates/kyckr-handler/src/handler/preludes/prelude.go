@@ -22,8 +22,9 @@ import (
 )
 
 type yonRequest struct {
-	raw    string
-	fields yonRequestFields
+	raw     string
+	fields  yonRequestFields
+	refusal *yonResponse
 }
 
 type yonRequestFields struct {
@@ -127,10 +128,126 @@ func yonResponseBody(body string) any {
 
 func yonArgument[T any](request *yonRequest, index int) T {
 	var value T
-	if index < len(request.fields.Arguments) {
-		_ = json.Unmarshal(request.fields.Arguments[index], &value)
+	if index >= len(request.fields.Arguments) {
+		return value
+	}
+	raw := request.fields.Arguments[index]
+	if json.Unmarshal(raw, &value) != nil {
+		yonRefuseArgument(request, raw, reflect.TypeFor[T]())
 	}
 	return value
+}
+
+func yonRefuseArgument(request *yonRequest, raw json.RawMessage, kind reflect.Type) {
+	reason := yonMisfit("body", kind, raw)
+	if !yonIsBody(request, raw) {
+		panic(errors.New("A route argument does not fit its Go type " + kind.String() + "."))
+	}
+	body, _ := json.Marshal(map[string]string{"error": "The request body does not fit: " + reason + ".", "part": "body", "field": ""})
+	request.refusal = yonJSON(string(body)).Status(400)
+	panic(errors.New("The request body does not fit."))
+}
+
+func yonIsBody(request *yonRequest, raw json.RawMessage) bool {
+	var argument, body any
+	return json.Unmarshal(raw, &argument) == nil && json.Unmarshal([]byte(request.Body()), &body) == nil && reflect.DeepEqual(argument, body)
+}
+
+func yonRefusable(request *yonRequest) (response *yonResponse) {
+	defer func() {
+		if request.refusal != nil {
+			recover()
+			response = request.refusal
+		}
+	}()
+	return yonDispatch(request)
+}
+
+type yonValuePart struct {
+	path string
+	kind reflect.Type
+	raw  json.RawMessage
+}
+
+func yonMisfit(path string, kind reflect.Type, raw json.RawMessage) string {
+	if json.Unmarshal(raw, reflect.New(kind).Interface()) == nil {
+		return ""
+	}
+	for _, part := range yonValueParts(path, kind, raw) {
+		if misfit := yonMisfit(part.path, part.kind, part.raw); misfit != "" {
+			return misfit
+		}
+	}
+	return "'" + path + "' " + yonFitRule(kind)
+}
+
+func yonValueParts(path string, kind reflect.Type, raw json.RawMessage) []yonValuePart {
+	if yonReadsItself(kind) {
+		return nil
+	}
+	switch kind.Kind() {
+	case reflect.Pointer:
+		return []yonValuePart{{path, kind.Elem(), raw}}
+	case reflect.Slice, reflect.Array:
+		return yonItemParts(path, kind.Elem(), raw)
+	case reflect.Struct:
+		return yonFieldParts(path, kind, raw)
+	}
+	return nil
+}
+
+func yonReadsItself(kind reflect.Type) bool {
+	return reflect.PointerTo(kind).Implements(reflect.TypeFor[json.Unmarshaler]())
+}
+
+func yonItemParts(path string, kind reflect.Type, raw json.RawMessage) []yonValuePart {
+	var items []json.RawMessage
+	_ = json.Unmarshal(raw, &items)
+	parts := []yonValuePart{}
+	for index, item := range items {
+		parts = append(parts, yonValuePart{path + "[" + strconv.Itoa(index) + "]", kind, item})
+	}
+	return parts
+}
+
+func yonFieldParts(path string, kind reflect.Type, raw json.RawMessage) []yonValuePart {
+	var present map[string]json.RawMessage
+	_ = json.Unmarshal(raw, &present)
+	parts := []yonValuePart{}
+	for index := 0; index < kind.NumField(); index++ {
+		parts = append(parts, yonFieldPart(path, kind.Field(index), raw, present)...)
+	}
+	return parts
+}
+
+func yonFieldPart(path string, field reflect.StructField, raw json.RawMessage, present map[string]json.RawMessage) []yonValuePart {
+	tag := field.Tag.Get("json")
+	if field.Anonymous && tag == "" {
+		return []yonValuePart{{path, field.Type, raw}}
+	}
+	name, options, _ := strings.Cut(tag, ",")
+	if name == "" {
+		name = field.Name
+	}
+	value, found := present[name]
+	if !found || tag == "-" || !field.IsExported() || strings.Contains(options, "string") {
+		return nil
+	}
+	return []yonValuePart{{path + "." + name, field.Type, value}}
+}
+
+func yonFitRule(kind reflect.Type) string {
+	if yonReadsItself(kind) {
+		return "does not fit its type"
+	}
+	switch kind.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		most := int64(^uint64(0)>>1) >> (64 - kind.Bits())
+		return "must be a whole number from " + strconv.FormatInt(-most-1, 10) + " to " + strconv.FormatInt(most, 10)
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return "must be a whole number from 0 to " + strconv.FormatUint(^uint64(0)>>(64-kind.Bits()), 10)
+	}
+	return "does not fit its type"
 }
 
 func yonNoRoute() error {
@@ -1271,7 +1388,7 @@ func yonServe(raw string) bool {
 	if json.Unmarshal([]byte(raw), &request.fields) != nil {
 		return false
 	}
-	response := yonDispatch(request)
+	response := yonRefusable(request)
 	if response.stream != nil {
 		return response.stream.answer()
 	}

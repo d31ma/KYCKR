@@ -7,6 +7,7 @@ mod route_arguments;
 mod route_arguments_tests;
 mod route_request;
 mod route_result;
+mod whole_number_range;
 use yckr_serve::route_verbs;
 
 pub(super) use no_value_answer::NoValueAnswer;

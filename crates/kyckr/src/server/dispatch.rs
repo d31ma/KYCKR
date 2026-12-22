@@ -587,6 +587,7 @@ impl Dispatch {
             body,
             identity,
             body_file: parts.extensions.get::<PathBuf>().map(PathBuf::as_path),
+            extension: RouteRequest::extension(&entry.handler),
         };
         let refusal = parts.extensions.get::<Option<RestRefusal>>();
         let checked = FoundRoute::check(refusal.and_then(Option::as_ref));

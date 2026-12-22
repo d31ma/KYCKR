@@ -597,6 +597,17 @@ own, independent major versions.
 
 ### Fixed
 
+- **A number outside its declared type is refused.** `-1` for an unsigned Go
+  field arrived as `0` with status 200. Now the caller gets `400`, and the
+  message names the field and its range, such as `'body.small' must be a whole
+  number from 0 to 18446744073709551615`. This covers Go bodies (also nested
+  models and lists), and path, query, header and cookie values in Go, Rust,
+  C#, F#, Java, Groovy, Kotlin and C++, for signed and unsigned types of every
+  width. A `uint64` value above 9223372036854775807 in a path, query, header or
+  cookie is now accepted. Upgrade note: a Go body value that does not fit its
+  field type in any other way (for example a text that is no `time.Time`) is
+  also a `400` now; before, the field was silently empty.
+
 - A handler that is in a call now ends within about a second when its
   `kyckr serve` is killed, in warm and in process mode, in every language
   (JavaScript, TypeScript, Python, Ruby, Lua, PHP, Go, Java, Groovy, Kotlin,

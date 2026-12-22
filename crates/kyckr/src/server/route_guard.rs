@@ -123,6 +123,7 @@ impl RouteGuard {
             body: &[],
             identity: None,
             body_file: None,
+            extension: RouteRequest::extension(source),
         };
         RouteArguments::build(route, &request, source.models()).map_err(|_| IdentityAnswer::Nobody)
     }
