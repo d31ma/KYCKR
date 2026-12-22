@@ -594,6 +594,50 @@ class MirrorsController {
 }
 ```
 
+### Try a new outgoing host before you save it
+
+A method with `@ChangesOutgoingHosts` can call a host that is not in the
+list yet. In Go, `OutgoingHosts{}.Try` returns an `*http.Client` that
+reaches only the hosts that this request tried:
+
+```go
+// @PostRoute("/hosts")
+// @ChangesOutgoingHosts("buckets")
+func (controller *MirrorsController) PostHosts(
+	// @FromBody
+	hosts []Endpoint,
+) []Endpoint {
+	for _, host := range hosts {
+		controller.check(host)
+	}
+	return hosts
+}
+
+func (controller *MirrorsController) check(host Endpoint) {
+	client, err := OutgoingHosts{}.Try("buckets", host.Host, host.Port)
+	if err != nil {
+		panic(err)
+	}
+	answer, err := client.Head("https://" + host.Host + "/")
+	if err != nil {
+		panic(err)
+	}
+	answer.Body.Close()
+}
+```
+
+- The answer is the whole new list, so keep the hosts that stay in it.
+- Use the returned client. Another client still gets 403 from the guard.
+- `TryLocal` is for a host that needs `"local": true` in the list.
+- The host follows every rule of the group: ports, networks, `local` and
+  `most`. A refused host gives an `OutgoingHostRefusedError` with the reason.
+- The client stops working when the request ends. The host stays reachable
+  only when the answer holds it. After an error the old list stays in force.
+- `kyckr test` has no server, so `Try` always refuses there.
+
+The reasons and the threat model are in
+[ADR 0164](adr/0164-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md).
+
 ## Responses, streams and boundaries
 
 All ten languages may return ordinary JSON-compatible data. The adapter

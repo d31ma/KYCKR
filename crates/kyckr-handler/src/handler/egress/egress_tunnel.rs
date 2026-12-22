@@ -1,4 +1,4 @@
-use super::{EgressHead, EgressPump, EgressRefusalReport, EgressRules, EgressTarget};
+use super::{EgressHead, EgressPass, EgressPump, EgressRefusalReport, EgressRules, EgressTarget};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
@@ -41,66 +41,69 @@ impl EgressTunnel {
         target: Option<(EgressTarget, Vec<u8>)>,
         rules: &EgressRules,
     ) -> std::io::Result<()> {
-        match Self::decision(target, rules) {
-            Ok((target, rest)) => Self::connect(client, &target, &rest, rules).await,
-            Err(answer) => client.write_all(answer.as_bytes()).await,
+        match target {
+            Some((target, rest)) => {
+                Self::relay_allowed(client, &EgressPass::of(&target, rules), &rest).await
+            }
+            None => client.write_all(Self::BAD_REQUEST.as_bytes()).await,
         }
     }
 
-    fn decision(
-        target: Option<(EgressTarget, Vec<u8>)>,
-        rules: &EgressRules,
-    ) -> Result<(EgressTarget, Vec<u8>), String> {
-        let (target, rest) = target.ok_or_else(|| String::from(Self::BAD_REQUEST))?;
-        Self::allowed(target, rest, rules)
-    }
-
-    fn allowed(
-        target: EgressTarget,
-        rest: Vec<u8>,
-        rules: &EgressRules,
-    ) -> Result<(EgressTarget, Vec<u8>), String> {
-        if rules.allows(&target.host, target.port) {
-            return Ok((target, rest));
-        }
-        Err(Self::refusal(&target, rules))
-    }
-
-    async fn connect(
-        client: TcpStream,
-        target: &EgressTarget,
+    async fn relay_allowed(
+        mut client: TcpStream,
+        pass: &EgressPass<'_>,
         rest: &[u8],
-        rules: &EgressRules,
     ) -> std::io::Result<()> {
-        let upstream = Self::open(target, rules).await;
-        Self::bridge(client, upstream, target, rest, rules).await
+        if pass.allows() {
+            return Self::connect(client, pass, rest).await;
+        }
+        client.write_all(Self::refusal(pass).as_bytes()).await
     }
 
-    async fn open(target: &EgressTarget, rules: &EgressRules) -> Result<TcpStream, String> {
-        let addresses = rules
-            .candidates(&target.host, target.port)
+    async fn connect(client: TcpStream, pass: &EgressPass<'_>, rest: &[u8]) -> std::io::Result<()> {
+        let upstream = Self::open(pass).await;
+        Self::bridge(client, upstream, pass, rest).await
+    }
+
+    async fn open(pass: &EgressPass<'_>) -> Result<TcpStream, String> {
+        let addresses = pass
+            .candidates()
             .await
             .map_err(|_| String::from(Self::UNREACHABLE))?;
         let addresses = Some(addresses)
             .filter(|addresses| !addresses.is_empty())
-            .ok_or_else(|| Self::private_refusal(target, rules))?;
+            .ok_or_else(|| Self::private_refusal(pass))?;
         let stream = TcpStream::connect(addresses.as_slice())
             .await
             .map_err(|_| String::from(Self::UNREACHABLE))?;
-        rules.note_connection(&target.host, &stream);
+        pass.rules().note_connection(&pass.target().host, &stream);
         Ok(stream)
     }
 
     async fn bridge(
         mut client: TcpStream,
         upstream: Result<TcpStream, String>,
-        target: &EgressTarget,
+        pass: &EgressPass<'_>,
         rest: &[u8],
-        rules: &EgressRules,
     ) -> std::io::Result<()> {
         match upstream {
-            Ok(mut upstream) => Self::pipe(&mut client, &mut upstream, target, rest, rules).await,
+            Ok(mut upstream) => {
+                Self::exchange_until_removed(&mut client, &mut upstream, pass, rest).await
+            }
             Err(answer) => client.write_all(answer.as_bytes()).await,
+        }
+    }
+
+    async fn exchange_until_removed(
+        client: &mut TcpStream,
+        upstream: &mut TcpStream,
+        pass: &EgressPass<'_>,
+        rest: &[u8],
+    ) -> std::io::Result<()> {
+        tokio::select! {
+            biased;
+            () = pass.removed() => Ok(()),
+            exchanged = Self::pipe(client, upstream, pass.target(), rest) => exchanged,
         }
     }
 
@@ -109,24 +112,10 @@ impl EgressTunnel {
         upstream: &mut TcpStream,
         target: &EgressTarget,
         rest: &[u8],
-        rules: &EgressRules,
     ) -> std::io::Result<()> {
         client.write_all(Self::client_greeting(target)).await?;
         upstream.write_all(Self::upstream_head(target)).await?;
-        Self::exchange_until_removed(client, upstream, target, rest, rules).await
-    }
-
-    async fn exchange_until_removed(
-        client: &mut TcpStream,
-        upstream: &mut TcpStream,
-        target: &EgressTarget,
-        rest: &[u8],
-        rules: &EgressRules,
-    ) -> std::io::Result<()> {
-        tokio::select! {
-            exchanged = Self::exchange(client, upstream, target, rest) => exchanged,
-            () = rules.removed(&target.host, target.port) => Ok(()),
-        }
+        Self::exchange(client, upstream, target, rest).await
     }
 
     async fn exchange(
@@ -156,7 +145,8 @@ impl EgressTunnel {
         &target.head
     }
 
-    fn refusal(target: &EgressTarget, rules: &EgressRules) -> String {
+    fn refusal(pass: &EgressPass<'_>) -> String {
+        let (target, rules) = (pass.target(), pass.rules());
         rules
             .refusals()
             .note(&target.host, target.port, EgressRefusalReport::NOT_LISTED);
@@ -168,7 +158,8 @@ impl EgressTunnel {
         Self::forbidden(&message)
     }
 
-    fn private_refusal(target: &EgressTarget, rules: &EgressRules) -> String {
+    fn private_refusal(pass: &EgressPass<'_>) -> String {
+        let (target, rules) = (pass.target(), pass.rules());
         rules.refusals().note(
             &target.host,
             target.port,

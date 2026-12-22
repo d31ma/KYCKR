@@ -1,5 +1,6 @@
 use super::{
-    EgressAddress, EgressPrivateReport, EgressRefusalReport, EgressResolver, RuntimeHosts,
+    EgressAddress, EgressPrivateReport, EgressRefusalReport, EgressResolver, EgressTarget,
+    HostTrialList, RuntimeHostEntry, RuntimeHosts,
 };
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -40,6 +41,22 @@ impl EgressRules {
         port: u16,
     ) -> std::io::Result<Vec<SocketAddr>> {
         self.listed_or_runtime_candidates(host, port).await
+    }
+
+    pub(super) fn trial(
+        &self,
+        target: &EgressTarget,
+    ) -> Option<(Arc<HostTrialList>, RuntimeHostEntry)> {
+        let list = self.runtime.trial(target.trial_key.as_ref()?)?;
+        let entry = list.entry(&target.host, target.port)?;
+        Some((list, entry))
+    }
+
+    pub(super) async fn trial_candidates(
+        &self,
+        entry: &RuntimeHostEntry,
+    ) -> std::io::Result<Vec<SocketAddr>> {
+        self.runtime.entry_candidates(entry, &self.resolver).await
     }
 
     pub(super) async fn removed(&self, host: &str, port: u16) {

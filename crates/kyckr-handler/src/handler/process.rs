@@ -83,10 +83,13 @@ pub(in crate::handler) use stop_exit::StopExit;
 pub(in crate::handler) use stop_kind::StopKind;
 pub use streamed_bodies::StreamedBodies;
 
+use super::HostTrial;
 use super::frame::{FrameLimits, FramePrefix, HandlerFrame};
 use super::gateway::{GatewayCallSetup, GatewayCalls, GatewayTable};
 use super::readiness::{RuntimeProbe, RuntimeProbeResult, RuntimeRequirement, RuntimeRequirements};
-use super::resources::{InvocationStorage, NamedLocks, PipedResources, ResourceAccess};
+use super::resources::{
+    InvocationShares, InvocationStorage, NamedLocks, PipedResources, ResourceAccess,
+};
 use super::topic_bus::{TopicBus, TopicOutbox};
 use super::{FirecrackerIsolation, HandlerLanguage, HandlerSource};
 use crate::Failure;
@@ -161,6 +164,7 @@ pub struct HandlerSupervisor {
     node_proxy_gate: crate::handler::NodeProxyGate,
     warm: Arc<WarmPool>,
     locks: Arc<NamedLocks>,
+    changes_hosts_of: Option<String>,
     each_store_call_timed: bool,
     runs_job: bool,
     job_progress: Option<std::path::PathBuf>,
@@ -192,6 +196,7 @@ impl HandlerSupervisor {
             node_proxy_gate: crate::handler::NodeProxyGate::default(),
             warm,
             locks: NamedLocks::new(),
+            changes_hosts_of: None,
             each_store_call_timed: false,
             runs_job: false,
             job_progress: None,
@@ -202,6 +207,14 @@ impl HandlerSupervisor {
     pub fn timing_each_store_call(mut self) -> Self {
         self.each_store_call_timed = true;
         self
+    }
+
+    #[must_use]
+    pub fn trying_outgoing_hosts(&self, group: &str) -> Self {
+        Self {
+            changes_hosts_of: Some(group.to_owned()),
+            ..self.clone()
+        }
     }
 
     pub async fn guard_outgoing_requests(
@@ -478,15 +491,25 @@ impl HandlerSupervisor {
             .topics
             .get()
             .and_then(|bus| TopicOutbox::for_invocation(bus, source, request));
-        let locks = self.named_locks_for(source);
-        if storage.is_none() && gateways.is_none() && topics.is_none() && locks.is_none() {
+        let shares = InvocationShares {
+            locks: self.named_locks_for(source),
+            trial: self.host_trial(request),
+        };
+        if storage.is_none() && gateways.is_none() && topics.is_none() && shares.is_empty() {
             return Ok(None);
         }
         let door = self.egress.get().map(|setup| setup.door().as_ref());
         let access =
-            ResourceAccess::bind(storage, gateways, topics, locks, stop, deadline, door).await?;
+            ResourceAccess::bind(storage, gateways, topics, shares, stop, deadline, door).await?;
         access.time_store_calls_one_by_one_when(self.each_store_call_timed);
         Ok(Some(access))
+    }
+
+    fn host_trial(&self, request: &HandlerRequest) -> Option<HostTrial> {
+        let group = self.changes_hosts_of.as_deref()?;
+        let runtime = self.runtime_hosts.get()?;
+        let guard = self.egress.get()?.guard_address();
+        HostTrial::begin(runtime, group, guard, &request.request_id)
     }
 
     fn named_locks_for(&self, source: &HandlerSource) -> Option<Arc<NamedLocks>> {
