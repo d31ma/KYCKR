@@ -55,6 +55,10 @@ could learn its own id only from the name of an internal file.
     type that the prelude already has. Prelude type names are global in a
     handler, so a new type such as `JobInfo` could clash with a model of
     the application. Outside a job the method returns an empty text.
+11. **`@ClearsJobs("<job>")` clears finished jobs.** It removes the records
+    of the finished jobs that the caller may see: their own on a
+    `@SignedIn` route, all for an admin or on a role route. Waiting and
+    running jobs stay. The answer is `{job, cleared}`.
 
 ## Consequences
 
@@ -66,6 +70,4 @@ could learn its own id only from the name of an internal file.
   their older jobs. An identity class must return the same `id` each time.
 - KYCKR does not check that the admin role is a declared role. A wrong
   name gives nobody the right.
-- A route that clears a person's finished jobs needs a new marker in the
-  shared parser and is later work. `handlers.jobs.keep` still limits the
-  list.
+- `handlers.jobs.keep` still limits the list.

@@ -69,6 +69,10 @@ impl JobFolder {
         Ok(limits.has_room_for_waiting(Self::waiting_count(&records, job)))
     }
 
+    pub fn remove(&self, record: &JobRecord) -> Result<(), Failure> {
+        RecordFile::remove(&self.records, &record.id)
+    }
+
     pub fn remove_old(&self, keep: u64) -> Result<usize, Failure> {
         let finished = Self::finished_oldest_first(self.records()?);
         let extra = finished.len().saturating_sub(Self::as_count(keep));

@@ -23,7 +23,8 @@ impl JobAnswer {
     ) -> Response<Body> {
         let caller = JobCaller::new(mapping, identity);
         let answer = Self::answer_start(runner, mapping, caller, answer).await;
-        Self::answer_stop(runner, mapping, caller, answer).await
+        let answer = Self::answer_stop(runner, mapping, caller, answer).await;
+        Self::answer_clear(runner, mapping, caller, answer)
     }
 
     async fn answer_start(
@@ -56,6 +57,32 @@ impl JobAnswer {
             Some(job) => Self::stop_job(runner, job, caller, answer).await,
             None => answer,
         }
+    }
+
+    fn answer_clear(
+        runner: Option<&JobRunner>,
+        mapping: &Route,
+        caller: JobCaller<'_>,
+        answer: Response<Body>,
+    ) -> Response<Body> {
+        let job = mapping
+            .clears_jobs
+            .as_deref()
+            .filter(|_| answer.status().is_success());
+        match job {
+            Some(job) => Self::clear_jobs(runner, job, caller),
+            None => answer,
+        }
+    }
+
+    fn clear_jobs(runner: Option<&JobRunner>, job: &str, caller: JobCaller<'_>) -> Response<Body> {
+        let cleared = runner
+            .ok_or_else(|| JobFailure::off(job))
+            .and_then(|runner| runner.clear(job, caller));
+        cleared.map_or_else(
+            |failure| Self::refused(&failure),
+            |cleared| Self::json(&json!({ "job": job, "cleared": cleared }), StatusCode::OK),
+        )
     }
 
     async fn start_job(
@@ -118,6 +145,10 @@ impl JobAnswer {
 
     fn record(record: &JobRecord, status: StatusCode) -> Response<Body> {
         let body = json!({ "id": record.id, "job": record.job, "state": record.state.text() });
+        Self::json(&body, status)
+    }
+
+    fn json(body: &Value, status: StatusCode) -> Response<Body> {
         let mut response = Response::new(Body::from(body.to_string()));
         *response.status_mut() = status;
         response

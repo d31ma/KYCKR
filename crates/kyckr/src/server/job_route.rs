@@ -20,6 +20,7 @@ impl JobRoute {
     const CODE: u16 = 2230;
     const STARTS_JOB: &'static str = "@StartsJob";
     const STOPS_JOB: &'static str = "@StopsJob";
+    const CLEARS_JOBS: &'static str = "@ClearsJobs";
     const FROM_JOBS: &'static str = "@FromJobs";
     const NO_ROLE: &'static str =
         "needs @SignedIn, or @Allow with a role, so that each job has a known caller";
@@ -58,8 +59,14 @@ impl JobRoute {
             .as_deref()
             .map(|job| (Self::STARTS_JOB, job));
         let stops = || route.stops_job.as_deref().map(|job| (Self::STOPS_JOB, job));
+        let clears = || {
+            route
+                .clears_jobs
+                .as_deref()
+                .map(|job| (Self::CLEARS_JOBS, job))
+        };
         let lists = || JobListing::listed_job(route).map(|job| (Self::FROM_JOBS, job));
-        starts.or_else(stops).or_else(lists)
+        starts.or_else(stops).or_else(clears).or_else(lists)
     }
 
     fn check_marked(

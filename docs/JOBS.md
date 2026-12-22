@@ -37,6 +37,7 @@ caller sees.
 | --- | --- | --- |
 | `@StartsJob("mirror")` | a method; its return value is the job input | 202 `{id, job, state}` |
 | `@StopsJob("mirror")` | a method; it returns the job id as text | 200 `{id, job, state}`; an unknown id, or an id the caller may not see, gives 404 |
+| `@ClearsJobs("mirror")` | a method; its return value is not used | 200 `{job, cleared}`: how many finished jobs left the list |
 | `@FromJobs("mirror")` | one parameter | the list of that job: `[{id, state, started, ended, title, error, progress}]` |
 
 ```ts
@@ -60,7 +61,7 @@ exception is the title field that the application names.
 A job belongs to the person who started it: the `id` of their identity, or
 the `user` when there is no `id`.
 
-| Route | The list shows | A stop works on |
+| Route | The list shows | A stop or a clear works on |
 | --- | --- | --- |
 | `@SignedIn` | the caller's own jobs | the caller's own jobs |
 | `@SignedIn`, caller has the admin role | all jobs | all jobs |
@@ -83,6 +84,7 @@ export class CopiesController {
 }
 ```
 
+- A clear removes only finished jobs. Waiting and running jobs stay.
 - `Run` is a model of the application with the fields it wants from the
   list, or leave the parameter untyped in JavaScript.
 - A stop of another person's job answers exactly like an id that does not

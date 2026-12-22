@@ -75,6 +75,7 @@ own, independent major versions.
   does. `handlers.jobs.titlefield` names the input field shown as the title,
   and a failed job shows its error text. A Go job reads its id with
   `JobProgress{}.JobId()`, and an error it returns is the failure text.
+  `@ClearsJobs("<job>")` removes the caller's finished jobs from the list.
 - **`@FromJobs("<job>")`** gives a role-holder route the job's list
   (`{id, state, started, ended}`; never the input). New operator commands
   `yckr --k jobs list [--json]` and `yckr --k jobs stop <id>` use the backend

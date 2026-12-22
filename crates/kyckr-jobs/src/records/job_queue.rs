@@ -94,6 +94,15 @@ impl JobQueue {
             .ok_or_else(|| JobFailure::unknown(id))
     }
 
+    pub fn clear_finished(&self, job: &str, viewer: &JobViewer) -> Result<usize, Failure> {
+        let folder = self.locked();
+        let finished = Self::finished_for(folder.records()?, job, viewer);
+        finished
+            .iter()
+            .try_for_each(|record| folder.remove(record))?;
+        Ok(finished.len())
+    }
+
     #[must_use]
     pub fn progress_path(&self, id: &str) -> PathBuf {
         self.locked().progress_path(id)
@@ -189,6 +198,15 @@ impl JobQueue {
             .collect();
         listed.sort_by_key(|record| (record.created, record.id.clone()));
         listed
+    }
+
+    fn finished_for(records: Vec<JobRecord>, job: &str, viewer: &JobViewer) -> Vec<JobRecord> {
+        records
+            .into_iter()
+            .filter(|record| record.job == job)
+            .filter(|record| record.state.is_finished())
+            .filter(|record| viewer.sees(record))
+            .collect()
     }
 
     fn in_state(records: Vec<JobRecord>, state: JobState) -> Vec<JobRecord> {
@@ -507,5 +525,39 @@ mod tests {
         assert_eq!(listed[0].state, JobState::Failed);
         assert_eq!(listed[0].title.as_deref(), Some("Copy 3 items"));
         assert_eq!(listed[0].error.as_deref().map(str::len), Some(500));
+    }
+
+    #[test]
+    fn clearing_removes_only_the_finished_jobs_of_the_caller() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let finished = owned(&jobs, "ada");
+        let waiting = owned(&jobs, "ada");
+        let theirs = owned(&jobs, "bob");
+        jobs.stop(&finished.id).expect("stop");
+        jobs.stop(&theirs.id).expect("stop");
+        let cleared = jobs.clear_finished("mirror", &only("ada")).expect("clear");
+        assert_eq!(cleared, 1);
+        let left = jobs.list("mirror").expect("list");
+        let mut left: Vec<&str> = left.iter().map(|record| record.id.as_str()).collect();
+        let mut expected = vec![waiting.id.as_str(), theirs.id.as_str()];
+        left.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(left, expected);
+    }
+
+    #[test]
+    fn clearing_for_everyone_keeps_the_jobs_of_another_name() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let other = jobs
+            .add("other", &limits(1, 5, false), json!(null))
+            .expect("add");
+        let mine = owned(&jobs, "ada");
+        jobs.stop(&other.id).expect("stop");
+        jobs.stop(&mine.id).expect("stop");
+        let cleared = jobs.clear_finished("mirror", &JobViewer::everyone());
+        assert_eq!(cleared.expect("clear"), 1);
+        assert_eq!(jobs.list("other").expect("list").len(), 1);
     }
 }
