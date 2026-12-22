@@ -23,7 +23,8 @@ impl JobProject {
     const RECORDS: &'static str = "data/jobs/records";
     const INPUT: &'static str = "{\"name\":\"a\"}";
     const GO_MIRROR: &'static str = "type Mirror struct {\n\tName string `json:\"name\"`\n}\n";
-    const GO_MIRROR_WITH_SIZE: &'static str = "type Mirror struct {\n\tName string `json:\"name\"`\n\tSize int64  `json:\"size\"`\n}\n";
+    const GO_MIRROR_WITH_SIZE: &'static str =
+        "type Mirror struct {\n\tName string `json:\"name\"`\n\tSize int64  `json:\"size\"`\n}\n";
     const GO_QUICK: &'static str = "// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\treturn mirror, nil\n}\n";
     const GO_SLOW: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":120,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) Mirror {\n\ttime.Sleep(60 * time.Second)\n\treturn mirror\n}\n";
     const GO_SHORT_DEADLINE: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":1,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) Mirror {\n\ttime.Sleep(60 * time.Second)\n\treturn mirror\n}\n";
