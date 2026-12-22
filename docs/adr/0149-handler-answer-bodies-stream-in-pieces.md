@@ -1,6 +1,6 @@
 # ADR 0149: Handler Answer Bodies Stream in Pieces
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-21
 - Amends: [ADR 0003](0003-supervised-handler-process-protocol.md) (the "future
   streaming extension" for large bodies)
@@ -31,9 +31,7 @@ annotation.
 Frames, each one a normal length-prefixed v2 frame with the request id:
 
 1. `{"kind":"head","status":200,"headers":{...}}`: the status and headers.
-   No body field. A `content-length` header is allowed when the handler knows
-   the size; otherwise the server uses chunked transfer (HTTP/1.1) or plain
-   DATA frames (HTTP/2).
+   No body field. The server sends the body with chunked transfer.
 2. `{"kind":"piece","body":{"encoding":"base64","data":"..."}}`: up to
    256 KiB of raw bytes each. Base64 is per piece, never of the whole body.
 3. `{"kind":"end"}`: the body is complete.
@@ -49,18 +47,19 @@ Rules:
   reading the handler's stdout, so the pipe fills and the handler's write
   blocks. Memory in both processes stays bounded whatever the client speed.
 - **Failure after the head.** The status line is already sent, so the server
-  ends the connection without the closing chunk (HTTP/1.1) or with
-  `RST_STREAM` `INTERNAL_ERROR` (HTTP/2). A client then sees a failed
-  download, never a short success. A wrong `content-length` count is treated
-  the same way.
-- **Client goes away.** The server stops reading, cancels the invocation like
-  `@StreamRoute` does, and the handler process is ended (cold) or retired
-  (warm, because its stdout may hold half a piece).
+  ends the connection without the closing chunk. A client then sees a failed
+  download, never a short success.
+- **Client goes away.** The server drops the piece queue, stops reading and
+  retires the warm process (its stdout may hold half a piece).
 - **Deadline.** The route deadline applies to the time until the head frame.
-  After the head, a body has an idle limit: no piece for the route deadline
-  ends the answer as a failure. A slow client does not count as idle.
+  After the head, the handler must send a piece at least once every 60
+  seconds, or the answer fails. A slow client does not count as idle.
 - **HEAD.** The handler runs as for GET; the server sends the head and drops
-  the pieces, then cancels the invocation.
+  the pieces, then retires the process.
+- **After the body.** The warm process is retired after every streamed body,
+  also a complete one, and the next request starts a fresh one. The handler
+  place (concurrency permit) is given back when the head arrives, not at the
+  end of the body. Store and resource calls are not answered after the head.
 - **Ranges.** A handler that sets `accept-ranges: bytes` and a
   `content-length` gets the request's `range` header as usual and may answer
   206 with `content-range` itself. A reader-backed file answer with a known
@@ -68,9 +67,14 @@ Rules:
   prelude reads the range header, seeks, and streams only that range.
 
 Go first: a method that returns `*http.Response` whose `Body` is an
-`io.Reader` with `ContentLength` -1 or above the inline limit streams it with
-these frames. Small answers keep the single `response` frame, so nothing
-changes for them.
+`io.Reader` with `ContentLength` -1 or above 8 MiB streams it with these
+frames, in the default `warm` isolation mode. Small answers keep the single
+`response` frame, so nothing changes for them. `process` isolation mode and
+the other languages keep the single frame for now.
+
+The server keeps the piece queue of a head in a table by request id until the
+route's answer writer claims it. A queue that no one claims in 30 seconds is
+dropped, and the process is retired.
 
 ## Consequences
 
