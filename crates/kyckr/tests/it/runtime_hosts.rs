@@ -2,6 +2,8 @@
 
 use crate::outgoing_loopback::LoopbackProbe;
 use crate::support::backend_server::BackendServer;
+use crate::support::program_probe::ProgramProbe;
+use crate::support::toolchain::Toolchain;
 use kyckr::{BackendBinding, BackendLife, DevServer, ServerHost, ServerKind};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
@@ -41,6 +43,40 @@ impl RuntimeProject {
             "@RequestRoute('/probe')\n@Public\nexport class ProbeController {\n  @GetRoute\n  async get(@FromQuery('target') target) {\n    try {\n      const answer = await fetch(target, { signal: AbortSignal.timeout(3000) })\n      return `${answer.status} ${await answer.text()}`\n    } catch (error) {\n      return `failed ${this.#causes(error)}`\n    }\n  }\n\n  #causes(error) {\n    const parts = []\n    for (let reason = error; reason; reason = reason.cause) {\n      parts.push(String(reason))\n    }\n    return parts.join(' <- ')\n  }\n}\n",
         ),
     ];
+
+    const JAVASCRIPT_CONTROLLER: &'static str = "server/controllers/HostsController.js";
+    const GO_FILES: [(&'static str, &'static str); 5] = [
+        (
+            "server/models/Endpoint.go",
+            "type Endpoint struct {\n\tHost string `json:\"host\"`\n\tPort int `json:\"port\"`\n}\n",
+        ),
+        (
+            "server/models/Problem.go",
+            "type Problem struct {\n\tCode string `json:\"code\"`\n}\n",
+        ),
+        (
+            "server/errors/HostsLocked.go",
+            "type HostsLocked struct{}\n\nfunc (failure *HostsLocked) Error() string { return \"locked\" }\n",
+        ),
+        (
+            "server/controllers/HostsErrorHandler.go",
+            "// @ErrorHandler\ntype HostsErrorHandler struct{}\n\n// @HandlesError\n// @ResponseStatus(409)\nfunc (handler *HostsErrorHandler) Locked(failure *HostsLocked) Problem {\n\treturn Problem{Code: \"hosts-locked\"}\n}\n",
+        ),
+        (
+            "server/controllers/HostsController.go",
+            "// @RequestRoute(\"/hosts\")\n// @Allow(Admin)\ntype HostsController struct{}\n\n// @PostRoute\n// @ChangesOutgoingHosts(\"buckets\")\nfunc (controller *HostsController) PostHosts(\n\t// @FromBody\n\thosts []Endpoint,\n) ([]Endpoint, error) {\n\treturn hosts, controller.failure(hosts)\n}\n\nfunc (controller *HostsController) failure(hosts []Endpoint) error {\n\tif hosts[0].Host == \"10.255.255.2\" {\n\t\treturn &HostsLocked{}\n\t}\n\treturn nil\n}\n",
+        ),
+    ];
+    const LOCKED_TARGET: &'static str = "10.255.255.2";
+
+    fn create_go(service: u16) -> tempfile::TempDir {
+        let root = Self::create(service);
+        std::fs::remove_file(root.path().join(Self::JAVASCRIPT_CONTROLLER)).expect("removed");
+        for (relative, source) in Self::GO_FILES {
+            Self::write(&root.path().join(relative), source);
+        }
+        root
+    }
 
     fn create(service: u16) -> tempfile::TempDir {
         Self::create_with(service, false)
@@ -366,5 +402,27 @@ async fn a_redirect_from_a_marked_entry_to_another_loopback_address_is_refused()
     RuntimeProject::assert_refused_by_guard(
         &RuntimeProject::probe_target(port, "127.0.0.1", service).await,
     );
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn a_go_route_that_returns_a_list_and_an_error_changes_the_hosts_only_without_an_error() {
+    let go_is_available = Toolchain::checked("go", ProgramProbe::answers("go", "version"));
+    if !go_is_available || !LoopbackProbe::available(RuntimeProject::NODE) {
+        return;
+    }
+    let root = RuntimeProject::create_go(RuntimeProject::TARGET_PORT);
+    let (port, stop) = RuntimeProject::run(root.path()).await;
+    let changed =
+        RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &RuntimeProject::good()).await;
+    assert!(changed.starts_with("HTTP/1.1 200"), "{changed}");
+    let saved = RuntimeProject::saved(root.path()).expect("saved list");
+    assert!(saved.contains(RuntimeProject::TARGET), "{saved}");
+    let locked = RuntimeProject::list(RuntimeProject::LOCKED_TARGET, RuntimeProject::TARGET_PORT);
+    let refused = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &locked).await;
+    assert!(refused.starts_with("HTTP/1.1 409"), "{refused}");
+    assert!(refused.contains("hosts-locked"), "{refused}");
+    assert_eq!(RuntimeProject::saved(root.path()), Some(saved));
+    RuntimeProject::assert_let_through(&RuntimeProject::probe(port).await);
     let _stopped = stop.send(());
 }
