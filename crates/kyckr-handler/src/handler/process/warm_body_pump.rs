@@ -1,4 +1,6 @@
-use super::{ProcessFailure, StreamedBodies, WarmAnswer, WarmOutput, WarmProcess, body_frame::BodyFrame};
+use super::{
+    ProcessFailure, StreamedBodies, WarmAnswer, WarmOutput, WarmProcess, body_frame::BodyFrame,
+};
 use crate::Failure;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
@@ -17,7 +19,10 @@ impl WarmBodyPump {
     const IDLE_LIMIT: Duration = Duration::from_secs(60);
     const FAILED: &'static str = "The handler body failed.";
 
-    pub(super) fn start(head: HandlerResponse, process: WarmProcess) -> WarmAnswer<HandlerResponse> {
+    pub(super) fn start(
+        head: HandlerResponse,
+        process: WarmProcess,
+    ) -> WarmAnswer<HandlerResponse> {
         let (sender, receiver) = mpsc::channel(StreamedBodies::QUEUE);
         let (claimed_sender, claimed) = oneshot::channel();
         StreamedBodies::park(head.request_id.clone(), receiver, claimed_sender);

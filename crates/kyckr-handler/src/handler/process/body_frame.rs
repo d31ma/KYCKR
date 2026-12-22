@@ -40,7 +40,7 @@ impl BodyFrame {
     }
 
     fn without_error(fields: BodyFrameFields) -> Result<BodyFrameFields, Failure> {
-        if fields.error.is_some_and(|error| !error.is_null()) {
+        if fields.error.as_ref().is_some_and(|error| !error.is_null()) {
             return Err(ProcessFailure::stream(
                 "The handler ended its body with an error.",
             ));
