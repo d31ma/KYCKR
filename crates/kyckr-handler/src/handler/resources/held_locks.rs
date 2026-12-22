@@ -14,7 +14,7 @@ pub(super) struct HeldLocks {
 impl HeldLocks {
     const MAX_NAME_BYTES: usize = 128;
     const MAX_HELD: usize = 16;
-    const NO_WAIT_LIMIT: Duration = Duration::from_secs(3600);
+    const NO_WAIT_LIMIT: Duration = Duration::from_hours(1);
     const HOLD: &str = "hold";
     const RELEASE: &str = "release";
 
@@ -41,11 +41,10 @@ impl HeldLocks {
     }
 
     async fn hold(&self, name: &str, wait: Duration) -> Option<bool> {
-        if self.holds(name)? {
-            return Some(true);
-        }
+        let holds = self.holds(name)?;
+        let wait = wait * u32::from(!holds);
         let guard = self.guard_within(name, wait).await?;
-        Some(self.keep(name, guard))
+        Some(self.keep(name, guard) | holds)
     }
 
     async fn guard_within(
@@ -62,7 +61,7 @@ impl HeldLocks {
         let held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
         let room = held.len() < Self::MAX_HELD;
         let holds = held.contains_key(name);
-        (holds || room).then_some(holds)
+        [holds, room].contains(&true).then_some(holds)
     }
 
     fn keep(&self, name: &str, guard: Option<OwnedMutexGuard<()>>) -> bool {
@@ -101,13 +100,17 @@ impl Drop for HeldLocks {
     fn drop(&mut self) {
         let last = Arc::strong_count(&self.held) == 1;
         let names = Self::names_when(last, &self.held);
-        for name in names {
-            self.release(&name);
-        }
+        self.release_all(names);
     }
 }
 
 impl HeldLocks {
+    fn release_all(&self, names: Vec<String>) {
+        for name in names {
+            self.release(&name);
+        }
+    }
+
     fn names_when(last: bool, held: &Mutex<HashMap<String, OwnedMutexGuard<()>>>) -> Vec<String> {
         if !last {
             return Vec::new();
