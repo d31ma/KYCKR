@@ -614,6 +614,7 @@ fn a_mountlater_root_that_is_a_link_is_refused() {
         folder: link,
         inline: false,
         mount_later: true,
+        active_types: false,
     };
     let refusal = FileAnswer::prepare(&later, "data.bin", &FileRequest::default())
         .err()
