@@ -26,7 +26,7 @@ impl FileProject {
         ),
         (
             "server/controllers/MediaController.js",
-            "@RequestRoute(\"/media\")\n@Allow(Reader)\nexport class MediaController {\n  /** @returns {string} */\n  @GetRoute(\"/{name}\")\n  @FileAnswer(\"media\")\n  getFile(@FromPath name) {\n    return this.#pick(name)\n  }\n\n  #pick(name) {\n    if (name === 'none') {\n      return ''\n    }\n    return name\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/own/{name}\")\n  @FileAnswer(\"media\")\n  getOwn(@FromPath name) {\n    return new Response(name, { status: 200, headers: { 'x-own': 'kept', 'cache-control': 'max-age=60' } })\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/typed/{kind}/{name}\")\n  @FileAnswer(\"media\")\n  getTyped(@FromPath kind, @FromPath name) {\n    return new Response(name, { status: 200, headers: { 'content-type': kind.replace('-', '/') } })\n  }\n}\n",
+            "@RequestRoute(\"/media\")\n@Allow(Reader)\nexport class MediaController {\n  /** @returns {string} */\n  @GetRoute(\"/{name}\")\n  @FileAnswer(\"media\")\n  getFile(@FromPath name) {\n    return this.#pick(name)\n  }\n\n  #pick(name) {\n    if (name === 'none') {\n      return ''\n    }\n    return name\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/own/{name}\")\n  @FileAnswer(\"media\")\n  getOwn(@FromPath name) {\n    return new Response(name, { status: 200, headers: { 'x-own': 'kept', 'cache-control': 'max-age=60' } })\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/typed/{kind}/{name}\")\n  @FileAnswer(\"media\")\n  getTyped(@FromPath kind, @FromPath name) {\n    return new Response(name, { headers: { 'content-type': kind.replace('-', '/') } })\n  }\n}\n",
         ),
         (
             "server/controllers/PlainController.js",
