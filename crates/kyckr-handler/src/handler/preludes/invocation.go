@@ -1,6 +1,7 @@
 package yoninvocation
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"math"
@@ -17,6 +18,7 @@ type invocation struct {
 	environment []string
 	resources   requestResources
 	warm        bool
+	stop        context.Context
 }
 
 type requestResources struct {
@@ -35,7 +37,7 @@ func begin() invocation {
 	started := time.Now()
 	environment := relayEnvironment()
 	if os.Getenv("KYCKR_HANDLER_WARM") == "1" {
-		return invocation{requestID: "unknown", environment: environment, warm: true}
+		return invocation{requestID: "unknown", environment: environment, warm: true, stop: context.Background()}
 	}
 	resources := requestResources{Endpoint: os.Getenv("KYCKR_RESOURCE_ENDPOINT"), Token: os.Getenv("KYCKR_RESOURCE_TOKEN")}
 	return opened(started, readRequest(), resources, environment)
@@ -47,18 +49,58 @@ func opened(started time.Time, request []byte, resources requestResources, envir
 	seconds := deadlineMilliseconds(fields) / 1000
 	seconds = math.Min(math.Max(seconds, 0), longestDeadlineSeconds)
 	budget := time.Duration(seconds * float64(time.Second))
+	id := requestID(fields)
 	return invocation{
 		request:     string(request),
 		deadline:    started.Add(budget),
 		budget:      budget,
-		requestID:   requestID(fields),
+		requestID:   id,
 		environment: environment,
 		resources:   resources,
+		stop:        stopOf(id),
 	}
 }
 
+func watchesStop() bool {
+	return os.Getenv("KYCKR_JOB_STOP_FRAMES") == "1"
+}
+
+func stopOf(requestID string) context.Context {
+	if !watchesStop() {
+		return context.Background()
+	}
+	stop, cancel := context.WithCancel(context.Background())
+	go awaitStop(keptInput(), requestID, cancel)
+	return stop
+}
+
+func keptInput() *os.File {
+	input := os.Stdin
+	empty, failure := os.Open(os.DevNull)
+	if failure == nil {
+		os.Stdin = empty
+	}
+	return input
+}
+
+func awaitStop(input io.Reader, requestID string, stop context.CancelFunc) {
+	defer stop()
+	for {
+		frame, failure := readFrame(input)
+		if failure != nil || isStop(frame, requestID) {
+			return
+		}
+	}
+}
+
+func isStop(frame []byte, id string) bool {
+	var fields map[string]any
+	json.Unmarshal(frame, &fields)
+	return fields["kind"] == "cancel" && requestID(fields) == id
+}
+
 func readRequest() []byte {
-	if os.Getenv("KYCKR_SOCKET_FRAMES") != "1" {
+	if os.Getenv("KYCKR_SOCKET_FRAMES") != "1" && !watchesStop() {
 		request, _ := io.ReadAll(os.Stdin)
 		return request
 	}
@@ -67,13 +109,13 @@ func readRequest() []byte {
 }
 
 func ReadFrame() ([]byte, bool) {
-	payload, failure := readFrame()
+	payload, failure := readFrame(os.Stdin)
 	return payload, failure == nil
 }
 
-func readFrame() ([]byte, error) {
+func readFrame(input io.Reader) ([]byte, error) {
 	prefix := make([]byte, 4)
-	if _, failure := io.ReadFull(os.Stdin, prefix); failure != nil {
+	if _, failure := io.ReadFull(input, prefix); failure != nil {
 		return nil, failure
 	}
 	length := int(prefix[0])<<24 | int(prefix[1])<<16 | int(prefix[2])<<8 | int(prefix[3])
@@ -81,7 +123,7 @@ func readFrame() ([]byte, error) {
 		os.Exit(protocolErrorExitCode)
 	}
 	payload := make([]byte, length)
-	if _, failure := io.ReadFull(os.Stdin, payload); failure != nil {
+	if _, failure := io.ReadFull(input, payload); failure != nil {
 		return nil, io.ErrUnexpectedEOF
 	}
 	return payload, nil
@@ -92,7 +134,7 @@ func Warm() bool {
 }
 
 func Next() bool {
-	frame, failure := readFrame()
+	frame, failure := readFrame(os.Stdin)
 	if failure == io.EOF {
 		return false
 	}
@@ -129,6 +171,10 @@ func withoutResources(frame []byte) ([]byte, requestResources) {
 		os.Exit(protocolErrorExitCode)
 	}
 	return request, resources
+}
+
+func Stop() context.Context {
+	return current.stop
 }
 
 func Renew() {

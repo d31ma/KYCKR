@@ -429,6 +429,14 @@ func (JobProgress) JobId() string {
 	return yoninvocation.RequestID()
 }
 
+func (JobProgress) Context() yoncontext.Context {
+	return yoninvocation.Stop()
+}
+
+func (JobProgress) Stopped() bool {
+	return yoninvocation.Stop().Err() != nil
+}
+
 func yonProgressIsFresh(path string) bool {
 	written, failure := os.Stat(path)
 	return failure == nil && time.Since(written.ModTime()) < 250*time.Millisecond

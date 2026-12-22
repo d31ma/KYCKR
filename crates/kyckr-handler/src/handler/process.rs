@@ -25,6 +25,7 @@ mod job_outcome;
 mod job_process;
 #[cfg(test)]
 mod job_process_tests;
+mod job_stop_frames;
 mod planned_command;
 mod process_failure;
 mod process_outcome;
@@ -106,6 +107,7 @@ use call_place::CallPlace;
 use command_group::AsyncGroupChild;
 use event_reader::EventReader;
 use futures_util::future::OptionFuture;
+use job_stop_frames::JobStopFrames;
 use planned_command::PlannedCommand;
 use process_failure::ProcessFailure;
 use process_outcome::ProcessOutcome;
@@ -1067,7 +1069,8 @@ impl HandlerSupervisor {
         cancellation: &HandlerCancellation,
     ) -> Result<HandlerResponse, Failure> {
         let shares_resources = Self::pipes_resources(source, direct_protocol);
-        let frames = [None, Some(Self::RESOURCE_FRAMES)][usize::from(shares_resources)];
+        let stop_frames = JobStopFrames::of(source, self.runs_job);
+        let frames = [stop_frames, Some(Self::RESOURCE_FRAMES)][usize::from(shares_resources)];
         let StartedProcess {
             child,
             stdin,
@@ -1090,6 +1093,7 @@ impl HandlerSupervisor {
                 .filter(|_| shares_resources),
             style: FramePrefix::of(source),
             label: HandlerCallLabel::of(source, request, self.options.log_level),
+            watches_stop: stop_frames.is_some(),
         };
         let topics = resource_access.as_ref().and_then(ResourceAccess::topics);
         let result = self
@@ -1123,9 +1127,11 @@ impl HandlerSupervisor {
             resource_pipe,
             style,
             label,
+            watches_stop,
         } = pipes;
         let request_id = &request.request_id;
-        let raw_request = [direct_protocol, resource_pipe.is_none()] == [true, true];
+        let raw_request =
+            [direct_protocol, resource_pipe.is_none(), watches_stop] == [true, true, false];
         let request_bytes = self.request_with_time_left(request, raw_request, deadline);
         let request_bytes =
             Self::terminate_on_failure(request_bytes, &mut child, request_id).await?;
@@ -1148,7 +1154,7 @@ impl HandlerSupervisor {
         .await?;
         let running = RunningProcess {
             child,
-            stdin: stdin.and_then(|stdin| Self::stdin_kept_open(stdin, direct_protocol)),
+            stdin: stdin.and_then(|stdin| Self::stdin_kept_open(stdin, raw_request)),
             stdout_task,
             stderr_task,
             deadline,
@@ -1418,6 +1424,7 @@ impl HandlerSupervisor {
             resource_pipe: None,
             style: FramePrefix::of(process.source),
             label: HandlerCallLabel::of(process.source, process.request, self.options.log_level),
+            watches_stop: false,
         };
         let result = self.drive_streaming_process(pipes, process).await;
         Self::close_resource_access(resource_access).await;
@@ -1446,6 +1453,7 @@ impl HandlerSupervisor {
             resource_pipe: _,
             style,
             label,
+            watches_stop: _,
         } = pipes;
         let request_bytes = self.request_with_time_left(request, direct_protocol, deadline);
         let request_bytes =
