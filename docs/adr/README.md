@@ -176,3 +176,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [162. Header Values That Are Not UTF-8 Are Refused](0162-header-values-that-are-not-utf8-are-refused.md)
 - [163. A Route Without a Value Answers 204](0163-a-route-without-a-value-answers-204.md)
 - [164. A Job Belongs to the Person Who Started It](0164-a-job-belongs-to-the-person-who-started-it.md)
+- [167. A Worker or the Server Starts a Job](0167-a-worker-or-the-server-starts-a-job.md)
