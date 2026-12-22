@@ -117,13 +117,12 @@ impl FileRoute {
     }
 
     fn path_text(headers: &HeaderMap, body: &Bytes) -> String {
+        let plain = String::from_utf8_lossy(body).into_owned();
         if Self::is_json(headers) {
             return serde_json::from_slice::<Option<String>>(body)
-                .ok()
-                .flatten()
-                .unwrap_or_default();
+                .map_or(plain, Option::unwrap_or_default);
         }
-        String::from_utf8_lossy(body).into_owned()
+        plain
     }
 
     fn handler_type(headers: &HeaderMap) -> Option<String> {

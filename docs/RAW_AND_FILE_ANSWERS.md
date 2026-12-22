@@ -190,7 +190,8 @@ getFile(@FromPath name) { return name }
   names, so `10:30 notes.txt` is served.
 - The handler may return its native answer type with the path as the body.
   Its status and its own headers stay (for example `Cache-Control`). KYCKR sets
-  `Content-Type`, `Content-Length` and `Content-Range` itself.
+  `Content-Type`, `Content-Length` and `Content-Range` itself. The native answer
+  needs no `Content-Type` of its own.
 - Go accepts `string`, `*string`, `(string, error)`, `*http.Response` and
   `(*http.Response, error)` as the return type of a `@FileAnswer` method. A
   returned `error` sends no file: the answer comes from the `@HandlesError`
