@@ -52,6 +52,7 @@ mod server_runtime;
 mod shared_path_mark;
 mod socket_dispatch;
 mod status_answer;
+mod streamed_answer;
 mod topic_admission;
 mod topic_failure;
 mod topic_files;

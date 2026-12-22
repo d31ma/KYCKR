@@ -7,6 +7,7 @@ use super::controller_dispatch::{
 use super::file_route::FileRoute;
 use super::outgoing_hosts_answer::OutgoingHostsAnswer;
 use super::shared_path_mark::SharedPathMark;
+use super::streamed_answer::StreamedAnswer;
 use super::socket_dispatch::{SocketHub, SocketSession};
 use super::{
     BuiltInAnswer, BuiltInCase, BuiltInRequest, CheckAnswer, DispatchRoute, FoundRoute,
@@ -723,9 +724,9 @@ impl Dispatch {
 
     fn answer_writer(mapping: &yckr_core::plan::Route) -> fn(HandlerResponse) -> Response<Body> {
         if mapping.verb == Self::HEAD_VERB {
-            return ServerResponse::from_head_handler;
+            return StreamedAnswer::from_head_handler;
         }
-        ServerResponse::from_handler
+        StreamedAnswer::from_handler
     }
 
     fn route_handler_request(
