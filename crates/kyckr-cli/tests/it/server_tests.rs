@@ -21,8 +21,7 @@ impl ServerTestProject {
     const CLIENT_RECORD_WITHOUT_CALLS: &'static str =
         "{\"realms\":{},\"results\":{\"client\":true},\"successful\":true,\"version\":2}";
     const CLIENT_STORE_PATH: &'static str = "client/services/ViewStore.js";
-    const CLIENT_STORE: &'static str =
-        "@Service()\nclass ViewStore {\n  show() { return 1; }\n}\n";
+    const CLIENT_STORE: &'static str = "@Service()\nclass ViewStore {\n  show() { return 1; }\n}\n";
     const CLOCK_STEP_MILLISECONDS: u64 = 1100;
     const SEEDED_TYPES: &'static str = "// seeded before kyckr test\n";
     const SERVICE_PATH: &'static str = "server/services/CounterService.js";
@@ -193,8 +192,14 @@ fn kyckr_test_writes_only_the_server_realm_into_the_record_on_a_passing_run() ->
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
-    project.write(ServerTestProject::RECORDED_CALLS, ServerTestProject::CLIENT_RECORD)?;
-    project.write(ServerTestProject::COMPOSED_TYPES, ServerTestProject::SEEDED_TYPES)?;
+    project.write(
+        ServerTestProject::RECORDED_CALLS,
+        ServerTestProject::CLIENT_RECORD,
+    )?;
+    project.write(
+        ServerTestProject::COMPOSED_TYPES,
+        ServerTestProject::SEEDED_TYPES,
+    )?;
     let output = project.kyckr_test()?;
     assert!(
         output.status.success(),
@@ -204,7 +209,10 @@ fn kyckr_test_writes_only_the_server_realm_into_the_record_on_a_passing_run() ->
     let record = project.record()?;
     assert_eq!(record["results"]["server"], serde_json::Value::Bool(true));
     assert_eq!(record["results"]["client"], serde_json::Value::Bool(true));
-    assert_eq!(record["realms"]["client"]["ViewStore.show"], "ViewTest.testShows");
+    assert_eq!(
+        record["realms"]["client"]["ViewStore.show"],
+        "ViewTest.testShows"
+    );
     assert_eq!(
         std::fs::read_to_string(project.path().join(ServerTestProject::COMPOSED_TYPES))?,
         ServerTestProject::SEEDED_TYPES
@@ -252,13 +260,18 @@ fn kyckr_test_coverage_does_not_fail_for_an_unrecorded_client_method() -> TestRe
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
-    project.write(ServerTestProject::CLIENT_STORE_PATH, ServerTestProject::CLIENT_STORE)?;
+    project.write(
+        ServerTestProject::CLIENT_STORE_PATH,
+        ServerTestProject::CLIENT_STORE,
+    )?;
     let output = project.kyckr_test_with(&["--coverage"])?;
     let stdout = ServerTestProject::text(&output.stdout);
     let stderr = ServerTestProject::text(&output.stderr);
     assert!(output.status.success(), "{stdout}\n{stderr}");
     assert!(
-        stdout.contains("client coverage: not recorded or out of date. Run yckr --kw test to record it."),
+        stdout.contains(
+            "client coverage: not recorded or out of date. Run yckr --kw test to record it."
+        ),
         "{stdout}"
     );
     assert!(!stdout.contains("ViewStore"), "{stdout}");
@@ -271,16 +284,27 @@ fn kyckr_test_coverage_shows_a_current_client_record_without_failing() -> TestRe
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
-    project.write(ServerTestProject::CLIENT_STORE_PATH, ServerTestProject::CLIENT_STORE)?;
-    std::thread::sleep(std::time::Duration::from_millis(ServerTestProject::CLOCK_STEP_MILLISECONDS));
-    project.write(ServerTestProject::RECORDED_CALLS, ServerTestProject::CLIENT_RECORD_WITHOUT_CALLS)?;
+    project.write(
+        ServerTestProject::CLIENT_STORE_PATH,
+        ServerTestProject::CLIENT_STORE,
+    )?;
+    std::thread::sleep(std::time::Duration::from_millis(
+        ServerTestProject::CLOCK_STEP_MILLISECONDS,
+    ));
+    project.write(
+        ServerTestProject::RECORDED_CALLS,
+        ServerTestProject::CLIENT_RECORD_WITHOUT_CALLS,
+    )?;
     let output = project.kyckr_test_with(&["--coverage"])?;
     let stdout = ServerTestProject::text(&output.stdout);
     let stderr = ServerTestProject::text(&output.stderr);
     assert!(output.status.success(), "{stdout}\n{stderr}");
     assert!(stdout.contains("coverage: 0 of 1"), "{stdout}");
     assert!(stdout.contains("ViewStore"), "{stdout}");
-    assert!(!stdout.contains("client coverage: not recorded"), "{stdout}");
+    assert!(
+        !stdout.contains("client coverage: not recorded"),
+        "{stdout}"
+    );
     Ok(())
 }
 

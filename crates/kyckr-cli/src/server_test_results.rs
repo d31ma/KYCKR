@@ -1,9 +1,9 @@
 use crate::other_realm::OtherRealm;
 use crate::realm_coverage::RealmCoverage;
+use kyckr::Failure;
 use std::path::Path;
 use yckr_cli::CliFailure;
 use yckr_cli::test_output::TestOutput;
-use kyckr::Failure;
 use yckr_source::method_coverage::RecordedCalls;
 
 pub struct ServerTestResults {
