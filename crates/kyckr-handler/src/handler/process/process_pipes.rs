@@ -12,4 +12,5 @@ pub(super) struct ProcessPipes {
     pub(super) resource_pipe: Option<PipedResources>,
     pub(super) style: FramePrefix,
     pub(super) label: HandlerCallLabel,
+    pub(super) watches_stop: bool,
 }

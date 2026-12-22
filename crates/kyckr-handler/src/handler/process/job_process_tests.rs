@@ -94,6 +94,28 @@ func (Handler) POST(request *http.Request) *http.Response {
 }
 "#;
 
+    const STOP_READING_GO: &'static str = r#"package main
+
+import (
+	"io"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+)
+
+type Handler struct{}
+
+func (Handler) POST(request *http.Request) *http.Response {
+	progress := JobProgress{}
+	input, failure := io.ReadAll(os.Stdin)
+	ended := failure == nil && len(input) == 0
+	open := progress.Context().Err() == nil && !progress.Stopped()
+	answer := `{"open":` + strconv.FormatBool(open) + `,"ended":` + strconv.FormatBool(ended) + `}`
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(answer))}
+}
+"#;
+
     fn source(root: &tempfile::TempDir, extension: &str, contents: &str) -> HandlerSource {
         let relative = format!("server/workers/Mirror.{extension}");
         let path = root.path().join(&relative);
@@ -341,4 +363,50 @@ async fn a_go_report_outside_a_job_does_nothing() {
         .await;
     assert_eq!(JobProcessTests::finished_body(&outcome)["failed"], false);
     assert!(!root.path().join("progress.json").exists());
+}
+
+#[tokio::test]
+async fn a_go_job_that_is_not_stopped_has_an_open_context_and_an_empty_input() {
+    if !JobProcessTests::usable("go", "version") {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let source = JobProcessTests::source(&root, "go", JobProcessTests::STOP_READING_GO);
+    let job = JobProcess::new(Duration::from_mins(2), HandlerCancellation::default());
+    let outcome = job
+        .run(
+            &JobProcessTests::supervisor(16),
+            &source,
+            &JobProcessTests::request("{}"),
+        )
+        .await;
+    assert_eq!(
+        JobProcessTests::finished_body(&outcome),
+        serde_json::json!({"open": true, "ended": true})
+    );
+}
+
+#[tokio::test]
+async fn a_go_handler_outside_a_job_has_a_context_that_is_not_stopped() {
+    if !JobProcessTests::usable("go", "version") {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let source = JobProcessTests::source(&root, "go", JobProcessTests::STOP_READING_GO);
+    let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
+        isolation: YonIsolationPolicy::Process,
+        default_timeout: Duration::from_mins(1),
+        ..HandlerSupervisorOptions::default()
+    })
+    .expect("valid supervisor");
+    let answer = supervisor
+        .invoke(
+            &source,
+            &JobProcessTests::request("{}"),
+            &HandlerCancellation::default(),
+        )
+        .await
+        .expect("the request is answered");
+    let outcome = JobOutcome::Finished(answer);
+    assert_eq!(JobProcessTests::finished_body(&outcome)["open"], true);
 }
