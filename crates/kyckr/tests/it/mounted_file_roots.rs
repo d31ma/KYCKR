@@ -139,8 +139,8 @@ async fn a_missing_folder_without_mountlater_still_stops_the_start() {
     let text = BackendServer::bind(project.path(), ServerKind::Development)
         .await
         .err()
-        .expect("refused")
-        .to_string();
+        .map(|failure| failure.to_string())
+        .expect("refused");
     assert!(text.contains("KY2211"), "{text}");
 }
 
