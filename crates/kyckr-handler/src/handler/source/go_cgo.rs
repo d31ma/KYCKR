@@ -28,8 +28,10 @@ impl GoCgo {
     ];
 
     pub(super) fn read(project: &Dir, portable: &str) -> Result<Self, Failure> {
-        let application =
-            crate::ApplicationConfig::load_directory_for_server(project, &ServerOverrides::default())?;
+        let application = crate::ApplicationConfig::load_directory_for_server(
+            project,
+            &ServerOverrides::default(),
+        )?;
         let document = Self::document(application.handler_json(), portable)?;
         Self::from_document(&document, portable)
     }
@@ -79,7 +81,9 @@ impl GoCgo {
             Some(Value::Bool(enabled)) => Ok(*enabled),
             Some(_) => Err(Self::failure(
                 portable,
-                String::from("yon.handlers.go.cgo in server/application.json must be true or false."),
+                String::from(
+                    "yon.handlers.go.cgo in server/application.json must be true or false.",
+                ),
             )),
         }
     }

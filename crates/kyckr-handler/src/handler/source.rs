@@ -42,13 +42,13 @@ mod java_launch;
 mod rust_error_place;
 mod shared_handler_artifacts;
 mod test_unit_asserts;
+use c_compiler::CCompiler;
 use compiler_error_line::CompilerErrorLine;
 use compiler_identities::CompilerIdentities;
 use fsharp_handler::FsharpHandler;
-use c_compiler::CCompiler;
 use go::GoHandler;
-use go_cgo::GoCgo;
 pub(crate) use go::GoSharedCode;
+use go_cgo::GoCgo;
 use go_native_module::GoNativeModule;
 use groovy_handler::GroovyHandler;
 use java_launch::JavaLaunch;
@@ -2442,7 +2442,8 @@ fn language(
         let cache = handler_cache(project, portable)?;
         let mut program_files = models.separate_files();
         program_files.extend(GoSharedCode::read(source_root.path())?);
-        let native = GoNativeModule::read(source_root.path())?.with_cgo(GoCgo::read(project, portable)?);
+        let native =
+            GoNativeModule::read(source_root.path())?.with_cgo(GoCgo::read(project, portable)?);
         return GoHandler::compile(bytes, portable, &cache, &program_files, &native)
             .map(prepared_resolution);
     }

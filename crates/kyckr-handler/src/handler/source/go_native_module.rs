@@ -68,7 +68,9 @@ impl GoNativeModule {
     }
 
     fn is_go_file(relative: &Path) -> bool {
-        relative.extension().is_some_and(|extension| extension == "go")
+        relative
+            .extension()
+            .is_some_and(|extension| extension == "go")
     }
 
     pub(super) fn program_folder(&self) -> &str {
