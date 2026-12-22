@@ -9,6 +9,7 @@ mod egress_enforcement;
 mod egress_framing;
 mod egress_head;
 mod egress_launch;
+mod egress_pass;
 mod egress_private_report;
 mod egress_proxy;
 mod egress_pump;
@@ -19,6 +20,9 @@ mod egress_rules;
 mod egress_setup;
 mod egress_target;
 mod egress_tunnel;
+mod host_trial;
+mod host_trial_list;
+mod host_trials;
 mod node_proxy_gate;
 mod runtime_host_entry;
 mod runtime_host_file;
@@ -42,6 +46,9 @@ mod egress_refusal_tests;
 mod egress_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod host_trial_tests;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod runtime_hosts_tests;
 
 use command_wrapper::CommandWrapper;
@@ -55,6 +62,7 @@ pub use egress_enforcement::EgressEnforcement;
 use egress_framing::EgressFraming;
 use egress_head::EgressHead;
 pub use egress_launch::EgressLaunch;
+use egress_pass::EgressPass;
 use egress_private_report::EgressPrivateReport;
 pub(crate) use egress_proxy::EgressProxy;
 pub(crate) use egress_pump::EgressPump;
@@ -65,6 +73,9 @@ use egress_rules::EgressRules;
 pub(crate) use egress_setup::EgressSetup;
 use egress_target::EgressTarget;
 use egress_tunnel::EgressTunnel;
+pub(crate) use host_trial::HostTrial;
+use host_trial_list::HostTrialList;
+use host_trials::HostTrials;
 pub(crate) use node_proxy_gate::NodeProxyGate;
 pub use runtime_host_entry::RuntimeHostEntry;
 use runtime_host_file::RuntimeHostFile;
