@@ -1,6 +1,6 @@
-# ADR NNNN: Streams Resume with Last-Event-ID
+# ADR 0154: Streams Resume with Last-Event-ID
 
-- Status: Accepted (the number is the next free one at merge)
+- Status: Accepted
 - Date: 2026-12-21
 - Amends: [ADR 0058](0058-streams-are-a-route-and-a-request.md) (how a
   `@StreamRoute` stream ends, and its 2026-10-04 Go amendment: the time
