@@ -1,4 +1,4 @@
-# ADR 0151: A Marked Run-Time Entry May Reach Loopback or a LAN Address
+# ADR 0157: A Marked Run-Time Entry May Reach Loopback or a LAN Address
 
 - Status: Accepted
 - Date: 2026-12-21
@@ -83,6 +83,10 @@ What develop allowed before this change (checked with tests):
   changes behaviour that is already on develop, and it needs the guard
   to check for a TLS ClientHello inside tunnels. It is left for a later
   slice (KY-HOSTS3).
+- **The whole link-local range.** A marked entry may name a link-local
+  address other than the metadata addresses above. Refusing all of
+  `169.254.0.0/16` (and `fe80::/10`) for marked entries too is left for a
+  later slice (KY-HOSTS4).
 - Name entries with a local mark still use the system resolver. A
   resolver that the attacker controls can only point a marked name to a
   non-metadata address, which the admin already allowed by marking it.
