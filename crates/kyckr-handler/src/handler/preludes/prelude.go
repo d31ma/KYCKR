@@ -155,7 +155,7 @@ func yonAnswer(value any, failures ...error) *yonResponse {
 		if errors.As(failure, &rejection) && len(rejection.checkViolations()) > 0 {
 			return &yonResponse{status: 422, headers: map[string][]string{}, violations: rejection.checkViolations()}
 		}
-		panic(failure)
+		return yonFailureAnswer(failure)
 	}
 	stream, isStream := value.(yonEventStream)
 	if isStream {
@@ -177,6 +177,18 @@ func yonAnswer(value any, failures ...error) *yonResponse {
 		return yonJSON(`{"error":"Handler returned an invalid JSON value."}`).Status(500)
 	}
 	return yonJSON(string(body))
+}
+
+func yonFailureAnswer(failure error) *yonResponse {
+	if !yonInJob() {
+		panic(failure)
+	}
+	body, _ := json.Marshal(map[string]string{"error": failure.Error()})
+	return yonJSON(string(body)).Status(500)
+}
+
+func yonInJob() bool {
+	return os.Getenv("KYCKR_JOB_PROGRESS") != ""
 }
 
 func yonNoValue(failure error) *yonResponse {
@@ -291,6 +303,13 @@ func (JobProgress) Report(done uint64, total uint64, unit string, note string) e
 		return nil
 	}
 	return yonWriteProgress(path, done, total, unit, note)
+}
+
+func (JobProgress) JobId() string {
+	if !yonInJob() {
+		return ""
+	}
+	return yoninvocation.RequestID()
 }
 
 func yonProgressIsFresh(path string) bool {

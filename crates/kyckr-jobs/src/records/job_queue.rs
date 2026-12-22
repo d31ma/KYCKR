@@ -1,4 +1,4 @@
-use super::{JobFailure, JobFolder, JobId, JobLimits, JobRecord, JobState};
+use super::{JobAbout, JobFailure, JobFolder, JobId, JobLimits, JobRecord, JobState, JobViewer};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -19,6 +19,16 @@ impl JobQueue {
     }
 
     pub fn add(&self, job: &str, limits: &JobLimits, input: Value) -> Result<JobRecord, Failure> {
+        self.add_about(job, limits, input, JobAbout::default())
+    }
+
+    pub fn add_about(
+        &self,
+        job: &str,
+        limits: &JobLimits,
+        input: Value,
+        about: JobAbout,
+    ) -> Result<JobRecord, Failure> {
         let folder = self.locked();
         Self::check_room(&folder, job, limits)?;
         let record = JobRecord::new(
@@ -27,7 +37,8 @@ impl JobQueue {
             limits.restart,
             input,
             JobId::seconds(),
-        );
+        )
+        .with_about(about);
         folder.save(&record)?;
         Ok(record)
     }
@@ -47,6 +58,14 @@ impl JobQueue {
         Ok(finished)
     }
 
+    pub fn finish_failed(&self, id: &str, error: &str) -> Result<JobRecord, Failure> {
+        let folder = self.locked();
+        let record = Self::find(&folder, id)?.with_error(error);
+        let finished = Self::changed(&folder, record, JobState::Failed)?;
+        folder.remove_old(self.keep)?;
+        Ok(finished)
+    }
+
     pub fn stop(&self, id: &str) -> Result<JobRecord, Failure> {
         let folder = self.locked();
         let record = Self::find(&folder, id)?;
@@ -60,6 +79,19 @@ impl JobQueue {
             .into_iter()
             .map(|record| folder.live_progress(record))
             .collect())
+    }
+
+    pub fn list_for(&self, job: &str, viewer: &JobViewer) -> Result<Vec<JobRecord>, Failure> {
+        let mut records = self.list(job)?;
+        records.retain(|record| viewer.sees(record));
+        Ok(records)
+    }
+
+    pub fn find_for(&self, job: &str, id: &str, viewer: &JobViewer) -> Result<JobRecord, Failure> {
+        self.list_for(job, viewer)?
+            .into_iter()
+            .find(|record| record.id == id)
+            .ok_or_else(|| JobFailure::unknown(id))
     }
 
     #[must_use]
@@ -171,7 +203,9 @@ impl JobQueue {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::JobQueue;
-    use crate::records::{JobFailure, JobFolder, JobLimits, JobState};
+    use crate::records::{
+        JobAbout, JobFailure, JobFolder, JobLimits, JobRecord, JobState, JobViewer,
+    };
     use crate::settings::JobSettings;
     use serde_json::json;
     use std::path::PathBuf;
@@ -408,5 +442,70 @@ mod tests {
             drop(jobs.finish(id, JobState::Stopped).expect("stop"));
         }
         assert_eq!(jobs.list("mirror").expect("list").len(), 2);
+    }
+
+    fn owned(jobs: &JobQueue, owner: &str) -> JobRecord {
+        let about = JobAbout::new(Some(owner.into()), Some("Copy 3 items".into()));
+        jobs.add_about("mirror", &limits(3, 5, false), json!(null), about)
+            .expect("add")
+    }
+
+    fn only(owner: &str) -> JobViewer {
+        JobViewer::owner(Some(owner.into()))
+    }
+
+    #[test]
+    fn an_owner_sees_only_their_own_jobs_and_everyone_sees_all() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let mine = owned(&jobs, "ada");
+        owned(&jobs, "bob");
+        let seen = jobs.list_for("mirror", &only("ada")).expect("list");
+        assert_eq!(seen, vec![mine]);
+        let all = jobs
+            .list_for("mirror", &JobViewer::everyone())
+            .expect("list");
+        assert_eq!(all.len(), 2);
+    }
+
+    #[test]
+    fn a_caller_without_a_name_sees_no_job_even_one_without_an_owner() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        jobs.add("mirror", &limits(1, 5, false), json!(null))
+            .expect("add");
+        let seen = jobs.list_for("mirror", &JobViewer::owner(None));
+        assert_eq!(seen.expect("list"), Vec::new());
+    }
+
+    #[test]
+    fn a_job_of_another_owner_is_unknown() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let theirs = owned(&jobs, "bob");
+        let refused = jobs
+            .find_for("mirror", &theirs.id, &only("ada"))
+            .expect_err("unknown");
+        let missing = jobs
+            .find_for("mirror", "nothere", &only("ada"))
+            .expect_err("unknown");
+        assert_eq!(
+            code(&refused).replace(&theirs.id, "ID"),
+            code(&missing).replace("nothere", "ID")
+        );
+    }
+
+    #[test]
+    fn a_failed_job_keeps_its_title_and_a_short_failure_message() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let id = owned(&jobs, "ada").id;
+        let rule = limits(1, 5, false);
+        jobs.next_ready("mirror", &rule).expect("ready");
+        jobs.finish_failed(&id, &"x".repeat(900)).expect("finish");
+        let listed = jobs.list("mirror").expect("list");
+        assert_eq!(listed[0].state, JobState::Failed);
+        assert_eq!(listed[0].title.as_deref(), Some("Copy 3 items"));
+        assert_eq!(listed[0].error.as_deref().map(str::len), Some(500));
     }
 }

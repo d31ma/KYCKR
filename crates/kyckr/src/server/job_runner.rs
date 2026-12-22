@@ -1,8 +1,13 @@
+use super::job_caller::JobCaller;
+use super::job_error::JobError;
 use super::job_listing::JobListing;
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor, JobProcess};
 use kyckr_handler::JobOutcome;
-use kyckr_jobs::records::{JobFailure, JobLimits, JobQueue, JobRecord, JobState};
+use kyckr_jobs::records::{
+    JobFailure, JobLimits, JobQueue, JobRecord, JobState, JobText, JobViewer,
+};
+use kyckr_jobs::settings::JobListSettings;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -17,6 +22,7 @@ type JobEntry = (JobLimits, HandlerSource, String);
 #[derive(Clone)]
 pub(in crate::server) struct JobRunner {
     queue: Arc<JobQueue>,
+    lists: Arc<JobListSettings>,
     jobs: Arc<HashMap<String, JobEntry>>,
     supervisor: Arc<HandlerSupervisor>,
     running: Arc<Mutex<HashMap<String, HandlerCancellation>>>,
@@ -29,11 +35,13 @@ impl JobRunner {
 
     pub(in crate::server) fn new(
         queue: JobQueue,
+        lists: JobListSettings,
         jobs: HashMap<String, JobEntry>,
         supervisor: &Arc<HandlerSupervisor>,
     ) -> Self {
         Self {
             queue: Arc::new(queue),
+            lists: Arc::new(lists),
             jobs: Arc::new(jobs),
             supervisor: Arc::clone(supervisor),
             running: Arc::new(Mutex::new(HashMap::new())),
@@ -42,16 +50,32 @@ impl JobRunner {
         }
     }
 
-    pub(in crate::server) fn start(&self, job: &str, input: Value) -> Result<JobRecord, Failure> {
+    pub(in crate::server) fn start(
+        &self,
+        job: &str,
+        input: Value,
+        caller: JobCaller<'_>,
+    ) -> Result<JobRecord, Failure> {
         let limits = self.limits(job)?;
-        let record = self.queue.add(job, &limits, input)?;
+        let about = caller.about(self.title(&input))?;
+        let record = self.queue.add_about(job, &limits, input, about)?;
         Self::log(&record, "waiting");
         self.pump(job);
         Ok(record)
     }
 
-    pub(in crate::server) fn stop(&self, job: &str, id: &str) -> Result<JobRecord, Failure> {
-        let record = self.own_record(job, id)?;
+    pub(in crate::server) fn stop(
+        &self,
+        job: &str,
+        id: &str,
+        caller: JobCaller<'_>,
+    ) -> Result<JobRecord, Failure> {
+        let viewer = self.viewer(caller);
+        self.stop_seen(job, id, &viewer)
+    }
+
+    fn stop_seen(&self, job: &str, id: &str, viewer: &JobViewer) -> Result<JobRecord, Failure> {
+        let record = self.queue.find_for(job, id, viewer)?;
         let stopped = self.queue.stop(&record.id)?;
         self.cancel(&stopped.id);
         Ok(stopped)
@@ -59,11 +83,11 @@ impl JobRunner {
 
     pub(in crate::server) fn stop_any(&self, id: &str) -> Result<JobRecord, Failure> {
         let job = self.job_of(id)?;
-        self.stop(&job, id)
+        self.stop_seen(&job, id, &JobViewer::everyone())
     }
 
-    pub(in crate::server) fn listing(&self, job: &str) -> Value {
-        let records = self.queue.list(job);
+    pub(in crate::server) fn listing(&self, job: &str, caller: JobCaller<'_>) -> Value {
+        let records = self.queue.list_for(job, &self.viewer(caller));
         Self::entries(records)
     }
 
@@ -91,12 +115,13 @@ impl JobRunner {
             .ok_or_else(|| JobFailure::unknown(job))
     }
 
-    fn own_record(&self, job: &str, id: &str) -> Result<JobRecord, Failure> {
-        self.queue
-            .list(job)?
-            .into_iter()
-            .find(|record| record.id == id)
-            .ok_or_else(|| JobFailure::unknown(id))
+    fn viewer(&self, caller: JobCaller<'_>) -> JobViewer {
+        caller.viewer(self.lists.admin_role.as_deref())
+    }
+
+    fn title(&self, input: &Value) -> Option<String> {
+        let field = self.lists.title_field.as_deref()?;
+        JobText::title(input.get(field)?.as_str()?)
     }
 
     fn job_of(&self, id: &str) -> Result<String, Failure> {
@@ -192,7 +217,7 @@ impl JobRunner {
         let outcome = process.run(&self.supervisor, &source, &request).await;
         self.running_jobs().remove(&record.id);
         let state = Self::state_after(&outcome, self.stopping.is_cancelled());
-        self.finish(&record, state);
+        self.end(&record, state, &outcome);
         self.pump(&record.job);
     }
 
@@ -220,11 +245,23 @@ impl JobRunner {
         }
     }
 
-    fn finish(&self, record: &JobRecord, state: JobState) {
+    fn end(&self, record: &JobRecord, state: JobState, outcome: &JobOutcome) {
         Self::log(record, state.text());
-        if let Err(failure) = self.queue.finish(&record.id, state) {
-            Self::report(&failure);
+        let _saved = self
+            .save_end(&record.id, state, outcome)
+            .map_err(|failure| Self::report(&failure));
+    }
+
+    fn save_end(
+        &self,
+        id: &str,
+        state: JobState,
+        outcome: &JobOutcome,
+    ) -> Result<JobRecord, Failure> {
+        if state == JobState::Failed {
+            return self.queue.finish_failed(id, &JobError::text(outcome));
         }
+        self.queue.finish(id, state)
     }
 
     fn interrupt_left(&self) {

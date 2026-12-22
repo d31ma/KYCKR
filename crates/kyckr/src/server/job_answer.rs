@@ -1,3 +1,4 @@
+use super::job_caller::JobCaller;
 use super::{JobRunner, ServerResponse};
 use crate::Failure;
 use axum::body::{Body, Bytes};
@@ -17,15 +18,18 @@ impl JobAnswer {
     pub(in crate::server) async fn apply(
         runner: Option<&JobRunner>,
         mapping: &Route,
+        identity: Option<&Value>,
         answer: Response<Body>,
     ) -> Response<Body> {
-        let answer = Self::answer_start(runner, mapping, answer).await;
-        Self::answer_stop(runner, mapping, answer).await
+        let caller = JobCaller::new(mapping, identity);
+        let answer = Self::answer_start(runner, mapping, caller, answer).await;
+        Self::answer_stop(runner, mapping, caller, answer).await
     }
 
     async fn answer_start(
         runner: Option<&JobRunner>,
         mapping: &Route,
+        caller: JobCaller<'_>,
         answer: Response<Body>,
     ) -> Response<Body> {
         let job = mapping
@@ -33,7 +37,7 @@ impl JobAnswer {
             .as_deref()
             .filter(|_| answer.status().is_success());
         match job {
-            Some(job) => Self::start_job(runner, job, answer).await,
+            Some(job) => Self::start_job(runner, job, caller, answer).await,
             None => answer,
         }
     }
@@ -41,6 +45,7 @@ impl JobAnswer {
     async fn answer_stop(
         runner: Option<&JobRunner>,
         mapping: &Route,
+        caller: JobCaller<'_>,
         answer: Response<Body>,
     ) -> Response<Body> {
         let job = mapping
@@ -48,7 +53,7 @@ impl JobAnswer {
             .as_deref()
             .filter(|_| answer.status().is_success());
         match job {
-            Some(job) => Self::stop_job(runner, job, answer).await,
+            Some(job) => Self::stop_job(runner, job, caller, answer).await,
             None => answer,
         }
     }
@@ -56,26 +61,28 @@ impl JobAnswer {
     async fn start_job(
         runner: Option<&JobRunner>,
         job: &str,
+        caller: JobCaller<'_>,
         answer: Response<Body>,
     ) -> Response<Body> {
         let bytes = Self::bytes(answer).await;
         let input = Self::input(&bytes);
         let started = runner
             .ok_or_else(|| JobFailure::off(job))
-            .and_then(|runner| runner.start(job, input));
+            .and_then(|runner| runner.start(job, input, caller));
         Self::answer(started, StatusCode::ACCEPTED)
     }
 
     async fn stop_job(
         runner: Option<&JobRunner>,
         job: &str,
+        caller: JobCaller<'_>,
         answer: Response<Body>,
     ) -> Response<Body> {
         let bytes = Self::bytes(answer).await;
         let id = Self::id(&bytes);
         let stopped = runner
             .ok_or_else(|| JobFailure::off(job))
-            .and_then(|runner| runner.stop(job, &id));
+            .and_then(|runner| runner.stop(job, &id, caller));
         Self::answer(stopped, StatusCode::OK)
     }
 
@@ -131,6 +138,7 @@ impl JobAnswer {
                 StatusCode::SERVICE_UNAVAILABLE
             }
             () if code(JobFailure::UNKNOWN) => StatusCode::NOT_FOUND,
+            () if code(JobFailure::NO_OWNER) => StatusCode::FORBIDDEN,
             () => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }

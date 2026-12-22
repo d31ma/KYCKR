@@ -29,28 +29,90 @@ jobs are kept in the list (default 1000).
 
 ## Start, stop and list from routes
 
-Every marked route needs `@Allow` with a role. A `@Public` or
-signed-in-only route stops the start (`KY2230`).
+Every marked route needs `@SignedIn`, or `@Allow` with a role. A `@Public`
+route stops the start (`KY2230`). See "Whose jobs" below for what each
+caller sees.
 
 | Marker | On | Answer |
 | --- | --- | --- |
 | `@StartsJob("mirror")` | a method; its return value is the job input | 202 `{id, job, state}` |
-| `@StopsJob("mirror")` | a method; it returns the job id as text | 200 `{id, job, state}`; an id of another job gives 404 |
-| `@FromJobs("mirror")` | one parameter | the list of that job: `[{id, state, started, ended, progress}]` |
+| `@StopsJob("mirror")` | a method; it returns the job id as text | 200 `{id, job, state}`; an unknown id, or an id the caller may not see, gives 404 |
+| `@FromJobs("mirror")` | one parameter | the list of that job: `[{id, state, started, ended, title, error, progress}]` |
 
 ```ts
 @RequestRoute("/mirrors")
 @Allow(Admin)
 export class MirrorsController {
   @GetRoute
-  getRuns(@FromJobs("mirror") runs: object[]): object[] {
+  getRuns(@FromJobs("mirror") runs: Run[]): Run[] {
     return runs
   }
 }
 ```
 
 Times are seconds since 1970 (UTC), or `null` when a job has not started
-or ended. A job's input is never in a list, an answer or a log line.
+or ended. `title`, `error` and `progress` are there only when the job has
+them. A job's input is never in a list, an answer or a log line; the one
+exception is the title field that the application names.
+
+## Whose jobs
+
+A job belongs to the person who started it: the `id` of their identity, or
+the `user` when there is no `id`.
+
+| Route | The list shows | A stop works on |
+| --- | --- | --- |
+| `@SignedIn` | the caller's own jobs | the caller's own jobs |
+| `@SignedIn`, caller has the admin role | all jobs | all jobs |
+| `@Allow` with a role | all jobs | all jobs |
+
+```ts
+@RequestRoute("/copies")
+@SignedIn
+export class CopiesController {
+  @PostRoute
+  @StartsJob("copy")
+  postCopy(@FromBody input: Copy): Copy {
+    return input
+  }
+
+  @GetRoute
+  getCopies(@FromJobs("copy") copies: Run[]): Run[] {
+    return copies
+  }
+}
+```
+
+- `Run` is a model of the application with the fields it wants from the
+  list, or leave the parameter untyped in JavaScript.
+- A stop of another person's job answers exactly like an id that does not
+  exist: 404 with `KY2235`.
+- `handlers.jobs.adminrole` in `server/application.json` names the admin
+  role, for example `"Admin"`. Without it nobody is an admin.
+- A caller whose identity has no `id` and no `user` cannot start a job on a
+  `@SignedIn` route: 403 with `KY2240`. A `name` is not enough, because two
+  people can have the same name.
+- The identity class must return the same `id` for a person each time.
+
+## Title and failure text
+
+`handlers.jobs.titlefield` names one field of the job input, for example
+`"title"`. When a start route returns `{"title": "Copy 3 items", ...}`, the
+list shows `"title": "Copy 3 items"` (at most 200 characters). The whole
+input still goes to the job.
+
+A failed job has an `error` text of at most 500 characters:
+
+| The job | `error` |
+| --- | --- |
+| throws an error, or returns one in Go | the text of that error |
+| answers 400 or more with an `error` text field | that text |
+| answers 400 or more without one | `The job answered with status 422.` |
+| passes `mostseconds` | `The job passed its longest time.` |
+| crashes | `The job's process ended with an error.` |
+
+KYCKR adds no process output, stack trace or input to it. The person who
+started the job reads this text, so do not put a secret in an error.
 
 ## Progress
 
@@ -91,6 +153,17 @@ A list then shows:
 - A job that fails, stops or is interrupted keeps its last progress.
 - Progress never changes a job's state.
 
+## The id of the running job
+
+A Go job reads its own id from the prelude:
+
+```go
+id := JobProgress{}.JobId()
+```
+
+It is the `id` of the start answer and of the list. Outside a job it is an
+empty text. Only Go has the call so far.
+
 ## States
 
 | State | Meaning |
@@ -116,7 +189,7 @@ yckr --k jobs stop <id> <root>
 
 - `jobs list` prints one line per job: id, job, state and the times. With
   `--json` it prints an array of `{id, job, state, created, started,
-  ended, progress}`. It never prints a job's input.
+  ended, owner, title, error, progress}`. It never prints a job's input.
 - `jobs stop` stops a job of any name. A waiting job becomes `stopped` at
   once. A running job gets a stop signal and becomes `stopped` when its
   process ends. An unknown id fails with `KY2235`.
@@ -139,10 +212,12 @@ or stop answers 503 (`KY2236`) and the list is empty.
 
 | Code | Meaning |
 | --- | --- |
-| `KY2230` | A marked route has no role, or names a job that is not declared. |
+| `KY2230` | A marked route is `@Public`, names a job that is not declared, or a `handlers.jobs` setting is wrong. |
 | `KY2234` | Too many waiting jobs. |
 | `KY2235` | No job has this id. |
 | `KY2236` | Jobs are off (`server.workers: false`). |
+| `KY2240` | The caller's identity has no `id` and no `user`, so the job would have no owner. |
 
-See [ADR 0150](adr/0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md)
-and [ADR 0155](adr/0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md).
+See [ADR 0150](adr/0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md),
+[ADR 0155](adr/0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md)
+and [ADR 0164](adr/0164-a-job-belongs-to-the-person-who-started-it.md).
