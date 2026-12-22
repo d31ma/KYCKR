@@ -172,7 +172,9 @@ impl RouteArguments {
 
     fn header(headers: &HeaderMap, name: &str) -> Option<String> {
         let value = headers.get(name.to_ascii_lowercase().as_str())?;
-        value.to_str().ok().map(str::to_owned)
+        std::str::from_utf8(value.as_bytes())
+            .ok()
+            .map(str::to_owned)
     }
 
     fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
