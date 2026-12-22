@@ -1,6 +1,6 @@
-# ADR 0151: A Second Listener Serves a Named Controller Group
+# ADR 0151: An S3-Style API Lives Under a Prefix Now, and on a Second Listener Later
 
-- Status: Proposed
+- Status: Accepted for decision 0; Proposed for decisions 1 to 4
 - Date: 2026-12-21
 - Requested by: the President, 2026-12-21 (item 3 of the back-end brief, KY-LISTEN1)
 
@@ -22,28 +22,50 @@ start. The public front door is the KWYCKR page server
 forwards Yon calls to the private `kyckr` backend, which accepts only
 calls that carry the backend secret header (`BackendGuard`).
 
-Proof that it is missing: `crates/kyckr/tests/it/listener_groups.rs` runs
-the real server with a group config. On develop `f7fe8dc41` the group
-port has no listener and the group route is answered on the main port.
+Proof that a second port is missing: `kyckr` binds one `ServerListener`
+(`crates/kyckr/src/server.rs`), and `yon.server` refuses any listener
+member. The real-server tests for a group listener are kept outside the
+tree for the slice that builds it.
+
+Proof with the real `aws` command (aws-cli 2.39.4, botocore): with
+`--endpoint-url http://127.0.0.1:P/s3` it sends `GET /s3/demo/photos/a.bin`
+and `GET /s3/demo?list-type=2&encoding-type=url`. It keeps the endpoint
+path, and the `Host` header is always the endpoint host.
 
 ## Options
 
 | | (a) Second listener | (b-host) Host route `s3.<host>` | (b-prefix) Reserved prefix |
 | --- | --- | --- | --- |
 | Path space for the API | Whole space, as S3 clients expect | Whole space, but only for that host name | Only under the prefix |
-| Works with `aws --endpoint-url http://127.0.0.1:P` | Yes | No: the client sends `Host: 127.0.0.1`, so a host route needs DNS or `/etc/hosts` for local use | No: the CLI puts the bucket right after the endpoint path for path-style; most SDKs drop or mangle an endpoint path |
+| Works with `aws --endpoint-url` | Yes | No for local use: the client sends `Host: 127.0.0.1`, so a host route needs DNS or `/etc/hosts` | Yes: the CLI keeps the endpoint path (tested) |
+| Clients that refuse an endpoint with a path | Work | Work with DNS | Do not work (not tested here) |
+| Needs KYCKR work | Yes: a public front door in kyckr (below) | Yes, and in KWYCKR | None: routes with `{key...}` exist today |
 | TLS | One certificate per listener, or none behind a proxy | Needs a name or wildcard certificate for the extra host | Unchanged |
 | Host list | Its own `hosts` per listener | Becomes the route key: mixes routing and the `Host` check | Shared |
 | Origin check and CORS | Own rule per listener; an API listener for non-browser clients sets no `origins` | Must split by host inside one router | Shared with the page: browser rules leak onto the API |
 | Page server | Untouched on its port | Untouched, but one port serves two route tables | Must never use the prefix: a rule the page cannot check |
 | Config | One new member | A host table | A prefix value |
 
-The SDK point decides it. S3 SDKs and the `aws` command build path-style
-URLs as `endpoint + "/" + bucket + "/" + key`. Virtual-host style needs
-DNS. Only a listener that owns the whole path space works for every
-client, in local use and behind a proxy.
+Why (a) is a large slice: the public front door is the KWYCKR page
+server. It runs the `Host` check, CORS, the security headers and the body
+limit, and it calls the app's middleware before and after each Yon call
+through backend calls (`BackendCall`, `x-yckr-backend-call`). A second
+port has no page server in front. So `kyckr` would have to run all of that
+itself, and also remove every `x-yckr-*` header and the forwarding
+headers from public traffic. If it missed the middleware, a group route
+would skip the app's own checks. That front door should be one shared
+copy in `yckr-serve` (a YCKR change), not a second copy in KYCKR.
 
 ## Decision
+
+0. **Now: a reserved prefix.** An app puts its S3-style controller under a
+   prefix that its page never uses, such as `@RequestRoute('/s3/{bucket}')`
+   with `@GetRoute('/{key...}')`, and clients use
+   `--endpoint-url https://<host>/s3`. This needs no change and is proven
+   by `crates/kyckr/tests/it/prefixed_buckets.rs` and the `aws` command.
+   The rest of this decision is the planned second listener, for clients
+   that refuse an endpoint path; it is built only after the shared front
+   door is in `yckr-serve`.
 
 1. **`yon.listeners` is a new top-level member that KYCKR reads.** It sits
    beside `yon.server`, not inside it, so no YCKR change is needed. Each
@@ -74,7 +96,7 @@ client, in local use and behind a proxy.
    main port or on another listener's port stop the start, and the message
    names the member, such as `listeners.mirror.port`. No source marker is
    needed, so the shared YCKR annotation checks stay as they are.
-3. **A group listener is public and has its own front door in KYCKR.**
+3. **A group listener is public and has its own front door.**
    S3 clients cannot send the backend secret and need no page, so the
    group listener does not go through the KWYCKR page server. `kyckr`
    binds it itself, without the secret guard, and puts in front of it: a
@@ -83,10 +105,11 @@ client, in local use and behind a proxy.
    (empty means no CORS, the right default for non-browser clients), the
    same security headers and body limit as the page server, then
    identify and middleware as usual. The Origin check of KY-ORIGIN1 reads
-   the listener's own `origins` when it lands. This duplicates about 100
-   lines of the KWYCKR host guard; moving that guard into the shared
-   `yckr-serve` crate, so both products call one copy, is a YCKR change
-   for the hub to schedule (not needed for this ADR to work).
+   the listener's own `origins` when it lands. The front door also runs
+   the app's middleware before and after each call and removes every
+   `x-yckr-*` and forwarding header. It comes from the shared
+   `yckr-serve` crate, moved there from the KWYCKR page server, so both
+   products run one copy.
 4. **Shared state stays shared.** Jobs, topics, workers, the handler
    supervisor and file roots are one set for the whole server. Only the
    route table and the front door differ.
@@ -111,8 +134,9 @@ Until then, clients that can should set
 
 ## Consequences
 
-- An app can serve a page on one port and an S3-style API on another,
-  with separate host and origin rules.
+- Today an app serves its page and an S3-style API on one port, the API
+  under a prefix, with the page's host and origin rules.
+- Later, an app can serve the API on a second port with its own rules.
 - Two ports mean two firewall and proxy entries for the operator.
 - A later `server.listeners` inside the closed set would need YCKR; this
   ADR keeps it outside on purpose.
