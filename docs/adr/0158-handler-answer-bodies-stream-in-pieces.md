@@ -1,4 +1,4 @@
-# ADR 0149: Handler Answer Bodies Stream in Pieces
+# ADR 0158: Handler Answer Bodies Stream in Pieces
 
 - Status: Accepted
 - Date: 2026-12-21
