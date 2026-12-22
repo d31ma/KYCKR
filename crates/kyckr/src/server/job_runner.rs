@@ -186,7 +186,8 @@ impl JobRunner {
 
     async fn run(self, record: JobRecord, entry: JobEntry, stop: HandlerCancellation) {
         let (limits, source, relative) = entry;
-        let process = JobProcess::new(Duration::from_secs(limits.most_seconds), stop);
+        let process = JobProcess::new(Duration::from_secs(limits.most_seconds), stop)
+            .with_progress_file(self.queue.progress_path(&record.id));
         let request = Self::request(&record, &relative);
         let outcome = process.run(&self.supervisor, &source, &request).await;
         self.running_jobs().remove(&record.id);

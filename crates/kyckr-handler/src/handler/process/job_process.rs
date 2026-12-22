@@ -1,6 +1,7 @@
 use super::super::{HandlerCancellation, HandlerSource};
 use super::{HandlerSupervisor, JobOutcome};
 use crate::Failure;
+use std::path::PathBuf;
 use std::time::Duration;
 use tokio::time::Instant;
 use yckr_contracts::{HandlerRequest, HandlerResponse};
@@ -9,6 +10,7 @@ use yckr_contracts::{HandlerRequest, HandlerResponse};
 pub struct JobProcess {
     longest: Duration,
     stop: HandlerCancellation,
+    progress: Option<PathBuf>,
 }
 
 impl JobProcess {
@@ -16,7 +18,17 @@ impl JobProcess {
 
     #[must_use]
     pub const fn new(longest: Duration, stop: HandlerCancellation) -> Self {
-        Self { longest, stop }
+        Self {
+            longest,
+            stop,
+            progress: None,
+        }
+    }
+
+    #[must_use]
+    pub fn with_progress_file(mut self, path: PathBuf) -> Self {
+        self.progress = Some(path);
+        self
     }
 
     pub async fn run(
@@ -25,7 +37,7 @@ impl JobProcess {
         source: &HandlerSource,
         request: &HandlerRequest,
     ) -> JobOutcome {
-        let job_supervisor = Self::job_supervisor(supervisor);
+        let job_supervisor = self.job_supervisor(supervisor);
         let deadline = Instant::now() + self.longest;
         let result = self
             .run_checked(&job_supervisor, source, request, deadline)
@@ -33,8 +45,9 @@ impl JobProcess {
         JobOutcome::of(result, self.stop.is_cancelled(), Instant::now() >= deadline)
     }
 
-    fn job_supervisor(supervisor: &HandlerSupervisor) -> HandlerSupervisor {
+    fn job_supervisor(&self, supervisor: &HandlerSupervisor) -> HandlerSupervisor {
         let mut job_supervisor = supervisor.clone();
+        job_supervisor.job_progress.clone_from(&self.progress);
         job_supervisor.options.cancellation_grace = Self::STOP_GRACE;
         job_supervisor.runs_job = true;
         job_supervisor

@@ -1,6 +1,6 @@
 use super::folder_lock::FolderLock;
 use super::record_file::RecordFile;
-use super::{JobFailure, JobLimits, JobRecord, JobState};
+use super::{JobFailure, JobLimits, JobProgress, JobRecord, JobState};
 use crate::settings::JobSettings;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
@@ -8,25 +8,49 @@ use yckr_core::failure::Failure;
 
 pub struct JobFolder {
     records: PathBuf,
+    progress: PathBuf,
     _lock: File,
 }
 
 impl JobFolder {
     const RECORDS: &'static str = "records";
+    const PROGRESS: &'static str = "progress";
+    const PROGRESS_EXTENSION: &'static str = "json";
 
     pub fn open(project: &Path, settings: &JobSettings) -> Result<Self, Failure> {
         let folder = project.join(&settings.folder);
         let records = folder.join(Self::RECORDS);
         fs::create_dir_all(&records).map_err(|error| JobFailure::folder(&records, &error))?;
+        let progress = folder.join(Self::PROGRESS);
+        fs::create_dir_all(&progress).map_err(|error| JobFailure::folder(&progress, &error))?;
         let lock = FolderLock::take(&folder)?;
         Ok(Self {
             records,
+            progress,
             _lock: lock,
         })
     }
 
     pub fn save(&self, record: &JobRecord) -> Result<(), Failure> {
         RecordFile::write(&self.records, record)
+    }
+
+    #[must_use]
+    pub fn progress_path(&self, id: &str) -> PathBuf {
+        self.progress
+            .join(id)
+            .with_extension(Self::PROGRESS_EXTENSION)
+    }
+
+    #[must_use]
+    pub fn live_progress(&self, mut record: JobRecord) -> JobRecord {
+        record.progress = self.reported(&record);
+        record
+    }
+
+    pub fn keep_progress(&self, record: &mut JobRecord) {
+        record.progress = self.reported(record);
+        let _gone = fs::remove_file(self.progress_path(&record.id));
     }
 
     pub fn records(&self) -> Result<Vec<JobRecord>, Failure> {
@@ -54,8 +78,14 @@ impl JobFolder {
         Ok(extra)
     }
 
+    fn reported(&self, record: &JobRecord) -> Option<JobProgress> {
+        JobProgress::read(&self.progress_path(&record.id)).or_else(|| record.progress.clone())
+    }
+
     fn recover_one(&self, record: &JobRecord, now: u64) -> Result<JobRecord, Failure> {
-        let interrupted = Self::interrupt_running(record.clone(), now)?;
+        let mut kept = record.clone();
+        self.keep_progress(&mut kept);
+        let interrupted = Self::interrupt_running(kept, now)?;
         let recovered = Self::restart_interrupted(interrupted, now)?;
         self.save_changed(record, &recovered)?;
         Ok(recovered)

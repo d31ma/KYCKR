@@ -1,4 +1,4 @@
-use super::{JobFailure, JobState};
+use super::{JobFailure, JobProgress, JobState};
 use serde_json::{Value, json};
 use yckr_core::failure::Failure;
 
@@ -12,6 +12,7 @@ pub struct JobRecord {
     pub started: Option<u64>,
     pub ended: Option<u64>,
     pub input: Value,
+    pub progress: Option<JobProgress>,
 }
 
 impl JobRecord {
@@ -26,6 +27,7 @@ impl JobRecord {
             started: None,
             ended: None,
             input,
+            progress: None,
         }
     }
 
@@ -39,7 +41,7 @@ impl JobRecord {
 
     #[must_use]
     pub fn to_value(&self) -> Value {
-        json!({
+        let mut value = json!({
             "id": self.id,
             "job": self.job,
             "state": self.state.text(),
@@ -48,7 +50,9 @@ impl JobRecord {
             "started": self.started,
             "ended": self.ended,
             "input": self.input,
-        })
+        });
+        Self::add_progress(&mut value, self.progress.as_ref());
+        value
     }
 
     #[must_use]
@@ -62,7 +66,14 @@ impl JobRecord {
             started: value.get("started").and_then(Value::as_u64),
             ended: value.get("ended").and_then(Value::as_u64),
             input: value.get("input").cloned().unwrap_or(Value::Null),
+            progress: value.get("progress").and_then(JobProgress::from_value),
         })
+    }
+
+    fn add_progress(value: &mut Value, progress: Option<&JobProgress>) {
+        if let (Some(fields), Some(progress)) = (value.as_object_mut(), progress) {
+            fields.insert(String::from("progress"), progress.to_value());
+        }
     }
 
     fn check_change(&self, next: JobState) -> Result<(), Failure> {
