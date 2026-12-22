@@ -1,4 +1,4 @@
-use super::ProcessFailure;
+use super::{BodyUse, ProcessFailure};
 use crate::Failure;
 use yckr_contracts::HandlerHeaders;
 
@@ -22,6 +22,10 @@ impl BodyLength {
     pub(super) fn without_invalid(headers: HandlerHeaders) -> HandlerHeaders {
         let declared = Self::declared(&headers);
         Self::keep_when(declared.is_some(), headers)
+    }
+
+    pub(super) fn apply(&mut self, body_use: BodyUse) {
+        self.declared = self.declared.filter(|_| body_use == BodyUse::Answer);
     }
 
     pub(super) fn accept(&mut self, piece: Vec<u8>) -> Result<Option<Vec<u8>>, Failure> {
@@ -95,7 +99,7 @@ impl BodyLength {
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use super::BodyLength;
+    use super::{BodyLength, BodyUse};
     use yckr_contracts::HandlerHeaders;
 
     fn headers(values: &[&str]) -> HandlerHeaders {
@@ -132,6 +136,17 @@ mod tests {
     fn a_body_without_a_length_passes_every_piece() {
         let mut length = BodyLength::of(&HandlerHeaders::new());
         assert_eq!(length.accept(vec![1]).expect("fits"), Some(vec![1]));
+        assert_eq!(length.finish().expect("complete"), None);
+    }
+
+    #[test]
+    fn the_length_of_a_file_path_is_not_checked() {
+        let mut length = BodyLength::of(&headers(&["2"]));
+        length.apply(BodyUse::FilePath);
+        assert_eq!(
+            length.accept(vec![1, 2, 3]).expect("fits"),
+            Some(vec![1, 2, 3])
+        );
         assert_eq!(length.finish().expect("complete"), None);
     }
 

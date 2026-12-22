@@ -1,3 +1,4 @@
+use super::BodyUse;
 use axum::body::Body;
 use futures_util::stream::{self, Stream};
 use std::collections::HashMap;
@@ -6,7 +7,7 @@ use tokio::sync::{mpsc, oneshot};
 
 pub struct StreamedBodies {
     pieces: mpsc::Receiver<Result<Vec<u8>, std::io::Error>>,
-    claimed: oneshot::Sender<()>,
+    claimed: oneshot::Sender<BodyUse>,
 }
 
 impl StreamedBodies {
@@ -15,7 +16,7 @@ impl StreamedBodies {
     pub(super) fn park(
         request_id: String,
         pieces: mpsc::Receiver<Result<Vec<u8>, std::io::Error>>,
-        claimed: oneshot::Sender<()>,
+        claimed: oneshot::Sender<BodyUse>,
     ) {
         let parked = Self { pieces, claimed };
         let _stored = Self::waiting()
@@ -28,8 +29,8 @@ impl StreamedBodies {
     }
 
     #[must_use]
-    pub fn claim(request_id: &str) -> Option<Body> {
-        Self::take(request_id).map(Self::into_body)
+    pub fn claim(request_id: &str, body_use: BodyUse) -> Option<Body> {
+        Self::take(request_id).map(|parked| parked.into_body(body_use))
     }
 
     fn take(request_id: &str) -> Option<Self> {
@@ -39,8 +40,8 @@ impl StreamedBodies {
             .and_then(|mut waiting| waiting.remove(request_id))
     }
 
-    fn into_body(self) -> Body {
-        let _signalled = self.claimed.send(());
+    fn into_body(self, body_use: BodyUse) -> Body {
+        let _signalled = self.claimed.send(body_use);
         Body::from_stream(Self::chunks(self.pieces))
     }
 

@@ -30,11 +30,11 @@ pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
 #[cfg(any(test, feature = "test-support"))]
 pub use process::InstalledPrograms;
+pub use process::{BodyUse, SocketChannels, SocketInput, SocketOutput, StreamedBodies};
 pub use process::{
     EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerLogLevel, HandlerRuntimePrograms,
     HandlerSupervisor, HandlerSupervisorOptions, JobOutcome, JobProcess,
 };
-pub use process::{SocketChannels, SocketInput, SocketOutput, StreamedBodies};
 pub use readiness::{
     BackendLanguage, RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements,
 };

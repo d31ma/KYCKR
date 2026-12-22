@@ -104,6 +104,13 @@ A small answer always has a `content-length` with its real size. When
 small body with the frames above, so the same check fails the answer. A
 `ContentLength` of 0 with a body is Go's "not set" value and is not an error.
 
+The body of a `@FileAnswer` method is the path of a file, not the answer. An
+app may set `ContentLength` to the size of the file there, so it is not
+compared with the length of the path. The route's answer writer knows the
+route, and says so when it claims the piece queue. The client gets the real
+size of the file. An answer with a status outside 200 to 299 sends no file, so
+its length is checked as usual.
+
 The server keeps the piece queue of a head in a table by request id until the
 route's answer writer claims it. A queue that no one claims in 30 seconds is
 dropped, and the process is retired.

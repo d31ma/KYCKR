@@ -764,10 +764,14 @@ impl Dispatch {
     }
 
     fn answer_writer(mapping: &yckr_core::plan::Route) -> fn(HandlerResponse) -> Response<Body> {
-        if mapping.verb == Self::HEAD_VERB {
-            return StreamedAnswer::from_head_handler;
+        match (
+            mapping.verb == Self::HEAD_VERB,
+            mapping.file_answer.is_some(),
+        ) {
+            (true, _) => StreamedAnswer::from_head_handler,
+            (false, true) => StreamedAnswer::from_file_handler,
+            (false, false) => StreamedAnswer::from_handler,
         }
-        StreamedAnswer::from_handler
     }
 
     fn route_handler_request(

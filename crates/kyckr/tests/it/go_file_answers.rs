@@ -87,15 +87,15 @@ func (controller *PhotosController) GetMarked(
 	return answer
 }
 
-// @GetRoute("/gone/{declared}/{name}")
+// @GetRoute("/busy/{declared}/{name}")
 // @FileAnswer("media")
-func (controller *PhotosController) GetGone(
+func (controller *PhotosController) GetBusy(
 	// @FromPath
 	declared string,
 	// @FromPath
 	name string,
 ) *http.Response {
-	return controller.sized(http.StatusGone, declared, name)
+	return controller.sized(http.StatusConflict, declared, name)
 }
 
 func (controller *PhotosController) sized(status int, declared string, name string) *http.Response {
@@ -250,9 +250,9 @@ async fn a_go_file_method_that_answers_an_error_status_keeps_the_length_check() 
         return;
     }
     let requests =
-        ["gone/9/gone-text", "gone/99/gone-text"].map(|path| GoFileAnswers::request("GET", path));
+        ["busy/5/12345", "busy/99/12345"].map(|path| GoFileAnswers::request("GET", path));
     let answers = GoFileAnswers::exchange(&requests).await;
-    assert!(answers[0].starts_with("HTTP/1.1 410 "), "{}", answers[0]);
-    assert!(answers[0].ends_with("gone-text"), "{}", answers[0]);
-    assert!(!answers[1].contains("gone-text"), "{}", answers[1]);
+    assert!(answers[0].starts_with("HTTP/1.1 409 "), "{}", answers[0]);
+    assert!(answers[0].ends_with("12345"), "{}", answers[0]);
+    assert!(!answers[1].ends_with("12345"), "{}", answers[1]);
 }
