@@ -1,16 +1,16 @@
 use crate::project_rule_pass::ProjectRulePass;
+use crate::server_test_results::ServerTestResults;
 use crate::server_test_runner::ServerTestRunner;
 use crate::test_profiles::TestProfiles;
 use kyckr::{Failure, SimplerForms};
 use std::path::{Path, PathBuf};
+use yckr_cli::ProjectRoot;
 use yckr_cli::test_output::TestOutput;
-use yckr_cli::{ProjectRoot, TestResults};
 use yckr_source::application::ServerOverrides;
 
 pub struct ServerTestCommand;
 
 impl ServerTestCommand {
-    const PRODUCT: &'static str = "kyckr";
     const NO_UNITS: &'static str =
         "No test units found. Place <Name>Test.<ext> under server/tests.";
 
@@ -38,8 +38,8 @@ impl ServerTestCommand {
             println!("{}", Self::NO_UNITS);
             return Ok(());
         }
-        let mut results = TestResults::new(TestOutput::Terminal);
+        let mut results = ServerTestResults::new(TestOutput::Terminal);
         ServerTestRunner::run(project, units, overrides, &mut results).await?;
-        results.report(project, coverage, Self::PRODUCT)
+        results.finish(project, coverage)
     }
 }
