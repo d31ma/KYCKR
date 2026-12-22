@@ -12,88 +12,67 @@ impl WholeNumberRange {
     const TYPE_BREAKS: [char; 12] = ['<', '>', '[', ']', '(', ')', '*', '&', '?', ':', ',', '\''];
     const FSHARP: &'static str = "fs";
 
-    const SIGNED_8: Self = Self::signed(8);
-    const SIGNED_16: Self = Self::signed(16);
-    const SIGNED_32: Self = Self::signed(32);
-    const SIGNED_64: Self = Self::signed(64);
-    const UNSIGNED_8: Self = Self::unsigned(8);
-    const UNSIGNED_16: Self = Self::unsigned(16);
-    const UNSIGNED_32: Self = Self::unsigned(32);
-    const UNSIGNED_64: Self = Self::unsigned(64);
-
-    const GO: &'static [(&'static str, Self)] = &[
-        ("int", Self::SIGNED_64),
-        ("int8", Self::SIGNED_8),
-        ("int16", Self::SIGNED_16),
-        ("int32", Self::SIGNED_32),
-        ("int64", Self::SIGNED_64),
-        ("uint", Self::UNSIGNED_64),
-        ("uint8", Self::UNSIGNED_8),
-        ("uint16", Self::UNSIGNED_16),
-        ("uint32", Self::UNSIGNED_32),
-        ("uint64", Self::UNSIGNED_64),
+    const WIDTHS: [Self; 8] = [
+        Self::signed(8),
+        Self::signed(16),
+        Self::signed(32),
+        Self::signed(64),
+        Self::unsigned(8),
+        Self::unsigned(16),
+        Self::unsigned(32),
+        Self::unsigned(64),
     ];
-    const RUST: &'static [(&'static str, Self)] = &[
-        ("i8", Self::SIGNED_8),
-        ("i16", Self::SIGNED_16),
-        ("i32", Self::SIGNED_32),
-        ("i64", Self::SIGNED_64),
-        ("isize", Self::SIGNED_64),
-        ("u8", Self::UNSIGNED_8),
-        ("u16", Self::UNSIGNED_16),
-        ("u32", Self::UNSIGNED_32),
-        ("u64", Self::UNSIGNED_64),
-        ("u128", Self::UNSIGNED_64),
-        ("usize", Self::UNSIGNED_64),
+    const GO: [&'static [&'static str]; 8] = [
+        &["int8"],
+        &["int16"],
+        &["int32"],
+        &["int64", "int"],
+        &["uint8"],
+        &["uint16"],
+        &["uint32"],
+        &["uint64", "uint"],
     ];
-    const DOTNET: &'static [(&'static str, Self)] = &[
-        ("sbyte", Self::SIGNED_8),
-        ("short", Self::SIGNED_16),
-        ("int16", Self::SIGNED_16),
-        ("Int16", Self::SIGNED_16),
-        ("int", Self::SIGNED_32),
-        ("int32", Self::SIGNED_32),
-        ("Int32", Self::SIGNED_32),
-        ("long", Self::SIGNED_64),
-        ("int64", Self::SIGNED_64),
-        ("Int64", Self::SIGNED_64),
-        ("byte", Self::UNSIGNED_8),
-        ("ushort", Self::UNSIGNED_16),
-        ("uint16", Self::UNSIGNED_16),
-        ("uint", Self::UNSIGNED_32),
-        ("uint32", Self::UNSIGNED_32),
-        ("ulong", Self::UNSIGNED_64),
-        ("uint64", Self::UNSIGNED_64),
+    const RUST: [&'static [&'static str]; 8] = [
+        &["i8"],
+        &["i16"],
+        &["i32"],
+        &["i64", "isize"],
+        &["u8"],
+        &["u16"],
+        &["u32"],
+        &["u64", "u128", "usize"],
     ];
-    const JVM: &'static [(&'static str, Self)] = &[
-        ("byte", Self::SIGNED_8),
-        ("Byte", Self::SIGNED_8),
-        ("short", Self::SIGNED_16),
-        ("Short", Self::SIGNED_16),
-        ("int", Self::SIGNED_32),
-        ("Int", Self::SIGNED_32),
-        ("Integer", Self::SIGNED_32),
-        ("long", Self::SIGNED_64),
-        ("Long", Self::SIGNED_64),
+    const DOTNET: [&'static [&'static str]; 8] = [
+        &["sbyte"],
+        &["short", "int16", "Int16"],
+        &["int", "int32", "Int32"],
+        &["long", "int64", "Int64"],
+        &["byte"],
+        &["ushort", "uint16"],
+        &["uint", "uint32"],
+        &["ulong", "uint64"],
     ];
-    const CPP: &'static [(&'static str, Self)] = &[
-        ("int8_t", Self::SIGNED_8),
-        ("short", Self::SIGNED_16),
-        ("int16_t", Self::SIGNED_16),
-        ("int", Self::SIGNED_32),
-        ("int32_t", Self::SIGNED_32),
-        ("long long", Self::SIGNED_64),
-        ("int64_t", Self::SIGNED_64),
-        ("uint8_t", Self::UNSIGNED_8),
-        ("unsigned short", Self::UNSIGNED_16),
-        ("uint16_t", Self::UNSIGNED_16),
-        ("unsigned", Self::UNSIGNED_32),
-        ("unsigned int", Self::UNSIGNED_32),
-        ("uint32_t", Self::UNSIGNED_32),
-        ("unsigned long long", Self::UNSIGNED_64),
-        ("uint64_t", Self::UNSIGNED_64),
-        ("size_t", Self::UNSIGNED_64),
+    const JVM: [&'static [&'static str]; 8] = [
+        &["byte", "Byte"],
+        &["short", "Short"],
+        &["int", "Int", "Integer"],
+        &["long", "Long"],
+        &[],
+        &[],
+        &[],
+        &[],
     ];
+    const CPP: [&'static [&'static str]; 8] = [
+        &["int8_t"],
+        &["int16_t", "short"],
+        &["int32_t", "int"],
+        &["int64_t", "long long"],
+        &["uint8_t"],
+        &["uint16_t", "unsigned short"],
+        &["uint32_t", "unsigned", "unsigned int"],
+        &["uint64_t", "unsigned long long", "size_t"],
+    ];
+    const NO_WIDTHS: [&'static [&'static str]; 8] = [&[]; 8];
 
     const fn signed(bits: u32) -> Self {
         let most = (1_i128 << (bits - 1)) - 1;
@@ -114,18 +93,18 @@ impl WholeNumberRange {
         let name = Self::innermost_name(extension, type_text);
         Self::names(extension)
             .iter()
-            .find(|(known, _)| *known == name)
-            .map(|(_, range)| *range)
+            .position(|names| names.contains(&name))
+            .map(|width| Self::WIDTHS[width])
     }
 
-    fn names(extension: &str) -> &'static [(&'static str, Self)] {
+    fn names(extension: &str) -> [&'static [&'static str]; 8] {
         match extension {
             "go" => Self::GO,
             "rs" => Self::RUST,
             "cs" | "fs" => Self::DOTNET,
             "java" | "groovy" | "kt" => Self::JVM,
             "cpp" | "hpp" => Self::CPP,
-            _ => &[],
+            _ => Self::NO_WIDTHS,
         }
     }
 
@@ -215,7 +194,7 @@ mod tests {
 
     #[test]
     fn a_text_is_read_only_inside_its_range() {
-        let range = WholeNumberRange::UNSIGNED_8;
+        let range = WholeNumberRange::unsigned(8);
         assert_eq!(range.read("0"), Ok(json!(0)));
         assert_eq!(range.read("-0"), Ok(json!(0)));
         assert_eq!(range.read("255"), Ok(json!(255)));
@@ -231,7 +210,7 @@ mod tests {
     fn the_widest_unsigned_number_keeps_every_digit() {
         let widest = u64::MAX.to_string();
         assert_eq!(
-            WholeNumberRange::UNSIGNED_64.read(&widest),
+            WholeNumberRange::unsigned(64).read(&widest),
             Ok(json!(u64::MAX))
         );
     }
