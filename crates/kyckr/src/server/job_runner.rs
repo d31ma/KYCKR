@@ -1,11 +1,12 @@
 use super::job_caller::JobCaller;
 use super::job_error::JobError;
 use super::job_listing::JobListing;
+use super::server_jobs::ServerJobs;
 use crate::Failure;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor, JobProcess};
 use kyckr_handler::JobOutcome;
 use kyckr_jobs::records::{
-    JobFailure, JobLimits, JobQueue, JobRecord, JobState, JobText, JobViewer,
+    JobAbout, JobFailure, JobLimits, JobQueue, JobRecord, JobState, JobText, JobViewer,
 };
 use kyckr_jobs::settings::JobListSettings;
 use serde_json::Value;
@@ -23,6 +24,7 @@ type JobEntry = (JobLimits, HandlerSource, String);
 pub(in crate::server) struct JobRunner {
     queue: Arc<JobQueue>,
     lists: Arc<JobListSettings>,
+    server_jobs: Arc<ServerJobs>,
     jobs: Arc<HashMap<String, JobEntry>>,
     supervisor: Arc<HandlerSupervisor>,
     running: Arc<Mutex<HashMap<String, HandlerCancellation>>>,
@@ -35,13 +37,14 @@ impl JobRunner {
 
     pub(in crate::server) fn new(
         queue: JobQueue,
-        lists: JobListSettings,
+        (lists, server_jobs): (JobListSettings, ServerJobs),
         jobs: HashMap<String, JobEntry>,
         supervisor: &Arc<HandlerSupervisor>,
     ) -> Self {
         Self {
             queue: Arc::new(queue),
             lists: Arc::new(lists),
+            server_jobs: Arc::new(server_jobs),
             jobs: Arc::new(jobs),
             supervisor: Arc::clone(supervisor),
             running: Arc::new(Mutex::new(HashMap::new())),
@@ -56,8 +59,22 @@ impl JobRunner {
         input: Value,
         caller: JobCaller<'_>,
     ) -> Result<JobRecord, Failure> {
-        let limits = self.limits(job)?;
         let about = caller.about(self.title(&input))?;
+        self.start_about(job, input, about)
+    }
+
+    pub(in crate::server) fn start_by_worker(
+        &self,
+        job: &str,
+        input: Value,
+        worker: &str,
+    ) -> Result<JobRecord, Failure> {
+        let about = JobAbout::by_worker(worker, self.title(&input));
+        self.start_about(job, input, about)
+    }
+
+    fn start_about(&self, job: &str, input: Value, about: JobAbout) -> Result<JobRecord, Failure> {
+        let limits = self.limits(job)?;
         let record = self.queue.add_about(job, &limits, input, about)?;
         Self::log(&record, "waiting");
         self.pump(job);
@@ -104,7 +121,10 @@ impl JobRunner {
         self.records_of(&names)
     }
 
-    pub(in crate::server) fn start_waiting(&self) {
+    pub(in crate::server) fn start_with_server(&self) {
+        self.server_jobs
+            .names()
+            .for_each(|job| self.start_by_server(job));
         self.jobs.keys().for_each(|job| self.pump(job));
     }
 
@@ -114,6 +134,51 @@ impl JobRunner {
         self.tasks.close();
         let _ended = tokio::time::timeout_at(deadline, self.tasks.wait()).await;
         self.interrupt_left();
+    }
+
+    fn start_by_server(&self, job: &str) {
+        let added = self
+            .limits(job)
+            .and_then(|limits| self.queue.add_by_server(job, &limits));
+        Self::log_added(job, added);
+        self.pump(job);
+    }
+
+    fn log_added(job: &str, added: Result<Option<JobRecord>, Failure>) {
+        match added {
+            Ok(record) => record
+                .iter()
+                .for_each(|record| Self::log(record, JobState::Waiting.text())),
+            Err(failure) => eprintln!("Job '{job}' was not started with the server: {failure}"),
+        }
+    }
+
+    fn restart_after(&self, record: &JobRecord, state: JobState, ran: Duration) {
+        let by_server = JobAbout::is_by_server(record.owner.as_deref());
+        if (by_server, state) == (true, JobState::Failed) {
+            self.restart_later(&record.job, ran);
+        }
+    }
+
+    fn restart_later(&self, job: &str, ran: Duration) {
+        match self.server_jobs.wait_after_failure(job, ran) {
+            Some(wait) => self.spawn_restart(job.to_owned(), wait),
+            None => eprintln!("Job '{job}' failed and is not started again by this server."),
+        }
+    }
+
+    fn spawn_restart(&self, job: String, wait: Duration) {
+        let runner = self.clone();
+        self.tasks
+            .spawn(async move { runner.restart(&job, wait).await });
+    }
+
+    async fn restart(&self, job: &str, wait: Duration) {
+        tokio::select! {
+            biased;
+            () = self.stopping.cancelled() => {}
+            () = tokio::time::sleep(wait) => self.start_by_server(job),
+        }
     }
 
     fn limits(&self, job: &str) -> Result<JobLimits, Failure> {
@@ -222,10 +287,12 @@ impl JobRunner {
         let process = JobProcess::new(Duration::from_secs(limits.most_seconds), stop)
             .with_progress_file(self.queue.progress_path(&record.id));
         let request = Self::request(&record, &relative);
+        let started = Instant::now();
         let outcome = process.run(&self.supervisor, &source, &request).await;
         self.running_jobs().remove(&record.id);
         let state = Self::state_after(&outcome, self.stopping.is_cancelled());
         self.end(&record, state, &outcome);
+        self.restart_after(&record, state, started.elapsed());
         self.pump(&record.job);
     }
 

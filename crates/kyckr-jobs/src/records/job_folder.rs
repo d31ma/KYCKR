@@ -64,9 +64,11 @@ impl JobFolder {
             .collect()
     }
 
-    pub fn has_room_for_waiting(&self, job: &str, limits: &JobLimits) -> Result<bool, Failure> {
+    pub fn has_room(&self, job: &str, limits: &JobLimits) -> Result<bool, Failure> {
         let records = self.records()?;
-        Ok(limits.has_room_for_waiting(Self::waiting_count(&records, job)))
+        let waiting = Self::count(&records, job, JobState::Waiting);
+        let running = Self::count(&records, job, JobState::Running);
+        Ok(limits.has_room(waiting, running))
     }
 
     pub fn remove(&self, record: &JobRecord) -> Result<(), Failure> {
@@ -116,10 +118,10 @@ impl JobFolder {
         self.save(after)
     }
 
-    fn waiting_count(records: &[JobRecord], job: &str) -> usize {
+    fn count(records: &[JobRecord], job: &str, state: JobState) -> usize {
         records
             .iter()
-            .filter(|record| (record.state, record.job.as_str()) == (JobState::Waiting, job))
+            .filter(|record| (record.state, record.job.as_str()) == (state, job))
             .count()
     }
 
@@ -236,18 +238,10 @@ mod tests {
         let limits =
             JobLimits::from_marker(&json!({ "mostseconds": 1, "mostwaiting": 2 })).expect("limits");
         saved_in(&folder, "a", false, &[]);
-        assert!(
-            folder
-                .has_room_for_waiting("mirror", &limits)
-                .expect("room")
-        );
+        assert!(folder.has_room("mirror", &limits).expect("room"));
         saved_in(&folder, "b", false, &[]);
-        assert!(
-            !folder
-                .has_room_for_waiting("mirror", &limits)
-                .expect("room")
-        );
-        assert!(folder.has_room_for_waiting("other", &limits).expect("room"));
+        assert!(!folder.has_room("mirror", &limits).expect("room"));
+        assert!(folder.has_room("other", &limits).expect("room"));
     }
 
     #[test]

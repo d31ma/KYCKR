@@ -84,6 +84,15 @@ impl JobFailure {
         )
     }
 
+    #[must_use]
+    pub fn is_full(failure: &Failure) -> bool {
+        let full = KyckrCode::from_number(Self::FULL);
+        failure
+            .diagnostics()
+            .iter()
+            .any(|diagnostic| diagnostic.code == full)
+    }
+
     fn build(code: u16, message: String, help: &str) -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(code),

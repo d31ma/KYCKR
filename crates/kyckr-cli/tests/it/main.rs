@@ -80,6 +80,8 @@ mod served_project;
 mod server_tests;
 #[cfg(unix)]
 mod shutdown_project;
+#[cfg(unix)]
+mod started_jobs;
 mod store_timing;
 mod test_built_in_errors;
 mod test_coverage;

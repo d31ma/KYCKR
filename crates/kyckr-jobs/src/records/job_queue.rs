@@ -30,7 +30,29 @@ impl JobQueue {
         about: JobAbout,
     ) -> Result<JobRecord, Failure> {
         let folder = self.locked();
-        Self::check_room(&folder, job, limits)?;
+        Self::add_in(&folder, job, limits, input, about)
+    }
+
+    pub fn add_by_server(
+        &self,
+        job: &str,
+        limits: &JobLimits,
+    ) -> Result<Option<JobRecord>, Failure> {
+        let folder = self.locked();
+        if Self::waits_for_server(&folder.records()?, job) {
+            return Ok(None);
+        }
+        Self::add_in(&folder, job, limits, Value::Null, JobAbout::by_server()).map(Some)
+    }
+
+    fn add_in(
+        folder: &JobFolder,
+        job: &str,
+        limits: &JobLimits,
+        input: Value,
+        about: JobAbout,
+    ) -> Result<JobRecord, Failure> {
+        Self::check_room(folder, job, limits)?;
         let record = JobRecord::new(
             JobId::next(),
             job.to_owned(),
@@ -122,8 +144,15 @@ impl JobQueue {
         self.folder.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    fn waits_for_server(records: &[JobRecord], job: &str) -> bool {
+        records
+            .iter()
+            .filter(|record| (record.state, record.job.as_str()) == (JobState::Waiting, job))
+            .any(|record| JobAbout::is_by_server(record.owner.as_deref()))
+    }
+
     fn check_room(folder: &JobFolder, job: &str, limits: &JobLimits) -> Result<(), Failure> {
-        if folder.has_room_for_waiting(job, limits)? {
+        if folder.has_room(job, limits)? {
             return Ok(());
         }
         Err(JobFailure::full(job))
@@ -282,6 +311,50 @@ mod tests {
             "{refused}"
         );
         assert_eq!(jobs.list("mirror").expect("list").len(), 2);
+    }
+
+    #[test]
+    fn the_server_adds_one_run_and_no_second_while_it_waits() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let rule = limits(1, 5, false);
+        let first = jobs.add_by_server("mirror", &rule).expect("first");
+        assert_eq!(first.expect("run").owner.as_deref(), Some("server:start"));
+        assert_eq!(jobs.add_by_server("mirror", &rule).expect("second"), None);
+        assert!(jobs.add_by_server("other", &rule).expect("other").is_some());
+        drop(jobs.next_ready("mirror", &rule).expect("ready"));
+        assert!(jobs.add_by_server("mirror", &rule).expect("next").is_some());
+    }
+
+    #[test]
+    fn a_run_of_a_worker_or_the_server_is_seen_by_everyone_viewers_only() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let rule = limits(1, 5, false);
+        drop(jobs.add_by_server("mirror", &rule).expect("server"));
+        let about = JobAbout::by_worker("beat", None);
+        drop(
+            jobs.add_about("mirror", &rule, json!(1), about)
+                .expect("worker"),
+        );
+        let person = JobViewer::owner(Some(String::from("user:beat")));
+        let seen = |viewer: &JobViewer| jobs.list_for("mirror", viewer).expect("list").len();
+        assert_eq!(seen(&JobViewer::everyone()), 2);
+        assert_eq!(seen(&person), 0);
+        assert_eq!(seen(&JobViewer::owner(None)), 0);
+    }
+
+    #[test]
+    fn a_job_that_never_waits_starts_while_a_place_is_free() {
+        let root = TempDir::new().expect("root");
+        let jobs = queue(&root);
+        let rule = limits(1, 0, false);
+        let first = jobs.add("mirror", &rule, json!(null)).expect("first");
+        drop(jobs.next_ready("mirror", &rule).expect("ready"));
+        let refused = jobs.add("mirror", &rule, json!(null)).expect_err("full");
+        assert!(JobFailure::is_full(&refused), "{refused}");
+        drop(jobs.finish(&first.id, JobState::Done).expect("finish"));
+        assert!(jobs.add("mirror", &rule, json!(null)).is_ok());
     }
 
     #[test]

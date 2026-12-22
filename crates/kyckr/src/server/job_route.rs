@@ -1,11 +1,13 @@
 use super::JobRunner;
 use super::job_listing::JobListing;
+use super::server_job::ServerJob;
+use super::server_jobs::ServerJobs;
 use crate::handler::{HandlerSupervisor, PreparedProject};
 use crate::{ApplicationConfig, Failure, KyckrCode, YonIsolationPolicy};
 use kyckr_jobs::records::{JobFolder, JobLimits, JobQueue};
-use kyckr_jobs::settings::{JobListSettings, JobSettings};
+use kyckr_jobs::settings::{JobListSettings, JobRestartSettings, JobSettings};
 use serde_json::Value;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
 use yckr_core::failure::diagnostic;
@@ -143,9 +145,24 @@ impl JobRoute {
         let document = Self::document(supervisor.application());
         let settings = JobSettings::from_document(&document)?;
         let lists = JobListSettings::from_document(&document)?;
+        let server_jobs = ServerJobs::new(
+            Self::started_with_server(jobs),
+            JobRestartSettings::from_document(&document)?,
+        );
         let queue = JobQueue::open(JobFolder::open(root, &settings)?, settings.keep)?;
         let entries = jobs.iter().map(|job| Self::entry(job, prepared)).collect();
-        Ok(Some(JobRunner::new(queue, lists, entries, supervisor)))
+        Ok(Some(JobRunner::new(
+            queue,
+            (lists, server_jobs),
+            entries,
+            supervisor,
+        )))
+    }
+
+    fn started_with_server(jobs: &[DeclaredJob]) -> HashMap<String, ServerJob> {
+        jobs.iter()
+            .filter_map(|job| Some((job.name().to_owned(), ServerJob::of(job)?)))
+            .collect()
     }
 
     fn entry(
