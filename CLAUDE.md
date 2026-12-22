@@ -136,6 +136,11 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --lock
 cargo deny check advisories bans licenses sources
 ```
 
+The nextest runs include `repository_policy`, whose test
+`the_shipped_binary_builds_in_release_mode` builds the shipped release binary
+(`bun run test:release-build` runs the same command). A targeted run always
+includes `binary(repository_policy)`: some errors show only in a release build.
+
 Use the relevant phase evidence records for browser, compatibility, native,
 recovery, soak, performance, and release lifecycle checks. Report what was
 actually run and any unresolved platform or tool limitations.

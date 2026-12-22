@@ -7,6 +7,7 @@ use dispatch_paths::DispatchPaths;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
 
 struct RepositoryPolicy;
 
@@ -44,6 +45,7 @@ impl RepositoryPolicy {
     const CLI_MANIFEST: &'static str = "crates/kyckr-cli/Cargo.toml";
     const SHIPPED_BUILD: &'static str =
         "build --release --locked -p kyckr-cli --bin kyckr --features shipped";
+    const TEST_PACKAGE_VARIABLES: [&'static str; 2] = ["CARGO_PKG_", "CARGO_MANIFEST_"];
     const RELEASE_BUILD_SCRIPT: &'static str = "test:release-build";
     const TYPESCRIPT_INSTALL: &'static str = "npm install --no-save typescript@";
     const TEST_COMMANDS: [&'static str; 3] = [" test ", "nextest", "llvm-cov"];
@@ -65,6 +67,30 @@ impl RepositoryPolicy {
                 || PathBuf::from(env!("CARGO_MANIFEST_DIR")),
                 Path::to_path_buf,
             )
+    }
+
+    fn release_build() -> Result<Output, std::io::Error> {
+        let mut build = Command::new(env!("CARGO"));
+        build
+            .args(Self::SHIPPED_BUILD.split_whitespace())
+            .current_dir(Self::repository_root());
+        for name in Self::test_package_variables() {
+            build.env_remove(name);
+        }
+        build.output()
+    }
+
+    fn test_package_variables() -> Vec<String> {
+        std::env::vars_os()
+            .filter_map(|(name, _)| name.into_string().ok())
+            .filter(|name| Self::describes_the_test_package(name))
+            .collect()
+    }
+
+    fn describes_the_test_package(name: &str) -> bool {
+        Self::TEST_PACKAGE_VARIABLES
+            .iter()
+            .any(|start| name.starts_with(start))
     }
 
     fn api_folder() -> PathBuf {
@@ -519,6 +545,18 @@ fn the_local_gate_and_ci_build_the_shipped_binary() -> Result<(), std::io::Error
     assert!(
         workflow.contains(&audited),
         "rust-ci.yml audits another build"
+    );
+    Ok(())
+}
+
+#[test]
+fn the_shipped_binary_builds_in_release_mode() -> Result<(), std::io::Error> {
+    let build = RepositoryPolicy::release_build()?;
+    assert!(
+        build.status.success(),
+        "cargo {} failed:\n{}",
+        RepositoryPolicy::SHIPPED_BUILD,
+        String::from_utf8_lossy(&build.stderr)
     );
     Ok(())
 }
