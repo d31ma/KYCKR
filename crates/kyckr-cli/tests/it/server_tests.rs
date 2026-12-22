@@ -314,3 +314,16 @@ fn kyckr_test_refuses_duplicated_code_like_kyckr_serve() -> TestResult {
     assert!(!stdout.contains("CounterTest.testCounts"), "{stdout}");
     Ok(())
 }
+
+#[test]
+fn kyckr_test_refuses_an_unused_public_method_without_the_visibility_switch() -> TestResult {
+    let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
+    project.write(ServerTestProject::SERVICE_PATH, ServerTestProject::SERVICE)?;
+    let output = project.kyckr_test()?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert!(!output.status.success(), "{stdout}\n{stderr}");
+    assert!(stderr.contains("1333"), "{stderr}");
+    assert!(!stdout.contains("CounterTest.testCounts"), "{stdout}");
+    Ok(())
+}
