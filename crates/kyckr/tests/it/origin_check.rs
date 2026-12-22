@@ -13,27 +13,27 @@ impl NotesProject {
 @Public
 export class NotesController {
   @GetRoute
-  list() {
+  getNotes() {
     return { notes: 'listed' }
   }
 
   @PostRoute
-  add() {
+  postNote() {
     return { notes: 'added' }
   }
 
   @PutRoute
-  replace() {
+  putNote() {
     return { notes: 'replaced' }
   }
 
   @PatchRoute
-  change() {
+  patchNote() {
     return { notes: 'changed' }
   }
 
   @DeleteRoute
-  remove() {
+  deleteNote() {
     return { notes: 'removed' }
   }
 }
