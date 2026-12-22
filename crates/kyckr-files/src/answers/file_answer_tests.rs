@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
 use super::{
-    ByteRange, FileAnswer, FileBody, FileRefusal, FileReply, FileRequest, FileRoot, PathCheck,
-    RangeChoice, SafetyHeaders, Validators,
+    ByteRange, ContentKind, FileAnswer, FileBody, FileRefusal, FileReply, FileRequest, FileRoot,
+    PathCheck, RangeChoice, SafetyHeaders, Validators,
 };
 use std::fs;
 use std::io::ErrorKind;
@@ -26,7 +26,28 @@ fn root(folder: &Path) -> FileRoot {
         folder: folder.to_path_buf(),
         inline: false,
         mount_later: false,
+        active_types: false,
     }
+}
+
+fn shaped(folder: &Path, inline: bool, active_types: bool) -> FileRoot {
+    FileRoot {
+        inline,
+        active_types,
+        ..root(folder)
+    }
+}
+
+fn windows(text: &str) -> Result<std::path::PathBuf, FileRefusal> {
+    PathCheck::relative_on(text, true)
+}
+
+fn elsewhere(text: &str) -> Result<std::path::PathBuf, FileRefusal> {
+    PathCheck::relative_on(text, false)
+}
+
+fn passive(name: &str) -> Vec<(String, String)> {
+    SafetyHeaders::for_file(name, false, &ContentKind::choose(name, None, false))
 }
 
 fn ask(folder: &Path, path: &str, request: &FileRequest) -> FileReply {
@@ -76,7 +97,7 @@ fn absolute_paths_are_refused() {
 
 #[test]
 fn windows_absolute_paths_are_refused_as_absolute() {
-    let reason = |text: &str| PathCheck::relative(text).expect_err("refused").reason;
+    let reason = |text: &str| windows(text).expect_err("refused").reason;
     assert!(reason("C:\\Windows\\win.ini").contains("absolute"));
     assert!(reason("C:/Windows/win.ini").contains("absolute"));
     assert!(reason("\\\\server\\share\\data.bin").contains("absolute"));
@@ -96,21 +117,21 @@ fn empty_and_dot_parts_are_refused() {
 
 #[test]
 fn windows_drive_and_backslash_paths_are_refused() {
-    assert!(PathCheck::relative("C:/Windows/win.ini").is_err());
-    assert!(PathCheck::relative("C:data.bin").is_err());
-    assert!(PathCheck::relative("inner\\..\\data.bin").is_err());
-    assert!(PathCheck::relative("data.bin:stream").is_err());
+    assert!(windows("C:/Windows/win.ini").is_err());
+    assert!(windows("C:data.bin").is_err());
+    assert!(windows("inner\\..\\data.bin").is_err());
+    assert!(windows("data.bin:stream").is_err());
 }
 
 #[test]
 fn windows_device_names_are_refused() {
-    assert!(PathCheck::relative("NUL").is_err());
-    assert!(PathCheck::relative("inner/con.txt").is_err());
-    assert!(PathCheck::relative("com1").is_err());
-    assert!(PathCheck::relative("lpt9.log").is_err());
-    assert!(PathCheck::relative("data.").is_err());
-    assert!(PathCheck::relative("data ").is_err());
-    assert!(PathCheck::relative("console.txt").is_ok());
+    assert!(windows("NUL").is_err());
+    assert!(windows("inner/con.txt").is_err());
+    assert!(windows("com1").is_err());
+    assert!(windows("lpt9.log").is_err());
+    assert!(windows("data.").is_err());
+    assert!(windows("data ").is_err());
+    assert!(windows("console.txt").is_ok());
 }
 
 #[test]
@@ -508,7 +529,7 @@ fn html_and_svg_get_a_sandbox_policy() {
         Some("application/octet-stream")
     );
     assert_eq!(reply.header("content-security-policy"), Some("sandbox"));
-    let svg = SafetyHeaders::for_file("logo.SVG", false);
+    let svg = passive("logo.SVG");
     assert!(svg.contains(&(
         String::from("content-security-policy"),
         String::from("sandbox")
@@ -517,7 +538,11 @@ fn html_and_svg_get_a_sandbox_policy() {
 
 #[test]
 fn an_inline_root_answers_inline() {
-    let headers = SafetyHeaders::for_file("photo.jpg", true);
+    let headers = SafetyHeaders::for_file(
+        "photo.jpg",
+        true,
+        &ContentKind::choose("photo.jpg", None, false),
+    );
     let disposition = &headers
         .iter()
         .find(|(name, _)| name == "content-disposition")
@@ -528,7 +553,7 @@ fn an_inline_root_answers_inline() {
 
 #[test]
 fn an_attachment_name_with_quotes_is_made_safe() {
-    let headers = SafetyHeaders::for_file("a\"b\\c.txt", false);
+    let headers = passive("a\"b\\c.txt");
     let disposition = &headers[4].1;
     assert_eq!(
         disposition,
@@ -538,7 +563,7 @@ fn an_attachment_name_with_quotes_is_made_safe() {
 
 #[test]
 fn an_attachment_name_in_other_scripts_is_encoded() {
-    let headers = SafetyHeaders::for_file("dir/résumé 日本.pdf", false);
+    let headers = passive("dir/résumé 日本.pdf");
     let disposition = &headers[4].1;
     assert_eq!(
         disposition,
@@ -594,4 +619,183 @@ fn a_mountlater_root_that_is_a_link_is_refused() {
         .err()
         .expect("refused");
     assert!(refusal.reason.contains("link"), "{}", refusal.reason);
+}
+
+#[test]
+fn windows_name_rules_do_not_apply_on_other_systems() {
+    for name in [
+        "10:30 notes.txt",
+        "data.bin:stream",
+        "C:data.bin",
+        "data.",
+        "data ",
+        "inner/con.txt",
+        "NUL",
+        "lpt9.log",
+    ] {
+        assert!(elsewhere(name).is_ok(), "{name}");
+        assert!(windows(name).is_err(), "{name}");
+    }
+}
+
+#[test]
+fn root_protection_holds_on_every_system() {
+    for name in [
+        "..",
+        "inner/../data.bin",
+        "inner/..",
+        "./data.bin",
+        "inner//page.html",
+        "/etc/passwd",
+        "//server/share/data.bin",
+        "\\Windows\\win.ini",
+        "inner\\..\\data.bin",
+        "data\0.bin",
+        "data\n.bin",
+        "data\u{7f}.bin",
+        "",
+    ] {
+        assert!(elsewhere(name).is_err(), "{name:?}");
+        assert!(windows(name).is_err(), "{name:?}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn names_that_only_windows_refuses_are_served_here() {
+    let folder = folder();
+    for name in [
+        "10:30 notes.txt",
+        "data.",
+        "data ",
+        "con.txt",
+        "inner/nul.log",
+    ] {
+        fs::write(folder.path().join(name), TEXT).expect("write");
+        let reply = ask(folder.path(), name, &FileRequest::default());
+        assert_eq!(reply.status, 200, "{name}");
+        assert_eq!(all_bytes(reply), TEXT, "{name}");
+    }
+}
+
+#[test]
+fn a_passive_file_names_its_type_and_answers_inline_on_an_inline_root() {
+    let folder = folder();
+    fs::write(folder.path().join("a.PDF"), TEXT).expect("write");
+    let root = shaped(folder.path(), true, false);
+    let reply = FileAnswer::prepare(&root, "a.PDF", &FileRequest::default()).expect("reply");
+    assert_eq!(reply.header("content-type"), Some("application/pdf"));
+    assert_eq!(reply.header("x-content-type-options"), Some("nosniff"));
+    assert!(
+        reply
+            .header("content-disposition")
+            .expect("disposition")
+            .starts_with("inline;")
+    );
+}
+
+#[test]
+fn common_passive_endings_get_their_types() {
+    for (name, value) in [
+        ("a.png", "image/png"),
+        ("a.jpg", "image/jpeg"),
+        ("a.jpeg", "image/jpeg"),
+        ("a.gif", "image/gif"),
+        ("a.webp", "image/webp"),
+        ("a.avif", "image/avif"),
+        ("a.txt", "text/plain; charset=utf-8"),
+        ("a.json", "text/plain; charset=utf-8"),
+        ("a.csv", "text/csv; charset=utf-8"),
+        ("a.mp4", "video/mp4"),
+        ("a.mov", "video/quicktime"),
+        ("a.webm", "video/webm"),
+        ("a.mp3", "audio/mpeg"),
+        ("a.m4a", "audio/mp4"),
+        ("a.wav", "audio/wav"),
+        ("a.flac", "audio/flac"),
+        ("a.ogg", "audio/ogg"),
+    ] {
+        let kind = ContentKind::choose(name, None, false);
+        assert_eq!(kind.value, value, "{name}");
+        assert!(kind.known, "{name}");
+    }
+}
+
+#[test]
+fn active_and_unknown_files_are_attachments_even_on_an_inline_root() {
+    let folder = folder();
+    let root = shaped(folder.path(), true, false);
+    for name in ["inner/page.html", "data.bin"] {
+        let reply = FileAnswer::prepare(&root, name, &FileRequest::default()).expect("reply");
+        assert_eq!(
+            reply.header("content-type"),
+            Some("application/octet-stream"),
+            "{name}"
+        );
+        assert!(
+            reply
+                .header("content-disposition")
+                .expect("disposition")
+                .starts_with("attachment;"),
+            "{name}"
+        );
+    }
+    for name in [
+        "a.htm", "a.xhtml", "a.svg", "a.xml", "a.js", "a.mjs", "a.css", "a.wasm", "a",
+    ] {
+        let kind = ContentKind::choose(name, None, false);
+        assert_eq!(kind.value, "application/octet-stream", "{name}");
+        assert!(!kind.known, "{name}");
+    }
+}
+
+#[test]
+fn a_root_with_active_types_sends_a_page_with_its_type_and_the_sandbox() {
+    let folder = folder();
+    let root = shaped(folder.path(), true, true);
+    let reply =
+        FileAnswer::prepare(&root, "inner/page.html", &FileRequest::default()).expect("reply");
+    assert_eq!(
+        reply.header("content-type"),
+        Some("text/html; charset=utf-8")
+    );
+    assert_eq!(reply.header("content-security-policy"), Some("sandbox"));
+    assert_eq!(reply.header("x-content-type-options"), Some("nosniff"));
+}
+
+#[test]
+fn a_handler_may_choose_only_a_passive_type_by_default() {
+    let chosen =
+        |handler: &str, active: bool| ContentKind::choose("data.bin", Some(handler), active).value;
+    assert_eq!(chosen("image/png", false), "image/png");
+    assert_eq!(chosen("Application/PDF; name=x", false), "application/pdf");
+    assert_eq!(chosen("text/html", false), "application/octet-stream");
+    assert_eq!(chosen("image/svg+xml", false), "application/octet-stream");
+    assert_eq!(
+        chosen("application/json", false),
+        "application/octet-stream"
+    );
+    assert_eq!(chosen("text/html", true), "text/html; charset=utf-8");
+    assert_eq!(
+        ContentKind::choose("a.pdf", Some("text/html"), false).value,
+        "application/pdf"
+    );
+}
+
+#[test]
+fn a_range_and_head_keep_the_type() {
+    let folder = folder();
+    fs::write(folder.path().join("a.mp4"), TEXT).expect("write");
+    let part = ask(folder.path(), "a.mp4", &ranged("bytes=2-5"));
+    assert_eq!(part.status, 206);
+    assert_eq!(part.header("content-type"), Some("video/mp4"));
+    let head = FileRequest {
+        head: true,
+        ..FileRequest::default()
+    };
+    let reply = ask(folder.path(), "a.mp4", &head);
+    assert_eq!(reply.header("content-type"), Some("video/mp4"));
+    assert!(reply.header("etag").is_some());
+    assert!(reply.header("last-modified").is_some());
+    assert!(reply.body.is_none());
 }

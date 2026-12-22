@@ -293,7 +293,11 @@ async fn a_pdf_file_answer_names_its_type_in_every_kind_of_answer() {
             FileProject::header_values(head, "x-content-type-options"),
             ["nosniff"]
         );
-        assert_eq!(FileProject::header_values(head, "etag").len(), 1, "{answer}");
+        assert_eq!(
+            FileProject::header_values(head, "etag").len(),
+            1,
+            "{answer}"
+        );
         assert_eq!(
             FileProject::header_values(head, "last-modified").len(),
             1,
@@ -320,6 +324,7 @@ async fn a_page_file_is_never_sent_as_a_page() {
     assert_eq!(types[0], ["application/octet-stream"], "{}", answers[0]);
     assert_eq!(types[1], ["text/plain; charset=utf-8"], "{}", answers[1]);
     assert_eq!(types[2], ["image/png"], "{}", answers[2]);
-    let disposition = FileProject::header_values(FileProject::split(&answers[0]).0, "content-disposition");
+    let disposition =
+        FileProject::header_values(FileProject::split(&answers[0]).0, "content-disposition");
     assert!(disposition[0].starts_with("attachment;"), "{}", answers[0]);
 }
