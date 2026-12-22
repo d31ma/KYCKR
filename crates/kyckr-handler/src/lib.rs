@@ -34,6 +34,6 @@ pub use handler::{
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, JobOutcome,
     JobProcess, PreparedProject, RouteSchema, RuntimeHostGroup, RuntimeHosts, RuntimeProbe,
     RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, SocketChannels, SocketInput,
-    SocketOutput, TopicDeliveries, TopicFolder, WarmSettings, Workers, YonIsolationPolicy,
+    SocketOutput, StreamedBodies, TopicDeliveries, TopicFolder, WarmSettings, Workers, YonIsolationPolicy,
 };
 pub use kyckr_storage::KyckrCode;

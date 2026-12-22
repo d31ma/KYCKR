@@ -1,5 +1,6 @@
 use super::{
-    HandlerCancellation, WarmAnswer, WarmContext, WarmOutput, WarmProcess, WarmResponse, WarmStop,
+    HandlerCancellation, WarmAnswer, WarmBodyPump, WarmContext, WarmOutput, WarmProcess, WarmReply,
+    WarmResponse, WarmStop,
 };
 use crate::handler::frame::{FramePrefix, HandlerFrame};
 use crate::handler::resources::PipedResources;
@@ -91,9 +92,10 @@ impl WarmExchange<'_> {
     }
 
     async fn settle(self, reply: Result<Vec<u8>, WarmStop>) -> WarmAnswer<HandlerResponse> {
-        match reply {
-            Ok(frame) => WarmResponse::read(&frame, self.process, &self.context).await,
-            Err(stop) => {
+        match WarmReply::sort(reply, &self.context.label.request_id) {
+            WarmReply::Whole(frame) => WarmResponse::read(&frame, self.process, &self.context).await,
+            WarmReply::Head(head) => WarmBodyPump::start(head, self.process),
+            WarmReply::Stopped(stop) => {
                 let failure = stop.into_failure(self.process, &self.context).await;
                 WarmAnswer::without_process(Err(failure))
             }
