@@ -1,4 +1,4 @@
-use super::{CompilerOutput, Failure, invalid_source};
+use super::{CompilerOutput, Failure, GoCgo, invalid_source};
 use crate::KyckrCode;
 use crate::annotation_layout::{NativeModuleVendor, NativePackageFolder};
 use crate::annotation_modules::staged_files::StagedFiles;
@@ -14,6 +14,7 @@ mod tests;
 pub(super) struct GoNativeModule {
     path: Option<String>,
     files: Vec<(PathBuf, Vec<u8>)>,
+    cgo: GoCgo,
 }
 
 impl GoNativeModule {
@@ -37,7 +38,39 @@ impl GoNativeModule {
             .find(|(name, _)| name.as_path() == Path::new(NativePackageFolder::MODULE_FILE))
             .and_then(|(_, bytes)| std::str::from_utf8(bytes).ok())
             .and_then(NativePackageFolder::module_path);
-        Ok(Self { path, files })
+        Ok(Self {
+            path,
+            files,
+            cgo: GoCgo::default(),
+        })
+    }
+
+    pub(super) fn with_cgo(self, cgo: GoCgo) -> Self {
+        Self { cgo, ..self }
+    }
+
+    pub(super) const fn cgo(&self) -> GoCgo {
+        self.cgo
+    }
+
+    pub(super) fn go_sources(&self) -> Vec<(PathBuf, String)> {
+        let root = Path::new(NativePackageFolder::ROOT);
+        self.files
+            .iter()
+            .filter(|(relative, _)| Self::is_go_file(relative))
+            .map(|(relative, bytes)| {
+                (
+                    root.join(relative),
+                    String::from_utf8_lossy(bytes).into_owned(),
+                )
+            })
+            .collect()
+    }
+
+    fn is_go_file(relative: &Path) -> bool {
+        relative
+            .extension()
+            .is_some_and(|extension| extension == "go")
     }
 
     pub(super) fn program_folder(&self) -> &str {

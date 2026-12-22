@@ -127,7 +127,7 @@ chose the default and a listed speaker, and refused an unknown one with
 `NotFoundError`.
 
 Amendment (L4, the recorder sink): decision 7 is built. The Linux page
-bridge lists `recorder`, and the host answers the three calls of ADR NNNN:
+bridge lists `recorder`, and the host answers the three calls of ADR 0158:
 `open` shows a `GtkFileDialog` save dialog (the FileChooser portal where one
 runs) in the person's Videos folder, with the suggested name and one filter
 for the format, and answers

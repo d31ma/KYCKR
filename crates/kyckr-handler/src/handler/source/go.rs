@@ -28,13 +28,12 @@ struct GoFiles<'a> {
 impl GoHandler {
     const PRELUDE: &str = include_str!("../preludes/prelude.go");
     const INVOCATION_PACKAGE: &str = include_str!("../preludes/invocation.go");
-    const ENVIRONMENT: [(&str, &str); 6] = [
+    const ENVIRONMENT: [(&str, &str); 5] = [
         ("GO111MODULE", "on"),
         ("GOFLAGS", "-mod=vendor"),
         ("GOPROXY", "off"),
         ("GOTOOLCHAIN", "local"),
         ("GOWORK", "off"),
-        ("CGO_ENABLED", "0"),
     ];
     const OTHER_TARGET_NAMES: [&str; 2] = ["GOOS", "GOARCH"];
     const COMPILER: Compiler = Compiler {
@@ -64,14 +63,16 @@ impl GoHandler {
         let mut staged_files = model_files.to_vec();
         staged_files.extend(Self::program_files(parts, portable)?);
         let model_files = staged_files.as_slice();
+        Self::check_cgo(native, &handler_file, model_files, portable)?;
         let runtime_file = native.runtime(&Self::runtime_file(
             &authored,
             EntryClass::of(portable),
             portable,
         )?);
         let runtime_digest = format!(
-            "{}{runtime_file}{}",
+            "{}{}{runtime_file}{}",
             native.fingerprint(),
+            native.cgo().identity(),
             Self::INVOCATION_PACKAGE
         );
         let digest = compiled_digest(
@@ -94,6 +95,18 @@ impl GoHandler {
             })?;
         }
         prepare_cached_artifact(&Self::COMPILER, &artefact, &digest, portable, cache)
+    }
+
+    fn check_cgo(
+        native: &GoNativeModule,
+        handler: &str,
+        models: &[(PathBuf, String)],
+        portable: &str,
+    ) -> Result<(), Failure> {
+        let mut sources = vec![(PathBuf::from(portable), handler.to_owned())];
+        sources.extend_from_slice(models);
+        sources.extend(native.go_sources());
+        native.cgo().check_sources(&sources, portable)
     }
 
     fn with_package_clause(authored: &str, portable: &str) -> Result<String, Failure> {
@@ -303,7 +316,8 @@ impl GoHandler {
     }
 
     fn compiler_identity(portable: &str) -> Result<String, Failure> {
-        let command = Self::command(&[String::from("version")], None);
+        let mut command = Self::command(&[String::from("version")], None);
+        command.env("CGO_ENABLED", "0");
         let result = bounded_command_output(
             command,
             CompilerOutput::deadline(),
@@ -357,7 +371,8 @@ impl GoHandler {
             output.to_string_lossy().into_owned(),
             format!("./{program_folder}"),
         ];
-        let command = Self::command(&arguments, Some(directory));
+        let mut command = Self::command(&arguments, Some(directory));
+        files.native.cgo().apply(&mut command, portable)?;
         let result = bounded_command_output(
             command,
             CompilerOutput::deadline(),
