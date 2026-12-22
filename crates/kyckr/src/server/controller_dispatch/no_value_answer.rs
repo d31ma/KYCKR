@@ -11,6 +11,7 @@ impl NoValueAnswer {
     const NO_CONTENT: u16 = 204;
     const NULL_BODY: &'static str = "null";
     const NO_BODY: &'static str = "";
+    const EMPTY_OBJECT: &'static str = "{}";
     const RETURN_TAG: &'static str = "@return";
     const OPEN_MARKS: [char; 2] = ['{', '['];
     const CLOSE_MARKS: [char; 3] = ['}', ']', ' '];
@@ -69,15 +70,16 @@ impl NoValueAnswer {
             .map_or(Self::NO_BODY, |body| body.data.as_str());
         [
             (Self::OK, Self::NULL_BODY),
+            (Self::OK, Self::EMPTY_OBJECT),
             (Self::NO_CONTENT, Self::NO_BODY),
         ]
         .contains(&(response.status, text))
     }
 
     fn declares_no_value(declared: &str, language: &str, controller_method: bool) -> bool {
-        let unwritten = [declared, language];
-        Self::NO_VALUE_TYPES.contains(&declared)
-            || (controller_method && Self::UNWRITTEN_MEANS_NO_VALUE.contains(&unwritten))
+        let written = Self::NO_VALUE_TYPES.contains(&declared);
+        let unwritten = Self::UNWRITTEN_MEANS_NO_VALUE.contains(&[declared, language]);
+        [written, [controller_method, unwritten] == [true, true]].contains(&true)
     }
 
     fn extension(handler_path: &str) -> &str {
