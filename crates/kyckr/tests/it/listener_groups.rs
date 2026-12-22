@@ -13,7 +13,7 @@ impl ListenerProject {
     const PAGE_PATH: &'static str = "server/controllers/PageController.js";
     const PAGE: &'static str = "@RequestRoute(\"/page\")\n@Public\nclass PageController {\n  @GetRoute\n  getPage() { return { side: \"page\" }; }\n}\n";
     const OBJECT_PATH: &'static str = "server/controllers/ObjectController.js";
-    const OBJECT: &'static str = "@RequestRoute(\"/demo\")\n@Public\nclass ObjectController {\n  @GetRoute\n  getBucket() { return { side: \"objects\" }; }\n  @PostRoute\n  putObject() { return { stored: true }; }\n}\n";
+    const OBJECT: &'static str = "@RequestRoute(\"/demo\")\n@Public\nclass ObjectController {\n  @GetRoute\n  getBucket() { return { side: \"objects\" }; }\n  @PostRoute\n  postObject() { return { stored: true }; }\n}\n";
     const APPLICATION_PATH: &'static str = "server/application.json";
     const NODE: &'static str = "node";
     const VERSION_FLAG: &'static str = "--version";
@@ -195,14 +195,14 @@ async fn an_unknown_listener_setting_or_controller_stops_the_start() {
     }
     let port = ListenerProject::free_port();
     let setting = refused_start(&format!(
-        r#"{{"listeners":{{"objects":{{"port":{port},"controllers":["ObjectController"],"hosts":["a.test"],"secret":"x"}}}}}}"#
+        r#"{{"listeners":{{"objects":{{"port":{port},"controllers":["ObjectController"],"hosts":["a.test"],"color":"x"}}}}}}"#
     ))
     .await;
     let controller = refused_start(&format!(
         r#"{{"listeners":{{"objects":{{"port":{port},"controllers":["MissingController"],"hosts":["a.test"]}}}}}}"#
     ))
     .await;
-    assert!(setting.contains("listeners.objects.secret"), "{setting}");
+    assert!(setting.contains("listeners.objects.color"), "{setting}");
     assert!(controller.contains("MissingController"), "{controller}");
 }
 

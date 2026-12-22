@@ -130,9 +130,9 @@ impl ServeCommand {
     }
 
     fn announce_listeners(lines: &[String]) {
-        lines
-            .iter()
-            .for_each(|line| eprintln!("yckr: kyckr {line}"));
+        for line in lines {
+            eprintln!("yckr: kyckr {line}");
+        }
     }
 
     fn announce(address: SocketAddr) {

@@ -69,8 +69,7 @@ impl Dispatch {
         let calls = self.clone();
         let jobs = super::jobs_answer::JobsAnswer::router(self.jobs.clone());
         let origins = Arc::new(self.supervisor.application().app_origins().clone());
-        Router::new()
-            .fallback(axum::routing::any(Self::handle).with_state(self))
+        self.routed()
             .layer(axum::middleware::from_fn_with_state(
                 calls,
                 BackendCall::answer,
@@ -91,8 +90,7 @@ impl Dispatch {
         door: Arc<super::group_door::GroupDoor>,
         origins: Arc<yckr_core::safety::AppOrigins>,
     ) -> Router {
-        Router::new()
-            .fallback(axum::routing::any(Self::handle).with_state(self))
+        self.routed()
             .layer(axum::middleware::from_fn_with_state(
                 origins,
                 OriginCheck::check,
@@ -101,6 +99,10 @@ impl Dispatch {
                 door,
                 super::group_door::GroupDoor::check,
             ))
+    }
+
+    fn routed(self) -> Router {
+        Router::new().fallback(axum::routing::any(Self::handle).with_state(self))
     }
 
     pub(in crate::server) async fn invoke(
