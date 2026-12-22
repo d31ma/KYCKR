@@ -1,6 +1,6 @@
 # ADR 0150: Jobs Are Listed and Stopped by Role Holders and the Operator
 
-- Status: Accepted
+- Status: Accepted; point 2 is changed by [ADR 0164](0164-a-job-belongs-to-the-person-who-started-it.md)
 - Date: 2026-12-21
 - Builds on: [ADR 0149](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md)
   (the same rule for who may use a marked route)

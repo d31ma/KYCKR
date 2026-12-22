@@ -42,6 +42,7 @@ mod implicit_mapping;
 mod java_checked_models;
 mod job_languages;
 mod jobs;
+mod jobs_of_a_person;
 mod listener_groups;
 mod local_events;
 mod lua_schema_models;

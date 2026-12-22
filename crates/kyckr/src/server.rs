@@ -46,6 +46,10 @@ mod server_kind;
 use yckr_serve::server_listener;
 use yckr_serve::server_response;
 mod job_answer;
+mod job_caller;
+#[cfg(test)]
+mod job_caller_tests;
+mod job_error;
 mod job_listing;
 mod job_route;
 mod job_runner;

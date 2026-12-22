@@ -1,4 +1,4 @@
-use super::{JobFailure, JobProgress, JobState};
+use super::{JobAbout, JobFailure, JobProgress, JobState, JobText};
 use serde_json::{Value, json};
 use yckr_core::failure::Failure;
 
@@ -13,6 +13,9 @@ pub struct JobRecord {
     pub ended: Option<u64>,
     pub input: Value,
     pub progress: Option<JobProgress>,
+    pub owner: Option<String>,
+    pub title: Option<String>,
+    pub error: Option<String>,
 }
 
 impl JobRecord {
@@ -28,7 +31,23 @@ impl JobRecord {
             ended: None,
             input,
             progress: None,
+            owner: None,
+            title: None,
+            error: None,
         }
+    }
+
+    #[must_use]
+    pub fn with_about(mut self, about: JobAbout) -> Self {
+        self.owner = about.owner;
+        self.title = about.title;
+        self
+    }
+
+    #[must_use]
+    pub fn with_error(mut self, error: &str) -> Self {
+        self.error = JobText::error(error);
+        self
     }
 
     pub fn change_to(&mut self, next: JobState, now: u64) -> Result<(), Failure> {
@@ -50,6 +69,9 @@ impl JobRecord {
             "started": self.started,
             "ended": self.ended,
             "input": self.input,
+            "owner": self.owner,
+            "title": self.title,
+            "error": self.error,
         });
         Self::add_progress(&mut value, self.progress.as_ref());
         value
@@ -67,7 +89,14 @@ impl JobRecord {
             ended: value.get("ended").and_then(Value::as_u64),
             input: value.get("input").cloned().unwrap_or(Value::Null),
             progress: value.get("progress").and_then(JobProgress::from_value),
+            owner: Self::text(value, "owner"),
+            title: Self::text(value, "title"),
+            error: Self::text(value, "error"),
         })
+    }
+
+    fn text(value: &Value, field: &str) -> Option<String> {
+        value.get(field)?.as_str().map(str::to_owned)
     }
 
     fn add_progress(value: &mut Value, progress: Option<&JobProgress>) {
@@ -99,7 +128,7 @@ impl JobRecord {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::JobRecord;
-    use crate::records::JobState;
+    use crate::records::{JobAbout, JobState};
     use serde_json::json;
 
     fn record() -> JobRecord {
@@ -153,6 +182,22 @@ mod tests {
         let mut job = record();
         job.change_to(JobState::Running, 20).expect("run");
         assert_eq!(JobRecord::from_value(&job.to_value()), Some(job));
+    }
+
+    #[test]
+    fn the_owner_title_and_error_read_back_from_the_value() {
+        let about = JobAbout::new(Some("user:ada".into()), Some("Copy".into()));
+        let job = record().with_about(about).with_error("disk full");
+        assert_eq!(JobRecord::from_value(&job.to_value()), Some(job));
+    }
+
+    #[test]
+    fn a_record_of_an_older_server_has_no_owner() {
+        let old = json!({
+            "id": "a1", "job": "mirror", "state": "waiting", "restart": false, "created": 1
+        });
+        let job = JobRecord::from_value(&old).expect("record");
+        assert_eq!((job.owner, job.title, job.error), (None, None, None));
     }
 
     #[test]

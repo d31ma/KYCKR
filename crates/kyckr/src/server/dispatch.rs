@@ -473,8 +473,13 @@ impl Dispatch {
         let answer =
             OutgoingHostsAnswer::apply(runtime, entry.mapping.as_ref(), identity.as_ref(), answer)
                 .await;
-        super::job_answer::JobAnswer::apply(self.jobs.as_ref(), entry.mapping.as_ref(), answer)
-            .await
+        super::job_answer::JobAnswer::apply(
+            self.jobs.as_ref(),
+            entry.mapping.as_ref(),
+            identity.as_ref(),
+            answer,
+        )
+        .await
     }
 
     async fn serve_allowed_route(
@@ -566,8 +571,11 @@ impl Dispatch {
         body: &Bytes,
         identity: Option<&Value>,
     ) -> Response<Body> {
-        let jobs =
-            super::job_listing::JobListing::for_route(self.jobs.as_ref(), entry.mapping.as_ref());
+        let jobs = super::job_listing::JobListing::for_route(
+            self.jobs.as_ref(),
+            entry.mapping.as_ref(),
+            identity,
+        );
         let route_request = RouteRequest {
             jobs: &jobs,
             parameters: &matched.parameters,

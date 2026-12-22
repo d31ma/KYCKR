@@ -3,7 +3,7 @@ use super::job_listing::JobListing;
 use crate::handler::{HandlerSupervisor, PreparedProject};
 use crate::{ApplicationConfig, Failure, KyckrCode, YonIsolationPolicy};
 use kyckr_jobs::records::{JobFolder, JobLimits, JobQueue};
-use kyckr_jobs::settings::JobSettings;
+use kyckr_jobs::settings::{JobListSettings, JobSettings};
 use serde_json::Value;
 use std::collections::HashSet;
 use std::path::Path;
@@ -11,6 +11,7 @@ use std::sync::Arc;
 use yckr_core::failure::diagnostic;
 use yckr_core::outgoing_hosts_rule::OutgoingHostsRule;
 use yckr_core::plan::Route;
+use yckr_core::route_access::RouteAccess;
 use yckr_source::project::DeclaredJob;
 
 pub(in crate::server) struct JobRoute;
@@ -21,7 +22,7 @@ impl JobRoute {
     const STOPS_JOB: &'static str = "@StopsJob";
     const FROM_JOBS: &'static str = "@FromJobs";
     const NO_ROLE: &'static str =
-        "needs @Allow with a role, so that only named callers start or stop jobs";
+        "needs @SignedIn, or @Allow with a role, so that each job has a known caller";
     const FIRECRACKER: &'static str = "Jobs do not run in Firecracker isolation yet.";
 
     pub(in crate::server) fn check<'a>(
@@ -67,7 +68,7 @@ impl JobRoute {
         job: &str,
         names: &HashSet<&str>,
     ) -> Result<(), Failure> {
-        OutgoingHostsRule::may_change(&route.access)
+        Self::has_a_known_caller(&route.access)
             .then_some(())
             .ok_or_else(|| Self::route_failure(route, marker, Self::NO_ROLE))?;
         let reason = format!(
@@ -77,6 +78,14 @@ impl JobRoute {
             .contains(job)
             .then_some(())
             .ok_or_else(|| Self::route_failure(route, marker, &reason))
+    }
+
+    fn has_a_known_caller(access: &RouteAccess) -> bool {
+        [
+            access == &RouteAccess::SignedIn,
+            OutgoingHostsRule::may_change(access),
+        ]
+        .contains(&true)
     }
 
     fn check_isolation(
@@ -124,10 +133,12 @@ impl JobRoute {
         if jobs.is_empty() {
             return Ok(None);
         }
-        let settings = JobSettings::from_document(&Self::document(supervisor.application()))?;
+        let document = Self::document(supervisor.application());
+        let settings = JobSettings::from_document(&document)?;
+        let lists = JobListSettings::from_document(&document)?;
         let queue = JobQueue::open(JobFolder::open(root, &settings)?, settings.keep)?;
         let entries = jobs.iter().map(|job| Self::entry(job, prepared)).collect();
-        Ok(Some(JobRunner::new(queue, entries, supervisor)))
+        Ok(Some(JobRunner::new(queue, lists, entries, supervisor)))
     }
 
     fn entry(
@@ -167,7 +178,7 @@ impl JobRoute {
             KyckrCode::from_number(Self::CODE),
             message,
             Some(String::from(
-                "Mark the route with @Allow and a role, and name a job of server/workers that has @Job.",
+                "Mark the route with @SignedIn, or with @Allow and a role, and name a job of server/workers that has @Job.",
             )),
             None,
         ))
