@@ -38,7 +38,6 @@ mod implicit_mapping;
 mod java_checked_models;
 mod job_languages;
 mod jobs;
-mod listener_groups;
 mod local_events;
 mod lua_schema_models;
 mod lua_yon_markers_tests;
@@ -53,6 +52,7 @@ mod outgoing_loopback;
 mod outgoing_raw_sockets;
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 mod outgoing_unconfined;
+mod prefixed_buckets;
 mod published_sections;
 mod raw_answers;
 mod relay_boundaries;

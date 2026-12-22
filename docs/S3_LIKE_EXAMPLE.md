@@ -119,6 +119,26 @@ $A list-objects-v2 --bucket nobucket
 
 `AWS_REQUEST_CHECKSUM_CALCULATION=when_required` asks the `aws` command to
 send the plain body. This example does not read the `aws-chunked` form.
+To read it, the controller decodes the stored body file itself: the
+`aws-chunked` form wraps the object in chunks, each with a SigV4 chunk
+signature that only the application's keys can check. Decoding from the
+`@FromBodyFile` file costs one extra copy on disk, about the size of the
+object, and one more read. KYCKR does not decode it (ADR 0151).
+
+## Beside a web page
+
+The routes above own every first path segment, so they clash with a web
+page on the same server. Put the controller under a prefix that the page
+never uses, `@RequestRoute('/s3/{bucket}')`, and give the `aws` command the
+prefix in its endpoint:
+
+```sh
+aws --endpoint-url http://127.0.0.1:8080/s3 s3api head-object --bucket demo --key photos/2026/summer/big.bin
+```
+
+The `aws` command keeps the endpoint path, so it sends
+`HEAD /s3/demo/photos/2026/summer/big.bin`. A client that refuses an
+endpoint with a path needs a second listener, which ADR 0151 plans.
 
 The last command prints:
 
