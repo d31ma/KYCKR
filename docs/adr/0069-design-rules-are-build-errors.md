@@ -60,7 +60,8 @@ JavaScript, `order_store` in Ruby and Python). The layers are:
   repositories and clients, but not a service;
 - stores, repositories and clients are data access; they may need other
   data access, but not a service or a helper;
-- utilities may be used anywhere (they are not injected);
+- utilities may be used anywhere by name (they are not injected); a program
+  contains only the utilities it uses (ADR 0064 amendment, YCKR c6edbd5);
 - Tac views are entry points too: they use services by instance name.
 
 A loop is refused even when every step is allowed. The message names the

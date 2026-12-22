@@ -2743,7 +2743,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "yckr-cli"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 dependencies = [
  "clap",
  "serde",
@@ -2758,7 +2758,7 @@ dependencies = [
 [[package]]
 name = "yckr-contracts"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 dependencies = [
  "serde",
  "serde_json",
@@ -2768,7 +2768,7 @@ dependencies = [
 [[package]]
 name = "yckr-core"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 dependencies = [
  "cap-std",
  "command-group",
@@ -2786,7 +2786,7 @@ dependencies = [
 [[package]]
 name = "yckr-diagnostics"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 dependencies = [
  "serde",
 ]
@@ -2794,12 +2794,12 @@ dependencies = [
 [[package]]
 name = "yckr-duplication"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 
 [[package]]
 name = "yckr-serve"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 dependencies = [
  "axum",
  "base64",
@@ -2819,7 +2819,7 @@ dependencies = [
 [[package]]
 name = "yckr-source"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=159e1008007d1443e77996cefee96adc6794713c#159e1008007d1443e77996cefee96adc6794713c"
+source = "git+https://github.com/d31ma/YCKR?rev=c6edbd5d492f563b15424c6a929bcd85c2943c04#c6edbd5d492f563b15424c6a929bcd85c2943c04"
 dependencies = [
  "brotli",
  "cap-fs-ext",

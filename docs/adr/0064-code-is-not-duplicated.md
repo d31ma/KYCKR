@@ -8,6 +8,7 @@
   names need no import) and [ADR 0063](0063-services-and-controllers-are-cohesive.md)
   (methods are cohesive)
 - Amended by: [ADR 0112](0112-a-delegate-takes-on-the-methods-of-its-service.md): the `Helper` role named in the amendments below is now `Delegate`, in `delegates/`
+- Amended (2026-12-21, YCKR c6edbd5): a program holds only the utilities it reaches (see the amendment at the end)
 
 ## Context
 
@@ -198,3 +199,16 @@ accepted exception to this ADR, for these reasons:
 
 `runtimes/` is not an application realm, so `TY1315` does not read these
 files. A fix to the shared methods must be made in both loaders.
+
+## Amendment (2026-12-21, YCKR c6edbd5): a program holds only the utilities it reaches
+
+This amends decision 4.
+
+Every utility class of a realm stays visible to every program of that realm
+and language, with no import. A program is composed only with the utilities
+it reaches: a utility whose class name appears in the program's code
+(comments and strings do not count), or in the code of a role file composed
+with it, and then every utility those utilities name or import, in turn.
+JS/TS utilities a program imports stay shared modules, served once. A utility
+that no program reaches is not composed, so a check that runs on composed
+programs does not see it.

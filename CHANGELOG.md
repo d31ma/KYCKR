@@ -813,6 +813,13 @@ own, independent major versions.
 
 ### Changed
 
+- **A handler holds only the utilities it uses.** A handler, store or other
+  Yon program is composed only with the `server/utils` classes it names (or
+  that a named utility names), not with every utility of the realm. Names in
+  comments and strings do not count. Upgrade note: a broken utility that no
+  program names is no longer reported by a program's checks (ADR 0064
+  amendment, ADR 0069; YCKR c6edbd5).
+
 - **A one-part path variable no longer accepts `.` and `..`.** For the route
   `/items/{id}`, the requests `/items/..` and `/items/%2e%2e` now get 404.
   Before, the method got the value.
