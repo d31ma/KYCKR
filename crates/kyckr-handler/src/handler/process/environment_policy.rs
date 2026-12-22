@@ -25,11 +25,12 @@ impl EnvironmentPolicy {
     ];
     #[cfg(not(windows))]
     const BASELINE_NAMES: &'static [&'static str] = &["PATH", "LANG", "LC_ALL", "TMPDIR"];
-    const PRIVATE_NAMES: [&'static str; 4] = [
+    const PRIVATE_NAMES: [&'static str; 5] = [
         "KYCKR_APPLICATION_JSON",
         "KYCKR_HANDLER_PROTOCOL",
         "KYCKR_SOCKET_FRAMES",
         "KYCKR_HANDLER_WARM",
+        "KYCKR_JOB_STOP_FRAMES",
     ];
     const PRIVATE_PREFIX: &'static str = "KYCKR_RESOURCE_";
 
@@ -263,6 +264,7 @@ mod tests {
             "kyckr_resource_future",
             "KYCKR_SOCKET_FRAMES",
             "KYCKR_HANDLER_WARM",
+            "KYCKR_JOB_STOP_FRAMES",
         ];
         let policy = EnvironmentPolicy::from_names(channel.into_iter().chain(["APP_SETTING"]))
             .expect("allowlist");
