@@ -1,0 +1,142 @@
+use super::DispatchRoute;
+use super::listener_group::ListenerGroup;
+use super::listener_settings::ListenerSettings;
+use crate::Failure;
+use serde_json::Value;
+use std::collections::BTreeSet;
+use std::path::Path;
+
+#[derive(Clone, Debug, Default)]
+pub(in crate::server) struct ListenerGroups {
+    pub(in crate::server) groups: Vec<ListenerGroup>,
+}
+
+impl ListenerGroups {
+    const POINTER: &'static str = "/yon/listeners";
+
+    pub(in crate::server) fn read(
+        handler_json: Option<&str>,
+        taken_ports: &[u16],
+    ) -> Result<Self, Failure> {
+        let document = Self::document(handler_json);
+        let groups = Self::parse_all(document.pointer(Self::POINTER))?;
+        Self::check_ports(&groups, taken_ports)?;
+        Self::check_controllers(&groups)?;
+        Ok(Self { groups })
+    }
+
+    fn document(handler_json: Option<&str>) -> Value {
+        handler_json
+            .and_then(|text| serde_json::from_str::<Value>(text).ok())
+            .unwrap_or(Value::Null)
+    }
+
+    fn parse_all(value: Option<&Value>) -> Result<Vec<ListenerGroup>, Failure> {
+        let Some(value) = value else {
+            return Ok(Vec::new());
+        };
+        let members = value.as_object().ok_or_else(|| {
+            ListenerSettings::refused("listeners must be an object of named listeners.")
+        })?;
+        members
+            .iter()
+            .map(|(name, value)| ListenerGroup::parse(name, value))
+            .collect()
+    }
+
+    fn check_ports(groups: &[ListenerGroup], taken_ports: &[u16]) -> Result<(), Failure> {
+        let mut used: BTreeSet<u16> = taken_ports
+            .iter()
+            .copied()
+            .filter(|port| *port != 0)
+            .collect();
+        groups
+            .iter()
+            .try_for_each(|group| Self::claim_port(&mut used, group))
+    }
+
+    fn claim_port(used: &mut BTreeSet<u16>, group: &ListenerGroup) -> Result<(), Failure> {
+        if used.insert(group.port) {
+            return Ok(());
+        }
+        Err(ListenerSettings::refused(&format!(
+            "listeners.{}.port {} is already used by the server or by another listener.",
+            group.name, group.port
+        )))
+    }
+
+    fn check_controllers(groups: &[ListenerGroup]) -> Result<(), Failure> {
+        let mut owned = BTreeSet::new();
+        groups
+            .iter()
+            .flat_map(|group| group.controllers.iter().map(move |name| (group, name)))
+            .try_for_each(|(group, name)| Self::claim_controller(&mut owned, group, name))
+    }
+
+    fn claim_controller(
+        owned: &mut BTreeSet<String>,
+        group: &ListenerGroup,
+        name: &str,
+    ) -> Result<(), Failure> {
+        if owned.insert(name.to_owned()) {
+            return Ok(());
+        }
+        Err(ListenerSettings::refused(&format!(
+            "listeners.{}.controllers names {name}, which another listener already serves.",
+            group.name
+        )))
+    }
+
+    pub(in crate::server) fn check_known(&self, routes: &[DispatchRoute]) -> Result<(), Failure> {
+        let known: BTreeSet<String> = routes.iter().map(Self::controller).collect();
+        self.groups
+            .iter()
+            .flat_map(|group| group.controllers.iter().map(move |name| (group, name)))
+            .try_for_each(|(group, name)| Self::known_controller(&known, group, name))
+    }
+
+    fn known_controller(
+        known: &BTreeSet<String>,
+        group: &ListenerGroup,
+        name: &str,
+    ) -> Result<(), Failure> {
+        if known.contains(name) {
+            return Ok(());
+        }
+        Err(ListenerSettings::refused(&format!(
+            "listeners.{}.controllers names {name}, but no controller with routes has that name.",
+            group.name
+        )))
+    }
+
+    pub(in crate::server) fn main_routes(&self, routes: &[DispatchRoute]) -> Vec<DispatchRoute> {
+        routes
+            .iter()
+            .filter(|route| self.owner_of(route).is_none())
+            .cloned()
+            .collect()
+    }
+
+    pub(in crate::server) fn group_routes(
+        group: &ListenerGroup,
+        routes: &[DispatchRoute],
+    ) -> Vec<DispatchRoute> {
+        routes
+            .iter()
+            .filter(|route| group.owns(&Self::controller(route)))
+            .cloned()
+            .collect()
+    }
+
+    fn owner_of(&self, route: &DispatchRoute) -> Option<&ListenerGroup> {
+        let controller = Self::controller(route);
+        self.groups.iter().find(|group| group.owns(&controller))
+    }
+
+    fn controller(route: &DispatchRoute) -> String {
+        Path::new(route.handler.relative_path())
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    }
+}
