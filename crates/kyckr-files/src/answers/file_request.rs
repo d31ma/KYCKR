@@ -5,6 +5,7 @@ pub struct FileRequest {
     pub if_none_match: Option<String>,
     pub if_modified_since: Option<String>,
     pub if_range: Option<String>,
+    pub handler_type: Option<String>,
 }
 
 impl FileRequest {
@@ -16,6 +17,7 @@ impl FileRequest {
             if_none_match: Self::header(headers, "if-none-match"),
             if_modified_since: Self::header(headers, "if-modified-since"),
             if_range: Self::header(headers, "if-range"),
+            handler_type: None,
         }
     }
 
