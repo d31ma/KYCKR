@@ -7,6 +7,7 @@ use dispatch_paths::DispatchPaths;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
 
 struct RepositoryPolicy;
 
@@ -65,6 +66,13 @@ impl RepositoryPolicy {
                 || PathBuf::from(env!("CARGO_MANIFEST_DIR")),
                 Path::to_path_buf,
             )
+    }
+
+    fn release_build() -> Result<Output, std::io::Error> {
+        Command::new(env!("CARGO"))
+            .args(Self::SHIPPED_BUILD.split_whitespace())
+            .current_dir(Self::repository_root())
+            .output()
     }
 
     fn api_folder() -> PathBuf {
@@ -519,6 +527,18 @@ fn the_local_gate_and_ci_build_the_shipped_binary() -> Result<(), std::io::Error
     assert!(
         workflow.contains(&audited),
         "rust-ci.yml audits another build"
+    );
+    Ok(())
+}
+
+#[test]
+fn the_shipped_binary_builds_in_release_mode() -> Result<(), std::io::Error> {
+    let build = RepositoryPolicy::release_build()?;
+    assert!(
+        build.status.success(),
+        "cargo {} failed:\n{}",
+        RepositoryPolicy::SHIPPED_BUILD,
+        String::from_utf8_lossy(&build.stderr)
     );
     Ok(())
 }

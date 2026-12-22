@@ -74,3 +74,11 @@ priority = 80
 filter = 'test(fylo_scroll_pages_past_ten_thousand_documents_with_a_cursor)'
 priority = 80
 slow-timeout = { period = "60s", terminate-after = 15 }
+
+# This test builds the shipped release binary with cargo, several minutes in an empty build folder. It takes every test
+# thread, so the build never slows the tests that measure time.
+[[profile.default.overrides]]
+filter = 'binary(repository_policy) & test(=the_shipped_binary_builds_in_release_mode)'
+priority = 100
+threads-required = "num-test-threads"
+slow-timeout = { period = "60s", terminate-after = 30 }
