@@ -1,10 +1,10 @@
+use crate::server_test_results::ServerTestResults;
 use kyckr::method_coverage::test_units;
 use kyckr::{
     ApplicationConfig, Failure, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
 use std::path::{Path, PathBuf};
-use yckr_cli::TestResults;
 use yckr_contracts::{HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod};
 use yckr_source::application::ServerOverrides;
 
@@ -22,7 +22,7 @@ impl ServerTestRunner {
         project: &Path,
         units: &[PathBuf],
         overrides: &ServerOverrides,
-        results: &mut TestResults,
+        results: &mut ServerTestResults,
     ) -> Result<(), Failure> {
         let application = ApplicationConfig::load_for_server(project, overrides)?;
         let supervisor =
@@ -51,7 +51,7 @@ impl ServerTestRunner {
         relative: &Path,
         source: &HandlerSource,
         supervisor: &HandlerSupervisor,
-        results: &mut TestResults,
+        results: &mut ServerTestResults,
     ) {
         let portable = relative.to_string_lossy().replace('\\', "/");
         let response = supervisor
