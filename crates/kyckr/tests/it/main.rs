@@ -55,6 +55,7 @@ mod outgoing_loopback;
 mod outgoing_raw_sockets;
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 mod outgoing_unconfined;
+mod prefixed_buckets;
 mod published_sections;
 mod raw_answers;
 mod relay_boundaries;

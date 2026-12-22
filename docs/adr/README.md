@@ -166,3 +166,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [152. File Answers Reach Drives Mounted After Start](0152-file-answers-reach-drives-mounted-after-start.md)
 - [153. Unsafe Methods From Another Site Are Refused](0153-unsafe-methods-from-another-site-are-refused.md)
 - [154. Streams Resume with Last-Event-ID](0154-streams-resume-with-last-event-id.md)
+- [155. An S3-Style API Lives Under a Prefix Now, and on a Second Listener Later](0155-an-s3-style-api-lives-under-a-prefix-now-and-on-a-second-listener-later.md)
