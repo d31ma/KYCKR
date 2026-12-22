@@ -36,6 +36,7 @@ mod fsharp_program;
 mod go;
 mod go_cgo;
 mod go_native_module;
+mod go_prelude_names;
 mod groovy_build;
 mod groovy_handler;
 mod java_launch;
@@ -51,6 +52,7 @@ use go::GoHandler;
 pub(crate) use go::GoSharedCode;
 use go_cgo::GoCgo;
 use go_native_module::GoNativeModule;
+use go_prelude_names::GoPreludeNames;
 use groovy_handler::GroovyHandler;
 use java_launch::JavaLaunch;
 use rust_error_place::RustErrorPlace;
@@ -2444,6 +2446,7 @@ fn language(
     if extension.eq_ignore_ascii_case("go") {
         let cache = handler_cache(project, portable)?;
         let mut program_files = models.separate_files();
+        GoPreludeNames::check(bytes, models.project_files())?;
         program_files.extend(GoSharedCode::read(source_root.path())?);
         let native =
             GoNativeModule::read(source_root.path())?.with_cgo(GoCgo::read(project, portable)?);
