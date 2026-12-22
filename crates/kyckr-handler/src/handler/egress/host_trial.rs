@@ -1,6 +1,6 @@
 use super::{HostTrialList, HostTrials, RuntimeHostEntry, RuntimeHosts};
 use base64::Engine as _;
-use base64::engine::general_purpose::STANDARD;
+use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -42,16 +42,16 @@ impl HostTrial {
     }
 
     pub(crate) fn answer(&self, command: &Value) -> Value {
-        match self.opened(command) {
-            Ok(()) => json!({ "proxy": self.proxy }),
-            Err(reason) => json!({ "refused": reason }),
-        }
+        self.opened(command).map_or_else(
+            |reason| json!({ "refused": reason }),
+            |()| json!({ "proxy": self.proxy }),
+        )
     }
 
     fn opened(&self, command: &Value) -> Result<(), &'static str> {
         let entry = Self::entry(command).ok_or(Self::WRONG_COMMAND)?;
         self.checked_group(command)?;
-        self.runtime.try_host(&self.list, entry, &self.request_id)
+        self.runtime.try_host(&self.list, &entry, &self.request_id)
     }
 
     fn checked_group(&self, command: &Value) -> Result<(), &'static str> {
@@ -75,7 +75,7 @@ impl HostTrial {
     fn secret() -> Option<String> {
         let mut bytes = [0_u8; Self::SECRET_BYTES];
         getrandom::fill(&mut bytes).ok()?;
-        Some(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
+        Some(URL_SAFE_NO_PAD.encode(bytes))
     }
 }
 
