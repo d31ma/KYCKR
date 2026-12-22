@@ -123,7 +123,7 @@ func (Handler) replaceFile(path string, tally Tally) error {
     fn warm() -> HandlerSupervisor {
         HandlerSupervisor::new(HandlerSupervisorOptions {
             isolation: YonIsolationPolicy::Warm(WarmSettings::new(1_000, Duration::from_mins(1))),
-            default_timeout: Duration::from_secs(60),
+            default_timeout: Duration::from_mins(1),
             ..HandlerSupervisorOptions::default()
         })
         .expect("supervisor")
