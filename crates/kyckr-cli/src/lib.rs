@@ -11,6 +11,7 @@ mod kyckr_command;
 mod kyckr_command_line;
 mod life_lines;
 mod product_info;
+mod project_rule_pass;
 mod serve_command;
 mod serve_options;
 mod server_test_command;

@@ -25,6 +25,11 @@ impl ServerTestProject {
     const SERVICE: &'static str =
         "@Service()\nclass CounterService {\n  count() { return 1; }\n}\n";
 
+    const FIRST_COPY_PATH: &'static str = "server/services/FirstPriceService.js";
+    const SECOND_COPY_PATH: &'static str = "server/services/SecondPriceService.js";
+    const FIRST_COPY: &'static str = "@Service()\nclass FirstPriceService {\n  total(first, second) {\n    const sum = first.amount + second.amount;\n    const tax = sum * first.rate + second.rate;\n    const fee = tax + first.fee + second.fee;\n    const shipping = fee + first.weight * second.weight;\n    const discount = shipping - first.coupon - second.coupon;\n    const rounded = Math.round(discount * first.scale) / second.scale;\n    const limited = Math.min(rounded, first.limit, second.limit);\n    const floored = Math.max(limited, first.floor, second.floor);\n    const label = String(floored) + first.unit + second.unit;\n    const result = { label, floored, limited, rounded };\n    return result;\n  }\n}\n";
+    const SECOND_COPY: &'static str = "@Service()\nclass SecondPriceService {\n  total(first, second) {\n    const sum = first.amount + second.amount;\n    const tax = sum * first.rate + second.rate;\n    const fee = tax + first.fee + second.fee;\n    const shipping = fee + first.weight * second.weight;\n    const discount = shipping - first.coupon - second.coupon;\n    const rounded = Math.round(discount * first.scale) / second.scale;\n    const limited = Math.min(rounded, first.limit, second.limit);\n    const floored = Math.max(limited, first.floor, second.floor);\n    const label = String(floored) + first.unit + second.unit;\n    const result = { label, floored, limited, rounded };\n    return result;\n  }\n}\n";
+
     fn new() -> Result<Self, Box<dyn Error>> {
         Ok(Self {
             workspace: tempfile::tempdir()?,
@@ -273,5 +278,25 @@ fn kyckr_test_refuses_a_profile_without_its_file() -> TestResult {
         stderr.contains("selected profiles must exist"),
         "{stdout}\n{stderr}"
     );
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_refuses_duplicated_code_like_kyckr_serve() -> TestResult {
+    let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
+    project.write(
+        ServerTestProject::FIRST_COPY_PATH,
+        ServerTestProject::FIRST_COPY,
+    )?;
+    project.write(
+        ServerTestProject::SECOND_COPY_PATH,
+        ServerTestProject::SECOND_COPY,
+    )?;
+    let output = project.kyckr_test()?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert!(!output.status.success(), "{stdout}\n{stderr}");
+    assert!(stderr.contains("1315"), "{stderr}");
+    assert!(!stdout.contains("CounterTest.testCounts"), "{stdout}");
     Ok(())
 }
