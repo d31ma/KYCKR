@@ -191,9 +191,14 @@ getFile(@FromPath name) { return name }
 - The handler may return its native answer type with the path as the body.
   Its status and its own headers stay (for example `Cache-Control`). KYCKR sets
   `Content-Type`, `Content-Length` and `Content-Range` itself.
-- Today the Go build accepts only `string` as the return type of a
-  `@FileAnswer` method. `(string, error)` and `*http.Response` need a change in
-  the shared YCKR route rules; until then they stop the build with YC2015.
+- Go accepts `string`, `*string`, `(string, error)`, `*http.Response` and
+  `(*http.Response, error)` as the return type of a `@FileAnswer` method. A
+  returned `error` sends no file: the answer comes from the `@HandlesError`
+  method for that error, or is the safe 500 when there is none.
+- TypeScript, Python, C#, Rust and Dart accept text or their native answer type
+  from the table in "How to send text". JavaScript has no written return type to
+  check. The other languages declare text. Another return type stops the build
+  with YC2015, which names the accepted types.
 
 ### The file type
 
