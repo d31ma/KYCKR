@@ -348,6 +348,8 @@ A Go handler reaches a C library only through cgo. cgo is off unless
 ```
 
 ```go
+package main
+
 // #include <string.h>
 import "C"
 
@@ -360,6 +362,10 @@ func (Handler) POST(request *http.Request) any {
 }
 ```
 
+- A handler file that imports `"C"` starts with its own `package`
+  clause, as above. Without one, KYCKR adds `package main;` on the first
+  line, and Go then does not read the comment above `import "C"` as the
+  C preamble.
 - Without the property, a Go file with `import "C"` stops the build with
   `KY1378`, which names the file and the property.
 - With it, the build uses the system C compiler (`/usr/bin/cc`,

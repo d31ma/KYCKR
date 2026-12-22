@@ -14,7 +14,9 @@ struct GoCgo;
 
 impl GoCgo {
     const HANDLER_PATH: &str = "server/workers/length.go";
-    const HANDLER: &str = r#"// #include <string.h>
+    const HANDLER: &str = r#"package main
+
+// #include <string.h>
 import "C"
 
 import "net/http"
@@ -58,7 +60,7 @@ func (Handler) POST(request *http.Request) any {
     fn supervisor() -> HandlerSupervisor {
         HandlerSupervisor::new(HandlerSupervisorOptions {
             isolation: YonIsolationPolicy::Process,
-            default_timeout: Duration::from_secs(60),
+            default_timeout: Duration::from_mins(1),
             ..HandlerSupervisorOptions::default()
         })
         .expect("supervisor")
