@@ -390,9 +390,10 @@ func (Handler) POST(request *http.Request) any {
 KYCKR adds its own Go code to every Go handler, and Go allows each type name
 only once. So an app type (a model, an error, a service or a controller) may
 not use one of these names: `DataSource`, `DocumentWindow`, `JobProgress`,
-`NamedLock`, `QueueDelivery`, `RedisTemplate`, `Relay`, `SocketPeer`,
-`SocketSession` or a name that starts with `Yon`. Such a type stops the build
-with `KY1380`, which names the type and its file. Give the type another name.
+`NamedLock`, `OutgoingHostRefusedError`, `OutgoingHosts`, `QueueDelivery`,
+`RedisTemplate`, `Relay`, `SocketPeer`, `SocketSession` or a name that starts
+with `Yon`. Such a type stops the build with `KY1380`, which names the type
+and its file. Give the type another name.
 
 ## Calling another language
 
@@ -634,6 +635,9 @@ func (controller *MirrorsController) check(host Endpoint) {
 - The client stops working when the request ends. The host stays reachable
   only when the answer holds it. After an error the old list stays in force.
 - `kyckr test` has no server, so `Try` always refuses there.
+- A `@Schedule` worker with `"changesOutgoingHosts":"buckets"` may try hosts
+  and answer a new list in the same way
+  ([ADR 0165](adr/0165-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)).
 
 The reasons and the threat model are in
 [ADR 0164](adr/0164-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md).

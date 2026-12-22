@@ -70,6 +70,7 @@ mod topic_replay;
 mod topic_state;
 mod topic_stream;
 mod topic_tailer;
+mod worker_hosts;
 mod worker_runner;
 
 pub use backend_binding::BackendBinding;
@@ -310,6 +311,10 @@ impl DevServer {
         )?;
         outgoing_hosts_route::OutgoingHostsRoute::check_routes(
             routes.iter().map(|route| route.mapping.as_ref()),
+            supervisor.runtime_hosts(),
+        )?;
+        outgoing_hosts_route::OutgoingHostsRoute::check_workers(
+            prepared.workers(),
             supervisor.runtime_hosts(),
         )?;
         let body_files = body_file_route::BodyFileRoute::start(
