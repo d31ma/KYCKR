@@ -263,11 +263,11 @@ impl GoHandler {
             )
         })?;
         let answer = match result {
-            GoRouteResult::Nothing => format!("\t\t{call}\n\t\treturn yonAnswer(nil)"),
+            GoRouteResult::Nothing => format!("\t\t{call}\n\t\treturn yonEmpty(204)"),
             GoRouteResult::Value | GoRouteResult::ValueAndFailure => {
-                format!("\t\treturn yonAnswer({call})")
+                format!("\t\treturn yonRouteAnswer({call})")
             }
-            GoRouteResult::Failure => format!("\t\treturn yonAnswer(nil, {call})"),
+            GoRouteResult::Failure => format!("\t\treturn yonRouteAnswer(nil, {call})"),
         };
         Ok(format!("{decoding}{answer}"))
     }
@@ -425,13 +425,13 @@ mod tests {
         let dispatch = runtime(source, EntryClass::Handler, "server/routes/yon.go");
         assert!(
             dispatch.contains(
-                "case \"GET\":\n\t\treturn yonAnswer(new(Handler).GET(yonNativeRequest(request)))"
+                "case \"GET\":\n\t\treturn yonRouteAnswer(new(Handler).GET(yonNativeRequest(request)))"
             ),
             "{dispatch}"
         );
         assert!(
             dispatch.contains(
-                "case \"POST\":\n\t\treturn yonAnswer(new(Handler).POST(yonNativeRequest(request)))"
+                "case \"POST\":\n\t\treturn yonRouteAnswer(new(Handler).POST(yonNativeRequest(request)))"
             ),
             "{dispatch}"
         );
@@ -447,16 +447,16 @@ mod tests {
         let source = "type Handler struct{}\n\nfunc (Handler) GET() any { return 1 }\n\nfunc (Handler) PUT() error { return nil }\n\nfunc (Handler) PATCH() {}\n";
         let dispatch = runtime(source, EntryClass::Handler, "server/routes/yon.go");
         assert!(
-            dispatch.contains("case \"GET\":\n\t\treturn yonAnswer(new(Handler).GET())"),
+            dispatch.contains("case \"GET\":\n\t\treturn yonRouteAnswer(new(Handler).GET())"),
             "{dispatch}"
         );
         assert!(
-            dispatch.contains("case \"PUT\":\n\t\treturn yonAnswer(nil, new(Handler).PUT())"),
+            dispatch.contains("case \"PUT\":\n\t\treturn yonRouteAnswer(nil, new(Handler).PUT())"),
             "{dispatch}"
         );
         assert!(
             dispatch
-                .contains("case \"PATCH\":\n\t\tnew(Handler).PATCH()\n\t\treturn yonAnswer(nil)"),
+                .contains("case \"PATCH\":\n\t\tnew(Handler).PATCH()\n\t\treturn yonEmpty(204)"),
             "{dispatch}"
         );
     }
