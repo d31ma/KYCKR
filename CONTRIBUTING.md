@@ -169,6 +169,11 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --lock
 cargo deny check advisories bans licenses sources
 ```
 
+The nextest runs include `repository_policy`, whose test
+`the_shipped_binary_builds_in_release_mode` builds the shipped release binary
+(`bun run test:release-build` runs the same command). A targeted run always
+includes `binary(repository_policy)`: some errors show only in a release build.
+
 Coverage must be at least 80% for lines, functions and regions, measured over
 the whole workspace:
 
