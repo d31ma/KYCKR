@@ -161,9 +161,15 @@ impl JobRunner {
     }
 
     fn restart_later(&self, job: &str, ran: Duration) {
-        match self.server_jobs.wait_after_failure(job, ran) {
-            Some(wait) => self.spawn_restart(job.to_owned(), wait),
-            None => eprintln!("Job '{job}' failed and is not started again by this server."),
+        let wait = self.server_jobs.wait_after_failure(job, ran);
+        Self::log_last_failure(job, wait);
+        wait.into_iter()
+            .for_each(|wait| self.spawn_restart(job.to_owned(), wait));
+    }
+
+    fn log_last_failure(job: &str, wait: Option<Duration>) {
+        if wait.is_none() {
+            eprintln!("Job '{job}' failed and is not started again by this server.");
         }
     }
 
