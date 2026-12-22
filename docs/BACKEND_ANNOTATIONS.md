@@ -385,6 +385,15 @@ func (Handler) POST(request *http.Request) any {
   and `start`.
 - cgo on Windows is not tested.
 
+### Names that KYCKR's Go code already uses
+
+KYCKR adds its own Go code to every Go handler, and Go allows each type name
+only once. So an app type (a model, an error, a service or a controller) may
+not use one of these names: `DataSource`, `DocumentWindow`, `JobProgress`,
+`NamedLock`, `QueueDelivery`, `RedisTemplate`, `Relay`, `SocketPeer`,
+`SocketSession` or a name that starts with `Yon`. Such a type stops the build
+with `KY1380`, which names the type and its file. Give the type another name.
+
 ## Calling another language
 
 A managed role may declare a method that another language answers. The
@@ -839,10 +848,15 @@ write the answer once, not in every route (ADR 0051).
 - An `@ErrorHandler` class lives in
   `server/controllers/<Name>ErrorHandler.<ext>`. A project may have several.
   Every controller of the same language uses them.
-- `@HandlesError` goes on an instance method and takes no argument. The
+- `@HandlesError` goes on an instance method. Without an argument, the
   declared type of the first parameter is the error that the method handles.
   JavaScript declares it with JSDoc: `@param {OrderNotFound} error`. An
   optional second parameter receives the request. The method name is free.
+- `@HandlesError(OrderNotFound, OrderConflict)` lists several error types that
+  one method handles with one status. The first parameter then has the
+  language's root error type, such as `Error`, `Exception` or Go's `error`.
+  Write the bare type names; Go may write `*OrderNotFound` and Rust
+  `&OrderNotFound`. C++ does not take a list yet.
 - `@ResponseStatus` on the method sets a status from 400 to 599. The default
   is 500.
 - The method returns a model or a response. Tachyon checks the answer like a
@@ -886,6 +900,16 @@ class OrdersController {
 
 `GET /orders` answers 404 with `{"code":"order-not-found"}`.
 
+One Go method for two error types:
+
+```go
+// @HandlesError(*OrderNotFound, *OrderConflict)
+// @ResponseStatus(409)
+func (handler *OrdersErrorHandler) Answer(failure error) Problem {
+	return Problem{Code: "order-refused"}
+}
+```
+
 How Tachyon chooses a method:
 
 - The nearest type wins. A handler for a subclass runs before a handler for
@@ -900,6 +924,7 @@ How Tachyon chooses a method:
   A C++ error type derives from `std::exception`, a standard error such as
   `std::runtime_error`, or another error type in `server/errors/`.
 - Two methods for the same error type are refused, also across handler files.
+  A type listed twice in one handler class stops the build with `YC2016`.
 
 Safety:
 
@@ -958,7 +983,7 @@ func (handler *OrdersErrorHandler) SignInNeeded(failure *NotSignedIn) Problem {
 
 Refused forms, with a hint to the right one: `ControllerAdvice`,
 `RestControllerAdvice`, `ExceptionHandler`, `ExceptionFilter` and
-`UseFilters`; `@HandlesError("Name")` with an argument; a missing,
+`UseFilters`; `@HandlesError("Name")` with a text argument; a missing,
 `any`/`Object` or non-error parameter type; a static method; more than two
 parameters; a route annotation on a handler method.
 
