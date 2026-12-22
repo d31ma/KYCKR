@@ -16,11 +16,15 @@ impl SafetyHeaders {
             Self::pair("accept-ranges", "bytes"),
             Self::pair(
                 "content-disposition",
-                &Self::disposition(name, inline && kind.known),
+                &Self::disposition(name, Self::is_inline(inline, kind)),
             ),
         ];
         headers.extend(Self::sandbox(name));
         headers
+    }
+
+    fn is_inline(inline: bool, kind: &ContentKind) -> bool {
+        inline && kind.known
     }
 
     fn pair(name: &str, value: &str) -> (String, String) {
