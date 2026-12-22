@@ -43,6 +43,25 @@ impl TestBuiltInErrors {
         ],
         passed_case: "  ok  OrdersErrorHandlerTest.TestSignInNeeded",
     };
+    const GO_BOTH_TYPES: Self = Self {
+        extension: "go",
+        program: "go",
+        files: &[
+            Self::GO.files[0],
+            Self::GO.files[1],
+            Self::GO.files[2],
+            (
+                "server/controllers/AccessErrorHandler.go",
+                "// @ErrorHandler\ntype AccessErrorHandler struct{}\n\n// @HandlesError\nfunc (handler *AccessErrorHandler) SignInNeeded(failure *NotSignedIn) Problem {\n\treturn Problem{Code: failure.Reference}\n}\n\n// @HandlesError\nfunc (handler *AccessErrorHandler) RoleNeeded(failure *RoleMissing) Problem {\n\treturn Problem{Code: failure.Reference}\n}\n",
+            ),
+            Self::GO.files[4],
+            (
+                "server/tests/StatusControllerTest.go",
+                "// @Test(OrdersTestSetup, {\"partition\":\"tests\"})\ntype StatusControllerTest struct {\n\tbehaviors *BehaviorContext\n}\n\nfunc (test *StatusControllerTest) TestStatus() {\n\tAssert.IsTrue((&StatusController{}).GetStatus() != nil, \"answered\")\n}\n",
+            ),
+        ],
+        passed_case: "  ok  StatusControllerTest.TestStatus",
+    };
     const PYTHON: Self = Self {
         extension: "py",
         program: "python3",
@@ -110,6 +129,11 @@ impl TestBuiltInErrors {
 #[test]
 fn a_go_test_unit_builds_when_an_error_handler_names_a_built_in_error() -> TestResult {
     TestBuiltInErrors::GO.check()
+}
+
+#[test]
+fn a_go_test_unit_builds_beside_an_error_handler_that_names_both_built_in_errors() -> TestResult {
+    TestBuiltInErrors::GO_BOTH_TYPES.check()
 }
 
 #[test]
