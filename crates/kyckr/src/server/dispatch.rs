@@ -767,6 +767,13 @@ impl Dispatch {
         if mapping.verb == Self::HEAD_VERB {
             return StreamedAnswer::from_head_handler;
         }
+        Self::body_writer(mapping.file_answer.is_some())
+    }
+
+    fn body_writer(answers_file: bool) -> fn(HandlerResponse) -> Response<Body> {
+        if answers_file {
+            return StreamedAnswer::from_file_handler;
+        }
         StreamedAnswer::from_handler
     }
 

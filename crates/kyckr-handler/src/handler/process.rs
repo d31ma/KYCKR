@@ -2,6 +2,7 @@ mod adapter_files;
 mod body_frame;
 mod body_frame_fields;
 mod body_length;
+mod body_use;
 mod call_place;
 mod direct_response;
 mod drained;
@@ -65,6 +66,7 @@ mod warm_stream;
 mod warm_stream_end;
 mod warm_stream_request;
 
+pub use body_use::BodyUse;
 pub(in crate::handler) use drained::Drained;
 pub use environment_policy::EnvironmentPolicy;
 pub(in crate::handler) use handler_call_label::HandlerCallLabel;

@@ -1,5 +1,5 @@
 use super::{
-    BodyLength, HandlerCallLabel, ProcessFailure, StreamedBodies, WarmAnswer, WarmOutput,
+    BodyLength, BodyUse, HandlerCallLabel, ProcessFailure, StreamedBodies, WarmAnswer, WarmOutput,
     WarmProcess, body_frame::BodyFrame,
 };
 use crate::Failure;
@@ -15,7 +15,7 @@ pub(super) struct WarmBodyPump {
     label: HandlerCallLabel,
     length: BodyLength,
     pieces: mpsc::Sender<Result<Vec<u8>, std::io::Error>>,
-    claimed: oneshot::Receiver<()>,
+    claimed: oneshot::Receiver<BodyUse>,
 }
 
 impl WarmBodyPump {
@@ -49,16 +49,17 @@ impl WarmBodyPump {
         self.finish(outcome).await;
     }
 
-    async fn claim_in_time(&mut self) -> bool {
+    async fn claim_in_time(&mut self) -> Option<BodyUse> {
         let claimed = timeout(Self::CLAIM_LIMIT, &mut self.claimed).await;
         StreamedBodies::forget(&self.label.request_id);
-        claimed.is_ok_and(|signal| signal.is_ok())
+        claimed.ok().and_then(Result::ok)
     }
 
-    async fn pump_when(&mut self, claimed: bool) -> Result<bool, Failure> {
-        if !claimed {
+    async fn pump_when(&mut self, claimed: Option<BodyUse>) -> Result<bool, Failure> {
+        let Some(body_use) = claimed else {
             return Ok(false);
-        }
+        };
+        self.length.apply(body_use);
         self.pump().await
     }
 
