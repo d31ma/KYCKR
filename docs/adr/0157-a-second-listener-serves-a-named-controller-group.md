@@ -4,7 +4,8 @@
 - Date: 2026-12-21
 - Works with: [ADR 0096](0096-forwarding-headers-are-untrusted-at-the-edge.md)
   (forwarding headers), [ADR 0153](0153-unsafe-methods-from-another-site-are-refused.md)
-  (`Origin` check)
+  (`Origin` check), [ADR 0156](0156-an-s3-style-api-lives-under-a-prefix-now-and-on-a-second-listener-later.md)
+  (the prefix form)
 
 ## Context
 
