@@ -26,7 +26,7 @@ impl FileProject {
         ),
         (
             "server/controllers/MediaController.js",
-            "@RequestRoute(\"/media\")\n@Allow(Reader)\nexport class MediaController {\n  /** @returns {string} */\n  @GetRoute(\"/{name}\")\n  @FileAnswer(\"media\")\n  getFile(@FromPath name) {\n    return this.#pick(name)\n  }\n\n  #pick(name) {\n    if (name === 'none') {\n      return ''\n    }\n    return name\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/own/{name}\")\n  @FileAnswer(\"media\")\n  getOwn(@FromPath name) {\n    return new Response(name, { status: 200, headers: { 'x-own': 'kept', 'cache-control': 'max-age=60' } })\n  }\n}\n",
+            "@RequestRoute(\"/media\")\n@Allow(Reader)\nexport class MediaController {\n  /** @returns {string} */\n  @GetRoute(\"/{name}\")\n  @FileAnswer(\"media\")\n  getFile(@FromPath name) {\n    return this.#pick(name)\n  }\n\n  #pick(name) {\n    if (name === 'none') {\n      return ''\n    }\n    return name\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/own/{name}\")\n  @FileAnswer(\"media\")\n  getOwn(@FromPath name) {\n    return new Response(name, { status: 200, headers: { 'x-own': 'kept', 'cache-control': 'max-age=60' } })\n  }\n\n  /** @returns {Response} */\n  @GetRoute(\"/typed/{kind}/{name}\")\n  @FileAnswer(\"media\")\n  getTyped(@FromPath kind, @FromPath name) {\n    return new Response(name, { status: 200, headers: { 'content-type': kind.replace('-', '/') } })\n  }\n}\n",
         ),
         (
             "server/controllers/PlainController.js",
@@ -58,6 +58,8 @@ impl FileProject {
     fn media() -> tempfile::TempDir {
         let media = tempfile::tempdir().expect("media");
         std::fs::write(media.path().join("a.txt"), Self::CONTENT).expect("file");
+        std::fs::write(media.path().join("a.pdf"), Self::CONTENT).expect("file");
+        std::fs::write(media.path().join("page.html"), Self::CONTENT).expect("file");
         std::fs::write(
             media.path().join("big.bin"),
             vec![b'x'; Self::BIG_FILE_BYTES],
@@ -266,4 +268,58 @@ async fn slow_downloads_leave_the_handler_places_free() {
     drop(slow);
     let _ = stop.send(());
     let _ = running.await;
+}
+
+#[tokio::test]
+async fn a_pdf_file_answer_names_its_type_in_every_kind_of_answer() {
+    if !FileProject::node_is_available() {
+        return;
+    }
+    let answers = FileProject::answers(&[
+        FileProject::get("/media/a.pdf", ""),
+        FileProject::get("/media/a.pdf", "Range: bytes=2-5\r\n"),
+        FileProject::request("HEAD", "/media/a.pdf", FileProject::OPEN_KEY),
+    ])
+    .await;
+    for (answer, status) in answers.iter().zip(["200", "206", "200"]) {
+        let (head, _) = FileProject::split(answer);
+        assert!(head.starts_with(&format!("HTTP/1.1 {status}")), "{answer}");
+        assert_eq!(
+            FileProject::header_values(head, "content-type"),
+            ["application/pdf"],
+            "{answer}"
+        );
+        assert_eq!(
+            FileProject::header_values(head, "x-content-type-options"),
+            ["nosniff"]
+        );
+        assert_eq!(FileProject::header_values(head, "etag").len(), 1, "{answer}");
+        assert_eq!(
+            FileProject::header_values(head, "last-modified").len(),
+            1,
+            "{answer}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_page_file_is_never_sent_as_a_page() {
+    if !FileProject::node_is_available() {
+        return;
+    }
+    let answers = FileProject::answers(&[
+        FileProject::get("/media/page.html", ""),
+        FileProject::get("/media/typed/text-html/a.txt", ""),
+        FileProject::get("/media/typed/image-png/a.txt", ""),
+    ])
+    .await;
+    let types: Vec<Vec<&str>> = answers
+        .iter()
+        .map(|answer| FileProject::header_values(FileProject::split(answer).0, "content-type"))
+        .collect();
+    assert_eq!(types[0], ["application/octet-stream"], "{}", answers[0]);
+    assert_eq!(types[1], ["text/plain; charset=utf-8"], "{}", answers[1]);
+    assert_eq!(types[2], ["image/png"], "{}", answers[2]);
+    let disposition = FileProject::header_values(FileProject::split(&answers[0]).0, "content-disposition");
+    assert!(disposition[0].starts_with("attachment;"), "{}", answers[0]);
 }
