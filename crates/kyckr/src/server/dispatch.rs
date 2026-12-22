@@ -86,6 +86,23 @@ impl Dispatch {
             ))
     }
 
+    pub(in crate::server) fn into_group_router(
+        self,
+        door: Arc<super::group_door::GroupDoor>,
+        origins: Arc<yckr_core::safety::AppOrigins>,
+    ) -> Router {
+        Router::new()
+            .fallback(axum::routing::any(Self::handle).with_state(self))
+            .layer(axum::middleware::from_fn_with_state(
+                origins,
+                OriginCheck::check,
+            ))
+            .layer(axum::middleware::from_fn_with_state(
+                door,
+                super::group_door::GroupDoor::check,
+            ))
+    }
+
     pub(in crate::server) async fn invoke(
         &self,
         source: &HandlerSource,
