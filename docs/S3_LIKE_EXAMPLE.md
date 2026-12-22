@@ -171,4 +171,4 @@ The client then uses `--endpoint-url http://127.0.0.1:9000`, with no path.
 The controller's routes answer only on port 9000. The page and its other
 routes answer only on the main port. The listener binds loopback unless
 `host` names another address. See `listeners` in
-[Application configuration](APPLICATION_CONFIGURATION.md) and ADR 0155.
+[Application configuration](APPLICATION_CONFIGURATION.md) and ADR 0157.

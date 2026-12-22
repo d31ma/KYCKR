@@ -35,7 +35,7 @@ impl ListenerProject {
     const LARGE_POST_HEAD: &'static str = "POST /demo HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nConnection: close\r\n";
     const SECRET_REQUEST: &'static str = "GET /page HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Yckr-Backend-Secret: guessed\r\nConnection: close\r\n\r\n";
     const ORIGIN_CODE: &'static str = "KY2237";
-    const HOST_CODE: &'static str = "KY2238";
+    const HOST_CODE: &'static str = "KY2239";
     const CONFIG_CODE: &'static str = "KY2010";
     const MAX_BODY: usize = 64;
 

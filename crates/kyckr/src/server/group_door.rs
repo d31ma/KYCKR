@@ -17,7 +17,7 @@ pub(in crate::server) struct GroupDoor {
 }
 
 impl GroupDoor {
-    pub(in crate::server) const CODE: u16 = 2238;
+    pub(in crate::server) const CODE: u16 = 2239;
     const INTERNAL_PREFIX: &'static str = "x-yckr-";
     const FORWARDED_PREFIX: &'static str = "x-forwarded-";
     const PROXY_HEADERS: [&'static str; 2] = ["forwarded", "x-real-ip"];

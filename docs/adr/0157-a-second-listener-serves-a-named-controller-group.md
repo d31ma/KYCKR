@@ -1,4 +1,4 @@
-# ADR 0155: A Second Listener Serves a Named Controller Group
+# ADR 0157: A Second Listener Serves a Named Controller Group
 
 - Status: Accepted
 - Date: 2026-12-21
@@ -29,7 +29,7 @@ loopback, behind the page server. YCKR refuses any new member under
    two lists, or a name that is no controller with routes, stops the start.
 4. **Own hosts.** A listener answers a `Host` in its own `hosts` list, or a
    local name (`localhost`, a `.localhost` name, a loopback address). Any
-   other `Host` gets `403` with `KY2238`. `server.hosts` does not apply to it.
+   other `Host` gets `403` with `KY2239`. `server.hosts` does not apply to it.
 5. **Shared guards.** A group listener runs the same `Dispatch` code as the
    main listener: the app's middleware before and after, the route access
    rules, `server.maxbody` and the body file limits. It runs the same
