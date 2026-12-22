@@ -21,7 +21,7 @@ export class Handler {
 | --- | --- |
 | `mostseconds` | The longest time one run may take. A run that passes it ends as `failed`. |
 | `mostatonce` | How many runs of this job may run at the same time. |
-| `mostwaiting` | How many runs may wait. One more start answers 503 with `Retry-After: 30` (`KY2234`). With `0` no run waits: a start works only while a place is free. |
+| `mostwaiting` | How many runs may wait. One more start answers 503 with `Retry-After: 30` (`KY2234`). With `0` no run waits: a start works only while a place is free. Older versions never started a job with `0`. |
 | `restart` | When `true`, a run that the server interrupted starts again at the next start. |
 | `startwithserver` | When `true`, one run starts with the server. See "Start a job with the server". |
 | `restartafterseconds` | Only with `startwithserver`: how long KYCKR waits after a failed run before it starts the job again. |
