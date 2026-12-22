@@ -16,7 +16,14 @@ impl OutgoingHostsRoute {
     const MOST: &'static str = "most";
     const NETWORKS: &'static str = "networks";
     const FILE: &'static str = "file";
-    const KNOWN: [&'static str; 4] = [Self::PORTS, Self::MOST, Self::NETWORKS, Self::FILE];
+    const LOCAL: &'static str = "local";
+    const KNOWN: [&'static str; 5] = [
+        Self::PORTS,
+        Self::MOST,
+        Self::NETWORKS,
+        Self::FILE,
+        Self::LOCAL,
+    ];
     const DEFAULT_PORT: u16 = 443;
     const DEFAULT_MOST: usize = 32;
     const FOLDER: &'static str = "data/outgoing";
@@ -30,7 +37,7 @@ impl OutgoingHostsRoute {
     const NO_ROLE: &'static str =
         "it needs @Allow with a role; @Public and @SignedIn are not enough";
     const ROUTE_HINT: &'static str = "A @ChangesOutgoingHosts route names a group from outgoing.runtime that the operator allowed with --allow-runtime-hosts, and it needs @Allow with a role.";
-    const HINT: &'static str = "A group takes ports, most, networks and file (a relative path inside the project). The operator must also name the group with --allow-runtime-hosts.";
+    const HINT: &'static str = "A group takes ports, most, networks, file (a relative path inside the project) and local (true lets an admin list loopback or LAN entries that carry \"local\": true). The operator must also name the group with --allow-runtime-hosts.";
 
     pub(in crate::server) fn check(
         handler_json: Option<&str>,
@@ -134,8 +141,23 @@ impl OutgoingHostsRoute {
         let most = Self::most(name, fields.get(Self::MOST))?;
         let networks = Self::networks(name, fields.get(Self::NETWORKS))?;
         let file = Self::file(name, fields.get(Self::FILE), root)?;
+        let local = Self::local(name, fields.get(Self::LOCAL))?;
         let network_names = networks.iter().map(String::as_str).collect::<Vec<_>>();
-        RuntimeHostGroup::new(name, &ports, most, &network_names, file)
+        let group = RuntimeHostGroup::new(name, &ports, most, &network_names, file)?;
+        Ok(Self::with_local(group, local))
+    }
+
+    fn local(name: &str, value: Option<&Value>) -> Result<bool, Failure> {
+        value.map_or(Ok(false), |value| {
+            value.as_bool().ok_or_else(|| Self::wrong(name))
+        })
+    }
+
+    fn with_local(group: RuntimeHostGroup, local: bool) -> RuntimeHostGroup {
+        if local {
+            return group.with_local_entries();
+        }
+        group
     }
 
     fn fields<'a>(name: &str, value: &'a Value) -> Result<&'a Map<String, Value>, Failure> {

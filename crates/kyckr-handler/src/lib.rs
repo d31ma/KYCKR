@@ -32,7 +32,7 @@ pub use handler::{
     BackendLanguage, CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy,
     FirecrackerIsolation, HandlerCancellation, HandlerEvent, HandlerLanguage, HandlerLogLevel,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, JobOutcome,
-    JobProcess, PreparedProject, RouteSchema, RuntimeHostGroup, RuntimeHosts, RuntimeProbe,
+    JobProcess, PreparedProject, RouteSchema, RuntimeHostEntry, RuntimeHostGroup, RuntimeHosts, RuntimeProbe,
     RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, SocketChannels, SocketInput,
     SocketOutput, TopicDeliveries, TopicFolder, WarmSettings, Workers, YonIsolationPolicy,
 };

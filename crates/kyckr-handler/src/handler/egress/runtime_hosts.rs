@@ -1,7 +1,7 @@
-use super::{EgressResolver, RuntimeHostFile, RuntimeHostGroup};
+use super::{EgressResolver, RuntimeHostEntry, RuntimeHostFile, RuntimeHostGroup};
 use crate::Failure;
 use crate::KyckrCode;
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -9,7 +9,7 @@ use tokio::sync::watch;
 use yckr_core::failure::diagnostic;
 use yckr_core::sorted_json::SortedJson;
 
-type HostList = BTreeSet<(String, u16)>;
+type HostList = BTreeMap<(String, u16), bool>;
 
 #[derive(Debug)]
 pub struct RuntimeHosts {
@@ -25,12 +25,12 @@ impl RuntimeHosts {
     const MOST_CALLER_LENGTH: usize = 128;
     const CHANGED_EVENT: &'static str = "handler.outgoing_hosts_changed";
     const FILE_HINT: &'static str = "The server writes this file itself. Fix or remove it: every entry must be one exact host and an allowed port of the group, and the list must fit the group's most setting.";
-    const REFUSED_HINT: &'static str = "Each entry must be one exact host name (no wildcard, no localhost name) or an IP address inside the group's networks, with a port of the group; the list must have no repeats and fit the group's most setting. Nothing was changed.";
+    const REFUSED_HINT: &'static str = "Each entry must be one exact host name (no wildcard, no localhost name, no address written as a number) or an IP address inside the group's networks, with a port of the group. A loopback, LAN or link-local entry needs \"local\": true and a group with \"local\": true; metadata addresses are always refused. The list must have no repeats and fit the group's most setting. Nothing was changed.";
 
     pub fn open(group: RuntimeHostGroup) -> Result<Self, Failure> {
         let entries = RuntimeHostFile::read(group.file())
             .map_err(|error| Self::file_failure(&group, &error.to_string()))?;
-        let accepted = Self::accepted(&group, entries)
+        let accepted = Self::accepted(&group, &entries)
             .ok_or_else(|| Self::file_failure(&group, "an entry is not allowed"))?;
         Ok(Self::with(group, accepted))
     }
@@ -45,19 +45,18 @@ impl RuntimeHosts {
     }
 
     pub fn allows(&self, host: &str, port: u16) -> bool {
-        let key = (host.to_owned(), port);
-        self.current().contains(&key)
+        let key = (RuntimeHostEntry::normal_host(host), port);
+        self.current().contains_key(&key)
     }
 
-    pub fn replace(&self, caller: &str, entries: &[(String, u16)]) -> Result<(), Failure> {
-        let entries = Self::lowercase(entries);
+    pub fn replace(&self, caller: &str, entries: &[RuntimeHostEntry]) -> Result<(), Failure> {
         let _change = self
             .change
             .lock()
             .map_err(|_| Self::refused("the list is locked after a failure"))?;
-        let accepted = Self::accepted(&self.group, entries.clone())
+        let accepted = Self::accepted(&self.group, entries)
             .ok_or_else(|| Self::refused("an entry is not allowed"))?;
-        RuntimeHostFile::write(self.group.file(), &entries)
+        RuntimeHostFile::write(self.group.file(), entries)
             .map_err(|error| Self::refused(&error.to_string()))?;
         let before = self.swap(accepted);
         self.report(caller, &before);
@@ -70,8 +69,10 @@ impl RuntimeHosts {
         port: u16,
         resolver: &EgressResolver,
     ) -> std::io::Result<Vec<SocketAddr>> {
-        let addresses = Self::literal_or_resolved(host, port, resolver).await?;
-        Ok(self.kept(addresses))
+        let host = RuntimeHostEntry::normal_host(host);
+        let marked = self.is_marked(&host, port);
+        let addresses = Self::literal_or_resolved(&host, port, resolver).await?;
+        Ok(self.kept(addresses, marked))
     }
 
     pub(super) async fn removed(&self, host: &str, port: u16) {
@@ -88,17 +89,18 @@ impl RuntimeHosts {
         }
     }
 
-    fn accepted(group: &RuntimeHostGroup, entries: Vec<(String, u16)>) -> Option<HostList> {
-        group
-            .accepts(&entries)
-            .then(|| entries.into_iter().collect())
+    fn accepted(group: &RuntimeHostGroup, entries: &[RuntimeHostEntry]) -> Option<HostList> {
+        group.accepts(entries).then(|| {
+            entries
+                .iter()
+                .map(|entry| (entry.key(), entry.is_local()))
+                .collect()
+        })
     }
 
-    fn lowercase(entries: &[(String, u16)]) -> Vec<(String, u16)> {
-        entries
-            .iter()
-            .map(|(host, port)| (host.to_ascii_lowercase(), *port))
-            .collect()
+    fn is_marked(&self, host: &str, port: u16) -> bool {
+        let key = (host.to_owned(), port);
+        self.current().get(&key).copied().unwrap_or(false)
     }
 
     fn current(&self) -> Arc<HostList> {
@@ -128,11 +130,18 @@ impl RuntimeHosts {
         resolver.resolve(host, port).await
     }
 
-    fn kept(&self, resolved: Vec<SocketAddr>) -> Vec<SocketAddr> {
+    fn kept(&self, resolved: Vec<SocketAddr>, marked: bool) -> Vec<SocketAddr> {
         resolved
             .into_iter()
-            .filter(|address| self.group.admits(address.ip()))
+            .filter(|address| self.admits(address.ip(), marked))
             .collect()
+    }
+
+    fn admits(&self, address: IpAddr, marked: bool) -> bool {
+        if marked {
+            return self.group.admits_marked(address);
+        }
+        self.group.admits(address)
     }
 
     async fn wait_for_removal(&self, changes: &mut watch::Receiver<u64>, host: &str, port: u16) {
@@ -148,10 +157,17 @@ impl RuntimeHosts {
                 "at": Self::seconds_now(),
                 "caller": caller.chars().take(Self::MOST_CALLER_LENGTH).collect::<String>(),
                 "group": self.group.name(),
-                "added": after.difference(before).collect::<Vec<_>>(),
-                "removed": before.difference(&after).collect::<Vec<_>>(),
+                "added": Self::missing_from(&after, before),
+                "removed": Self::missing_from(before, &after),
             }))
         );
+    }
+
+    fn missing_from(list: &HostList, other: &HostList) -> Vec<serde_json::Value> {
+        list.iter()
+            .filter(|(key, local)| other.get(*key) != Some(*local))
+            .map(|((host, port), local)| serde_json::json!([host, port, local]))
+            .collect()
     }
 
     fn seconds_now() -> u64 {
