@@ -25,7 +25,7 @@ impl GoStreamResume {
         ),
         (
             "server/controllers/FeedController.go",
-            "import (\n\t\"iter\"\n\t\"net/http\"\n\t\"strconv\"\n\t\"time\"\n)\n\n// @RequestRoute(\"/feed\")\n// @Public\ntype FeedController struct{}\n\n// @StreamRoute\nfunc (controller *FeedController) StreamFeed(request *http.Request) iter.Seq[FeedItem] {\n\tlast, _ := strconv.ParseUint(request.Header.Get(\"Last-Event-ID\"), 10, 64)\n\treturn controller.after(last)\n}\n\nfunc (controller *FeedController) after(last uint64) iter.Seq[FeedItem] {\n\treturn func(yield func(FeedItem) bool) {\n\t\tfor number := last + 1; number <= 12; number++ {\n\t\t\tif !yield(FeedItem{Number: number}) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\ttime.Sleep(250 * time.Millisecond)\n\t\t}\n\t}\n}\n",
+            "import (\n\t\"iter\"\n\t\"net/http\"\n\t\"strconv\"\n\t\"time\"\n)\n\n// @RequestRoute(\"/feed\")\n// @Public\ntype FeedController struct{}\n\n// @StreamRoute\nfunc (controller *FeedController) StreamFeed(request *http.Request) iter.Seq[FeedItem] {\n\tlast, _ := strconv.ParseUint(request.Header.Get(\"Last-Event-ID\"), 10, 64)\n\treturn controller.after(last)\n}\n\nfunc (controller *FeedController) lastNumber() uint64 {\n\treturn 12\n}\n\nfunc (controller *FeedController) after(last uint64) iter.Seq[FeedItem] {\n\treturn func(yield func(FeedItem) bool) {\n\t\tfor number := last + 1; number <= controller.lastNumber(); number++ {\n\t\t\tif !yield(FeedItem{Number: number}) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\ttime.Sleep(250 * time.Millisecond)\n\t\t}\n\t}\n}\n",
         ),
         (
             "server/application.json",
