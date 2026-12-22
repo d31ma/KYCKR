@@ -2,7 +2,7 @@ use super::backend_call::BackendCall;
 use super::backend_guard::BackendGuard;
 use super::body_file_route::BodyFileRoute;
 use super::controller_dispatch::{
-    RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
+    NoValueAnswer, RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
 use super::file_route::FileRoute;
 use super::origin_check::OriginCheck;
@@ -709,12 +709,14 @@ impl Dispatch {
         request_id: &str,
     ) -> Response<Body> {
         let mapping = entry.mapping.as_ref();
+        let response =
+            NoValueAnswer::handler_answer(mapping, entry.handler.relative_path(), response);
         let unhandled = Self::is_unhandled(&response);
         let problem = RouteResult::problem(mapping, entry.handler.models(), &response);
         let unexpected = [unhandled, problem.is_some()].contains(&true);
         let writer = Self::answer_writer(mapping);
         let mismatch = problem.map(|problem| RouteResult::mismatch(mapping, &problem, request_id));
-        let answer = mismatch.unwrap_or_else(|| writer(response));
+        let answer = mismatch.unwrap_or_else(|| NoValueAnswer::sent_answer(writer(response)));
         Self::unexpected_when(unexpected, answer)
     }
 
