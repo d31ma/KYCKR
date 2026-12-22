@@ -9,7 +9,7 @@ struct BodyLengthLog;
 impl BodyLengthLog {
     const PATH: &'static str = "server/controllers/SizedController.go";
     const CONTROLLER: &'static str = "import (\n\t\"io\"\n\t\"net/http\"\n\t\"strconv\"\n\t\"strings\"\n)\n\n// @RequestRoute(\"/sized\")\n// @Public\ntype SizedController struct{}\n\n// @GetRoute(\"/{declared}\")\nfunc (controller *SizedController) GetSized(\n\t// @FromPath\n\tdeclared string,\n) *http.Response {\n\tlength, _ := strconv.ParseInt(declared, 10, 64)\n\tbody := io.NopCloser(strings.NewReader(\"twelve bytes\"))\n\treturn &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: body, ContentLength: length}\n}\n";
-    const ROUTE: &'static str = "/sized/:declared";
+    const ROUTE: &'static str = "/sized/_declared";
     const EVENT: &'static str = "handler.body_failed";
     const CODE: &'static str = "KY2240";
     const LOG_SECONDS: u64 = 10;
