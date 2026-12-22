@@ -12,6 +12,7 @@ impl JobFailure {
     pub const FULL: u16 = 2234;
     pub const UNKNOWN: u16 = 2235;
     pub const OFF: u16 = 2236;
+    pub const NO_OWNER: u16 = 2240;
 
     #[must_use]
     pub fn taken(folder: &Path) -> Failure {
@@ -69,6 +70,17 @@ impl JobFailure {
                 "The job {job} was not started: jobs are off on this server (yon.server.workers is false)."
             ),
             "Turn server.workers on to run jobs. Nothing was started.",
+        )
+    }
+
+    #[must_use]
+    pub fn no_owner() -> Failure {
+        Self::build(
+            Self::NO_OWNER,
+            String::from(
+                "The job was not started: the identity of the caller has no id and no user.",
+            ),
+            "Return an id or a user from the identity class, so that the job belongs to a person.",
         )
     }
 

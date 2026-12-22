@@ -1,4 +1,5 @@
 use super::JobRunner;
+use super::job_caller::JobCaller;
 use kyckr_jobs::records::JobRecord;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -8,12 +9,16 @@ pub(in crate::server) struct JobListing;
 
 impl JobListing {
     const PROGRESS: &'static str = "progress";
+    const OWNER: &'static str = "owner";
+    const TITLE: &'static str = "title";
+    const ERROR: &'static str = "error";
 
     pub(in crate::server) fn for_route(
         runner: Option<&JobRunner>,
         route: &Route,
+        identity: Option<&Value>,
     ) -> BTreeMap<String, Value> {
-        Self::named_lists(runner, route)
+        Self::named_lists(runner, route, JobCaller::new(route, identity))
     }
 
     pub(in crate::server) fn listed_job(route: &Route) -> Option<&str> {
@@ -27,7 +32,7 @@ impl JobListing {
             "started": record.started,
             "ended": record.ended,
         });
-        Self::with_progress(entry, record)
+        Self::with_texts(entry, record)
     }
 
     pub(in crate::server) fn operator_entry(record: &JobRecord) -> Value {
@@ -39,7 +44,21 @@ impl JobListing {
             "started": record.started,
             "ended": record.ended,
         });
+        let entry = Self::with_text(entry, Self::OWNER, record.owner.as_deref());
+        Self::with_texts(entry, record)
+    }
+
+    fn with_texts(entry: Value, record: &JobRecord) -> Value {
+        let entry = Self::with_text(entry, Self::TITLE, record.title.as_deref());
+        let entry = Self::with_text(entry, Self::ERROR, record.error.as_deref());
         Self::with_progress(entry, record)
+    }
+
+    fn with_text(mut entry: Value, name: &str, text: Option<&str>) -> Value {
+        if let (Some(fields), Some(text)) = (entry.as_object_mut(), text) {
+            fields.insert(name.to_owned(), Value::from(text));
+        }
+        entry
     }
 
     fn with_progress(mut entry: Value, record: &JobRecord) -> Value {
@@ -49,7 +68,11 @@ impl JobListing {
         entry
     }
 
-    fn named_lists(runner: Option<&JobRunner>, route: &Route) -> BTreeMap<String, Value> {
+    fn named_lists(
+        runner: Option<&JobRunner>,
+        route: &Route,
+        caller: JobCaller<'_>,
+    ) -> BTreeMap<String, Value> {
         route
             .parameters
             .iter()
@@ -57,7 +80,7 @@ impl JobListing {
             .map(|parameter| {
                 (
                     parameter.name.clone(),
-                    Self::listed(runner, &parameter.name),
+                    Self::listed(runner, &parameter.name, caller),
                 )
             })
             .collect()
@@ -74,7 +97,10 @@ impl JobListing {
         parameter.source == ParameterSource::Jobs
     }
 
-    fn listed(runner: Option<&JobRunner>, job: &str) -> Value {
-        runner.map_or_else(|| Value::Array(Vec::new()), |runner| runner.listing(job))
+    fn listed(runner: Option<&JobRunner>, job: &str, caller: JobCaller<'_>) -> Value {
+        runner.map_or_else(
+            || Value::Array(Vec::new()),
+            |runner| runner.listing(job, caller),
+        )
     }
 }

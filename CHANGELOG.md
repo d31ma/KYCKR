@@ -68,6 +68,13 @@ own, independent major versions.
   marks running jobs `interrupted`; `restart` starts them again.
   `server.workers: false` turns jobs off (`KY2236`). New crate `kyckr-jobs`
   (`KY2230`).
+- **A job belongs to the person who started it** (ADR 0164). `@StartsJob`,
+  `@StopsJob` and `@FromJobs` work on `@SignedIn` routes: a caller lists and
+  stops only their own jobs, and another person's job answers like an unknown
+  id. `handlers.jobs.adminrole` names a role that sees all; without it nobody
+  does. `handlers.jobs.titlefield` names the input field shown as the title,
+  and a failed job shows its error text. A Go job reads its id with
+  `JobProgress{}.JobId()`, and an error it returns is the failure text.
 - **`@FromJobs("<job>")`** gives a role-holder route the job's list
   (`{id, state, started, ended}`; never the input). New operator commands
   `yckr --k jobs list [--json]` and `yckr --k jobs stop <id>` use the backend
