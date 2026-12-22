@@ -344,6 +344,102 @@ func (handler *OrdersErrorHandler) Missing(failure *OrderNotFound) Problem {
         ],
     };
 
+    const CONFLICT_ERROR: (&'static str, &'static str) = (
+        "errors/OrderConflict",
+        "type OrderConflict struct{}\n\nfunc (failure *OrderConflict) Error() string { return \"PRIVATE_ERROR_SENTINEL\" }\n",
+    );
+
+    const TYPE_LIST_CONTROLLER: (&'static str, &'static str) = (
+        "controllers/OrdersController",
+        r#"import "fmt"
+
+// @RequestRoute("/orders")
+// @Public
+type OrdersController struct{}
+
+func (controller *OrdersController) privateMessage() string {
+	return "PRIVATE_ERROR_SENTINEL"
+}
+
+// @GetRoute
+func (controller *OrdersController) GetOrder() (Problem, error) {
+	return Problem{}, &OrderNotFound{}
+}
+
+// @GetRoute("/conflict")
+func (controller *OrdersController) GetConflict() (Problem, error) {
+	return Problem{}, fmt.Errorf("PRIVATE_ERROR_SENTINEL: %w", &OrderConflict{})
+}
+
+// @GetRoute("/gone")
+func (controller *OrdersController) GetGone() (Problem, error) {
+	return Problem{}, &OrderGone{}
+}
+
+// @GetRoute("/unknown")
+func (controller *OrdersController) GetUnknown() (Problem, error) {
+	return Problem{}, fmt.Errorf("%s", controller.privateMessage())
+}
+
+// @GetRoute("/plain")
+func (controller *OrdersController) GetPlain() Problem {
+	return Problem{Code: "plain"}
+}
+"#,
+    );
+
+    const TYPE_LIST_HANDLER: (&'static str, &'static str) = (
+        "controllers/OrdersErrorHandler",
+        r#"import "errors"
+
+// @ErrorHandler
+type OrdersErrorHandler struct{}
+
+// @HandlesError(*OrderNotFound, *OrderConflict)
+// @ResponseStatus(409)
+func (handler *OrdersErrorHandler) Answer(failure error) Problem {
+	return handler.pick(failure)
+}
+
+func (handler *OrdersErrorHandler) pick(failure error) Problem {
+	var conflict *OrderConflict
+	if errors.As(failure, &conflict) {
+		return Problem{Code: "conflict"}
+	}
+	return Problem{Code: "missing"}
+}
+
+// @HandlesError
+// @ResponseStatus(410)
+func (handler *OrdersErrorHandler) Gone(failure *OrderGone) Problem {
+	return Problem{Code: "gone"}
+}
+"#,
+    );
+
+    const TYPE_LIST_FILES: [(&'static str, &'static str); 6] = [
+        Self::ERRORS[0],
+        Self::ERRORS[1],
+        Self::CONFLICT_ERROR,
+        Self::ERRORS[3],
+        Self::TYPE_LIST_CONTROLLER,
+        Self::TYPE_LIST_HANDLER,
+    ];
+
+    const TYPE_LIST_PROJECT: Project = Project {
+        extension: "go",
+        program: "go",
+        version_flag: "version",
+        files: &Self::TYPE_LIST_FILES,
+        answers: &[
+            Answer::handled("/orders", 409, "missing"),
+            Answer::handled("/orders/conflict", 409, "conflict"),
+            Answer::handled("/orders/gone", 410, "gone"),
+            Answer::handled("/orders/plain", 200, "plain"),
+            Answer::safe_failure("/orders/unknown"),
+        ],
+    };
+
     const CATCH_ALL_FIRST_PROJECT: Project = Project {
         extension: "go",
         program: "go",
@@ -560,6 +656,11 @@ async fn go_error_handlers_answer_every_scenario() {
 #[tokio::test]
 async fn go_concrete_error_handlers_win_over_a_catch_all_declared_first() {
     GoProject::CATCH_ALL_FIRST_PROJECT.verify().await;
+}
+
+#[tokio::test]
+async fn go_one_error_method_answers_every_type_it_lists() {
+    GoProject::TYPE_LIST_PROJECT.verify().await;
 }
 
 #[tokio::test]
