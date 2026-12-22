@@ -166,3 +166,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [152. File Answers Reach Drives Mounted After Start](0152-file-answers-reach-drives-mounted-after-start.md)
 - [153. Unsafe Methods From Another Site Are Refused](0153-unsafe-methods-from-another-site-are-refused.md)
 - [154. Streams Resume with Last-Event-ID](0154-streams-resume-with-last-event-id.md)
+- [151. A Marked Run-Time Entry May Reach Loopback or a LAN Address](0151-a-marked-run-time-entry-may-reach-loopback-or-a-lan-address.md)
