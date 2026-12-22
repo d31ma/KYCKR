@@ -31,7 +31,9 @@ annotation.
 Frames, each one a normal length-prefixed v2 frame with the request id:
 
 1. `{"kind":"head","status":200,"headers":{...}}`: the status and headers.
-   No body field. The server sends the body with chunked transfer.
+   No body field. The server sends the body with chunked transfer. A head
+   without `content-type` gets `application/octet-stream`, so the route's JSON
+   answer check never reads a streamed body.
 2. `{"kind":"piece","body":{"encoding":"base64","data":"..."}}`: up to
    256 KiB of raw bytes each. Base64 is per piece, never of the whole body.
 3. `{"kind":"end"}`: the body is complete.
