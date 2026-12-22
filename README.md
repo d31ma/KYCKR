@@ -730,7 +730,7 @@ successful cross-build is `buildable`. It is not `native-tested` or
 | `yckr --kw --k start [project]` | Serve an existing bundle and dispatch Yon, without building, watching or restarting; for a deployed server |
 | `yckr --kw bundle [project] --target <target>` | Build web or native artifacts. `--native` stages the native host without packaging it |
 | `yckr --kw native-bundle [project] --target <target>` | Build a selected native host |
-| `yckr --kw --k test [project]` | Run the project's `Test` units. `--coverage` fails when a public method of an annotated class has no test case |
+| `yckr --kw --k test [project]` | Run the project's `Test` units. It first runs the same project checks as `serve` and compiles every handler, so a project that `serve` refuses fails here too. `--coverage` fails when a public method of an annotated class has no test case |
 | `yckr --kw types [project]` | Write TypeScript globals for the composed JavaScript and TypeScript classes into `.tachyon/types/` (ADR 0053) |
 | `yckr --kw api freeze [project]` | Save the API baseline that later builds compare against, in `server/api-baseline.json` |
 | `yckr --kw cache [status\|clean]` | Report where the runtime and build caches live, or remove them |

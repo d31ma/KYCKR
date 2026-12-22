@@ -813,6 +813,18 @@ own, independent major versions.
 
 ### Changed
 
+- **`kyckr test` runs the same project checks as `kyckr serve`.** Before it
+  runs a unit, `kyckr test` now runs every project rule that `kyckr serve`
+  checks at start, with the same code. So duplicated code (`KY1315`), the
+  design rules and the annotation layout of every realm now fail
+  `kyckr test` too, and every handler is compiled, so a handler compile error
+  (`KY2002`-`KY2004`, `KY2015`, `KY1378`, `KY1379`) shows in `kyckr test`.
+  The checks that need a bound server (outgoing groups, isolation and egress
+  floors) stay in `serve` and `start`. Upgrade notes: a project with no
+  handler now fails `kyckr test` with `KY1002`, not with "No test units
+  found"; a project that passed `kyckr test` but not `kyckr serve` now fails
+  both.
+
 - **A handler holds only the utilities it uses.** A handler, store or other
   Yon program is composed only with the `server/utils` classes it names (or
   that a named utility names), not with every utility of the realm. Names in

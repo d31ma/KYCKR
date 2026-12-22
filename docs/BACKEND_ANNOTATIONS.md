@@ -380,8 +380,9 @@ func (Handler) POST(request *http.Request) any {
   confines the whole process. The handler environment list, the time
   limit and the output limits still hold. File access and memory have no
   limit, as for plain Go. In warm mode, C state stays between requests.
-- `kyckr test` does not compile Go handlers yet, so a `KY1378` or
-  `KY1379` failure shows only in `serve` and `start`.
+- `kyckr test` compiles every handler before it runs the units, so a
+  `KY1378` or `KY1379` failure shows in `kyckr test` too, as in `serve`
+  and `start`.
 - cgo on Windows is not tested.
 
 ## Calling another language

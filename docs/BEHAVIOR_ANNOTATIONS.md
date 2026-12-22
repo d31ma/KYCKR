@@ -453,6 +453,8 @@ context.
   `BehaviorJSON.ToString()`, `BehaviorValue::to_json`, `Behaviors.json`). So
   the driver answers with its own encoded report, and the runner reads it.
 - `yckr --kw --k test` runs both realms. It exits with a non-zero code when a case fails.
+- Before any unit runs, `yckr --kw --k test` runs the same project checks as `serve` and
+  compiles every handler. A project with no handler fails with `KY1002`.
 
 **What a browser unit sees.** A browser unit sees what a browser service sees:
 
