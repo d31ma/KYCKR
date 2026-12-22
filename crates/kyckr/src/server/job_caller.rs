@@ -68,6 +68,6 @@ impl<'a> JobCaller<'a> {
             Value::Number(number) => number.to_string(),
             _ => String::new(),
         };
-        Some(format!("{name}:{text}")).filter(|_| !text.trim().is_empty())
+        (!text.trim().is_empty()).then(|| format!("{name}:{text}"))
     }
 }
