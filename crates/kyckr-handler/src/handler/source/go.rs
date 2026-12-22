@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
-use yckr_core::go_source::{GoFile, GoMethod, GoParameter};
+use yckr_core::go_source::{GoFile, GoMethod};
 
 pub(super) struct GoHandler;
 
@@ -48,7 +48,7 @@ impl GoHandler {
     ];
     const ROUTE_SHAPE_HELP: &str = "A Go route method takes no parameter, one request *http.Request, or one model (a job worker), and returns nothing, a value, an error, or a value and an error.";
     const NATIVE_REQUEST: &str = "*http.Request";
-    const HANDLER_REQUEST: &str = "*yonRequest";
+    const NOT_A_MODEL_NAME: [char; 6] = ['*', '.', '[', ']', '(', ' '];
 
     pub(super) fn compile(
         bytes: &[u8],
@@ -229,13 +229,22 @@ impl GoHandler {
     ) -> Result<String, Failure> {
         let name = &method.name;
         let parameters = yckr_core::go_source::parameters(&code[method.parameters.clone()]);
-        let argument = Self::raw_argument(parameters.first());
+        let (decoding, argument) = match parameters.first() {
+            None => (String::new(), String::new()),
+            Some(parameter) if parameter.type_source == Self::NATIVE_REQUEST => {
+                (String::new(), String::from("yonNativeRequest(request)"))
+            }
+            Some(parameter) if Self::is_model(&parameter.type_source) => (
+                Self::model_decoding(&parameter.type_source),
+                String::from("input"),
+            ),
+            Some(_) => (String::new(), String::from("request")),
+        };
         if matches!(entry, EntryClass::Middleware) {
             return Ok(format!(
-                "\t\treturn yonAnswer(new(Middleware).{name}({argument}))"
+                "{decoding}\t\treturn yonAnswer(new(Middleware).{name}({argument}))"
             ));
         }
-        let (decoding, argument) = Self::handler_argument(parameters.first());
         if parameters.len() > 1 {
             return Err(Self::failure(
                 2015,
@@ -263,37 +272,14 @@ impl GoHandler {
         Ok(format!("{decoding}{answer}"))
     }
 
-    fn raw_argument(parameter: Option<&GoParameter>) -> &'static str {
-        match parameter {
-            None => "",
-            Some(parameter) if parameter.type_source == Self::NATIVE_REQUEST => {
-                "yonNativeRequest(request)"
-            }
-            Some(_) => "request",
-        }
-    }
-
-    fn handler_argument(parameter: Option<&GoParameter>) -> (String, String) {
-        match parameter {
-            Some(parameter) if Self::is_model(&parameter.type_source) => (
-                format!(
-                    "\t\tinput, refusal := yonModel[{}](request)\n\t\tif refusal != nil {{\n\t\t\treturn refusal\n\t\t}}\n",
-                    parameter.type_source
-                ),
-                String::from("input"),
-            ),
-            other => (String::new(), String::from(Self::raw_argument(other))),
-        }
-    }
-
     fn is_model(type_source: &str) -> bool {
-        let raw = [Self::NATIVE_REQUEST, Self::HANDLER_REQUEST].contains(&type_source);
-        let named = type_source.chars().all(Self::is_name_character);
-        named && !raw
+        !type_source.contains(Self::NOT_A_MODEL_NAME)
     }
 
-    fn is_name_character(character: char) -> bool {
-        character.is_ascii_alphanumeric() || character == '_'
+    fn model_decoding(type_source: &str) -> String {
+        format!(
+            "\t\tinput, refusal := yonModel[{type_source}](request)\n\t\tif refusal != nil {{\n\t\t\treturn refusal\n\t\t}}\n"
+        )
     }
 
     fn operations(entry: EntryClass) -> Vec<(&'static str, &'static str)> {
