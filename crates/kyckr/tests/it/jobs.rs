@@ -455,46 +455,45 @@ struct ProgressProject;
 impl ProgressProject {
     const CONTROLLER: &'static str = "@RequestRoute(\"/counted\")\n@Allow(Admin)\nexport class CountedController {\n  @PostRoute(\"/start\")\n  @StartsJob(\"counted\")\n  postCounted(@FromBody input: Mirror): Mirror {\n    return input\n  }\n}\n";
     const LIST_CONTROLLER: &'static str = "@RequestRoute(\"/counted\")\n@Allow(Admin)\nexport class CountedRunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getCounted(@FromJobs(\"counted\") runs) {\n    return runs\n  }\n}\n";
-    const MODEL: &'static str = "type Mirror struct {\n\tName string `json:\"name\"`\n}\n";
-    const WORKER: &'static str = r#"package main
+    const WORKER: &'static str = r#"import { renameSync, writeFileSync } from 'node:fs'
 
-import (
-	"errors"
-	"time"
-)
+@Job({"mostseconds":60})
+export class Handler {
+  static readonly STEPS = STEPS_VALUE
+  static readonly TOTAL = TOTAL_VALUE
+  static readonly PAUSE = PAUSE_VALUE
+  static readonly FAILS = FAILS_VALUE
 
-// @Job({"mostseconds":60})
-type Handler struct{}
+  static async POST(mirror: Mirror) {
+    for (let step = 1; step <= Handler.STEPS; step++) {
+      Handler.report(step)
+      if (Handler.PAUSE > 0) {
+        await new Promise((done) => setTimeout(done, Handler.PAUSE))
+      }
+    }
+    if (Handler.FAILS) {
+      throw new Error('the copy broke')
+    }
+    return { ok: mirror.name }
+  }
 
-func (Handler) steps() int { return STEPS }
-
-func (Handler) total() int { return TOTAL }
-
-func (Handler) pause() int { return PAUSE }
-
-func (Handler) fails() bool { return FAILS }
-
-func (Handler) POST(input Mirror) (Mirror, error) {
-	for step := 1; step <= (Handler{}).steps(); step++ {
-		_ = JobProgress{}.Report(uint64(step), uint64((Handler{}).total()), "files", "copying")
-		time.Sleep(time.Duration((Handler{}).pause()) * time.Millisecond)
-	}
-	if (Handler{}).fails() {
-		return input, errors.New("the copy broke")
-	}
-	return input, nil
+  static report(step: number): void {
+    const path = process.env.KYCKR_JOB_PROGRESS ?? ''
+    const next = path + '.next'
+    writeFileSync(next, JSON.stringify({ done: step, total: Handler.TOTAL, unit: 'files', text: 'copying' }))
+    renameSync(next, path)
+  }
 }
 "#;
 
     fn create(steps: u32, total: u32, pause: u32, fails: bool) -> tempfile::TempDir {
         let root = JobProject::create(&serde_json::json!({}));
         let worker = Self::WORKER
-            .replace("STEPS", &steps.to_string())
-            .replace("TOTAL", &total.to_string())
-            .replace("PAUSE", &pause.to_string())
-            .replace("FAILS", &fails.to_string());
-        JobProject::write(&root.path().join("server/workers/counted.go"), &worker);
-        JobProject::write(&root.path().join("server/models/Mirror.go"), Self::MODEL);
+            .replace("STEPS_VALUE", &steps.to_string())
+            .replace("TOTAL_VALUE", &total.to_string())
+            .replace("PAUSE_VALUE", &pause.to_string())
+            .replace("FAILS_VALUE", &fails.to_string());
+        JobProject::write(&root.path().join("server/workers/counted.ts"), &worker);
         JobProject::write(
             &root.path().join("server/controllers/CountedController.ts"),
             Self::CONTROLLER,
@@ -506,13 +505,6 @@ func (Handler) POST(input Mirror) (Mirror, error) {
             Self::LIST_CONTROLLER,
         );
         root
-    }
-
-    fn go_usable() -> bool {
-        std::process::Command::new("go")
-            .arg("version")
-            .output()
-            .is_ok_and(|output| output.status.success())
     }
 
     async fn listed(port: u16, path: &str) -> Value {
@@ -555,10 +547,7 @@ func (Handler) POST(input Mirror) (Mirror, error) {
 }
 
 #[tokio::test]
-async fn a_go_job_reports_progress_and_the_lists_show_it_rising_and_final() {
-    if !ProgressProject::go_usable() {
-        return;
-    }
+async fn a_job_reports_progress_and_the_lists_show_it_rising_and_final() {
     let root = ProgressProject::create(5, 5, 600, false);
     let (port, _stop, _running) = JobProject::run(root.path()).await;
     let id = JobProject::started_id(
@@ -590,9 +579,6 @@ async fn a_go_job_reports_progress_and_the_lists_show_it_rising_and_final() {
 
 #[tokio::test]
 async fn a_failed_job_keeps_its_last_progress() {
-    if !ProgressProject::go_usable() {
-        return;
-    }
     let root = ProgressProject::create(3, 10, 400, true);
     let (port, _stop, _running) = JobProject::run(root.path()).await;
     let id = JobProject::started_id(
@@ -637,9 +623,6 @@ async fn a_job_that_never_reports_has_no_progress_field() {
 
 #[tokio::test]
 async fn a_tight_loop_of_100000_reports_writes_the_record_once_at_the_end() {
-    if !ProgressProject::go_usable() {
-        return;
-    }
     let root = ProgressProject::create(100_000, 100_000, 0, false);
     let (port, _stop, _running) = JobProject::run(root.path()).await;
     let id = JobProject::started_id(

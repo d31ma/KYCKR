@@ -275,18 +275,20 @@ func (YonResourceError) Error() string {
 
 type JobProgress struct{}
 
-var yonProgressWritten time.Time
-
 func (JobProgress) Report(done uint64, total uint64, unit string, note string) error {
 	path := os.Getenv("KYCKR_JOB_PROGRESS")
 	if path == "" {
 		return nil
 	}
-	if done < total && time.Since(yonProgressWritten) < 250*time.Millisecond {
+	if done < total && yonProgressIsFresh(path) {
 		return nil
 	}
-	yonProgressWritten = time.Now()
 	return yonWriteProgress(path, done, total, unit, note)
+}
+
+func yonProgressIsFresh(path string) bool {
+	written, failure := os.Stat(path)
+	return failure == nil && time.Since(written.ModTime()) < 250*time.Millisecond
 }
 
 func yonWriteProgress(path string, done uint64, total uint64, unit string, note string) error {

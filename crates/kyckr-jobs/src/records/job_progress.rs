@@ -32,7 +32,11 @@ impl JobProgress {
         let done = value.get(Self::DONE)?.as_u64()?;
         let total = value.get(Self::TOTAL)?.as_u64()?;
         let unit = Self::short(value.get(Self::UNIT)?, Self::MOST_UNIT_CHARACTERS)?;
-        let text = Self::optional_text(value.get(Self::TEXT))?;
+        Self::text_fits(value.get(Self::TEXT)).then_some(())?;
+        let text = value
+            .get(Self::TEXT)
+            .and_then(Value::as_str)
+            .map(str::to_owned);
         Some(Self {
             done,
             total,
@@ -66,10 +70,10 @@ impl JobProgress {
         (text.chars().count() <= most).then(|| text.to_owned())
     }
 
-    fn optional_text(value: Option<&Value>) -> Option<Option<String>> {
+    fn text_fits(value: Option<&Value>) -> bool {
         match value {
-            None | Some(Value::Null) => Some(None),
-            Some(found) => Self::short(found, Self::MOST_TEXT_CHARACTERS).map(Some),
+            None | Some(Value::Null) => true,
+            Some(found) => Self::short(found, Self::MOST_TEXT_CHARACTERS).is_some(),
         }
     }
 

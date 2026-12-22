@@ -72,6 +72,34 @@ func (Handler) POST(request *http.Request) *http.Response {
 }
 "#;
 
+    const REPORTING_GO: &'static str = r#"package main
+
+import (
+	"io"
+	"net/http"
+	"strings"
+)
+
+type Handler struct{}
+
+func (Handler) POST(request *http.Request) *http.Response {
+	first := JobProgress{}.Report(3, 9, "bytes", "copying")
+	second := JobProgress{}.Report(4, 9, "bytes", "copying")
+	last := JobProgress{}.Report(9, 9, "bytes", "")
+	answer := `{"failed":` + strings.TrimSpace(fmtErrors(first, second, last)) + `}`
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(answer))}
+}
+
+func fmtErrors(failures ...error) string {
+	for _, failure := range failures {
+		if failure != nil {
+			return "true"
+		}
+	}
+	return "false"
+}
+"#;
+
     fn source(root: &tempfile::TempDir, extension: &str, contents: &str) -> HandlerSource {
         let relative = format!("server/workers/Mirror.{extension}");
         let path = root.path().join(&relative);
@@ -273,4 +301,50 @@ async fn a_job_process_keeps_its_input_open_until_it_ends() {
         )
         .await;
     assert_eq!(JobProcessTests::finished_body(&outcome)["ended"], false);
+}
+
+#[tokio::test]
+async fn a_go_job_reports_progress_to_the_file_the_server_names() {
+    if !JobProcessTests::usable("go", "version") {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let source = JobProcessTests::source(&root, "go", JobProcessTests::REPORTING_GO);
+    let progress = root.path().join("progress.json");
+    let job = JobProcess::new(Duration::from_mins(2), HandlerCancellation::default())
+        .with_progress_file(progress.clone());
+    let outcome = job
+        .run(
+            &JobProcessTests::supervisor(16),
+            &source,
+            &JobProcessTests::request(""),
+        )
+        .await;
+    assert_eq!(JobProcessTests::finished_body(&outcome)["failed"], false);
+    let written: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&progress).expect("progress file"))
+            .expect("progress JSON");
+    assert_eq!(
+        written,
+        serde_json::json!({"done": 9, "total": 9, "unit": "bytes"})
+    );
+}
+
+#[tokio::test]
+async fn a_go_report_outside_a_job_does_nothing() {
+    if !JobProcessTests::usable("go", "version") {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    let source = JobProcessTests::source(&root, "go", JobProcessTests::REPORTING_GO);
+    let job = JobProcess::new(Duration::from_mins(2), HandlerCancellation::default());
+    let outcome = job
+        .run(
+            &JobProcessTests::supervisor(16),
+            &source,
+            &JobProcessTests::request(""),
+        )
+        .await;
+    assert_eq!(JobProcessTests::finished_body(&outcome)["failed"], false);
+    assert!(!root.path().join("progress.json").exists());
 }
