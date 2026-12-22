@@ -1,3 +1,4 @@
+mod no_value_answer;
 mod rejection;
 mod route_answer;
 mod route_arguments;
@@ -8,6 +9,7 @@ mod route_request;
 mod route_result;
 use yckr_serve::route_verbs;
 
+pub(super) use no_value_answer::NoValueAnswer;
 pub(super) use rejection::Rejection;
 pub(super) use route_answer::RouteAnswer;
 pub(super) use route_arguments::RouteArguments;

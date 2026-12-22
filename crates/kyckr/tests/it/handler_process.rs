@@ -654,10 +654,10 @@ async fn a_go_worker_may_leave_out_the_request_and_return_every_answer_shape() {
     assert_eq!(answers[0].status, 200);
     assert_eq!(body_json(&answers[0])["ok"], true);
     assert_eq!(body_json(&answers[1])["method"], "POST");
-    assert_eq!(answers[2].status, 200);
-    assert_eq!(body_json(&answers[2]), serde_json::Value::Null);
-    assert_eq!(answers[3].status, 200);
-    assert_eq!(body_json(&answers[3]), serde_json::Value::Null);
+    assert_eq!(answers[2].status, 204);
+    assert!(answers[2].body.is_none());
+    assert_eq!(answers[3].status, 204);
+    assert!(answers[3].body.is_none());
     assert_eq!(answers[4].status, 202);
     assert_eq!(answers[5].status, 500);
     assert_eq!(
