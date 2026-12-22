@@ -11,7 +11,11 @@ impl ProtocolRequest {
     pub(in crate::server) fn copy_headers(request: &mut HandlerRequest, headers: &HeaderMap) {
         headers
             .iter()
-            .filter_map(|(name, value)| value.to_str().ok().map(|value| (name, value)))
+            .filter_map(|(name, value)| {
+                std::str::from_utf8(value.as_bytes())
+                    .ok()
+                    .map(|value| (name, value))
+            })
             .for_each(|(name, value)| {
                 request
                     .headers

@@ -171,3 +171,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [157. A Marked Run-Time Entry May Reach Loopback or a LAN Address](0157-a-marked-run-time-entry-may-reach-loopback-or-a-lan-address.md)
 - [158. Handlers Share Named Locks Held by the Server](0158-handlers-share-named-locks-held-by-the-server.md)
 - [159. Handler Answer Bodies Stream in Pieces](0159-handler-answer-bodies-stream-in-pieces.md)
+- [160. Header Values That Are Not UTF-8 Are Refused](0160-header-values-that-are-not-utf8-are-refused.md)

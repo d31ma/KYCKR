@@ -22,6 +22,7 @@ mod file_route;
 mod found_route;
 mod handler_event_bridge;
 mod handler_stream_end;
+mod header_check;
 mod identity_answer;
 mod identity_mismatch;
 mod invocation_log;
