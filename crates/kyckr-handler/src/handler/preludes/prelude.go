@@ -13,6 +13,7 @@ import (
 	yonurl "net/url"
 	"os"
 	"os/exec"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -1127,4 +1128,51 @@ func yonServe(raw string) bool {
 	}
 	_, err = os.Stdout.Write(output)
 	return err == nil
+}
+
+func yonModel[T any](request *yonRequest) (T, *yonResponse) {
+	var model T
+	decoder := json.NewDecoder(strings.NewReader(request.Body()))
+	decoder.DisallowUnknownFields()
+	if failure := decoder.Decode(&model); failure != nil {
+		return model, yonModelRefusal(failure.Error())
+	}
+	if missing := yonMissingField(request.Body(), reflect.TypeOf(model)); missing != "" {
+		return model, yonModelRefusal("'body." + missing + "' is required")
+	}
+	return model, nil
+}
+
+func yonMissingField(body string, model reflect.Type) string {
+	var present map[string]json.RawMessage
+	if model.Kind() != reflect.Struct || json.Unmarshal([]byte(body), &present) != nil {
+		return ""
+	}
+	for index := 0; index < model.NumField(); index++ {
+		name, required := yonRequiredField(model.Field(index))
+		if _, found := present[name]; required && !found {
+			return name
+		}
+	}
+	return ""
+}
+
+func yonRequiredField(field reflect.StructField) (string, bool) {
+	parts := strings.Split(field.Tag.Get("json"), ",")
+	name := parts[0]
+	if name == "" {
+		name = field.Name
+	}
+	optional := name == "-" || !field.IsExported() || field.Type.Kind() == reflect.Pointer
+	for _, option := range parts[1:] {
+		optional = optional || option == "omitempty" || option == "omitzero"
+	}
+	return name, !optional
+}
+
+func yonModelRefusal(reason string) *yonResponse {
+	message := "The job input does not fit: " + strings.TrimPrefix(reason, "json: ") + "."
+	os.Stderr.WriteString(message + "\n")
+	body, _ := json.Marshal(map[string]string{"error": message, "part": "body", "field": ""})
+	return yonJSON(string(body)).Status(400)
 }
