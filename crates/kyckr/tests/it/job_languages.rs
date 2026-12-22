@@ -1076,22 +1076,20 @@ struct JobWorker {
 impl JobWorker {
     const CONTROLLER: &'static str = "ts";
     const SHARED_WORKER: &'static str = "server/workers/mirror.ts";
-    const ALL: [Self; 1] = [
-        Self {
-            extension: "go",
-            programs: &[("go", "version")],
-            files: &[
-                (
-                    "server/models/Mirror.go",
-                    "type Mirror struct {\n\tName string `json:\"name\"`\n}\n",
-                ),
-                (
-                    "server/workers/mirror.go",
-                    "import \"errors\"\n\n// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\tif mirror.Name != \"photos\" {\n\t\treturn mirror, errors.New(\"the job input did not arrive\")\n\t}\n\treturn mirror, nil\n}\n",
-                ),
-            ],
-        },
-    ];
+    const ALL: [Self; 1] = [Self {
+        extension: "go",
+        programs: &[("go", "version")],
+        files: &[
+            (
+                "server/models/Mirror.go",
+                "type Mirror struct {\n\tName string `json:\"name\"`\n}\n",
+            ),
+            (
+                "server/workers/mirror.go",
+                "import \"errors\"\n\n// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\tif mirror.Name != \"photos\" {\n\t\treturn mirror, errors.New(\"the job input did not arrive\")\n\t}\n\treturn mirror, nil\n}\n",
+            ),
+        ],
+    }];
 
     fn named(extension: &str) -> &'static Self {
         Self::ALL
