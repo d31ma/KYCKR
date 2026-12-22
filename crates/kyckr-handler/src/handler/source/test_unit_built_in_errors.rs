@@ -22,7 +22,7 @@ impl TestUnitBuiltInErrors {
             return String::new();
         }
         let extension = lowercase_extension(relative_source);
-        Self::project_declarations(declared.source_root().path(), &extension)
+        Self::project_declarations(declared.project_root(), &extension)
     }
 
     fn project_declarations(root: &Path, extension: &str) -> String {
@@ -67,9 +67,7 @@ impl TestUnitBuiltInErrors {
     fn file_declarations(root: &Path, relative: &Path, extension: &str) -> &'static str {
         let contents = std::fs::read_to_string(root.join(relative)).unwrap_or_default();
         let parsed = parser::parse(relative, &contents).ok().flatten();
-        parsed.map_or("", |parsed| {
-            BuiltInErrors::source(extension, &parsed.plan)
-        })
+        parsed.map_or("", |parsed| BuiltInErrors::source(extension, &parsed.plan))
     }
 
     fn on_new_line(declarations: &str) -> String {
