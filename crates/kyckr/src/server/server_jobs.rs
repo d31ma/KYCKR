@@ -33,8 +33,20 @@ impl ServerJobs {
         job: &str,
         ran: Duration,
     ) -> Option<Duration> {
+        let wait = self.next_wait(job, ran);
+        Self::log_last_failure(job, wait);
+        wait
+    }
+
+    fn next_wait(&self, job: &str, ran: Duration) -> Option<Duration> {
         let wait = self.jobs.get(job)?.restart_after?;
         self.count_restart(job, ran).then_some(wait)
+    }
+
+    fn log_last_failure(job: &str, wait: Option<Duration>) {
+        if wait.is_none() {
+            eprintln!("Job '{job}' failed and is not started again by this server.");
+        }
     }
 
     fn count_restart(&self, job: &str, ran: Duration) -> bool {
