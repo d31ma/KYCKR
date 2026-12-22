@@ -14,7 +14,9 @@ struct GoCgo;
 
 impl GoCgo {
     const HANDLER_PATH: &str = "server/workers/length.go";
-    const HANDLER: &str = r#"// #include <string.h>
+    const HANDLER: &str = r#"package main
+
+// #include <string.h>
 import "C"
 
 import "net/http"
@@ -27,8 +29,8 @@ func (Handler) POST(request *http.Request) any {
 }
 "#;
     const APPLICATION_PATH: &str = "server/application.json";
-    const CGO_ON: &str = r#"{"yon":{"handlers":{"go":{"cgo":true}}}}"#;
-    const CGO_WORD: &str = r#"{"yon":{"handlers":{"go":{"cgo":"yes"}}}}"#;
+    const CGO_ON: &str = r#"{"handlers":{"go":{"cgo":true}}}"#;
+    const CGO_WORD: &str = r#"{"handlers":{"go":{"cgo":"yes"}}}"#;
 
     fn go_usable() -> bool {
         let found = Command::new("go")
@@ -58,7 +60,7 @@ func (Handler) POST(request *http.Request) any {
     fn supervisor() -> HandlerSupervisor {
         HandlerSupervisor::new(HandlerSupervisorOptions {
             isolation: YonIsolationPolicy::Process,
-            default_timeout: Duration::from_secs(60),
+            default_timeout: Duration::from_mins(1),
             ..HandlerSupervisorOptions::default()
         })
         .expect("supervisor")
