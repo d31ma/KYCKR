@@ -2,6 +2,7 @@ use super::ResourceAccess;
 use super::held_locks::HeldLocks;
 use super::invocation_storage::InvocationStorage;
 use super::resource_request::ResourceRequest;
+use crate::handler::HostTrial;
 use crate::handler::gateway::GatewayCalls;
 use crate::handler::process::HandlerCancellation;
 use crate::handler::topic_bus::TopicOutbox;
@@ -21,6 +22,7 @@ pub(super) struct Access {
     pub(super) gateways: Option<Arc<GatewayCalls>>,
     pub(super) topics: Option<Arc<TopicOutbox>>,
     pub(super) locks: Option<HeldLocks>,
+    pub(super) trial: Option<Arc<HostTrial>>,
     pub(super) token: String,
     pub(super) host: String,
     pub(super) deadline: Instant,
@@ -125,6 +127,7 @@ impl Access {
             "gateway" => self.answer_gateway(&command).await,
             "topic" => self.publish_topic(command).await,
             "lock" => self.answer_lock(&command).await,
+            "outgoingHost" => self.answer_trial(&command),
             _ => self.execute_storage(&command).await,
         }
     }
@@ -139,6 +142,11 @@ impl Access {
         let answer = self.bounded(locks.answer(command)).await?;
         let answer = answer.ok_or(StatusCode::BAD_REQUEST)?;
         Ok(SortedJson::text(&answer).into_bytes())
+    }
+
+    fn answer_trial(&self, command: &Value) -> Result<Vec<u8>, StatusCode> {
+        let trial = self.trial.as_ref().ok_or(StatusCode::BAD_REQUEST)?;
+        Ok(SortedJson::text(&trial.answer(command)).into_bytes())
     }
 
     async fn publish_topic(&self, command: Value) -> Result<Vec<u8>, StatusCode> {
