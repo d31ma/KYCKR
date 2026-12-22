@@ -42,6 +42,7 @@ mod java_launch;
 mod rust_error_place;
 mod shared_handler_artifacts;
 mod test_unit_asserts;
+mod test_unit_built_in_errors;
 use c_compiler::CCompiler;
 use compiler_error_line::CompilerErrorLine;
 use compiler_identities::CompilerIdentities;
@@ -55,6 +56,7 @@ use java_launch::JavaLaunch;
 use rust_error_place::RustErrorPlace;
 use shared_handler_artifacts::SharedHandlerArtifacts;
 use test_unit_asserts::TestUnitAsserts;
+use test_unit_built_in_errors::TestUnitBuiltInErrors;
 
 #[derive(Debug)]
 struct CompilerOutput {
@@ -432,12 +434,13 @@ impl HandlerSource {
         } else {
             None
         };
-        let runtime_bytes = match declared.lowered() {
+        let lowered = TestUnitBuiltInErrors::lowered(declared);
+        let runtime_bytes = match lowered.as_deref() {
             Some(source) => source.as_bytes(),
             None => declared.source_bytes(),
         };
         let execution_relative_path =
-            execution_path(source_root, relative_source, declared.lowered(), portable)?;
+            execution_path(source_root, relative_source, lowered.as_deref(), portable)?;
         let (language, interpreter, prebuilt, prepared_workspace) = language(
             relative_source,
             runtime_bytes,
