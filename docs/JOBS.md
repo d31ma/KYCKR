@@ -166,6 +166,44 @@ id := JobProgress{}.JobId()
 It is the `id` of the start answer and of the list. Outside a job it is an
 empty text. Only Go has the call so far.
 
+## See a stop and clean up
+
+A Go job can see that it was stopped, and has 5 seconds to clean up:
+
+```go
+func (Handler) POST(input Mirror) (Mirror, error) {
+	stop := JobProgress{}.Context()
+	for _, name := range input.Names {
+		if failure := copyFile(stop, name); failure != nil {
+			_ = os.Remove(name + ".part")
+			return input, failure
+		}
+	}
+	return input, nil
+}
+```
+
+| Call | Answer |
+| --- | --- |
+| `JobProgress{}.Context()` | A `context.Context`. It is cancelled when a stop route or `kyckr jobs stop` stops the job, or when the server shuts down. Give it to `exec.CommandContext` or `http.NewRequestWithContext`, or wait for `Done()`. |
+| `JobProgress{}.Stopped()` | `true` after the same moment. |
+
+- In the head of a `for` or an `if`, Go needs a variable:
+  `progress := JobProgress{}`, then `for !progress.Stopped() {`.
+- A job that returns after a stop is `stopped`, whatever it returns. It is
+  never `failed`.
+- A job that does not return in 5 seconds is killed, with the programs it
+  started. The time is fixed.
+- At a server shutdown a job has 2.5 seconds, and its state is
+  `interrupted`. With `restart: true` it runs again, so clean up in a way
+  that lets a new run start from the beginning.
+- A job that passes `mostseconds` is killed at once, with no time to clean
+  up.
+- Outside a job the context is never cancelled.
+- Only Go has the calls so far. A job in another language cannot see its
+  stop. [ADR 0169](adr/0169-a-go-job-sees-its-stop-and-gets-time-to-clean-up.md)
+  has a table of what each language does.
+
 ## States
 
 | State | Meaning |
@@ -206,7 +244,7 @@ The commands call two backend paths: `GET /.yckr/jobs` and
 ## Shutdown
 
 At shutdown waiting jobs stay `waiting`. Running jobs get a stop signal
-and a short time, then they are marked `interrupted`. No job process lives
+and 2.5 seconds, then they are marked `interrupted`. No job process lives
 longer than its server. With `server.workers: false` jobs are off: a start
 or stop answers 503 (`KY2236`) and the list is empty.
 
@@ -221,5 +259,6 @@ or stop answers 503 (`KY2236`) and the list is empty.
 | `KY2240` | The caller's identity has no `id` and no `user`, so the job would have no owner. |
 
 See [ADR 0150](adr/0150-jobs-are-listed-and-stopped-by-role-holders-and-the-operator.md),
-[ADR 0155](adr/0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md)
-and [ADR 0164](adr/0164-a-job-belongs-to-the-person-who-started-it.md).
+[ADR 0155](adr/0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md),
+[ADR 0164](adr/0164-a-job-belongs-to-the-person-who-started-it.md)
+and [ADR 0169](adr/0169-a-go-job-sees-its-stop-and-gets-time-to-clean-up.md).

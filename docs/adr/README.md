@@ -179,3 +179,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [165. A Marked Route Tries a New Outgoing Host in Its Own Request](0165-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md)
 - [166. A Body-File Route May Have a Longer Call Limit](0166-a-body-file-route-may-have-a-longer-call-limit.md)
 - [168. A Scheduled Worker Changes the Outgoing Hosts of a Group](0168-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)
+- [169. A Go Job Sees Its Stop and Gets Time to Clean Up](0169-a-go-job-sees-its-stop-and-gets-time-to-clean-up.md)
