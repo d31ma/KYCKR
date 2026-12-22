@@ -85,16 +85,16 @@ impl WarmBodyPump {
 
     async fn forward(&mut self, bytes: Vec<u8>) -> Result<Option<bool>, Failure> {
         let ready = self.length.accept(bytes)?;
-        let delivered = self.send(ready).await;
+        let delivered = self.send_ready(ready).await;
         Ok((!delivered).then_some(false))
     }
 
     async fn complete(&mut self) -> Result<Option<bool>, Failure> {
         let last = self.length.finish()?;
-        Ok(Some(self.send(last).await))
+        Ok(Some(self.send_ready(last).await))
     }
 
-    async fn send(&self, ready: Option<Vec<u8>>) -> bool {
+    async fn send_ready(&self, ready: Option<Vec<u8>>) -> bool {
         match ready {
             None => true,
             Some(bytes) => self.pieces.send(Ok(bytes)).await.is_ok(),
