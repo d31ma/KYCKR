@@ -16,7 +16,7 @@ pub(super) struct WarmBodyPump {
 
 impl WarmBodyPump {
     const CLAIM_LIMIT: Duration = Duration::from_secs(30);
-    const IDLE_LIMIT: Duration = Duration::from_secs(60);
+    const IDLE_LIMIT: Duration = Duration::from_mins(1);
     const FAILED: &'static str = "The handler body failed.";
 
     pub(super) fn start(
