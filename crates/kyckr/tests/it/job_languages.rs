@@ -1067,12 +1067,89 @@ impl JobLanguageProject {
     }
 }
 
+struct JobWorker {
+    extension: &'static str,
+    programs: &'static [(&'static str, &'static str)],
+    files: &'static [(&'static str, &'static str)],
+}
+
+impl JobWorker {
+    const CONTROLLER: &'static str = "ts";
+    const SHARED_WORKER: &'static str = "server/workers/mirror.ts";
+    const ALL: [Self; 2] = [
+        Self {
+            extension: "ts",
+            programs: &[],
+            files: &[(
+                "server/workers/mirror.ts",
+                "@Job({\"mostseconds\":60})\nexport class Handler {\n  static POST(mirror: Mirror) {\n    return { ok: mirror.name }\n  }\n}\n",
+            )],
+        },
+        Self {
+            extension: "go",
+            programs: &[("go", "version")],
+            files: &[
+                (
+                    "server/models/Mirror.go",
+                    "type Mirror struct {\n\tName string `json:\"name\"`\n}\n",
+                ),
+                (
+                    "server/workers/mirror.go",
+                    "// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\treturn mirror, nil\n}\n",
+                ),
+            ],
+        },
+    ];
+
+    fn named(extension: &str) -> &'static Self {
+        Self::ALL
+            .iter()
+            .find(|worker| worker.extension == extension)
+            .unwrap_or_else(|| panic!("no job worker uses .{extension}"))
+    }
+
+    fn available(&self) -> bool {
+        let found = self.programs.iter().all(|(program, flag)| {
+            Toolchain::checked(program, ProgramProbe::answers(program, flag))
+        });
+        if !found {
+            eprintln!(
+                "skipping {} job workers: missing one of {:?}",
+                self.extension, self.programs
+            );
+        }
+        found
+    }
+
+    fn place(&self, project: &JobLanguageProject) {
+        std::fs::remove_file(project.root.path().join(Self::SHARED_WORKER)).expect("worker");
+        for (relative, source) in self.files {
+            project.write(relative, source);
+        }
+    }
+}
+
+async fn a_worker_runs_its_job_in(extension: &str) {
+    let worker = JobWorker::named(extension);
+    let language = JobLanguage::named(JobWorker::CONTROLLER);
+    if !worker.available() || !language.available() {
+        return;
+    }
+    let project = JobLanguageProject::create(language);
+    worker.place(&project);
+    starts_lists_and_changes_hosts(&project, extension).await;
+}
+
 async fn starts_lists_and_changes_hosts_in(extension: &str) {
     let language = JobLanguage::named(extension);
     if !language.available() {
         return;
     }
     let project = JobLanguageProject::create(language);
+    starts_lists_and_changes_hosts(&project, extension).await;
+}
+
+async fn starts_lists_and_changes_hosts(project: &JobLanguageProject, extension: &str) {
     let server = project
         .bind()
         .await
@@ -1133,5 +1210,15 @@ one_test_per_case!(
         go => "go",
         rust => "rs",
         lua => "lua",
+    ]
+);
+
+one_test_per_case!(
+    a_worker_in_each_language_takes_its_model_from_the_route_that_starts_it,
+    async a_worker_runs_its_job_in,
+    all JobWorker::ALL.map(|worker| worker.extension),
+    [
+        typescript => "ts",
+        go => "go",
     ]
 );
