@@ -84,6 +84,7 @@ mod server_drain;
 mod single_class_layout;
 mod sockets;
 mod stop_hooks;
+mod stopped_go_jobs;
 mod structure_validation;
 mod support;
 mod test_assertions;
