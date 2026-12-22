@@ -1,10 +1,8 @@
-use std::collections::BTreeMap;
 use std::error::Error;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 type TestResult = Result<(), Box<dyn Error>>;
-type FolderBytes = BTreeMap<PathBuf, Vec<u8>>;
 
 struct ServerTestProject {
     workspace: tempfile::TempDir,
@@ -19,7 +17,13 @@ impl ServerTestProject {
     const CLIENT_UNIT_PATH: &'static str = "client/tests/ViewTest.js";
     const COMPOSED_TYPES: &'static str = ".tachyon/types/composed.d.ts";
     const RECORDED_CALLS: &'static str = ".tachyon/coverage/calls.json";
-    const SEEDED_CALLS: &'static str = "{\n  \"seeded\": true\n}\n";
+    const CLIENT_RECORD: &'static str = "{\"realms\":{\"client\":{\"ViewStore.show\":\"ViewTest.testShows\"}},\"results\":{\"client\":true},\"successful\":true,\"version\":2}";
+    const CLIENT_RECORD_WITHOUT_CALLS: &'static str =
+        "{\"realms\":{},\"results\":{\"client\":true},\"successful\":true,\"version\":2}";
+    const CLIENT_STORE_PATH: &'static str = "client/services/ViewStore.js";
+    const CLIENT_STORE: &'static str =
+        "@Service()\nclass ViewStore {\n  show() { return 1; }\n}\n";
+    const CLOCK_STEP_MILLISECONDS: u64 = 1100;
     const SEEDED_TYPES: &'static str = "// seeded before kyckr test\n";
     const SERVICE_PATH: &'static str = "server/services/CounterService.js";
     const SERVICE: &'static str =
@@ -50,26 +54,9 @@ impl ServerTestProject {
         self.workspace.path()
     }
 
-    fn seed_state_folder(&self) -> TestResult {
-        self.write(Self::RECORDED_CALLS, Self::SEEDED_CALLS)?;
-        self.write(Self::COMPOSED_TYPES, Self::SEEDED_TYPES)
-    }
-
-    fn state_folder_bytes(&self) -> Result<FolderBytes, Box<dyn Error>> {
-        let mut files = BTreeMap::new();
-        let mut pending = vec![self.path().join(".tachyon")];
-        while let Some(folder) = pending.pop() {
-            for entry in std::fs::read_dir(&folder)? {
-                let path = entry?.path();
-                if path.is_dir() {
-                    pending.push(path);
-                    continue;
-                }
-                let bytes = std::fs::read(&path)?;
-                files.insert(path, bytes);
-            }
-        }
-        Ok(files)
+    fn record(&self) -> Result<serde_json::Value, Box<dyn Error>> {
+        let text = std::fs::read_to_string(self.path().join(Self::RECORDED_CALLS))?;
+        Ok(serde_json::from_str(&text)?)
     }
 
     fn kyckr_test_with(&self, arguments: &[&str]) -> std::io::Result<Output> {
@@ -201,64 +188,99 @@ fn kyckr_test_failure_hint_names_kyckr_handler_invoke() -> TestResult {
 }
 
 #[test]
-fn kyckr_test_leaves_the_state_folder_unchanged_on_a_passing_run() -> TestResult {
+fn kyckr_test_writes_only_the_server_realm_into_the_record_on_a_passing_run() -> TestResult {
     if !ServerTestProject::node_available() {
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
-    project.seed_state_folder()?;
-    let before = project.state_folder_bytes()?;
+    project.write(ServerTestProject::RECORDED_CALLS, ServerTestProject::CLIENT_RECORD)?;
+    project.write(ServerTestProject::COMPOSED_TYPES, ServerTestProject::SEEDED_TYPES)?;
     let output = project.kyckr_test()?;
-    let after = project.state_folder_bytes()?;
     assert!(
         output.status.success(),
         "{}",
         ServerTestProject::text(&output.stderr)
     );
-    assert_eq!(before.len(), 2);
-    assert_eq!(before, after);
+    let record = project.record()?;
+    assert_eq!(record["results"]["server"], serde_json::Value::Bool(true));
+    assert_eq!(record["results"]["client"], serde_json::Value::Bool(true));
+    assert_eq!(record["realms"]["client"]["ViewStore.show"], "ViewTest.testShows");
+    assert_eq!(
+        std::fs::read_to_string(project.path().join(ServerTestProject::COMPOSED_TYPES))?,
+        ServerTestProject::SEEDED_TYPES
+    );
     Ok(())
 }
 
 #[test]
-fn kyckr_test_leaves_the_state_folder_unchanged_on_a_failing_run() -> TestResult {
+fn kyckr_test_marks_the_server_realm_failed_on_a_failing_run() -> TestResult {
     if !ServerTestProject::node_available() {
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::FAILING)?;
-    project.seed_state_folder()?;
-    let before = project.state_folder_bytes()?;
     let output = project.kyckr_test()?;
-    let after = project.state_folder_bytes()?;
     assert_eq!(
         output.status.code(),
         Some(1),
         "{}",
         ServerTestProject::text(&output.stderr)
     );
-    assert_eq!(before.len(), 2);
-    assert_eq!(before, after);
+    let record = project.record()?;
+    assert_eq!(record["results"]["server"], serde_json::Value::Bool(false));
     Ok(())
 }
 
 #[test]
-fn kyckr_test_leaves_the_state_folder_unchanged_on_a_coverage_run() -> TestResult {
+fn kyckr_test_coverage_still_fails_for_an_untested_server_method() -> TestResult {
     if !ServerTestProject::node_available() {
         return Ok(());
     }
     let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
     project.write(ServerTestProject::SERVICE_PATH, ServerTestProject::SERVICE)?;
-    project.seed_state_folder()?;
-    let before = project.state_folder_bytes()?;
     let output = project.kyckr_test_with(&["--coverage"])?;
-    let after = project.state_folder_bytes()?;
     let stdout = ServerTestProject::text(&output.stdout);
     let stderr = ServerTestProject::text(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stdout}\n{stderr}");
     assert!(stdout.contains("coverage: 0 of 1"), "{stdout}");
     assert!(stderr.contains("2022"), "{stderr}");
-    assert_eq!(before.len(), 2);
-    assert_eq!(before, after);
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_coverage_does_not_fail_for_an_unrecorded_client_method() -> TestResult {
+    if !ServerTestProject::node_available() {
+        return Ok(());
+    }
+    let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
+    project.write(ServerTestProject::CLIENT_STORE_PATH, ServerTestProject::CLIENT_STORE)?;
+    let output = project.kyckr_test_with(&["--coverage"])?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert!(output.status.success(), "{stdout}\n{stderr}");
+    assert!(
+        stdout.contains("client coverage: not recorded or out of date. Run yckr --kw test to record it."),
+        "{stdout}"
+    );
+    assert!(!stdout.contains("ViewStore"), "{stdout}");
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_coverage_shows_a_current_client_record_without_failing() -> TestResult {
+    if !ServerTestProject::node_available() {
+        return Ok(());
+    }
+    let project = ServerTestProject::with_server_unit(ServerTestProject::PASSING)?;
+    project.write(ServerTestProject::CLIENT_STORE_PATH, ServerTestProject::CLIENT_STORE)?;
+    std::thread::sleep(std::time::Duration::from_millis(ServerTestProject::CLOCK_STEP_MILLISECONDS));
+    project.write(ServerTestProject::RECORDED_CALLS, ServerTestProject::CLIENT_RECORD_WITHOUT_CALLS)?;
+    let output = project.kyckr_test_with(&["--coverage"])?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert!(output.status.success(), "{stdout}\n{stderr}");
+    assert!(stdout.contains("coverage: 0 of 1"), "{stdout}");
+    assert!(stdout.contains("ViewStore"), "{stdout}");
+    assert!(!stdout.contains("client coverage: not recorded"), "{stdout}");
     Ok(())
 }
 
