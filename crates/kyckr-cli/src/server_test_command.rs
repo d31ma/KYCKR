@@ -1,3 +1,4 @@
+use crate::project_rule_pass::ProjectRulePass;
 use crate::server_test_runner::ServerTestRunner;
 use crate::test_profiles::TestProfiles;
 use kyckr::{Failure, SimplerForms};
@@ -21,6 +22,7 @@ impl ServerTestCommand {
         let resolved = ProjectRoot::resolve(project)?;
         let project = resolved.as_path();
         eprint!("{}", SimplerForms::report(project));
+        ProjectRulePass::check(project)?;
         let units = ServerTestRunner::units(project);
         let overrides = TestProfiles::overrides(project, profiles);
         Self::run_units(project, &units, coverage, &overrides).await

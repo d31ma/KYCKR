@@ -1,13 +1,13 @@
 use crate::backend_access::BackendAccess;
-use crate::backend_checks::BackendChecks;
 use crate::backend_control::BackendControl;
 use crate::life_lines::LifeLines;
+use crate::project_rule_pass::ProjectRulePass;
 use crate::serve_options::ServeOptions;
 use crate::start_up_cut::StartUpCut;
 use crate::stop_watch::StopWatch;
 use kyckr::{
     BackendBinding, BackendLife, BackendSecret, CompilerGroups, DevServer, Failure, OperatorFloors,
-    PreparedProject, ServerHost, ServerKind,
+    ServerHost, ServerKind,
 };
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
@@ -96,7 +96,7 @@ impl ServeCommand {
         secret: &BackendSecret,
         life: Arc<BackendLife>,
     ) -> Result<DevServer, Failure> {
-        let project = PreparedProject::discover(root, &BackendChecks)?.into_project();
+        let project = ProjectRulePass::check(root)?;
         let host = ServerHost::from(IpAddr::V4(Ipv4Addr::LOCALHOST));
         let port = options.port.unwrap_or(Self::FREE_PORT);
         let overrides = ServerOverrides {
