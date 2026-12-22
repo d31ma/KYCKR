@@ -638,10 +638,10 @@ func (controller *MirrorsController) check(host Endpoint) {
 - `kyckr test` has no server, so `Try` always refuses there.
 - A `@Schedule` worker with `"changesOutgoingHosts":"buckets"` may try hosts
   and answer a new list in the same way
-  ([ADR 0165](adr/0165-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)).
+  ([ADR 0168](adr/0168-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)).
 
 The reasons and the threat model are in
-[ADR 0164](adr/0164-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md).
+[ADR 0165](adr/0165-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md).
 
 ## Responses, streams and boundaries
 

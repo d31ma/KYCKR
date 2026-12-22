@@ -1,4 +1,4 @@
-# ADR 0164: A Marked Route Tries a New Outgoing Host in Its Own Request
+# ADR 0165: A Marked Route Tries a New Outgoing Host in Its Own Request
 
 - Status: Accepted
 - Date: 2026-12-22
