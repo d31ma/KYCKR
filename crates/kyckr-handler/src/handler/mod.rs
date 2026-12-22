@@ -13,6 +13,8 @@ mod source;
 #[cfg(test)]
 mod test_requirements;
 mod topic_bus;
+#[cfg(test)]
+mod used_utilities_tests;
 
 #[cfg(feature = "fuzzing")]
 pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
