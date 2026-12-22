@@ -31,6 +31,13 @@ fn an_id_and_a_user_with_the_same_text_are_two_owners() {
 }
 
 #[test]
+fn two_users_that_differ_only_by_a_space_are_two_owners() {
+    let plain = JobCallerTests::viewer(RouteAccess::SignedIn, &json!({"user": "ada"}), None);
+    let spaced = JobCallerTests::viewer(RouteAccess::SignedIn, &json!({"user": "ada "}), None);
+    assert_ne!(plain, spaced);
+}
+
+#[test]
 fn only_the_declared_admin_role_sees_all_on_a_signed_in_route() {
     let boss = json!({"user": "boss", "roles": ["Admin"]});
     let all = JobCallerTests::viewer(RouteAccess::SignedIn, &boss, Some("Admin"));

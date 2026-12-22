@@ -64,10 +64,10 @@ impl<'a> JobCaller<'a> {
 
     fn named(name: &str, value: &Value) -> Option<String> {
         let text = match value {
-            Value::String(text) => text.trim().to_owned(),
+            Value::String(text) => text.clone(),
             Value::Number(number) => number.to_string(),
             _ => String::new(),
         };
-        Some(format!("{name}:{text}")).filter(|_| !text.is_empty())
+        Some(format!("{name}:{text}")).filter(|_| !text.trim().is_empty())
     }
 }
