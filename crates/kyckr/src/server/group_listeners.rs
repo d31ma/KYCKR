@@ -55,8 +55,12 @@ impl GroupListeners {
             hosts: group.hosts.clone(),
             proxies: proxies.clone(),
         });
-        let router = state.into_group_router(door, Arc::new(group.origins.clone()));
-        Ok((format!("{name} on http://{address}"), listener, router))
+        let group_router = state.into_group_router(door, Arc::new(group.origins.clone()));
+        Ok((
+            format!("{name} on http://{address}"),
+            listener,
+            group_router,
+        ))
     }
 
     pub(in crate::server) fn ready_lines(&self) -> Vec<String> {

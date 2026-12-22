@@ -45,14 +45,22 @@ impl GroupDoor {
     }
 
     fn remove_inside_headers(headers: &mut HeaderMap, trusted: bool) {
-        let removed: Vec<HeaderName> = headers
+        let removed = Self::removed_names(headers, trusted);
+        Self::remove_all(headers, &removed);
+    }
+
+    fn removed_names(headers: &HeaderMap, trusted: bool) -> Vec<HeaderName> {
+        headers
             .keys()
             .filter(|name| Self::removed(name.as_str(), trusted))
             .cloned()
-            .collect();
-        removed.iter().for_each(|name| {
+            .collect()
+    }
+
+    fn remove_all(headers: &mut HeaderMap, names: &[HeaderName]) {
+        for name in names {
             headers.remove(name);
-        });
+        }
     }
 
     fn removed(name: &str, trusted: bool) -> bool {
