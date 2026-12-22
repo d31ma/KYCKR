@@ -3,6 +3,7 @@
 use crate::support::backend_server::BackendServer;
 use kyckr::ServerKind;
 use std::fs;
+use std::net::{Ipv4Addr, TcpListener};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
@@ -44,6 +45,21 @@ export class NotesController {
         (project, server)
     }
 
+    async fn start_with_group(port: u16) -> (tempfile::TempDir, BackendServer) {
+        let project = Self::create();
+        let application = format!(
+            r#"{{"listeners":{{"notes":{{"port":{port},"controllers":["NotesController"],"hosts":["notes.example.test"]}}}}}}"#
+        );
+        fs::write(project.path().join("server/application.json"), application).expect("file");
+        let server = BackendServer::start(project.path(), ServerKind::Development).await;
+        (project, server)
+    }
+
+    fn free_port() -> u16 {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
+        listener.local_addr().expect("address").port()
+    }
+
     fn request(start: &str, extra: &[u8], header: &[u8]) -> Vec<u8> {
         let head = BackendServer::with_secret(&format!("{start}\r\nHost: 127.0.0.1\r\n"));
         let mut bytes = head.into_bytes();
@@ -54,7 +70,11 @@ export class NotesController {
     }
 
     async fn send(server: &BackendServer, bytes: &[u8]) -> String {
-        let mut socket = TcpStream::connect(("127.0.0.1", server.port()))
+        Self::send_to(server.port(), bytes).await
+    }
+
+    async fn send_to(port: u16, bytes: &[u8]) -> String {
+        let mut socket = TcpStream::connect((Ipv4Addr::LOCALHOST, port))
             .await
             .expect("connect");
         socket.write_all(bytes).await.expect("request");
@@ -112,6 +132,25 @@ async fn a_topic_stream_with_a_header_value_that_is_not_utf8_is_refused_with_400
         CallerProject::BAD_VALUE,
     );
     CallerProject::assert_refused(&CallerProject::send(&server, &request).await);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn a_second_listener_call_with_a_header_value_that_is_not_utf8_is_refused_with_400() {
+    let port = CallerProject::free_port();
+    let (_project, server) = CallerProject::start_with_group(port).await;
+    let request = CallerProject::request("GET /notes HTTP/1.1", b"", CallerProject::BAD_VALUE);
+    CallerProject::assert_refused(&CallerProject::send_to(port, &request).await);
+    server.stop().await;
+}
+
+#[tokio::test]
+async fn a_second_listener_call_with_a_utf8_header_value_is_answered() {
+    let port = CallerProject::free_port();
+    let (_project, server) = CallerProject::start_with_group(port).await;
+    let request = CallerProject::request("GET /notes HTTP/1.1", b"", CallerProject::GOOD_VALUE);
+    let answer = CallerProject::send_to(port, &request).await;
+    assert!(answer.starts_with(CallerProject::ANSWERED), "{answer}");
     server.stop().await;
 }
 

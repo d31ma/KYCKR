@@ -102,6 +102,7 @@ impl Dispatch {
                 door,
                 super::group_door::GroupDoor::check,
             ))
+            .layer(axum::middleware::from_fn(HeaderCheck::check))
     }
 
     fn routed(self) -> Router {

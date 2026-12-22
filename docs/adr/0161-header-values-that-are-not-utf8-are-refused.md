@@ -20,7 +20,8 @@ skipped the same way.
 
 1. **Refuse.** A request with any header value that is not valid UTF-8 gets
    `400` with `KY2238` before any route, job route, topic stream or socket
-   runs. One rule for every handler language: most of them take header values
+   runs. The check runs first on the main listener and on every second
+   listener of a controller group (ADR 0160). One rule for every handler language: most of them take header values
    as text, so raw bytes cannot be passed on safely.
 2. **Pass UTF-8.** Every UTF-8 value reaches the handler, ASCII or not.
 3. **No values in answers or logs.** The answer and the log name no header

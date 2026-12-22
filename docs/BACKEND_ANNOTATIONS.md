@@ -662,7 +662,8 @@ program's process tree once it has started.
   handler language. Values that are not ASCII, such as `Zoë`, arrive too.
 - A request with any header value that is not valid UTF-8 (for example the
   Latin-1 byte `0xEB`) never reaches a handler, a job route, a topic stream or
-  a socket. The server answers `400` with `KY2238` before any route runs.
+  a socket. The server answers `400` with `KY2238` before any route runs,
+  on the main listener and on every second listener of a controller group.
   The log and the answer name no header value (ADR 0161).
 - So a missing header in a handler always means the caller did not send it.
   A header can never disappear on the way.
