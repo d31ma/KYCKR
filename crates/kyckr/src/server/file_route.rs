@@ -15,7 +15,12 @@ impl FileRoute {
     const CODE: u16 = 2211;
     const JSON: &'static str = "application/json";
     const ANSWER_BYTES: usize = 64 * 1024;
-    const REPLACED: [HeaderName; 3] = [CONTENT_LENGTH, CONTENT_RANGE, TRANSFER_ENCODING];
+    const REPLACED: [HeaderName; 4] = [
+        CONTENT_LENGTH,
+        CONTENT_RANGE,
+        TRANSFER_ENCODING,
+        CONTENT_TYPE,
+    ];
 
     pub(in crate::server) fn roots(handler_json: Option<&str>) -> Result<Arc<FileRoots>, Failure> {
         let roots = FileRoots::from_document(&Self::document(handler_json))?;
@@ -62,8 +67,9 @@ impl FileRoute {
         let body = axum::body::to_bytes(body, Self::ANSWER_BYTES)
             .await
             .unwrap_or_default();
-        let request =
+        let mut request =
             FileRequest::from_headers(method == Method::HEAD, &Self::pairs(request_headers));
+        request.handler_type = Self::handler_type(&parts.headers);
         let name = mapping.file_answer.clone().unwrap_or_default();
         let path = Self::path_text(&parts.headers, &body);
         let prepared = Self::prepare(Arc::clone(roots), name, path, request).await;
@@ -118,6 +124,13 @@ impl FileRoute {
                 .unwrap_or_default();
         }
         String::from_utf8_lossy(body).into_owned()
+    }
+
+    fn handler_type(headers: &HeaderMap) -> Option<String> {
+        headers
+            .get(CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned)
     }
 
     fn is_json(headers: &HeaderMap) -> bool {
@@ -195,15 +208,13 @@ impl FileRoute {
     }
 
     fn copy_handler_headers(target: &mut HeaderMap, handler: &HeaderMap) {
-        let json = Self::is_json(handler);
         for (name, value) in handler {
-            Self::insert_kept(target, name, value, json);
+            Self::insert_kept(target, name, value);
         }
     }
 
-    fn insert_kept(target: &mut HeaderMap, name: &HeaderName, value: &HeaderValue, json: bool) {
-        let replaced =
-            Self::REPLACED.contains(name) || [json, name == CONTENT_TYPE] == [true, true];
+    fn insert_kept(target: &mut HeaderMap, name: &HeaderName, value: &HeaderValue) {
+        let replaced = Self::REPLACED.contains(name);
         (!replaced).then(|| target.insert(name.clone(), value.clone()));
     }
 

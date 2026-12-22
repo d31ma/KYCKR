@@ -1,5 +1,6 @@
 mod byte_range;
 mod conditions;
+mod content_kind;
 mod file_answer;
 mod file_body;
 mod file_refusal;
@@ -18,6 +19,7 @@ mod file_answer_tests;
 
 pub use byte_range::ByteRange;
 pub use conditions::Conditions;
+pub use content_kind::ContentKind;
 pub use file_answer::FileAnswer;
 pub use file_body::FileBody;
 pub use file_refusal::FileRefusal;

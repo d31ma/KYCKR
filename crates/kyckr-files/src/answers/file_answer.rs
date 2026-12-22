@@ -1,6 +1,6 @@
 use super::{
-    ByteRange, Conditions, FileBody, FileRefusal, FileReply, FileRequest, FileRoot, OpenedFile,
-    PathCheck, RangeChoice, SafetyHeaders, Validators,
+    ByteRange, Conditions, ContentKind, FileBody, FileRefusal, FileReply, FileRequest, FileRoot,
+    OpenedFile, PathCheck, RangeChoice, SafetyHeaders, Validators,
 };
 
 pub struct FileAnswer;
@@ -19,7 +19,8 @@ impl FileAnswer {
         let relative = PathCheck::relative(path)?;
         let opened = OpenedFile::open(root, &relative)?;
         let validators = Validators::of(&opened);
-        let mut headers = SafetyHeaders::for_file(path, root.inline);
+        let kind = ContentKind::choose(path, request.handler_type.as_deref(), root.active_types);
+        let mut headers = SafetyHeaders::for_file(path, root.inline, &kind);
         headers.push((String::from("etag"), validators.etag.clone()));
         headers.push((
             String::from("last-modified"),

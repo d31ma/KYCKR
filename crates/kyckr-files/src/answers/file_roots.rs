@@ -132,6 +132,27 @@ mod tests {
     }
 
     #[test]
+    fn active_types_are_off_by_default_and_read_when_set() {
+        let folder = tempfile::tempdir().expect("folder");
+        let text = folder.path().to_str().expect("text");
+        let roots = FileRoots::from_document(&document(&json!({
+            "plain": { "folder": text },
+            "pages": { "folder": text, "activetypes": true },
+        })))
+        .expect("roots");
+        assert!(!roots.get("plain").expect("plain").active_types);
+        assert!(roots.get("pages").expect("pages").active_types);
+    }
+
+    #[test]
+    fn active_types_text_is_refused() {
+        let folder = tempfile::tempdir().expect("folder");
+        let path = folder.path().to_str().expect("text");
+        let text = refused(&json!({ "media": { "folder": path, "activetypes": "yes" } }));
+        assert!(text.contains("handlers.files.media.activetypes"), "{text}");
+    }
+
+    #[test]
     fn a_missing_folder_marked_mountlater_is_kept() {
         let parent = tempfile::tempdir().expect("parent");
         let missing = parent.path().join("drive");

@@ -180,12 +180,61 @@ getFile(@FromPath name) { return name }
 - `ETag`, `Last-Modified`, `If-None-Match`, `If-Modified-Since` and `If-Range`
   work. A match gives 304.
 - `HEAD` gives the same headers, with the real `Content-Length`, and no body.
-- An empty path gives 404. A missing file, a folder, a pipe, a device, `..`, an
-  absolute path, a Windows drive or device name, or a link that leads out of the
-  folder also gives 404. The server log says why; the client never sees why.
+- An empty path gives 404. A missing file, a folder, a pipe, a device, a `..`
+  part, an empty or `.` part, a backslash, a zero byte or another control
+  character, an absolute path, or a link that leads out of the folder also gives
+  404 on every system. The server log says why; the client never sees why.
+- Only when the server runs on Windows, these also give 404: a colon (and so a
+  drive such as `C:`), a part that ends with a dot or a space, and a Windows
+  device name such as `con.txt` or `NUL`. On macOS and Linux they are normal
+  names, so `10:30 notes.txt` is served.
 - The handler may return its native answer type with the path as the body.
   Its status and its own headers stay (for example `Cache-Control`). KYCKR sets
-  `Content-Length` and `Content-Range` itself.
+  `Content-Type`, `Content-Length` and `Content-Range` itself.
+- Today the Go build accepts only `string` as the return type of a
+  `@FileAnswer` method. `(string, error)` and `*http.Response` need a change in
+  the shared YCKR route rules; until then they stop the build with YC2015.
+
+### The file type
+
+KYCKR sets `Content-Type` from the file name ending, from a fixed table, and
+always adds `X-Content-Type-Options: nosniff`. The table has only passive types:
+a browser shows them but never runs them as code in your site.
+
+| Ending | `Content-Type` |
+| --- | --- |
+| `pdf` | `application/pdf` |
+| `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `bmp`, `heic`, `tif` | `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/avif`, `image/bmp`, `image/heic`, `image/tiff` |
+| `txt`, `text`, `log`, `md`, `json` | `text/plain; charset=utf-8` |
+| `csv` | `text/csv; charset=utf-8` |
+| `mp4`, `m4v`, `mov`, `webm`, `ogv`, `mkv` | `video/mp4`, `video/quicktime`, `video/webm`, `video/ogg`, `video/x-matroska` |
+| `mp3`, `m4a`, `aac`, `wav`, `flac`, `ogg`, `oga`, `opus` | `audio/mpeg`, `audio/mp4`, `audio/aac`, `audio/wav`, `audio/flac`, `audio/ogg` |
+
+- The ending is read without case: `a.PDF` is a PDF. JSON is sent as plain text
+  on purpose.
+- Any other ending, and the active types (`html`, `htm`, `xhtml`, `svg`, `xml`,
+  `js`, `mjs`, `css`, `wasm`), is sent as `application/octet-stream` with
+  `Content-Disposition: attachment`, even when the root has `"inline": true`.
+  The browser downloads it.
+- A passive file uses `inline` when the root has `"inline": true`, else
+  `attachment`.
+- A handler may choose the type itself in its native answer, for example
+  `image/png` for a file without an ending. KYCKR takes it only when it is in
+  the same passive table. Any other type the handler sends is dropped, and the
+  ending decides.
+- `Range`, `HEAD`, `ETag`, `Last-Modified` and 304 answers carry the same type.
+- HTML, XHTML and SVG files also get `Content-Security-Policy: sandbox`.
+
+`"activetypes": true` on a root adds the active types to the table (and lets a
+handler choose them):
+
+```json
+{ "handlers": { "files": { "site": { "folder": "/srv/site", "inline": true, "activetypes": true } } } }
+```
+
+Warning: with `activetypes`, a stored HTML, SVG or JavaScript file can run
+script in your site's origin, with your users' cookies and access. Turn it on
+only for a folder whose every file you trust. It is off by default.
 - A route that names a folder that `handlers.files` does not name stops the
   server start with KY2211.
 
