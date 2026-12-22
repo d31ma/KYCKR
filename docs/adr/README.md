@@ -167,3 +167,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [153. Unsafe Methods From Another Site Are Refused](0153-unsafe-methods-from-another-site-are-refused.md)
 - [154. Streams Resume with Last-Event-ID](0154-streams-resume-with-last-event-id.md)
 - [155. A Running Job Reports Progress Through a File That KYCKR Reads](0155-a-running-job-reports-progress-through-a-file-that-kyckr-reads.md)
+- [156. Header Values That Are Not UTF-8 Are Refused](0156-header-values-that-are-not-utf8-are-refused.md)
