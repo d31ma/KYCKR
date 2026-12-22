@@ -1,6 +1,7 @@
 use crate::backend_access::BackendAccess;
 use crate::backend_control::BackendControl;
 use crate::life_lines::LifeLines;
+use crate::old_setting_names::OldSettingNames;
 use crate::project_rule_pass::ProjectRulePass;
 use crate::serve_options::ServeOptions;
 use crate::start_up_cut::StartUpCut;
@@ -97,6 +98,7 @@ impl ServeCommand {
         secret: &BackendSecret,
         life: Arc<BackendLife>,
     ) -> Result<DevServer, Failure> {
+        OldSettingNames::warn(root);
         let project = ProjectRulePass::check(root)?;
         let host = ServerHost::from(IpAddr::V4(Ipv4Addr::LOCALHOST));
         let port = options.port.unwrap_or(Self::FREE_PORT);

@@ -1,6 +1,7 @@
 mod adapter_files;
 mod body_frame;
 mod body_frame_fields;
+mod call_place;
 mod direct_response;
 mod drained;
 mod environment_policy;
@@ -94,6 +95,7 @@ use crate::KyckrCode;
 use crate::storage::ManagedStorage;
 use adapter_files::AdapterFiles;
 use body_frame_fields::BodyFrameFields;
+use call_place::CallPlace;
 use command_group::AsyncGroupChild;
 use event_reader::EventReader;
 use futures_util::future::OptionFuture;
@@ -154,6 +156,7 @@ pub struct HandlerSupervisor {
     options: HandlerSupervisorOptions,
     permits: Arc<Semaphore>,
     gateway_permits: Arc<Semaphore>,
+    long_permits: Arc<Semaphore>,
     resources: Arc<tokio::sync::OnceCell<Arc<ManagedStorage>>>,
     topics: Arc<std::sync::OnceLock<Arc<TopicBus>>>,
     egress: Arc<std::sync::OnceLock<crate::handler::EgressSetup>>,
@@ -179,12 +182,14 @@ impl HandlerSupervisor {
             .include(options.application.handler_environment());
         let permits = Arc::new(Semaphore::new(options.max_concurrency));
         let gateway_permits = Arc::new(Semaphore::new(options.max_concurrency));
+        let long_permits = Arc::new(Semaphore::new(options.max_concurrency));
         let warm_settings = options.isolation.warm().copied().unwrap_or_default();
         let warm = Arc::new(WarmPool::new(warm_settings, options.max_concurrency));
         Ok(Self {
             options,
             permits,
             gateway_permits,
+            long_permits,
             resources: Arc::new(tokio::sync::OnceCell::new()),
             topics: Arc::new(std::sync::OnceLock::new()),
             egress: Arc::new(std::sync::OnceLock::new()),
@@ -307,6 +312,7 @@ impl HandlerSupervisor {
     pub async fn close_resources(&self) {
         self.permits.close();
         self.gateway_permits.close();
+        self.long_permits.close();
         self.warm.close().await;
         OptionFuture::from(self.resources.get().map(|storage| storage.close())).await;
     }
@@ -317,7 +323,17 @@ impl HandlerSupervisor {
         request: &HandlerRequest,
         cancellation: &HandlerCancellation,
     ) -> Result<HandlerResponse, Failure> {
-        self.invoke_with_permits(source, request, cancellation, &self.permits)
+        self.invoke_for(source, request, None, cancellation).await
+    }
+
+    pub async fn invoke_for(
+        &self,
+        source: &HandlerSource,
+        request: &HandlerRequest,
+        longest: Option<Duration>,
+        cancellation: &HandlerCancellation,
+    ) -> Result<HandlerResponse, Failure> {
+        self.invoke_in_place(source, request, cancellation, self.place(longest))
             .await
     }
 
@@ -327,7 +343,11 @@ impl HandlerSupervisor {
         request: &'a HandlerRequest,
         cancellation: &'a HandlerCancellation,
     ) -> GatewayUnitCall<'a> {
-        Box::pin(self.invoke_with_permits(source, request, cancellation, &self.gateway_permits))
+        let place = CallPlace {
+            permits: &self.gateway_permits,
+            longest: self.options.default_timeout,
+        };
+        Box::pin(self.invoke_in_place(source, request, cancellation, place))
     }
 
     pub async fn invoke_streaming(
@@ -537,12 +557,25 @@ impl HandlerSupervisor {
         Ok(())
     }
 
-    async fn invoke_with_permits(
+    fn place(&self, longest: Option<Duration>) -> CallPlace<'_> {
+        longest.map_or(
+            CallPlace {
+                permits: &self.permits,
+                longest: self.options.default_timeout,
+            },
+            |longest| CallPlace {
+                permits: &self.long_permits,
+                longest,
+            },
+        )
+    }
+
+    async fn invoke_in_place(
         &self,
         source: &HandlerSource,
         request: &HandlerRequest,
         cancellation: &HandlerCancellation,
-        permits: &Arc<Semaphore>,
+        place: CallPlace<'_>,
     ) -> Result<HandlerResponse, Failure> {
         self.options
             .isolation
@@ -550,8 +583,8 @@ impl HandlerSupervisor {
         let direct_protocol = self.uses_direct_protocol(source);
         Self::check_request_encodes(direct_protocol, request)?;
         Self::check_not_cancelled(cancellation)?;
-        let deadline = self.invocation_deadline(request);
-        let permit = Self::acquire_permit_from(permits, cancellation, deadline).await?;
+        let deadline = place.deadline(request);
+        let permit = Self::acquire_permit_from(place.permits, cancellation, deadline).await?;
         let result = self
             .run_invocation(source, request, direct_protocol, deadline, cancellation)
             .await;
@@ -657,11 +690,7 @@ impl HandlerSupervisor {
     }
 
     fn invocation_deadline(&self, request: &HandlerRequest) -> Instant {
-        let default_timeout = self.options.default_timeout;
-        let requested_timeout = request
-            .deadline_ms
-            .map_or(default_timeout, Duration::from_millis);
-        Instant::now() + requested_timeout.min(default_timeout)
+        self.place(None).deadline(request)
     }
 
     async fn acquire_permit_from(

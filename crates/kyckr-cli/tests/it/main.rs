@@ -48,6 +48,8 @@ mod lua_yon_cli;
 mod missing_toolchains;
 #[cfg(unix)]
 mod never_rule;
+#[cfg(unix)]
+mod old_setting_names;
 mod one_test_per_case;
 #[cfg(unix)]
 mod process_tree;

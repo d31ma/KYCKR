@@ -532,7 +532,7 @@ rules as the other markers: `@Name` in most languages, `[Name]` in C#,
 
 | Marker | On | What it does | Settings and codes |
 | --- | --- | --- | --- |
-| `@FromBodyFile` | one parameter (text) | Gets the path of a private temporary file with the exact request body, any bytes, past `server.maxbody`. The file is deleted after the answer; move it to keep it. | `handlers.bodyfile.*`; 413, 503, 507, 408; `KY2210` |
+| `@FromBodyFile` | one parameter (text) | Gets the path of a private temporary file with the exact request body, any bytes, past `server.maxbody`. The file is deleted after the answer; move it to keep it. | `handlers.bodyfile.*` (more time for a slow drive: `longcalls`); 413, 503, 507, 408; `KY2210` |
 | `@FileAnswer("name")` | a route method that returns a path | Sends the file at that path inside the folder `handlers.files.name`, in 64 KiB pieces, with one byte range (206 or 416), ETag and date checks (304) and `HEAD`. A path that leaves the folder gets 404. | `handlers.files.<name>`; `KY2211` |
 | `@HeadRoute` | a route method | Answers `HEAD` itself and may send its own `Content-Length` with no body. Without it, `HEAD` runs the `GET` method. | none |
 | `@Job({...})` | a worker class in `server/workers` | Makes the worker a job. Its `POST` input is the model that the `@StartsJob` route returns (`YC1504` when the two types differ). | `mostseconds`, `mostatonce`, `mostwaiting`, `restart`; `handlers.jobs.keep`; `KY2230` |

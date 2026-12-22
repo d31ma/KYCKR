@@ -316,6 +316,10 @@ impl DevServer {
             routes.iter().map(|route| route.mapping.as_ref()),
             supervisor.application(),
         )?;
+        let long_calls = body_file_route::BodyFileRoute::long_calls(
+            routes.iter().map(|route| route.mapping.as_ref()),
+            supervisor.application(),
+        )?;
         let file_roots = file_route::FileRoute::roots(supervisor.application().handler_json())?;
         file_route::FileRoute::check(
             routes.iter().map(|route| route.mapping.as_ref()),
@@ -354,6 +358,7 @@ impl DevServer {
             producers: runtime.producers.clone(),
             file_roots,
             body_files,
+            long_calls,
             jobs,
         };
         let group_listeners = GroupListeners::bind(
