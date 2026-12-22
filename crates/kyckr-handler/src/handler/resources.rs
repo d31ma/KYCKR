@@ -1,6 +1,8 @@
 mod access;
 mod door_route;
+mod held_locks;
 mod invocation_storage;
+mod named_locks;
 mod piped_resources;
 mod resource_door;
 mod resource_request;
@@ -11,6 +13,7 @@ mod unfinished_store_call;
 use crate::KyckrCode;
 use door_route::DoorRoute;
 pub(super) use invocation_storage::InvocationStorage;
+pub(crate) use named_locks::NamedLocks;
 pub(super) use piped_resources::PipedResources;
 pub(super) use resource_door::ResourceDoor;
 
@@ -19,6 +22,7 @@ use super::process::HandlerCancellation;
 use super::topic_bus::TopicOutbox;
 use crate::Failure;
 use access::Access;
+use held_locks::HeldLocks;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
 use std::sync::Arc;
@@ -58,6 +62,7 @@ impl ResourceAccess {
         storage: Option<InvocationStorage>,
         gateways: Option<GatewayCalls>,
         topics: Option<TopicOutbox>,
+        locks: Option<Arc<NamedLocks>>,
         stop: HandlerCancellation,
         deadline: Instant,
         door: Option<&ResourceDoor>,
@@ -79,6 +84,7 @@ impl ResourceAccess {
             storage,
             gateways: gateways.clone(),
             topics: topics.clone(),
+            locks: locks.map(HeldLocks::new),
             token: token.clone(),
             host: address.to_string(),
             deadline,
@@ -302,7 +308,7 @@ mod tests {
     async fn bind_storage(storage: &Arc<ManagedStorage>, deadline: Instant) -> ResourceAccess {
         let stop = HandlerCancellation::default();
         let storage = InvocationStorage::new(Arc::clone(storage), String::from("resource_test"));
-        ResourceAccess::bind(Some(storage), None, None, stop, deadline, None)
+        ResourceAccess::bind(Some(storage), None, None, None, stop, deadline, None)
             .await
             .expect("access")
     }
@@ -456,7 +462,7 @@ mod tests {
             async fn bind(&self, deadline: Instant) -> ResourceAccess {
                 let stop = HandlerCancellation::default();
                 let gateways = self.calls(deadline, &stop);
-                ResourceAccess::bind(None, Some(gateways), None, stop, deadline, None)
+                ResourceAccess::bind(None, Some(gateways), None, None, stop, deadline, None)
                     .await
                     .expect("gateway endpoint")
             }

@@ -80,7 +80,7 @@ pub(in crate::handler) use stop_kind::StopKind;
 use super::frame::{FrameLimits, FramePrefix, HandlerFrame};
 use super::gateway::{GatewayCallSetup, GatewayCalls, GatewayTable};
 use super::readiness::{RuntimeProbe, RuntimeProbeResult, RuntimeRequirement, RuntimeRequirements};
-use super::resources::{InvocationStorage, PipedResources, ResourceAccess};
+use super::resources::{InvocationStorage, NamedLocks, PipedResources, ResourceAccess};
 use super::topic_bus::{TopicBus, TopicOutbox};
 use super::{FirecrackerIsolation, HandlerLanguage, HandlerSource};
 use crate::Failure;
@@ -151,6 +151,7 @@ pub struct HandlerSupervisor {
     runtime_hosts: Arc<std::sync::OnceLock<Arc<crate::handler::RuntimeHosts>>>,
     node_proxy_gate: crate::handler::NodeProxyGate,
     warm: Arc<WarmPool>,
+    locks: Arc<NamedLocks>,
     each_store_call_timed: bool,
     runs_job: bool,
 }
@@ -158,6 +159,7 @@ pub struct HandlerSupervisor {
 impl HandlerSupervisor {
     const SOCKET_FRAMES: &'static str = "KYCKR_SOCKET_FRAMES";
     const RESOURCE_FRAMES: &'static str = "KYCKR_RESOURCE_FRAMES";
+    const NAMED_LOCK_MARK: &'static str = "NamedLock";
 
     pub fn new(mut options: HandlerSupervisorOptions) -> Result<Self, Failure> {
         options.check_limits()?;
@@ -178,6 +180,7 @@ impl HandlerSupervisor {
             runtime_hosts: Arc::new(std::sync::OnceLock::new()),
             node_proxy_gate: crate::handler::NodeProxyGate::default(),
             warm,
+            locks: NamedLocks::new(),
             each_store_call_timed: false,
             runs_job: false,
         })
@@ -463,13 +466,21 @@ impl HandlerSupervisor {
             .topics
             .get()
             .and_then(|bus| TopicOutbox::for_invocation(bus, source, request));
-        if storage.is_none() && gateways.is_none() && topics.is_none() {
+        let locks = self.named_locks_for(source);
+        if storage.is_none() && gateways.is_none() && topics.is_none() && locks.is_none() {
             return Ok(None);
         }
         let door = self.egress.get().map(|setup| setup.door().as_ref());
-        let access = ResourceAccess::bind(storage, gateways, topics, stop, deadline, door).await?;
+        let access =
+            ResourceAccess::bind(storage, gateways, topics, locks, stop, deadline, door).await?;
         access.time_store_calls_one_by_one_when(self.each_store_call_timed);
         Ok(Some(access))
+    }
+
+    fn named_locks_for(&self, source: &HandlerSource) -> Option<Arc<NamedLocks>> {
+        let text = std::fs::read_to_string(source.absolute_path()).unwrap_or_default();
+        text.contains(Self::NAMED_LOCK_MARK)
+            .then(|| Arc::clone(&self.locks))
     }
 
     fn gateway_calls(

@@ -145,7 +145,11 @@ func (Handler) replaceFile(path string, tally Tally) error {
         mode: &str,
     ) -> serde_json::Value {
         let response = supervisor
-            .invoke(source, &Self::request(&id, mode), &HandlerCancellation::default())
+            .invoke(
+                source,
+                &Self::request(&id, mode),
+                &HandlerCancellation::default(),
+            )
             .await
             .expect("Go response");
         let body = response.body.expect("body");
@@ -189,7 +193,10 @@ async fn warm_go_processes_lose_writes_to_one_file_without_a_lock() {
     let answers = WarmSharedFile::many(&supervisor, &source, "plain").await;
     assert!(WarmSharedFile::processes(&answers) >= 3, "{answers:?}");
     let count = WarmSharedFile::count(root.path());
-    assert!(count < WarmSharedFile::REQUESTS as u64, "no write was lost: {count}");
+    assert!(
+        count < WarmSharedFile::REQUESTS as u64,
+        "no write was lost: {count}"
+    );
 }
 
 #[tokio::test]
@@ -203,7 +210,10 @@ async fn a_named_lock_keeps_every_write_across_warm_go_processes() {
     let answers = WarmSharedFile::many(&supervisor, &source, "locked").await;
     assert!(WarmSharedFile::processes(&answers) >= 3, "{answers:?}");
     assert_eq!(WarmSharedFile::errors(&answers), Vec::<String>::new());
-    assert_eq!(WarmSharedFile::count(root.path()), WarmSharedFile::REQUESTS as u64);
+    assert_eq!(
+        WarmSharedFile::count(root.path()),
+        WarmSharedFile::REQUESTS as u64
+    );
 }
 
 #[tokio::test]
@@ -226,6 +236,10 @@ async fn a_handler_that_dies_holding_the_lock_frees_it_at_once() {
     let answer =
         WarmSharedFile::answer(&supervisor, &source, String::from("tally_after"), "locked").await;
     assert!(answer.get("error").is_none(), "{answer}");
-    assert!(started.elapsed() < Duration::from_secs(10), "{:?}", started.elapsed());
+    assert!(
+        started.elapsed() < Duration::from_secs(10),
+        "{:?}",
+        started.elapsed()
+    );
     assert_eq!(WarmSharedFile::count(root.path()), 1);
 }
