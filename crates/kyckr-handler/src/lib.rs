@@ -29,7 +29,7 @@ pub use check_rejection::CheckProblem;
 #[cfg(any(test, feature = "test-support"))]
 pub use handler::InstalledPrograms;
 pub use handler::{
-    BackendLanguage, CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy,
+    BackendLanguage, BodyUse, CompilerGroups, EgressEnforcement, EgressLaunch, EnvironmentPolicy,
     FirecrackerIsolation, HandlerCancellation, HandlerEvent, HandlerLanguage, HandlerLogLevel,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, JobOutcome,
     JobProcess, PreparedProject, RouteSchema, RuntimeHostEntry, RuntimeHostGroup, RuntimeHosts,

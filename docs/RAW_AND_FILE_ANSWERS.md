@@ -192,8 +192,12 @@ getFile(@FromPath name) { return name }
   Its status and its own headers stay (for example `Cache-Control`). KYCKR sets
   `Content-Type`, `Content-Length` and `Content-Range` itself. The native answer
   needs no `Content-Type` of its own.
-  Leave Go's `ContentLength` unset: the body is the path, so the size of the
-  file there fails the length check (`KY2241`).
+  A Go `ContentLength` or `content-length` header is ignored here, whether it
+  is right or wrong: KYCKR sends the real size of the file. Leave it unset when
+  you can: a set value that is not the length of the path costs a new handler
+  process for the next request. When the method answers with a status outside
+  200 to 299, no file is sent. The body is then a normal answer, and its length
+  is checked (`KY2241`).
 - Go accepts `string`, `*string`, `(string, error)`, `*http.Response` and
   `(*http.Response, error)` as the return type of a `@FileAnswer` method. A
   returned `error` sends no file: the answer comes from the `@HandlesError`
