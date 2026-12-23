@@ -1,9 +1,10 @@
 use std::future::{Future, pending};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use tokio::sync::watch;
 use tokio::task::LocalKey;
+use tokio::time::Instant;
 
 use super::startup_activity::StartupActivity;
 
@@ -132,7 +133,7 @@ impl StoreCall {
     async fn sleep_or_change(changes: &mut watch::Receiver<Instant>) {
         let deadline = *changes.borrow();
         tokio::select! {
-            () = tokio::time::sleep_until(deadline.into()) => {}
+            () = tokio::time::sleep_until(deadline) => {}
             _sender_kept = changes.changed() => {}
         }
     }
@@ -244,7 +245,9 @@ impl StoreCall {
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
+
+    use tokio::time::Instant;
 
     use super::{StartupActivity, StoreCall};
 
@@ -268,14 +271,14 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(milliseconds)).await;
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn work_that_passes_the_deadline_is_dropped() {
         let call = call(100, 1_000);
         let answer = call.run(pause(400)).await;
         assert_eq!(answer, None);
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_startup_request_may_run_past_the_call_deadline() {
         let call = call(100, 1_000);
         let answer = call.run(StoreCall::startup(pause(300))).await;
@@ -283,7 +286,7 @@ mod tests {
         assert!(call.started_up() >= Duration::from_millis(300));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_startup_request_still_has_its_own_limit() {
         let call = call(100, 200);
         let started = Instant::now();
@@ -292,7 +295,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(1));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn the_extra_time_is_capped_by_the_allowance() {
         let call = call(100, 200);
         let work = async {
@@ -306,7 +309,7 @@ mod tests {
         assert!(call.started_up() >= Duration::from_millis(250));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_second_startup_request_gets_only_what_is_left() {
         let call = call(100, 300);
         let work = async {
@@ -318,7 +321,7 @@ mod tests {
         assert!(call.extended() < Duration::from_millis(300));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn the_time_after_a_startup_request_keeps_the_rest_of_the_deadline() {
         let in_time = async {
             StoreCall::startup(pause(500)).await;
@@ -334,7 +337,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_millis(950));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn waiting_and_startup_time_count_as_wait() {
         let call = call(5_000, 2_000);
         let work = async {
@@ -348,7 +351,7 @@ mod tests {
         assert!(call.started_up() >= Duration::from_millis(100));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_wait_cut_off_by_the_deadline_still_counts_as_wait() {
         let call = call(150, 1_000);
         let answer = call.run(StoreCall::waiting(pause(2_000))).await;
@@ -357,7 +360,7 @@ mod tests {
         assert!(call.waited() < Duration::from_secs(1));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_call_waiting_behind_another_calls_startup_keeps_its_time() {
         let activity = Arc::new(StartupActivity::new());
         let process = tokio::sync::Mutex::new(());
@@ -379,7 +382,7 @@ mod tests {
         assert!(second.extended() < Duration::from_secs(1));
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn waiting_behind_a_slow_call_that_is_not_a_startup_still_times_out() {
         let activity = Arc::new(StartupActivity::new());
         let process = tokio::sync::Mutex::new(());
@@ -400,7 +403,7 @@ mod tests {
         assert_eq!(second.extended(), Duration::ZERO);
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_startup_cut_off_by_the_deadline_does_not_stay_running() {
         let activity = Arc::new(StartupActivity::new());
         let call = call_in(50, 100, &activity);
@@ -409,7 +412,7 @@ mod tests {
         assert!(!activity.is_running());
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn the_time_left_counts_the_allowance_only_for_a_startup_request() {
         let call = call(300, 1_000);
         let rooms = call
@@ -425,7 +428,7 @@ mod tests {
         assert_eq!(StoreCall::time_left(false), None);
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_call_that_is_dropped_still_shows_its_open_wait_and_startup() {
         let call = call(5_000, 10_000);
         let measured = Arc::clone(&call);
@@ -444,7 +447,7 @@ mod tests {
         assert!(call.started_up() >= least);
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn work_outside_a_store_call_runs_unmeasured() {
         StoreCall::startup(pause(1)).await;
         StoreCall::waiting(pause(1)).await;

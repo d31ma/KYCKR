@@ -1,5 +1,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use tokio::time::Instant;
 
 pub struct BusyClock {
     spent: Mutex<Duration>,
@@ -68,33 +70,31 @@ mod tests {
 
     use super::BusyClock;
 
-    #[test]
-    fn time_counts_only_while_something_runs() {
+    #[tokio::test(start_paused = true)]
+    async fn time_counts_only_while_something_runs() {
         let clock = BusyClock::new();
-        std::thread::sleep(Duration::from_millis(30));
+        tokio::time::advance(Duration::from_millis(30)).await;
         assert_eq!(clock.spent_now(), Duration::ZERO);
         clock.begin();
-        std::thread::sleep(Duration::from_millis(30));
+        tokio::time::advance(Duration::from_millis(30)).await;
         assert!(clock.is_running());
-        assert!(clock.spent_now() >= Duration::from_millis(30));
+        assert_eq!(clock.spent_now(), Duration::from_millis(30));
         clock.end();
         let after = clock.spent_now();
-        std::thread::sleep(Duration::from_millis(30));
+        tokio::time::advance(Duration::from_millis(30)).await;
         assert_eq!(clock.spent_now(), after);
         assert!(!clock.is_running());
     }
 
-    #[test]
-    fn overlapping_spans_count_once() {
+    #[tokio::test(start_paused = true)]
+    async fn overlapping_spans_count_once() {
         let clock = BusyClock::new();
         clock.begin();
         clock.begin();
-        std::thread::sleep(Duration::from_millis(300));
+        tokio::time::advance(Duration::from_millis(300)).await;
         clock.end();
         assert!(clock.is_running());
         clock.end();
-        let spent = clock.spent_now();
-        assert!(spent >= Duration::from_millis(300));
-        assert!(spent < Duration::from_millis(550), "{spent:?}");
+        assert_eq!(clock.spent_now(), Duration::from_millis(300));
     }
 }

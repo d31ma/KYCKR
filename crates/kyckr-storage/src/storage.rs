@@ -160,7 +160,8 @@ impl ManagedStorage {
     ) -> (Arc<StoreCall>, Instant) {
         let deadline = Self::deadline_of(command, shared_deadline, self.time_limit(command));
         let activity = Arc::clone(&self.startup_activity);
-        (StoreCall::new(deadline, startup_left, activity), deadline)
+        let call = StoreCall::new(deadline.into(), startup_left, activity);
+        (call, deadline)
     }
 
     pub fn startup_allowance(&self) -> Duration {
