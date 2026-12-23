@@ -7,6 +7,9 @@ mod route_arguments;
 mod route_arguments_tests;
 mod route_request;
 mod route_result;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod route_result_tests;
 mod whole_number_range;
 use yckr_serve::route_verbs;
 

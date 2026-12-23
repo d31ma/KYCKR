@@ -20,6 +20,7 @@ mod controller_routes;
 mod coverage_fsharp;
 mod dispatch;
 mod early_answer;
+mod error_answer_types;
 mod error_shapes;
 mod events_fsharp;
 mod file_answers;

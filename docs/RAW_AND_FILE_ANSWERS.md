@@ -87,6 +87,11 @@ x-amz-bucket-region: us-east-1
 <Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message></Error>
 ```
 
+This also works when an error handler declares the same status with a JSON
+model: KYCKR checks only JSON error answers (see "Which error answers are
+checked" in [BACKEND_ANNOTATIONS.md](BACKEND_ANNOTATIONS.md)). So set
+`content-type`: a text without it counts as JSON.
+
 KYCKR adds its own headers too, such as `cache-control` and
 `content-length`. They are left out here.
 
