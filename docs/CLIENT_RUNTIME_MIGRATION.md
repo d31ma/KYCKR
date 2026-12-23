@@ -459,7 +459,7 @@ files: markup, a `tac.css` or a `tac.js` beside a page fails with `KY1309`.
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its
 script into `client/shared/scripts/<name>-page.js`. See
-[Upgrading a 26.36.01 app](../README.md#upgrading-a-263601-app).
+[Upgrading a 26.36.01 app](#upgrading-a-263601-app).
 
 ## Scripts in `tac.scripts` and Tac renders
 
@@ -509,3 +509,37 @@ Requirements of the gates:
   native interaction.
 - Historical ADR and evidence documents describe older architectures. They do
   not describe the support level of this architecture.
+
+## Upgrading a 26.36.01 app
+
+`yckr --kw migrate fix --write` upgrades the app that 26.36.01's `yckr --kw init` made, with
+no manual edits:
+
+- A route file whose one class is marked `@Controller`, with static `GET`,
+  `POST`, `PUT`, `PATCH` or `DELETE` methods, becomes a controller in
+  `server/controllers/`. For example, `server/routes/yon.js` becomes
+  `HomeController.js` for `/`. The controller is marked `@RequestRoute` and
+  `@Public`, and the verbs become `@GetRoute` and similar instance methods.
+- Plain markup in a page moves to `client/components/page/<name>/tac.html`,
+  and the page places `<page-<name> />`. The root page uses `page/home`.
+- A page's `tac.css` is split. The rules that the global foundation
+  stylesheet accepts, such as `body` colours, fonts and resets, go to
+  `client/shared/styles/<name>-page.css`, which is listed in `tac.styles`. The
+  other rules become the component's `tac.css`.
+- A page's `tac.js` moves to `client/shared/scripts/<name>-page.js`, which is
+  listed in `tac.scripts`. This happens only when the app has one page,
+  because `tac.scripts` runs on every page.
+- If `client/manifest.json` does not exist, the fix creates it. If it exists,
+  the fix leaves it alone and adds a manual step that names the entries to
+  add.
+- In `.env.example`, a name that `.env` cannot set (`YON_PORT`, `YON_HOST`,
+  `YON_HOSTNAME`, `YON_SKIP_BUNDLE` and others) is commented out, with a note
+  that says where the setting goes now. Another refused name gets a `YON_`
+  name, for example `DATABASE_URL` becomes `YON_DATABASE_URL`. Values never
+  change.
+- `.env` is never written. `yckr --kw migrate check` lists each name in it that
+  `yckr --kw --k start` refuses (`environment.env_name`, `KY2010`), with its replacement.
+  Rename those yourself and keep the values.
+
+`yckr --kw migrate check` also reports page markup that `yckr --kw bundle` refuses
+(`view.page_markup`, `KY1309`).
