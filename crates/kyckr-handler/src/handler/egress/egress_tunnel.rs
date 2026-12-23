@@ -1,4 +1,8 @@
-use super::{EgressHead, EgressPass, EgressPump, EgressRefusalReport, EgressRules, EgressTarget};
+use super::{
+    EgressHead, EgressPass, EgressPump, EgressRefusalReport, EgressRules, EgressTarget,
+    TunnelOpening,
+};
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
@@ -68,18 +72,25 @@ impl EgressTunnel {
     }
 
     async fn open(pass: &EgressPass<'_>) -> Result<TcpStream, String> {
-        let addresses = pass
-            .candidates()
-            .await
-            .map_err(|_| String::from(Self::UNREACHABLE))?;
-        let addresses = Some(addresses)
-            .filter(|addresses| !addresses.is_empty())
-            .ok_or_else(|| Self::private_refusal(pass))?;
+        let addresses = Self::addresses(pass).await?;
         let stream = TcpStream::connect(addresses.as_slice())
             .await
             .map_err(|_| String::from(Self::UNREACHABLE))?;
         pass.rules().note_connection(&pass.target().host, &stream);
         Ok(stream)
+    }
+
+    async fn addresses(pass: &EgressPass<'_>) -> Result<Vec<SocketAddr>, String> {
+        let kept = pass
+            .candidates()
+            .await
+            .map_err(|_| String::from(Self::UNREACHABLE))?;
+        let kept = Self::some_of(kept).ok_or_else(|| Self::private_refusal(pass))?;
+        Self::some_of(pass.fitting_the_form(kept)).ok_or_else(|| Self::clear_text_refusal(pass))
+    }
+
+    fn some_of(addresses: Vec<SocketAddr>) -> Option<Vec<SocketAddr>> {
+        (!addresses.is_empty()).then_some(addresses)
     }
 
     async fn bridge(
@@ -100,7 +111,7 @@ impl EgressTunnel {
         pass: &EgressPass<'_>,
         rest: &[u8],
     ) -> std::io::Result<()> {
-        let exchange = Self::greet_and_exchange(client, upstream, pass.target(), rest);
+        let exchange = Self::greet_and_exchange(client, upstream, pass, rest);
         Self::until_removed(pass, exchange).await
     }
 
@@ -118,25 +129,55 @@ impl EgressTunnel {
     async fn greet_and_exchange(
         client: &mut TcpStream,
         upstream: &mut TcpStream,
-        target: &EgressTarget,
+        pass: &EgressPass<'_>,
         rest: &[u8],
     ) -> std::io::Result<()> {
+        let target = pass.target();
         client.write_all(Self::client_greeting(target)).await?;
         upstream.write_all(Self::upstream_head(target)).await?;
-        Self::exchange(client, upstream, target, rest).await
+        Self::exchange(client, upstream, pass, rest).await
     }
 
     async fn exchange(
         client: &mut TcpStream,
         upstream: &mut TcpStream,
-        target: &EgressTarget,
+        pass: &EgressPass<'_>,
         rest: &[u8],
     ) -> std::io::Result<()> {
-        if target.tunnel {
-            upstream.write_all(rest).await?;
-            return EgressPump::exchange(client, upstream).await;
+        if pass.target().tunnel {
+            let opening = Self::opening(client, upstream, pass, rest).await;
+            return Self::exchange_tunnel(client, upstream, opening).await;
         }
-        EgressPump::exchange_once(client, upstream, rest.to_vec(), target.framing).await
+        EgressPump::exchange_once(client, upstream, rest.to_vec(), pass.target().framing).await
+    }
+
+    async fn opening(
+        client: &mut TcpStream,
+        upstream: &TcpStream,
+        pass: &EgressPass<'_>,
+        rest: &[u8],
+    ) -> Result<Vec<u8>, String> {
+        let peer = upstream.peer_addr();
+        if peer.is_ok_and(|peer| pass.admits_clear_text(peer.ip())) {
+            return Ok(rest.to_vec());
+        }
+        TunnelOpening::read_secure(client, rest)
+            .await
+            .ok_or_else(|| Self::clear_text_refusal(pass))
+    }
+
+    async fn exchange_tunnel(
+        client: &mut TcpStream,
+        upstream: &mut TcpStream,
+        opening: Result<Vec<u8>, String>,
+    ) -> std::io::Result<()> {
+        match opening {
+            Ok(opening) => {
+                upstream.write_all(&opening).await?;
+                EgressPump::exchange(client, upstream).await
+            }
+            Err(answer) => client.write_all(answer.as_bytes()).await,
+        }
     }
 
     fn client_greeting(target: &EgressTarget) -> &'static [u8] {
@@ -174,9 +215,21 @@ impl EgressTunnel {
             EgressRefusalReport::PRIVATE_ADDRESS,
         );
         let message = format!(
-            "Tachyon refused a request to {}: the name resolves only to loopback, private or link-local addresses that are not allowed for it. To reach a service on a private network by name, add the name and its network to yon.outgoing.private; to reach a loopback service, list a localhost name or its IP address in {} (ADR 0094).",
+            "Tachyon refused a request to {}: the name resolves only to loopback, private or link-local addresses that are not allowed for it. To reach a service on a private network by name, add the name and its network to yon.outgoing.private; to reach a loopback service, list a localhost name or its IP address in {} (ADR 0094). Addresses in 169.254.0.0/16 are always refused (ADR 0170).",
             target.host,
             rules.hosts().setting()
+        );
+        Self::forbidden(&message)
+    }
+
+    fn clear_text_refusal(pass: &EgressPass<'_>) -> String {
+        let target = pass.target();
+        pass.rules()
+            .refusals()
+            .note(&target.host, target.port, EgressRefusalReport::CLEAR_TEXT);
+        let message = format!(
+            "KYCKR refused a request to {}: only https may leave this machine's own networks. Plain http is allowed only to a local address of a localhost name, a listed IP address, a yon.outgoing.private name or a run-time entry with \"local\": true (ADR 0170).",
+            target.host
         );
         Self::forbidden(&message)
     }

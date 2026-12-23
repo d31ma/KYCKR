@@ -29,7 +29,7 @@ impl RuntimeHosts {
     const CHANGED_EVENT: &'static str = "handler.outgoing_hosts_changed";
     const TRIED_EVENT: &'static str = "handler.outgoing_host_tried";
     const FILE_HINT: &'static str = "The server writes this file itself. Fix or remove it: every entry must be one exact host and an allowed port of the group, and the list must fit the group's most setting.";
-    const REFUSED_HINT: &'static str = "Each entry must be one exact host name (no wildcard, no localhost name, no address written as a number) or an IP address inside the group's networks, with a port of the group. A loopback, LAN or link-local entry needs \"local\": true and a group with \"local\": true; metadata addresses are always refused. The list must have no repeats and fit the group's most setting. Nothing was changed.";
+    const REFUSED_HINT: &'static str = "Each entry must be one exact host name (no wildcard, no localhost name, no address written as a number) or an IP address inside the group's networks, with a port of the group. A loopback or LAN entry needs \"local\": true and a group with \"local\": true; metadata addresses and 169.254.0.0/16 are always refused. The list must have no repeats and fit the group's most setting. Nothing was changed.";
 
     pub fn open(group: RuntimeHostGroup) -> Result<Self, Failure> {
         let entries = RuntimeHostFile::read(group.file())
@@ -51,6 +51,11 @@ impl RuntimeHosts {
     pub fn allows(&self, host: &str, port: u16) -> bool {
         let key = (RuntimeHostEntry::normal_host(host), port);
         self.current().contains_key(&key)
+    }
+
+    pub(super) fn is_marked(&self, host: &str, port: u16) -> bool {
+        let key = (RuntimeHostEntry::normal_host(host), port);
+        self.current().get(&key).copied().unwrap_or(false)
     }
 
     pub fn replace(&self, caller: &str, entries: &[RuntimeHostEntry]) -> Result<(), Failure> {
@@ -133,11 +138,6 @@ impl RuntimeHosts {
                 .map(|entry| (entry.key(), entry.is_local()))
                 .collect()
         })
-    }
-
-    fn is_marked(&self, host: &str, port: u16) -> bool {
-        let key = (host.to_owned(), port);
-        self.current().get(&key).copied().unwrap_or(false)
     }
 
     fn current(&self) -> Arc<HostList> {

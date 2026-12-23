@@ -1,5 +1,5 @@
-use super::{EgressRules, EgressTarget, HostTrialList, RuntimeHostEntry};
-use std::net::SocketAddr;
+use super::{EgressAddress, EgressRules, EgressTarget, HostTrialList, RuntimeHostEntry};
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 pub(super) struct EgressPass<'a> {
@@ -31,11 +31,29 @@ impl<'a> EgressPass<'a> {
     }
 
     pub(super) async fn candidates(&self) -> std::io::Result<Vec<SocketAddr>> {
-        self.trial_or_listed_candidates().await
+        let mut addresses = self.trial_or_listed_candidates().await?;
+        addresses.retain(|address| !EgressAddress::is_link_local_v4(address.ip()));
+        Ok(addresses)
+    }
+
+    pub(super) fn fitting_the_form(&self, mut addresses: Vec<SocketAddr>) -> Vec<SocketAddr> {
+        addresses.retain(|address| self.target.tunnel || self.admits_clear_text(address.ip()));
+        addresses
+    }
+
+    pub(super) fn admits_clear_text(&self, address: IpAddr) -> bool {
+        self.may_be_local() && !EgressAddress::is_public(address)
     }
 
     pub(super) async fn removed(&self) {
         self.trial_ended_or_host_removed().await;
+    }
+
+    fn may_be_local(&self) -> bool {
+        self.trial.as_ref().map_or_else(
+            || self.rules.may_be_local(&self.target.host, self.target.port),
+            |(_, entry)| entry.is_local(),
+        )
     }
 
     async fn trial_or_listed_candidates(&self) -> std::io::Result<Vec<SocketAddr>> {

@@ -12,6 +12,7 @@ use yckr_core::safety::DeclaredHosts;
 const ADDED_HOST: &str = "api.partner.example";
 const LISTED_HOST: &str = "api.example.com";
 const CALLER: &str = "user-7";
+const CLIENT_HELLO: &str = "\u{16}\u{3}\u{1}\u{0}\u{1}\u{1}";
 
 fn address(text: &str) -> IpAddr {
     text.parse().expect("address")
@@ -56,6 +57,10 @@ async fn send(guard: std::net::SocketAddr, request: &str) -> String {
 
 fn get(host: &str, port: u16) -> String {
     format!("GET http://{host}:{port}/ HTTP/1.1\r\nHost: {host}:{port}\r\n\r\n")
+}
+
+fn secure(host: &str, port: u16) -> String {
+    format!("CONNECT {host}:{port} HTTP/1.1\r\n\r\n{CLIENT_HELLO}")
 }
 
 async fn answer_through(rules: EgressRules, host: &str, port: u16) -> String {
@@ -220,7 +225,10 @@ async fn runtime_hosts_accept_a_private_address_inside_a_named_network() {
         .replace(CALLER, &[entry(ADDED_HOST, port)])
         .expect("added");
 
-    let reply = answer_through(rules(&runtime, &[private]), ADDED_HOST, port).await;
+    let guard = EgressProxy::start_with(rules(&runtime, &[private]))
+        .await
+        .expect("guard");
+    let reply = send(guard, &secure(ADDED_HOST, port)).await;
 
     assert!(reply.ends_with("reached"), "{reply}");
 }
@@ -283,11 +291,11 @@ async fn runtime_hosts_open_a_new_host_without_a_restart() {
         .await
         .expect("guard");
 
-    let before = send(guard, &get(ADDED_HOST, port)).await;
+    let before = send(guard, &secure(ADDED_HOST, port)).await;
     runtime
         .replace(CALLER, &[entry(ADDED_HOST, port)])
         .expect("added");
-    let after = send(guard, &get(ADDED_HOST, port)).await;
+    let after = send(guard, &secure(ADDED_HOST, port)).await;
 
     assert!(before.starts_with("HTTP/1.1 403"), "{before}");
     assert!(after.ends_with("reached"), "{after}");

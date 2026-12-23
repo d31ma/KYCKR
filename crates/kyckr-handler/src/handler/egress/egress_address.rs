@@ -36,6 +36,10 @@ impl EgressAddress {
         [Self::is_local_v4(canonical), Self::is_local_v6(canonical)] == [false, false]
     }
 
+    pub(super) fn is_link_local_v4(address: IpAddr) -> bool {
+        matches!(address.to_canonical(), IpAddr::V4(address) if address.is_link_local())
+    }
+
     fn fixed(host: &str, port: u16) -> Option<Vec<SocketAddr>> {
         let listed = host
             .parse::<IpAddr>()

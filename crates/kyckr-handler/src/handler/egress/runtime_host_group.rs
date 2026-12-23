@@ -29,9 +29,7 @@ impl RuntimeHostGroup {
     const HYPHEN: char = '-';
     const NETWORK_OWNER: &'static str = "runtime";
     const HEX_PREFIX: &'static str = "0x";
-    const METADATA: [IpAddr; 4] = [
-        IpAddr::V4(Ipv4Addr::new(169, 254, 169, 254)),
-        IpAddr::V4(Ipv4Addr::new(169, 254, 170, 2)),
+    const METADATA: [IpAddr; 2] = [
         IpAddr::V4(Ipv4Addr::new(100, 100, 100, 200)),
         IpAddr::V6(Ipv6Addr::new(0xfd00, 0x0ec2, 0, 0, 0, 0, 0, 0x0254)),
     ];
@@ -92,6 +90,7 @@ impl RuntimeHostGroup {
     fn is_reachable(address: IpAddr) -> bool {
         let refused = [
             Self::METADATA.contains(&address),
+            EgressAddress::is_link_local_v4(address),
             address.is_unspecified(),
             address.is_multicast(),
         ];

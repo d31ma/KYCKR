@@ -43,16 +43,24 @@ impl RecordingService {
         tokio::spawn(async move {
             loop {
                 let (mut stream, _) = listener.accept().await.expect("accept");
-                let mut request = vec![0_u8; 2048];
-                let read = stream.read(&mut request).await.expect("read");
-                recorded
-                    .lock()
-                    .expect("record")
-                    .extend_from_slice(&request[..read]);
+                let request = Self::request(&mut stream).await;
+                recorded.lock().expect("record").extend(request);
                 let _written = stream.write_all(SERVICE_ANSWER.as_bytes()).await;
             }
         });
         Self { port, seen }
+    }
+
+    async fn request(stream: &mut TcpStream) -> Vec<u8> {
+        let mut request = Vec::new();
+        let mut chunk = vec![0_u8; 2048];
+        let mut open = true;
+        while open && request.len() < CLIENT_HELLO.len() {
+            let read = stream.read(&mut chunk).await.expect("read");
+            request.extend_from_slice(&chunk[..read]);
+            open = read > 0;
+        }
+        request
     }
 
     fn seen(&self) -> Vec<u8> {
