@@ -28,6 +28,9 @@ own, independent major versions.
   `JobProgress{}.Stopped()` is `true`, when the job is stopped or the server
   shuts down. The job then has 5 seconds (2.5 at a shutdown) to clean up
   before it is killed, and its state is `stopped` (ADR 0169).
+- **A Go route can refuse to start a job.** A `@StartsJob` method may return
+  `(Model, error)`. With an error no job starts, and the `@HandlesError`
+  method for that error answers.
 - **More time for a slow drive.** `handlers.bodyfile.longcalls` gives a named
   route with `@FromBodyFile` its own limit for the handler call, up to one
   day, such as `{"method": "PUT", "path": "/files/{name}", "mostseconds":
@@ -626,6 +629,11 @@ own, independent major versions.
   an error handler used it, and the test build failed. `serve` accepted the
   same app. Go refuses the name (see Changed). A Python test build now also
   finds the built-in type of a `@handles_error` method.
+- **An error answer never starts a job.** When an `@HandlesError` method built
+  its own answer with a success status other than 200, such as 201, a
+  `@StartsJob` route started a job with the error answer as its input. Now no
+  job starts and the caller gets `500`. Upgrade note: answer with a status
+  from 400 to 599 there.
 - A handler that is in a call now ends within about a second when its
   `kyckr serve` is killed, in warm and in process mode, in every language
   (JavaScript, TypeScript, Python, Ruby, Lua, PHP, Go, Java, Groovy, Kotlin,

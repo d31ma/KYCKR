@@ -67,6 +67,7 @@ mod outgoing_unconfined;
 mod prefixed_buckets;
 mod published_sections;
 mod raw_answers;
+mod refused_start_jobs;
 mod relay_boundaries;
 mod renamed_annotations;
 mod request_sources;
