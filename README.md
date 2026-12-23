@@ -50,7 +50,7 @@ drivers. Without it, `kyckr` has only the local storage drivers.
 ## A short example
 
 This example uses JavaScript, so it needs Node.js 24.5 or newer. Make a folder
-`hello` with these three files.
+`hello` with these four files.
 
 `hello/server/services/GreetingService.js`:
 
@@ -81,12 +81,21 @@ class GreetingController {
 `hello/server/tests/GreetingServiceTest.js`:
 
 ```javascript
-@Test
+@Test(GreetingTestSetup, {"partition":"tests"})
 export default class GreetingServiceTest {
   async testMessageSaysHello() {
     const service = this.construct(GreetingService);
     Assert.equals('Hello', service.message());
   }
+}
+```
+
+`hello/server/tests/GreetingTestSetup.js`:
+
+```javascript
+@TestSetup
+class GreetingTestSetup {
+  static configure() { return {}; }
 }
 ```
 
