@@ -633,6 +633,19 @@ own, independent major versions.
 
 ### Fixed
 
+- **A handler error that no method takes writes a log line.** The server wrote
+  nothing when it answered `500` for such an error. It now writes
+  `handler.unhandled_error` with the route, the handler and the code. The
+  error text is in the line while developing and `null` with `--production`
+  (ADR 0127).
+- **The outgoing guard reads the hosts of the selected profile.** A host in
+  `outgoing.hosts` of `server/application.<profile>.json` was refused with
+  `403`.
+- **A Java, Groovy or Kotlin test unit compiles beside marked parameters.** A
+  controller that used `@FromPath`, `@FromQuery` or another parameter mark
+  made every test unit of the project fail to compile.
+- **The guides name each code with the prefix that the tool prints**, such as
+  `YC1601` and not `KY1601`.
 - **A number outside its declared type is refused.** `-1` for an unsigned Go
   field arrived as `0` with status 200. Now the caller gets `400`, and the
   message names the field and its range, such as `'body.small' must be a whole
@@ -900,6 +913,11 @@ own, independent major versions.
 
 ### Changed
 
+- **`@ResponseStatus` on a route without a value is used.** The route answered
+  `204` and ignored the written status. It now answers that status with an
+  empty body and no `Content-Type`. Upgrade note: a route that returns
+  nothing and says `@ResponseStatus(200)` now answers `200`, not `204`
+  (ADR 0163).
 - **One rule for Go names that KYCKR uses.** `serve`, `handler invoke`,
   `test` and `test --coverage` now refuse the same names with the same error
   (`KY1380`), before the Go compiler runs. The check now also covers
