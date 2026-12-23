@@ -178,7 +178,7 @@ fn a_number_past_the_width_of_a_go_body_field_is_refused() {
 #[test]
 fn a_body_number_that_is_no_whole_number_keeps_its_answer() {
     let counters = GoCounters::new();
-    for number in ["-0", "-1.5", "1.5", "\"5\"", "18446744073709551616"] {
+    for number in ["-0", "-1.5", "1.5", "\"5\""] {
         let (status, refusal) = counters.post(&format!("{{\"plain\":{number}}}"));
         assert_eq!(status, 400, "{number}: {refusal}");
         assert_eq!(
@@ -186,6 +186,17 @@ fn a_body_number_that_is_no_whole_number_keeps_its_answer() {
             "{number}"
         );
     }
+}
+
+#[test]
+fn a_body_number_past_every_whole_type_names_the_range_of_its_field() {
+    let counters = GoCounters::new();
+    let (status, refusal) = counters.post("{\"plain\":18446744073709551616}");
+    assert_eq!(status, 400, "{refusal}");
+    assert_eq!(
+        refusal["error"],
+        "The request body does not fit: 'body.plain' must be a whole number from 0 to 18446744073709551615."
+    );
 }
 
 #[test]

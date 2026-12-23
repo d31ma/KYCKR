@@ -462,6 +462,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs4"
+version = "0.13.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8640e34b88f7652208ce9e88b1a37a2ae95227d84abec377ccd3c5cfeb141ed4"
+dependencies = [
+ "rustix",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
 name = "fsevent-sys"
 version = "4.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -853,7 +863,9 @@ dependencies = [
  "cap-std",
  "futures-util",
  "idna_adapter",
+ "kyckr-files",
  "kyckr-handler",
+ "kyckr-jobs",
  "kyckr-storage",
  "serde_json",
  "tempfile",
@@ -869,6 +881,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "kyckr-files"
+version = "0.0.0-phase4"
+dependencies = [
+ "cap-std",
+ "fs4",
+ "httpdate",
+ "libc",
+ "serde_json",
+ "yckr-core",
+ "yckr-diagnostics",
+]
+
+[[package]]
 name = "kyckr-fuzz"
 version = "0.0.0"
 dependencies = [
@@ -881,6 +906,7 @@ name = "kyckr-handler"
 version = "0.0.0-phase4"
 dependencies = [
  "axum",
+ "base64",
  "cap-fs-ext",
  "cap-std",
  "command-group",
@@ -901,6 +927,16 @@ dependencies = [
  "yckr-diagnostics",
  "yckr-serve",
  "yckr-source",
+]
+
+[[package]]
+name = "kyckr-jobs"
+version = "0.0.0-phase4"
+dependencies = [
+ "kyckr-files",
+ "serde_json",
+ "yckr-core",
+ "yckr-diagnostics",
 ]
 
 [[package]]
@@ -1858,6 +1894,15 @@ dependencies = [
 
 [[package]]
 name = "windows-sys"
+version = "0.59.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+dependencies = [
+ "windows-targets 0.52.6",
+]
+
+[[package]]
+name = "windows-sys"
 version = "0.60.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2f500e4d28234f72040990ec9d39e3a6b950f9f22d3dba18416c35882612bcb"
@@ -2022,7 +2067,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "yckr-contracts"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=84296e784d4122c1092f0a59474e0f27c071080c#84296e784d4122c1092f0a59474e0f27c071080c"
+source = "git+https://github.com/d31ma/YCKR?rev=a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f#a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f"
 dependencies = [
  "serde",
  "serde_json",
@@ -2032,7 +2077,7 @@ dependencies = [
 [[package]]
 name = "yckr-core"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=84296e784d4122c1092f0a59474e0f27c071080c#84296e784d4122c1092f0a59474e0f27c071080c"
+source = "git+https://github.com/d31ma/YCKR?rev=a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f#a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f"
 dependencies = [
  "cap-std",
  "command-group",
@@ -2050,7 +2095,7 @@ dependencies = [
 [[package]]
 name = "yckr-diagnostics"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=84296e784d4122c1092f0a59474e0f27c071080c#84296e784d4122c1092f0a59474e0f27c071080c"
+source = "git+https://github.com/d31ma/YCKR?rev=a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f#a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f"
 dependencies = [
  "serde",
 ]
@@ -2058,12 +2103,12 @@ dependencies = [
 [[package]]
 name = "yckr-duplication"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=84296e784d4122c1092f0a59474e0f27c071080c#84296e784d4122c1092f0a59474e0f27c071080c"
+source = "git+https://github.com/d31ma/YCKR?rev=a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f#a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f"
 
 [[package]]
 name = "yckr-serve"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=84296e784d4122c1092f0a59474e0f27c071080c#84296e784d4122c1092f0a59474e0f27c071080c"
+source = "git+https://github.com/d31ma/YCKR?rev=a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f#a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f"
 dependencies = [
  "axum",
  "base64",
@@ -2083,7 +2128,7 @@ dependencies = [
 [[package]]
 name = "yckr-source"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=84296e784d4122c1092f0a59474e0f27c071080c#84296e784d4122c1092f0a59474e0f27c071080c"
+source = "git+https://github.com/d31ma/YCKR?rev=a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f#a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f"
 dependencies = [
  "brotli",
  "cap-fs-ext",

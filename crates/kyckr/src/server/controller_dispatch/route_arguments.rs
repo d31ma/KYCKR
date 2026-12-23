@@ -1,6 +1,6 @@
 use super::whole_number_range::WholeNumberRange;
 use super::{Rejection, RouteRequest};
-use crate::route_types::{ModelTable, TextValue};
+use crate::route_types::{ModelTable, NumberLimit, TextValue};
 use axum::http::HeaderMap;
 use axum::http::header::COOKIE;
 use serde_json::Value;
@@ -36,7 +36,7 @@ impl RouteArguments {
             ParameterSource::Request => Ok(Value::Null),
             ParameterSource::Jobs => Ok(Self::jobs(request.jobs, &parameter.name)),
             ParameterSource::BodyFile => Ok(Self::body_file(request.body_file)),
-            ParameterSource::Body => Self::body(request.body, &parameter.shape, models),
+            ParameterSource::Body => Self::body(parameter, request, models),
             ParameterSource::Query => Self::query(
                 parameter,
                 &query.get(&parameter.name).cloned().unwrap_or_default(),
@@ -219,16 +219,24 @@ impl RouteArguments {
             .map(|(_, value)| value.to_owned())
     }
 
-    fn body(body: &[u8], shape: &Shape, models: &ModelTable) -> Result<Value, Rejection> {
-        let value = Self::parsed_body(body)?;
+    fn body(
+        parameter: &RouteParameter,
+        request: &RouteRequest<'_>,
+        models: &ModelTable,
+    ) -> Result<Value, Rejection> {
+        let shape = &parameter.shape;
+        let value = Self::parsed_body(request.body)?;
         Self::check_body_present(&value, shape)?;
-        models.check(shape, &value, "body").map_err(|message| {
-            Rejection::new(
-                "body",
-                "",
-                &format!("The request body does not fit: {message}."),
-            )
-        })?;
+        let limit = NumberLimit::of(request.extension, &parameter.type_text);
+        models
+            .check_limited(shape, limit, &value, "body")
+            .map_err(|message| {
+                Rejection::new(
+                    "body",
+                    "",
+                    &format!("The request body does not fit: {message}."),
+                )
+            })?;
         Ok(value)
     }
 
