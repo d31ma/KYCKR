@@ -78,3 +78,23 @@ only on the `Origin` header and the list in `server.origins`. They never
 read `Forwarded`, `X-Forwarded-Host`, `X-Forwarded-Proto` or any other
 forwarding header, so the forwarding rules of this ADR do not change them,
 and a trusted proxy cannot change which origins Yon answers.
+
+## Amendment (2026-12-22): a second listener, and names with an underscore
+
+- A second listener ([ADR 0160](0160-a-second-listener-serves-a-named-controller-group.md))
+  has no page server in front of it, so KYCKR is its first proxy. KYCKR
+  writes `X-Forwarded-For`, `X-Real-IP`, `Forwarded` and `X-Forwarded-Proto`
+  there by the rules above, from the TCP peer and `server.proxies`. An
+  `X-Real-IP` that a listed proxy sends is never used: the value always comes
+  from the chain in `X-Forwarded-For`.
+- For a chain of several addresses, KYCKR reads `X-Forwarded-For` from the
+  right. It skips each listed proxy and takes the first other address. When
+  every address is a listed proxy, it takes the leftmost one. A hop that is
+  not an IP address, such as `unknown` or an address with a port, stops the
+  walk at the last listed proxy.
+- On a second listener every `X-Forwarded-*` name from a peer that is not a
+  listed proxy is removed, not only the five names listed above.
+- PHP writes `X-Real-IP` and `X_Real_IP` to the same
+  `$_SERVER['HTTP_X_REAL_IP']`, so a client could replace the address with the
+  second name. KYCKR removes the underscore form of every forwarding name on
+  both of its listeners, also from a listed proxy.

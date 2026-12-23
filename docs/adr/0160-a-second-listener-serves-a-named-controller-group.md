@@ -37,7 +37,8 @@ loopback, behind the page server. YCKR refuses any new member under
    `OriginCheck` as the main listener, with its own `origins` list.
    It removes every `x-yckr-` header, so the backend secret and the backend
    call protocol never reach it. It removes `Forwarded`, `X-Forwarded-*` and
-   `X-Real-IP` unless the peer is in `server.proxies`.
+   `X-Real-IP` unless the peer is in `server.proxies`, and then writes the
+   client address by the rules of ADR 0096 (see the amendment below).
 6. **Bind.** Loopback unless `host` is written. A port equal to the server's
    port, to `server.port`, or to another listener's port stops the start with
    `KY2010`, naming `listeners.<name>.port`. A busy port stops it with
@@ -59,3 +60,16 @@ loopback, behind the page server. YCKR refuses any new member under
 - The front door (host check, header removal) lives in KYCKR for now. Moving
   it into the shared YCKR crates, so the page server and KYCKR use one copy,
   is a later ticket.
+
+## Amendment (2026-12-22): the listener writes the client address
+
+The first version removed false forwarding headers but wrote none, so a
+handler got no client address. From a peer in `server.proxies` it kept any
+`X-Real-IP`, so such a peer could name any client. Now `ClientAddress` writes
+the headers of ADR 0096 for every request on a second listener. The limit of
+open topic streams per client reads the same `X-Real-IP`, so it counts real
+clients on a second listener too.
+
+The page server has its own copy of these rules. `ClientAddress` passes the
+same test cases. Moving the rules into the shared YCKR crates, so both servers
+run one copy, is part of the ticket named above.

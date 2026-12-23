@@ -1,26 +1,26 @@
 use super::ServerResponse;
+use super::client_address::ClientAddress;
+use super::utils::header_removal::HeaderRemoval;
 use crate::{Failure, KyckrCode};
 use axum::body::Body;
 use axum::extract::{ConnectInfo, State};
 use axum::http::header::HOST;
-use axum::http::{HeaderMap, HeaderName, Request, Response, StatusCode};
+use axum::http::{HeaderMap, Request, Response, StatusCode};
 use axum::middleware::Next;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use yckr_core::failure::diagnostic;
-use yckr_core::safety::{LocalHostName, TrustedProxies};
+use yckr_core::safety::LocalHostName;
 
 #[derive(Clone, Debug)]
 pub(in crate::server) struct GroupDoor {
     pub(in crate::server) hosts: Vec<String>,
-    pub(in crate::server) proxies: TrustedProxies,
+    pub(in crate::server) address: ClientAddress,
 }
 
 impl GroupDoor {
     pub(in crate::server) const CODE: u16 = 2239;
     const INTERNAL_PREFIX: &'static str = "x-yckr-";
-    const FORWARDED_PREFIX: &'static str = "x-forwarded-";
-    const PROXY_HEADERS: [&'static str; 2] = ["forwarded", "x-real-ip"];
     const MESSAGE: &'static str = "This listener does not answer this host name.";
     const HELP: &'static str =
         "Add the host name to listeners.<name>.hosts in server/application.json.";
@@ -31,8 +31,8 @@ impl GroupDoor {
         mut request: Request<Body>,
         next: Next,
     ) -> Response<Body> {
-        let trusted = door.proxies.contains(peer.ip());
-        Self::remove_inside_headers(request.headers_mut(), trusted);
+        HeaderRemoval::remove_named(request.headers_mut(), Self::is_internal);
+        door.address.write(request.headers_mut(), peer.ip());
         let admitted = door.admits(request.headers());
         Self::answer(admitted, request, next).await
     }
@@ -44,34 +44,8 @@ impl GroupDoor {
         next.run(request).await
     }
 
-    fn remove_inside_headers(headers: &mut HeaderMap, trusted: bool) {
-        let removed = Self::removed_names(headers, trusted);
-        Self::remove_all(headers, &removed);
-    }
-
-    fn removed_names(headers: &HeaderMap, trusted: bool) -> Vec<HeaderName> {
-        headers
-            .keys()
-            .filter(|name| Self::removed(name.as_str(), trusted))
-            .cloned()
-            .collect()
-    }
-
-    fn remove_all(headers: &mut HeaderMap, names: &[HeaderName]) {
-        for name in names {
-            headers.remove(name);
-        }
-    }
-
-    fn removed(name: &str, trusted: bool) -> bool {
-        let internal = name.starts_with(Self::INTERNAL_PREFIX);
-        let proxy = Self::proxy_header(name);
-        [internal, proxy && !trusted].contains(&true)
-    }
-
-    fn proxy_header(name: &str) -> bool {
-        let forwarded = name.starts_with(Self::FORWARDED_PREFIX);
-        [forwarded, Self::PROXY_HEADERS.contains(&name)].contains(&true)
+    fn is_internal(name: &str) -> bool {
+        name.starts_with(Self::INTERNAL_PREFIX)
     }
 
     fn admits(&self, headers: &HeaderMap) -> bool {
@@ -128,28 +102,13 @@ mod tests {
     use super::GroupDoor;
 
     #[test]
-    fn forwarding_headers_from_an_untrusted_peer_are_removed() {
-        assert!(GroupDoor::removed("x-forwarded-for", false));
-    }
-
-    #[test]
-    fn forwarding_headers_from_a_trusted_proxy_are_kept() {
-        assert!(!GroupDoor::removed("x-forwarded-for", true));
-    }
-
-    #[test]
-    fn a_forwarded_header_from_an_untrusted_peer_is_removed() {
-        assert!(GroupDoor::removed("forwarded", false));
-    }
-
-    #[test]
-    fn internal_headers_are_removed_even_from_a_trusted_proxy() {
-        assert!(GroupDoor::removed("x-yckr-backend-secret", true));
+    fn internal_headers_are_removed() {
+        assert!(GroupDoor::is_internal("x-yckr-backend-secret"));
     }
 
     #[test]
     fn ordinary_headers_are_kept() {
-        assert!(!GroupDoor::removed("authorization", false));
+        assert!(!GroupDoor::is_internal("authorization"));
     }
 
     #[test]

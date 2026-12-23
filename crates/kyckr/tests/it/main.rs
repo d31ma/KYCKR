@@ -11,6 +11,7 @@ mod behavior_lua;
 mod behavior_rust;
 mod body_files;
 mod check_rejections;
+mod client_address;
 mod client_application_config;
 mod controller_errors;
 mod controller_errors_native;
