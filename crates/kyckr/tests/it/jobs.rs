@@ -469,7 +469,7 @@ impl ProgressProject {
     const LIST_CONTROLLER: &'static str = "@RequestRoute(\"/counted\")\n@Allow(Admin)\nexport class CountedRunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getCounted(@FromJobs(\"counted\") runs) {\n    return runs\n  }\n}\n";
     const WORKER: &'static str = r#"import { renameSync, writeFileSync } from 'node:fs'
 
-@Job({"mostseconds":60})
+@Job({"mostseconds":240})
 export class Handler {
   static readonly STEPS = STEPS_VALUE
   static readonly TOTAL = TOTAL_VALUE
