@@ -67,6 +67,7 @@ impl RuntimeProject {
             "// @RequestRoute(\"/hosts\")\n// @Allow(Admin)\ntype HostsController struct{}\n\n// @PostRoute\n// @ChangesOutgoingHosts(\"buckets\")\nfunc (controller *HostsController) PostHosts(\n\t// @FromBody\n\thosts []Endpoint,\n) ([]Endpoint, error) {\n\treturn hosts, controller.failure(hosts)\n}\n\nfunc (controller *HostsController) failure(hosts []Endpoint) error {\n\tif hosts[0].Host == \"10.255.255.2\" {\n\t\treturn &HostsLocked{}\n\t}\n\treturn nil\n}\n",
         ),
     ];
+    const LINK_LOCAL: &'static str = "169.254.10.20";
     const LOCKED_TARGET: &'static str = "10.255.255.2";
 
     fn create_go(service: u16) -> tempfile::TempDir {
@@ -83,6 +84,10 @@ impl RuntimeProject {
     }
 
     fn create_with(service: u16, local: bool) -> tempfile::TempDir {
+        Self::create_listing(service, local, &[])
+    }
+
+    fn create_listing(service: u16, local: bool, hosts: &[&str]) -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
         for (relative, source) in Self::FILES {
             Self::write(&root.path().join(relative), source);
@@ -98,7 +103,7 @@ impl RuntimeProject {
         let application = serde_json::json!({
             "datasource": { "driver": "sqlite", "url": "sqlite::memory:" },
             "cohesion": { "check": false },
-            "outgoing": { "runtime": { Self::GROUP: group } }
+            "outgoing": { "hosts": hosts, "runtime": { Self::GROUP: group } }
         });
         Self::write(
             &root.path().join("server/application.json"),
@@ -161,12 +166,20 @@ impl RuntimeProject {
     }
 
     async fn probe(port: u16) -> String {
-        Self::probe_target(port, Self::TARGET, Self::TARGET_PORT).await
+        Self::probe_address(
+            port,
+            &format!("https://{}:{}/", Self::TARGET, Self::TARGET_PORT),
+        )
+        .await
     }
 
     async fn probe_target(port: u16, target: &str, service: u16) -> String {
+        Self::probe_address(port, &format!("http://{target}:{service}/")).await
+    }
+
+    async fn probe_address(port: u16, address: &str) -> String {
         let raw = format!(
-            "GET /probe?target=http://{target}:{service}/ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+            "GET /probe?target={address} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
         );
         let answer = Self::send(port, raw).await;
         Self::body(&answer)
@@ -194,7 +207,7 @@ impl RuntimeProject {
         serde_json::json!([{ "host": host, "port": service, "local": true }]).to_string()
     }
 
-    async fn redirecting_service() -> u16 {
+    async fn redirecting_service(host: &'static str) -> u16 {
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
             .await
             .expect("service");
@@ -205,7 +218,7 @@ impl RuntimeProject {
                 let mut request = vec![0_u8; 4096];
                 let _read = stream.read(&mut request).await.expect("read");
                 let answer = format!(
-                    "HTTP/1.1 302 Found\r\nLocation: http://[::1]:{port}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    "HTTP/1.1 302 Found\r\nLocation: http://{host}:{port}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 );
                 stream.write_all(answer.as_bytes()).await.expect("write");
             }
@@ -393,8 +406,25 @@ async fn a_redirect_from_a_marked_entry_to_another_loopback_address_is_refused()
     if !LoopbackProbe::available(RuntimeProject::NODE) {
         return;
     }
-    let service = RuntimeProject::redirecting_service().await;
+    let service = RuntimeProject::redirecting_service("[::1]").await;
     let root = RuntimeProject::create_with(service, true);
+    let (port, stop) = RuntimeProject::run(root.path()).await;
+    let marked = RuntimeProject::marked("127.0.0.1", service);
+    let changed = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &marked).await;
+    assert!(changed.starts_with("HTTP/1.1 200"), "{changed}");
+    RuntimeProject::assert_refused_by_guard(
+        &RuntimeProject::probe_target(port, "127.0.0.1", service).await,
+    );
+    let _stopped = stop.send(());
+}
+
+#[tokio::test]
+async fn a_redirect_from_a_marked_entry_to_a_listed_link_local_address_is_refused() {
+    if !LoopbackProbe::available(RuntimeProject::NODE) {
+        return;
+    }
+    let service = RuntimeProject::redirecting_service(RuntimeProject::LINK_LOCAL).await;
+    let root = RuntimeProject::create_listing(service, true, &[RuntimeProject::LINK_LOCAL]);
     let (port, stop) = RuntimeProject::run(root.path()).await;
     let marked = RuntimeProject::marked("127.0.0.1", service);
     let changed = RuntimeProject::change(port, RuntimeProject::ADMIN_KEY, &marked).await;

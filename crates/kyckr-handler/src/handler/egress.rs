@@ -34,6 +34,9 @@ mod seatbelt_profile;
 mod socket_filter;
 
 #[cfg(test)]
+#[allow(clippy::expect_used)]
+mod clear_text_tests;
+#[cfg(test)]
 mod egress_launch_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
