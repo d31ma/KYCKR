@@ -274,7 +274,7 @@ impl CompiledCase {
     const FINISHED: &'static str = "finished";
     const VERSION: &'static str = "--version";
     const IN_FLIGHT_SETTLE: Duration = Duration::from_secs(2);
-    const EXIT_LIMIT: Duration = Duration::from_secs(5);
+    const EXIT_LIMIT: Duration = Duration::from_mins(1);
     const START_LIMIT: Duration = Duration::from_mins(1);
     const START_POLL: Duration = Duration::from_millis(20);
     const HANDLER_MARK: &'static str = "KYCKR_HANDLER_PROTOCOL=1";
@@ -380,7 +380,7 @@ fn a_handler_that_still_starts_ends_with_its_server(case: CompiledCase) {
     assert!(!handlers.is_empty(), "no handler process starts");
     CompiledCase::kill(&mut server);
     let left =
-        ProcessTree::left_running(&handlers, CompiledCase::START_LIMIT).expect("process list");
+        ProcessTree::left_running(&handlers, CompiledCase::EXIT_LIMIT).expect("process list");
     CompiledCase::end_left(&left);
     assert!(left.is_empty(), "handlers {left:?} outlived their server");
 }

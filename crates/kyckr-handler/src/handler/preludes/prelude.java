@@ -7,6 +7,7 @@ final class YonLauncher {
 final class KyckrParentWatch {
     private static final long POLL_MILLISECONDS = 1000;
     private static final long NO_PARENT = -1;
+    private static final String SERVER_PROCESS = "KYCKR_SERVER_PROCESS";
 
     static void start() {
         long parent = parentId();
@@ -19,8 +20,13 @@ final class KyckrParentWatch {
         return ProcessHandle.current().parent().map(ProcessHandle::pid).orElse(NO_PARENT);
     }
 
+    private static boolean serverRuns() {
+        String server = System.getenv(SERVER_PROCESS);
+        return server == null || ProcessHandle.of(Long.parseLong(server)).isPresent();
+    }
+
     private static void waitForNewParent(long parent) {
-        while (parentId() == parent) {
+        while (parentId() == parent && serverRuns()) {
             pause();
         }
         Runtime.getRuntime().halt(0);

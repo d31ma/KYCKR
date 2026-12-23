@@ -653,6 +653,12 @@ own, independent major versions.
   `@StartsJob` route started a job with the error answer as its input. Now no
   job starts and the caller gets `500`. Upgrade note: answer with a status
   from 400 to 599 there.
+- **A Java or Groovy handler that still starts ends with its server.** Java
+  compiles the handler at each start, and the handler watched its server
+  only after that. When `kyckr serve` was killed during the start, the handler
+  took the wrong process for its server and could run for ever. The handler now
+  gets the process number of its server and ends when that process is gone.
+  Kotlin has the same check.
 - A handler that is in a call now ends within about a second when its
   `kyckr serve` is killed, in warm and in process mode, in every language
   (JavaScript, TypeScript, Python, Ruby, Lua, PHP, Go, Java, Groovy, Kotlin,

@@ -35,6 +35,7 @@ mod resource_pipe;
 mod running_process;
 mod running_stream;
 mod runtime_identity;
+mod server_process;
 mod socket;
 mod started_process;
 mod stop_exit;
@@ -117,6 +118,7 @@ use running_process::RunningProcess;
 use running_stream::RunningStream;
 use runtime_identity::RuntimeIdentity;
 use serde_json::Value;
+use server_process::ServerProcess;
 use started_process::StartedProcess;
 use std::ffi::OsStr;
 use std::path::Path;
@@ -1219,6 +1221,7 @@ impl HandlerSupervisor {
         let mut planned = self.command(source, adapter);
         self.options.environment.apply(&mut planned.command);
         self.apply_application(&mut planned.command);
+        ServerProcess::mark(&mut planned);
         planned
     }
 

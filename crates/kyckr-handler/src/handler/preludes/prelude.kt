@@ -1088,6 +1088,7 @@ private object YonDispatch {
 object KyckrParentWatch {
     private const val POLL_MILLISECONDS = 1000L
     private const val NO_PARENT = -1L
+    private const val SERVER_PROCESS = "KYCKR_SERVER_PROCESS"
 
     fun start() {
         val parent = parentId()
@@ -1098,8 +1099,13 @@ object KyckrParentWatch {
 
     private fun parentId(): Long = ProcessHandle.current().parent().map { it.pid() }.orElse(NO_PARENT)
 
+    private fun serverRuns(): Boolean {
+        val server = System.getenv(SERVER_PROCESS)
+        return server == null || ProcessHandle.of(server.toLong()).isPresent
+    }
+
     private fun waitForNewParent(parent: Long) {
-        while (parentId() == parent) {
+        while (parentId() == parent && serverRuns()) {
             Thread.sleep(POLL_MILLISECONDS)
         }
         Runtime.getRuntime().halt(0)
