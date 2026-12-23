@@ -429,14 +429,19 @@ mod tests {
     async fn a_call_that_is_dropped_still_shows_its_open_wait_and_startup() {
         let call = call(5_000, 10_000);
         let measured = Arc::clone(&call);
-        let dropped = tokio::time::timeout(
-            Duration::from_millis(150),
-            measured.run(StoreCall::startup(pause(2_000))),
-        )
-        .await;
+        let (begun, first_moment) = tokio::sync::oneshot::channel();
+        let work = async {
+            begun.send(Instant::now()).unwrap_or_default();
+            pause(2_000).await;
+        };
+        let limit = Duration::from_millis(150);
+        let dropped = tokio::time::timeout(limit, measured.run(StoreCall::startup(work))).await;
         assert!(dropped.is_err());
-        assert!(call.waited() >= Duration::from_millis(150));
-        assert!(call.started_up() >= Duration::from_millis(150));
+        let least = first_moment
+            .await
+            .map_or(Duration::MAX, |begun| begun.elapsed());
+        assert!(call.waited() >= least);
+        assert!(call.started_up() >= least);
     }
 
     #[tokio::test]
