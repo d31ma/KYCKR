@@ -5,7 +5,7 @@ use crate::one_test_per_case::one_test_per_case;
 use crate::process_tree::ProcessTree;
 use crate::store_timing::{RunningServer, TimedProject};
 use std::io::Read as _;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct CompiledController {
@@ -263,6 +263,11 @@ impl CompiledCase {
         Self::process(CompiledController::DART),
         Self::process(CompiledController::CPP),
     ];
+    const ALL_STARTING: [Self; 3] = [
+        Self::process(CompiledController::JAVA),
+        Self::process(CompiledController::GROOVY),
+        Self::process(CompiledController::KOTLIN),
+    ];
     const APPLICATION: &'static str = "server/application.json";
     const FOREVER_ROUTE: &'static str = "/work/forever";
     const SLOW_ROUTE: &'static str = "/work/slow";
@@ -270,6 +275,9 @@ impl CompiledCase {
     const VERSION: &'static str = "--version";
     const IN_FLIGHT_SETTLE: Duration = Duration::from_secs(2);
     const EXIT_LIMIT: Duration = Duration::from_secs(5);
+    const START_LIMIT: Duration = Duration::from_mins(1);
+    const START_POLL: Duration = Duration::from_millis(20);
+    const HANDLER_MARK: &'static str = "KYCKR_HANDLER_PROTOCOL=1";
 
     const fn warm(controller: CompiledController) -> Self {
         Self {
@@ -307,6 +315,27 @@ impl CompiledCase {
         pids
     }
 
+    fn starting_handlers(server: &RunningServer) -> Vec<u32> {
+        let started = Instant::now();
+        let mut found = Self::marked_handlers(server);
+        while found.is_empty() && started.elapsed() < Self::START_LIMIT {
+            std::thread::sleep(Self::START_POLL);
+            found = Self::marked_handlers(server);
+        }
+        found
+    }
+
+    fn marked_handlers(server: &RunningServer) -> Vec<u32> {
+        let mut pids = Self::handlers_of(server);
+        pids.retain(|pid| Self::is_handler(*pid));
+        pids
+    }
+
+    fn is_handler(pid: u32) -> bool {
+        ProcessTree::arguments_and_environment(pid)
+            .is_ok_and(|text| text.contains(Self::HANDLER_MARK))
+    }
+
     fn kill(server: &mut RunningServer) {
         server.child.kill().expect("kill kyckr serve");
         server.child.wait().expect("reap kyckr serve");
@@ -337,6 +366,21 @@ fn a_call_in_flight_ends_with_its_server(case: CompiledCase) {
     CompiledCase::kill(&mut server);
     let left =
         ProcessTree::left_running(&handlers, CompiledCase::EXIT_LIMIT).expect("process list");
+    CompiledCase::end_left(&left);
+    assert!(left.is_empty(), "handlers {left:?} outlived their server");
+}
+
+fn a_handler_that_still_starts_ends_with_its_server(case: CompiledCase) {
+    if !case.available() {
+        return;
+    }
+    let (_project, mut server) = case.served();
+    let _call = server.ask(CompiledCase::FOREVER_ROUTE);
+    let handlers = CompiledCase::starting_handlers(&server);
+    assert!(!handlers.is_empty(), "no handler process starts");
+    CompiledCase::kill(&mut server);
+    let left =
+        ProcessTree::left_running(&handlers, CompiledCase::START_LIMIT).expect("process list");
     CompiledCase::end_left(&left);
     assert!(left.is_empty(), "handlers {left:?} outlived their server");
 }
@@ -375,6 +419,17 @@ one_test_per_case!(
         rust_process => CompiledCase::process(CompiledController::RUST),
         dart_warm => CompiledCase::warm(CompiledController::DART),
         dart_process => CompiledCase::process(CompiledController::DART),
+    ]
+);
+
+one_test_per_case!(
+    handler_orphans_compiled_starting_handler,
+    a_handler_that_still_starts_ends_with_its_server,
+    all CompiledCase::ALL_STARTING,
+    [
+        java => CompiledCase::process(CompiledController::JAVA),
+        groovy => CompiledCase::process(CompiledController::GROOVY),
+        kotlin => CompiledCase::process(CompiledController::KOTLIN),
     ]
 );
 
