@@ -909,9 +909,9 @@ write the answer once, not in every route (ADR 0051).
   `&OrderNotFound`. C++ does not take a list yet.
 - `@ResponseStatus` on the method sets a status from 400 to 599. The default
   is 500.
-- The method returns a model or a response. Tachyon checks the answer like a
-  controller answer. `/api.json` and `OPTIONS` list each error type, its
-  status and its answer shape.
+- The method returns a model or a response. `/api.json` and `OPTIONS` list
+  each error type, its status and its answer shape. Tachyon checks the answer
+  as [Which error answers are checked](#which-error-answers-are-checked) says.
 
 `server/errors/OrderNotFound.js`:
 
@@ -990,6 +990,34 @@ Safety:
 - Error handlers cover controller methods and the services they call. They
   do not cover middleware, workers, provider construction or Tac code.
 
+### Which error answers are checked
+
+When an error handler declares a status, Tachyon checks every route answer
+with that status, also one that the route method builds itself. A JSON answer
+must match one of the error handlers' return types for that status. If it does
+not, the client gets a 500 and the server logs `route.answer_mismatch`.
+
+Tachyon reads the `Content-Type` of the answer to decide. The rule is the same
+in every language:
+
+| Error answer | Checked |
+| --- | --- |
+| `application/json`, `text/json`, or a type that ends with `+json`, such as `application/problem+json` | yes |
+| no `Content-Type` | yes, because Tachyon sends it as `application/json` |
+| any other type, such as `application/xml`, `text/plain` or `text/html` | no |
+| an empty body, with any type or none | no |
+| a body that is sent in pieces, such as a Go `*http.Response` with `ContentLength: -1` | no |
+
+An answer that is not checked is sent as it is, with its status and headers.
+A success answer follows the same `Content-Type` rule. Upper and lower case do
+not matter, and parameters such as `charset` are ignored.
+
+Some native types add their own type: `new Response(text)` in JavaScript and
+TypeScript sets `text/plain`, so that answer is not checked.
+
+The check finds mistakes in your answers. It is not a filter for private data:
+do not put private details in an error answer of any type.
+
 ### Answers that Tachyon makes itself
 
 Tachyon answers some requests before or around your code. Name one of
@@ -1029,6 +1057,9 @@ func (handler *OrdersErrorHandler) SignInNeeded(failure *NotSignedIn) Problem {
   method, path, query and the other headers.
 - If the method fails, or its answer does not fit its declared type, the
   plain answer is sent and the server logs `error_handler.failed`.
+- The method may return a native response in another type, such as XML.
+  Tachyon keeps its body and `Content-Type`. The body must be whole: when it is
+  sent in pieces, the plain answer is sent.
 - Socket and topic refusals, 502, 503 and 504 keep their plain answers.
 
 Refused forms, with a hint to the right one: `ControllerAdvice`,
