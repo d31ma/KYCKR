@@ -145,10 +145,19 @@ impl EgressTunnel {
         rest: &[u8],
     ) -> std::io::Result<()> {
         if pass.target().tunnel {
-            let opening = Self::opening(client, upstream, pass, rest).await;
-            return Self::exchange_tunnel(client, upstream, opening).await;
+            return Self::exchange_tunnel(client, upstream, pass, rest).await;
         }
         EgressPump::exchange_once(client, upstream, rest.to_vec(), pass.target().framing).await
+    }
+
+    async fn exchange_tunnel(
+        client: &mut TcpStream,
+        upstream: &mut TcpStream,
+        pass: &EgressPass<'_>,
+        rest: &[u8],
+    ) -> std::io::Result<()> {
+        let opening = Self::opening(client, upstream, pass, rest).await;
+        Self::carry_or_refuse(client, upstream, opening).await
     }
 
     async fn opening(
@@ -166,18 +175,24 @@ impl EgressTunnel {
             .ok_or_else(|| Self::clear_text_refusal(pass))
     }
 
-    async fn exchange_tunnel(
+    async fn carry_or_refuse(
         client: &mut TcpStream,
         upstream: &mut TcpStream,
         opening: Result<Vec<u8>, String>,
     ) -> std::io::Result<()> {
         match opening {
-            Ok(opening) => {
-                upstream.write_all(&opening).await?;
-                EgressPump::exchange(client, upstream).await
-            }
+            Ok(opening) => Self::carry(client, upstream, &opening).await,
             Err(answer) => client.write_all(answer.as_bytes()).await,
         }
+    }
+
+    async fn carry(
+        client: &mut TcpStream,
+        upstream: &mut TcpStream,
+        opening: &[u8],
+    ) -> std::io::Result<()> {
+        upstream.write_all(opening).await?;
+        EgressPump::exchange(client, upstream).await
     }
 
     fn client_greeting(target: &EgressTarget) -> &'static [u8] {

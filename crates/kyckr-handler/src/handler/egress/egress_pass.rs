@@ -37,16 +37,20 @@ impl<'a> EgressPass<'a> {
     }
 
     pub(super) fn fitting_the_form(&self, mut addresses: Vec<SocketAddr>) -> Vec<SocketAddr> {
-        addresses.retain(|address| self.target.tunnel || self.admits_clear_text(address.ip()));
+        addresses.retain(|address| self.fits_the_form(address.ip()));
         addresses
     }
 
     pub(super) fn admits_clear_text(&self, address: IpAddr) -> bool {
-        self.may_be_local() && !EgressAddress::is_public(address)
+        [self.may_be_local(), EgressAddress::is_public(address)] == [true, false]
     }
 
     pub(super) async fn removed(&self) {
         self.trial_ended_or_host_removed().await;
+    }
+
+    fn fits_the_form(&self, address: IpAddr) -> bool {
+        [self.target.tunnel, self.admits_clear_text(address)].contains(&true)
     }
 
     fn may_be_local(&self) -> bool {
