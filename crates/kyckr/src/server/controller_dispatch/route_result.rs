@@ -14,6 +14,7 @@ impl RouteResult {
     const CONTENT_TYPE: &'static str = "content-type";
     const JSON_ENDINGS: [&'static str; 2] = ["/json", "+json"];
     const PARAMETER_MARK: char = ';';
+    const METHOD_ANSWER: u16 = 200;
 
     pub(in crate::server) fn problem(
         route: &Route,
@@ -56,6 +57,25 @@ impl RouteResult {
     }
 
     fn success_problem(
+        route: &Route,
+        models: &ModelTable,
+        response: &HandlerResponse,
+    ) -> Option<String> {
+        Self::start_problem(route, response)
+            .or_else(|| Self::shape_problem(route, models, response))
+    }
+
+    fn start_problem(route: &Route, response: &HandlerResponse) -> Option<String> {
+        let by_route_method = response.status == Self::METHOD_ANSWER;
+        ([route.starts_job.is_some(), by_route_method] == [true, false]).then(|| {
+            format!(
+                "an error method answered with the success status {}, so no job starts; answer with a status from 400 to 599",
+                response.status
+            )
+        })
+    }
+
+    fn shape_problem(
         route: &Route,
         models: &ModelTable,
         response: &HandlerResponse,

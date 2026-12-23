@@ -26,6 +26,7 @@ impl StartedJobs {
     const BY_WORKER: &'static str = "worker:beat";
     const BY_SERVER: &'static str = "server:start";
     const NOT_AGAIN: &'static str = "is not started again";
+    const WORKER_FAILED: &'static str = "\"diagnostic_codes\":[\"KY2104\"]";
     const SHARED: [(&'static str, &'static str); 5] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),
         (
@@ -45,8 +46,9 @@ impl StartedJobs {
             "type Copy struct {\n\tTitle string `json:\"title\"`\n}\n",
         ),
     ];
-    const GO_WORKER: &'static str = "import \"os\"\n\n// @Schedule({\"fixedDelaySeconds\":1,\"initialDelaySeconds\":0})\ntype Handler struct{}\n\n// @StartsJob(\"copy\")\nfunc (handler Handler) POST() (*Copy, error) {\n\tif failure := handler.count(); failure != nil {\n\t\treturn nil, failure\n\t}\n\treturn __ANSWER__, nil\n}\n\nfunc (Handler) count() error {\n\tfile, failure := os.OpenFile(\"__RUNS__\", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)\n\tif failure != nil {\n\t\treturn failure\n\t}\n\tdefer file.Close()\n\t_, failure = file.WriteString(\"run\\n\")\n\treturn failure\n}\n";
+    const GO_WORKER: &'static str = "import \"os\"\n\n// @Schedule({\"fixedDelaySeconds\":1,\"initialDelaySeconds\":0})\ntype Handler struct{}\n\n// @StartsJob(\"copy\")\nfunc (handler Handler) POST() (*Copy, error) {\n\tif failure := handler.count(); failure != nil {\n\t\treturn nil, failure\n\t}\n\treturn __ANSWER__\n}\n\nfunc (Handler) count() error {\n\tfile, failure := os.OpenFile(\"__RUNS__\", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)\n\tif failure != nil {\n\t\treturn failure\n\t}\n\tdefer file.Close()\n\t_, failure = file.WriteString(\"run\\n\")\n\treturn failure\n}\n";
     const TS_WORKER: &'static str = "import { appendFileSync } from 'node:fs'\n\n@Schedule({\"fixedDelaySeconds\":1,\"initialDelaySeconds\":0})\nexport class Handler {\n  @StartsJob(\"copy\")\n  static POST(): Copy | null {\n    appendFileSync('__RUNS__', 'run\\n')\n    return __ANSWER__\n  }\n}\n";
+    const GO_REFUSES: &'static str = "&Copy{Title: \"night copy\"}, os.ErrClosed";
     const GO_JOB: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":60,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(copied Copy) (Copy, error) {\n\ttime.Sleep(__SECONDS__ * time.Second)\n\treturn copied, nil\n}\n";
     const TS_JOB: &'static str = "@Job({\"mostseconds\":60,\"mostatonce\":1,\"mostwaiting\":1})\nexport class Handler {\n  static async POST(copied: Copy) {\n    await new Promise((done) => setTimeout(done, __SECONDS__000))\n    return copied\n  }\n}\n";
     const GO_FAILS: &'static str = "import \"errors\"\n\n// @Job({\"mostseconds\":60,\"startwithserver\":true,\"restartafterseconds\":1})\ntype Handler struct{}\n\nfunc (Handler) POST() error {\n\treturn errors.New(\"the source is away\")\n}\n";
@@ -100,14 +102,14 @@ impl StartedJobs {
 
     fn copy(language: &str) -> &'static str {
         match language {
-            "go" => "&Copy{Title: \"night copy\"}",
+            "go" => "&Copy{Title: \"night copy\"}, nil",
             _ => "{ title: 'night copy' }",
         }
     }
 
     fn nothing(language: &str) -> &'static str {
         match language {
-            "go" => "nil",
+            "go" => "nil, nil",
             _ => "null",
         }
     }
@@ -258,6 +260,20 @@ one_test_per_case!(
         in_typescript => "ts",
     ]
 );
+
+#[test]
+fn a_go_worker_that_returns_a_model_and_an_error_starts_no_job() -> TestResult {
+    if !StartedJobs::usable("go") {
+        return Ok(());
+    }
+    let jobs = StartedJobs::with_worker("go", StartedJobs::GO_REFUSES)?;
+    let (backend, _port) = jobs.project.ready(&[])?;
+    jobs.wait_for_worker_runs(3)?;
+    let lines = StartedJobs::stopped(backend)?;
+    assert_eq!(jobs.records()?, Vec::<Value>::new(), "{lines}");
+    assert!(lines.contains(StartedJobs::WORKER_FAILED), "{lines}");
+    Ok(())
+}
 
 fn a_failed_job_restarts(language: &str) {
     let ran = restarted_to_the_limit(language);

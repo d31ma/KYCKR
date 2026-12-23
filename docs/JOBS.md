@@ -58,6 +58,33 @@ or ended. `title`, `error` and `progress` are there only when the job has
 them. A job's input is never in a list, an answer or a log line; the one
 exception is the title field that the application names.
 
+## Refuse to start a job
+
+A `@StartsJob` route may refuse. Then no job starts, the caller gets no job
+id, the list does not change and no place is taken. Go returns
+`(Model, error)`; the other languages throw an error (Rust cannot refuse
+yet):
+
+```go
+// @PostRoute
+// @StartsJob("mirror")
+func (controller *MirrorsController) PostMirror(
+	// @FromBody
+	input Mirror,
+) (Mirror, error) {
+	if input.Name == "" {
+		return input, &NameMissing{}
+	}
+	return input, nil
+}
+```
+
+- The `@HandlesError` method for that error answers, as on any route. Without
+  one, the caller gets 500 and the error text stays in the log.
+- The `@HandlesError` method must answer with a status from 400 to 599. When
+  it builds its own answer with a success status, such as 201, no job starts,
+  the caller gets 500, and the log has a `route.answer_mismatch` line.
+
 ## Start a job from a worker
 
 A `@Schedule` worker ends after at most `handlers.deadlineseconds`. For
