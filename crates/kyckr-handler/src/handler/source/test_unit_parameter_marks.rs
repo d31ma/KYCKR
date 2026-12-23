@@ -45,7 +45,8 @@ impl TestUnitParameterMarks {
             .into_iter()
             .filter(|name| Self::needs_declaration(lowered, name))
             .map(|name| format!("\n{}\n", form.replace(Self::NAME, name)))
-            .collect()
+            .collect::<Vec<String>>()
+            .concat()
     }
 
     fn needs_declaration(lowered: &str, name: &str) -> bool {
