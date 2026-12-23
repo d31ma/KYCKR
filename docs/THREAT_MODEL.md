@@ -439,6 +439,11 @@ separate cybersecurity review for this reconciliation.
   `403`. So a wildcard such as `*.example.com` cannot be turned against an
   internal service by a name that points to one. Only an IP address listed in
   `outgoing.hosts`, or a localhost name, reaches those addresses (ADR 0094).
+  Every address in `169.254.0.0/16` is refused for every kind of entry, also
+  when it is listed or marked. Clear text goes only to a local address of a
+  host that the configuration marks as local; every other `http://` request
+  gets `403`, and every other tunnel must start with a TLS ClientHello
+  (ADR 0170).
   One exception is declared per name: an entry in `yon.outgoing.private`
   names one exact listed host (never a wildcard) and the private networks it
   may reach, each inside `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,

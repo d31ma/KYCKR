@@ -276,3 +276,9 @@ and the `outgoing_private` tests in `application::tests`.
 A declared and operator-allowed `outgoing.runtime` group adds hosts at run
 time, changed only by a `@ChangesOutgoingHosts` route with a role. See
 [ADR 0149](0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).
+
+## Amendment (2026-12-23): https only, and no 169.254 address
+
+An IP address in `169.254.0.0/16` is refused also when `outgoing.hosts` lists
+it, and clear text goes only to a host that is marked local. See
+[ADR 0170](0170-outgoing-calls-use-https-unless-the-host-is-marked-local.md).

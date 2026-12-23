@@ -72,6 +72,10 @@ What develop allowed before this change (checked with tests):
 
 ## Not decided here
 
+> Amended on 2026-12-23 by [ADR 0170](0170-outgoing-calls-use-https-unless-the-host-is-marked-local.md):
+> only a marked entry may use plain http, and all of `169.254.0.0/16` is
+> refused. The two points below describe the state before it.
+
 - **The scheme.** An entry does not name a scheme, and this decision
   keeps today's behaviour. The guard takes two forms for a run-time
   entry, with the same check: an absolute-form `http://` request, which

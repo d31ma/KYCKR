@@ -12,6 +12,7 @@ pub(super) struct EgressRefusalReport {
 impl EgressRefusalReport {
     pub(super) const NOT_LISTED: &'static str = "not_listed";
     pub(super) const PRIVATE_ADDRESS: &'static str = "private_address";
+    pub(super) const CLEAR_TEXT: &'static str = "clear_text";
     pub(super) const MOST_HOSTS: usize = 256;
     const EVENT: &'static str = "handler.egress_refused";
     const OTHER_HOSTS: &'static str = "(other hosts)";

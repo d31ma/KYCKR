@@ -32,6 +32,7 @@ mod runtime_hosts;
 mod seatbelt_profile;
 #[cfg(target_os = "linux")]
 mod socket_filter;
+mod tunnel_opening;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -88,3 +89,4 @@ pub use runtime_hosts::RuntimeHosts;
 use seatbelt_profile::SeatbeltProfile;
 #[cfg(target_os = "linux")]
 use socket_filter::SocketFilter;
+use tunnel_opening::TunnelOpening;

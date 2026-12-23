@@ -12,6 +12,16 @@ own, independent major versions.
 
 ### Security
 
+- **Outgoing calls use https unless the host is marked local** (ADR 0170). The
+  outgoing guard answers `403` to a plain `http://` call, and closes a tunnel
+  that does not start with TLS, unless it connects to a local address of a
+  localhost name, a listed IP address, a name in `outgoing.private` or a
+  run-time entry with `"local": true`. Upgrade note: change `http://` to
+  `https://` for public hosts; for a run-time entry in `networks` that uses
+  plain http, set `"local": true` on the group and the entry.
+- **Every address in `169.254.0.0/16` is refused for outgoing calls**, also
+  when it is listed, marked, the answer of a name lookup or the target of a
+  redirect (ADR 0170).
 - **A second listener writes the client address.** A handler on a listener in
   `listeners` got no client address, and a peer in `server.proxies` could send
   any `X-Real-IP`. The listener now writes `X-Forwarded-For`, `X-Real-IP`,
