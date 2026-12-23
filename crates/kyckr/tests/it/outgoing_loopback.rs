@@ -351,6 +351,29 @@ class ProbeController {
         let server = BackendServer::bind(project.path(), kind)
             .await
             .expect("bind");
+        Self::answer_of(server, target).await
+    }
+
+    async fn answer_with_profile(
+        file: &str,
+        source: &str,
+        profile_settings: &str,
+        target: &str,
+    ) -> String {
+        let folder = Self::project(file, source, Self::DATA_SOURCE);
+        Self::write(
+            &folder.path().join("server/application.trial.json"),
+            profile_settings,
+        );
+        let project = BackendServer::discover(folder.path()).expect("project");
+        let server =
+            BackendServer::bind_with_profiles(&project, ServerKind::Development, &["trial"])
+                .await
+                .expect("bind");
+        Self::answer_of(server, target).await
+    }
+
+    async fn answer_of(server: kyckr::DevServer, target: &str) -> String {
         let port = server.address().port();
         let (stop, wait) = tokio::sync::oneshot::channel::<()>();
         tokio::spawn(server.run_until(async {
@@ -488,4 +511,20 @@ async fn a_dart_handler_goes_through_the_guard_and_reaches_localhost_names() {
 async fn a_php_stream_goes_through_the_guard_and_reaches_localhost_names() {
     LoopbackProbe::check_language("PHP", "php-cgi", "ProbeController.php", LoopbackProbe::PHP)
         .await;
+}
+
+#[tokio::test]
+async fn an_outgoing_host_from_a_profile_file_is_allowed() {
+    if !LoopbackProbe::available("node") {
+        return;
+    }
+    let (service, connections) = LoopbackProbe::private_service().await;
+    let answer = LoopbackProbe::answer_with_profile(
+        "ProbeController.js",
+        LoopbackProbe::JAVASCRIPT,
+        r#"{"outgoing":{"hosts":["api.localhost"]}}"#,
+        &format!("http://api.localhost:{service}/"),
+    )
+    .await;
+    LoopbackProbe::assert_reached("JavaScript", &answer, &connections);
 }

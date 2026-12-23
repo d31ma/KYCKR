@@ -56,8 +56,16 @@ impl BackendServer {
         project: &Project,
         kind: ServerKind,
     ) -> Result<DevServer, kyckr::Failure> {
+        Self::bind_with_profiles(project, kind, &[]).await
+    }
+
+    pub async fn bind_with_profiles(
+        project: &Project,
+        kind: ServerKind,
+        profiles: &[&str],
+    ) -> Result<DevServer, kyckr::Failure> {
         let overrides = ServerOverrides {
-            profiles: Vec::new(),
+            profiles: profiles.iter().map(|name| (*name).to_owned()).collect(),
             host: Some(ServerHost::from(IpAddr::V4(Ipv4Addr::LOCALHOST))),
             port: Some(Self::FREE_PORT),
         };

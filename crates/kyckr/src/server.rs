@@ -1,4 +1,5 @@
 mod access_verdict;
+mod application_hosts;
 use crate::KyckrCode;
 use yckr_serve::after_decision;
 mod backend_binding;
@@ -224,12 +225,10 @@ impl DevServer {
             &floors.runtime_hosts,
             project.root(),
         )?;
-        let private = application.private_hosts().clone();
+        let hosts = application_hosts::ApplicationHosts::declared(&application);
         let policy = crate::HandlerSupervisorOptions::from_application(application)?;
         floors.check(&policy)?;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
-        let hosts =
-            yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
         supervisor
             .guard_outgoing_requests(hosts, kind == ServerKind::Production, runtime)
             .await?;
