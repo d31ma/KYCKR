@@ -277,7 +277,7 @@ func (controller *ObjectsController) GetObject() *Item {
 "#;
     const GO_ITEM_MODEL: &'static str = "type Item struct {\n\tName string `json:\"name\"`\n}\n";
 
-    const WRITTEN_STATUSES: [(&'static str, &'static str); 2] = [
+    const WRITTEN_STATUSES: [(&'static str, &'static str); 3] = [
         (
             "ts",
             "@RequestRoute(\"/objects\")\n@Public\nclass ObjectsController {\n  @GetRoute\n  @ResponseStatus(202)\n  getObject(): void {\n  }\n\n  @GetRoute(\"/plain\")\n  @ResponseStatus(200)\n  getPlain(): void {\n  }\n}\n",
@@ -285,6 +285,10 @@ func (controller *ObjectsController) GetObject() *Item {
         (
             "java",
             "@RequestRoute(\"/objects\")\n@Public\nclass ObjectsController {\n    @GetRoute\n    @ResponseStatus(202)\n    void getObject() {\n    }\n\n    @GetRoute(\"/plain\")\n    @ResponseStatus(200)\n    void getPlain() {\n    }\n}\n",
+        ),
+        (
+            "go",
+            "// @RequestRoute(\"/objects\")\n// @Public\ntype ObjectsController struct {\n}\n\n// @GetRoute\n// @ResponseStatus(202)\nfunc (controller *ObjectsController) GetObject() error {\n\treturn nil\n}\n\n// @GetRoute(\"/plain\")\n// @ResponseStatus(200)\nfunc (controller *ObjectsController) GetPlain() error {\n\treturn nil\n}\n",
         ),
     ];
 
@@ -426,5 +430,6 @@ one_test_per_case!(
     [
         typescript => "ts",
         java => "java",
+        go => "go",
     ]
 );
