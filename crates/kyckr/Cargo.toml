@@ -19,8 +19,8 @@ storage-redis = ["kyckr-storage/storage-redis"]
 storage-sqlserver = ["kyckr-storage/storage-sqlserver"]
 
 [dependencies]
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "249d521c49b72aec090dcd9dd98e317cdf3075c5" }
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "249d521c49b72aec090dcd9dd98e317cdf3075c5" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "198b05e81807a3a8719a39c956e9bd217f9ee483" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "198b05e81807a3a8719a39c956e9bd217f9ee483" }
 yckr-serve.workspace = true
 kyckr-storage.workspace = true
 kyckr-handler.workspace = true
@@ -35,7 +35,7 @@ futures-util = { version = "0.3.31", default-features = false, features = ["io",
 idna_adapter = "~1.1.0"
 url = "2.5.8"
 serde_json.workspace = true
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "249d521c49b72aec090dcd9dd98e317cdf3075c5" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "198b05e81807a3a8719a39c956e9bd217f9ee483" }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
 tokio-util = { workspace = true, features = ["io", "rt"] }
@@ -45,7 +45,7 @@ tower-http = { version = "0.7.0", features = ["fs", "set-header"] }
 [dev-dependencies]
 kyckr-handler = { workspace = true, features = ["test-support"] }
 yckr-serve = { workspace = true, features = ["test-support"] }
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "249d521c49b72aec090dcd9dd98e317cdf3075c5", features = ["test-support"] }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "198b05e81807a3a8719a39c956e9bd217f9ee483", features = ["test-support"] }
 command-group = { version = "5.0.1", features = ["with-tokio"] }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
