@@ -1221,7 +1221,7 @@ impl HandlerSupervisor {
         let mut planned = self.command(source, adapter);
         self.options.environment.apply(&mut planned.command);
         self.apply_application(&mut planned.command);
-        ServerProcess::mark(&mut planned);
+        planned.command.envs(ServerProcess::of(planned.runtime));
         planned
     }
 
