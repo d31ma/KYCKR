@@ -682,7 +682,8 @@ headers and content, and `[[ResponseStatus(201)]]` sets another success
 status for a plain value (ADR 0099). A route method that declares no value answers 204 with no body and no
 Content-Type when it succeeds, in every language: `void`, `Unit`, `unit`,
 `None`, `()`, `nil`, `Task`, `Promise<void>`, a JSDoc or YARD
-`@returns {void}`, or in Go only `error` or no result. In Go, Rust and
+`@returns {void}`, or in Go only `error` or no result. A status that you
+write with `@ResponseStatus` replaces the 204; the body stays empty. In Go, Rust and
 Kotlin a controller method with no written result type declares no value
 too. A returned error takes the usual error path. A declared value that is
 null at run time, such as a nil pointer, `null` or `None` from an `Object`
