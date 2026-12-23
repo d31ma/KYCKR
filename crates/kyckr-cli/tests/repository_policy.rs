@@ -603,11 +603,12 @@ fn every_ky_code_in_the_guides_is_raised_by_this_engine() {
 }
 
 #[test]
-fn the_language_helper_files_hold_no_retired_product_word() {
+fn the_language_helper_files_hold_no_retired_product_word() -> Result<(), std::io::Error> {
     let root = RepositoryPolicy::repository_root();
-    assert!(!HelperFileNames::files(&root).is_empty());
+    assert!(!HelperFileNames::files(&root)?.is_empty());
     assert_eq!(
-        HelperFileNames::with_retired_word(&root),
+        HelperFileNames::with_retired_word(&root)?,
         Vec::<PathBuf>::new()
     );
+    Ok(())
 }

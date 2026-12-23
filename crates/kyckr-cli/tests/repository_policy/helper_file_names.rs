@@ -10,30 +10,32 @@ impl HelperFileNames {
     ];
     const RETIRED_PARTS: [&'static str; 2] = ["tach", "yon"];
 
-    pub fn files(root: &Path) -> Vec<PathBuf> {
-        Self::FOLDERS
-            .into_iter()
-            .flat_map(|folder| Self::entries(&root.join(folder)))
-            .collect()
+    pub fn files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
+        let mut files = Vec::new();
+        for folder in Self::FOLDERS {
+            files.extend(Self::entries(&root.join(folder))?);
+        }
+        Ok(files)
     }
 
-    pub fn with_retired_word(root: &Path) -> Vec<PathBuf> {
-        let mut files = Self::files(root);
+    pub fn with_retired_word(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
+        let mut files = Self::files(root)?;
         files.retain(|path| Self::holds_retired_word(path));
-        files
+        Ok(files)
     }
 
     fn holds_retired_word(path: &Path) -> bool {
-        fs::read_to_string(path)
-            .expect("helper file text")
+        let content = fs::read(path).unwrap_or_default();
+        String::from_utf8_lossy(&content)
             .to_lowercase()
             .contains(&Self::RETIRED_PARTS.concat())
     }
 
-    fn entries(folder: &Path) -> Vec<PathBuf> {
-        fs::read_dir(folder)
-            .expect("helper folder")
-            .map(|entry| entry.expect("helper file").path())
-            .collect()
+    fn entries(folder: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
+        let mut entries = Vec::new();
+        for entry in fs::read_dir(folder)? {
+            entries.push(entry?.path());
+        }
+        Ok(entries)
     }
 }
