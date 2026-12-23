@@ -458,8 +458,10 @@ source marker fails with `KY2015`. A C++ route method may be private, a static o
 `YonRequest` and `YonResponse` are removed and refused at build time. Declared types
 validate input before the method runs; model return types validate its answer.
 Model records reject undeclared fields, including nested records and list
-elements. Required fields must be present, optional fields may be absent, and
-the schema publishes `additionalProperties: false`. Explicitly untyped (`any`)
+elements. Required fields must be present and optional fields may be absent.
+A field is optional when its type says so: `Optional<T>` in a Java record,
+`T?` in Kotlin, C# and Dart, `T | None` in Python, `name?: T` in TypeScript.
+The schema publishes `additionalProperties: false`. Explicitly untyped (`any`)
 values remain open. The same rule applies to requests and responses. Fields
 of a parent model (`extends`, a Python base class, a Go embedded struct) are
 part of the record. When a parent is not in `server/models/`, or a field type
