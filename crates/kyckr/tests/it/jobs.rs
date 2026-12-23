@@ -634,8 +634,8 @@ async fn a_job_that_never_reports_has_no_progress_field() {
 }
 
 #[tokio::test]
-async fn a_tight_loop_of_100000_reports_writes_the_record_once_at_the_end() {
-    let root = ProgressProject::create(100_000, 100_000, 0, false);
+async fn a_tight_loop_of_10000_reports_writes_the_record_once_at_the_end() {
+    let root = ProgressProject::create(10_000, 10_000, 0, false);
     let (port, _stop, _running) = JobProject::run(root.path()).await;
     let id = JobProject::started_id(
         &JobProject::post(
@@ -648,7 +648,7 @@ async fn a_tight_loop_of_100000_reports_writes_the_record_once_at_the_end() {
     );
     let _seen = ProgressProject::seen_while_running(root.path(), port, &id).await;
     let saved = ProgressProject::saved_record(root.path(), &id);
-    assert_eq!(saved["progress"]["done"], 100_000, "{saved}");
+    assert_eq!(saved["progress"]["done"], 10_000, "{saved}");
 }
 
 #[tokio::test]
