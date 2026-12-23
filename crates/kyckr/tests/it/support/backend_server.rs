@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use kyckr::{BackendSecret, DevServer, PreparedProject, Project, ServerHost, ServerKind};
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -95,9 +95,11 @@ impl BackendServer {
     }
 
     pub async fn exchange_on(port: u16, request: &str) -> String {
-        let mut socket = TcpStream::connect(("127.0.0.1", port))
-            .await
-            .expect("connect");
+        Self::exchange_at((Ipv4Addr::LOCALHOST, port).into(), request).await
+    }
+
+    pub async fn exchange_at(address: SocketAddr, request: &str) -> String {
+        let mut socket = TcpStream::connect(address).await.expect("connect");
         socket.write_all(request.as_bytes()).await.expect("request");
         let mut response = Vec::new();
         tokio::time::timeout(Self::ANSWER_DEADLINE, socket.read_to_end(&mut response))

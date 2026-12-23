@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+pub mod address_project;
 pub mod authored_behaviors;
 pub mod backend_server;
 pub mod behavior_layout;
