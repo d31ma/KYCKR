@@ -1,3 +1,4 @@
+use super::client_address::ClientAddress;
 use super::group_door::GroupDoor;
 use super::listener_group::ListenerGroup;
 use super::listener_groups::ListenerGroups;
@@ -53,7 +54,7 @@ impl GroupListeners {
         state.routes = Arc::new(ListenerGroups::group_routes(group, routes));
         let door = Arc::new(GroupDoor {
             hosts: group.hosts.clone(),
-            proxies: proxies.clone(),
+            address: ClientAddress::new(proxies.clone()),
         });
         let group_router = state.into_group_router(door, Arc::new(group.origins.clone()));
         Ok((

@@ -12,6 +12,16 @@ own, independent major versions.
 
 ### Security
 
+- **A second listener writes the client address.** A handler on a listener in
+  `listeners` got no client address, and a peer in `server.proxies` could send
+  any `X-Real-IP`. The listener now writes `X-Forwarded-For`, `X-Real-IP`,
+  `Forwarded` and `X-Forwarded-Proto` from the TCP peer by the rules of the
+  main listener. Upgrade note: a proxy in front of a second listener must send
+  `X-Forwarded-For`; an `X-Real-IP` alone is no longer used (ADR 0096,
+  ADR 0160).
+- **`X_Real_IP` no longer replaces the client address in PHP.** PHP reads
+  `X_Real_IP` and `X-Real-IP` as the same `$_SERVER` name. KYCKR now removes
+  the underscore form of every forwarding header (ADR 0096).
 - **Unsafe methods from another site are refused.** A `POST`, `PUT`, `PATCH`
   or `DELETE` whose `Origin` is another site gets `403` (`KY2237`) before the
   identity class runs or the body is read. Allowed: no `Origin`, an origin in

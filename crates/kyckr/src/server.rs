@@ -12,6 +12,10 @@ mod built_in_answer;
 mod built_in_case;
 mod built_in_request;
 mod check_answer;
+mod client_address;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod client_address_tests;
 mod controller_dispatch;
 mod dispatch;
 mod dispatch_route;
@@ -24,6 +28,9 @@ mod group_door;
 mod group_listeners;
 mod handler_event_bridge;
 mod handler_stream_end;
+mod header_aliases;
+#[cfg(test)]
+mod header_aliases_tests;
 mod header_check;
 mod identity_answer;
 mod identity_mismatch;
@@ -76,6 +83,7 @@ mod topic_replay;
 mod topic_state;
 mod topic_stream;
 mod topic_tailer;
+mod utils;
 mod worker_hosts;
 mod worker_job;
 mod worker_runner;
