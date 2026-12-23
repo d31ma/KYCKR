@@ -11,6 +11,10 @@ use yckr_core::sorted_json::SortedJson;
 pub(in crate::server) struct RouteResult;
 
 impl RouteResult {
+    const CONTENT_TYPE: &'static str = "content-type";
+    const JSON_ENDINGS: [&'static str; 2] = ["/json", "+json"];
+    const PARAMETER_MARK: char = ';';
+
     pub(in crate::server) fn problem(
         route: &Route,
         models: &ModelTable,
@@ -86,10 +90,16 @@ impl RouteResult {
             .iter()
             .filter(|error| error.status == response.status)
             .collect();
-        let declared = !errors.is_empty();
-        declared
+        let checked = !errors.is_empty() && Self::checks_error(response);
+        checked
             .then(|| Self::error_answer_problem(&errors, models, response))
             .flatten()
+    }
+
+    fn checks_error(response: &HandlerResponse) -> bool {
+        let failed = response.error.is_some();
+        let written = !Self::body_text(response).is_empty();
+        Self::is_json(response) && [failed, written].contains(&true)
     }
 
     fn error_answer_problem(
@@ -127,7 +137,19 @@ impl RouteResult {
         response
             .headers
             .iter()
-            .find(|(name, _)| name.eq_ignore_ascii_case("content-type"))
-            .is_none_or(|(_, values)| values.iter().any(|value| value.contains("json")))
+            .find(|(name, _)| name.eq_ignore_ascii_case(Self::CONTENT_TYPE))
+            .is_none_or(|(_, values)| values.iter().any(|value| Self::is_json_type(value)))
+    }
+
+    fn is_json_type(value: &str) -> bool {
+        let media_type = value
+            .split(Self::PARAMETER_MARK)
+            .next()
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase();
+        Self::JSON_ENDINGS
+            .iter()
+            .any(|ending| media_type.ends_with(ending))
     }
 }
