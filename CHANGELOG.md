@@ -44,6 +44,10 @@ own, independent major versions.
 
 ### Added
 
+- **`--version` names the commit.** `kyckr --version` prints the release version
+  and the commit of the build, such as `26.46.02 (1eac02110418)`. A build
+  outside a git repository prints only the version. Upgrade note: a script that
+  compares the whole line must now compare its first word.
 - **A Go job sees its stop.** `JobProgress{}.Context()` is cancelled, and
   `JobProgress{}.Stopped()` is `true`, when the job is stopped or the server
   shuts down. The job then has 5 seconds (2.5 at a shutdown) to clean up
