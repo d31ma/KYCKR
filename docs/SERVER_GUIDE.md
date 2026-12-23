@@ -45,7 +45,7 @@ class ProductsController {
 
 Yon sends the HTML body unchanged. It performs no interpolation, component
 expansion, control-tag evaluation, or server-side rendering. KYCKR rejects
-`yon.html` with `KY1008`. This stops a project from gaining build-time handler
+`yon.html` with `YC1008`. This stops a project from gaining build-time handler
 execution by accident.
 
 A controller uses compile-time annotations, without a runtime annotation package:

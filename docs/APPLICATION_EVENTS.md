@@ -397,7 +397,7 @@ a request, or a background job API. The one exception is a `@Topic` model
   Kotlin, C#, F#, Ruby, Rust and C++ currently require synchronous methods.
   They all still accept `@InBackground`, because their runtimes defer those
   listeners, and a C# `@InBackground` listener may return `Task`. A C++ hook
-  or listener that returns `Task` fails with `KY2015`.
+  or listener that returns `Task` fails with `YC2015`.
 - Streaming event containers and transient event providers are rejected. They
   are never partly initialized.
 
@@ -437,7 +437,7 @@ A model marked `@Topic` works like a Spring Cloud Bus remote event
 - A server Topic model says who may read its stream with `@Public`,
   `@SignedIn` or `@Allow(Role)` next to `@Topic`, as a controller does
   (ADR 0061, amended 2026-10-31). A server topic without a rule stops the
-  build with `YC1322` (`KY1322` for a C++ model). The server answers 404 for a topic that no server
+  build with `YC1322` (`YC1322` for a C++ model). The server answers 404 for a topic that no server
   model declares and 401 or 403 before it opens a guarded one. A page's
   stream carries the page's cookies; a client model takes no access marker.
   One client address holds at most 16 open topic streams.

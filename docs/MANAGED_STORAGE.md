@@ -333,7 +333,7 @@ class CatalogService {
 - This service is a managed provider, like a Spring service that asks for a
   `JdbcTemplate`. The example method contains explicit parameterized SQL.
 - A Store cannot hold this code: a Store is a contract that names its Entity,
-  and Tachyon writes each of its queries (`KY1308`). It takes `fields`,
+  and Tachyon writes each of its queries (`YC1308`). It takes `fields`,
   pagination options and an optional `setup`, and provides derived query
   methods.
 - The entity adapter of a Store can pass the generated command object to

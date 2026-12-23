@@ -1,9 +1,12 @@
 #[path = "repository_policy/dispatch_paths.rs"]
 mod dispatch_paths;
+#[path = "repository_policy/documented_codes.rs"]
+mod documented_codes;
 #[path = "repository_policy/server_method.rs"]
 mod server_method;
 
 use dispatch_paths::DispatchPaths;
+use documented_codes::DocumentedCodes;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -588,4 +591,10 @@ fn every_job_testing_the_engine_installs_typescript_first() -> Result<(), std::i
     let wanted = RepositoryPolicy::JOBS_TESTING_THE_ENGINE.map(|name| (name.to_owned(), true));
     assert_eq!(found, BTreeSet::from(wanted));
     Ok(())
+}
+
+#[test]
+fn every_ky_code_in_the_guides_is_raised_by_this_engine() {
+    let unknown = DocumentedCodes::never_raised(&RepositoryPolicy::repository_root());
+    assert_eq!(unknown, Vec::<String>::new());
 }

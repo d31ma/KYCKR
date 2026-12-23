@@ -104,7 +104,7 @@ Delegate types:
   is required, and a field with one is plain state. Yon has no props, so
   every required field is a dependency.
 - A required field and a `Needs` field are never null, so the build refuses
-  one that is declared nullable with `KY1331` (ADR 0057 amendment): a
+  one that is declared nullable with `YC1331` (ADR 0057 amendment): a
   TypeScript `store?:` or `store: T | undefined`, a Python `T | None` or
   `Optional[T]`, a PHP `?T $store`, a Kotlin, Dart or C# `T?` and a Rust
   `Option<Arc<T>>`. Write `store!: T`, `store: T`, `T $store`,
@@ -112,7 +112,7 @@ Delegate types:
   `readonly T _store;` (C#). A field that may stay empty is plain state and
   has a starting value. `yckr --kw migrate fix --write` rewrites the simple cases.
 - A field that holds an injected class uses the language's variable case
-  (`KY1332`, ADR 0057 amendment): `orderStore` in JavaScript, TypeScript,
+  (`YC1332`, ADR 0057 amendment): `orderStore` in JavaScript, TypeScript,
   Java, Kotlin, Dart and Go, `$orderStore` in PHP, `order_store` in Python,
   Ruby and Rust, `_orderStore` for a private or internal C# field and
   `OrderStore` for a C# property or a public or protected field. Only the
@@ -452,8 +452,8 @@ parameter and reads `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE` and `php://input`.
 In C++ the request is `yckr::http::HttpRequestMessage`, taken as
 `const yckr::http::HttpRequestMessage& request` (ADR 0099). Every other
 parameter of a C++ route names its source, and a second parameter without a
-source marker fails with `KY2015`. A C++ route method may be private, a static one fails with
-`KY2015`, and a parameter with a default value fails too: write
+source marker fails with `YC2015`. A C++ route method may be private, a static one fails with
+`YC2015`, and a parameter with a default value fails too: write
 `std::optional<T>` and choose the value in the method.
 `YonRequest` and `YonResponse` are removed and refused at build time. Declared types
 validate input before the method runs; model return types validate its answer.
@@ -839,7 +839,7 @@ default, like Spring Security.
 
 Write the rule on the controller class, on a route method, or on both; the
 method wins. A `@SocketRoute` class takes the rule on the class. A route
-without a rule stops the build with `KY1322`, and no setting turns this off.
+without a rule stops the build with `YC1322`, and no setting turns this off.
 
 One class marked `@IdentityProvider`, in
 `server/controllers/<Name>IdentityProvider.<ext>`, says who is signed in. Its
@@ -852,7 +852,7 @@ of the roles and 500 when `identify` fails. The route method does not run in
 these cases. An `@ErrorHandler` method for `NotSignedIn`, `RoleMissing` or
 `IdentityCheckFailed` can shape the body of these answers (see "Answers
 that Tachyon makes itself" below). A guarded route without an identity provider, or two identity
-providers, stops the build with `KY1323`. In C++ the method is
+providers, stops the build with `YC1323`. In C++ the method is
 `std::optional<Identity> identify(const yckr::http::HttpRequestMessage& request)`
 and returns `std::nullopt` when nobody is signed in.
 
@@ -881,10 +881,10 @@ like a body. The identity provider is still called once per request.
 
 - One `FromIdentity` parameter per method, and only on a route or stream
   method. An identity provider, a worker, a socket method or a gateway with
-  it stops the build with `KY2015`.
+  it stops the build with `YC2015`.
 - A route whose rule is `@Public` cannot take it: a public route does not
   ask who is calling. The rule on the method wins over the rule on the
-  class. The build stops with `KY1322`.
+  class. The build stops with `YC1322`.
 - An identity that does not fit the model is a server defect, not a bad
   request: the server answers the fixed 500
   `Handler execution failed. Reference: <id>.` (the built-in case
@@ -899,7 +899,7 @@ A `@Topic` model in `server/` says who may read its stream
 `@Topic` in the spelling of its language (ADR 0061): for example `@public`
 in Python, `// @SignedIn` in Go, `/** @Allow(Admin) */` in TypeScript,
 `[<Public>]` in F# and `struct [[Topic]] [[SignedIn]] OrderPlaced` in C++.
-A server topic without a rule stops the build with `YC1322` (`KY1322` for a
+A server topic without a rule stops the build with `YC1322` (`YC1322` for a
 C++ model), and every
 language that declares one topic writes the same rule. The server answers
 404 for a topic that no server model declares, and runs the identity
@@ -1112,8 +1112,8 @@ parameters; a route annotation on a handler method.
   | Planned constructions | 4,096 |
   | Identifier length | 128 bytes, ASCII only |
 
-- Invalid graphs and inferred dependencies report KY2015. An invalid role
-  layout reports KY1310. The compiler does not call providers to infer
+- Invalid graphs and inferred dependencies report YC2015. An invalid role
+  layout reports YC1310. The compiler does not call providers to infer
   dependencies.
 - Handler and generated Yon-prefixed names are reserved in annotated units.
   Do not mix a plain Handler and an annotated controller in the same unit.
