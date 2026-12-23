@@ -45,6 +45,7 @@ mod rust_error_place;
 mod shared_handler_artifacts;
 mod test_unit_asserts;
 mod test_unit_built_in_errors;
+mod test_unit_parameter_marks;
 use c_compiler::CCompiler;
 use compiler_error_line::CompilerErrorLine;
 use compiler_identities::CompilerIdentities;

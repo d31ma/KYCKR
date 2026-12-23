@@ -1,3 +1,4 @@
+use super::test_unit_parameter_marks::TestUnitParameterMarks;
 use crate::handler_declaration::{DeclaredHandler, lowercase_extension};
 use crate::yon::built_in_error::BuiltInError;
 use crate::yon::built_in_errors::BuiltInErrors;
@@ -16,9 +17,10 @@ impl TestUnitBuiltInErrors {
 
     pub(super) fn lowered(declared: &DeclaredHandler) -> Option<String> {
         let declarations = Self::declarations(declared);
-        declared
-            .lowered()
-            .map(|lowered| format!("{lowered}{declarations}"))
+        declared.lowered().map(|lowered| {
+            let marks = TestUnitParameterMarks::declarations(declared.relative_source(), lowered);
+            format!("{lowered}{declarations}{marks}")
+        })
     }
 
     fn declarations(declared: &DeclaredHandler) -> String {

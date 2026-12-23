@@ -92,6 +92,7 @@ mod structure_validation;
 mod support;
 mod test_assertions;
 mod test_marker_proofs;
+mod test_unit_marked_parameters;
 mod test_units;
 mod topic_access;
 mod topic_events;
