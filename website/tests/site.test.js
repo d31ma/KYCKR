@@ -615,7 +615,7 @@ describe('feature catalogue', () => {
       expect(text.toLowerCase()).toContain('render')
     }
     expect(yon).toContain('yon.html')
-    expect(yon).toContain('KY1008')
+    expect(yon).toContain('YC1008')
     expect(handlers).toContain('{not-a-template}')
   })
 
@@ -843,8 +843,8 @@ describe('documentation structure', () => {
     const codes = rows.flatMap((row) => [...row.matchAll(/^\| `((?:KW|KY|YC|BY)\d{4})` \|/g)].map((match) => match[1]))
     expect(codes.length).toBeGreaterThan(100)
     expect(new Set(codes).size).toBe(codes.length)
-    const notEmpty = Found.required(rows.find((row) => row.startsWith('| `KY1402`')))
-    const unknownTag = Found.required(rows.find((row) => row.startsWith('| `KY1411`')))
+    const notEmpty = Found.required(rows.find((row) => row.startsWith('| `KW1402`')))
+    const unknownTag = Found.required(rows.find((row) => row.startsWith('| `KW1411`')))
     expect(notEmpty).not.toContain('component')
     expect(unknownTag).toContain('client/components/')
   })

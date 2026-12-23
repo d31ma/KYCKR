@@ -6,7 +6,7 @@ import { RuleTableSource } from './rule-table-source.mjs'
 /** @typedef {{ annotation: string, code: string }} Refusal */
 
 export class AnnotationReach {
-  static codePrefix = 'KY'
+  static codePrefix = 'YC'
 
   /** @type {Record<Realm, string[]>} */
   realmLanguages

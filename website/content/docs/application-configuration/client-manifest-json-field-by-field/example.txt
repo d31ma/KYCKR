@@ -125,7 +125,7 @@ tac.origin                                              build
 tac.scripts, tac.styles                                 build
   Up to 8 local paths each, linked into every page. A style is
   foundation CSS (colors, fonts, resets) unless styleSources says
-  it is a pinned vendor file (KY1403). Each script is a deferred
+  it is a pinned vendor file (KW1403). Each script is a deferred
   module that runs after the client runtime.
 
 tac.blockingScripts                                     build
@@ -139,13 +139,13 @@ tac.styleSources, tac.scriptSources                     build
   { "kind": "foundation" } for your own style, or a pinned vendor
   file with package, version, license and sha256 (styleSources
   adds "kind": "vendor"). A vendor script must also be in
-  tac.scripts (KY1365). Tachyon publishes vendor files unchanged.
+  tac.scripts (YC1365). Tachyon publishes vendor files unchanged.
 
 tac.outgoing.hosts                                      build
   Other hosts that page code may send requests to, such as
   ["api.example.com", "*.cdn.example"]. The page's connect-src
   allows only these; any other request host stops the build
-  (KY1326).
+  (YC1326).
 
 tac.yon.origin                         build, browser, native
   The server the pages call, such as https://api.example.com:

@@ -603,6 +603,14 @@ fn every_ky_code_in_the_guides_is_raised_by_this_engine() {
 }
 
 #[test]
+fn every_ky_code_in_the_site_content_is_raised_by_this_engine() {
+    let root = RepositoryPolicy::repository_root();
+    assert!(!DocumentedCodes::site_files(&root).is_empty());
+    let unknown = DocumentedCodes::never_raised_in_the_site(&root);
+    assert_eq!(unknown, Vec::<String>::new());
+}
+
+#[test]
 fn the_language_helper_files_hold_no_retired_product_word() -> Result<(), std::io::Error> {
     let root = RepositoryPolicy::repository_root();
     assert!(!HelperFileNames::files(&root)?.is_empty());

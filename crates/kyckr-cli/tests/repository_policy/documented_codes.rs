@@ -7,6 +7,7 @@ impl DocumentedCodes {
     const DIGITS: usize = 4;
     const CRATES: &'static str = "crates";
     const SOURCES: &'static str = "src";
+    const SITE: &'static str = "website/content";
     const GUIDES: [&'static str; 9] = [
         "docs/APPLICATION_CONFIGURATION.md",
         "docs/APPLICATION_EVENTS.md",
@@ -24,6 +25,32 @@ impl DocumentedCodes {
         Self::GUIDES
             .into_iter()
             .flat_map(|guide| Self::unknown_in(root, guide, &sources))
+            .collect()
+    }
+
+    pub fn never_raised_in_the_site(root: &Path) -> Vec<String> {
+        let sources = Self::source_text(root);
+        Self::site_files(root)
+            .iter()
+            .flat_map(|file| Self::unknown_in(root, file, &sources))
+            .collect()
+    }
+
+    pub fn site_files(root: &Path) -> Vec<String> {
+        Self::files_under(&root.join(Self::SITE))
+            .iter()
+            .filter_map(|file| file.strip_prefix(root).ok())
+            .map(|file| file.to_string_lossy().replace('\\', "/"))
+            .collect()
+    }
+
+    fn files_under(path: &Path) -> Vec<PathBuf> {
+        if !path.is_dir() {
+            return vec![path.to_path_buf()];
+        }
+        Self::entries(path)
+            .iter()
+            .flat_map(|entry| Self::files_under(entry))
             .collect()
     }
 
