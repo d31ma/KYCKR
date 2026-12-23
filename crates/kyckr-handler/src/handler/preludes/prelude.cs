@@ -1159,9 +1159,13 @@ static class Yon
 static class KyckrParentWatch
 {
     const int PollMilliseconds = 1000;
+    const int NoProcess = -1;
 
     [System.Runtime.InteropServices.DllImport("libc")]
     static extern int getppid();
+
+    [System.Runtime.InteropServices.DllImport("libc")]
+    static extern int getpgid(int process);
 
     internal static void Start()
     {
@@ -1177,7 +1181,13 @@ static class KyckrParentWatch
 
     static void WaitForNewParent(int parent)
     {
-        while (getppid() == parent) System.Threading.Thread.Sleep(PollMilliseconds);
+        while (getppid() == parent && ServerRuns()) System.Threading.Thread.Sleep(PollMilliseconds);
         System.Environment.Exit(0);
+    }
+
+    static bool ServerRuns()
+    {
+        var named = int.TryParse(System.Environment.GetEnvironmentVariable("KYCKR_SERVER_PROCESS"), out var server);
+        return !named || getpgid(server) != NoProcess;
     }
 }

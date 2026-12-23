@@ -1035,8 +1035,16 @@ class ParentWatch:
     POLL_SECONDS = 1
 
 
+def server_runs():
+    server = os.environ.get("KYCKR_SERVER_PROCESS")
+    try:
+        return server is None or os.getpgid(int(server)) is not None
+    except ProcessLookupError:
+        return False
+
+
 def watch_parent(parent):
-    while os.getppid() == parent:
+    while os.getppid() == parent and server_runs():
         time.sleep(ParentWatch.POLL_SECONDS)
     os._exit(0)
 

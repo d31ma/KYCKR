@@ -3,9 +3,10 @@
 use crate::handler_toolchain::HandlerToolchain;
 use crate::one_test_per_case::one_test_per_case;
 use crate::process_tree::ProcessTree;
+use crate::starting_handler::StartingHandler;
 use crate::store_timing::{RunningServer, TimedProject};
 use std::io::Read as _;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct CompiledController {
@@ -263,10 +264,15 @@ impl CompiledCase {
         Self::process(CompiledController::DART),
         Self::process(CompiledController::CPP),
     ];
-    const ALL_STARTING: [Self; 3] = [
+    const ALL_STARTING: [Self; 8] = [
         Self::process(CompiledController::JAVA),
         Self::process(CompiledController::GROOVY),
         Self::process(CompiledController::KOTLIN),
+        Self::process(CompiledController::GO),
+        Self::process(CompiledController::CSHARP),
+        Self::process(CompiledController::FSHARP),
+        Self::process(CompiledController::RUST),
+        Self::process(CompiledController::DART),
     ];
     const APPLICATION: &'static str = "server/application.json";
     const FOREVER_ROUTE: &'static str = "/work/forever";
@@ -275,9 +281,6 @@ impl CompiledCase {
     const VERSION: &'static str = "--version";
     const IN_FLIGHT_SETTLE: Duration = Duration::from_secs(2);
     const EXIT_LIMIT: Duration = Duration::from_mins(1);
-    const START_LIMIT: Duration = Duration::from_mins(1);
-    const START_POLL: Duration = Duration::from_millis(20);
-    const HANDLER_MARK: &'static str = "KYCKR_HANDLER_PROTOCOL=1";
 
     const fn warm(controller: CompiledController) -> Self {
         Self {
@@ -313,27 +316,6 @@ impl CompiledCase {
         let mut pids = ProcessTree::with_descendants(server.child.id()).expect("process tree");
         pids.retain(|pid| *pid != server.child.id());
         pids
-    }
-
-    fn starting_handlers(server: &RunningServer) -> Vec<u32> {
-        let started = Instant::now();
-        let mut found = Self::marked_handlers(server);
-        while found.is_empty() && started.elapsed() < Self::START_LIMIT {
-            std::thread::sleep(Self::START_POLL);
-            found = Self::marked_handlers(server);
-        }
-        found
-    }
-
-    fn marked_handlers(server: &RunningServer) -> Vec<u32> {
-        let mut pids = Self::handlers_of(server);
-        pids.retain(|pid| Self::is_handler(*pid));
-        pids
-    }
-
-    fn is_handler(pid: u32) -> bool {
-        ProcessTree::arguments_and_environment(pid)
-            .is_ok_and(|text| text.contains(Self::HANDLER_MARK))
     }
 
     fn kill(server: &mut RunningServer) {
@@ -376,7 +358,7 @@ fn a_handler_that_still_starts_ends_with_its_server(case: CompiledCase) {
     }
     let (_project, mut server) = case.served();
     let _call = server.ask(CompiledCase::FOREVER_ROUTE);
-    let handlers = CompiledCase::starting_handlers(&server);
+    let handlers = StartingHandler::first_seen(&server);
     assert!(!handlers.is_empty(), "no handler process starts");
     CompiledCase::kill(&mut server);
     let left =
@@ -430,6 +412,11 @@ one_test_per_case!(
         java => CompiledCase::process(CompiledController::JAVA),
         groovy => CompiledCase::process(CompiledController::GROOVY),
         kotlin => CompiledCase::process(CompiledController::KOTLIN),
+        go => CompiledCase::process(CompiledController::GO),
+        csharp => CompiledCase::process(CompiledController::CSHARP),
+        fsharp => CompiledCase::process(CompiledController::FSHARP),
+        rust => CompiledCase::process(CompiledController::RUST),
+        dart => CompiledCase::process(CompiledController::DART),
     ]
 );
 

@@ -221,13 +221,23 @@ class MiddlewarePhases {
 class ParentWatch {
   static pollMilliseconds = 1000
   static parent = process.ppid
+  static server = process.env.KYCKR_SERVER_PROCESS
 
   static start() {
     setInterval(ParentWatch.check, ParentWatch.pollMilliseconds).unref()
   }
 
   static check() {
-    if (process.ppid !== ParentWatch.parent) process.exit(0)
+    if (process.ppid !== ParentWatch.parent || !ParentWatch.serverRuns()) process.exit(0)
+  }
+
+  static serverRuns() {
+    if (ParentWatch.server === undefined) return true
+    try {
+      return process.kill(Number(ParentWatch.server), 0)
+    } catch (error) {
+      return error.code !== 'ESRCH'
+    }
   }
 }
 

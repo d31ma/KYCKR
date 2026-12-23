@@ -85,6 +85,7 @@ mod server_tests;
 mod shutdown_project;
 #[cfg(unix)]
 mod started_jobs;
+mod starting_handler;
 mod store_timing;
 mod test_built_in_errors;
 mod test_coverage;

@@ -3,6 +3,7 @@
 use crate::handler_toolchain::HandlerToolchain;
 use crate::one_test_per_case::one_test_per_case;
 use crate::process_tree::ProcessTree;
+use crate::starting_handler::StartingHandler;
 use crate::store_timing::{RunningServer, TimedProject};
 use std::io::Read as _;
 use std::time::Duration;
@@ -77,7 +78,7 @@ impl ScriptCase {
         Self::warm(ScriptController::PHP),
         Self::process(ScriptController::PHP),
     ];
-    const ALL_SLOW: [Self; 6] = [
+    const ALL_PROCESS: [Self; 6] = [
         Self::process(ScriptController::JAVASCRIPT),
         Self::process(ScriptController::TYPESCRIPT),
         Self::process(ScriptController::PYTHON),
@@ -162,6 +163,20 @@ fn a_call_in_flight_ends_with_its_server(case: ScriptCase) {
     assert!(left.is_empty(), "handlers {left:?} outlived their server");
 }
 
+fn a_handler_that_still_starts_ends_with_its_server(case: ScriptCase) {
+    if !case.available() {
+        return;
+    }
+    let (_project, mut server) = case.served();
+    let _call = server.ask(ScriptCase::FOREVER_ROUTE);
+    let handlers = StartingHandler::first_seen(&server);
+    assert!(!handlers.is_empty(), "no handler process starts");
+    ScriptCase::kill(&mut server);
+    let left = ProcessTree::left_running(&handlers, ScriptCase::EXIT_LIMIT).expect("process list");
+    ScriptCase::end_left(&left);
+    assert!(left.is_empty(), "handlers {left:?} outlived their server");
+}
+
 fn a_slow_call_still_answers(case: ScriptCase) {
     if !case.available() {
         return;
@@ -196,9 +211,23 @@ one_test_per_case!(
 );
 
 one_test_per_case!(
+    handler_orphans_scripts_starting_handler,
+    a_handler_that_still_starts_ends_with_its_server,
+    all ScriptCase::ALL_PROCESS,
+    [
+        javascript => ScriptCase::process(ScriptController::JAVASCRIPT),
+        typescript => ScriptCase::process(ScriptController::TYPESCRIPT),
+        python => ScriptCase::process(ScriptController::PYTHON),
+        ruby => ScriptCase::process(ScriptController::RUBY),
+        lua => ScriptCase::process(ScriptController::LUA),
+        php => ScriptCase::process(ScriptController::PHP),
+    ]
+);
+
+one_test_per_case!(
     handler_orphans_scripts_slow_call,
     a_slow_call_still_answers,
-    all ScriptCase::ALL_SLOW,
+    all ScriptCase::ALL_PROCESS,
     [
         javascript => ScriptCase::process(ScriptController::JAVASCRIPT),
         typescript => ScriptCase::process(ScriptController::TYPESCRIPT),
