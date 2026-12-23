@@ -5,12 +5,10 @@ pub(super) struct TestUnitParameterMarks;
 
 impl TestUnitParameterMarks {
     const TEST_FOLDER: &'static str = "server/tests";
+    const JAVA_FORM: &'static str = "@interface {name} { String value() default \"\"; }";
     const FORMS: [(&'static str, &'static str); 3] = [
-        ("java", "@interface {name} { String value() default \"\"; }"),
-        (
-            "groovy",
-            "@interface {name} { String value() default \"\" }",
-        ),
+        ("java", Self::JAVA_FORM),
+        ("groovy", Self::JAVA_FORM),
         ("kt", "annotation class {name}(val value: String = \"\")"),
     ];
     const NAME: &'static str = "{name}";
