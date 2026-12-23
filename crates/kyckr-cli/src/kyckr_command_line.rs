@@ -6,6 +6,7 @@ use crate::server_test_command::ServerTestCommand;
 use clap::{CommandFactory, Parser};
 use kyckr::{EgressLaunch, Failure};
 use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
+use yckr_contracts::BuildCommit;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -32,7 +33,10 @@ impl KyckrCommandLine {
         EgressLaunch::run_if_requested();
         let cli = Self::parse();
         if cli.version || cli.version_upper {
-            println!("{}", yckr_contracts::PRODUCT_VERSION);
+            println!(
+                "{}",
+                BuildCommit::version_text(option_env!("PRODUCT_COMMIT"))
+            );
             return;
         }
         let Some(command) = &cli.command else {

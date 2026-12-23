@@ -36,6 +36,9 @@ storage-postgres = ["kyckr/storage-postgres"]
 storage-redis = ["kyckr/storage-redis"]
 storage-sqlserver = ["kyckr/storage-sqlserver"]
 
+[build-dependencies]
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "eb1b701a90172ee7b3f472470eaf8c1b0e518981" }
+
 [dev-dependencies]
 serde_json.workspace = true
 tempfile.workspace = true

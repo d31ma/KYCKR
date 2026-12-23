@@ -20,6 +20,7 @@ export class KyckrSmoke {
     static COMMAND_LIMIT_MS = 30_000
     static READY_LIMIT_MS = 120_000
     static STOP_LIMIT_MS = 30_000
+    static WORD_SEPARATOR = ' '
 
     /** @param {string[]} argv */
     static async run(argv) {
@@ -70,8 +71,10 @@ export class KyckrSmoke {
             timeout: KyckrSmoke.COMMAND_LIMIT_MS,
         })
         assert.equal(result.status, 0, `${binary} --version failed: ${result.error ?? result.stderr}`)
-        assert.equal(result.stdout.trim(), version)
-        console.log(`kyckr --version: ${version}`)
+        const printed = result.stdout.trim()
+        const [release] = printed.split(KyckrSmoke.WORD_SEPARATOR)
+        assert.equal(release, version)
+        console.log(`kyckr --version: ${printed}`)
     }
 
     /**
