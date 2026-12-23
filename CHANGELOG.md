@@ -636,6 +636,15 @@ own, independent major versions.
   an error handler used it, and the test build failed. `serve` accepted the
   same app. Go refuses the name (see Changed). A Python test build now also
   finds the built-in type of a `@handles_error` method.
+- **An error answer that is not JSON is sent as it is.** When an error handler
+  declared a status, a route that answered XML, HTML or text with that status
+  got a 500 (`route.answer_mismatch`). Now only a JSON error answer is checked
+  against the declared model, as for a success answer. An empty error answer
+  and one sent in pieces are not checked. An answer without a `Content-Type`
+  counts as JSON. An error handler can also shape a built-in error, such as
+  `RoleMissing`, as XML. For all answers, the type is now read without regard
+  to case, and `application/x-ndjson` no longer counts as JSON. See "Which
+  error answers are checked" in `docs/BACKEND_ANNOTATIONS.md`.
 - A handler that is in a call now ends within about a second when its
   `kyckr serve` is killed, in warm and in process mode, in every language
   (JavaScript, TypeScript, Python, Ruby, Lua, PHP, Go, Java, Groovy, Kotlin,

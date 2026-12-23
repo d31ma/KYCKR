@@ -4,6 +4,7 @@ use super::{
     ServerResponse,
 };
 use crate::Failure;
+use crate::handler::{BodyUse, StreamedBodies};
 use crate::yon::built_in_error::BuiltInError;
 use axum::body::Body;
 use axum::http::Response;
@@ -18,6 +19,7 @@ impl BuiltInAnswer {
     const LOG_KIND: &'static str = "error_handler";
     const CALL_FAILED: &'static str = "the error handler call failed";
     const HANDLER_ERROR: &'static str = "the error handler did not answer";
+    const STREAMED: &'static str = "the error handler sent its body in pieces";
     const NO_STORE: &'static str = "no-store";
 
     pub(in crate::server) async fn shape(
@@ -91,7 +93,8 @@ impl BuiltInAnswer {
         case: &BuiltInCase,
     ) -> Result<HandlerResponse, String> {
         let answer = result.map_err(|_| String::from(Self::CALL_FAILED))?;
-        let mut answer = Self::without_error(answer)?;
+        let answer = Self::without_error(answer)?;
+        let mut answer = Self::whole(answer)?;
         answer.status = case.error().status();
         answer.headers = Self::kept_headers(&answer.headers);
         let problem = RouteResult::problem(&entry.mapping, entry.handler.models(), &answer);
@@ -101,6 +104,13 @@ impl BuiltInAnswer {
     fn without_error(answer: HandlerResponse) -> Result<HandlerResponse, String> {
         match &answer.error {
             Some(_) => Err(String::from(Self::HANDLER_ERROR)),
+            None => Ok(answer),
+        }
+    }
+
+    fn whole(answer: HandlerResponse) -> Result<HandlerResponse, String> {
+        match StreamedBodies::claim(&answer.request_id, BodyUse::Answer) {
+            Some(_) => Err(String::from(Self::STREAMED)),
             None => Ok(answer),
         }
     }
