@@ -277,6 +277,17 @@ func (controller *ObjectsController) GetObject() *Item {
 "#;
     const GO_ITEM_MODEL: &'static str = "type Item struct {\n\tName string `json:\"name\"`\n}\n";
 
+    const WRITTEN_STATUSES: [(&'static str, &'static str); 2] = [
+        (
+            "ts",
+            "@RequestRoute(\"/objects\")\n@Public\nclass ObjectsController {\n  @GetRoute\n  @ResponseStatus(202)\n  getObject(): void {\n  }\n\n  @GetRoute(\"/plain\")\n  @ResponseStatus(200)\n  getPlain(): void {\n  }\n}\n",
+        ),
+        (
+            "java",
+            "@RequestRoute(\"/objects\")\n@Public\nclass ObjectsController {\n    @GetRoute\n    @ResponseStatus(202)\n    void getObject() {\n    }\n\n    @GetRoute(\"/plain\")\n    @ResponseStatus(200)\n    void getPlain() {\n    }\n}\n",
+        ),
+    ];
+
     fn write(root: &Path, extension: &str, controller: &str) {
         let folder = root.join("server/controllers");
         std::fs::create_dir_all(&folder).expect("controllers folder");
@@ -299,8 +310,12 @@ func (controller *ObjectsController) GetObject() *Item {
     }
 
     fn assert_no_content(answer: &str, label: &str) {
+        Self::assert_empty(answer, "HTTP/1.1 204", label);
+    }
+
+    fn assert_empty(answer: &str, status_line: &str, label: &str) {
         let (head, body) = answer.split_once("\r\n\r\n").expect("HTTP answer");
-        assert!(head.starts_with("HTTP/1.1 204"), "{label}: {answer}");
+        assert!(head.starts_with(status_line), "{label}: {answer}");
         assert_eq!(body, "", "{label}: {answer}");
         assert!(
             Self::header_values(head, "content-type").is_empty(),
@@ -388,3 +403,28 @@ async fn a_go_route_returning_a_nil_model_pointer_still_answers_null() {
     assert!(head.starts_with("HTTP/1.1 200"), "{answer}");
     assert_eq!(body, "null", "{answer}");
 }
+
+async fn answers_its_written_status_in(wanted: &str) {
+    let (extension, controller) = VoidProject::WRITTEN_STATUSES
+        .into_iter()
+        .find(|case| case.0 == wanted)
+        .expect("a language with a written status");
+    if !VoidLanguage::named(extension).available() {
+        return;
+    }
+    let root = tempfile::tempdir().expect("project");
+    VoidProject::write(root.path(), extension, controller);
+    let answers = JsonHttp::get_all(root.path(), &["/objects", "/objects/plain"]).await;
+    VoidProject::assert_empty(&answers[0], "HTTP/1.1 202", extension);
+    VoidProject::assert_empty(&answers[1], "HTTP/1.1 200", extension);
+}
+
+one_test_per_case!(
+    a_route_without_a_value_answers_its_written_status,
+    async answers_its_written_status_in,
+    all VoidProject::WRITTEN_STATUSES.map(|case| case.0),
+    [
+        typescript => "ts",
+        java => "java",
+    ]
+);

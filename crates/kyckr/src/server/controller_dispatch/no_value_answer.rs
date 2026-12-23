@@ -30,37 +30,47 @@ impl NoValueAnswer {
         "ValueTask",
     ];
 
-    pub(in crate::server) fn handler_answer(
+    pub(in crate::server) fn applies(
         route: &Route,
         handler_path: &str,
-        response: HandlerResponse,
-    ) -> HandlerResponse {
+        response: &HandlerResponse,
+    ) -> bool {
         let declared = Self::declared_type(route);
         let language = Self::extension(handler_path);
         let controller_method = !route.method.is_empty();
         let declares_no_value = Self::declares_no_value(&declared, language, controller_method);
-        Self::without_value(declares_no_value, response)
+        [declares_no_value, Self::is_empty_success(response)] == [true, true]
     }
 
-    pub(in crate::server) fn sent_answer(mut response: Response<Body>) -> Response<Body> {
-        let no_content = response.status() == StatusCode::NO_CONTENT;
-        Self::remove_content_type(no_content, response.headers_mut());
-        response
-    }
-
-    fn remove_content_type(no_content: bool, headers: &mut axum::http::HeaderMap) {
-        if no_content {
-            headers.remove(CONTENT_TYPE);
-        }
-    }
-
-    fn without_value(declares_no_value: bool, mut response: HandlerResponse) -> HandlerResponse {
-        if !declares_no_value || !Self::is_empty_success(&response) {
+    pub(in crate::server) fn handler_answer(
+        no_value: bool,
+        route: &Route,
+        response: HandlerResponse,
+    ) -> HandlerResponse {
+        if !no_value {
             return response;
         }
-        response.status = Self::NO_CONTENT;
-        response.body = None;
+        HandlerResponse {
+            status: route.status.unwrap_or(Self::NO_CONTENT),
+            body: None,
+            ..response
+        }
+    }
+
+    pub(in crate::server) fn sent_answer(
+        no_value: bool,
+        mut response: Response<Body>,
+    ) -> Response<Body> {
+        let no_content = response.status() == StatusCode::NO_CONTENT;
+        let without_type = [no_value, no_content].contains(&true);
+        Self::remove_content_type(without_type, response.headers_mut());
         response
+    }
+
+    fn remove_content_type(without_type: bool, headers: &mut axum::http::HeaderMap) {
+        if without_type {
+            headers.remove(CONTENT_TYPE);
+        }
     }
 
     fn is_empty_success(response: &HandlerResponse) -> bool {

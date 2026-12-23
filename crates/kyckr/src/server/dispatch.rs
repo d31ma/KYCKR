@@ -748,14 +748,15 @@ impl Dispatch {
         request_id: &str,
     ) -> Response<Body> {
         let mapping = entry.mapping.as_ref();
-        let response =
-            NoValueAnswer::handler_answer(mapping, entry.handler.relative_path(), response);
+        let no_value = NoValueAnswer::applies(mapping, entry.handler.relative_path(), &response);
+        let response = NoValueAnswer::handler_answer(no_value, mapping, response);
         let unhandled = Self::is_unhandled(&response);
         let problem = RouteResult::problem(mapping, entry.handler.models(), &response);
         let unexpected = [unhandled, problem.is_some()].contains(&true);
         let writer = Self::answer_writer(mapping);
         let mismatch = problem.map(|problem| RouteResult::mismatch(mapping, &problem, request_id));
-        let answer = mismatch.unwrap_or_else(|| NoValueAnswer::sent_answer(writer(response)));
+        let answer =
+            mismatch.unwrap_or_else(|| NoValueAnswer::sent_answer(no_value, writer(response)));
         Self::unexpected_when(unexpected, answer)
     }
 

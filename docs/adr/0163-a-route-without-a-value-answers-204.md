@@ -41,3 +41,10 @@ nil pointer, or `null`, `None` or `nil` from a method declared `Object`,
 - The default Content-Type is added in the shared `ServerResponse`. The
   server removes it from a 204 afterwards; a later change there can stop
   adding it.
+
+## Amendment of 2026-12-23: a written status is kept
+
+`@ResponseStatus(202)` or `@ResponseStatus(200)` on a route that declares no
+value was ignored without a message, and the route answered 204. Such a route
+now answers with the written status, without a body and without a
+Content-Type. A route without `@ResponseStatus` still answers 204.
