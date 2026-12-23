@@ -2,7 +2,7 @@ use crate::Failure;
 use crate::handler::{BackendLanguage, HandlerSource};
 use serde_json::Value;
 use std::path::Path;
-use yckr_contracts::HandlerRequest;
+use yckr_contracts::{HandlerProtocolError, HandlerRequest};
 use yckr_core::sorted_json::SortedJson;
 
 pub(in crate::server) struct InvocationLog;
@@ -22,6 +22,38 @@ impl InvocationLog {
             "{}",
             Self::handler_failure_event(operation, request, source, failure)
         );
+    }
+
+    pub(in crate::server) fn log_unhandled_error(
+        request: &HandlerRequest,
+        source: &HandlerSource,
+        error: Option<&HandlerProtocolError>,
+        shows_text: bool,
+    ) {
+        if let Some(error) = error {
+            eprintln!(
+                "{}",
+                Self::unhandled_error_event(request, source, error, shows_text)
+            );
+        }
+    }
+
+    pub(in crate::server) fn unhandled_error_event(
+        request: &HandlerRequest,
+        source: &HandlerSource,
+        error: &HandlerProtocolError,
+        shows_text: bool,
+    ) -> String {
+        let text = shows_text.then_some(error.message.as_str());
+        let event = serde_json::json!({
+            "event": "handler.unhandled_error",
+            "request_id": request.request_id,
+            "route": request.route,
+            "handler": source.relative_path(),
+            "code": error.code,
+            "message": text,
+        });
+        SortedJson::text(&event)
     }
 
     pub(in crate::server) fn handler_failure_event(

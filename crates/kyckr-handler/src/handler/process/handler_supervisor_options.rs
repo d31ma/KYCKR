@@ -18,6 +18,7 @@ pub struct HandlerSupervisorOptions {
     pub isolation: YonIsolationPolicy,
     pub egress: EgressEnforcement,
     pub log_level: HandlerLogLevel,
+    pub shows_error_text: bool,
 }
 
 impl Default for HandlerSupervisorOptions {
@@ -33,6 +34,7 @@ impl Default for HandlerSupervisorOptions {
             isolation: YonIsolationPolicy::default(),
             egress: EgressEnforcement::default(),
             log_level: HandlerLogLevel::default(),
+            shows_error_text: false,
         }
     }
 }

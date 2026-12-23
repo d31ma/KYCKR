@@ -713,7 +713,21 @@ impl Dispatch {
         let result = self
             .invoke_until_stopped(&supervisor, &entry.handler, protocol_request, longest)
             .await;
+        self.log_unhandled(result.as_ref().ok(), entry, protocol_request);
         Self::mapped_answer(result, entry, protocol_request)
+    }
+
+    fn log_unhandled(
+        &self,
+        response: Option<&HandlerResponse>,
+        entry: &DispatchRoute,
+        request: &HandlerRequest,
+    ) {
+        let error = response
+            .filter(|response| Self::is_unhandled(response))
+            .and_then(|response| response.error.as_ref());
+        let shows_text = self.supervisor.shows_error_text();
+        InvocationLog::log_unhandled_error(request, &entry.handler, error, shows_text);
     }
 
     fn mapped_answer(

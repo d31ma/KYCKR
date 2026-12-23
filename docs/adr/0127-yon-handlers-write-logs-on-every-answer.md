@@ -188,3 +188,16 @@ cut with no alias. Since KY-SET3 the lowest level is read only from
 default), `warn`, `error` or `off`. An unknown value still means `info`. The
 variable named in this record has no effect. The text above is kept as it was
 decided.
+
+## Amendment of 2026-12-23: an error that no method takes is logged
+
+A handler error that no `@HandlesError` method takes answers 500. The server
+now also writes one line for it:
+
+```json
+{"code":"KY2201","event":"handler.unhandled_error","handler":"server/controllers/OrdersController.js","message":"the list has no first item","request_id":"0J8Y...","route":"/orders"}
+```
+
+`message` is the text of the error. It can hold values of a caller, so a
+server started with `--production` writes `null` in its place. The answer to
+the client does not change.

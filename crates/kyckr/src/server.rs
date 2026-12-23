@@ -226,7 +226,10 @@ impl DevServer {
             project.root(),
         )?;
         let hosts = application_hosts::ApplicationHosts::declared(&application);
-        let policy = crate::HandlerSupervisorOptions::from_application(application)?;
+        let policy = crate::HandlerSupervisorOptions {
+            shows_error_text: kind == ServerKind::Development,
+            ..crate::HandlerSupervisorOptions::from_application(application)?
+        };
         floors.check(&policy)?;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
         supervisor

@@ -264,6 +264,11 @@ impl HandlerSupervisor {
     }
 
     #[must_use]
+    pub const fn shows_error_text(&self) -> bool {
+        self.options.shows_error_text
+    }
+
+    #[must_use]
     pub fn runtime_hosts(&self) -> Option<&crate::handler::RuntimeHosts> {
         self.runtime_hosts.get().map(Arc::as_ref)
     }
