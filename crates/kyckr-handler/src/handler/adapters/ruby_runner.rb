@@ -1249,8 +1249,15 @@ class KyckrParentWatch
   end
 
   def self.watch(parent)
-    sleep(POLL_SECONDS) while Process.ppid == parent
+    sleep(POLL_SECONDS) while Process.ppid == parent && server_runs?
     exit!(0)
+  end
+
+  def self.server_runs?
+    server = ENV["KYCKR_SERVER_PROCESS"]
+    server.nil? || !Process.getpgid(Integer(server)).nil?
+  rescue Errno::ESRCH
+    false
   end
 end
 

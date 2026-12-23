@@ -16,6 +16,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 	"unicode/utf8"
 	"yonhandler/yoninvocation"
@@ -1385,10 +1386,19 @@ func main() {
 
 func kyckrWatchParent() {
 	parent := os.Getppid()
-	for os.Getppid() == parent {
+	for os.Getppid() == parent && kyckrServerRuns() {
 		time.Sleep(time.Second)
 	}
 	os.Exit(0)
+}
+
+func kyckrServerRuns() bool {
+	server, failure := strconv.Atoi(os.Getenv("KYCKR_SERVER_PROCESS"))
+	if failure != nil {
+		return true
+	}
+	process, _ := os.FindProcess(server)
+	return !errors.Is(process.Signal(syscall.Signal(0)), os.ErrProcessDone)
 }
 
 func yonServe(raw string) bool {

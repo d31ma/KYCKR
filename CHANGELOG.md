@@ -637,6 +637,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A handler that still starts ends with its server.** When `kyckr serve` was
+  killed while a handler process started, the handler could run on without a
+  server. A handler now stops when the server process no longer exists, in
+  every language except C++. Windows is not changed.
 - **A handler error that no method takes writes a log line.** The server wrote
   nothing when it answered `500` for such an error. It now writes
   `handler.unhandled_error` with the route, the handler and the code. The

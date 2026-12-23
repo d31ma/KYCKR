@@ -500,6 +500,7 @@ Object? _yonDispatch(__YON_HANDLER__ handler, __YonFrame request) {
 
 final class KyckrParentWatch {
   static const Duration _poll = Duration(seconds: 1);
+  static const int _noProcess = -1;
 
   static yon_async.Timer? start() => yon_io.Platform.isWindows ? null : _watch(_parentId());
 
@@ -509,8 +510,16 @@ final class KyckrParentWatch {
       .lookupFunction<kyckr_ffi.Int32 Function(), int Function()>('getppid')();
 
   static void _check(int parent) {
-    if (_parentId() != parent) yon_io.exit(0);
+    if (_parentId() != parent || !_serverRuns()) yon_io.exit(0);
   }
+
+  static bool _serverRuns() {
+    final server = int.tryParse(yon_io.Platform.environment['KYCKR_SERVER_PROCESS'] ?? '');
+    return server == null || _groupOf(server) != _noProcess;
+  }
+
+  static int _groupOf(int process) => kyckr_ffi.DynamicLibrary.process()
+      .lookupFunction<kyckr_ffi.Int32 Function(kyckr_ffi.Int32), int Function(int)>('getpgid')(process);
 }
 
 yon_async.Future<void> main() async {

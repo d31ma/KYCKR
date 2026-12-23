@@ -1743,6 +1743,11 @@ impl YonSocket {
 struct YonWarm;
 
 impl YonWarm {
+    #[cfg(unix)]
+    const SERVER_PROCESS: &'static str = "KYCKR_SERVER_PROCESS";
+    #[cfg(unix)]
+    const NO_PROCESS: i32 = -1;
+
     fn enabled() -> bool {
         std::env::var("KYCKR_HANDLER_WARM").is_ok_and(|value| value == "1")
     }
@@ -1817,6 +1822,18 @@ impl YonWarm {
             std::process::exit(0);
         }
     }
+
+    #[cfg(unix)]
+    fn server_runs() -> bool {
+        let named = std::env::var(Self::SERVER_PROCESS).ok();
+        let server = named.and_then(|text| text.parse::<i32>().ok());
+        server.is_none_or(|server| getpgid(server) != Self::NO_PROCESS)
+    }
+}
+
+#[cfg(unix)]
+unsafe extern "C" {
+    safe fn getpgid(process: i32) -> i32;
 }
 
 fn main() {
@@ -1826,7 +1843,7 @@ fn main() {
     #[cfg(unix)]
     std::thread::spawn(|| {
         let parent = std::os::unix::process::parent_id();
-        while std::os::unix::process::parent_id() == parent {
+        while std::os::unix::process::parent_id() == parent && YonWarm::server_runs() {
             std::thread::sleep(std::time::Duration::from_secs(1));
         }
         std::process::exit(0);
