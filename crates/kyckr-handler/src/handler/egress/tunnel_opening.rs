@@ -44,11 +44,14 @@ impl TunnelOpening {
     }
 
     fn is_empty_or_secure(opening: &[u8]) -> bool {
-        opening.is_empty() || Self::is_client_hello(opening)
+        [opening.is_empty(), Self::is_client_hello(opening)].contains(&true)
     }
 
     fn is_client_hello(opening: &[u8]) -> bool {
         let kind = opening.get(Self::HELLO_POSITION);
-        opening.starts_with(Self::RECORD_START) && kind == Some(&Self::CLIENT_HELLO)
+        [
+            opening.starts_with(Self::RECORD_START),
+            kind == Some(&Self::CLIENT_HELLO),
+        ] == [true, true]
     }
 }

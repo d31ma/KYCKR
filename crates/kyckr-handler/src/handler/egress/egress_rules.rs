@@ -36,7 +36,7 @@ impl EgressRules {
     }
 
     pub(super) fn may_be_local(&self, host: &str, port: u16) -> bool {
-        self.hosts.allows(host) || self.runtime.is_marked(host, port)
+        [self.hosts.allows(host), self.runtime.is_marked(host, port)].contains(&true)
     }
 
     pub(super) async fn candidates(

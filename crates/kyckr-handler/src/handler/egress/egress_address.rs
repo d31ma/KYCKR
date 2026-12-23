@@ -37,7 +37,7 @@ impl EgressAddress {
     }
 
     pub(super) fn is_link_local_v4(address: IpAddr) -> bool {
-        matches!(address.to_canonical(), IpAddr::V4(address) if address.is_link_local())
+        Self::is_canonical_link_local_v4(address.to_canonical())
     }
 
     fn fixed(host: &str, port: u16) -> Option<Vec<SocketAddr>> {
@@ -77,6 +77,13 @@ impl EgressAddress {
 
     fn admits(host: &str, address: IpAddr, private: &PrivateHosts) -> bool {
         Self::is_public(address) || private.admits(host, address)
+    }
+
+    fn is_canonical_link_local_v4(address: IpAddr) -> bool {
+        let IpAddr::V4(address) = address else {
+            return false;
+        };
+        address.is_link_local()
     }
 
     fn is_local_v4(address: IpAddr) -> bool {
