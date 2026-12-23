@@ -47,11 +47,16 @@ impl NoValueAnswer {
         route: &Route,
         response: HandlerResponse,
     ) -> HandlerResponse {
+        let status = route.status.unwrap_or(Self::NO_CONTENT);
+        Self::without_body(no_value, status, response)
+    }
+
+    fn without_body(no_value: bool, status: u16, response: HandlerResponse) -> HandlerResponse {
         if !no_value {
             return response;
         }
         HandlerResponse {
-            status: route.status.unwrap_or(Self::NO_CONTENT),
+            status,
             body: None,
             ..response
         }

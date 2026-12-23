@@ -25,12 +25,16 @@ impl TestUnitParameterMarks {
     ];
 
     pub(super) fn declarations(relative_source: &Path, lowered: &str) -> String {
-        if !relative_source.starts_with(Self::TEST_FOLDER) {
-            return String::new();
-        }
-        Self::form(&lowercase_extension(relative_source))
+        Self::test_form(relative_source)
             .map(|form| Self::needed(form, lowered))
             .unwrap_or_default()
+    }
+
+    fn test_form(relative_source: &Path) -> Option<&'static str> {
+        if !relative_source.starts_with(Self::TEST_FOLDER) {
+            return None;
+        }
+        Self::form(&lowercase_extension(relative_source))
     }
 
     fn form(extension: &str) -> Option<&'static str> {

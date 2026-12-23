@@ -30,11 +30,14 @@ impl InvocationLog {
         error: Option<&HandlerProtocolError>,
         shows_text: bool,
     ) {
-        if let Some(error) = error {
-            eprintln!(
-                "{}",
-                Self::unhandled_error_event(request, source, error, shows_text)
-            );
+        let event =
+            error.map(|error| Self::unhandled_error_event(request, source, error, shows_text));
+        Self::write_event(event.as_deref());
+    }
+
+    fn write_event(event: Option<&str>) {
+        if let Some(event) = event {
+            eprintln!("{event}");
         }
     }
 
