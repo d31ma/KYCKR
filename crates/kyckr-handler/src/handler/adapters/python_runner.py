@@ -738,7 +738,7 @@ def load_handler(relay_program, class_name):
     sys.path.insert(0, os.path.dirname(RunnerState.source))
     sys.path.insert(1, RunnerState.project_root)
     specification = importlib.util.spec_from_file_location(
-        "tachyon_yon_handler", RunnerState.source
+        "served_handler", RunnerState.source
     )
     if specification is None or specification.loader is None:
         raise RuntimeError("Cannot load the Python handler module.")

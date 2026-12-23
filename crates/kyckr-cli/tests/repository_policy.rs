@@ -2,11 +2,14 @@
 mod dispatch_paths;
 #[path = "repository_policy/documented_codes.rs"]
 mod documented_codes;
+#[path = "repository_policy/helper_file_names.rs"]
+mod helper_file_names;
 #[path = "repository_policy/server_method.rs"]
 mod server_method;
 
 use dispatch_paths::DispatchPaths;
 use documented_codes::DocumentedCodes;
+use helper_file_names::HelperFileNames;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -597,4 +600,14 @@ fn every_job_testing_the_engine_installs_typescript_first() -> Result<(), std::i
 fn every_ky_code_in_the_guides_is_raised_by_this_engine() {
     let unknown = DocumentedCodes::never_raised(&RepositoryPolicy::repository_root());
     assert_eq!(unknown, Vec::<String>::new());
+}
+
+#[test]
+fn the_language_helper_files_hold_no_retired_product_word() {
+    let root = RepositoryPolicy::repository_root();
+    assert!(!HelperFileNames::files(&root).is_empty());
+    assert_eq!(
+        HelperFileNames::with_retired_word(&root),
+        Vec::<PathBuf>::new()
+    );
 }
