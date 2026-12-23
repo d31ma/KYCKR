@@ -2,7 +2,7 @@
 
 ## Our Standard
 
-Tachyon contributors maintain a professional, welcoming, and technically
+KYCKR contributors maintain a professional, welcoming, and technically
 rigorous environment. We welcome disagreement about design and evidence while
 requiring respect for the people involved.
 
@@ -21,7 +21,10 @@ humiliation, doxxing, retaliation, or sustained disruption are unacceptable.
 
 ## Enforcement
 
-Report conduct concerns privately to repository maintainers. Maintainers will
+To report a problem with a person's conduct, use the private form under
+**Report a vulnerability** in the
+[Security tab](https://github.com/d31ma/KYCKR/security). Begin the title with
+"Conduct". Only the maintainers can read it. Maintainers will
 protect reporter privacy, avoid conflicts of interest, gather relevant context,
 and choose a proportionate response ranging from guidance to temporary or
 permanent exclusion.

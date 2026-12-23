@@ -1,4 +1,7 @@
-# Contributing to the Tachyon Rust Rewrite
+# Contributing to KYCKR
+
+Thank you for your help. Small, focused changes are the easiest to review. For
+a large change, open an issue first, so we can agree on the result.
 
 ## Before You Start
 
@@ -11,9 +14,6 @@ Read these documents in this order:
    change;
 5. `docs/ENGINEERING_STANDARDS.md`;
 6. `docs/THREAT_MODEL.md`, if your work touches a security boundary.
-
-The legacy JavaScript implementation is only a reference for compatible
-behavior. Do not copy its private internal structure into Rust.
 
 ## Toolchain
 
@@ -33,14 +33,18 @@ these:
 - add the directory of `rustup which --toolchain 1.97.1 cargo` to the start
   of `PATH`.
 
-Each phase needs these tools:
+The tests start real handler processes, so they need these tools:
 
-| Work | Tools needed |
+| Tests | Tools needed |
 | --- | --- |
-| Phase 1 | Rust only. |
-| Phase 2 through Phase 4 real-process tests | Node.js 24.5 or newer as `node` (the outgoing request guard refuses older Node.js, ADR 0068), and CPython as `python3` (`python` on Windows). On Windows, use Node.js 24.20.0 or newer: older releases can abort as a test's Node process exits (`UV_HANDLE_CLOSING`, nodejs/node#56645). Native CI (continuous integration) uses Node.js 24.22.2 and Python 3.14.6. |
-| Phase 3 browser gate | Bun and Playwright Chromium. Bun also runs the legacy compatibility suite. |
-| Phase 4 native evidence | macOS, Xcode/Swift, code signing, a GUI session with Accessibility permission, and Playwright Chromium. |
+| Policy tests, library tests without handlers | Rust only. |
+| JavaScript, TypeScript and Python handlers | Node.js 24.5 or newer as `node` (the outgoing request guard refuses older Node.js, ADR 0068), and CPython as `python3` (`python` on Windows). On Windows, use Node.js 24.20.0 or newer: older releases can abort as a test's Node process exits (`UV_HANDLE_CLOSING`, nodejs/node#56645). |
+| Handlers in the other languages | The tools of that language. `kyckr doctor <project>` names them. `.github/workflows/rust-ci.yml` shows the versions that CI installs. |
+| `bun run typecheck` | Bun 1.4.3 or newer, after `bun install`. |
+
+Install [cargo-nextest](https://nexte.st/) to run the tests and
+[cargo-deny](https://embarkstudios.github.io/cargo-deny/) to check the
+dependencies.
 
 ## Writing Code
 
@@ -71,99 +75,38 @@ understand on the first read.
   classes is the code that defines the framework's decorators and
   annotations.
 
-## Phase 1 CLI
+## Try a Handler by Hand
 
-The implemented slice accepts static `client/pages/**/tac.html` views. It
-finds the REST routes of annotated controllers in `server/controllers/`.
-Tachyon no longer reads `server/routes/` or `yon.*` files, and a `yon.html`
-file is invalid.
+Use the compiled binary to call one handler of a project without a server:
 
-These are frontend commands. The frontend binary, `kwyckr`, is built from
-the KWYCKR repo. Run them through the `yckr` launcher:
-
-```text
-yckr --kw init hello --name "Hello"
-yckr --kw bundle hello
-yckr --kw preview hello
-```
-
-The `phase1_cli` behavior test starts this same compiled executable and a real
-TCP server. The test must work the same on every platform.
-
-## Phase 2 Handler CLI
-
-Use the compiled binary to call a JavaScript or Python Yon handler that `kyckr`
-has found:
-
-```text
+```sh
 cargo run --locked -p kyckr-cli --bin kyckr -- handler invoke \
-  server/controllers/ProductsController.js \
-  --project . \
-  --route /products \
-  --method GET
+  server/controllers/GreetingController.js \
+  --project hello --route /greeting --method GET
 ```
 
-The `handler_process` corpus runs both embedded language adapters against real
-child processes. The `phase2_cli` corpus runs the real `kyckr` executable. It
-includes paths with spaces and Unicode. Read `docs/PHASE_2_SPEC.md` before you
-change any of these:
+The [README](README.md#a-short-example) has the files of this example. Read
+`docs/PHASE_2_SPEC.md` before you change source discovery, wire framing, error
+codes, process lifecycle, environment inheritance or adapter behavior.
 
-- source discovery;
-- wire framing;
-- error codes;
-- process lifecycle;
-- environment inheritance;
-- adapter behavior.
+## Checks Before You Push
 
-## Phase 3 View Compiler
+During your work, run the tests of the code you change, for example:
 
-Read `docs/PHASE_3_SPEC.md` before you change any of these:
-
-- expressions;
-- controls;
-- component scope;
-- the client render plan and how components mount;
-- source maps;
-- incremental state.
-
-Yon supports REST only (ADR 0016). Route Manifest v1 keeps only its required
-empty context shape, so that the wire format stays compatible. The
-`phase3_cli` corpus runs the compiled `kwyckr` binary, which is built from
-the KWYCKR repo. After you build it, run the real-browser contract:
-
-```text
-bun run test:phase3-browser
+```sh
+cargo nextest run --locked -p kyckr-storage --lib
 ```
 
-## Phase 4 macOS Native Compiler
+This is the full gate. Run it from the repository root before a large change is
+merged:
 
-Read `docs/PHASE_4_SPEC.md` before you change Native UI adapters,
-state/actions, accessibility, lifecycle, WebSurface containment, manifests or
-packaging. The native compiler is part of the frontend binary, `kwyckr`,
-which is built from the KWYCKR repo.
-
-```text
-yckr --kw bundle <project> --target macos
-bun run test:phase4-macos
-```
-
-The last command does these steps:
-
-1. It builds and starts a new SwiftUI application.
-2. It controls the application through macOS Accessibility.
-3. It tests the application's mobile-web reference in Chromium.
-4. It writes evidence under `target/phase4-evidence/`. Git ignores this
-   folder.
-
-## Canonical Local Gate
-
-Run these commands from the repository root:
-
-```text
+```sh
 cargo fmt --check
 cargo check --workspace --all-targets --all-features --locked
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
+cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
 cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 cargo deny check advisories bans licenses sources
@@ -174,34 +117,32 @@ The nextest runs include `repository_policy`, whose test
 (`bun run test:release-build` runs the same command). A targeted run always
 includes `binary(repository_policy)`: some errors show only in a release build.
 
+Some files also have their own `bun run test:*` checks.
+[`docs/testing/touch-x-run-y.md`](docs/testing/touch-x-run-y.md) lists them.
+
 Coverage must be at least 80% for lines, functions and regions, measured over
 the whole workspace:
 
-```text
-cargo llvm-cov --workspace --all-features --locked \
-  --ignore-filename-regex 'crates/kwyckr/src/native/(compiler|macos)\.rs' \
+```sh
+cargo llvm-cov nextest --workspace --all-features --locked \
   --fail-under-lines 80 --fail-under-functions 80 --fail-under-regions 80
 ```
 
-The LLVM percentage leaves out only two files: the native compiler that calls
-external tools, and the macOS host code. Their async and process closures
-make the function coverage number wrong. In-process packaging tests and the
-required native application gates cover them instead. The CLI, the other
-platform code, the compiler, the server and the fuzz-only interface stay in
-the measurement. ADR 0012 explains why this honest whole-workspace baseline
-replaced the earlier 90% measurement, which was per phase and did not depend
-on the target. YCKR's `yckr-contracts` tests check every canonical schema
-against its meta-schema. They also check that each schema accepts its
-positive fixture and rejects its negative fixture.
+CI runs this command. It needs `cargo-llvm-cov`. The machine contracts and
+their schema tests live in [YCKR](https://github.com/d31ma/YCKR).
 
-## Self-Hosted CI Runners
+## Branches and Pull Requests
 
-By default every job in `.github/workflows/rust-ci.yml` runs on a
-GitHub-hosted runner. A maintainer can move the jobs of branch pushes to their
-own macOS, Windows, and WSL machines with the repository variable
-`TACHYON_SELF_HOSTED`. Pull requests always stay on GitHub-hosted runners.
-[`docs/SELF_HOSTED_RUNNERS.md`](docs/SELF_HOSTED_RUNNERS.md) explains how to
-set up each machine and the security rules for this public repository.
+- `develop` is the branch for all new work. `main` holds released code.
+- Fork the repository, and make your branch from `develop`. Name it
+  `feat/<name>` or `fix/<name>`.
+- Open your pull request against `develop`.
+- Rebase your branch when `develop` moved. Do not add merge commits.
+- GitHub Actions does not run on a pull request into `develop`. Say in the
+  pull request which checks you ran and what they printed. A maintainer runs
+  the checks again before the merge.
+- CI runs on GitHub for the release pull request from `develop` into `main`.
+- Your contribution is under the [MIT License](LICENSE), like the project.
 
 ## Change Shape
 
@@ -227,9 +168,9 @@ Every important pull request describes:
 - native evidence for any claim about a platform.
 
 Changes to generated artifacts and dependency lock files must be on purpose
-and easy to review. The result of CI is final.
+and easy to review.
 
 ## Reporting Security Problems
 
 Do not open a public issue for a vulnerability you suspect. Follow
-`SECURITY.md`.
+[SECURITY.md](SECURITY.md).

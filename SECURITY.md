@@ -2,8 +2,13 @@
 
 ## Reporting a Vulnerability
 
-Use GitHub's private vulnerability reporting for the `d31ma/KYCKR`
-repository. Do not open a public issue, discussion or pull request that
+Use GitHub's private vulnerability reporting:
+
+1. Open the [Security tab](https://github.com/d31ma/KYCKR/security) of this
+   repository.
+2. Choose **Report a vulnerability** and fill in the form.
+
+Only you and the maintainers can read the report. Do not open a public issue, discussion or pull request that
 contains any of these:
 
 - a vulnerability that is not fixed yet;
@@ -13,7 +18,7 @@ contains any of these:
 
 Include in your report:
 
-- the affected commit or release;
+- the affected commit;
 - the affected target and configuration;
 - the smallest reproduction or proof;
 - the impact you expect;
@@ -27,17 +32,14 @@ When a report is complete, the maintainers will:
 3. find out which versions are affected;
 4. tell you their plan to fix and disclose the problem.
 
-The maintainers will publish exact response times before Tachyon calls a Rust
-release supported.
+The project does not promise a response time yet.
 
 ## Supported Versions
 
-The Rust rewrite has finished engineering phases 0–7. 26.46.02 is the latest
-release; no target is promoted to supported yet. It has no supported tier and
-no preview tier. The
-public release notes list the supported released versions of the existing
-implementation. `docs/SUPPORT_TIERS.md` lists the evidence that a Rust target
-needs before it can move to a higher tier.
+KYCKR is not released yet, so there is no supported version. Security fixes go
+into the `develop` branch. Use its newest commit.
+[`docs/SUPPORT_TIERS.md`](docs/SUPPORT_TIERS.md) lists the evidence that a
+platform needs before the project calls it supported.
 
 ## Security Update Policy
 
@@ -52,16 +54,14 @@ needs before it can move to a higher tier.
 
 ## Scope
 
-The first threat model is `docs/THREAT_MODEL.md`. These areas are especially
+The threat model is [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md). These areas are especially
 sensitive:
 
 - parsers;
 - keeping file access inside allowed folders (filesystem containment);
-- template escaping;
 - handler supervision;
-- capability bridges;
-- WebSurface isolation;
-- installers;
-- updater logic;
+- outgoing network access of handlers;
+- managed storage;
+- route access rules;
 - CI (continuous integration);
 - signing.

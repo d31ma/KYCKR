@@ -1,8 +1,8 @@
-# Tachyon Governance
+# KYCKR Governance
 
 ## Principles
 
-Tachyon makes decisions based on public technical evidence and documented
+KYCKR makes decisions based on public technical evidence and documented
 decisions. People become maintainers in proportion to how much they contribute
 over time. No title is more important than a contract, a test, a security gate
 or a release requirement.
