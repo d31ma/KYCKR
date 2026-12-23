@@ -45,6 +45,11 @@ impl RefusedStart {
         "import (\n\t\"io\"\n\t\"net/http\"\n\t\"strings\"\n)\n\n// @ErrorHandler\ntype CheckedErrorHandler struct{}\n\n// @HandlesError\nfunc (handler *CheckedErrorHandler) Full(failure *DiskFull) *http.Response {\n\theader := http.Header{\"Content-Type\": []string{\"application/json\"}}\n\tbody := `{\"title\":\"plain\",\"secret\":\"\"}`\n\treturn &http.Response{StatusCode: http.StatusOK, Header: header, Body: io.NopCloser(strings.NewReader(body))}\n}\n",
     );
 
+    const OWN_STATUS: (&'static str, &'static str) = (
+        "server/controllers/CheckedController.go",
+        "// @RequestRoute(\"/checked\")\n// @SignedIn\ntype CheckedController struct{}\n\n// @PostRoute\n// @StartsJob(\"copy\")\n// @ResponseStatus(201)\nfunc (controller *CheckedController) PostChecked(\n\t// @FromBody\n\tinput Copy,\n) (Copy, error) {\n\treturn input, nil\n}\n",
+    );
+
     fn usable() -> bool {
         Toolchain::checked("go", ProgramProbe::answers("go", "version"))
     }
@@ -112,4 +117,15 @@ async fn an_error_method_that_answers_the_job_model_with_a_success_status_starts
 #[tokio::test]
 async fn an_error_method_that_answers_the_job_model_with_status_200_starts_no_job() {
     RefusedStart::proves_no_start(RefusedStart::OWN_OK).await;
+}
+
+#[tokio::test]
+async fn a_start_route_with_its_own_success_status_still_starts_its_job() {
+    if !RefusedStart::usable() {
+        return;
+    }
+    let app = RefusedStart::serve(&[RefusedStart::OWN_STATUS]).await;
+    let (status, answer) = RefusedStart::ask(&app, "fits").await;
+    assert_eq!(status, 202, "{answer}");
+    assert_eq!(app.list(RefusedStart::PERSON).await.len(), 1);
 }

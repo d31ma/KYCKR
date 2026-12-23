@@ -1180,6 +1180,148 @@ async fn starts_lists_and_changes_hosts(project: &JobLanguageProject, extension:
     let _ = running.await;
 }
 
+struct ThrownRefusal {
+    extension: &'static str,
+    returned: &'static str,
+    thrown: &'static str,
+}
+
+impl ThrownRefusal {
+    const SECRET: &'static str = "PRIVATE_ERROR_SENTINEL";
+    const REFUSED_INPUT: &'static str = "{\"name\":\"refused\"}";
+    const MARKERS: [&'static str; 2] = ["StartsJob(", "starts_job("];
+    const ALL: [Self; 13] = [
+        Self::new(
+            "java",
+            "return input;",
+            "if (input.name().equals(\"refused\")) {\n            throw new IllegalStateException(\"PRIVATE_ERROR_SENTINEL\");\n        }\n        return input;",
+        ),
+        Self::new(
+            "groovy",
+            "return input",
+            "if (input.name() == 'refused') {\n            throw new IllegalStateException('PRIVATE_ERROR_SENTINEL')\n        }\n        return input",
+        ),
+        Self::new(
+            "hpp",
+            "return input;",
+            "if (input.name == \"refused\") {\n            throw std::runtime_error(\"PRIVATE_ERROR_SENTINEL\");\n        }\n        return input;",
+        ),
+        Self::new(
+            "cs",
+            "return input;",
+            "if (input.Name == \"refused\") {\n            throw new System.InvalidOperationException(\"PRIVATE_ERROR_SENTINEL\");\n        }\n        return input;",
+        ),
+        Self::new(
+            "fs",
+            "=\n        input\n",
+            "=\n        if input.Name = \"refused\" then failwith \"PRIVATE_ERROR_SENTINEL\"\n        input\n",
+        ),
+        Self::new(
+            "js",
+            "return input",
+            "if (input.name === 'refused') {\n      throw new Error('PRIVATE_ERROR_SENTINEL')\n    }\n    return input",
+        ),
+        Self::new(
+            "ts",
+            "return input",
+            "if (input.name === 'refused') {\n      throw new Error('PRIVATE_ERROR_SENTINEL')\n    }\n    return input",
+        ),
+        Self::new(
+            "kt",
+            "return input",
+            "if (input.name == \"refused\") {\n            throw IllegalStateException(\"PRIVATE_ERROR_SENTINEL\")\n        }\n        return input",
+        ),
+        Self::new(
+            "dart",
+            "return input;",
+            "if (input.name == \"refused\") {\n      throw StateError(\"PRIVATE_ERROR_SENTINEL\");\n    }\n    return input;",
+        ),
+        Self::new(
+            "php",
+            "return $input;",
+            "if ($input->name === \"refused\") {\n            throw new \\RuntimeException(\"PRIVATE_ERROR_SENTINEL\");\n        }\n        return $input;",
+        ),
+        Self::new(
+            "rb",
+            ")\n    input\n",
+            ")\n    raise \"PRIVATE_ERROR_SENTINEL\" if input.name == \"refused\"\n    input\n",
+        ),
+        Self::new(
+            "py",
+            "return input",
+            "if input.name == \"refused\":\n            raise ValueError(\"PRIVATE_ERROR_SENTINEL\")\n        return input",
+        ),
+        Self::new(
+            "lua",
+            "return input",
+            "if input.name == \"refused\" then\n    error(\"PRIVATE_ERROR_SENTINEL\")\n  end\n  return input",
+        ),
+    ];
+
+    const fn new(extension: &'static str, returned: &'static str, thrown: &'static str) -> Self {
+        Self {
+            extension,
+            returned,
+            thrown,
+        }
+    }
+
+    fn named(extension: &str) -> &'static Self {
+        Self::ALL
+            .iter()
+            .find(|refusal| refusal.extension == extension)
+            .unwrap_or_else(|| panic!("no refusal uses .{extension}"))
+    }
+
+    fn place(&self, project: &JobLanguageProject, language: &JobLanguage) {
+        let (relative, source) = language
+            .files
+            .iter()
+            .find(|(_, source)| Self::marker(source).is_some())
+            .expect("a controller that starts a job");
+        let (before, after) = source.split_at(Self::marker(source).expect("marker"));
+        assert!(after.contains(self.returned), "{after}");
+        let after = after.replacen(self.returned, self.thrown, 1);
+        project.write(relative, &format!("{before}{after}"));
+    }
+
+    fn marker(source: &str) -> Option<usize> {
+        Self::MARKERS.iter().find_map(|marker| source.find(marker))
+    }
+}
+
+async fn a_thrown_error_starts_no_job_in(extension: &str) {
+    let language = JobLanguage::named(extension);
+    if !language.available() {
+        return;
+    }
+    let project = JobLanguageProject::create(language);
+    ThrownRefusal::named(extension).place(&project, language);
+    let server = project
+        .bind()
+        .await
+        .unwrap_or_else(|failure| panic!("{extension}: {failure}"));
+    let port = server.address().port();
+    let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
+    let running = tokio::spawn(server.run_until(async {
+        let _ = stopped.await;
+    }));
+    let refused =
+        JobLanguageProject::send(port, "POST", "/mirrors", ThrownRefusal::REFUSED_INPUT).await;
+    assert!(!refused.contains(ThrownRefusal::SECRET), "{refused}");
+    assert!(refused.starts_with("HTTP/1.1 500"), "{refused}");
+    assert!(!refused.contains("\"id\""), "{refused}");
+    let listed = JobLanguageProject::send(port, "GET", "/mirrors", "").await;
+    let listed = JobLanguageProject::json_body(&listed, "HTTP/1.1 200");
+    assert_eq!(listed, serde_json::json!([]), "{extension}");
+    let started =
+        JobLanguageProject::send(port, "POST", "/mirrors", JobLanguageProject::INPUT).await;
+    let started = JobLanguageProject::json_body(&started, "HTTP/1.1 202");
+    assert_eq!(started["job"], "mirror", "{extension}: {started}");
+    let _ = stop.send(());
+    let _ = running.await;
+}
+
 one_test_per_case!(
     a_handler_starts_a_job_with_a_model_lists_it_and_changes_a_host_list,
     async starts_lists_and_changes_hosts_in,
@@ -1209,5 +1351,26 @@ one_test_per_case!(
     all JobWorker::ALL.map(|worker| worker.extension),
     [
         go => "go",
+    ]
+);
+
+one_test_per_case!(
+    a_start_route_that_throws_an_error_starts_no_job,
+    async a_thrown_error_starts_no_job_in,
+    all ThrownRefusal::ALL.map(|refusal| refusal.extension),
+    [
+        java => "java",
+        groovy => "groovy",
+        cpp => "hpp",
+        csharp => "cs",
+        fsharp => "fs",
+        javascript => "js",
+        typescript => "ts",
+        kotlin => "kt",
+        dart => "dart",
+        php => "php",
+        ruby => "rb",
+        python => "py",
+        lua => "lua",
     ]
 );
