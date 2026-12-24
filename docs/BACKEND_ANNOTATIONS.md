@@ -1024,12 +1024,19 @@ in every language:
 | `application/json`, `text/json`, or a type that ends with `+json`, such as `application/problem+json` | yes |
 | no `Content-Type` | yes, because Tachyon sends it as `application/json` |
 | any other type, such as `application/xml`, `text/plain` or `text/html` | no |
-| an empty body, with any type or none | no |
+| an empty body, with any type or none | no, but see the log line below |
 | a body that is sent in pieces, such as a Go `*http.Response` with `ContentLength: -1` | no |
 
 An answer that is not checked is sent as it is, with its status and headers.
 A success answer follows the same `Content-Type` rule. Upper and lower case do
 not matter, and parameters such as `charset` are ignored.
+
+An empty body can be a mistake. When an error handler names a model for the
+status, and a JSON answer or an answer without a `Content-Type` has no body,
+the server writes one `route.error_answer_empty` line to its log. The line
+names the request, the method, the handler file and the status. The client
+still gets the answer as it is. A `HEAD` route and a body that is sent in
+pieces write no line.
 
 The shape is checked only when the return type names it, such as a model. An
 inline JSDoc type such as `{{ code: string }}` accepts any JSON value.

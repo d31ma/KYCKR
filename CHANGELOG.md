@@ -44,6 +44,12 @@ own, independent major versions.
 
 ### Added
 
+- **An error answer without a body writes a log line.** When an error handler
+  names a model for a status and a route answers that status with an empty JSON
+  body, the server log has one `route.error_answer_empty` line with the
+  request, the method, the handler file and the status. The answer itself does
+  not change. See "Which error answers are checked" in
+  `docs/BACKEND_ANNOTATIONS.md`.
 - **`--version` names the commit.** `kyckr --version` prints the release version
   and the commit of the build, such as `26.46.02 (1eac02110418)`. A build
   outside a git repository prints only the version. Upgrade note: a script that

@@ -33,6 +33,13 @@ impl StreamedBodies {
         Self::take(request_id).map(|parked| parked.into_body(body_use))
     }
 
+    #[must_use]
+    pub fn waits(request_id: &str) -> bool {
+        Self::waiting()
+            .lock()
+            .is_ok_and(|waiting| waiting.contains_key(request_id))
+    }
+
     fn take(request_id: &str) -> Option<Self> {
         Self::waiting()
             .lock()

@@ -159,11 +159,11 @@ impl RouteResult {
         ))
     }
 
-    fn body_text(response: &HandlerResponse) -> &str {
+    pub(super) fn body_text(response: &HandlerResponse) -> &str {
         response.body.as_ref().map_or("", |body| body.data.as_str())
     }
 
-    fn is_json(response: &HandlerResponse) -> bool {
+    pub(super) fn is_json(response: &HandlerResponse) -> bool {
         response
             .headers
             .iter()
