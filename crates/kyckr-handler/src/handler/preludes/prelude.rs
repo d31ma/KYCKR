@@ -210,6 +210,18 @@ impl Json {
         }
     }
 
+    fn is_text(&self) -> bool {
+        matches!(self, Self::Text(_))
+    }
+
+    fn is_list(&self) -> bool {
+        matches!(self, Self::List(_))
+    }
+
+    fn is_number(&self) -> bool {
+        matches!(self, Self::Number(_) | Self::Integer(_) | Self::Unsigned(_))
+    }
+
     #[must_use]
     pub fn is_null(&self) -> bool {
         matches!(self, Self::Null)
@@ -583,6 +595,9 @@ pub struct __YonFrame {
 }
 
 impl __YonFrame {
+    const REFUSED_INPUT_STATUS: u16 = 400;
+    const NO_JOB_INPUT: &'static str = "The job input does not fit: the job has no input.";
+
     #[must_use]
     pub fn method(&self) -> String {
         self.parsed.get("method").text()
@@ -622,6 +637,37 @@ impl __YonFrame {
     pub fn arguments(&self) -> Vec<Json> {
         self.parsed.get("arguments").items().to_vec()
     }
+
+    fn input_problem() -> &'static std::thread::LocalKey<std::cell::Cell<Option<&'static str>>> {
+        thread_local! {
+            static PROBLEM: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
+        }
+        &PROBLEM
+    }
+
+    fn check_input(fits: bool, wanted: &'static str) {
+        if !fits {
+            Self::input_problem().set(Self::input_problem().get().or(Some(wanted)));
+        }
+    }
+
+    fn job_input<Model: YonRead>(&self) -> Result<Model, __YonAnswer> {
+        let arguments = self.arguments();
+        let input = arguments.first().ok_or_else(|| Self::refused_input(Self::NO_JOB_INPUT))?;
+        Self::input_problem().set(None);
+        let model = Model::read(input);
+        Self::input_problem().take().map_or(Ok(model), |wanted| Err(Self::misfit_input(wanted)))
+    }
+
+    fn misfit_input(wanted: &str) -> __YonAnswer {
+        Self::refused_input(&format!(
+            "The job input does not fit: a value that must be {wanted} is missing or has another type."
+        ))
+    }
+
+    fn refused_input(message: &str) -> __YonAnswer {
+        __YonAnswer::json(Json::map([("error", message)]).write()).status(Self::REFUSED_INPUT_STATUS)
+    }
 }
 
 pub trait YonRead: Sized {
@@ -636,24 +682,28 @@ impl YonRead for Json {
 
 impl YonRead for String {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_text(), "text");
         value.text()
     }
 }
 
 impl YonRead for bool {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(matches!(value, Json::Bool(_)), "true or false");
         matches!(value, Json::Bool(true))
     }
 }
 
 impl YonRead for f64 {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_number(), "a number");
         value.number()
     }
 }
 
 impl YonRead for f32 {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_number(), "a number");
         value.number() as f32
     }
 }
@@ -661,6 +711,13 @@ impl YonRead for f32 {
 macro_rules! yon_read_whole_numbers {
     ($($kind:ty),*) => { $(impl YonRead for $kind {
         fn read(value: &Json) -> Self {
+            let fits = match value {
+                Json::Integer(number) => <$kind>::try_from(*number).is_ok(),
+                Json::Unsigned(number) => <$kind>::try_from(*number).is_ok(),
+                Json::Number(number) => (*number as $kind) as f64 == *number,
+                _ => false,
+            };
+            __YonFrame::check_input(fits, concat!("a whole number that fits ", stringify!($kind)));
             match value {
                 Json::Integer(number) => *number as $kind,
                 Json::Unsigned(number) => *number as $kind,
@@ -676,24 +733,28 @@ yon_read_whole_numbers!(
 
 impl<T: YonRead> YonRead for Vec<T> {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_list(), "a list");
         value.items().iter().map(T::read).collect()
     }
 }
 
 impl<T: YonRead> YonRead for std::collections::VecDeque<T> {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_list(), "a list");
         value.items().iter().map(T::read).collect()
     }
 }
 
 impl<T: YonRead + Eq + std::hash::Hash> YonRead for std::collections::HashSet<T> {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_list(), "a list");
         value.items().iter().map(T::read).collect()
     }
 }
 
 impl<T: YonRead + Ord> YonRead for std::collections::BTreeSet<T> {
     fn read(value: &Json) -> Self {
+        __YonFrame::check_input(value.is_list(), "a list");
         value.items().iter().map(T::read).collect()
     }
 }
@@ -1079,6 +1140,31 @@ where
     }
 }
 
+impl<Method, Model, Answer> YonEntry<(Model,)> for Method
+where
+    Method: Fn(Model) -> Answer,
+    Model: YonRead,
+    Answer: YonReturn,
+{
+    fn answer(self, frame: &__YonFrame) -> __YonAnswer {
+        frame.job_input()
+            .map_or_else(std::convert::identity, |model| yon_response(self(model)))
+    }
+}
+
+impl<Method, Model, Answer> YonEntry<(YonTakesRequest, Model)> for Method
+where
+    Method: Fn(&http::Request<Vec<u8>>, Model) -> Answer,
+    Model: YonRead,
+    Answer: YonReturn,
+{
+    fn answer(self, frame: &__YonFrame) -> __YonAnswer {
+        frame.job_input().map_or_else(std::convert::identity, |model| {
+            yon_response(self(&yon_native_request(frame), model))
+        })
+    }
+}
+
 fn yon_entry<Shape>(method: impl YonEntry<Shape>, frame: &__YonFrame) -> __YonAnswer {
     method.answer(frame)
 }
@@ -1346,6 +1432,23 @@ impl YonRelayInvocation {
         deadline.saturating_duration_since(std::time::Instant::now())
     }
 
+    fn wait(&self, child: &mut std::process::Child) -> Option<std::process::ExitStatus> {
+        loop {
+            match child.try_wait() {
+                Ok(Some(status)) => return Some(status),
+                Ok(None) if !self.time_left().is_zero() => {
+                    std::thread::sleep(std::time::Duration::from_millis(2));
+                }
+                Ok(None) | Err(_) => return None,
+            }
+        }
+    }
+
+    fn stop(child: &mut std::process::Child) {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+
     fn renew() {
         let Some(invocation) = Self::current() else {
             return;
@@ -1407,14 +1510,14 @@ fn yon_relay_exchange(
     let (Some(stdin), Some(stdout), Some(stderr)) =
         (child.stdin.take(), child.stdout.take(), child.stderr.take())
     else {
-        yon_relay_stop(&mut child);
+        YonRelayInvocation::stop(&mut child);
         return yon_relay_failure("start");
     };
     let stdout = yon_relay_drain(stdout, YonRelayInvocation::MAX_STDOUT_BYTES);
     let stderr = yon_relay_drain(stderr, YonRelayInvocation::MAX_STDERR_BYTES);
     yon_relay_send(stdin, message.to_owned());
-    let Some(status) = yon_relay_wait(&mut child, invocation) else {
-        yon_relay_stop(&mut child);
+    let Some(status) = invocation.wait(&mut child) else {
+        YonRelayInvocation::stop(&mut child);
         return yon_relay_failure("timeout");
     };
     let (Ok((stdout, stdout_overflow)), Ok(_)) = (
@@ -1441,26 +1544,6 @@ fn yon_relay_send(mut stdin: std::process::ChildStdin, payload: String) {
     std::thread::spawn(move || {
         let _ = stdin.write_all(payload.as_bytes());
     });
-}
-
-fn yon_relay_wait(
-    child: &mut std::process::Child,
-    invocation: &YonRelayInvocation,
-) -> Option<std::process::ExitStatus> {
-    loop {
-        match child.try_wait() {
-            Ok(Some(status)) => return Some(status),
-            Ok(None) if !invocation.time_left().is_zero() => {
-                std::thread::sleep(std::time::Duration::from_millis(2));
-            }
-            Ok(None) | Err(_) => return None,
-        }
-    }
-}
-
-fn yon_relay_stop(child: &mut std::process::Child) {
-    let _ = child.kill();
-    let _ = child.wait();
 }
 
 fn yon_relay_drain<R: std::io::Read + Send + 'static>(
