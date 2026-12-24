@@ -671,6 +671,10 @@ async fn a_go_worker_whose_model_no_longer_fits_the_stored_input_fails_the_job()
         .await,
     );
     JobProject::wait_for_state(root.path(), &id, "failed", JobProject::STATE_DEADLINE).await;
+    assert_eq!(
+        ProgressProject::saved_record(root.path(), &id)["error"],
+        "The job input does not fit: 'body.size' is required."
+    );
 }
 
 #[tokio::test]
@@ -712,4 +716,94 @@ async fn a_go_worker_that_takes_a_model_fails_at_its_deadline() {
         &JobProject::post(port, "/jobs/slow", JobProject::ADMIN_KEY, JobProject::INPUT).await,
     );
     JobProject::wait_for_state(root.path(), &slow, "failed", JobProject::STATE_DEADLINE).await;
+}
+
+struct StoredInput;
+
+impl StoredInput {
+    const ID: &'static str = "a1-b2-c3";
+    const MODEL: &'static str =
+        "export interface Mirror {\n  name: string;\n  size: number;\n  note?: string;\n}\n";
+    const CONTROLLER: &'static str = "@RequestRoute(\"/jobs\")\n@Allow(Admin)\nexport class JobsController {\n  @PostRoute(\"/stop\")\n  @StopsJob(\"quick\")\n  postStop(@FromBody id: string): string {\n    return id\n  }\n}\n";
+    const WORKER: &'static str = "import { writeFileSync } from 'node:fs'\n\n@Job({\"mostseconds\":60})\nexport class Handler {\n  static POST(mirror: Mirror) {\n    writeFileSync(MARK_PATH, 'ran')\n    return { ok: true }\n  }\n}\n";
+
+    fn create(input: &Value) -> tempfile::TempDir {
+        let root = JobProject::create(&serde_json::json!({}));
+        let mark = Value::from(Self::mark(root.path()).to_string_lossy());
+        let worker = Self::WORKER.replace("MARK_PATH", &mark.to_string());
+        std::fs::remove_file(root.path().join("server/workers/slow.ts")).expect("worker");
+        JobProject::write_controller(root.path(), Self::CONTROLLER);
+        JobProject::write(&root.path().join("server/models/Mirror.ts"), Self::MODEL);
+        JobProject::write(&root.path().join("server/workers/quick.ts"), &worker);
+        JobProject::write(
+            &root
+                .path()
+                .join(JobProject::RECORDS)
+                .join(format!("{}.json", Self::ID)),
+            &Self::record(input).to_string(),
+        );
+        root
+    }
+
+    fn mark(root: &Path) -> std::path::PathBuf {
+        root.join("ran.txt")
+    }
+
+    fn record(input: &Value) -> Value {
+        serde_json::json!({
+            "id": Self::ID,
+            "job": "quick",
+            "state": "waiting",
+            "restart": true,
+            "created": 1,
+            "input": input
+        })
+    }
+
+    async fn ends(input: &Value, state: &str) -> (Value, bool) {
+        let root = Self::create(input);
+        let (_port, _stop, _running) = JobProject::run(root.path()).await;
+        JobProject::wait_for_state(root.path(), Self::ID, state, JobProject::STATE_DEADLINE).await;
+        let record = ProgressProject::saved_record(root.path(), Self::ID);
+        (record["error"].clone(), Self::mark(root.path()).exists())
+    }
+
+    async fn is_refused(input: &Value, error: &str) {
+        let (saved, ran) = Self::ends(input, "failed").await;
+        assert_eq!(saved, Value::from(error));
+        assert!(!ran, "the worker ran");
+    }
+}
+
+#[tokio::test]
+async fn a_stored_input_that_fits_its_model_runs_the_worker() {
+    let input = serde_json::json!({ "name": "photos", "size": 3 });
+    assert_eq!(StoredInput::ends(&input, "done").await, (Value::Null, true));
+}
+
+#[tokio::test]
+async fn a_stored_input_with_a_missing_field_fails_before_the_worker_runs() {
+    StoredInput::is_refused(
+        &serde_json::json!({ "name": "photos" }),
+        "The job input does not fit: 'body.size' is required.",
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_stored_input_with_an_unknown_field_fails_before_the_worker_runs() {
+    StoredInput::is_refused(
+        &serde_json::json!({ "name": "photos", "size": 3, "color": "red" }),
+        "The job input does not fit: 'body' contains a field not declared in Mirror.",
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn a_stored_input_with_a_wrong_type_fails_before_the_worker_runs() {
+    StoredInput::is_refused(
+        &serde_json::json!({ "name": "photos", "size": "large" }),
+        "The job input does not fit: 'body.size' must be a number.",
+    )
+    .await;
 }

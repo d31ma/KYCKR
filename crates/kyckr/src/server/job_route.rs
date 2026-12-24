@@ -1,5 +1,7 @@
 use super::JobRunner;
+use super::job_input::JobInput;
 use super::job_listing::JobListing;
+use super::job_runner::JobEntry;
 use super::server_job::ServerJob;
 use super::server_jobs::ServerJobs;
 use crate::handler::{HandlerSupervisor, PreparedProject};
@@ -165,18 +167,7 @@ impl JobRoute {
             .collect()
     }
 
-    fn entry(
-        job: &DeclaredJob,
-        prepared: &PreparedProject,
-    ) -> (
-        String,
-        (
-            JobLimits,
-            crate::handler::HandlerSource,
-            String,
-            Option<String>,
-        ),
-    ) {
+    fn entry(job: &DeclaredJob, prepared: &PreparedProject) -> (String, JobEntry) {
         let declared = job.job();
         let limits = JobLimits {
             most_seconds: declared.most_seconds,
@@ -187,12 +178,7 @@ impl JobRoute {
         let source = prepared.source(job.source()).clone();
         (
             job.name().to_owned(),
-            (
-                limits,
-                source,
-                job.relative().to_owned(),
-                job.input().map(str::to_owned),
-            ),
+            (limits, source, job.relative().to_owned(), JobInput::of(job)),
         )
     }
 

@@ -60,6 +60,7 @@ mod job_caller;
 #[cfg(test)]
 mod job_caller_tests;
 mod job_error;
+mod job_input;
 mod job_listing;
 mod job_route;
 mod job_runner;

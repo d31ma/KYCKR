@@ -1,5 +1,6 @@
 use super::job_caller::JobCaller;
 use super::job_error::JobError;
+use super::job_input::JobInput;
 use super::job_listing::JobListing;
 use super::server_jobs::ServerJobs;
 use crate::Failure;
@@ -18,7 +19,7 @@ use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
 use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
-type JobEntry = (JobLimits, HandlerSource, String, Option<String>);
+pub(in crate::server) type JobEntry = (JobLimits, HandlerSource, String, Option<Arc<JobInput>>);
 
 #[derive(Clone)]
 pub(in crate::server) struct JobRunner {
@@ -283,17 +284,42 @@ impl JobRunner {
     }
 
     async fn run(self, record: JobRecord, entry: JobEntry, stop: HandlerCancellation) {
-        let (limits, source, relative, model) = entry;
-        let process = JobProcess::new(Duration::from_secs(limits.most_seconds), stop)
-            .with_progress_file(self.queue.progress_path(&record.id));
-        let request = Self::request(&record, &relative, model.as_deref());
         let started = Instant::now();
-        let outcome = process.run(&self.supervisor, &source, &request).await;
+        let outcome = self.outcome(&record, entry, stop).await;
         self.running_jobs().remove(&record.id);
         let state = Self::state_after(&outcome, self.stopping.is_cancelled());
         self.end(&record, state, &outcome);
         self.restart_after(&record, state, started.elapsed());
         self.pump(&record.job);
+    }
+
+    async fn outcome(
+        &self,
+        record: &JobRecord,
+        entry: JobEntry,
+        stop: HandlerCancellation,
+    ) -> JobOutcome {
+        match Self::refusal(record, entry.3.as_deref()) {
+            Some(refusal) => refusal,
+            None => self.process_outcome(record, entry, stop).await,
+        }
+    }
+
+    fn refusal(record: &JobRecord, input: Option<&JobInput>) -> Option<JobOutcome> {
+        input?.refusal(&record.id, &record.input)
+    }
+
+    async fn process_outcome(
+        &self,
+        record: &JobRecord,
+        entry: JobEntry,
+        stop: HandlerCancellation,
+    ) -> JobOutcome {
+        let (limits, source, relative, input) = entry;
+        let process = JobProcess::new(Duration::from_secs(limits.most_seconds), stop)
+            .with_progress_file(self.queue.progress_path(&record.id));
+        let request = Self::request(record, &relative, input.as_deref().map(JobInput::model));
+        process.run(&self.supervisor, &source, &request).await
     }
 
     fn request(record: &JobRecord, relative: &str, model: Option<&str>) -> HandlerRequest {
