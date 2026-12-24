@@ -5,6 +5,34 @@ import 'dart:io' as yon_io;
 import 'package:shelf/shelf.dart' as yon_shelf;
 //__YON_BODY__
 
+abstract final class JobProgress {
+  static const String _fileVariable = 'KYCKR_JOB_PROGRESS';
+  static const String _nextSuffix = '.next';
+  static const Duration _shortestWait = Duration(milliseconds: 250);
+
+  static void report(int done, int total, String unit, String note) {
+    final path = yon_io.Platform.environment[_fileVariable] ?? '';
+    if (path.isEmpty) return;
+    if (done < total && _isFresh(path)) return;
+    _write(path, _describe(done, total, unit, note));
+  }
+
+  static bool _isFresh(String path) {
+    final written = yon_io.FileStat.statSync(path);
+    return written.type != yon_io.FileSystemEntityType.notFound &&
+        DateTime.now().difference(written.modified) < _shortestWait;
+  }
+
+  static Map<String, Object> _describe(int done, int total, String unit, String note) =>
+      {'done': done, 'total': total, 'unit': unit, if (note.isNotEmpty) 'text': note};
+
+  static void _write(String path, Map<String, Object> report) {
+    final next = yon_io.File('$path$_nextSuffix');
+    next.writeAsStringSync(yon_convert.jsonEncode(report));
+    next.renameSync(path);
+  }
+}
+
 final class DataSource {
   yon_async.Future<Object?> query(String sql, List<Object?> parameters) =>
       YonManagedResources.call({'operation': 'sql', 'sql': sql, 'parameters': parameters, 'mode': 'rows'});
