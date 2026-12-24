@@ -707,12 +707,55 @@ class YonSocket:
         return YonSocket.ENDED
 
 
+class JobProgressFile:
+    FRESH_SECONDS = 0.25
+    OWNER_ONLY = 0o600
+
+    @staticmethod
+    def is_fresh(path):
+        try:
+            return time.time() - os.stat(path).st_mtime < JobProgressFile.FRESH_SECONDS
+        except FileNotFoundError:
+            return False
+
+    @staticmethod
+    def text(done, total, unit, note):
+        report = {"done": done, "total": total, "unit": unit}
+        if note:
+            report["text"] = note
+        return json.dumps(report)
+
+    @staticmethod
+    def owner_only(path, flags):
+        return os.open(path, flags, JobProgressFile.OWNER_ONLY)
+
+    @staticmethod
+    def replace(path, text):
+        next_path = path + ".next"
+        with open(next_path, "w", encoding="utf-8", opener=JobProgressFile.owner_only) as file:
+            file.write(text)
+        os.replace(next_path, path)
+
+    @staticmethod
+    def accepts(path, done, total):
+        return bool(path) and (done >= total or not JobProgressFile.is_fresh(path))
+
+
+class JobProgress:
+    @staticmethod
+    def report(done, total, unit, note):
+        path = os.environ.get("KYCKR_JOB_PROGRESS")
+        if JobProgressFile.accepts(path, done, total):
+            JobProgressFile.replace(path, JobProgressFile.text(done, total, unit, note))
+
+
 def install_builtins(relay_program):
     builtins.YonModels = YonModels
     builtins.YonHttp = YonHttp
     builtins.YonSocket = YonSocket
     builtins.DataSource = DataSource
     builtins.RedisTemplate = RedisTemplate
+    builtins.JobProgress = JobProgress
     builtins.ApplicationEventPublisher = type("ApplicationEventPublisher", (), {})
     builtins.YonTopic = TopicClient
     builtins.YonLog = YonLog

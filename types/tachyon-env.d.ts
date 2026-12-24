@@ -51,6 +51,10 @@ declare global {
     set(key: string, value: unknown, ttlSeconds: number): Promise<boolean>;
     delete(key: string): Promise<boolean>;
   }
+  class JobProgress {
+    /** Jobs only: saves how far the running job is, at most once every 250 ms; a report that reaches the total is always saved. An empty note is left out, and outside a job the call does nothing. */
+    static report(done: number, total: number, unit: string, note: string): void;
+  }
   namespace NodeJS {
     interface ProcessEnv {
       [name: string]: string | undefined;
