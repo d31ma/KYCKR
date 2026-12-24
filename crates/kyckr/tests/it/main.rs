@@ -46,6 +46,7 @@ mod identity_parameter;
 mod implicit_mapping;
 mod java_checked_models;
 mod job_languages;
+mod job_workers;
 mod jobs;
 mod jobs_of_a_person;
 mod listener_groups;

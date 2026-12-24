@@ -13,14 +13,14 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 use yckr_source::application::ServerOverrides;
 
-struct JobLanguage {
-    extension: &'static str,
+pub(crate) struct JobLanguage {
+    pub(crate) extension: &'static str,
     programs: &'static [(&'static str, &'static str)],
     files: &'static [(&'static str, &'static str)],
 }
 
 impl JobLanguage {
-    const ALL: [Self; 15] = [
+    pub(crate) const ALL: [Self; 15] = [
         Self {
             extension: "java",
             programs: &[("java", "-version"), ("javac", "-version")],
@@ -914,14 +914,14 @@ end
         },
     ];
 
-    fn named(extension: &str) -> &'static Self {
+    pub(crate) fn named(extension: &str) -> &'static Self {
         Self::ALL
             .iter()
             .find(|language| language.extension == extension)
             .unwrap_or_else(|| panic!("no job language uses .{extension}"))
     }
 
-    fn available(&self) -> bool {
+    pub(crate) fn available(&self) -> bool {
         let found = self.programs.iter().all(|(program, flag)| {
             Toolchain::checked(program, ProgramProbe::answers(program, flag))
         });
@@ -935,8 +935,8 @@ end
     }
 }
 
-struct JobLanguageProject {
-    root: tempfile::TempDir,
+pub(crate) struct JobLanguageProject {
+    pub(crate) root: tempfile::TempDir,
 }
 
 impl JobLanguageProject {
@@ -951,6 +951,7 @@ impl JobLanguageProject {
     const LIST_FILE: &'static str = "data/outgoing/buckets.json";
     const ANSWER_DEADLINE: Duration = Duration::from_mins(5);
     const STATE_DEADLINE: Duration = Duration::from_mins(2);
+    const ENDED: [&'static str; 2] = ["done", "failed"];
     const POLL: Duration = Duration::from_millis(100);
     const SHARED: [(&'static str, &'static str); 4] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),
@@ -968,7 +969,7 @@ impl JobLanguageProject {
         ),
     ];
 
-    fn create(language: &JobLanguage) -> Self {
+    pub(crate) fn create(language: &JobLanguage) -> Self {
         let project = Self {
             root: tempfile::tempdir().expect("project"),
         };
@@ -988,7 +989,7 @@ impl JobLanguageProject {
         project
     }
 
-    fn write(&self, relative: &str, text: &str) {
+    pub(crate) fn write(&self, relative: &str, text: &str) {
         let path = self.root.path().join(relative);
         std::fs::create_dir_all(path.parent().expect("folder")).expect("folder");
         std::fs::write(path, text).expect("file");
@@ -1043,91 +1044,41 @@ impl JobLanguageProject {
         serde_json::from_str(body).unwrap_or_else(|_| panic!("json answer: {answer}"))
     }
 
-    fn state(&self, id: &str) -> Option<String> {
+    fn record(&self, id: &str) -> Option<String> {
         let path = self
             .root
             .path()
             .join(Self::RECORDS)
             .join(format!("{id}.json"));
-        let text = std::fs::read_to_string(path).ok()?;
-        let value: Value = serde_json::from_str(&text).ok()?;
+        std::fs::read_to_string(path).ok()
+    }
+
+    fn state(&self, id: &str) -> Option<String> {
+        let value: Value = serde_json::from_str(&self.record(id)?).ok()?;
         value["state"].as_str().map(str::to_owned)
+    }
+
+    fn ended(&self, id: &str) -> bool {
+        self.state(id)
+            .is_some_and(|state| Self::ENDED.contains(&state.as_str()))
     }
 
     async fn wait_until_done(&self, id: &str) {
         let end = tokio::time::Instant::now() + Self::STATE_DEADLINE;
-        while tokio::time::Instant::now() < end && self.state(id).as_deref() != Some("done") {
+        while tokio::time::Instant::now() < end && !self.ended(id) {
             tokio::time::sleep(Self::POLL).await;
         }
-        assert_eq!(self.state(id).as_deref(), Some("done"), "job {id}");
+        assert_eq!(
+            self.state(id).as_deref(),
+            Some("done"),
+            "job {id}: {}",
+            self.record(id).unwrap_or_default()
+        );
     }
 
     fn saved_hosts(&self) -> String {
         std::fs::read_to_string(self.root.path().join(Self::LIST_FILE)).unwrap_or_default()
     }
-}
-
-struct JobWorker {
-    extension: &'static str,
-    programs: &'static [(&'static str, &'static str)],
-    files: &'static [(&'static str, &'static str)],
-}
-
-impl JobWorker {
-    const CONTROLLER: &'static str = "ts";
-    const SHARED_WORKER: &'static str = "server/workers/mirror.ts";
-    const ALL: [Self; 1] = [Self {
-        extension: "go",
-        programs: &[("go", "version")],
-        files: &[
-            (
-                "server/models/Mirror.go",
-                "type Mirror struct {\n\tName string `json:\"name\"`\n}\n",
-            ),
-            (
-                "server/workers/mirror.go",
-                "import \"errors\"\n\n// @Job({\"mostseconds\":60})\ntype Handler struct{}\n\nfunc (Handler) POST(mirror Mirror) (Mirror, error) {\n\tif mirror.Name != \"photos\" {\n\t\treturn mirror, errors.New(\"the job input did not arrive\")\n\t}\n\treturn mirror, nil\n}\n",
-            ),
-        ],
-    }];
-
-    fn named(extension: &str) -> &'static Self {
-        Self::ALL
-            .iter()
-            .find(|worker| worker.extension == extension)
-            .unwrap_or_else(|| panic!("no job worker uses .{extension}"))
-    }
-
-    fn available(&self) -> bool {
-        let found = self.programs.iter().all(|(program, flag)| {
-            Toolchain::checked(program, ProgramProbe::answers(program, flag))
-        });
-        if !found {
-            eprintln!(
-                "skipping {} job workers: missing one of {:?}",
-                self.extension, self.programs
-            );
-        }
-        found
-    }
-
-    fn place(&self, project: &JobLanguageProject) {
-        std::fs::remove_file(project.root.path().join(Self::SHARED_WORKER)).expect("worker");
-        for (relative, source) in self.files {
-            project.write(relative, source);
-        }
-    }
-}
-
-async fn a_worker_runs_its_job_in(extension: &str) {
-    let worker = JobWorker::named(extension);
-    let language = JobLanguage::named(JobWorker::CONTROLLER);
-    if !worker.available() || !language.available() {
-        return;
-    }
-    let project = JobLanguageProject::create(language);
-    worker.place(&project);
-    starts_lists_and_changes_hosts(&project, extension).await;
 }
 
 async fn starts_lists_and_changes_hosts_in(extension: &str) {
@@ -1139,7 +1090,7 @@ async fn starts_lists_and_changes_hosts_in(extension: &str) {
     starts_lists_and_changes_hosts(&project, extension).await;
 }
 
-async fn starts_lists_and_changes_hosts(project: &JobLanguageProject, extension: &str) {
+pub(crate) async fn starts_lists_and_changes_hosts(project: &JobLanguageProject, extension: &str) {
     let server = project
         .bind()
         .await
@@ -1342,15 +1293,6 @@ one_test_per_case!(
         go => "go",
         rust => "rs",
         lua => "lua",
-    ]
-);
-
-one_test_per_case!(
-    a_worker_in_each_language_takes_its_model_from_the_route_that_starts_it,
-    async a_worker_runs_its_job_in,
-    all JobWorker::ALL.map(|worker| worker.extension),
-    [
-        go => "go",
     ]
 );
 
