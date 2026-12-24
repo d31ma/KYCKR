@@ -21,6 +21,9 @@ implementation metadata. They do not replace the product version in `VERSION`
 and in the artifact manifest. The build embeds `VERSION` at compile time in
 `ty --version` and in native artifact manifests. So when the release identity
 changes, the executable cannot keep reporting the internal Cargo version.
+`kyckr --version` also prints the commit of the build after the version, such
+as `26.12.03.07 (70ab225d67ce)`. A build outside a git repository prints only
+the version. A script that needs the version reads the first word.
 
 The version form is `YY.MM.WW.DD`, taken from the UTC release date: the
 two-digit year, the month, the week of the month and the ISO weekday
@@ -40,7 +43,7 @@ converts and compares both forms. It is an unchanged copy of the YCKR file;
 its test checks the copy's SHA-256. The publish workflow checks `VERSION`
 with it, compares the package files with the three-part form, and checks that
 the changelog heading's date gives the version. The release smoke test
-compares `kyckr --version` with the exact four-part text.
+compares the first word of `kyckr --version` with the exact four-part text.
 
 ## Branch Model
 
@@ -102,7 +105,8 @@ it, and it never creates its own tag. It:
 2. runs all CI and compatibility gates;
 3. builds `kyckr` on native runners for each target, with the shipped
    features;
-4. runs `kyckr --version` on each runner and checks it against `VERSION`;
+4. runs `kyckr --version` on each runner and checks its first word against
+   `VERSION`;
 5. generates checksums and an SBOM;
 6. creates an attestation for every published file;
 7. prepares a draft titled `KYCKR <version>` that is not public, from the
