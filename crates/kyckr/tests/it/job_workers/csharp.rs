@@ -46,6 +46,30 @@ sealed class Handler
 }
 "#,
     );
+    const TWO_POSTS: (&'static str, &'static str) = (
+        "server/workers/mirror.cs",
+        r#"using System.Net.Http;
+using Models;
+
+[Job({"mostseconds":60})]
+sealed class Handler
+{
+    public static object POST(Mirror mirror)
+    {
+        if (mirror.Name != "photos")
+        {
+            throw new System.InvalidOperationException("the job input did not arrive");
+        }
+        return new { name = mirror.Name };
+    }
+
+    public static object POST(HttpRequestMessage request)
+    {
+        throw new System.InvalidOperationException("the second POST ran");
+    }
+}
+"#,
+    );
 
     async fn proves(worker: (&'static str, &'static str)) {
         JobWorker {
@@ -58,13 +82,16 @@ sealed class Handler
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-54: a C# job does not get its input as its model yet"]
 async fn a_worker_takes_its_model_from_the_route_that_starts_it() {
     CsharpWorker::proves(CsharpWorker::TAKES_MODEL).await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-54: a C# job does not get the request and its model yet"]
 async fn a_worker_takes_the_request_and_then_its_model() {
     CsharpWorker::proves(CsharpWorker::TAKES_REQUEST_AND_MODEL).await;
+}
+
+#[tokio::test]
+async fn a_worker_with_two_posts_runs_the_first_one() {
+    CsharpWorker::proves(CsharpWorker::TWO_POSTS).await;
 }
