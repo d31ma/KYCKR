@@ -1141,7 +1141,8 @@ impl ThrownRefusal {
     const SECRET: &'static str = "PRIVATE_ERROR_SENTINEL";
     const REFUSED_INPUT: &'static str = "{\"name\":\"refused\"}";
     const MARKERS: [&'static str; 2] = ["StartsJob(", "starts_job("];
-    const ALL: [Self; 13] = [
+    const WAITS_FOR_A_PIN: &'static str = "rs";
+    const ALL: [Self; 14] = [
         Self::new(
             "java",
             "return input;",
@@ -1201,6 +1202,11 @@ impl ThrownRefusal {
             "py",
             "return input",
             "if input.name == \"refused\":\n            raise ValueError(\"PRIVATE_ERROR_SENTINEL\")\n        return input",
+        ),
+        Self::new(
+            "rs",
+            "-> Mirror {\n        input\n",
+            "-> Result<Mirror, std::io::Error> {\n        if input.name == \"refused\" {\n            return Err(std::io::Error::other(\"PRIVATE_ERROR_SENTINEL\"));\n        }\n        Ok(input)\n",
         ),
         Self::new(
             "lua",
@@ -1299,7 +1305,10 @@ one_test_per_case!(
 one_test_per_case!(
     a_start_route_that_throws_an_error_starts_no_job,
     async a_thrown_error_starts_no_job_in,
-    all ThrownRefusal::ALL.map(|refusal| refusal.extension),
+    all ThrownRefusal::ALL
+        .map(|refusal| refusal.extension)
+        .into_iter()
+        .filter(|extension| *extension != ThrownRefusal::WAITS_FOR_A_PIN),
     [
         java => "java",
         groovy => "groovy",
@@ -1316,3 +1325,9 @@ one_test_per_case!(
         lua => "lua",
     ]
 );
+
+#[tokio::test]
+#[ignore = "KYCKR-140: waits for the YCKR-63 pin"]
+async fn a_start_route_that_throws_an_error_starts_no_job_in_rust() {
+    a_thrown_error_starts_no_job_in(ThrownRefusal::WAITS_FOR_A_PIN).await;
+}
