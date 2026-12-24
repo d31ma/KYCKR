@@ -518,18 +518,18 @@ final class YonModels
 
     private static function typed(\ReflectionClass $owner, string $name, ?\ReflectionType $type, mixed $value): mixed
     {
-        if (!$type instanceof \ReflectionNamedType) {
-            return $value;
+        if (!$type instanceof \ReflectionNamedType || $type->getName() !== 'array') {
+            return self::readAs($type, $value);
         }
-        if ($type->getName() === 'array') {
-            $value = $value instanceof \stdClass ? get_object_vars($value) : $value;
-            $item = self::itemClass($owner, $name);
-            return $item === '' ? $value : self::readList($item, $value);
-        }
-        if ($type->isBuiltin()) {
-            return $value;
-        }
-        return self::read($type->getName(), $value);
+        $value = $value instanceof \stdClass ? get_object_vars($value) : $value;
+        $item = self::itemClass($owner, $name);
+        return $item === '' ? $value : self::readList($item, $value);
+    }
+
+    public static function readAs(?\ReflectionType $type, mixed $value): mixed
+    {
+        $isModel = $type instanceof \ReflectionNamedType && !$type->isBuiltin();
+        return $isModel ? self::read($type->getName(), $value) : $value;
     }
 
     private static function itemClass(\ReflectionClass $owner, string $name): string
@@ -1406,6 +1406,8 @@ final class YonMain
 {
     private const MAX_CAUSE_DEPTH = 8;
     private const CHECK_REJECTED_STATUS = 422;
+    private const WORKER_OPERATION = 'worker.run';
+    private const REQUEST_PARAMETER = 'request';
 
     public static function run(): void
     {
@@ -1504,7 +1506,27 @@ final class YonMain
         if (defined('__YON_HANDLER__::KYCKR_FRAMES')) {
             return __YON_HANDLER__::{$method}($request);
         }
-        return __YON_HANDLER__::{$method}();
+        return __YON_HANDLER__::{$method}(...self::jobArguments($request));
+    }
+
+    private static function jobArguments(__YonFrame $request): array
+    {
+        if (!self::hasJobInput($request->raw())) {
+            return [];
+        }
+        $method = new \ReflectionMethod('__YON_HANDLER__', $request->method());
+        return array_map(static fn(\ReflectionParameter $parameter): mixed => self::jobArgument($parameter, $request), $method->getParameters());
+    }
+
+    private static function hasJobInput(array $raw): bool
+    {
+        return ($raw['operation'] ?? '') === self::WORKER_OPERATION && array_key_exists('arguments', $raw);
+    }
+
+    private static function jobArgument(\ReflectionParameter $parameter, __YonFrame $request): mixed
+    {
+        $isRequest = $parameter->getName() === self::REQUEST_PARAMETER;
+        return $isRequest ? $request : YonModels::readAs($parameter->getType(), $request->arguments()[0] ?? null);
     }
 
     private static function stream(__YonFrame $request, Generator $events): void
