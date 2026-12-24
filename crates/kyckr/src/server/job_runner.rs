@@ -18,7 +18,7 @@ use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
 use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
-type JobEntry = (JobLimits, HandlerSource, String);
+type JobEntry = (JobLimits, HandlerSource, String, Option<String>);
 
 #[derive(Clone)]
 pub(in crate::server) struct JobRunner {
@@ -283,10 +283,10 @@ impl JobRunner {
     }
 
     async fn run(self, record: JobRecord, entry: JobEntry, stop: HandlerCancellation) {
-        let (limits, source, relative) = entry;
+        let (limits, source, relative, model) = entry;
         let process = JobProcess::new(Duration::from_secs(limits.most_seconds), stop)
             .with_progress_file(self.queue.progress_path(&record.id));
-        let request = Self::request(&record, &relative);
+        let request = Self::request(&record, &relative, model.as_deref());
         let started = Instant::now();
         let outcome = process.run(&self.supervisor, &source, &request).await;
         self.running_jobs().remove(&record.id);
@@ -296,7 +296,7 @@ impl JobRunner {
         self.pump(&record.job);
     }
 
-    fn request(record: &JobRecord, relative: &str) -> HandlerRequest {
+    fn request(record: &JobRecord, relative: &str, model: Option<&str>) -> HandlerRequest {
         let mut request =
             HandlerRequest::route(record.id.clone(), format!("/{relative}"), HttpMethod::Post);
         request.operation = String::from(Self::OPERATION);
@@ -304,6 +304,7 @@ impl JobRunner {
             encoding: HandlerBodyEncoding::Utf8,
             data: record.input.to_string(),
         });
+        request.arguments = model.map(|_| vec![record.input.clone()]);
         request
     }
 
@@ -351,5 +352,68 @@ impl JobRunner {
 
     fn report(failure: &Failure) {
         eprintln!("A job record could not be changed: {failure}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::JobRunner;
+    use kyckr_jobs::records::JobRecord;
+    use serde_json::{Value, json};
+    use yckr_contracts::HandlerRequest;
+
+    struct JobRequestTests;
+
+    impl JobRequestTests {
+        const RELATIVE: &'static str = "server/workers/mirror.hpp";
+        const MODEL: &'static str = "Mirror";
+        const LARGEST_FRAME: usize = 16 * 1024 * 1024;
+        const LARGEST_ROUTE_ANSWER: usize = 1024 * 1024;
+        const ROOM_FOR_OTHER_FIELDS: usize = 1024;
+
+        fn request(input: &Value, model: Option<&str>) -> HandlerRequest {
+            let (id, job) = (String::from("a1"), String::from("mirror"));
+            let record = JobRecord::new(id, job, false, input.clone(), 1);
+            JobRunner::request(&record, Self::RELATIVE, model)
+        }
+
+        fn named(length: usize) -> Value {
+            json!({ "name": "a".repeat(length) })
+        }
+
+        fn frame_bytes(input: &Value) -> usize {
+            json!(Self::request(input, Some(Self::MODEL)))
+                .to_string()
+                .len()
+        }
+    }
+
+    #[test]
+    fn a_job_with_an_input_gets_it_as_its_first_argument_and_as_its_body() {
+        let input = json!({ "name": "photos" });
+        let request = JobRequestTests::request(&input, Some(JobRequestTests::MODEL));
+        assert_eq!(request.arguments, Some(vec![input.clone()]));
+        assert_eq!(request.body.map(|body| body.data), Some(input.to_string()));
+    }
+
+    #[test]
+    fn a_job_without_an_input_gets_no_arguments() {
+        let request = JobRequestTests::request(&Value::Null, None);
+        assert_eq!(request.arguments, None);
+    }
+
+    #[test]
+    fn an_input_fits_in_a_frame_up_to_about_half_of_its_size() {
+        let half = JobRequestTests::LARGEST_FRAME / 2;
+        let fits = JobRequestTests::named(half - JobRequestTests::ROOM_FOR_OTHER_FIELDS);
+        let too_large = JobRequestTests::named(half);
+        assert!(JobRequestTests::frame_bytes(&fits) <= JobRequestTests::LARGEST_FRAME);
+        assert!(JobRequestTests::frame_bytes(&too_large) > JobRequestTests::LARGEST_FRAME);
+    }
+
+    #[test]
+    fn the_largest_input_of_a_route_fits_when_every_character_is_escaped() {
+        let input = json!("\"".repeat(JobRequestTests::LARGEST_ROUTE_ANSWER / 2));
+        assert!(JobRequestTests::frame_bytes(&input) <= JobRequestTests::LARGEST_FRAME);
     }
 }

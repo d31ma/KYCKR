@@ -43,7 +43,6 @@ public:
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-54: a C++ job does not get its input as its model yet"]
 async fn a_worker_takes_its_model_from_the_route_that_starts_it() {
     CppWorker::proves(CppWorker::TAKES_MODEL).await;
 }
