@@ -329,6 +329,44 @@ class RedisTemplate
   end
 end
 
+class JobProgress
+  class ReportFile
+    FRESH_SECONDS = 0.25
+    OWNER_ONLY = 0o600
+
+    def self.fresh?(path)
+      Time.now - File.mtime(path) < FRESH_SECONDS
+    rescue Errno::ENOENT
+      false
+    end
+
+    def self.text(done, total, unit, note)
+      report = { "done" => done, "total" => total, "unit" => unit }
+      report["text"] = note unless note.to_s.empty?
+      JSON.generate(report)
+    end
+
+    def self.replace(path, text)
+      next_path = "#{path}.next"
+      File.write(next_path, text, perm: OWNER_ONLY)
+      File.rename(next_path, path)
+    end
+
+    def self.accepts?(path, done, total)
+      !path.to_s.empty? && (done >= total || !fresh?(path))
+    end
+
+    freeze
+  end
+
+  def self.report(done, total, unit, note)
+    path = ENV["KYCKR_JOB_PROGRESS"]
+    return unless ReportFile.accepts?(path, done, total)
+
+    ReportFile.replace(path, ReportFile.text(done, total, unit, note))
+  end
+end
+
 class YonGatewayClient
   attr_reader :deadline
 
