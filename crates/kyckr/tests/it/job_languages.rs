@@ -1141,7 +1141,7 @@ impl ThrownRefusal {
     const SECRET: &'static str = "PRIVATE_ERROR_SENTINEL";
     const REFUSED_INPUT: &'static str = "{\"name\":\"refused\"}";
     const MARKERS: [&'static str; 2] = ["StartsJob(", "starts_job("];
-    const ALL: [Self; 13] = [
+    const ALL: [Self; 14] = [
         Self::new(
             "java",
             "return input;",
@@ -1201,6 +1201,11 @@ impl ThrownRefusal {
             "py",
             "return input",
             "if input.name == \"refused\":\n            raise ValueError(\"PRIVATE_ERROR_SENTINEL\")\n        return input",
+        ),
+        Self::new(
+            "rs",
+            "-> Mirror {\n        input\n",
+            "-> Result<Mirror, std::io::Error> {\n        if input.name == \"refused\" {\n            return Err(std::io::Error::other(\"PRIVATE_ERROR_SENTINEL\"));\n        }\n        Ok(input)\n",
         ),
         Self::new(
             "lua",
@@ -1313,6 +1318,7 @@ one_test_per_case!(
         php => "php",
         ruby => "rb",
         python => "py",
+        rust => "rs",
         lua => "lua",
     ]
 );
