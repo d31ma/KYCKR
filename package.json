@@ -1,7 +1,7 @@
 {
   "name": "@d31ma/tachyon",
   "version": "26.46.02",
-  "description": "Tooling and qualification dependencies for the Tachyon Rust framework",
+  "description": "Tooling and qualification dependencies for the KYCKR Rust framework",
   "author": "The KYCKR Contributors",
   "license": "MIT",
   "type": "module",
@@ -23,7 +23,7 @@
     "test:release-version": "node --test scripts/release/release-version.test.mjs"
   },
   "keywords": [
-    "tachyon",
+    "kyckr",
     "rust",
     "framework",
     "api",

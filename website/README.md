@@ -1,4 +1,4 @@
-# Tachyon website
+# KYCKR website
 
 This is the KYCKR website. Its client views run in
 the browser, and services give them their behavior (ADR 0030). The site is a
@@ -58,14 +58,14 @@ relative dependency imports. Empty controller-owned server markers contain no im
 | `bun run styles` | Refreshes each component's generated Tailwind region. Run it after you change a template. |
 | `bun run styles:check` | Checks generated component regions and shared variable registrations without writing files. |
 | `bun run check:responsive` | Checks the layout at many screen widths. |
-| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `yckr --kw bundle website --out-dir <dir>`. Set these environment variables first: `KYCKR_BIN` (the `ty` that made the build), `KYCKR_WEBSITE_OUTPUT` (the build folder), `KYCKR_WEBSITE_SOURCE_COMMIT` (the commit you built), `KYCKR_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `KYCKR_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). |
+| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `yckr --kw bundle website --out-dir <dir>`. Set these environment variables first: `KYCKR_BIN` (the program that made the build), `KYCKR_WEBSITE_OUTPUT` (the build folder), `KYCKR_WEBSITE_SOURCE_COMMIT` (the commit you built), `KYCKR_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `KYCKR_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). |
 
 `verify:snippets` runs before the site is published. An example that does not
 build is worse than no example.
 
 `verify:snippets` remembers each build, test-unit and type-check step that
 passed. The next run skips a step when all of its inputs are the same: the
-example's files, the `ty` binary, the lock files, the verifier scripts, the
+example's files, the `yckr` binary, the lock files, the verifier scripts, the
 `TAC_*` settings and the version of every toolchain (`rustc`, `dotnet`,
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
@@ -75,7 +75,7 @@ folder), never in the repository.
 Nothing prunes that folder, and a full run adds gigabytes to it. Delete the
 folder after a large run.
 
-The examples use the same Tachyon cache as `ty` itself: `KYCKR_CACHE_DIR`, or
+The examples use the same cache as `yckr` itself: `KYCKR_CACHE_DIR`, or
 the platform's default cache folder that `yckr doctor` shows. A runtime that a
 setup step installed there, such as Pyodide, is the one the examples use.
 
@@ -100,7 +100,7 @@ A docs section has a `heading` and may have a `summary` and a `body`. The site
 shows the `summary` as a lede paragraph under the heading, then the `body`.
 Search, the reading time and the language coverage audit read both.
 
-A section folder is laid out like a small Tachyon project: each example sits
+A section folder is laid out like a small project: each example sits
 at the path its tab shows. Three names differ so that git treats them as
 examples: `example.env`, `example.gitignore` and `example.yckrrc` show as
 `.env`, `.gitignore` and `.yckrrc`. A section with one example uses
@@ -143,7 +143,7 @@ The recordings are refreshed and committed at each release. They live in
    `tachyon-snippets` in the system temporary folder), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
    run used. The release gates run this on the release commit, with every
-   server toolchain, Redis and a `ty` built with all storage features.
+   server toolchain, Redis and a `yckr` built with all storage features.
 2. Before the release branch is cut, the recordings replace the contents of
    `runs/` in a commit to `develop`
    (`rsync -a --delete <staging folder>/.runs/ runs/`).
@@ -200,7 +200,7 @@ Each component keeps its layout and text styles in `tac.css`, next to its HTML.
 scanner and compiler. In that component's `tac.css` it replaces only the
 generated region, and it keeps the rules you wrote outside that region.
 Tailwind's CSS `@property` registrations are global, so they live in
-`tailwind-properties.css`; Tachyon still scopes the generated selectors to
+`tailwind-properties.css`; the build still scopes the generated selectors to
 their component. The site loads no shared utility stylesheet and no script that
 makes styles.
 

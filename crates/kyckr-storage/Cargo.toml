@@ -1,6 +1,6 @@
 [package]
 name = "kyckr-storage"
-description = "Yon: managed storage for Tachyon handlers (FYLO, SQLite, MySQL, PostgreSQL, SQL Server, Redis)"
+description = "KYCKR: managed storage for handlers (BYCKR, SQLite, MySQL, PostgreSQL, SQL Server, Redis)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

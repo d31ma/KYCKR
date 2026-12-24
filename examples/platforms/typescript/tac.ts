@@ -17,6 +17,6 @@ export default class {
 
   @onMount
   title() {
-    document.title = 'Tachyon — one project, web and native'
+    document.title = 'KYCKR — one project, web and native'
   }
 }

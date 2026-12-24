@@ -165,8 +165,9 @@ The full suite also needs the tools of every handler language.
   [threat model](docs/THREAT_MODEL.md)
 - [Changelog](CHANGELOG.md)
 
-KYCKR had other names during its development. Some documents still use them:
-they mean this project and KWYCKR together.
+KYCKR had other names during its development. The decision records and the
+changelog keep them. The top of the [decision records](docs/adr/README.md)
+says which old name means which current tool.
 
 ## Contribute and get help
 

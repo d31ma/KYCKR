@@ -47,12 +47,12 @@ async function downloadAsset(asset) {
   const response = await fetch(`https://github.com/d31ma/FYLO/releases/download/${FyloPin.release.version}/${asset}`, {
     signal: AbortSignal.timeout(60_000),
   });
-  if (!response.ok || !response.body) throw new Error(`FYLO download failed (${response.status})`);
+  if (!response.ok || !response.body) throw new Error(`BYCKR download failed (${response.status})`);
   const chunks = [];
   let length = 0;
   for await (const chunk of response.body) {
     length += chunk.length;
-    if (length > 32 * 1024 * 1024) throw new Error('FYLO download exceeds its size budget');
+    if (length > 32 * 1024 * 1024) throw new Error('BYCKR download exceeds its size budget');
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -60,20 +60,20 @@ async function downloadAsset(asset) {
 
 async function readBuild(platform) {
   const target = FyloPin.build.targets[platform];
-  if (!target) throw new Error(`The pinned FYLO develop build has no file for ${platform}`);
-  if (!/^[0-9a-f]{7,40}$/.test(FyloPin.build.commit)) throw new Error('The FYLO develop build pin names no FYLO commit');
+  if (!target) throw new Error(`The pinned BYCKR develop build has no file for ${platform}`);
+  if (!/^[0-9a-f]{7,40}$/.test(FyloPin.build.commit)) throw new Error('The BYCKR develop build pin names no BYCKR commit');
   const [folder, file, digest] = target;
-  if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error(`The FYLO develop build pin has no SHA-256 for ${platform}`);
+  if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error(`The BYCKR develop build pin has no SHA-256 for ${platform}`);
   const path = join(FyloPin.buildsFolder(), FyloPin.build.commit, folder, file);
   const info = await lstat(path).catch(() => null);
-  if (!info?.isFile()) throw new Error(`The pinned FYLO develop build is missing: ${path} (it must be a real file, not a link)`);
-  if (info.size > 64 * 1024 * 1024) throw new Error('The FYLO develop build exceeds its size budget');
+  if (!info?.isFile()) throw new Error(`The pinned BYCKR develop build is missing: ${path} (it must be a real file, not a link)`);
+  if (info.size > 64 * 1024 * 1024) throw new Error('The BYCKR develop build exceeds its size budget');
   return { bytes: await readFile(path), digest, name: `${FyloPin.build.commit} ${folder}/${file}` };
 }
 
 async function readRelease(platform) {
   const target = FyloPin.release.targets[platform];
-  if (!target) throw new Error('No qualified FYLO binary for this runner');
+  if (!target) throw new Error('No qualified BYCKR binary for this runner');
   const [asset, digest] = target;
   return { bytes: await downloadAsset(asset), digest, name: `${FyloPin.release.version} ${asset}` };
 }
@@ -94,7 +94,7 @@ async function probeExecutable(executable, directory, protocol) {
       'exec', '--request', '{"op":"handshake"}', '--root', probeRoot,
     ], { encoding: 'utf8', timeout: 30_000, maxBuffer: 256 * 1024 }));
     if (answer.protocolVersion !== protocol || answer.op !== 'handshake' || answer.ok !== true) {
-      throw new Error(`Pinned FYLO failed its machine-protocol ${protocol} capability probe`);
+      throw new Error(`Pinned BYCKR failed its machine-protocol ${protocol} capability probe`);
     }
   } finally {
     await rm(probeRoot, { recursive: true, force: true });
@@ -116,13 +116,13 @@ async function main() {
   const pinned = FyloPin.kind === 'build' ? await readBuild(platform) : await readRelease(platform);
   const got = createHash('sha256').update(pinned.bytes).digest('hex');
   if (got !== pinned.digest) {
-    throw new Error(`FYLO checksum mismatch for ${pinned.name}: got ${got}, pinned ${pinned.digest}; refusing to write or execute it`);
+    throw new Error(`BYCKR checksum mismatch for ${pinned.name}: got ${got}, pinned ${pinned.digest}; refusing to write or execute it`);
   }
   const protocol = FyloPin.kind === 'build' ? FyloPin.build.protocol : FyloPin.release.protocol;
   const executable = await installExecutable(directory, pinned.bytes);
   await probeExecutable(executable, directory, protocol);
   if (process.env.GITHUB_PATH) await appendFile(process.env.GITHUB_PATH, `${directory}\n`);
-  console.log(`Verified FYLO ${pinned.name}: checksum and machine protocol ${protocol}`);
+  console.log(`Verified BYCKR ${pinned.name}: checksum and machine protocol ${protocol}`);
 }
 
 await main();

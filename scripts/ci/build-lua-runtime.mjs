@@ -62,7 +62,7 @@ LuaWarmupService = {
     const started = Date.now();
     execFileSync(binary, ['build', project], { stdio: 'inherit' });
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
-    console.log(`A Lua page built in ${seconds} s; the Tac Lua runtime is now in the Tachyon cache`);
+    console.log(`A Lua page built in ${seconds} s; the client Lua runtime is now in the cache`);
   }
 }
 

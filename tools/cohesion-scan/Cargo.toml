@@ -1,6 +1,6 @@
 [package]
 name = "cohesion-scan"
-description = "Development tool that finds Rust functions that break Tachyon's cohesion rule"
+description = "Development tool that finds Rust functions that break KYCKR's cohesion rule"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

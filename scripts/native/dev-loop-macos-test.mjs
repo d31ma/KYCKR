@@ -171,7 +171,7 @@ class MacOsDevLoopTest {
       console.log(`preview log: ${this.log}`)
       if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
     }
-    console.log(`PASS: ty preview --target macos opened the app against http://127.0.0.1:${port}; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reopened it, and stopping ty preview closed it.`)
+    console.log(`PASS: yckr --kw preview --target macos opened the app against http://127.0.0.1:${port}; its server calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reopened it, and stopping ty preview closed it.`)
   }
 }
 

@@ -128,7 +128,7 @@ SCOWL (Spell Checker Oriented Word Lists), en_US 2020.12.07
 ============================================================
 
 The English word list in
-crates/tachyon-core/src/annotation_layout/single_class/design_check/english_words.txt
+<YCKR>/crates/yckr-source/src/annotation_layout/single_class/design_check/english_words.txt
 is made from the SCOWL en_US Hunspell dictionary and its affix rules.
 
 Copyright 2000-2011 by Kevin Atkinson
@@ -148,7 +148,7 @@ permissive terms.
 brotli-9.0.0, brotli-decompressor-6.0.1, alloc-no-stdlib-3.0.0, alloc-stdlib-0.3.0
 ==================================================================================
 
-Tachyon uses these crates to write the .br files of a release build. flate2-1.1.10
+The front end uses these crates to write the .br files of a release build. flate2-1.1.10
 (MIT OR Apache-2.0) with miniz_oxide-0.9.1 (MIT OR Zlib OR Apache-2.0) writes the
 .gz files.
 
@@ -190,10 +190,10 @@ jsQR-1.4.0
 
 Copyright Cosmo Wolfe and contributors. https://github.com/cozmo/jsQR
 
-Licensed under the Apache License, Version 2.0. Tachyon ships the unchanged
+Licensed under the Apache License, Version 2.0. The front end ships the unchanged
 file dist/jsQR.js as .tachyon/tac-qr-decoder.js to apps that grant the camera
 browser API (ADR 0130). The full license text is in
-crates/tachyon-core/src/template/vendor/jsQR.LICENSE and at
+<front-end>/crates/kwyckr/src/template/vendor/jsQR.LICENSE and at
 https://www.apache.org/licenses/LICENSE-2.0.
 
 noble-ed25519-3.2.0
@@ -201,7 +201,7 @@ noble-ed25519-3.2.0
 
 Copyright (c) 2019 Paul Miller. https://github.com/paulmillr/noble-ed25519
 
-Licensed under the MIT License. Tachyon ships the unchanged file index.js of
+Licensed under the MIT License. The front end ships the unchanged file index.js of
 the npm package @noble/ed25519 3.2.0 as .tachyon/tac-ed25519.js to apps that
 grant the crypto browser API, and loads it only to verify an Ed25519
 signature over an empty message (ADR 0133). Source:
@@ -209,4 +209,4 @@ https://registry.npmjs.org/@noble/ed25519/-/ed25519-3.2.0.tgz (integrity
 sha512-criDgRlnUA09hchYrTy/JUWPIEap5rZxQe6wDWzRx51oWWpDRcUpuNzlgPxDJaOK6AsW9c0wKcj3rKRv6t+bPQ==);
 SHA-256 of the shipped index.js:
 a4f631d1876b5d9e43a86cd71194ca27b5e1451edf4ba4db9a418f40a475569a. The full
-license text is in crates/tachyon-core/src/template/vendor/noble-ed25519.LICENSE.
+license text is in <front-end>/crates/kwyckr/src/template/vendor/noble-ed25519.LICENSE.

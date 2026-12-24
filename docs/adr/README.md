@@ -3,6 +3,19 @@
 An ADR (architecture decision record) records one decision that is hard to
 reverse. The decision may be accepted, rejected, or superseded.
 
+These records keep the names that were in use when each decision was made:
+
+| Old name | Current tool |
+| --- | --- |
+| Tachyon | KYCKR and the front end together |
+| Yon | the server part, now KYCKR |
+| Tac | the client part, now the front end |
+| FYLO | BYCKR |
+| DYCKR | YCKR, the shared crates |
+| `ty` | `yckr` |
+
+The `PHASE_*` files and the changelog keep the old names too.
+
 Statuses:
 
 - **Proposed**: under review. Do not use it as the basis for implementation yet.
