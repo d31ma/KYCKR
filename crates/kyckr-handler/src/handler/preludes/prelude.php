@@ -1,5 +1,35 @@
 <?php
 
+final class JobProgress
+{
+    private const FILE_VARIABLE = 'KYCKR_JOB_PROGRESS';
+    private const WRITE_GAP_NANOSECONDS = 250_000_000;
+    private const FAILED = 'The job progress could not be written.';
+    private static ?int $writtenAt = null;
+
+    public static function report(int $done, int $total, string $unit, string $note): void
+    {
+        $path = (string) getenv(self::FILE_VARIABLE);
+        if ($path === '' || ($done < $total && self::isFresh())) return;
+        self::write($path, self::encoded($done, $total, $unit, $note));
+        self::$writtenAt = hrtime(true);
+    }
+    private static function isFresh(): bool
+    {
+        return self::$writtenAt !== null && hrtime(true) - self::$writtenAt < self::WRITE_GAP_NANOSECONDS;
+    }
+    private static function encoded(int $done, int $total, string $unit, string $note): string
+    {
+        $text = $note === '' ? [] : ['text' => $note];
+        return json_encode(['done' => $done, 'total' => $total, 'unit' => $unit] + $text, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+    private static function write(string $path, string $report): void
+    {
+        $next = $path . '.next';
+        if (@file_put_contents($next, $report) !== strlen($report) || !@rename($next, $path)) throw new RuntimeException(self::FAILED);
+    }
+}
+
 final class DataSource
 {
     public function query(string $sql, array $parameters): mixed
