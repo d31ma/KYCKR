@@ -1061,6 +1061,39 @@ static class Yon
             parameters,
             null);
 
+    private static class JobCall
+    {
+        private const string Operation = "worker.run";
+        private const int InputIndex = 0;
+        private const BindingFlags EntryFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
+        internal static bool HasInput(__YonFrame request) =>
+            request.Raw()["operation"]?.ToString() == Operation && request.Raw()["arguments"] is JsonArray;
+
+        internal static MethodInfo FirstMethod(string name)
+        {
+            var methods = entryType.GetMethods(EntryFlags);
+            Array.Sort(methods, (left, right) => left.MetadataToken.CompareTo(right.MetadataToken));
+            return Array.Find(methods, method => method.Name == name);
+        }
+
+        internal static object[] Values(MethodInfo method, __YonFrame request) =>
+            Array.ConvertAll(method.GetParameters(), parameter => Value(parameter.ParameterType, request));
+
+        private static object Value(Type type, __YonFrame request) => type switch
+        {
+            _ when type == typeof(__YonFrame) => request,
+            _ when type == typeof(HttpRequestMessage) => YonHttp.Request(request),
+            _ => Input(type, request.Arguments()),
+        };
+
+        private static object Input(Type type, JsonArray values) =>
+            typeof(YonModels)
+                .GetMethod(nameof(YonModels.Argument), BindingFlags.NonPublic | BindingFlags.Static)
+                .MakeGenericMethod(type)
+                .Invoke(null, new object[] { values, InputIndex });
+    }
+
     static Task Main() => Run(typeof(__YON_HANDLER__));
 
     internal static async Task Run(Type entry)
@@ -1111,7 +1144,10 @@ static class Yon
         var entryName = phase ?? request.Method();
         var missingStatus = phase is null ? 405 : phase == "__YonDeliver" ? 404 : 204;
         object result;
-        var method = EntryMethod(entryName, new[] { typeof(__YonFrame) })
+        var hasJobInput = JobCall.HasInput(request);
+        var method = hasJobInput
+            ? JobCall.FirstMethod(entryName)
+            : EntryMethod(entryName, new[] { typeof(__YonFrame) })
             ?? EntryMethod(entryName, new[] { typeof(HttpRequestMessage) })
             ?? EntryMethod(entryName, Type.EmptyTypes);
         if (method is null)
@@ -1126,6 +1162,7 @@ static class Yon
                 object[] arguments = null;
                 if (parameters.Length == 1 && parameters[0].ParameterType == typeof(__YonFrame)) arguments = new object[] { request };
                 if (parameters.Length == 1 && parameters[0].ParameterType == typeof(HttpRequestMessage)) arguments = new object[] { YonHttp.Request(request) };
+                if (hasJobInput) arguments = JobCall.Values(method, request);
                 result = method.Invoke(null, arguments);
             }
             catch (TargetInvocationException failed)
