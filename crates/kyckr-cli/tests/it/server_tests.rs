@@ -183,7 +183,7 @@ fn kyckr_test_help_says_it_writes_no_composed_types() -> TestResult {
     let stdout = ServerTestProject::text(&output.stdout);
     assert!(output.status.success(), "{stdout}");
     assert!(
-        stdout.contains("It does not write composed types, a Tac artifact"),
+        stdout.contains("It does not write composed types, a page artifact"),
         "{stdout}"
     );
     Ok(())

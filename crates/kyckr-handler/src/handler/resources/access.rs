@@ -31,7 +31,7 @@ pub(super) struct Access {
 
 impl Access {
     const HEAD_END: &'static [u8] = b"\r\n\r\n";
-    const FAILED_BODY: &'static [u8] = br#"{"error":"Yon managed resource operation failed."}"#;
+    const FAILED_BODY: &'static [u8] = br#"{"error":"Managed resource operation failed."}"#;
 
     pub(super) fn spawn(self, listener: TcpListener) -> JoinHandle<()> {
         tokio::spawn(self.serve(listener))

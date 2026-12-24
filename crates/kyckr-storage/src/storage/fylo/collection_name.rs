@@ -38,7 +38,7 @@ impl CollectionName {
 
     fn refused() -> Failure {
         failure(
-            "FYLO collection names have 2 to 64 lowercase letters, digits and hyphens, start and end with a letter or digit, and are not reserved words.",
+            "BYCKR collection names have 2 to 64 lowercase letters, digits and hyphens, start and end with a letter or digit, and are not reserved words.",
         )
     }
 }

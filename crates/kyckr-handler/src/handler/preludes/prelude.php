@@ -101,7 +101,7 @@ final class YonManagedResources
     {
         return max(0, YonRelayContext::timeLeftNanoseconds()) + self::ANSWER_MARGIN_NANOSECONDS;
     }
-    private static function failed(): never { throw new RuntimeException('Yon managed resource operation failed.'); }
+    private static function failed(): never { throw new RuntimeException('Managed resource operation failed.'); }
     public static function call(mixed $command, ?int $timeoutNanoseconds = null): mixed
     {
         $timeoutNanoseconds ??= self::waitNanoseconds();

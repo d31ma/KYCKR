@@ -7,7 +7,7 @@ use yckr_cli::{CacheCommand, CommandWords};
 
 #[derive(Debug, Subcommand)]
 pub enum KyckrCommand {
-    #[command(about = "Invoke and inspect supervised Yon handlers")]
+    #[command(about = "Invoke and inspect supervised handlers")]
     Handler {
         #[command(subcommand)]
         command: Box<HandlerCommand>,
@@ -39,7 +39,7 @@ pub enum KyckrCommand {
         json: bool,
     },
     #[command(
-        about = "Run the server `Test` units under server/tests. It does not write composed types, a Tac artifact"
+        about = "Run the server `Test` units under server/tests. It does not write composed types, a page artifact"
     )]
     Test {
         #[arg(help = "Project root holding server/tests", default_value = ".")]
@@ -58,7 +58,7 @@ pub enum KyckrCommand {
         profile: Vec<String>,
     },
     #[command(
-        about = "Serve the project's Yon backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given",
+        about = "Serve the project's backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given",
         after_help = CommandWords::TWO_COMMAND_FLOW
     )]
     Serve {

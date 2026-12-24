@@ -267,7 +267,7 @@ func yonAnswer(value any, failures ...error) *yonResponse {
 		}
 		var resourceError YonResourceError
 		if errors.As(failure, &resourceError) {
-			return yonJSON(`{"error":"Yon managed resource operation failed."}`).Status(500)
+			return yonJSON(`{"error":"Managed resource operation failed."}`).Status(500)
 		}
 		var rejection yonCheckRejection
 		if errors.As(failure, &rejection) && len(rejection.checkViolations()) > 0 {
@@ -407,7 +407,7 @@ func yonRelayPayload(request *http.Request) []byte {
 type YonResourceError struct{}
 
 func (YonResourceError) Error() string {
-	return "Yon managed resource operation failed."
+	return "Managed resource operation failed."
 }
 
 type JobProgress struct{}
@@ -529,7 +529,7 @@ type NamedLock struct{}
 type YonLockBusyError struct{}
 
 func (YonLockBusyError) Error() string {
-	return "Yon named lock was not free in time."
+	return "Named lock was not free in time."
 }
 
 func (NamedLock) Hold(name string, work func() error) error {

@@ -63,7 +63,7 @@ impl FyloPipes {
     pub(super) async fn request(&mut self, request: &Value) -> Result<Value, FyloError> {
         let mut line = SortedJson::text(request);
         if line.len() > Self::MAX_REQUEST_BYTES {
-            return Err(FyloError::protocol("FYLO request exceeds 1 MiB."));
+            return Err(FyloError::protocol("BYCKR request exceeds 1 MiB."));
         }
         line.push('\n');
         self.input.write_line(line.as_bytes()).await?;
@@ -73,15 +73,15 @@ impl FyloPipes {
         let read = reader
             .read_line(&mut answer)
             .await
-            .map_err(|_| FyloError::protocol("FYLO subprocess closed its output."))?;
+            .map_err(|_| FyloError::protocol("BYCKR subprocess closed its output."))?;
         if read == 0 {
-            return Err(FyloError::protocol("FYLO subprocess exited."));
+            return Err(FyloError::protocol("BYCKR subprocess exited."));
         }
         if answer.len() > Self::MAX_RESPONSE_BYTES {
-            return Err(FyloError::protocol("FYLO response exceeds 8 MiB."));
+            return Err(FyloError::protocol("BYCKR response exceeds 8 MiB."));
         }
         let envelope: Value = serde_json::from_str(answer.trim_end())
-            .map_err(|_| FyloError::protocol("FYLO returned a malformed frame."))?;
+            .map_err(|_| FyloError::protocol("BYCKR returned a malformed frame."))?;
         if envelope["ok"] == json!(true) {
             return Ok(envelope["result"].clone());
         }

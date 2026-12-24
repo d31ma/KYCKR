@@ -24,7 +24,7 @@ impl OperationTimeout {
     fn allowed(milliseconds: Option<u64>) -> Result<u64, Failure> {
         milliseconds
             .filter(|milliseconds| Self::ALLOWED_MILLISECONDS.contains(milliseconds))
-            .ok_or_else(|| failure("The FYLO datasource timeout is a whole number of milliseconds from 1000 to 60000."))
+            .ok_or_else(|| failure("The BYCKR datasource timeout is a whole number of milliseconds from 1000 to 60000."))
     }
 }
 

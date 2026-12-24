@@ -13,7 +13,7 @@ use yckr_contracts::BuildCommit;
     name = "kyckr",
     bin_name = "yckr --k",
     version = yckr_contracts::PRODUCT_VERSION,
-    about = "KYCKR, the Yon backend command set (run it as `yckr --k <command>`)",
+    about = "KYCKR, the backend command set (run it as `yckr --k <command>`)",
     disable_version_flag = true
 )]
 pub struct KyckrCommandLine {

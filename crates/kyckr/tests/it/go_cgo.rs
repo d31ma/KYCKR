@@ -86,7 +86,7 @@ async fn a_go_handler_that_imports_c_without_the_property_fails_with_ky1378() {
     let root = GoCgo::project(None);
     let failure = GoCgo::outcome(&root).await.expect_err("cgo is off");
     assert!(failure.contains("KY1378"), "{failure}");
-    assert!(failure.contains("yon.handlers.go.cgo"), "{failure}");
+    assert!(failure.contains("Set handlers.go.cgo"), "{failure}");
     assert!(failure.contains("length.go"), "{failure}");
 }
 
@@ -108,6 +108,6 @@ async fn a_cgo_property_that_is_not_true_or_false_is_refused() {
     }
     let root = GoCgo::project(Some(GoCgo::CGO_WORD));
     let failure = GoCgo::outcome(&root).await.expect_err("not a switch");
-    assert!(failure.contains("yon.handlers.go.cgo"), "{failure}");
+    assert!(failure.contains(": handlers.go.cgo"), "{failure}");
     assert!(failure.contains("true or false"), "{failure}");
 }

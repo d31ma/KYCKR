@@ -101,20 +101,18 @@ How the server runs BYCKR:
   JSON) machine protocol. The subprocess closes when the server closes.
 - The startup, admission and operation deadlines are the managed storage
   bounds listed below.
-- When a project configures the driver, `yckr doctor` reports the requirement
-  `fylo datasource`.
 - One BYCKR process owns a root at a time. It takes the root on its first
   request after the handshake and keeps it until it exits. When another
   process holds the root, BYCKR answers `EROOTLOCKED`. KYCKR then treats the
   root as busy: it waits and sends the same request again, first after 10 ms,
   then after twice as long each time, at most 200 ms, for at most 2 seconds
   in all (ADR 0128). If the root is still busy after 2 seconds, the call fails
-  as before, with `KY2160` `FYLO operation failed (EROOTLOCKED).` These
+  as before, with `KY2160` `BYCKR operation failed (EROOTLOCKED).` These
   limits are fixed; no setting changes them. Every other BYCKR error fails at
   once.
 - When a store call passes its deadline, the server stops its BYCKR process
   and fails the call with `KY2160` `Managed storage operation deadline
-  exceeded during FYLO putData; ...` (naming the real operation, also for a
+  exceeded during BYCKR putData; ...` (naming the real operation, also for a
   call that only waited behind the stuck one). It stops the process gently:
   it closes the process's input at once, so `fylo exec --loop` can finish
   the request in progress and exit by itself, and it sends a kill only when
@@ -136,7 +134,7 @@ How the server runs BYCKR:
 - A BYCKR request is sent only when at least 100 ms of the store deadline is
   left (for a start-up request, counting the start-up allowance). With less,
   the call fails at once with `KY2160` `Managed storage operation deadline
-  exceeded before the FYLO request was sent; nothing was written.` and the
+  exceeded before the BYCKR request was sent; nothing was written.` and the
   BYCKR process keeps running, because it never got the request.
 - When `kyckr` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
   Ctrl-Break, closing the console window, logoff or shutdown on Windows),
@@ -214,7 +212,7 @@ Identifiers:
 
 - BYCKR assigns identifiers. Applications do not.
 - A `save` that names an identifier that BYCKR does not know fails with
-  `FYLO assigns identifiers; save a new entity without one.`
+  `BYCKR assigns identifiers; save a new entity without one.`
 - The id field of an entity holds the TTID.
 
 Queries:
@@ -404,12 +402,12 @@ Redis:
 - When a storage command of a server handler fails, the supervisor writes one
   JSON line to the standard error of `kyckr`, next to `http.access` and
   `handler.log` (ADR 0128):
-  `{"diagnostics":[{"code":"KY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","request_id":"..."}`.
+  `{"diagnostics":[{"code":"KY2160","message":"BYCKR operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","request_id":"..."}`.
   It holds only the diagnostic code and KYCKR's own fixed message, which
   for BYCKR names BYCKR's error code. It never holds the command, stored data,
   SQL text, BYCKR's own message (which names the root path) or the capability
   token. The handler's answer does not change: it still sees only
-  `Yon managed resource operation failed.`
+  `Managed resource operation failed.`
 - When a storage command of a server handler takes 1 second or more, the
   supervisor also writes one `handler.storage_slow` line (ADR 0128,
   amendment 4):

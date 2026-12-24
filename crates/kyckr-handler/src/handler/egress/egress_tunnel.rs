@@ -215,7 +215,7 @@ impl EgressTunnel {
             .refusals()
             .note(&target.host, target.port, EgressRefusalReport::NOT_LISTED);
         let message = format!(
-            "Tachyon refused a request to {}: {} does not list this host (ADR 0068).",
+            "KYCKR refused a request to {}: {} does not list this host (ADR 0068).",
             target.host,
             rules.hosts().setting()
         );
@@ -230,7 +230,7 @@ impl EgressTunnel {
             EgressRefusalReport::PRIVATE_ADDRESS,
         );
         let message = format!(
-            "Tachyon refused a request to {}: the name resolves only to loopback, private or link-local addresses that are not allowed for it. To reach a service on a private network by name, add the name and its network to yon.outgoing.private; to reach a loopback service, list a localhost name or its IP address in {} (ADR 0094). Addresses in 169.254.0.0/16 are always refused (ADR 0170).",
+            "KYCKR refused a request to {}: the name resolves only to loopback, private or link-local addresses that are not allowed for it. To reach a service on a private network by name, add the name and its network to outgoing.private; to reach a loopback service, list a localhost name or its IP address in {} (ADR 0094). Addresses in 169.254.0.0/16 are always refused (ADR 0170).",
             target.host,
             rules.hosts().setting()
         );
@@ -243,7 +243,7 @@ impl EgressTunnel {
             .refusals()
             .note(&target.host, target.port, EgressRefusalReport::CLEAR_TEXT);
         let message = format!(
-            "KYCKR refused a request to {}: only https may leave this machine's own networks. Plain http is allowed only to a local address of a localhost name, a listed IP address, a yon.outgoing.private name or a run-time entry with \"local\": true (ADR 0170).",
+            "KYCKR refused a request to {}: only https may leave this machine's own networks. Plain http is allowed only to a local address of a localhost name, a listed IP address, an outgoing.private name or a run-time entry with \"local\": true (ADR 0170).",
             target.host
         );
         Self::forbidden(&message)

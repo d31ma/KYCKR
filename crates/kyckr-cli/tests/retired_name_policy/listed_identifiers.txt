@@ -1,9 +1,3 @@
-FYLO operation failed (EROOTLOCKED)
-exceeded during FYLO putData
-exceeded before the FYLO request was sent
-FYLO assigns identifiers; save a new entity without one.
-Yon managed resource operation failed.
-fylo datasource
 fylo exec --loop
 installed ty 26.33.01
 rolled back to ty 26.33.01
@@ -424,7 +418,6 @@ yon.redis.url
 yon.server
 yon.server.maxbody
 yon.server.port
-yon.server.workers
 yonRequest
 yon_cpp
 yon_cpp_outbound

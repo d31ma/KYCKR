@@ -192,7 +192,7 @@ fn check_class_target(
     let extension = extension_of(target_path);
     if !crate::convention::is_yon_language(target_path) {
         return failed(format!(
-            "Gateway class '{path}' is not written in a Yon language"
+            "Gateway class '{path}' is not written in a handler language"
         ));
     }
     if extension == caller_extension {

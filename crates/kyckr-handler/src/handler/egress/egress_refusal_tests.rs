@@ -182,7 +182,7 @@ async fn a_tunnel_to_an_unlisted_host_is_refused_as_before_and_reported() {
 
     assert_eq!(
         answer,
-        "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\nContent-Length: 93\r\n\r\nTachyon refused a request to evil.example: outgoing.hosts does not list this host (ADR 0068)."
+        "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\nContent-Length: 91\r\n\r\nKYCKR refused a request to evil.example: outgoing.hosts does not list this host (ADR 0068)."
     );
     assert!(is_already_written(&rules, "evil.example"));
 }

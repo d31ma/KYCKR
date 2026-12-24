@@ -125,7 +125,7 @@ fn document(command: &str, extra: &Value) -> Value {
 #[tokio::test]
 #[ignore = "Linux only: needs passwordless sudo, a loop device, mkfs.ext4 and fsfreeze; run with --run-ignored only in the privileged Linux CI container"]
 async fn a_fylo_frozen_in_a_disk_write_is_waited_for_and_no_second_fylo_starts() {
-    assert!(fylo_is_available(), "fylo binary is required");
+    assert!(fylo_is_available(), "byckr binary is required");
     let mut disk = FrozenDisk::create();
     let root = disk.root();
     let datasource = json!({"driver":"byckr","url":fylo_url(&root),"timeout":2000});
@@ -149,7 +149,7 @@ async fn a_fylo_frozen_in_a_disk_write_is_waited_for_and_no_second_fylo_starts()
     assert!(
         failure.diagnostics()[0]
             .message
-            .contains("deadline exceeded during FYLO putData"),
+            .contains("deadline exceeded during BYCKR putData"),
         "{failure}"
     );
     let stuck = fylo_process_ids(&root);
@@ -163,14 +163,14 @@ async fn a_fylo_frozen_in_a_disk_write_is_waited_for_and_no_second_fylo_starts()
     let failure = store
         .execute(&exists)
         .await
-        .expect_err("the next call waits for the stuck fylo and passes its own deadline")
+        .expect_err("the next call waits for the stuck byckr and passes its own deadline")
         .to_string();
     assert!(failure.contains("deadline exceeded"), "{failure}");
     assert!(!failure.contains("EROOTLOCKED"), "{failure}");
     assert_eq!(
         fylo_process_ids(&root),
         stuck,
-        "no second fylo while the first is alive"
+        "no second byckr while the first is alive"
     );
 
     let thaw = disk.thaw_later(Duration::from_millis(500));
@@ -183,7 +183,7 @@ async fn a_fylo_frozen_in_a_disk_write_is_waited_for_and_no_second_fylo_starts()
     assert_eq!(
         process_state(&stuck[0]),
         "gone",
-        "the stuck fylo has exited"
+        "the stuck byckr has exited"
     );
     for _ in 0..3 {
         store

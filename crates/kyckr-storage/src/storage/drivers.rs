@@ -84,7 +84,7 @@ impl SqlStore {
             #[cfg(not(feature = "storage-sqlserver"))]
             Dialect::SqlServer => {
                 return Err(failure(
-                    "This ty was built without SQL Server support; rebuild it with `--features storage-sqlserver` (release builds include it).",
+                    "This kyckr was built without SQL Server support; rebuild it with `--features storage-sqlserver` (release builds include it).",
                 ));
             }
             #[cfg(feature = "storage-postgres")]
@@ -92,7 +92,7 @@ impl SqlStore {
             #[cfg(not(feature = "storage-postgres"))]
             Dialect::Postgres => {
                 return Err(failure(
-                    "This ty was built without PostgreSQL support; rebuild it with `--features storage-postgres` (release builds include it).",
+                    "This kyckr was built without PostgreSQL support; rebuild it with `--features storage-postgres` (release builds include it).",
                 ));
             }
             #[cfg(feature = "storage-mysql")]
@@ -100,7 +100,7 @@ impl SqlStore {
             #[cfg(not(feature = "storage-mysql"))]
             Dialect::Mysql => {
                 return Err(failure(
-                    "This ty was built without MySQL and MariaDB support; rebuild it with `--features storage-mysql` (release builds include it).",
+                    "This kyckr was built without MySQL and MariaDB support; rebuild it with `--features storage-mysql` (release builds include it).",
                 ));
             }
         };
@@ -507,7 +507,7 @@ fn reject_postgres_environment() -> Result<(), Failure> {
     ];
     if KEYS.iter().any(|key| std::env::var_os(key).is_some()) {
         return Err(failure(
-            "Ambient PostgreSQL settings are not supported; use Yon application configuration and root .env.",
+            "Ambient PostgreSQL settings are not supported; use the application configuration and root .env.",
         ));
     }
     Ok(())

@@ -25,7 +25,7 @@ impl PausedFylo {
         let ids = String::from_utf8_lossy(&output.stdout);
         ids.lines()
             .next()
-            .expect("one fylo process for the root")
+            .expect("one byckr process for the root")
             .trim()
             .to_owned()
     }
@@ -43,7 +43,7 @@ impl PausedFylo {
     }
 
     fn pause_for(process_id: &str, pause: Duration) -> JoinHandle<bool> {
-        assert!(Self::signal(process_id, "-STOP"), "pause fylo");
+        assert!(Self::signal(process_id, "-STOP"), "pause byckr");
         let process_id = process_id.to_owned();
         std::thread::spawn(move || {
             std::thread::sleep(pause);
@@ -56,7 +56,7 @@ fn fylo_runs_here() -> bool {
     let available = fylo_is_available();
     assert!(
         available || !crate::storage::test_requirements::TestRequirements::storage(),
-        "fylo binary is required on this runner"
+        "byckr binary is required on this runner"
     );
     available
 }
@@ -104,7 +104,7 @@ async fn a_first_request_slower_than_the_deadline_finishes_and_the_same_fylo_sta
         .execute(&document("createCollection", &json!({})))
         .await;
     let took = started.elapsed();
-    assert!(resumed.join().expect("resume thread"), "resume fylo");
+    assert!(resumed.join().expect("resume thread"), "resume byckr");
     created.expect("the first request after a start gets the start-up deadline");
     assert!(took >= Duration::from_millis(1_400), "{took:?}");
     for count in 0..3 {
@@ -114,7 +114,7 @@ async fn a_first_request_slower_than_the_deadline_finishes_and_the_same_fylo_sta
     assert_eq!(
         PausedFylo::process_id(&root),
         first,
-        "the slow fylo was not stopped and started again"
+        "the slow byckr was not stopped and started again"
     );
     store.close().await;
 }
@@ -140,9 +140,9 @@ async fn a_later_request_to_the_same_collection_keeps_the_normal_deadline() {
         .expect_err("a request that is not the first passes its deadline")
         .to_string();
     let took = started.elapsed();
-    assert!(resumed.join().expect("resume thread"), "resume fylo");
+    assert!(resumed.join().expect("resume thread"), "resume byckr");
     assert!(
-        failure.contains("deadline exceeded during FYLO putData"),
+        failure.contains("deadline exceeded during BYCKR putData"),
         "{failure}"
     );
     assert!(took < Duration::from_millis(1_400), "{took:?}");
@@ -192,7 +192,7 @@ async fn closing_the_store_stops_an_idle_fylo_at_once() {
         "{:?}",
         started.elapsed()
     );
-    assert!(!PausedFylo::signal(&fylo, "-0"), "fylo has exited");
+    assert!(!PausedFylo::signal(&fylo, "-0"), "byckr has exited");
 }
 
 #[tokio::test]
@@ -210,7 +210,7 @@ async fn closing_the_store_during_a_write_lets_the_write_finish() {
     let fylo = PausedFylo::process_id(&root);
     let resumed = PausedFylo::pause_for(&fylo, Duration::from_millis(400));
     let (inserted, closing) = insert_then_close(&store).await;
-    assert!(resumed.join().expect("resume thread"), "resume fylo");
+    assert!(resumed.join().expect("resume thread"), "resume byckr");
     inserted.expect("the write in progress answers");
     assert!(closing < StoreBudget::CLOSE_GRACE, "{closing:?}");
     assert_eq!(stored_documents(&root).await, 1);
@@ -229,7 +229,7 @@ async fn closing_the_store_waits_for_a_stuck_fylo_only_a_short_time() {
         .await
         .expect("collection");
     let fylo = PausedFylo::process_id(&root);
-    assert!(PausedFylo::signal(&fylo, "-STOP"), "pause fylo");
+    assert!(PausedFylo::signal(&fylo, "-STOP"), "pause byckr");
     let (_inserted, closing) = insert_then_close(&store).await;
     PausedFylo::signal(&fylo, "-KILL");
     assert!(closing < Duration::from_millis(2_500), "{closing:?}");
@@ -258,7 +258,7 @@ async fn a_first_write_to_a_second_collection_after_a_start_gets_the_allowance()
     let part = json!({"operation": "document", "command": "insert", "collection": "local-parts", "value": {"part": "a"}});
     let written = store.execute(&part).await;
     let took = started.elapsed();
-    assert!(resumed.join().expect("resume thread"), "resume fylo");
+    assert!(resumed.join().expect("resume thread"), "resume byckr");
     written.expect("the first write to the second collection gets the start-up allowance");
     assert!(took >= Duration::from_millis(1_400), "{took:?}");
     store.close().await;
@@ -285,7 +285,7 @@ async fn a_call_with_almost_no_time_left_is_not_sent_and_fylo_stays() {
         .expect_err("less than 100 ms is left")
         .to_string();
     assert!(
-        failure.contains("before the FYLO request was sent; the store-time budget is spent and nothing was written"),
+        failure.contains("before the BYCKR request was sent; the store-time budget is spent and nothing was written"),
         "{failure}"
     );
     assert_eq!(
@@ -295,7 +295,7 @@ async fn a_call_with_almost_no_time_left_is_not_sent_and_fylo_stays() {
     assert_eq!(
         PausedFylo::process_id(&root),
         fylo,
-        "the same fylo keeps running"
+        "the same byckr keeps running"
     );
     store.close().await;
 }

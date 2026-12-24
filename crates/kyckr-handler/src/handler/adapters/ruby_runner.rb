@@ -32,7 +32,7 @@ class YonClock
 end
 
 class YonResourceError < StandardError
-  MESSAGE = "Yon managed resource operation failed."
+  MESSAGE = "Managed resource operation failed."
 
   def initialize(_message = nil)
     super(MESSAGE)

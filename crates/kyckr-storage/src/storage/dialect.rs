@@ -58,7 +58,7 @@ impl Dialect {
     const FORMAT_FAILURE: &str = "SQL statement formatting failed.";
 
     pub(super) fn parse(driver: &str) -> Result<Self, Failure> {
-        Self::from_driver(driver).ok_or_else(|| failure("Unsupported Yon datasource driver."))
+        Self::from_driver(driver).ok_or_else(|| failure("Unsupported datasource driver."))
     }
 
     fn from_driver(driver: &str) -> Option<Self> {

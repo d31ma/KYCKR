@@ -792,7 +792,7 @@ pub trait YonFailure {
 #[derive(Debug, Clone, Copy)]
 pub struct YonResourceError;
 impl YonFailure for YonResourceError {
-    const MESSAGE: &'static str = "Yon managed resource operation failed.";
+    const MESSAGE: &'static str = "Managed resource operation failed.";
 
     fn check_violations(&self) -> Vec<(&'static str, &'static str)> {
         Vec::new()
@@ -800,7 +800,7 @@ impl YonFailure for YonResourceError {
 }
 impl std::fmt::Display for YonResourceError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("Yon managed resource operation failed.")
+        formatter.write_str("Managed resource operation failed.")
     }
 }
 impl std::error::Error for YonResourceError {}

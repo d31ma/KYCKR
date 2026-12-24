@@ -60,7 +60,7 @@ private object YonManagedResources {
     const val LIMIT = 1024 * 1024
     private const val ANSWER_MARGIN_NANOSECONDS = 1_000_000_000L
     private const val CONNECT_TIMEOUT_MILLISECONDS = 5000L
-    private fun failed(): Nothing = throw IllegalStateException("Yon managed resource operation failed.")
+    private fun failed(): Nothing = throw IllegalStateException("Managed resource operation failed.")
     fun waitNanoseconds(): Long = maxOf(0L, Yon.timeLeftNanos()) + ANSWER_MARGIN_NANOSECONDS
     fun call(command: Any?, timeoutNanoseconds: Long = waitNanoseconds()): Any? {
         val text = try { Json.stringify(command) } catch (_: Exception) { failed() }

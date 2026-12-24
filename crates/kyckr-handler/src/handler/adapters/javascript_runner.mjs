@@ -124,7 +124,7 @@ async function managedResource(command, timeoutMs = resourceWaitMs()) {
   try {
     return await postResource(JSON.stringify(command), timeoutMs)
   } catch {
-    throw new Error('Yon managed resource operation failed.')
+    throw new Error('Managed resource operation failed.')
   }
 }
 

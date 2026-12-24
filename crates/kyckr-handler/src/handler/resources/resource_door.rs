@@ -162,7 +162,7 @@ impl ResourceDoor {
     fn unavailable(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(2010),
-            format!("Cannot open the Yon managed resource door: {error}"),
+            format!("Cannot open the managed resource door: {error}"),
             None,
             None,
         ))

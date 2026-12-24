@@ -64,7 +64,7 @@ impl PatchQueue {
     pub(super) fn received(mut receiver: oneshot::Receiver<PatchAnswer>) -> PatchAnswer {
         receiver
             .try_recv()
-            .unwrap_or_else(|_| Err(FyloError::protocol("FYLO patch was interrupted.")))
+            .unwrap_or_else(|_| Err(FyloError::protocol("BYCKR patch was interrupted.")))
     }
 
     fn combine(mut combined: Vec<CombinedPatch>, patch: QueuedPatch) -> Vec<CombinedPatch> {

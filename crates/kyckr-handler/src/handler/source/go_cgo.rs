@@ -81,9 +81,7 @@ impl GoCgo {
             Some(Value::Bool(enabled)) => Ok(*enabled),
             Some(_) => Err(Self::failure(
                 portable,
-                String::from(
-                    "yon.handlers.go.cgo in server/application.json must be true or false.",
-                ),
+                String::from("handlers.go.cgo in server/application.json must be true or false."),
             )),
         }
     }
@@ -133,7 +131,7 @@ impl GoCgo {
         Self::failure(
             portable,
             format!(
-                "'{file}' imports \"C\", but cgo is off for Go handlers. Set yon.handlers.go.cgo to true in server/application.json to build it with the system C compiler."
+                "'{file}' imports \"C\", but cgo is off for Go handlers. Set handlers.go.cgo to true in server/application.json to build it with the system C compiler."
             ),
         )
     }

@@ -135,7 +135,7 @@ impl EgressProxy {
             KyckrCode::from_number(1326),
             format!("Cannot start the outgoing request guard: {error}"),
             Some(String::from(
-                "Tachyon sends Yon's outgoing HTTP requests through a local guard that allows only the hosts in outgoing.hosts (ADR 0068).",
+                "KYCKR sends the handlers' outgoing HTTP requests through a local guard that allows only the hosts in outgoing.hosts (ADR 0068).",
             )),
             None,
         ))

@@ -22,40 +22,39 @@ impl MissingToolchains {
             "import \"net/http\"\n\ntype Middleware struct{}\n\nfunc (Middleware) After(request *http.Request) *http.Response {\n\treturn nil\n}\n",
         ),
     ];
-    const GO_MISSING: &'static str = "Required Yon Go compiler 'go' was not found.";
-    const GO_HINT: &'static str = "Install Go 1.27 or newer before starting Tachyon.";
-    const GO_DOCTOR_LINE: &'static str = "missing   Yon Go compiler 'go'  go  not on PATH";
-    const CPP_DOCTOR_LINE: &'static str =
-        "missing   Yon C++ compiler 'clang++'  clang++  not on PATH";
+    const GO_MISSING: &'static str = "Required Go compiler 'go' was not found.";
+    const GO_HINT: &'static str = "Install Go 1.27 or newer before starting KYCKR.";
+    const GO_DOCTOR_LINE: &'static str = "missing   Go compiler 'go'  go  not on PATH";
+    const CPP_DOCTOR_LINE: &'static str = "missing   C++ compiler 'clang++'  clang++  not on PATH";
     const ROUTES: [(&'static str, &'static str, &'static str, &'static str); 5] = [
         (
             "server/controllers/HelloController.rs",
             "#[RequestRoute(\"/hello\")]\n#[Public]\nstruct HelloController {}\nimpl HelloController {\n    fn new() -> Self { Self {} }\n    #[GetRoute]\n    fn get(&self) -> String {\n        String::from(\"ok\")\n    }\n}\n",
-            "Required Yon Rust build tool 'cargo' was not found.",
-            "Install Rust before starting Tachyon.",
+            "Required Rust build tool 'cargo' was not found.",
+            "Install Rust before starting KYCKR.",
         ),
         (
             "server/controllers/HelloController.kt",
             "@RequestRoute(\"/hello\")\n@Public\nclass HelloController {\n    @GetRoute\n    fun get(): Any? = mapOf<String, Any?>()\n}\n",
-            "Required Yon Kotlin compiler 'kotlinc' was not found.",
-            "Install the Kotlin compiler before starting Tachyon.",
+            "Required Kotlin compiler 'kotlinc' was not found.",
+            "Install the Kotlin compiler before starting KYCKR.",
         ),
         (
             "server/controllers/HelloController.dart",
             "@RequestRoute(\"/hello\")\n@Public\nclass HelloController {\n  @GetRoute\n  Object? get() => {'ok': true};\n}\n",
-            "Required Yon Dart compiler 'dart' was not found.",
-            "Install the Dart SDK before starting Tachyon.",
+            "Required Dart compiler 'dart' was not found.",
+            "Install the Dart SDK before starting KYCKR.",
         ),
         (
             "server/controllers/HelloController.cs",
             "[RequestRoute(\"/hello\")]\n[Public]\nsealed class HelloController {\n    [GetRoute]\n    public object Get() => new { };\n}\n",
-            "Required Yon C# runtime 'dotnet' was not found.",
+            "Required C# runtime 'dotnet' was not found.",
             "Install the .NET SDK and Microsoft.NETCore.App runtime.",
         ),
         (
             "server/controllers/HelloController.hpp",
             "class [[RequestRoute(\"/hello\")]] [[Public]] HelloController {\npublic:\n    [[GetRoute]]\n    bool getHello() { return true; }\n};\n",
-            "Required Yon C++ compiler 'clang++' was not found.",
+            "Required C++ compiler 'clang++' was not found.",
             "Install clang++ with C++20 support",
         ),
     ];

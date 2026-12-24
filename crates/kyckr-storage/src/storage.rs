@@ -243,7 +243,7 @@ impl ManagedStorage {
         let needs_fylo = matches!(command["operation"].as_str(), Some("document" | "queue"));
         if needs_fylo && self.fylo.is_none() {
             return Err(failure(
-                "Document and queue commands need the FYLO datasource (driver fylo).",
+                "Document and queue commands need the BYCKR datasource (driver byckr).",
             ));
         }
         let result = if command["operation"] == "redis" {
@@ -286,13 +286,13 @@ impl ManagedStorage {
     fn sql_store(&self) -> Result<&SqlStore, Failure> {
         self.sql
             .as_ref()
-            .ok_or_else(|| failure("Yon datasource is not configured."))
+            .ok_or_else(|| failure("The datasource is not configured."))
     }
 
     fn redis_store(&self) -> Result<&RedisStore, Failure> {
         self.redis
             .as_ref()
-            .ok_or_else(|| failure("Yon Redis is not configured."))
+            .ok_or_else(|| failure("Redis is not configured."))
     }
 
     async fn transaction(&self, command: &Value, deadline: Instant) -> Result<Value, Failure> {
@@ -305,7 +305,7 @@ impl ManagedStorage {
         }
         if self.fylo.is_some() {
             return Err(failure(
-                "The FYLO datasource has no transactions; write each document command on its own.",
+                "The BYCKR datasource has no transactions; write each document command on its own.",
             ));
         }
         let sql = self.sql_store()?;

@@ -255,7 +255,7 @@ async fn a_node_older_than_24_5_is_refused_before_it_runs_a_handler_outside_the_
         assert!(rendered.contains("KY2101"), "{identity}: {rendered}");
         assert!(
             rendered.contains(
-                "Required configured Yon JavaScript runtime (runtimes.javascript) is not usable."
+                "Required configured JavaScript runtime (runtimes.javascript) is not usable."
             ),
             "{identity}: {rendered}"
         );

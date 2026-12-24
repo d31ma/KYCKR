@@ -192,7 +192,7 @@ async fn the_fylo_datasource_refuses_a_transaction_instead_of_pretending() {
     let failure = store
         .execute(&json!({"operation":"transaction","action":"begin"}))
         .await
-        .expect_err("FYLO has no transactions");
+        .expect_err("BYCKR has no transactions");
     assert!(
         format!("{failure}").contains("no transactions"),
         "{failure}"
@@ -444,7 +444,7 @@ async fn fylo_repository_round_trip() {
     if !fylo_is_available() {
         assert!(
             !crate::storage::test_requirements::TestRequirements::storage(),
-            "fylo binary is required on this runner"
+            "byckr binary is required on this runner"
         );
         return;
     }

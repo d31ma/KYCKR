@@ -39,7 +39,7 @@ impl FyloInput {
     }
 
     fn refused() -> FyloError {
-        FyloError::protocol("FYLO subprocess is not accepting requests.")
+        FyloError::protocol("BYCKR subprocess is not accepting requests.")
     }
 
     fn slot(&self) -> MutexGuard<'_, Option<ChildStdin>> {

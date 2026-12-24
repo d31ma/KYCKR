@@ -21,14 +21,14 @@ impl RootHolder {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("second fylo loop");
-        let mut output = BufReader::new(child.stdout.take().expect("fylo output"));
+            .expect("second byckr loop");
+        let mut output = BufReader::new(child.stdout.take().expect("byckr output"));
         let request = json!({"op": "createCollection", "collection": "hd-events"});
-        let input = child.stdin.as_mut().expect("fylo input");
-        writeln!(input, "{request}").expect("fylo request");
+        let input = child.stdin.as_mut().expect("byckr input");
+        writeln!(input, "{request}").expect("byckr request");
         let mut answer = String::new();
-        output.read_line(&mut answer).expect("fylo answer");
-        let answer: Value = serde_json::from_str(&answer).expect("fylo frame");
+        output.read_line(&mut answer).expect("byckr answer");
+        let answer: Value = serde_json::from_str(&answer).expect("byckr frame");
         assert_eq!(answer["ok"], json!(true), "{answer}");
         Self {
             child,
@@ -37,8 +37,8 @@ impl RootHolder {
     }
 
     fn release(mut self) {
-        self.child.kill().expect("stop second fylo loop");
-        self.child.wait().expect("reap second fylo loop");
+        self.child.kill().expect("stop second byckr loop");
+        self.child.wait().expect("reap second byckr loop");
     }
 }
 
@@ -53,7 +53,7 @@ fn fylo_runs_here() -> bool {
     let available = fylo_is_available();
     assert!(
         available || !crate::storage::test_requirements::TestRequirements::storage(),
-        "fylo binary is required on this runner"
+        "byckr binary is required on this runner"
     );
     available
 }
@@ -80,7 +80,7 @@ async fn a_root_held_by_another_fylo_loop_waits_and_then_fails_as_before() {
     let waited = started.elapsed();
     let failure = answer.expect_err("a held root fails").to_string();
     assert!(
-        failure.contains("KY2160") && failure.contains("FYLO operation failed (EROOTLOCKED)."),
+        failure.contains("KY2160") && failure.contains("BYCKR operation failed (EROOTLOCKED)."),
         "{failure}"
     );
     assert!(waited >= Duration::from_secs(2), "{waited:?}");
@@ -138,7 +138,7 @@ fn fylo_process_id(root: &Path) -> String {
         .output()
         .expect("pgrep");
     let ids = String::from_utf8_lossy(&output.stdout);
-    let id = ids.lines().next().expect("one fylo process for the root");
+    let id = ids.lines().next().expect("one byckr process for the root");
     id.trim().to_owned()
 }
 
@@ -181,12 +181,12 @@ async fn a_fylo_stalled_past_the_deadline_is_stopped_before_the_next_call_starts
     };
     let (inserted, waited) = tokio::join!(store.execute(&insert), waits_behind_the_insert);
     for answer in [inserted, waited] {
-        let failure = answer.expect_err("a stalled fylo passes the deadline");
+        let failure = answer.expect_err("a stalled byckr passes the deadline");
         let diagnostic = &failure.diagnostics()[0];
         assert_eq!(diagnostic.code.to_string(), "KY2160");
         assert_eq!(
             diagnostic.message,
-            "Managed storage operation deadline exceeded during FYLO putData; the store-time budget is spent and writes may have committed. Tachyon stops that FYLO process, and the next call waits until it has exited."
+            "Managed storage operation deadline exceeded during BYCKR putData; the store-time budget is spent and writes may have committed. KYCKR stops that BYCKR process, and the next call waits until it has exited."
         );
     }
     let started = Instant::now();
@@ -204,6 +204,6 @@ async fn a_fylo_stalled_past_the_deadline_is_stopped_before_the_next_call_starts
         let answer = store.execute(&exists_command()).await;
         assert_eq!(answer.expect("no EROOTLOCKED after the stall"), json!(true));
     }
-    assert!(!signal(&stalled, "-0"), "the stalled fylo has exited");
+    assert!(!signal(&stalled, "-0"), "the stalled byckr has exited");
     assert_ne!(fylo_process_id(&root), stalled);
 }

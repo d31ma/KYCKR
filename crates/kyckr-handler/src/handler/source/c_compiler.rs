@@ -10,7 +10,7 @@ impl CCompiler {
     const CODE: u16 = 1379;
     const SYSTEM: [&'static str; 3] = ["/usr/bin/cc", "/usr/bin/clang", "/usr/bin/gcc"];
     const NAMES: [&'static str; 3] = ["cc", "clang", "gcc"];
-    const HELP: &'static str = "Install a C compiler: the Xcode Command Line Tools on macOS (xcode-select --install), gcc or clang from the system packages on Linux, or MinGW-w64 gcc on Windows. Or set yon.handlers.go.cgo to false.";
+    const HELP: &'static str = "Install a C compiler: the Xcode Command Line Tools on macOS (xcode-select --install), gcc or clang from the system packages on Linux, or MinGW-w64 gcc on Windows. Or set handlers.go.cgo to false.";
 
     pub(super) fn find(portable: &str) -> Result<PathBuf, Failure> {
         let system = Self::system_paths();
@@ -58,7 +58,7 @@ impl CCompiler {
         Failure::one(diagnostic(
             KyckrCode::from_number(Self::CODE),
             format!(
-                "'{portable}' needs a C compiler because yon.handlers.go.cgo is true, and none was found."
+                "'{portable}' needs a C compiler because handlers.go.cgo is true, and none was found."
             ),
             Some(String::from(Self::HELP)),
             source_span(portable, 0, portable.len()),

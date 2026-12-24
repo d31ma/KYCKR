@@ -124,7 +124,7 @@ final class YonManagedResources {
         if (fields.get("endpoint") instanceof String requestEndpoint) endpoint = requestEndpoint;
         if (fields.get("token") instanceof String requestToken) token = requestToken;
     }
-    private static IllegalStateException failed() { return new IllegalStateException("Yon managed resource operation failed."); }
+    private static IllegalStateException failed() { return new IllegalStateException("Managed resource operation failed."); }
     static java.util.Map<String, Object> command(Object... fields) {
         var command = new java.util.LinkedHashMap<String, Object>();
         for (int index = 0; index < fields.length; index += 2) command.put((String) fields[index], fields[index + 1]);

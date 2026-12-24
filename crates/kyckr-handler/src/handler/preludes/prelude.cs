@@ -95,7 +95,7 @@ static class YonManagedResources
 {
     internal const int Limit = 1024 * 1024;
     private const long AnswerMarginMilliseconds = 1000;
-    private static InvalidOperationException Failed() => new("Yon managed resource operation failed.");
+    private static InvalidOperationException Failed() => new("Managed resource operation failed.");
     internal static long WaitMilliseconds() => (long)Math.Max(0, Yon.TimeLeftMilliseconds()) + AnswerMarginMilliseconds;
     internal static JsonElement Call(object command) => Call(command, WaitMilliseconds());
     internal static JsonElement Call(object command, long timeoutMilliseconds)

@@ -8,7 +8,7 @@ pub(super) enum UnbuiltRedisStore {}
 impl UnbuiltRedisStore {
     pub(super) fn connect(_settings: &Value) -> std::future::Ready<Result<Self, Failure>> {
         std::future::ready(Err(failure(
-            "This ty was built without Redis support; rebuild it with `--features storage-redis` (release builds include it).",
+            "This kyckr was built without Redis support; rebuild it with `--features storage-redis` (release builds include it).",
         )))
     }
 

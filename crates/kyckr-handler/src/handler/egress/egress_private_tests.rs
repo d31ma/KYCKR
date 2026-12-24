@@ -89,7 +89,10 @@ async fn a_listed_host_without_a_private_entry_is_refused_on_a_private_address()
     .await;
 
     assert!(answer.starts_with("HTTP/1.1 403"), "{answer}");
-    assert!(answer.contains("yon.outgoing.private"), "{answer}");
+    assert!(
+        answer.contains("its network to outgoing.private"),
+        "{answer}"
+    );
 }
 
 #[tokio::test]

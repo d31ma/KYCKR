@@ -27,9 +27,9 @@ impl RuntimeIdentity {
         Self::JavaScript { configured: true },
     ];
     #[cfg(windows)]
-    const DEFAULT_PYTHON_LABEL: &str = "Yon Python runtime 'python'";
+    const DEFAULT_PYTHON_LABEL: &str = "Python runtime 'python'";
     #[cfg(not(windows))]
-    const DEFAULT_PYTHON_LABEL: &str = "Yon Python runtime 'python3'";
+    const DEFAULT_PYTHON_LABEL: &str = "Python runtime 'python3'";
 
     pub(super) fn from_source(source: &HandlerSource, runtimes: &HandlerRuntimePrograms) -> Self {
         Self::for_language(
@@ -104,11 +104,11 @@ impl RuntimeIdentity {
     fn name_and_help(self) -> (&'static str, &'static str) {
         match self {
             Self::JavaScript { configured: false } => (
-                "Yon JavaScript runtime 'node'",
+                "JavaScript runtime 'node'",
                 "Install Node.js or Bun, or configure runtimes.javascript.",
             ),
             Self::JavaScript { configured: true } => (
-                "configured Yon JavaScript runtime",
+                "configured JavaScript runtime",
                 "Correct runtimes.javascript or --javascript-runtime.",
             ),
             Self::Python { configured: false } => (
@@ -116,22 +116,22 @@ impl RuntimeIdentity {
                 "Install Python or configure runtimes.python.",
             ),
             Self::Python { configured: true } => (
-                "configured Yon Python runtime",
+                "configured Python runtime",
                 "Correct runtimes.python or --python-runtime.",
             ),
             Self::Ruby { configured: false } => (
-                "Yon Ruby runtime 'ruby'",
+                "Ruby runtime 'ruby'",
                 "Install Ruby 3.3 or newer, or configure runtimes.ruby.",
             ),
             Self::Ruby { configured: true } => (
-                "configured Yon Ruby runtime",
+                "configured Ruby runtime",
                 "Correct runtimes.ruby or --ruby-runtime.",
             ),
-            Self::Java => ("Yon Java runtime 'java'", "Install a supported JDK."),
+            Self::Java => ("Java runtime 'java'", "Install a supported JDK."),
             Self::Php => (RuntimeRequirement::PHP_LABEL, RuntimeRequirement::PHP_HELP),
             Self::Lua => (RuntimeRequirement::LUA_LABEL, RuntimeRequirement::LUA_HELP),
             Self::Dotnet => (
-                "Yon C# runtime 'dotnet'",
+                "C# runtime 'dotnet'",
                 "Install the .NET SDK and Microsoft.NETCore.App runtime.",
             ),
             Self::Firecracker => (
@@ -139,8 +139,8 @@ impl RuntimeIdentity {
                 "Correct handlers.isolation.firecracker.driver in server/application.json.",
             ),
             Self::PreparedArtifact => (
-                "prepared Yon handler artifact",
-                "Restart Tachyon so the handler artifact can be prepared again.",
+                "prepared handler artifact",
+                "Restart KYCKR so the handler artifact can be prepared again.",
             ),
         }
     }

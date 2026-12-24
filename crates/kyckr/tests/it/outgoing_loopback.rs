@@ -427,10 +427,7 @@ class ProbeController {
         let (unlisted, refused) = Self::private_service().await;
         let answer = Self::answer(file, source, unlisted).await;
         Self::assert_guarded(language, &answer, &refused);
-        assert!(
-            answer.contains("403 Tachyon refused"),
-            "{language}: {answer}"
-        );
+        assert!(answer.contains("403 KYCKR refused"), "{language}: {answer}");
         let (listed, reached) = Self::private_service().await;
         let answer = Self::answer_by_local_name(file, source, listed).await;
         Self::assert_reached(language, &answer, &reached);
@@ -453,7 +450,7 @@ async fn a_go_handler_cannot_skip_the_guard_to_reach_loopback() {
     let (service, connections) = LoopbackProbe::private_service().await;
     let answer = LoopbackProbe::answer("ProbeController.go", LoopbackProbe::GO, service).await;
     LoopbackProbe::assert_guarded("Go", &answer, &connections);
-    assert!(answer.contains("403 Tachyon refused"), "Go: {answer}");
+    assert!(answer.contains("403 KYCKR refused"), "Go: {answer}");
 }
 
 #[tokio::test]

@@ -178,7 +178,7 @@ impl GoHandler {
                     format!(
                         "Go middleware names its phases with exported methods: rename '{lower}' to '{method}'."
                     ),
-                    "Tachyon calls Before(request) before the route and After(request) after it. A Go method whose name starts with a lower-case letter is never called.",
+                    "KYCKR calls Before(request) before the route and After(request) after it. A Go method whose name starts with a lower-case letter is never called.",
                 ));
             }
         }

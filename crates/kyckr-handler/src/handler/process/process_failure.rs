@@ -60,7 +60,7 @@ impl ProcessFailure {
     pub(super) fn gateways_need_process_backend() -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(2010),
-            "Gateways require the Yon process backend.",
+            "Gateways require the process backend.",
             Some(String::from(
                 "The Firecracker transport does not yet transfer invocation-scoped resource capabilities.",
             )),

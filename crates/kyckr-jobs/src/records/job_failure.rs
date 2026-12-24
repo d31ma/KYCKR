@@ -67,7 +67,7 @@ impl JobFailure {
         Self::build(
             Self::OFF,
             format!(
-                "The job {job} was not started: jobs are off on this server (yon.server.workers is false)."
+                "The job {job} was not started: jobs are off on this server (server.workers is false)."
             ),
             "Turn server.workers on to run jobs. Nothing was started.",
         )

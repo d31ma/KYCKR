@@ -59,7 +59,7 @@ fn rendered(sql: &str, parameters: &[Value]) -> String {
 fn refusal(sql: &str, parameters: &[Value]) -> String {
     SqlStatement::rendered(sql, parameters)
         .err()
-        .unwrap_or_else(|| panic!("FYLO SQL accepted {sql}"))
+        .unwrap_or_else(|| panic!("BYCKR SQL accepted {sql}"))
         .to_string()
 }
 
@@ -154,7 +154,7 @@ async fn fylo_answers_injection_payloads_with_only_the_exact_match() {
     if !fylo_is_available() {
         assert!(
             !crate::storage::test_requirements::TestRequirements::storage(),
-            "fylo binary is required on this runner"
+            "byckr binary is required on this runner"
         );
         return;
     }

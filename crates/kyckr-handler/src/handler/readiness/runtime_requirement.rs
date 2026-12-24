@@ -28,35 +28,35 @@ impl RuntimeRequirement {
     pub(super) const BUN_IDENTITY: &str = "bun";
     const NODE_PROXY_PROBE: &str = "typeof Bun === 'undefined' ? process.version : 'bun'";
     const JAVASCRIPT_HELP: &str = "Install Node.js or Bun, or correct runtimes.javascript.";
-    const NODE_PROXY_HELP: &str = "Tachyon sends Yon's outgoing HTTP requests through a local guard \
+    const NODE_PROXY_HELP: &str = "KYCKR sends the handlers' outgoing HTTP requests through a local guard \
         that allows only the hosts in outgoing.hosts (ADR 0068). Node.js sends fetch and http \
         requests to the guard only from version 24.5, when NODE_USE_ENV_PROXY=1 is set. An older \
-        Node.js connects directly to any host, so Tachyon does not run JavaScript handlers with it. \
+        Node.js connects directly to any host, so KYCKR does not run JavaScript handlers with it. \
         Install Node.js 24.5 or newer, or Bun, or correct runtimes.javascript.";
     const LUA_PROBE: &str = "io.write((_VERSION:gsub('^Lua ', '')))";
-    pub(crate) const LUA_LABEL: &str = "Yon Lua runtime 'lua'";
+    pub(crate) const LUA_LABEL: &str = "Lua runtime 'lua'";
     pub(crate) const LUA_HELP: &str =
-        "Install Lua 5.4 or newer and put its `lua` program on PATH before starting Tachyon.";
+        "Install Lua 5.4 or newer and put its `lua` program on PATH before starting KYCKR.";
     const RUBY_PROBE: &str = "require \"json\"; JSON.generate(1, strict: true); print RUBY_VERSION";
-    pub(super) const GO_LABEL: &str = "Yon Go compiler 'go'";
-    pub(super) const GO_HELP: &str = "Install Go 1.27 or newer before starting Tachyon.";
-    pub(super) const KOTLIN_LABEL: &str = "Yon Kotlin compiler 'kotlinc'";
-    pub(super) const KOTLIN_HELP: &str = "Install the Kotlin compiler before starting Tachyon.";
+    pub(super) const GO_LABEL: &str = "Go compiler 'go'";
+    pub(super) const GO_HELP: &str = "Install Go 1.27 or newer before starting KYCKR.";
+    pub(super) const KOTLIN_LABEL: &str = "Kotlin compiler 'kotlinc'";
+    pub(super) const KOTLIN_HELP: &str = "Install the Kotlin compiler before starting KYCKR.";
     const GROOVY_COMMAND: &str = "groovyc";
-    pub(super) const GROOVY_LABEL: &str = "Yon Groovy compiler 'groovyc'";
+    pub(super) const GROOVY_LABEL: &str = "Groovy compiler 'groovyc'";
     pub(super) const GROOVY_HELP: &str =
         "Install Apache Groovy 4 or newer, then put its bin folder on PATH or set GROOVY_HOME.";
-    pub(super) const DOTNET_LABEL: &str = "Yon C# runtime 'dotnet'";
+    pub(super) const DOTNET_LABEL: &str = "C# runtime 'dotnet'";
     pub(super) const DOTNET_HELP: &str = "Install the .NET SDK and Microsoft.NETCore.App runtime.";
-    const RUST_LABEL: &str = "Yon Rust compiler 'rustc'";
-    pub(super) const CARGO_LABEL: &str = "Yon Rust build tool 'cargo'";
-    pub(super) const RUST_HELP: &str = "Install Rust before starting Tachyon.";
-    pub(super) const DART_LABEL: &str = "Yon Dart compiler 'dart'";
-    pub(super) const DART_HELP: &str = "Install the Dart SDK before starting Tachyon.";
-    pub(super) const CPP_LABEL: &str = "Yon C++ compiler 'clang++'";
-    pub(super) const CPP_HELP: &str = "Install clang++ with C++20 support (Xcode Command Line Tools on macOS, the clang package on Linux, LLVM on Windows) before starting Tachyon.";
-    pub(crate) const PHP_LABEL: &str = "Yon PHP runtime 'php-cgi'";
-    pub(crate) const PHP_HELP: &str = "Tachyon runs PHP with php-cgi, because header() only works there. \
+    const RUST_LABEL: &str = "Rust compiler 'rustc'";
+    pub(super) const CARGO_LABEL: &str = "Rust build tool 'cargo'";
+    pub(super) const RUST_HELP: &str = "Install Rust before starting KYCKR.";
+    pub(super) const DART_LABEL: &str = "Dart compiler 'dart'";
+    pub(super) const DART_HELP: &str = "Install the Dart SDK before starting KYCKR.";
+    pub(super) const CPP_LABEL: &str = "C++ compiler 'clang++'";
+    pub(super) const CPP_HELP: &str = "Install clang++ with C++20 support (Xcode Command Line Tools on macOS, the clang package on Linux, LLVM on Windows) before starting KYCKR.";
+    pub(crate) const PHP_LABEL: &str = "PHP runtime 'php-cgi'";
+    pub(crate) const PHP_HELP: &str = "KYCKR runs PHP with php-cgi, because header() only works there. \
         Homebrew's php already includes php-cgi. On Debian or Ubuntu, install the php-cgi package. \
         On Windows, the PHP zip file has php-cgi.exe; add its folder to PATH.";
     const COMPILERS: [(&'static str, &'static str, &'static str); 8] = [
@@ -118,7 +118,7 @@ impl RuntimeRequirement {
             RuntimeRequirementKey::JavaScript,
             &runtimes.javascript,
             HandlerRuntimePrograms::default_javascript_for(&runtimes.javascript),
-            "Yon JavaScript runtime",
+            "JavaScript runtime",
             "runtimes.javascript",
             Self::JAVASCRIPT_HELP,
             ProbeKind::JavaScript { typescript },

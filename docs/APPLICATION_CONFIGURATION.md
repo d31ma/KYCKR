@@ -493,7 +493,7 @@ Save it as, for example, `server/application.lambda.json` and select it with
 `--profile lambda`. Then:
 
 - `yckr --kw --k start` starts no scheduled worker. It prints
-  `Scheduled workers are off (yon.server.workers is false): <n> @Schedule
+  `Scheduled workers are off (server.workers is false): <n> @Schedule
   worker(s) will not run.` on standard error.
 - The build still checks every worker file.
 - Topic deliveries and every route work as before.

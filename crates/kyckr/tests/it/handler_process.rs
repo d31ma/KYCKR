@@ -674,7 +674,7 @@ async fn a_go_worker_may_leave_out_the_request_and_return_every_answer_shape() {
     assert_eq!(answers[5].status, 500);
     assert_eq!(
         body_json(&answers[5])["error"],
-        "Yon managed resource operation failed."
+        "Managed resource operation failed."
     );
 }
 

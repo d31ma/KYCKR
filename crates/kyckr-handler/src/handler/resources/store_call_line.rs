@@ -123,7 +123,7 @@ mod tests {
         );
         let failure = Failure::one(diagnostic(
             KyckrCode::from_number(2160),
-            "FYLO operation failed (EROOTLOCKED).",
+            "BYCKR operation failed (EROOTLOCKED).",
             None,
             None,
         ));

@@ -115,7 +115,7 @@ mod tests {
         let storage = invocation_storage().await;
         let failure = Failure::one(diagnostic(
             KyckrCode::from_number(2160),
-            "FYLO operation failed (EROOTLOCKED).",
+            "BYCKR operation failed (EROOTLOCKED).",
             None,
             None,
         ));
@@ -125,7 +125,7 @@ mod tests {
             json!({
                 "event": "handler.storage_failed",
                 "request_id": "request-7",
-                "diagnostics": [{"code": "KY2160", "message": "FYLO operation failed (EROOTLOCKED)."}],
+                "diagnostics": [{"code": "KY2160", "message": "BYCKR operation failed (EROOTLOCKED)."}],
             })
         );
     }
@@ -182,7 +182,7 @@ mod tests {
                 .expect_err("held root")
                 .to_string();
             assert!(
-                failure.contains("deadline exceeded during FYLO findDocs"),
+                failure.contains("deadline exceeded during BYCKR findDocs"),
                 "{failure}"
             );
         }
@@ -284,7 +284,7 @@ mod tests {
         resumed.join().expect("resume thread");
         let failure = second.expect_err("no allowance is left").to_string();
         assert!(
-            failure.contains("deadline exceeded during FYLO createCollection"),
+            failure.contains("deadline exceeded during BYCKR createCollection"),
             "{failure}"
         );
     }

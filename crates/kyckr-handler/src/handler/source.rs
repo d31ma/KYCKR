@@ -662,13 +662,13 @@ fn stage_annotated_source(
             let existing = fs::read(&destination).map_err(|error| {
                 invalid_source(
                     portable,
-                    &format!("Cannot validate generated Yon source: {error}"),
+                    &format!("Cannot validate generated handler source: {error}"),
                 )
             })?;
             if existing != lowered.as_bytes() {
                 return Err(invalid_source(
                     portable,
-                    "Generated Yon source name conflicts with a captured file.",
+                    "Generated handler source name conflicts with a captured file.",
                 ));
             }
         }
@@ -678,7 +678,7 @@ fn stage_annotated_source(
         _ => {
             return Err(invalid_source(
                 portable,
-                "Generated Yon source must be a regular owned file.",
+                "Generated handler source must be a regular owned file.",
             ));
         }
     }
@@ -1014,8 +1014,8 @@ fn missing_compiler(program: &str, portable: &str) -> Failure {
     let (label, help) = match RuntimeRequirement::compiler_label_and_help(program) {
         Some((label, help)) => (String::from(label), String::from(help)),
         None => (
-            format!("Yon compiler '{program}'"),
-            format!("Install '{program}' on the PATH before starting Tachyon."),
+            format!("compiler '{program}'"),
+            format!("Install '{program}' on the PATH before starting KYCKR."),
         ),
     };
     Failure::one(diagnostic(
@@ -1091,7 +1091,7 @@ fn prepare_cached_artifact(
 fn own_entry_point_failure(portable: &str) -> Failure {
     invalid_source(
         portable,
-        "A handler declares its methods and nothing else: `fn main` is supplied by Yon, \
+        "A handler declares its methods and nothing else: `fn main` is supplied by KYCKR, \
          which reads the request, calls the method named in it and writes the response. \
          Move the body of `main` into `fn GET(request: &http::Request<Vec<u8>>) -> http::Response<Vec<u8>>` and \
          delete it.",
@@ -3015,15 +3015,15 @@ mod tests {
     #[test]
     fn a_missing_compiler_is_the_missing_toolchain_error_for_every_compiled_language() {
         let compilers = [
-            ("rustc", "Yon Rust compiler 'rustc'", "Install Rust"),
+            ("rustc", "Rust compiler 'rustc'", "Install Rust"),
             (
                 "kotlinc",
-                "Yon Kotlin compiler 'kotlinc'",
+                "Kotlin compiler 'kotlinc'",
                 "Install the Kotlin compiler",
             ),
-            ("dart", "Yon Dart compiler 'dart'", "Install the Dart SDK"),
-            ("dotnet", "Yon C# runtime 'dotnet'", "Install the .NET SDK"),
-            ("go", "Yon Go compiler 'go'", "Install Go 1.27 or newer"),
+            ("dart", "Dart compiler 'dart'", "Install the Dart SDK"),
+            ("dotnet", "C# runtime 'dotnet'", "Install the .NET SDK"),
+            ("go", "Go compiler 'go'", "Install Go 1.27 or newer"),
         ];
         for (program, label, help) in compilers {
             let spawn = super::bounded_compiler_output("kyckr-missing-compiler", &[], None);
@@ -3933,7 +3933,7 @@ final class Handler {
             write(
                 root.path(),
                 &entry,
-                b"// No supported Yon entry language.\n",
+                b"// No supported handler entry language.\n",
             );
             write(
                 root.path(),
@@ -3963,7 +3963,7 @@ final class Handler {
         ] {
             write(root.path(), name, body);
             let failure = HandlerSource::discover(root.path(), name)
-                .expect_err(&format!("{name} is not a Yon language"));
+                .expect_err(&format!("{name} is not a handler language"));
             let rendered = failure.to_string();
             assert!(rendered.contains("YC2003"), "{rendered}");
             for supported in crate::convention::YonConvention::EXTENSIONS {

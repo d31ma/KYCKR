@@ -129,7 +129,7 @@ impl JobRoute {
             return jobs;
         }
         eprintln!(
-            "Jobs are off (yon.server.workers is false): {} @Job worker(s) will not run.",
+            "Jobs are off (server.workers is false): {} @Job worker(s) will not run.",
             jobs.len()
         );
         &[]

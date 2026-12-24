@@ -37,7 +37,7 @@ impl<'store> DocumentCommands<'store> {
             "createCollection" => self.create_collection(command).await,
             "dropCollection" => self.drop_collection(command).await,
             "collectionExists" => self.collection_exists(command).await,
-            _ => Err(failure("Unsupported FYLO document command.")),
+            _ => Err(failure("Unsupported BYCKR document command.")),
         }
     }
 
@@ -186,7 +186,7 @@ impl<'store> DocumentCommands<'store> {
     fn id(command: &Value) -> Result<&str, Failure> {
         let value = command
             .get("id")
-            .ok_or_else(|| failure("This FYLO document command requires an id."))?;
+            .ok_or_else(|| failure("This BYCKR document command requires an id."))?;
         document_id(value)
     }
 
@@ -199,7 +199,7 @@ impl<'store> DocumentCommands<'store> {
         let bounded = (1..=Self::MAX_FIELDS).contains(&fields.len());
         bounded
             .then_some(fields)
-            .ok_or_else(|| failure("This FYLO document command requires a bounded object value."))
+            .ok_or_else(|| failure("This BYCKR document command requires a bounded object value."))
     }
 
     fn new_document(command: &Value) -> Result<Map<String, Value>, Failure> {
@@ -208,7 +208,7 @@ impl<'store> DocumentCommands<'store> {
         let unassigned = [Value::Null, json!("")].contains(&assigned);
         unassigned
             .then_some(document)
-            .ok_or_else(|| failure("FYLO assigns identifiers; insert a document without one."))
+            .ok_or_else(|| failure("BYCKR assigns identifiers; insert a document without one."))
     }
 
     fn changes(command: &Value, id: &str) -> Result<Map<String, Value>, Failure> {

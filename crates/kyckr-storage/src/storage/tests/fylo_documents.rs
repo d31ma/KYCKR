@@ -11,7 +11,7 @@ fn fylo_runs_here() -> bool {
     }
     assert!(
         !crate::storage::test_requirements::TestRequirements::storage(),
-        "fylo binary is required on this runner"
+        "byckr binary is required on this runner"
     );
     false
 }
@@ -47,8 +47,8 @@ fn fylo_request(root: &Path, request: &Value) -> Value {
         .args(["exec", "--request", &request.to_string(), "--root"])
         .arg(root)
         .output()
-        .expect("fylo request");
-    let answer: Value = serde_json::from_slice(&output.stdout).expect("fylo answer");
+        .expect("byckr request");
+    let answer: Value = serde_json::from_slice(&output.stdout).expect("byckr answer");
     assert_eq!(answer["ok"], json!(true), "{answer}");
     answer["result"].clone()
 }
@@ -61,8 +61,8 @@ fn fylo_error_code(root: &Path, collection: &str) -> String {
         .args(["exec", "--request", &request.to_string(), "--root"])
         .arg(root)
         .output()
-        .expect("fylo request");
-    let answer: Value = serde_json::from_slice(&output.stdout).expect("fylo answer");
+        .expect("byckr request");
+    let answer: Value = serde_json::from_slice(&output.stdout).expect("byckr answer");
     assert_eq!(answer["ok"], json!(false), "{answer}");
     answer["error"]["code"]
         .as_str()

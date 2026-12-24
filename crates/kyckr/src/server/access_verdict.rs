@@ -17,7 +17,7 @@ impl AccessVerdict {
     const NO_RULE: &'static str = "This route does not say who may call it.";
     const NOT_SIGNED_IN: &'static str = "Sign in to call this route.";
     const WRONG_ROLE: &'static str = "Your roles do not allow this route.";
-    const FAILED: &'static str = "Tachyon could not check who is signed in.";
+    const FAILED: &'static str = "KYCKR could not check who is signed in.";
 
     pub(in crate::server) fn of(access: &RouteAccess, answer: &IdentityAnswer) -> Self {
         let held = Self::held_roles(answer);

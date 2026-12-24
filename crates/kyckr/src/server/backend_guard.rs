@@ -10,7 +10,7 @@ pub(crate) struct BackendGuard;
 
 impl BackendGuard {
     pub(crate) const REFUSED: &'static str =
-        "This server answers only the Tachyon development server that started it.\n";
+        "This server answers only the development server that started it.\n";
     const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
 
     pub(crate) async fn check(

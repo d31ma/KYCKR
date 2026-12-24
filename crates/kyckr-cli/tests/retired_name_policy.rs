@@ -2,10 +2,16 @@
 mod guide_names;
 #[path = "retired_name_policy/guide_text.rs"]
 mod guide_text;
+#[path = "retired_name_policy/printed_names.rs"]
+mod printed_names;
+#[path = "retired_name_policy/printed_text.rs"]
+mod printed_text;
 #[path = "retired_name_policy/retired_words.rs"]
 mod retired_words;
 
 use guide_names::GuideNames;
+use printed_names::PrintedNames;
+use printed_text::PrintedText;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -105,6 +111,30 @@ impl RetiredNamePolicy {
         Ok(findings)
     }
 
+    fn program_sources() -> Result<Vec<PathBuf>, std::io::Error> {
+        let mut sources = Self::files(&Self::repository_root().join("crates"))?;
+        sources.retain(|path| PrintedNames::is_program_source(path));
+        Ok(sources)
+    }
+
+    fn printed_findings(listed: &PrintedNames) -> Result<Vec<String>, std::io::Error> {
+        let mut findings = Vec::new();
+        for path in Self::program_sources()? {
+            let messages = PrintedNames::messages_of(&path)?;
+            let names = messages.iter().flat_map(|message| listed.unlisted(message));
+            findings.extend(names.map(|name| format!("{}: {name}", path.display())));
+        }
+        Ok(findings)
+    }
+
+    fn all_messages() -> Result<Vec<String>, std::io::Error> {
+        let mut messages = Vec::new();
+        for path in Self::program_sources()? {
+            messages.extend(PrintedNames::messages_of(&path)?);
+        }
+        Ok(messages)
+    }
+
     fn all_guides() -> Result<String, std::io::Error> {
         let mut text = String::new();
         for guide in GuideNames::guides(&Self::repository_root())? {
@@ -177,5 +207,48 @@ fn the_guide_check_tells_text_from_code() {
     assert_eq!(
         GuideNames::listed().unlisted_in_code(&format!("`{made_up}`")),
         [made_up]
+    );
+}
+
+#[test]
+fn the_messages_of_the_tool_hold_no_retired_name() -> Result<(), std::io::Error> {
+    let findings = RetiredNamePolicy::printed_findings(&PrintedNames::listed())?;
+    assert!(
+        findings.is_empty(),
+        "retired names in messages: {findings:#?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn every_listed_printed_name_is_still_in_a_message() -> Result<(), std::io::Error> {
+    let messages = RetiredNamePolicy::all_messages()?;
+    let listed = PrintedNames::listed();
+    let unused = listed.unused(&messages);
+    assert!(unused.is_empty(), "remove from the list: {unused:#?}");
+    Ok(())
+}
+
+#[test]
+fn the_message_check_reads_every_kind_of_literal() {
+    let old_word = ["Y", "on"].concat();
+    let rust = format!(
+        "// \"{old_word} comment\"\nlet quote = '\"'; f(\"{old_word}\", \"a \\\" {old_word} b\", r#\"say \"{old_word}\" now\"#);"
+    );
+    assert_eq!(
+        PrintedText::messages(&rust, "rs"),
+        [
+            format!("a \\\" {old_word} b"),
+            format!("say \"{old_word}\" now")
+        ]
+    );
+    let script = format!("throw new Error('{old_word} failed') // it's");
+    assert_eq!(
+        PrintedText::messages(&script, "mjs"),
+        [format!("{old_word} failed")]
+    );
+    assert_eq!(
+        PrintedNames::listed().unlisted(&format!("{old_word} failed")),
+        [old_word]
     );
 }

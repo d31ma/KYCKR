@@ -284,7 +284,7 @@ impl DevServer {
                 .collect();
         }
         eprintln!(
-            "Scheduled workers are off (yon.server.workers is false): {} @Schedule worker(s) will not run.",
+            "Scheduled workers are off (server.workers is false): {} @Schedule worker(s) will not run.",
             project.workers().len()
         );
         Vec::new()
@@ -1357,7 +1357,7 @@ mod tests {
     fn missing_runtime_events_are_typed_and_never_disclose_runtime_paths() {
         let failure = Failure::one(diagnostic(
             KyckrCode::from_number(2112),
-            "Required configured Yon JavaScript runtime was not found.",
+            "Required configured JavaScript runtime was not found.",
             Some(String::from(
                 "Correct runtimes.javascript or --javascript-runtime.",
             )),
@@ -1369,7 +1369,7 @@ mod tests {
         assert!(event.contains(r#""runtime_family":"javascript""#));
         assert!(event.contains(r#""failure_kind":"not_found""#));
         assert!(!event.contains("runtimes.javascript"));
-        assert!(!event.contains("configured Yon"));
+        assert!(!event.contains("configured JavaScript"));
     }
 
     fn dynamic_route_project() -> (TempDir, Project) {
@@ -1426,7 +1426,7 @@ mod tests {
         let (_static_root, static_project) = static_output_project();
         let server = DevServer::bind_backend_with_supervisor(&static_project, supervisor)
             .await
-            .expect("static project starts without a Yon runtime");
+            .expect("static project starts without a handler runtime");
         drop(server);
     }
 }

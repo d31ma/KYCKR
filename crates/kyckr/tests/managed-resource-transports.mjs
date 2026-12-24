@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 class TransportTest {
   static preludes = fileURLToPath(new URL('../../kyckr-handler/src/handler/preludes/', import.meta.url));
   static token = 'a'.repeat(64);
-  static failure = 'Yon managed resource operation failed.';
+  static failure = 'Managed resource operation failed.';
   static payload = JSON.stringify({ method: 'GET' });
   static shortDeadlinePayload = JSON.stringify({ method: 'GET', deadline_ms: 3_000 });
   static longDeadlinePayload = JSON.stringify({ method: 'GET', deadline_ms: 20_000 });

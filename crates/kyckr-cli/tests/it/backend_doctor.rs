@@ -46,8 +46,8 @@ impl BackendDoctor {
     ];
     const GO_ENTRY: (&'static str, &'static str, &'static str) = (
         "go",
-        "Yon Go compiler 'go'",
-        "Install Go 1.27 or newer before starting Tachyon.",
+        "Go compiler 'go'",
+        "Install Go 1.27 or newer before starting KYCKR.",
     );
     const DART_FILES: [(&'static str, &'static str); 5] = [
         ("server/controllers/AController.dart", "source"),
@@ -61,8 +61,8 @@ impl BackendDoctor {
     ];
     const DART_ENTRY: (&'static str, &'static str, &'static str) = (
         "dart",
-        "Yon Dart compiler 'dart'",
-        "Install the Dart SDK before starting Tachyon.",
+        "Dart compiler 'dart'",
+        "Install the Dart SDK before starting KYCKR.",
     );
     const RUBY_FILES: [(&'static str, &'static str); 4] = [
         ("server/controllers/AController.rb", "source"),
@@ -75,7 +75,7 @@ impl BackendDoctor {
     ];
     const RUBY_ENTRY: (&'static str, &'static str, &'static str) = (
         "ruby",
-        "Yon Ruby runtime 'ruby'",
+        "Ruby runtime 'ruby'",
         "Install Ruby 3.3 or newer, or correct runtimes.ruby.",
     );
     const LUA_FILES: [(&'static str, &'static str); 2] = [
@@ -84,8 +84,8 @@ impl BackendDoctor {
     ];
     const LUA_ENTRY: (&'static str, &'static str, &'static str) = (
         "lua",
-        "Yon Lua runtime 'lua'",
-        "Install Lua 5.4 or newer and put its `lua` program on PATH before starting Tachyon.",
+        "Lua runtime 'lua'",
+        "Install Lua 5.4 or newer and put its `lua` program on PATH before starting KYCKR.",
     );
 
     pub(crate) fn project(files: &[(&str, &str)]) -> Result<HandlerProject, Box<dyn Error>> {

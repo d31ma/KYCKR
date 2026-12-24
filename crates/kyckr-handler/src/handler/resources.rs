@@ -190,7 +190,7 @@ impl ResourceAccess {
     fn unavailable() -> Failure {
         Failure::one(diagnostic(
             KyckrCode::from_number(2010),
-            "Cannot initialize Yon managed resource access.",
+            "Cannot initialize managed resource access.",
             None,
             None,
         ))

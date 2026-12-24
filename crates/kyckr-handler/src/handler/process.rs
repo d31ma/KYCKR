@@ -485,7 +485,7 @@ impl HandlerSupervisor {
         if configuration.is_some() && self.options.isolation.firecracker().is_some() {
             return Err(Failure::one(diagnostic(
                 KyckrCode::from_number(2010),
-                "Managed storage requires the Yon process backend.",
+                "Managed storage requires the process backend.",
                 Some(String::from(
                     "The Firecracker transport does not yet transfer invocation-scoped resource capabilities.",
                 )),

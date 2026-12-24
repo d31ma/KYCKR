@@ -116,7 +116,7 @@ def managed_resource(command):
         body = encode_resource_command(command)
         return post_resource(body, resource_wait_seconds())
     except Exception:
-        raise RuntimeError("Yon managed resource operation failed.") from None
+        raise RuntimeError("Managed resource operation failed.") from None
 
 
 class TopicClient:

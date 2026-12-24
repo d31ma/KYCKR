@@ -955,6 +955,15 @@ own, independent major versions.
 
 ### Changed
 
+- **Messages use the current product names.** Errors, doctor rows, startup
+  notes and `--help` say KYCKR and BYCKR, or no product name. Examples:
+  `BYCKR operation failed (EROOTLOCKED).`,
+  `Managed resource operation failed.`,
+  `Required Go compiler 'go' was not found.` and
+  `Scheduled workers are off (server.workers is false)`. Error codes, exit
+  codes, event names and settings are the same. Upgrade note: a script or a
+  handler that compares the text of a message must use the new text, or
+  better the code, such as `KY2160`.
 - **Jobs can refuse code that passed before.** Check these cases before you
   upgrade.
 

@@ -10,7 +10,6 @@ class RetiredLayerNames {
   static CODE_NAMES = [
     /\bwindow\.Tac\b/g,
     /\bYon(?:\.|::)[Rr]elay\b/g,
-    /\bYon (?:JavaScript runtime 'node'|Groovy compiler 'groovyc'|C# runtime 'dotnet'|C\+\+ compiler 'clang\+\+')/g,
   ]
   static TOOL_SENTENCE = '<noscript>Tac requires JavaScript to render this view.</noscript>'
   static TOOL_FOLDER = '.tachyon'
@@ -77,7 +76,6 @@ describe('the site calls its two halves the client and the server', () => {
 
   test('a name the server tool still requires is allowed, and prose is not', () => {
     expect(RetiredLayerNames.PATTERN.test(RetiredLayerNames.withoutCodeNames('return Yon.relay(command, exchange)'))).toBe(false)
-    expect(RetiredLayerNames.PATTERN.test(RetiredLayerNames.withoutCodeNames("Required Yon C# runtime 'dotnet' was not found."))).toBe(false)
     expect(RetiredLayerNames.PATTERN.test(RetiredLayerNames.withoutCodeNames('a Yon route'))).toBe(true)
     expect(RetiredLayerNames.PATTERN.test(RetiredLayerNames.withoutCodeNames('Caching: Tac'))).toBe(true)
   })

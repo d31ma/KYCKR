@@ -37,7 +37,7 @@ impl SqlStatement {
             rendered.push(character);
             if character == '$' && characters.peek().is_some_and(char::is_ascii_digit) {
                 return Err(failure(
-                    "FYLO SQL placeholders stand alone outside quotes; write $1, not '$1'.",
+                    "BYCKR SQL placeholders stand alone outside quotes; write $1, not '$1'.",
                 ));
             }
             if character != quote {
@@ -48,7 +48,7 @@ impl SqlStatement {
             }
             rendered.push(quote);
         }
-        Err(failure("FYLO SQL has an unterminated quoted string."))
+        Err(failure("BYCKR SQL has an unterminated quoted string."))
     }
 
     fn placeholder_index(
@@ -60,7 +60,7 @@ impl SqlStatement {
             digits.push(digit);
         }
         if digits.is_empty() {
-            return Err(failure("FYLO SQL parameters are $1, $2, ..."));
+            return Err(failure("BYCKR SQL parameters are $1, $2, ..."));
         }
         digits
             .parse::<usize>()
@@ -85,7 +85,7 @@ impl SqlStatement {
             .bytes()
             .all(|byte| byte.is_ascii_digit() || byte == b'.');
         plain.then_some(written).ok_or_else(|| {
-            failure("FYLO SQL numbers are non-negative decimals without an exponent.")
+            failure("BYCKR SQL numbers are non-negative decimals without an exponent.")
         })
     }
 }

@@ -6,7 +6,7 @@ pub(in crate::server) struct ApplicationHosts;
 
 impl ApplicationHosts {
     const POINTER: &'static str = "/yon/outgoing/hosts";
-    const SETTING: &'static str = "outgoing.hosts in server/application.json (yon.outgoing.hosts)";
+    const SETTING: &'static str = "outgoing.hosts in server/application.json";
 
     pub(in crate::server) fn declared(application: &ApplicationConfig) -> DeclaredHosts {
         let hosts = Self::listed(application).unwrap_or_default();

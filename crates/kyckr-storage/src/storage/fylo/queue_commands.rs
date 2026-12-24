@@ -57,7 +57,7 @@ impl<'store> QueueCommands<'store> {
             "ack" => self.ack(command).await,
             "nack" => self.nack(command).await,
             "publish" => self.publish(command).await,
-            _ => Err(failure("Unsupported FYLO queue command.")),
+            _ => Err(failure("Unsupported BYCKR queue command.")),
         }
     }
 

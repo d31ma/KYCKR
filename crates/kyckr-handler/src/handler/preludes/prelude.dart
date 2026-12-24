@@ -86,7 +86,7 @@ final class YonManagedResources {
     final timeLeft = _YonRelayState.timeLeftMilliseconds();
     return Duration(milliseconds: timeLeft < 0 ? 0 : timeLeft) + _answerMargin;
   }
-  static StateError _failed() => StateError('Yon managed resource operation failed.');
+  static StateError _failed() => StateError('Managed resource operation failed.');
   static String _directConnection(Uri endpoint) => 'DIRECT';
 
   static yon_async.Future<Object?> call(Map<String, Object?> command,

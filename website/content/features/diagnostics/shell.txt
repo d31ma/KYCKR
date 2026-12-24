@@ -1,8 +1,8 @@
-error[KY2112]: Required Yon JavaScript runtime 'node' was not found.
+error[KY2112]: Required JavaScript runtime 'node' was not found.
   help: Install Node.js or Bun, or configure runtimes.javascript.
 
-error[KY2112]: Required Yon Groovy compiler 'groovyc' was not found.
+error[KY2112]: Required Groovy compiler 'groovyc' was not found.
   help: Install Apache Groovy 4 or newer, then put its bin folder on PATH or set GROOVY_HOME.
 
-error[KY2112]: Required Yon C# runtime 'dotnet' was not found.
+error[KY2112]: Required C# runtime 'dotnet' was not found.
   help: Install the .NET SDK and Microsoft.NETCore.App runtime.

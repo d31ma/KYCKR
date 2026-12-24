@@ -32,7 +32,7 @@ impl QueueName {
 
     fn refused() -> Failure {
         failure(
-            "FYLO queue topics and groups have 1 to 127 ASCII letters, digits, dots, hyphens and underscores, and start with a letter or digit.",
+            "BYCKR queue topics and groups have 1 to 127 ASCII letters, digits, dots, hyphens and underscores, and start with a letter or digit.",
         )
     }
 }

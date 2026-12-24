@@ -73,15 +73,15 @@ impl FyloStore {
         let operation_timeout = OperationTimeout::from_settings(settings)?;
         let raw = text(settings, "url")?;
         let path = Self::root_path(raw)
-            .ok_or_else(|| failure("FYLO datasource URL must be an absolute path."))?;
+            .ok_or_else(|| failure("BYCKR datasource URL must be an absolute path."))?;
         if path.contains('\0') || path.contains("..") {
-            return Err(failure("FYLO root path contains an unsafe segment."));
+            return Err(failure("BYCKR root path contains an unsafe segment."));
         }
         let root = std::fs::canonicalize(Path::new(path))
             .map(Self::without_verbatim_prefix)
-            .map_err(|_| failure("FYLO root directory must already exist."))?;
+            .map_err(|_| failure("BYCKR root directory must already exist."))?;
         if !root.is_dir() {
-            return Err(failure("FYLO root must be a directory."));
+            return Err(failure("BYCKR root must be a directory."));
         }
         let mut process = FyloProcess::spawn(&root).map_err(FyloError::into_failure)?;
         let identity = process
@@ -90,7 +90,7 @@ impl FyloStore {
             .map_err(FyloError::into_failure)?;
         if !Self::speaks_v1_operations(&identity) {
             return Err(failure(
-                "FYLO speaks an unsupported machine protocol version.",
+                "BYCKR speaks an unsupported machine protocol version.",
             ));
         }
         Ok(Self {
@@ -116,7 +116,7 @@ impl FyloStore {
         let bytes = serde_json::to_vec(listed).map_or(usize::MAX, |encoded| encoded.len());
         if bytes > ManagedStorage::MAX_BYTES {
             return Err(failure(
-                "FYLO result exceeds the byte limit; paginate the query.",
+                "BYCKR result exceeds the byte limit; paginate the query.",
             ));
         }
         Ok(())
@@ -124,7 +124,7 @@ impl FyloStore {
 
     fn refuse_rows_that_are_not_documents(listed: &[Value]) -> Result<(), Failure> {
         if !listed.iter().all(Value::is_object) {
-            return Err(failure("FYLO returned an unexpected document shape."));
+            return Err(failure("BYCKR returned an unexpected document shape."));
         }
         Ok(())
     }
@@ -192,7 +192,7 @@ impl FyloStore {
 
     fn interrupted_failure(operation: &str) -> Failure {
         let message = format!(
-            "Managed storage operation deadline exceeded during FYLO {operation}; the store-time budget is spent and writes may have committed. Tachyon stops that FYLO process, and the next call waits until it has exited."
+            "Managed storage operation deadline exceeded during BYCKR {operation}; the store-time budget is spent and writes may have committed. KYCKR stops that BYCKR process, and the next call waits until it has exited."
         );
         Failure::one(diagnostic(
             KyckrCode::from_number(2160),
@@ -269,7 +269,7 @@ impl FyloStore {
             json!({ "collection": collection, "id": id, "newDoc": Value::Object(document) });
         self.call("patchDoc", request).await.map_err(|error| {
             if error.missing() {
-                failure("FYLO assigns identifiers; save a new entity without one.")
+                failure("BYCKR assigns identifiers; save a new entity without one.")
             } else {
                 error.into_failure()
             }
@@ -279,7 +279,7 @@ impl FyloStore {
             .await
             .map_err(FyloError::into_failure)?;
         let Some(saved) = rows_of(fetched, id_field)?.into_iter().next() else {
-            return Err(failure("FYLO did not return the saved document."));
+            return Err(failure("BYCKR did not return the saved document."));
         };
         Ok(saved)
     }
@@ -367,7 +367,7 @@ impl FyloStore {
         let sort = sort_keys(&page, id_field)?;
         if offset + size > Self::MAX_SCAN {
             return Err(failure(
-                "FYLO pages are bounded to the first 10,000 matching documents.",
+                "BYCKR pages are bounded to the first 10,000 matching documents.",
             ));
         }
         let mut rows = self
@@ -404,7 +404,7 @@ impl FyloStore {
         }
         if rows.len() > Self::MAX_SCAN {
             return Err(failure(
-                "FYLO result exceeds the scan bound; narrow the query.",
+                "BYCKR result exceeds the scan bound; narrow the query.",
             ));
         }
         Ok(rows)
@@ -415,7 +415,7 @@ impl FyloStore {
         let sql = text(command, "sql")?;
         if sql.contains('\0') || sql.contains(';') {
             return Err(failure(
-                "FYLO SQL takes one statement without control characters.",
+                "BYCKR SQL takes one statement without control characters.",
             ));
         }
         let parameters = command["parameters"]
@@ -489,7 +489,7 @@ impl FyloStore {
 
     fn refuse_when_closed(&self) -> Result<(), FyloError> {
         if self.closed.load(Ordering::Acquire) {
-            return Err(FyloError::protocol("FYLO datasource is closed."));
+            return Err(FyloError::protocol("BYCKR datasource is closed."));
         }
         Ok(())
     }
@@ -523,7 +523,7 @@ impl FyloStore {
         self.spawn_when_empty(slot)?;
         let process = slot
             .as_mut()
-            .ok_or_else(|| FyloError::protocol("FYLO subprocess is unavailable."))?;
+            .ok_or_else(|| FyloError::protocol("BYCKR subprocess is unavailable."))?;
         self.live_input.follow(process.input());
         Ok(process)
     }
@@ -752,22 +752,22 @@ impl FyloError {
 
     fn into_failure(self) -> Failure {
         match self.code.as_str() {
-            "EINVALIDDOCID" | "ENATIVE_NOT_FOUND" => failure("FYLO document does not exist."),
+            "EINVALIDDOCID" | "ENATIVE_NOT_FOUND" => failure("BYCKR document does not exist."),
             "ENOTFOUND" | "ECOLLECTION_NOT_FOUND" | "ENATIVE_UNSAFE_PATH" => {
-                failure("FYLO collection does not exist; create it before use.")
+                failure("BYCKR collection does not exist; create it before use.")
             }
             "EPROTOCOL" => {
-                failure("FYLO subprocess failed; the datasource reconnects on the next call.")
+                failure("BYCKR subprocess failed; the datasource reconnects on the next call.")
             }
-            Self::PROGRAM_MISSING => failure(
-                "The byckr program is not on PATH; install BYCKR (fylo.del.ma) to use this datasource.",
-            ),
+            Self::PROGRAM_MISSING => {
+                failure("The byckr program is not on PATH; install BYCKR to use this datasource.")
+            }
             "ENOTSENT" => failure(
-                "Managed storage operation deadline exceeded before the FYLO request was sent; the store-time budget is spent and nothing was written.",
+                "Managed storage operation deadline exceeded before the BYCKR request was sent; the store-time budget is spent and nothing was written.",
             ),
             code => Failure::one(yckr_core::failure::diagnostic(
                 KyckrCode::from_number(2160),
-                format!("FYLO operation failed ({code})."),
+                format!("BYCKR operation failed ({code})."),
                 None,
                 None,
             )),
@@ -786,7 +786,7 @@ fn rows_of(answer: Value, id_field: &str) -> Result<Vec<Value>, Failure> {
         other => other,
     };
     let Value::Object(items) = items else {
-        return Err(failure("FYLO returned an unexpected document shape."));
+        return Err(failure("BYCKR returned an unexpected document shape."));
     };
     let mut rows = Vec::with_capacity(items.len());
     let mut bytes = 0;
@@ -799,7 +799,7 @@ fn rows_of(answer: Value, id_field: &str) -> Result<Vec<Value>, Failure> {
         bytes += serde_json::to_vec(&row).map_or(0, |encoded| encoded.len());
         if bytes > ManagedStorage::MAX_BYTES {
             return Err(failure(
-                "FYLO result exceeds the byte limit; paginate the query.",
+                "BYCKR result exceeds the byte limit; paginate the query.",
             ));
         }
         rows.push(row);
@@ -820,7 +820,7 @@ fn document_id(value: &Value) -> Result<&str, Failure> {
         .filter(|id| {
             !id.is_empty() && id.len() <= 64 && id.bytes().all(|byte| byte.is_ascii_alphanumeric())
         })
-        .ok_or_else(|| failure("FYLO identifiers are the TTIDs it assigns."))
+        .ok_or_else(|| failure("BYCKR identifiers are the TTIDs it assigns."))
 }
 
 fn compare(left: &Value, right: &Value) -> std::cmp::Ordering {

@@ -80,7 +80,7 @@ impl FirecrackerIsolation {
             return Err(Failure::one(diagnostic(
                 KyckrCode::from_number(2010),
                 format!(
-                    "{} 'firecracker' is refused on Windows: Tachyon cannot check there that the driver is executable only by its owner, and Firecracker needs a Linux host with KVM.",
+                    "{} 'firecracker' is refused on Windows: KYCKR cannot check there that the driver is executable only by its owner, and Firecracker needs a Linux host with KVM.",
                     PropertyNames::MODE
                 ),
                 Some(String::from(

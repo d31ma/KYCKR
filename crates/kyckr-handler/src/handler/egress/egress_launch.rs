@@ -56,9 +56,7 @@ impl EgressLaunch {
             .take(2)
             .flat_map(|directory| Self::LAUNCHER_NAMES.map(|name| directory.join(name)))
             .find(|candidate| candidate.is_file())
-            .ok_or_else(|| {
-                String::from("the ty or kyckr program that confines handlers was not found")
-            })
+            .ok_or_else(|| String::from("the kyckr program that confines handlers was not found"))
     }
 
     #[cfg(target_os = "linux")]

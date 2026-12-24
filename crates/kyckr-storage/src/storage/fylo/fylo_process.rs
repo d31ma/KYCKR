@@ -46,11 +46,11 @@ impl FyloProcess {
         let stdin = child
             .stdin
             .take()
-            .ok_or_else(|| FyloError::protocol("FYLO stdin is unavailable."))?;
+            .ok_or_else(|| FyloError::protocol("BYCKR stdin is unavailable."))?;
         let stdout = child
             .stdout
             .take()
-            .ok_or_else(|| FyloError::protocol("FYLO stdout is unavailable."))?;
+            .ok_or_else(|| FyloError::protocol("BYCKR stdout is unavailable."))?;
         let stderr = child
             .stderr
             .take()
@@ -185,13 +185,13 @@ mod tests {
             .is_ok_and(|output| output.status.success());
         assert!(
             available || !crate::storage::test_requirements::TestRequirements::storage(),
-            "fylo binary is required on this runner"
+            "byckr binary is required on this runner"
         );
         available
     }
 
     async fn started(root: &Path) -> FyloProcess {
-        let mut process = FyloProcess::spawn(root).ok().expect("fylo starts");
+        let mut process = FyloProcess::spawn(root).ok().expect("byckr starts");
         process
             .handshake(&json!({"op": "handshake"}))
             .await
@@ -215,7 +215,7 @@ mod tests {
         let request = process.request("putData", write, false);
         tokio::select! {
             biased;
-            _answered = request => panic!("fylo answered before the first poll ended"),
+            _answered = request => panic!("byckr answered before the first poll ended"),
             () = std::future::ready(()) => {}
         }
     }
@@ -233,7 +233,7 @@ mod tests {
             .request(operation, request, true)
             .await
             .ok()
-            .expect("fylo answers")
+            .expect("byckr answers")
     }
 
     fn stop_path(process: &FyloProcess) -> Option<&'static str> {
@@ -241,7 +241,7 @@ mod tests {
     }
 
     async fn stored_documents(root: &Path) -> usize {
-        let mut process = FyloProcess::spawn(root).ok().expect("second fylo");
+        let mut process = FyloProcess::spawn(root).ok().expect("second byckr");
         let find = json!({"op": "findDocs", "collection": "hd-events", "query": {}});
         let answer: Value = process
             .request("findDocs", &find, false)
@@ -294,7 +294,7 @@ mod tests {
         drop_before_its_answer(&mut process, &first_write).await;
         process.kill_unless(false).await;
         let reopened = Instant::now();
-        let mut next = FyloProcess::spawn(&root).ok().expect("next fylo");
+        let mut next = FyloProcess::spawn(&root).ok().expect("next byckr");
         let found = answer(
             &mut next,
             &json!({"op": "findDocs", "collection": "hd-events", "query": {}}),
@@ -323,7 +323,7 @@ mod tests {
         let directory = tempfile::tempdir().expect("root");
         let root = std::fs::canonicalize(directory.path()).expect("canonical root");
         let mut process = started(&root).await;
-        let process_id = process.child.id().expect("running fylo").to_string();
+        let process_id = process.child.id().expect("running byckr").to_string();
         let paused = std::process::Command::new("kill")
             .args(["-STOP", &process_id])
             .status()

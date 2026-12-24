@@ -127,7 +127,7 @@ impl RuntimeRequirements {
         if self.uses_gateways {
             return Err(Failure::one(diagnostic(
                 KyckrCode::from_number(2010),
-                "Gateways require the Yon process backend.",
+                "Gateways require the process backend.",
                 Some(String::from(
                     "The Firecracker transport does not yet transfer invocation-scoped resource capabilities.",
                 )),
@@ -184,7 +184,7 @@ impl RuntimeRequirements {
                 RuntimeRequirementKey::Python,
                 &runtimes.python,
                 HandlerRuntimePrograms::DEFAULT_PYTHON,
-                "Yon Python runtime",
+                "Python runtime",
                 "runtimes.python",
                 "Install Python or correct runtimes.python.",
                 ProbeKind::Python,
@@ -197,7 +197,7 @@ impl RuntimeRequirements {
                 RuntimeRequirementKey::Ruby,
                 &runtimes.ruby,
                 HandlerRuntimePrograms::DEFAULT_RUBY,
-                "Yon Ruby runtime",
+                "Ruby runtime",
                 "runtimes.ruby",
                 "Install Ruby 3.3 or newer, or correct runtimes.ruby.",
                 ProbeKind::RubyVersion,
@@ -218,7 +218,7 @@ impl RuntimeRequirements {
             RuntimeRequirement::fixed(
                 RuntimeRequirementKey::Java,
                 "java",
-                "Yon Java runtime 'java'",
+                "Java runtime 'java'",
                 "Install a JDK that provides the Java source launcher and runtime.",
                 ProbeKind::Java {
                     source_launcher: has_java,
@@ -540,7 +540,7 @@ mod tests {
         };
         let requirement = RuntimeRequirement::node_proxy_switch(&runtimes);
         assert_eq!(requirement.key(), RuntimeRequirementKey::NodeProxySwitch);
-        assert_eq!(requirement.label(), "Yon JavaScript runtime 'node'");
+        assert_eq!(requirement.label(), "JavaScript runtime 'node'");
         assert!(requirement.help().contains("NODE_USE_ENV_PROXY=1"));
         assert!(requirement.help().contains("Install Node.js 24.5 or newer"));
     }
@@ -578,7 +578,7 @@ mod tests {
             .to_string();
         assert!(rendered.contains("KY2112"), "{rendered}");
         assert!(
-            rendered.contains("Required Yon Go compiler 'go' was not found."),
+            rendered.contains("Required Go compiler 'go' was not found."),
             "{rendered}"
         );
         assert!(rendered.contains("Install Go 1.27 or newer"), "{rendered}");
@@ -696,7 +696,7 @@ mod tests {
             key: RuntimeRequirementKey::Dotnet,
             program: canary.clone(),
             command_label: String::from("dotnet"),
-            label: String::from("Yon C# runtime 'dotnet'"),
+            label: String::from("C# runtime 'dotnet'"),
             help: String::from("Install the .NET SDK and Microsoft.NETCore.App runtime."),
             probe: ProbeKind::DotnetBuild,
         };
