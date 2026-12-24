@@ -8,15 +8,15 @@
 
 ## Context
 
-A Yon handler runs in its own process. `ty` accepts the TCP connection and
-passes the method, target, headers and body to the handler. Two things were
-wrong with the client address:
+A server handler runs in its own process. A server in front of it accepts the
+TCP connection and passes the method, target, headers and body on. Two things
+were wrong with the client address:
 
 - No handler learned the address of the client. Go's `*http.Request` had an
   empty `RemoteAddr`, Java and Kotlin `HttpExchange.getRemoteAddress()`
   answered `127.0.0.1:0`, and PHP had no `REMOTE_ADDR`.
-- `ty` passed `X-Forwarded-For`, `Forwarded` and `X-Real-IP` from the browser
-  unchanged. Any client could claim any address, and a back end for front
+- `X-Forwarded-For`, `Forwarded` and `X-Real-IP` from the browser reached the
+  handler unchanged. Any client could claim any address, and a back end for front
   end (BFF) that relays these headers to its own services passed the lie on.
   Rate limits, audit logs and address allow lists that read them could be
   fooled.
@@ -28,17 +28,19 @@ from listed internal proxies.
 
 ## Decision
 
-`ty` is the first proxy in front of every handler, so it owns the forwarding
-headers. An edge layer runs before routing on the development server, on
-`ty start` and on WebSocket upgrades. It reads the address of the TCP peer.
+The server that accepts the client's connection is the first proxy, so it
+owns the forwarding headers. For the main listener that is the page server.
+For every second listener it is `kyckr`. An edge layer runs there before
+routing, also on the development server and on WebSocket upgrades. It reads
+the address of the TCP peer.
 
-- When the peer is not a trusted proxy, `ty` removes `Forwarded`,
+- When the peer is not a trusted proxy, that server removes `Forwarded`,
   `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto`,
   `X-Forwarded-Port`, `X-Forwarded-Prefix` and `X-Real-IP`. Then it sets
   `X-Forwarded-For` and `X-Real-IP` to the peer address, `Forwarded` to
   `for=<peer>;proto=http`, and `X-Forwarded-Proto` to `http`.
-- When the peer is a trusted proxy, `ty` keeps the headers it received and
-  appends its own hop: the peer address to `X-Forwarded-For` and
+- When the peer is a trusted proxy, that server keeps the headers it received
+  and appends its own hop: the peer address to `X-Forwarded-For` and
   `for=<peer>;proto=http` to `Forwarded`. `X-Real-IP` becomes the client: the
   nearest address in `X-Forwarded-For`, read from the right, that is not a
   trusted proxy. A hop that is not an IP address stops the walk at the last
@@ -47,6 +49,12 @@ headers. An edge layer runs before routing on the development server, on
   proxies as IP addresses or CIDR ranges. It is empty by default, so loopback
   is not trusted either: another local program cannot claim a client address.
   A host name is refused, because a name can be re-pointed.
+- The main listener of `kyckr` does not write the client address and does not
+  read `server.proxies`. It refuses a caller without the backend secret with
+  `403` before any handler runs. It passes the forwarding headers of a caller
+  with the secret to the handler unchanged. So a proxy that calls it directly
+  must remove these headers from every client request and write `X-Real-IP`
+  itself.
 
 Handlers in every Yon language read the same headers, so `X-Real-IP` is the
 client address everywhere. Native request types that have a peer field fill
@@ -64,7 +72,7 @@ field.
   proxy.
 - The port of the client is not passed on; native peer fields report port
   `0`.
-- `ty` does not terminate TLS, so it reports `proto=http` for its own hop. A
+- The first server does not terminate TLS, so it reports `proto=http` for its own hop. A
   trusted proxy that terminates TLS keeps its own `X-Forwarded-Proto`. For the
   same reason Go's `Request.TLS` stays `nil` and there are no verified client
   certificate chains: mutual TLS ends at the proxy.
@@ -82,7 +90,8 @@ and a trusted proxy cannot change which origins Yon answers.
 ## Amendment (2026-12-22): a second listener, and names with an underscore
 
 - A second listener ([ADR 0160](0160-a-second-listener-serves-a-named-controller-group.md))
-  has no page server in front of it, so KYCKR is its first proxy. KYCKR
+  has no page server in front of it, so KYCKR is its first proxy. On the main
+  listener the page server is the first proxy. KYCKR
   writes `X-Forwarded-For`, `X-Real-IP`, `Forwarded` and `X-Forwarded-Proto`
   there by the rules above, from the TCP peer and `server.proxies`. An
   `X-Real-IP` that a listed proxy sends is never used: the value always comes
