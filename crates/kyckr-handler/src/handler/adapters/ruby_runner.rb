@@ -1052,6 +1052,7 @@ class YonRunnerLoader
     wrap = Module.new
     YonRunnerModels.load(File.expand_path(root), wrap)
     load(path, wrap)
+    YonJobInput.read_with(wrap)
     entry_class(wrap, class_name)
   end
 
@@ -1073,6 +1074,26 @@ class YonRunnerLoader
   end
 end
 
+class YonJobInput
+  OPERATION = "worker.run"
+  POSITIONAL = %i[req opt].freeze
+  @reader = nil
+
+  def self.read_with(wrap)
+    @reader = wrap.const_get(:YonGenerated, false) if wrap.const_defined?(:YonGenerated, false)
+  end
+
+  def self.in?(request)
+    request["operation"] == OPERATION && request["arguments"].is_a?(Array)
+  end
+
+  def self.values(method, request)
+    model = @reader.job_input(request["arguments"].first)
+    count = method.parameters.count { |kind, _name| POSITIONAL.include?(kind) }
+    [YonHttp.request(request), model].last(count)
+  end
+end
+
 class YonRunnerInvocation
   def self.run(handler, request, completed)
     completed.push(answer(handler, request))
@@ -1088,8 +1109,7 @@ class YonRunnerInvocation
     unless public_class_method?(handler, name)
       return YonRunnerFailures.build(request["request_id"], "KY2202", "Handler does not define self.#{name}().", 405)
     end
-    argument = handler.const_defined?(:KYCKR_FRAMES, false) ? request : YonHttp.request(request)
-    result = call(handler, name, argument)
+    result = call_entry(handler, name, request)
     return stream(request["request_id"], result) if result.is_a?(Enumerator)
     YonRunnerResponses.for_result(request["request_id"], result)
   end
@@ -1113,6 +1133,13 @@ class YonRunnerInvocation
 
     message = "Middleware #{phase}() must return #{YonHttp::ANSWER_ADVICE}, or nil to let the request pass."
     YonRunnerFailures.build(request["request_id"], "KY2201", message)
+  end
+
+  def self.call_entry(handler, name, request)
+    return call(handler, name, request) if handler.const_defined?(:KYCKR_FRAMES, false)
+    return handler.public_send(name, *YonJobInput.values(handler.method(name), request)) if YonJobInput.in?(request)
+
+    call(handler, name, YonHttp.request(request))
   end
 
   def self.call(handler, name, request)
