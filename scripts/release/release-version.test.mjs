@@ -11,6 +11,8 @@ class Samples {
   static RULE_SHA256 = 'db040a86f272b6d980614b4314ddea110c8674347faf5f5d05c83ee25cb2780f'
   static ROOT = new URL('../../', import.meta.url).pathname
   static FILES_STEP = 'Check the version form and the files that carry it'
+  static EXECUTABLE_STEP = 'Check the kyckr executable reports the release version'
+  static EXECUTABLE_MODE = 0o755
   static FIXTURES = [
     [2026, 12, 20, '26.12.03.07', '26.12.307'],
     [2026, 12, 21, '26.12.04.01', '26.12.401'],
@@ -55,6 +57,17 @@ class Samples {
     writeFileSync(join(folder, 'website/package.json'), JSON.stringify({ version: files.packageVersion }))
     writeFileSync(join(folder, 'website/client/manifest.json'), JSON.stringify({ tac: { application: { version: files.manifest } } }))
     const script = Samples.runBlock(Samples.workflow('publish.yml'), Samples.FILES_STEP)
+    return spawnSync('bash', ['-c', script], { cwd: folder, stdio: 'inherit' }).status
+  }
+
+  /** @param {string} printed @param {string} version @returns {number | null} */
+  static runExecutableStep(printed, version) {
+    const folder = mkdtempSync(join(tmpdir(), 'release-executable-'))
+    mkdirSync(join(folder, 'release'))
+    writeFileSync(join(folder, 'release/kyckr'), `#!/bin/sh\necho '${printed}'\n`, { mode: Samples.EXECUTABLE_MODE })
+    const script = Samples.runBlock(Samples.workflow('publish.yml'), Samples.EXECUTABLE_STEP)
+      .replaceAll('${{ matrix.asset }}', 'kyckr')
+      .replaceAll('${{ needs.validate.outputs.version }}', version)
     return spawnSync('bash', ['-c', script], { cwd: folder, stdio: 'inherit' }).status
   }
 }
@@ -104,4 +117,20 @@ test('the publish files step refuses a package that is not the three-part form',
 test('the publish job checks that the changelog date gives the version', () => {
   const block = Samples.runBlock(Samples.workflow('publish.yml'), 'Validate tag, versions, changelog, and commit')
   assert.match(block, /release-version\.mjs from-date/)
+})
+
+test('the publish executable step passes for a version with the commit of the build', () => {
+  assert.equal(Samples.runExecutableStep('26.12.03.07 (70ab225d67ce)', '26.12.03.07'), 0)
+})
+
+test('the publish executable step passes for a version without a commit', () => {
+  assert.equal(Samples.runExecutableStep('26.12.03.07', '26.12.03.07'), 0)
+})
+
+test('the publish executable step refuses another version', () => {
+  assert.notEqual(Samples.runExecutableStep('26.12.03.06 (70ab225d67ce)', '26.12.03.07'), 0)
+})
+
+test('the publish executable step refuses a same-day release of the version', () => {
+  assert.notEqual(Samples.runExecutableStep('26.12.03.07-1 (70ab225d67ce)', '26.12.03.07'), 0)
 })
