@@ -1,5 +1,8 @@
 # Self-Hosted Runners for the Rust Rewrite Workflow
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 This guide explains how to run `.github/workflows/rust-ci.yml` on machines
 that the maintainer owns: one macOS machine, one Windows desktop, and WSL
 (Windows Subsystem for Linux) with Ubuntu on that Windows desktop. Runs on
@@ -51,11 +54,10 @@ The two matrix jobs keep `matrix.os` as the hosted label. Each matrix entry
 also has a `self_hosted_labels` value. Job names, artifact names, and every
 `runner.os` condition stay the same.
 
-The repository policy test
-`self_hosted_runners_serve_only_opted_in_branch_pushes` in
-`crates/tachyon-contracts/tests/repository_policy.rs` fails when a job in
-`rust-ci.yml` can reach a self-hosted runner without this guard, or when any
-other workflow names a self-hosted runner.
+The front-end repository checks the same guard with the test
+`self_hosted_runners_serve_only_opted_in_branch_pushes_and_dispatches` in
+`<front-end>/tools/cohesion-scan/tests/repository_policy.rs`. This repository
+has no such test yet, so check a change to `rust-ci.yml` by hand.
 
 ### Job Mapping
 
@@ -217,7 +219,7 @@ run" lists what the machine must already have.
 | Android SDK | `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`, `emulator`, `system-images;android-35;google_apis;x86_64` | `sdkmanager --install` | `ANDROID_HOME` with `cmdline-tools/latest`, and `gradle` on `PATH` (a Gradle version that supports Android Gradle Plugin 8.7.3) |
 | Docker | — | `docker build`, `docker run` | Docker Engine in WSL; the runner account in the `docker` group |
 | Storage fixtures | PostgreSQL 18, MySQL 8.4, MariaDB 11.8, SQL Server 2022 and Redis 8 images, each pinned by digest in `scripts/test-managed-storage.mjs` | `docker run` (`managed-storage`) | Docker; about 2.5 GB free for the SQL Server image |
-| Xvfb | — | inside the `scripts/linux/Dockerfile` image | nothing on the host |
+| Xvfb | — | inside the `<front-end>/scripts/linux/Dockerfile` image | nothing on the host |
 | Xcode | the version that `macos-15` uses | preinstalled | Xcode, an iOS simulator runtime, accepted license |
 | Redis | — | `brew install redis` if missing (macOS) | install it once from the administrator account |
 | MSVC, Windows SDK | — | preinstalled | Visual Studio Build Tools with the C++ x64 tools |
@@ -513,7 +515,7 @@ Then install:
   works, but Docker Engine inside `tachyon-ci` keeps CI separate from the
   rest of the machine. The `managed-storage` job starts PostgreSQL, MySQL,
   MariaDB, and Redis with `docker run` and publishes them on `127.0.0.1`. The
-  `linux-native` job builds `scripts/linux/Dockerfile` (which contains Xvfb
+  `linux-native` job builds `<front-end>/scripts/linux/Dockerfile` (which contains Xvfb
   and D-Bus) and runs it with `SYS_ADMIN` and no seccomp profile, so Docker
   must run as root (not rootless).
 - Node.js 24.22.2 on `PATH` (for example from the official tarball in

@@ -1,5 +1,8 @@
 # KYCKR Release Engineering
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 ## Release Boundary
 
 Engineering phases 0–7 implement:
@@ -191,7 +194,7 @@ Before a release can be supported:
 
 ## Lifecycle Drill
 
-`scripts/release/lifecycle-drill.sh` proves that users can upgrade from the
+`<front-end>/scripts/release/lifecycle-drill.sh` proves that users can upgrade from the
 previous release and roll back to it. It runs on macOS and Linux:
 
 1. It downloads the previous release's archive for this machine. It checks the
@@ -226,17 +229,17 @@ project file must match what the previous release had.
 The drill marks each step with `=== <step> <UTC time>` and
 `=== <step> rc=<code>`. It writes `lifecycle-drill.log`, one `start-*.log`
 for each server run, `project.sums` and `kept.sums` to `--log-dir`. By
-default that is `$LOG_ROOT/TACHYON/lifecycle-drill-<UTC time>`. Without
+default that is `$LOG_ROOT/<front-end>/lifecycle-drill-<UTC time>`. Without
 `$LOG_ROOT`, it uses the runner's or the system's temp folder.
 
 Run it in these two places:
 
 - **Before the release PR:** the release session runs it on the release tip.
-  First it builds the candidate with `scripts/release/build-artifact.sh`.
+  First it builds the candidate with `<front-end>/scripts/release/build-artifact.sh`.
 
   ```sh
-  CARGO_TARGET_DIR=<build folder> scripts/release/build-artifact.sh <out>
-  scripts/release/lifecycle-drill.sh --from 26.46.02 --candidate <out>/tachyon-<version>-<arch>-<os>.tar.gz
+  CARGO_TARGET_DIR=<build folder> <front-end>/scripts/release/build-artifact.sh <out>
+  <front-end>/scripts/release/lifecycle-drill.sh --from 26.46.02 --candidate <out>/tachyon-<version>-<arch>-<os>.tar.gz
   ```
 
 - **In `rust-ci.yml`:** the `release-lifecycle` job runs it with no

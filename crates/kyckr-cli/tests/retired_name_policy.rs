@@ -1,5 +1,7 @@
 #[path = "retired_name_policy/guide_names.rs"]
 mod guide_names;
+#[path = "retired_name_policy/guide_paths.rs"]
+mod guide_paths;
 #[path = "retired_name_policy/guide_text.rs"]
 mod guide_text;
 #[path = "retired_name_policy/printed_names.rs"]
@@ -10,6 +12,7 @@ mod printed_text;
 mod retired_words;
 
 use guide_names::GuideNames;
+use guide_paths::GuidePaths;
 use printed_names::PrintedNames;
 use printed_text::PrintedText;
 use std::collections::BTreeSet;
@@ -109,6 +112,20 @@ impl RetiredNamePolicy {
             );
         }
         Ok(findings)
+    }
+
+    fn missing_paths() -> Result<BTreeSet<String>, std::io::Error> {
+        let root = Self::repository_root();
+        let mut missing = BTreeSet::new();
+        for guide in GuideNames::guides(&root)? {
+            let paths = GuidePaths::missing(&root, &guide, &fs::read_to_string(&guide)?);
+            missing.extend(
+                paths
+                    .iter()
+                    .map(|path| format!("{}: {path}", guide.display())),
+            );
+        }
+        Ok(missing)
     }
 
     fn program_sources() -> Result<Vec<PathBuf>, std::io::Error> {
@@ -250,5 +267,25 @@ fn the_message_check_reads_every_kind_of_literal() {
     assert_eq!(
         PrintedNames::listed().unlisted(&format!("{old_word} failed")),
         [old_word]
+    );
+}
+
+#[test]
+fn every_repository_path_in_a_guide_exists() -> Result<(), std::io::Error> {
+    let missing = RetiredNamePolicy::missing_paths()?;
+    assert!(missing.is_empty(), "paths that do not exist: {missing:#?}");
+    Ok(())
+}
+
+#[test]
+fn the_path_check_reads_code_text_and_links() {
+    let root = RetiredNamePolicy::repository_root();
+    let guide = root.join("docs/README.md");
+    let markdown = "See `crates/kyckr-cli/Cargo.toml`, crates/kyckr-*, `docs/none.md` and \
+        `<YCKR>/crates/made-up/`.\n[a](PROJECT_PLAN.md#part) [b](gone.md) [c](https://example.com/x)\n\
+        ```sh\nnode scripts/gone.mjs\nlist[0](inside_code)\n```\n";
+    assert_eq!(
+        GuidePaths::missing(&root, &guide, markdown),
+        ["docs/none.md", "scripts/gone.mjs", "gone.md"]
     );
 }

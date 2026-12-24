@@ -1,5 +1,8 @@
 # Local feature reconciliation
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 This document tracks how features from an older local tree return to main.
 "Reconciliation" means checking each local feature against the released code
 and deciding to keep, restore, replace or reject it.
@@ -164,7 +167,7 @@ Linux/Windows checks and its local binary identity.
     The project does not claim cross-file compilation.
   - Regression tests make sure those helpers do not become Handler endpoints and
     do not change its stream protocol.
-- `scripts/release/feature-smoke.mjs` passes against the reconciliation CLI. It
+- `<front-end>/scripts/release/feature-smoke.mjs` passes against the reconciliation CLI. It
   proves client plans and production startup without recompiling or HMR.
 - The external schema validator used then was pinned by digest for all five
   release architectures. In-process validation has since replaced it.

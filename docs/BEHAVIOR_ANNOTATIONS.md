@@ -1,5 +1,9 @@
 # Shared Client and Server Behavior Annotations
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+Paths that start with `<YCKR>/` are in the repository of the shared crates, YCKR.
+
 The shared behavior annotations work (they have executable integrations) in
 every supported server language and every supported client service language. Plain
 classes without annotations stay valid.
@@ -218,7 +222,7 @@ Rules for every declaration:
   evaluated JavaScript expressions.
 - Invalid declarations fail before execution with `YC1308`.
 - Every annotation checks what it is written on (ADR 0056). One rule table,
-  `crates/tachyon-core/src/annotation_rules.rs`, says for each annotation
+  `<YCKR>/crates/yckr-source/src/annotation_rules.rs`, says for each annotation
   whether it goes on a class, a method, a field or a parameter, whether it
   takes arguments, which client and server languages it reaches, which annotation it
   needs beside it or on its class, and which ones it cannot share a member
@@ -1778,10 +1782,10 @@ this context explicitly.
 - Names that begin with `__ty_` are reserved for generated implementation
   members.
 
-Complete examples: [Java](../crates/tachyon-core/tests/fixtures/behavior/authored/java/server),
-[Kotlin](../crates/tachyon-core/tests/fixtures/behavior/authored/kt/server),
-[Java adapters](../crates/tachyon-core/tests/fixtures/behavior/JvmRuntime.java), and
-[Kotlin adapters](../crates/tachyon-core/tests/fixtures/behavior/JvmRuntime.kt).
+Complete examples: [Java](../crates/kyckr/tests/fixtures/behavior/authored/java/server),
+[Kotlin](../crates/kyckr/tests/fixtures/behavior/authored/kt/server),
+[Java adapters](../crates/kyckr/tests/fixtures/behavior/JvmRuntime.java), and
+[Kotlin adapters](../crates/kyckr/tests/fixtures/behavior/JvmRuntime.kt).
 
 ### C#
 
@@ -1823,10 +1827,10 @@ class CatalogOwner {
 - Errors expose `Code` and an optional `Path`, without reflection over
   application objects.
 
-Fixtures: the [annotated fixture](../crates/tachyon-core/tests/fixtures/behavior/csharp-annotations.cs)
-and the [adapter contract fixture](../crates/tachyon-core/tests/fixtures/behavior/csharp-runtime.cs).
-The [configuration](../crates/tachyon-core/tests/fixtures/behavior/csharp-configuration.cs)
-and [validation](../crates/tachyon-core/tests/fixtures/behavior/csharp-validation.cs)
+Fixtures: the [annotated fixture](../crates/kyckr/tests/fixtures/behavior/csharp-annotations.cs)
+and the [adapter contract fixture](../crates/kyckr/tests/fixtures/behavior/csharp-runtime.cs).
+The [configuration](../crates/kyckr/tests/fixtures/behavior/csharp-configuration.cs)
+and [validation](../crates/kyckr/tests/fixtures/behavior/csharp-validation.cs)
 fixtures show native schema markers and factory calls.
 
 ### Swift
@@ -1868,10 +1872,10 @@ func useCatalog() throws {
 - `execution.signal.aborted` reports context disposal and owner abort.
 - Errors expose `code` and an optional `path`.
 
-Fixtures: the [annotated fixture](../crates/tachyon-core/tests/fixtures/behavior/swift-annotations.swift)
-and the [adapter contract fixture](../crates/tachyon-core/tests/fixtures/behavior/swift-runtime.swift).
-The [configuration](../crates/tachyon-core/tests/fixtures/behavior/swift-configuration.swift)
-and [validation](../crates/tachyon-core/tests/fixtures/behavior/swift-validation.swift)
+Fixtures: the [annotated fixture](../crates/kyckr/tests/fixtures/behavior/swift-annotations.swift)
+and the [adapter contract fixture](../crates/kyckr/tests/fixtures/behavior/swift-runtime.swift).
+The [configuration](../crates/kyckr/tests/fixtures/behavior/swift-configuration.swift)
+and [validation](../crates/kyckr/tests/fixtures/behavior/swift-validation.swift)
 fixtures show typed native calls.
 
 ### Python, PHP and Rust
@@ -1906,9 +1910,9 @@ fixtures show typed native calls.
 - The runtime installs no async executor and no permissive native-bridge
   serializer.
 
-Complete examples: [Python](../crates/tachyon-core/tests/fixtures/behavior/authored/py/server),
-[PHP](../crates/tachyon-core/tests/fixtures/behavior/authored/php/server), and
-[Rust](../crates/tachyon-core/tests/fixtures/behavior/rust_annotations.yon.rs).
+Complete examples: [Python](../crates/kyckr/tests/fixtures/behavior/authored/py/server),
+[PHP](../crates/kyckr/tests/fixtures/behavior/authored/php/server), and
+[Rust](../crates/kyckr/tests/fixtures/behavior/rust_annotations.yon.rs).
 
 ### Go
 
@@ -1958,12 +1962,13 @@ Go markers; the command leaves other languages' attributes alone.
 - A test case is a method whose name starts with `Test` and returns `error`.
   The test type declares `behaviors *BehaviorContext`.
 
-Complete example: [Go](../crates/tachyon-core/tests/fixtures/behavior/authored/go/server).
+Complete example: [Go](../crates/kyckr/tests/fixtures/behavior/authored/go/server).
 
 ### C++
 
 C++ markers are bare PascalCase standard attributes
-([ADR 0099](adr/0099-cpp-is-a-tac-webassembly-service-language.md)). A
+(ADR 0099
+(`<front-end>/docs/adr/0099-cpp-is-a-tac-webassembly-service-language.md`)). A
 class marker goes after the class key, `class [[Service]] OrderService`,
 because an attribute before `class` belongs to no entity. A member or
 parameter marker leads its declaration: `[[Needs]] OrderStore& orders;`,
@@ -1975,23 +1980,23 @@ such as `[[yckr::Service]]` and unknown PascalCase names fail with
 such as `[[gnu::cold]]` pass through. KYCKR removes its markers before
 `em++` compiles, so no line number changes. On the server, C++ has route
 controllers since the
-[ADR 0099 amendment of 2026-10-16](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-16-yon-route-controllers),
+ADR 0099 amendment of 2026-10-16,
 and services, helpers, injection, lifecycle hooks, local events and scheduled
 workers since the
-[amendment of 2026-10-18](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-roles-injection-and-lifecycle),
+amendment of 2026-10-18,
 and `[[Checked]]` models in `server/models`, `[[Check]]` arguments and
 `[[Converter]]` classes in `server/converters` since the
-[validation amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-validation-and-converters);
+validation amendment;
 a broken rule answers 422 (ADR 0101). It has `[[Setup]]` and Settings since the
-[Setup amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-c-setup-and-settings),
+Setup amendment,
 and caching, retries, transactions, pagination, entities and Stores since the
-[caching amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-caching-policies-and-stores).
+caching amendment.
 Its HTTP clients, gateways and topics come from the
-[outbound amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-c-http-clients-gateways-and-topics),
+outbound amendment,
 and test units in `server/tests/<Name>Test.hpp` since the
-[test-unit amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-c-test-units).
+test-unit amendment.
 Its `[[StreamRoute]]` and `[[SocketRoute]]` routes come from the
-[stream and socket amendment](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-yon-stream-and-socket-routes)
+stream and socket amendment
 (see also [server controllers](BACKEND_ANNOTATIONS.md#language-spellings)). A server C++
 `[[HTTPClient]]` method returns its answer instead of a `Task`, and sends
 through `adapters.http` of the client's Setup. On the client and on the server,
@@ -2009,24 +2014,24 @@ adapters that live for one request. A C++ `[[Setup]]` lives in
 service opens its context with `Behaviors::create<CatalogSetup>(options)`
 and keeps it in a `BehaviorContext` field, and each test case opens one from
 its TestSetup with the `[[UseProfiles]]` and `[[TestSettings]]` of the test
-([ADR 0099 amendment of 2026-10-18](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-tac-c-setup-and-behavior-context)).
+(ADR 0099 amendment of 2026-10-18).
 `Behaviors::properties<T>(...)` and `Behaviors::values<T>(...)` still bind an
 explicit configuration snapshot. A C++ `[[HTTPClient]]` may hold a page
 stream or socket with `[[StreamRequest]]` or `[[SocketRequest]]` on a
 bodiless `void receive(const Tick& tick);`, and a socket client gets
 `send(message)`
-([ADR 0099 amendment of 2026-10-18](adr/0099-cpp-is-a-tac-webassembly-service-language.md#amendment-2026-10-18-tac-c-streams-and-sockets)).
+(ADR 0099 amendment of 2026-10-18).
 The rule table lists where each marker works in C++.
 
 ## Verification surfaces
 
 | Test | What it covers |
 | --- | --- |
-| `scripts/behavior-runtime-test.mjs` | Tests the adapter contracts on their own. |
-| `crates/tachyon-core/tests/it/behavior_annotations.rs` | Runs the real server supervisor and client compiler. |
-| `scripts/behavior-browser-test.mjs` | Runs emitted JS/TS pages and proves cancellation when a component is removed. |
+| `<YCKR>/scripts/behavior-runtime-test.mjs` | Tests the adapter contracts on their own. |
+| `crates/kyckr/tests/it/behavior_annotations.rs` | Runs the real server supervisor and client compiler. |
+| `<front-end>/scripts/behavior-browser-test.mjs` | Runs emitted JS/TS pages and proves cancellation when a component is removed. |
 | Polyglot compiler fixtures | Run annotated source through real native compilers and runtimes. |
-| `scripts/behavior-jvm-test.mjs` and `scripts/behavior-native-runtime-test.mjs` | Also test native adapter contracts: strict JSON, authorization on hits and evictions, pagination, transport policy and lifecycle failures. |
+| `<YCKR>/scripts/behavior-jvm-test.mjs` and `<YCKR>/scripts/behavior-native-runtime-test.mjs` | Also test native adapter contracts: strict JSON, authorization on hits and evictions, pagination, transport policy and lifecycle failures. |
 | Extension fixtures | Cover the order of cache mutations, authorized structured and derived queries, explicit configuration selection, and pure validation boundaries. |
 
 Limits of this testing:

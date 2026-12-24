@@ -1,5 +1,8 @@
 # Server Controllers and Required Constructor Dependencies
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 The server supports controller and provider annotations at compile time. It does not
 need a NestJS or Spring runtime dependency. Controllers in `server/controllers/`
 are route entry points. Workers keep their separate `Handler` protocol.
@@ -199,7 +202,7 @@ An explicit `Needs` list together with an explicit NeedsAll field
 list keeps its earlier positional contract.
 
 C++ is a server language for route controllers
-([ADR 0099](adr/0099-cpp-is-a-tac-webassembly-service-language.md),
+(ADR 0099 (`<front-end>/docs/adr/0099-cpp-is-a-tac-webassembly-service-language.md`),
 amendment of 2026-10-16). A C++ controller is a header-only `.hpp` file in
 `server/controllers`, and its models are structs or `enum class` types in
 `server/models/<Name>.hpp`. Markers are bare PascalCase standard attributes.

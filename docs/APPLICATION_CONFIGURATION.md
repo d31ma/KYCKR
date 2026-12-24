@@ -1,5 +1,8 @@
 # Application configuration
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 KYCKR splits configuration in two ways: by realm (client or
 server) and by secrecy (public or private).
 
@@ -156,7 +159,7 @@ Never put a secret in it, including in `tac.application`.
 | `tac.application.window` | `width`/`height`: 1024 by 768 unless set, each from 64 to 16384. macOS, Windows and Linux open the window's content (the page, without the title bar or header bar) at this size; Windows counts device-independent pixels, so the window keeps its size on a high-DPI screen. `minWidth`/`minHeight`: the smallest content size the user can drag the window to on macOS, Windows and Linux. `controls`: the window controls that a page may use (`close`, `fullscreen`, `maximize`, `minimize`, `resize`, `title`). A page may use none unless they are listed. On iOS only `title` applies (the scene title), for pages and linked Swift and Rust services; the other controls answer `granted` false there and the build prints a note. `titleBar`: `standard` (default) or `integrated`; on macOS an integrated title bar lets the page reach the top edge under the real window buttons, sets `--tac-titlebar-height`, `--tac-titlebar-leading-inset` and `--tac-titlebar-trailing-inset`, and moves the window from elements marked `data-tac-drag-region` (ADR 0098). On Linux the page also reaches the top edge, under GTK's own window buttons, with the same three properties and drag regions; the menu bar moves into a main menu button beside the window buttons, and `theme_color` colors no header bar. On Windows the page reaches the top edge under the system caption buttons, with the same three properties; WebView2 moves the window from drag regions, the menu bar moves into the window menu (Alt+Space), and the window resizes from its sides and bottom. On iOS and Android the page draws edge to edge, under the status bar: `--tac-titlebar-height` is the status bar's height (the top safe-area inset on iOS), and the leading and trailing properties are the side insets, such as a camera cutout in landscape. Mobile apps have no window buttons or drag regions, and the Android navigation bar still pads the page. `titleBarButtonInset`: `{ "leading", "top" }` in points (0 to 200), only with `integrated`; on Linux `leading` is measured from the window edge where each group of buttons sits; Windows ignores it and prints a note, because it cannot move the caption buttons. | native |
 | `tac.application.permissions` | The reason the app gives when it asks the user for a browser API, such as `{"geolocation": "Shows stores near you", "notifications": "Order updates", "camera": "Scans the code on your other device"}`. Only `camera`, `geolocation`, `microphone`, `notifications`, `peers` and `screen` take a reason, each must also be in `tac.browserApis`, and each reason is 1 to 200 characters of plain text. A native build for iOS, macOS or Android that grants `camera`, `geolocation` or `microphone` without a reason, an Android build that grants `notifications` without one, or an iOS build that grants `peers` without one, stops with `YC1601`. iOS and macOS show it from `Info.plist`; Android uses it for its permission rationale; the code scanner's camera view shows the `camera` reason on every target; the `peers` reason is the iOS local network prompt (`NSLocalNetworkUsageDescription`); the `screen` reason is optional and no system shows it yet (ADR 0065 amendment, ADR 0129, ADR 0130, ADR 0140). | build, native |
 | `tac.application.minimumSystem` | The oldest system each native app runs on: `ios` and `macos` as versions such as `"18.2"`, `android` as an API level such as `28`, `windows` as the WebView2 Runtime version such as `"119.0"`, and `linux` as the WebKitGTK version such as `"2.46"`. Without it, each app uses the host's own floor (iOS 17.4, macOS 13.0, API level 26, WebView2 118.0, WebKitGTK 2.40), raised to what the bundled services need: Kotlin services that run as WebAssembly with garbage collection need iOS 18.2, macOS 15.2, WebView2 119.0 or WebKitGTK 2.46; Dart services also import the JavaScript exception tag (`WebAssembly.JSTag`), so they need iOS 18.4, macOS 15.4, WebView2 119.0 or WebKitGTK 2.48 (ADR 0033 amendment of 2026-10-25); Java services also need WebAssembly exception references, so they need iOS 18.4, macOS 15.4, WebView2 137.0 or WebKitGTK 2.48 (ADR 0083 amendment); the build prints one note. A value below either floor stops the build (`YC1601`) and names the languages. Android keeps its API level, because Google Play updates the web view apart from Android, and the note names Android System WebView 119, or 137 with a Java service. The Windows and Linux apps check the installed web view at startup and show a readable message instead of a blank window (ADR 0033 amendment). Component styles compile to CSS `@scope`, so the iOS and WebView2 floors are the first versions that run it; the macOS, Android and Linux builds of an app with component styles print a note that they need Safari 17.4, Android System WebView 118 or WebKitGTK 2.44 (ADR 0108). | native |
-| `tac.application.links` | The links that open the app: `{"schemes": ["myapp"], "hosts": ["example.com"]}`. `schemes` lists up to 16 lowercase URL schemes (a letter, then letters, digits, `+`, `-` or `.`; not `http`, `https`, `mailto`, `file` or a scheme the frontend tool uses). `hosts` lists up to 16 lowercase host names for verified web links. Anything else stops the build (`YC1601`). A link with a listed scheme, or an `https` link to a listed host, opens the app at the route of its path with its query; an unknown route opens `start_url`. macOS and iOS claim the schemes in `Info.plist`, Android in intent filters (the hosts with `autoVerify`), Linux in the `.desktop` file, and Windows under `HKCU\Software\Classes` when the app starts (a `--release` MSIX package declares them instead). A link that arrives while the app runs goes to the open window. With `hosts`, the web build writes `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json` and `/.well-known/windows-app-web-link` from the variables in "Links to the app" below; a signed macOS release with `TAC_MACOS_PROVISIONING_PROFILE` claims them as associated domains, and a Windows `--release` package as app URI handlers. Each native build prints a note for what its target does not do yet (ADR 0106). | build, native |
+| `tac.application.links` | The links that open the app: `{"schemes": ["myapp"], "hosts": ["example.com"]}`. `schemes` lists up to 16 lowercase URL schemes (a letter, then letters, digits, `+`, `-` or `.`; not `http`, `https`, `mailto`, `file` or a scheme the frontend tool uses). `hosts` lists up to 16 lowercase host names for verified web links. Anything else stops the build (`YC1601`). A link with a listed scheme, or an `https` link to a listed host, opens the app at the route of its path with its query; an unknown route opens `start_url`. macOS and iOS claim the schemes in `Info.plist`, Android in intent filters (the hosts with `autoVerify`), Linux in the `.desktop` file, and Windows under `HKCU\Software\Classes` when the app starts (a `--release` MSIX package declares them instead). A link that arrives while the app runs goes to the open window. With `hosts`, the web build writes `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json` and `/.well-known/windows-app-web-link` from the settings in "Release packages and links to the app" below; a signed macOS release with `signing.macos.provisioningProfile` claims them as associated domains, and a Windows `--release` package as app URI handlers. Each native build prints a note for what its target does not do yet (ADR 0106). | build, native |
 | `tac.nativeCapabilities` | The operating system features that native services may use, such as `["filePicker"]`. Each name may appear once; `filePicker` is the only name today. Without the grant, the file picker answers `denied` before any dialog opens. The grant does not replace the user's consent or the platform's signing entitlements (ADR 0089). | build, native |
 | `tac.origin` | The site's public address, such as `https://example.com`, without a path. It turns on the built-in `sitemap.xml` and `robots.txt`, and a `canonical` or `image` that starts with `/` is joined to it. | build |
 | `tac.scripts`, `tac.styles` | Up to 8 local paths each, such as `/shared/app.js`, linked into every page. Each script is a deferred `type="module"` script after the client runtime, and usually runs before the client's first render: wait for the `tachyon:rendered` event on `document` (`detail.first` is `true` for the first render), or check `document.documentElement.dataset.tachyonRendered === 'client'` first. The client keeps the nodes and attributes such a script adds to elements the client rendered (ADR 0137). | build |
@@ -207,131 +210,16 @@ It prints nothing for a member that the manifest does not declare. Run
 `yckr --kw bundle --explain-targets` (optionally with `--target ios` or a comma list)
 to print the whole list for your project; each declared member is marked
 `(declared)`. The list is one table,
-KWYCKR's `crates/kwyckr/src/native/target_support.json` (ADR 0102), and the
+`<front-end>/crates/<front-end>/src/native/target_support.json` (ADR 0102), and the
 website shows it as one tab per target.
 
-### Signing a release package
+### Release packages and links to the app
 
-`yckr --kw bundle --target android --release` builds a signed APK and Android App
-Bundle (`.aab`) next to each other in `dist/android/<Name>/`, and
-`yckr --kw bundle --target macos --release` builds a signed, notarized
-`dist/macos/<Name>.dmg`, and `yckr --kw bundle --target ios --release` builds
-`dist/ios/<Name>.ipa` for App Store Connect (ADR 0104).
-`yckr --kw bundle --target linux --release` builds an AppImage and a `.deb` in
-`dist/linux/`; they use the system's GTK 4 and WebKitGTK 6, and their version
-is `tac.application.version`, which must then start with a digit.
-`yckr --kw bundle --target windows --release` builds a signed MSIX package,
-`dist/windows/<Name>/<Name>.msix`, next to the app folder it was packed from.
-Signing material is never part
-of `client/manifest.json`. `kwyckr` reads it from environment variables of the
-build machine and from its keychain.
-
-Android:
-
-| Variable | Value |
-| --- | --- |
-| `TAC_ANDROID_KEYSTORE` | The keystore file (`.jks` or `.p12`). A relative path is read from the directory where `kwyckr` runs. |
-| `TAC_ANDROID_KEYSTORE_PASSWORD` | The keystore password. |
-| `TAC_ANDROID_KEYSTORE_ALIAS` | The alias of the upload key in the keystore. |
-| `TAC_ANDROID_KEYSTORE_KEY_PASSWORD` | Optional. The key's own password; the keystore password when it is not set. |
-
-A release build stops with `KW1605` before Gradle runs when one of the first
-three is missing or the keystore is not a file. The staged Gradle project reads
-the same variables, so it also signs a release built outside `kwyckr`.
-
-macOS:
-
-| Variable | Value |
-| --- | --- |
-| `TAC_APPLE_TEAM_ID` | The Apple Developer team ID, 10 capital letters and digits. `kwyckr` signs with the keychain's Developer ID Application certificate for this team. |
-| `TAC_APPLE_NOTARY_PROFILE` | The name of a `notarytool` keychain profile, made once with `xcrun notarytool store-credentials`. |
-| `TAC_MACOS_SIGNING_IDENTITY` | Optional. The certificate to sign with, by name or SHA-1 hash, when the keychain holds more than one for the team. `-` signs ad hoc and skips notarization: the `.dmg` then opens only on the build Mac. |
-| `TAC_MACOS_PROVISIONING_PROFILE` | Optional. A Developer ID `.provisionprofile` file for `tac.application.id` with the Associated Domains capability. When `tac.application.links` lists `hosts`, `kwyckr` embeds it and signs the app with an `applinks:` entry per host. A relative path is read from the directory where `kwyckr` runs. It needs a Developer ID signature, not `-`. |
-
-The app and its helpers are signed with the hardened runtime. Their
-entitlements come from the manifest: a `geolocation` grant in
-`tac.browserApis` adds `com.apple.security.personal-information.location`.
-The `.dmg` is signed, notarized, stapled and checked with `spctl`. A release
-build stops with `KW1605` before anything is built when a variable is missing
-or the team ID is malformed, and before signing when the keychain holds no
-certificate for the team, or several, or when the provisioning profile is not
-a file, belongs to another team, does not cover the app ID or lacks the
-Associated Domains capability.
-
-Linux packages are not signed by `kwyckr`. Two optional variables shape them:
-
-| Variable | Value |
-| --- | --- |
-| `TAC_LINUX_MAINTAINER` | The `.deb` `Maintainer` field, such as `Ada Lovelace <ada@example.com>`. The app's name when not set. |
-| `TAC_APPIMAGE_RUNTIME` | A local AppImage type 2 runtime file. Without it, `kwyckr` downloads the runtime it pins once into its runtime cache and checks its SHA-256. |
-
-iOS builds for a physical iPhone or iPad with `--device` (a development or ad
-hoc profile; `dist/ios/<Name>.app` and `<Name>.ipa`) or for App Store Connect
-and TestFlight with `--release` (an App Store profile; `<Name>.ipa`). Both run
-on a Mac with Xcode and read `TAC_APPLE_TEAM_ID`, shared with macOS, and:
-
-| Variable | Value |
-| --- | --- |
-| `TAC_IOS_PROVISIONING_PROFILE` | The `.mobileprovision` file for `tac.application.id`. A relative path is read from the directory where `kwyckr` runs. |
-| `TAC_IOS_SIGNING_IDENTITY` | Optional. A certificate name or SHA-1 from the keychain. Without it, `kwyckr` signs with the one keychain certificate that the profile names. |
-
-Both builds stop with `KW1605` before anything is built when a variable is
-missing or the profile is not a file, and before compiling when the profile
-belongs to another team, does not cover the app ID, or is the wrong kind for
-the build. A `--release` build also needs an opaque PNG or JPEG icon in
-`icons`, which `kwyckr` scales to 1024x1024 for the asset catalog (`KW1601`
-otherwise). When `tac.application.links` lists `hosts`, both builds sign them
-as associated domains, so the profile's app ID needs the Associated Domains
-capability (`KW1605` otherwise). Uploading the `.ipa` (with Transporter or
-`xcrun altool`) is up to you.
-
-Windows:
-
-The package is signed with one certificate, from a file or from the
-certificate store.
-
-| Variable | Value |
-| --- | --- |
-| `TAC_WINDOWS_CERTIFICATE` | The code-signing certificate as a `.pfx` file. A relative path is read from the directory where `kwyckr` runs. |
-| `TAC_WINDOWS_CERTIFICATE_PASSWORD` | Optional. The `.pfx` file's password. |
-| `TAC_WINDOWS_CERTIFICATE_THUMBPRINT` | Instead of a file: the SHA-1 thumbprint of a certificate in the current user's certificate store, such as one on a hardware token. |
-| `TAC_WINDOWS_CERTIFICATE_PUBLISHER` | The certificate's subject, exactly as the certificate states it, such as `CN=Contoso Ltd, O=Contoso Ltd, C=US`. It becomes the package publisher, which Windows requires to match the certificate. |
-| `TAC_WINDOWS_CERTIFICATE_TIMESTAMP_URL` | Optional. An `http://` or `https://` timestamp server, so the signature stays valid after the certificate expires. |
-
-A Windows release build stops with `KW1605` before the host is compiled when
-the publisher is missing, when neither or both of the certificate file and
-thumbprint are set, or when the file does not exist. The package name is
-`tac.application.id`, the version is `tac.application.version` with
-`tac.application.build` as its fourth number, and the tiles come from the PNG
-`icons`. Build it from a Visual Studio developer prompt, which puts the
-Windows SDK's `makeappx.exe` and `signtool.exe` on `PATH`. To install a package
-signed with a self-signed test certificate, the certificate must first be
-trusted on that machine (for example in `Cert:\LocalMachine\TrustedPeople`).
-
-### Links to the app
-
-`tac.application.links` declares the links that open a native app (ADR 0106).
-Verified web links also need the app's signing identity, which is never part
-of `client/manifest.json`. `kwyckr` reads it from these environment variables:
-
-| Variable | Value |
-| --- | --- |
-| `TAC_APPLE_TEAM_ID` | Your Apple Developer team ID: 10 uppercase letters and digits. With `hosts` listed, the web build writes `/.well-known/apple-app-site-association` for the app ID `<team>.<tac.application.id>`, and an iOS build writes `TachyonHost.entitlements` with an `applinks:` entry per host. A simulator build links these entitlements into the app's executable (`__TEXT,__entitlements`), as Xcode does, because the simulator refuses an ad hoc signature that carries them; a `--device` or `--release` build signs with them. |
-| `TAC_ANDROID_CERT_SHA256` | The SHA-256 fingerprints of your Android signing certificates, separated by commas, each 32 hexadecimal pairs joined by `:` (`keytool -list -v` prints them). With `hosts` and `tac.origin` set, the web build writes `/.well-known/assetlinks.json` for the app's package name. |
-| `TAC_WINDOWS_CERTIFICATE_PUBLISHER` | The subject of the certificate that signs the MSIX package (see "Windows" above). With `hosts` listed, the web build writes `/.well-known/windows-app-web-link` for the package family name: the package name from `tac.application.id`, `_`, and the publisher ID Windows derives from this subject. A `--release` package declares each host as an app URI handler. |
-
-A malformed value stops the build with `KW1601`. Without them, the web build
-prints a note and writes nothing for that platform. Each host must serve the
-file at its own `https` origin. The server of the frontend tool sends
-`apple-app-site-association` and `windows-app-web-link` as
-`application/octet-stream`; when another server or CDN serves the web build,
-send them as `application/json`.
-
-On macOS, universal links to the hosts open only a `--release` build signed
-with a Developer ID certificate and `TAC_MACOS_PROVISIONING_PROFILE`. On
-Windows they open only the installed `--release` package, and only when the
-shell launches the link (from another app, Run or `start`); a link clicked in
-Edge or another browser stays in the browser.
+The front end builds and signs the release packages of an app, and writes the
+files that let web links open it. Its own guide,
+`<front-end>/docs/APPLICATION_CONFIGURATION.md`, lists the settings: `native.*`
+in `client/manifest.json`, and `signing.*` in `application.local.json`. The
+environment variables that older versions read for this are gone.
 
 ### `server/application.json`
 

@@ -1,5 +1,8 @@
 # Cutover Gate Status
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 "Cutover" means making the Rust implementation KYCKR's default. The cutover
 gate is the list of conditions that must hold first.
 
@@ -43,16 +46,16 @@ link, or the name of the local run) when the gate runs on the release commit.
 | Website acceptance | `bun run test:website` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
 | Published snippets | `website/scripts/verify-snippets.mjs --no-cache` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`). The 712 recorded runs it made match `website/runs` exactly |
 | macOS native | `bun run test:phase4-macos` | **Passed** 2026-11-10 on `afed4bb7d` (`ci-20261110-0456`, run as a background task with the Accessibility and Screen Recording grants and the screen unlocked): every macOS group gate except the macOS release app (see below) |
-| iOS simulator | `scripts/ios/native-test.mjs` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
-| Android emulator | `scripts/android/native-test.sh` | **Passed** 2026-11-10 on `a7da7576e` (`ci-20261110-0558`, with `ADB_MDNS=0`): every android step, including the dev loop, whose screen reading now takes the letter O for zero. Earlier runs on `c6dca9483` and `afed4bb7d` failed the dev loop on an O/0 misread and `yon-origin` under load from parallel jobs; both passed here. The limited cells below are unchanged |
-| Linux GTK4 | `scripts/linux/native-test.sh`, `scripts/linux/application-state-test.sh` and the icon gate, in the pinned container | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
-| Windows WebView2 | `scripts/windows/native-test.ps1` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, every windows step) |
-| Native GUI tests that are ignored by default | `scripts/linux/compositor-test.sh`, `scripts/linux/wine-tests.sh`, the macOS GUI tests | **Passed** 2026-11-10: Wine on `c6dca9483` (`ci-20261109-2050`); the macOS GUI tests, 16 of 16, on `afed4bb7d` (`ci-20261110-0456`); the compositor test three times in a row on `eb4aada47` (local runs `release-26.46.02/titlebar-suite2`). Before `eb4aada47` the Wayland title bar test failed in every full run of 2026-11-10 and passed 9 of 9 alone: the tests before it left the pointer and window elsewhere in the shared mutter session |
+| iOS simulator | `<front-end>/scripts/ios/native-test.mjs` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
+| Android emulator | `<front-end>/scripts/android/native-test.sh` | **Passed** 2026-11-10 on `a7da7576e` (`ci-20261110-0558`, with `ADB_MDNS=0`): every android step, including the dev loop, whose screen reading now takes the letter O for zero. Earlier runs on `c6dca9483` and `afed4bb7d` failed the dev loop on an O/0 misread and `yon-origin` under load from parallel jobs; both passed here. The limited cells below are unchanged |
+| Linux GTK4 | `<front-end>/scripts/linux/native-test.sh`, `<front-end>/scripts/linux/application-state-test.sh` and the icon gate, in the pinned container | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
+| Windows WebView2 | `<front-end>/scripts/windows/native-test.ps1` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, every windows step) |
+| Native GUI tests that are ignored by default | `<front-end>/scripts/linux/compositor-test.sh`, `<front-end>/scripts/linux/wine-tests.sh`, the macOS GUI tests | **Passed** 2026-11-10: Wine on `c6dca9483` (`ci-20261109-2050`); the macOS GUI tests, 16 of 16, on `afed4bb7d` (`ci-20261110-0456`); the compositor test three times in a row on `eb4aada47` (local runs `release-26.46.02/titlebar-suite2`). Before `eb4aada47` the Wayland title bar test failed in every full run of 2026-11-10 and passed 9 of 9 alone: the tests before it left the pointer and window elsewhere in the shared mutter session |
 | Fuzzing | the six `rust-ci.yml` fuzz targets, 300 seconds each | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
-| Install, upgrade, rollback and uninstall | `scripts/release/lifecycle-drill.sh`, from v26.36.01 to the release and back to v26.36.01 | **pending** (the `release-lifecycle` job of the release pull request's CI) |
+| Install, upgrade, rollback and uninstall | `<front-end>/scripts/release/lifecycle-drill.sh`, from v26.36.01 to the release and back to v26.36.01 | **pending** (the `release-lifecycle` job of the release pull request's CI) |
 | Full CI on the `develop` to `main` pull request | `.github/workflows/rust-ci.yml` | **pending** |
 | Signed, attested and verified assets | the sign, stage and verify jobs of `.github/workflows/publish.yml` | **pending** |
-| macOS release app (Developer ID signing and notarization) | the ignored test `a_developer_id_macos_release_is_notarized_and_stapled` in KWYCKR's `crates/kwyckr-cli/tests/it/macos_release_cli.rs` | **Accepted exception** (2026-10-31): this machine has no notarization profile. v26.36.01 shipped no notarized macOS app either, only the former single binary with Sigstore attestations |
+| macOS release app (Developer ID signing and notarization) | the ignored test `a_developer_id_macos_release_is_notarized_and_stapled` in `<front-end>/crates/<front-end>-cli/tests/it/macos_release_cli.rs` | **Accepted exception** (2026-10-31): this machine has no notarization profile. v26.36.01 shipped no notarized macOS app either, only the former single binary with Sigstore attestations |
 
 Flaky on 26.45.07's release commit (`a17a1c79f`): each failed once or
 twice and then passed. The maintainer accepts or rejects each one before
@@ -61,7 +64,7 @@ the merge to `main`:
 - `windows-page-checks`: in `ci-20261108-0718` every page step passed, then
   the UI Automation probe ran past its 600 second limit. It passed in
   `ci-20261108-1135`.
-- `scripts/android/native-test.sh`: the system back check "Back goes to the
+- `<front-end>/scripts/android/native-test.sh`: the system back check "Back goes to the
   previous route" failed in `ci-20261108-1251` and passed in
   `ci-20261108-1328`.
 - The Linux GUI test
@@ -244,8 +247,8 @@ Executed 2026-07-31 on a macOS arm64 test machine:
 | iOS | `yckr --kw build --target ios`, `simctl install`, `simctl launch` on iPhone 17 Pro / iOS 26.5 | Launched as process ID (pid) 13540. Native large title, body, `UIButton`, bound output, `UITextField`, and disclosure rendered. Two taps moved the bound count `0 → 2`. Typing `Ada Lovelace` produced 12 `state.input` events. `<x-chart>` rendered as an isolated `WKWebView` subtree showing "Chart fallback". Every sibling stayed native. The lifecycle log recorded `controller.created → route.opened → websurface.created → websurface.attached → controller.mounted → controller.active → state.increment → state.input → controller.suspended`. |
 | Android | `./scripts/android/native-test.sh` on the `tachyon-gate` emulator (API 36, `google_apis`, arm64) | `PASS: Android native gate`. 5 accessible names on native widgets. `Increase count` is a `Button` and `Your name` is an `EditText`. Activation through accessibility moved the bound output to `1`. The lifecycle log is complete. |
 | Linux | `./scripts/linux/native-test.sh` inside the pinned `debian:trixie-slim` image | `PASS: Linux native gate`. The generated GTK4 host compiled under `-Werror` and launched under `Xvfb` and `dbus-run-session`. 7 declared accessible names reached AT-SPI (the Linux accessibility bus) with correct platform roles. AT-SPI activation incremented the bound state. |
-| macOS | `node scripts/phase4-macos-test.mjs` | **Blocked, not failed.** The process that runs the probe needs macOS Accessibility permission. Without it the probe cannot read the window and reports: `phase4 accessibility probe: macOS Accessibility permission is not enabled for this process`. Grant it in System Settings → Privacy & Security → Accessibility and run again. |
-| Windows | `scripts/windows/native-test.ps1` in CI run 30714886154 (old repository, removed) | `PASS: Windows native gate`. The generated `PE32+` app compiled and launched. It showed its visible names through UI Automation (UIA) and a real `Button` HWND (window handle). It processed `BM_CLICK`, changed bound state `0 → 1`, recorded lifecycle, and closed. The managed UIA client reports only pane roles. This is still a named gap that blocks promotion. |
+| macOS | `node <front-end>/scripts/phase4-macos-test.mjs` | **Blocked, not failed.** The process that runs the probe needs macOS Accessibility permission. Without it the probe cannot read the window and reports: `phase4 accessibility probe: macOS Accessibility permission is not enabled for this process`. Grant it in System Settings → Privacy & Security → Accessibility and run again. |
+| Windows | `<front-end>/scripts/windows/native-test.ps1` in CI run 30714886154 (old repository, removed) | `PASS: Windows native gate`. The generated `PE32+` app compiled and launched. It showed its visible names through UI Automation (UIA) and a real `Button` HWND (window handle). It processed `BM_CLICK`, changed bound state `0 → 1`, recorded lifecycle, and closed. The managed UIA client reports only pane roles. This is still a named gap that blocks promotion. |
 
 On 2026-08-01 the migrated website ran again:
 
@@ -349,7 +352,7 @@ high-severity issues:
 Both were fixed. The technical re-review found no remaining critical or high
 blocker.
 
-What exists instead, from [`PHASE_7_EVIDENCE.md`](PHASE_7_EVIDENCE.md):
+What exists instead, from `<front-end>/docs/PHASE_7_EVIDENCE.md`:
 
 - 7,197,692 fuzz executions across four trust boundaries under
   `AddressSanitizer`, with zero crashes;

@@ -1,5 +1,7 @@
 # KYCKR Documentation
 
+Paths that start with `<YCKR>/` are in the repository of the shared crates, YCKR.
+
 To understand the current feature reconciliation, read
 [`RECONCILIATION.md`](RECONCILIATION.md) and these ADRs (architecture decision
 records):
@@ -47,5 +49,5 @@ Start with:
 most used framework and design pattern in each supported language.
 
 Decisions that are hard to undo are in [`adr/`](adr/). Public machine
-contracts are in [`../api/`](../api/). The `tachyon-contracts` test suite runs
-them as tests.
+contracts are in [`../api/`](../api/). Their schemas and
+examples are in `<YCKR>/api/`, and the `yckr-contracts` crate there tests them.

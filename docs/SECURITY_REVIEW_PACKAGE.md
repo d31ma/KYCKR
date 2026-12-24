@@ -1,5 +1,8 @@
 # Security Qualification Package
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 This document defines the automated security qualification that a stable
 release requires. It is also a useful brief for an optional independent
 review.
@@ -22,7 +25,7 @@ Qualification includes these tests:
 Review these:
 
 - the Rust implementation under `crates/`;
-- the generated native hosts under KWYCKR's `crates/kwyckr/src/native/`.
+- the generated native hosts under `<front-end>/crates/<front-end>/src/native/`.
 
 The public contracts live in YCKR's `api/`
 (https://github.com/d31ma/YCKR/tree/develop/api). They are outside this
@@ -40,7 +43,7 @@ only for the behavioral compatibility differential.
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | Assets, trust boundaries, threats, controls, and evidence for each phase |
 | [`architecture/OVERVIEW.md`](architecture/OVERVIEW.md) | How the parts fit together |
 | [`adr/`](adr/) | Accepted and superseded decisions, with the alternatives they rejected |
-| [`PHASE_7_EVIDENCE.md`](PHASE_7_EVIDENCE.md) | Results for fuzzing, sanitizers, drills, soak, and budgets |
+| `<front-end>/docs/PHASE_7_EVIDENCE.md` | Results for fuzzing, sanitizers, drills, soak, and budgets |
 | [`SUPPORT_TIERS.md`](SUPPORT_TIERS.md) | What is and is not claimed for each target |
 
 ## 3. Trust Boundaries to Examine

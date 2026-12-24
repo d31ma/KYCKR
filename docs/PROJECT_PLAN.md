@@ -1,5 +1,8 @@
 # KYCKR Project Plan
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 ## Executive Decision
 
 Rebuild KYCKR in Rust as a modular monolith: one program made of separate
@@ -201,7 +204,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 Status: complete on 2026-07-26. The normative behavior is recorded in
 [`PHASE_4_SPEC.md`](PHASE_4_SPEC.md), the implementation boundary in
-[`PHASE_4_IMPLEMENTATION_PLAN.md`](PHASE_4_IMPLEMENTATION_PLAN.md), and the
+`<front-end>/docs/PHASE_4_IMPLEMENTATION_PLAN.md`, and the
 validation record in [`PHASE_4_EVIDENCE.md`](PHASE_4_EVIDENCE.md).
 
 ### Scope
@@ -280,7 +283,7 @@ evidence for semantic UI Automation roles and accessibility activation.
 
 Status: complete on 2026-07-26. The normative behavior is recorded in
 [`PHASE_6_SPEC.md`](PHASE_6_SPEC.md), the validation record is in
-[`PHASE_6_EVIDENCE.md`](PHASE_6_EVIDENCE.md), and the resulting statement is
+`<front-end>/docs/PHASE_6_EVIDENCE.md`, and the resulting statement is
 [`PARITY_LEDGER.md`](PARITY_LEDGER.md).
 
 Run the archived v26.30.04 release and the Rust implementation over the shared
@@ -320,8 +323,8 @@ fail-closed installers, signing, attestation, native post-publication
 verification, and draft-to-public promotion were completed on 2026-08-01.
 Automated security qualification is the pre-tag security gate; independent
 human review is optional. The normative behavior is in
-[`PHASE_7_SPEC.md`](PHASE_7_SPEC.md), and the validation record is in
-[`PHASE_7_EVIDENCE.md`](PHASE_7_EVIDENCE.md).
+`<front-end>/docs/PHASE_7_SPEC.md`, and the validation record is in
+`<front-end>/docs/PHASE_7_EVIDENCE.md`.
 
 Complete these: fuzzing, sanitizers, supply-chain evidence, performance
 budgets, soak tests, recovery drills, automated security qualification, and
@@ -395,7 +398,7 @@ rebuild publishes Hot Update Protocol v2 over a same-origin event stream.
   diagnostics.
 - Every ambiguous or structural change reloads the page safely.
 
-`scripts/hot-update-browser-test.mjs` is the repeatable browser gate.
+`<front-end>/scripts/hot-update-browser-test.mjs` is the repeatable browser gate.
 
 ## Post-qualification Capability: Server Isolation Backends
 

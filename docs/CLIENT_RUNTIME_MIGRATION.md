@@ -1,5 +1,8 @@
 # Client runtime and native service migration
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+
 This guide describes the current rewrite contract. A version label alone does
 not prove a release. Use the acceptance gates at the end of this guide to check
 the exact binary.
@@ -487,13 +490,13 @@ rendered, and it owns the whole `<body>` until its first render (ADR 0137).
 ## Acceptance against the installed or published binary
 
 ```sh
-KYCKR_BIN=/absolute/path/to/kyckr node scripts/runtime-browser-test.mjs
-KYCKR_BIN=/absolute/path/to/kyckr node scripts/authored-node-browser-gate.mjs
-KYCKR_BIN=/absolute/path/to/kyckr node scripts/dom-keep-browser-gate.mjs
-KYCKR_BIN=/absolute/path/to/kyckr node scripts/service-worker-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node <front-end>/scripts/runtime-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node <front-end>/scripts/authored-node-browser-gate.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node <front-end>/scripts/dom-keep-browser-gate.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node <front-end>/scripts/service-worker-browser-test.mjs
 KYCKR_BIN=/absolute/path/to/kyckr node scripts/storage-browser-test.mjs
-KYCKR_BIN=/absolute/path/to/kyckr node scripts/native/companion-test.mjs
-KYCKR_BIN=/absolute/path/to/kyckr node scripts/website-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node <front-end>/scripts/native/companion-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node <front-end>/scripts/website-browser-test.mjs
 KYCKR_BIN=/absolute/path/to/kyckr bash scripts/compat/verify-ledger.sh
 ```
 

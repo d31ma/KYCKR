@@ -1,13 +1,16 @@
 # Which bun checks to run for each changed file
 
+Paths that start with `<front-end>/` are in the front-end repository. In a path
+or a name, `<front-end>` stands for its name.
+Paths that start with `<YCKR>/` are in the repository of the shared crates, YCKR.
+
 About 70 `bun run test:*` checks in `package.json` are not part of nextest.
 They run in full only in the local release gates and
 on GitHub CI for release pull requests. So a change that touches a file listed
 below runs the matching checks itself, in its own gates and in its merge batch
-recheck. Paths under `template/` mean KWYCKR's `crates/kwyckr/src/template/`; paths
+recheck. Paths under `template/` mean `<front-end>/crates/<front-end>/src/template/`; paths
 under `src/` mean the `src/` folder of the crate that holds that module now:
-KWYCKR's `crates/kwyckr/src/`, this repo's `crates/kyckr*/src/`, or YCKR's
-`crates/yckr-core/src/` and `crates/yckr-source/src/`.
+`<front-end>/crates/<front-end>/src/`, this repo's `crates/kyckr*/src/`, or `<YCKR>/crates/yckr-core/src/` and `<YCKR>/crates/yckr-source/src/`.
 
 Rule: if the slice changes a path in the left column, run the right column in the
 slice's own gates (and in the batch recheck when any slice of the batch changes it).
@@ -22,13 +25,13 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | `template/tac-stream-report.js` | `test:streams-browser` and `test:application-events` |
 | `template/tac-stream-query.js` | `test:streams-browser` and `test:application-events` |
 | `template/tac-client.js` | `test:native-task-answers`, `test:native-bridge-bounds` (and tier 3 below) |
-| YCKR's `crates/yckr-source/src/behavior/runtime.js` | `test:behavior-runtime` |
-| `scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
+| `<YCKR>/crates/yckr-source/src/behavior/runtime.js` | `test:behavior-runtime` |
+| `<front-end>/scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
 | `scripts/release/release-version.mjs`, `.github/workflows/publish.yml` | `test:release-version` |
-| YCKR's `crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
-| YCKR's `crates/yckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
+| `<YCKR>/crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
+| `<YCKR>/crates/yckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
 ## Tier 2: Playwright only, no yckr --kw build, a few minutes
 
@@ -51,7 +54,7 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | If you change | Run |
 | --- | --- |
 | `template/tac-client.js` | `test:tac-client`, `test:runtime-browser`, `test:tac-events`, `test:dom-keep-browser`, `test:page-apps-browser` |
-| `template/tac-shell.js`, `compiler/shell_layout.rs`, `tests/fixtures/tac-page-apps/**`, `scripts/page-apps-browser-gate.mjs` | `test:page-apps-browser` |
+| `template/tac-shell.js`, `compiler/shell_layout.rs`, `tests/fixtures/tac-page-apps/**`, `<front-end>/scripts/page-apps-browser-gate.mjs` | `test:page-apps-browser` |
 | `template/tac-storage.js`, `template/tac-preference-*.js`, `src/storage/**`, `src/storage.rs` | `test:storage-browser` |
 | `template/tac-web-push.js`, `template/tac-push-sw.js`, `src/web_api_clients.rs` | `test:web-apis-browser` |
 | `template/tac-yon-reads.js`, `template/tac-http.js` | `test:yon-reads-browser`, `test:yon-reads-web-browser` |
@@ -65,7 +68,7 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | `src/compiler/exported_elements.rs` | `test:web-components-browser` |
 | `src/topics.rs`, `src/topic_*.rs`, `src/server/topic_hub.rs`, `src/handler/topic_bus/**` | `test:topics-browser` |
 | `src/hot_update*`, `src/server/hot_update_hub.rs` | `test:hot-update-browser` |
-| `src/scaffold/**`, `src/scaffold.rs`, KWYCKR's `crates/kwyckr-cli/src/init_*.rs` | `test:scaffold-browser` |
+| `src/scaffold/**`, `src/scaffold.rs`, `<front-end>/crates/<front-end>-cli/src/init_*.rs` | `test:scaffold-browser` |
 | `src/tac_cpp/**`, `src/yon_cpp/**` | `test:cpp-services-browser` |
 | `src/tac_lua/**`, `src/lua_source/**` | `test:lua-null-arguments-browser` |
 | `src/tac_dart/**` | `test:first-app-dart-browser` |
