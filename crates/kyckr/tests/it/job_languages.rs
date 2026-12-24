@@ -1141,7 +1141,6 @@ impl ThrownRefusal {
     const SECRET: &'static str = "PRIVATE_ERROR_SENTINEL";
     const REFUSED_INPUT: &'static str = "{\"name\":\"refused\"}";
     const MARKERS: [&'static str; 2] = ["StartsJob(", "starts_job("];
-    const WAITS_FOR_A_PIN: &'static str = "rs";
     const ALL: [Self; 14] = [
         Self::new(
             "java",
@@ -1305,10 +1304,7 @@ one_test_per_case!(
 one_test_per_case!(
     a_start_route_that_throws_an_error_starts_no_job,
     async a_thrown_error_starts_no_job_in,
-    all ThrownRefusal::ALL
-        .map(|refusal| refusal.extension)
-        .into_iter()
-        .filter(|extension| *extension != ThrownRefusal::WAITS_FOR_A_PIN),
+    all ThrownRefusal::ALL.map(|refusal| refusal.extension),
     [
         java => "java",
         groovy => "groovy",
@@ -1322,12 +1318,7 @@ one_test_per_case!(
         php => "php",
         ruby => "rb",
         python => "py",
+        rust => "rs",
         lua => "lua",
     ]
 );
-
-#[tokio::test]
-#[ignore = "KYCKR-140: waits for the YCKR-63 pin"]
-async fn a_start_route_that_throws_an_error_starts_no_job_in_rust() {
-    a_thrown_error_starts_no_job_in(ThrownRefusal::WAITS_FOR_A_PIN).await;
-}

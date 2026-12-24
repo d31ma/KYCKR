@@ -18,8 +18,8 @@ storage-redis = ["dep:rustls", "dep:tokio-rustls", "dep:webpki-roots", "rustls/r
 storage-sqlserver = ["dep:tiberius", "tokio-util/compat"]
 
 [dependencies]
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d1ce9af84422bacdd13aa93a162ff188290ec7a3" }
-yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d1ce9af84422bacdd13aa93a162ff188290ec7a3" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ee414e08fbef785821b2dbd415e8ee3d8fbe2dc2" }
+yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ee414e08fbef785821b2dbd415e8ee3d8fbe2dc2" }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std"] }
 getrandom = "0.4.2"
 rustls = { version = "0.23.46", default-features = false, optional = true }

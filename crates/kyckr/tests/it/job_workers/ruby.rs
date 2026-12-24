@@ -103,7 +103,6 @@ async fn a_worker_takes_the_request_and_then_its_model() {
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-141: the generated Handler of a worker with Needs passes the request in place of the model"]
 async fn a_worker_that_needs_a_service_takes_its_model() {
     RubyWorker::proves_with_service(RubyWorker::TAKES_MODEL_AND_NEEDS_A_SERVICE).await;
 }

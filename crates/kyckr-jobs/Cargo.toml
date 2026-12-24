@@ -10,14 +10,14 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d1ce9af84422bacdd13aa93a162ff188290ec7a3" }
-yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d1ce9af84422bacdd13aa93a162ff188290ec7a3" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ee414e08fbef785821b2dbd415e8ee3d8fbe2dc2" }
+yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ee414e08fbef785821b2dbd415e8ee3d8fbe2dc2" }
 serde_json.workspace = true
 kyckr-files.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d1ce9af84422bacdd13aa93a162ff188290ec7a3" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ee414e08fbef785821b2dbd415e8ee3d8fbe2dc2" }
 
 [lints]
 workspace = true
