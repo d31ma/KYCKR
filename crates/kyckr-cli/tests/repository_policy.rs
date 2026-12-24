@@ -1,3 +1,5 @@
+#[path = "repository_policy/annotation_rule_copy.rs"]
+mod annotation_rule_copy;
 #[path = "repository_policy/dispatch_paths.rs"]
 mod dispatch_paths;
 #[path = "repository_policy/documented_codes.rs"]
@@ -7,6 +9,7 @@ mod helper_file_names;
 #[path = "repository_policy/server_method.rs"]
 mod server_method;
 
+use annotation_rule_copy::AnnotationRuleCopy;
 use dispatch_paths::DispatchPaths;
 use documented_codes::DocumentedCodes;
 use helper_file_names::HelperFileNames;
@@ -617,6 +620,18 @@ fn the_language_helper_files_hold_no_retired_product_word() -> Result<(), std::i
     assert_eq!(
         HelperFileNames::with_retired_word(&root)?,
         Vec::<PathBuf>::new()
+    );
+    Ok(())
+}
+
+#[test]
+fn the_site_copy_of_the_annotation_rules_is_the_pinned_table()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = RepositoryPolicy::repository_root();
+    assert_eq!(
+        AnnotationRuleCopy::committed(&root)?,
+        AnnotationRuleCopy::pinned(),
+        "write website/scripts/annotation-rule-table.json again with RuleTableSource.write and the pinned commit"
     );
     Ok(())
 }

@@ -8,7 +8,9 @@ export class RuleTableParser {
   static listAlias = /const (\w+): &'static \[&'static str\]\s*=\s*(?:Self::)?(\w+);/g
   static quoted = /"([^"]*)"/g
   static ruleList = /const \w+: &'static \[Rule\] = &\[([\s\S]*?)(?:\n {4}\]|\)\]);/g
-  static ruleStart = /Rule::(?=new\(|retired\()/
+  static ruleStart = /Rule::(?=\w+\()/
+  static ruleMaker = /^(\w+)\(/
+  static presetMaker = /const fn (\w+)\(name: [^)]*\) -> Self \{\s*Self::new\([^)]*\)\.(\w+)\(\)/g
   static retiredRule = 'retired('
   static builderCall = /\.(\w+)\(([^()]*)\)/g
   static presetBuilder = /const fn (\w+)\(self\) -> Self \{\s*Self \{([\s\S]*?)\.\.self/g
@@ -19,8 +21,8 @@ export class RuleTableParser {
   static reachBuilder = 'reach'
   static codeBuilder = 'code'
   static realmLists = { tac: 'TAC', yon: 'YON' }
-  static browserHeldList = 'TAC_STREAM'
-  static startingReach = { tac: 'TAC_BEHAVIOR', yon: 'YON_BEHAVIOR', code: '1308' }
+  static browserHeldList = 'CLIENT_STREAM'
+  static startingReach = { tac: 'CLIENT_BEHAVIOR', yon: 'SERVER_BEHAVIOR', code: '1308' }
   static retiredReach = { tac: 'NOWHERE', yon: 'NOWHERE', code: '1308' }
 
   /**
@@ -46,8 +48,21 @@ export class RuleTableParser {
   static listConstants(source) {
     const lists = new Map()
     for (const match of source.matchAll(RuleTableParser.listConstant)) lists.set(match[1], RuleTableParser.quotedWords(match[2]))
-    for (const match of source.matchAll(RuleTableParser.listAlias)) lists.set(match[1], lists.get(match[2]) ?? [])
+    const aliases = new Map([...source.matchAll(RuleTableParser.listAlias)].map(match => [match[1], match[2]]))
+    for (const name of aliases.keys()) lists.set(name, RuleTableParser.aliasedList(name, lists, aliases))
     return lists
+  }
+
+  /**
+   * @param {string} name
+   * @param {Map<string, string[]>} lists
+   * @param {Map<string, string>} aliases
+   * @returns {string[]}
+   */
+  static aliasedList(name, lists, aliases) {
+    const target = aliases.get(name)
+    if (target === undefined) return RuleTableParser.listNamed(lists, name)
+    return RuleTableParser.aliasedList(target, lists, aliases)
   }
 
   /**
@@ -57,6 +72,7 @@ export class RuleTableParser {
   static presets(source) {
     const presets = new Map()
     for (const match of source.matchAll(RuleTableParser.presetBuilder)) presets.set(match[1], RuleTableParser.presetSettings(match[2]))
+    for (const match of source.matchAll(RuleTableParser.presetMaker)) presets.set(match[1], presets.get(match[2]) ?? {})
     return presets
   }
 
@@ -125,7 +141,8 @@ export class RuleTableParser {
    */
   static reachSettings(text, presets) {
     const retired = text.startsWith(RuleTableParser.retiredRule)
-    const reach = { ...(retired ? RuleTableParser.retiredReach : RuleTableParser.startingReach) }
+    const maker = String(text.match(RuleTableParser.ruleMaker)?.[1])
+    const reach = { ...(retired ? RuleTableParser.retiredReach : RuleTableParser.startingReach), ...presets.get(maker) }
     for (const call of text.matchAll(RuleTableParser.builderCall)) Object.assign(reach, RuleTableParser.callSettings(call, presets))
     return reach
   }
