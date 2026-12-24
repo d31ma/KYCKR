@@ -202,7 +202,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod 0755 "release/${{ matrix.asset }}"
-          "release/${{ matrix.asset }}" --version | grep -Fx "${{ needs.validate.outputs.version }}"
+          "release/${{ matrix.asset }}" --version | cut -d ' ' -f 1 | grep -Fx "${{ needs.validate.outputs.version }}"
 
       - name: Attest the kyckr executable
         if: ${{ !inputs.dry_run }}
