@@ -44,6 +44,27 @@ own, independent major versions.
 
 ### Added
 
+- **A job gets its input as its model in every language.** Before, only Go did
+  this. `POST` takes the model alone, or the request and then the model (not
+  in Go and C++). In JavaScript and TypeScript the input is a plain object. In
+  Ruby and Lua it also works in a worker with `Needs`. See "The job input" in
+  `docs/JOBS.md`.
+- **The server checks a job input before the run.** An input that misses a
+  field, has an unknown field or has a value of another type ends the job as
+  `failed`, and the worker does not run. The error text starts with
+  `The job input does not fit:` and names the field or the model, never the
+  value.
+- **A Rust route can refuse to start a job.** A `@StartsJob` method may return
+  `Result<Model, E>`. With an error no job starts. The `@HandlesError` method
+  for that error answers; without one the caller gets `500`. Any Rust route
+  that returns a `Result` now works with every error type, also in a project
+  without an error method. In every language a refused start writes no record
+  and takes no place.
+- **A job reports its progress in every language.** The call is
+  `JobProgress.report(done, total, unit, note)`, with `::` in PHP, Rust and
+  C++, and `Report` in C# and F#. Lua writes at most one report in each
+  second, the other languages one every 250 ms. A report that reaches `total`
+  is always written.
 - **Handlers read their settings from `APPLICATION_JSON`.** It holds the
   members of `server/application.json` directly, without a root key, in every
   server language except C++. `KYCKR_APPLICATION_JSON` keeps working, holds the
@@ -934,6 +955,57 @@ own, independent major versions.
 
 ### Changed
 
+- **Jobs can refuse code that passed before.** Check these cases before you
+  upgrade.
+
+  An input that does not fit now fails the job before the run:
+  - A missing field, an unknown field or a value of another type. Before, most
+    languages did not check this.
+  - `null` in a field that is not optional, also in Go. Example: a scheduled Go
+    worker returns a model with a `nil` list. Return an empty list, or write
+    `omitempty`.
+  - A Go field name in another upper or lower case.
+  - A number outside the range of its type, such as 300 for `uint8`.
+  - A job that waited during a deploy, when the new model does not fit its
+    input.
+
+  A job that used its typed parameter as the request now fails:
+  - JavaScript and TypeScript: `await mirror.json()`. Python: `mirror.data`.
+    Ruby and Lua: `mirror.body`. Use the model itself, or take `request` as the
+    first parameter.
+  - Kotlin: a parameter with a wide type, such as `input: Any?`, now holds the
+    input and not the exchange.
+
+  Other job workers:
+  - Python: the input type must exist when the job runs. An import only under
+    `TYPE_CHECKING` fails the job.
+  - PHP: an input parameter with a default value now gets the input. Before, it
+    kept the default.
+  - C# and F#: a job with an input and two `POST` methods now runs the first
+    one. Before, the one with the request or with no parameter ran.
+  - Ruby: an input with a default value and no `@param` comment stops the
+    server start (`YC1504`).
+  - Ruby and Lua: an input type that is not in `server/models` in the language
+    of the worker stops the server start (`YC2015`).
+  - Rust and Dart: a job worker with an input does not compile when a model in
+    `server/models` has a field that a route cannot read.
+  - A scheduled worker that starts a job with an input over about 8 MiB: the
+    job fails.
+
+  Your own type with the name `JobProgress` can clash:
+  - Java, Kotlin, C#, Dart, Rust and C++: a type at the top level does not
+    compile.
+  - PHP: a class in the global namespace stops every PHP handler.
+  - Ruby: a required file with `class JobProgress < SomeParent` stops with
+    "superclass mismatch".
+  - TypeScript: a global declaration clashes with the types file.
+
+  Names in generated code:
+  - Dart: a top-level name `_kyckrJobInput` does not compile.
+  - Rust: `__YonRouteError`, `__YonKnownError`, `__YonOtherError`,
+    `__YonStandardCause`, `__YonBoxedCause` and `__YonNoCause` are reserved. A
+    route that returns your own type `Result` with two type parameters does not
+    compile.
 - **`@ResponseStatus` on a route without a value is used.** The route answered
   `204` and ignored the written status. It now answers that status with an
   empty body and no `Content-Type`. Upgrade note: a route that returns

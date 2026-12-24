@@ -555,7 +555,7 @@ rules as the other markers: `@Name` in most languages, `[Name]` in C#,
 | `@FileAnswer("name")` | a route method that returns a path | Sends the file at that path inside the folder `handlers.files.name`, in 64 KiB pieces, with one byte range (206 or 416), ETag and date checks (304) and `HEAD`. A path that leaves the folder gets 404. | `handlers.files.<name>`; `KY2211` |
 | `@HeadRoute` | a route method | Answers `HEAD` itself and may send its own `Content-Length` with no body. Without it, `HEAD` runs the `GET` method. | none |
 | `@Job({...})` | a worker class in `server/workers` | Makes the worker a job. Its `POST` input is the model that the `@StartsJob` route returns (`YC1504` when the two types differ). | `mostseconds`, `mostatonce`, `mostwaiting`, `restart`, `startwithserver`, `restartafterseconds`; `handlers.jobs.keep`, `handlers.jobs.mostrestarts`; `KY2230` |
-| `@StartsJob("job")` | a route method | The return value is the job input. Answers 202 `{id, job, state}`. Go may also return `(Model, error)`: with an error no job starts, and the `@HandlesError` method for that error answers. A full queue answers 503 with `Retry-After` (`KY2234`); jobs turned off answer 503 (`KY2236`). | needs `@SignedIn`, or `@Allow` with a role |
+| `@StartsJob("job")` | a route method | The return value is the job input. Answers 202 `{id, job, state}`. The method may refuse: Go returns `(Model, error)`, Rust returns `Result<Model, E>`, and the other languages throw an error. Then no job starts, and the `@HandlesError` method for that error answers (500 without one). A full queue answers 503 with `Retry-After` (`KY2234`); jobs turned off answer 503 (`KY2236`). | needs `@SignedIn`, or `@Allow` with a role |
 | `@StartsJob("job")` | the `POST` method of a `@Schedule` worker | The return value is the job input, and an empty value starts no job. The worker does not wait for the job. A full job ends the worker run well, without a log line (ADR 0167). | `YC1505` for a wrong use |
 | `@StopsJob("job")` | a route method that returns a job id | Stops that job. Answers 200 `{id, job, state}`; an id of another job, or of another person's job on a `@SignedIn` route, gives 404 (`KY2235`). | needs `@SignedIn`, or `@Allow` with a role |
 | `@ClearsJobs("job")` | a route method | Removes the finished jobs that the caller may see from the list. Answers 200 `{job, cleared}`. Waiting and running jobs stay. | needs `@SignedIn`, or `@Allow` with a role |
@@ -568,26 +568,51 @@ with its own status and headers; see
 [JOBS.md](JOBS.md), and run-time host lists in
 [ADR 0149](adr/0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md).
 
-A job worker's `POST` gets the job input as its model. In Go the worker
-names the model as its one parameter:
+A job worker's `POST` gets the job input as its model, in every language.
+In JavaScript and TypeScript it is a plain object:
+
+```ts
+import type { Mirror } from '/models/Mirror.ts';
+
+@Job({"mostseconds":60})
+export class Handler {
+  static POST(mirror: Mirror): object {
+    if (mirror.name !== 'photos') {
+      throw new Error('the job input did not arrive')
+    }
+    return { name: mirror.name }
+  }
+}
+```
+
+In Go the worker names the model as its one parameter:
 
 ```go
+import "errors"
+
 // @Job({"mostseconds":60})
 type Handler struct{}
 
 func (Handler) POST(mirror Mirror) (Mirror, error) {
+	if mirror.Name != "photos" {
+		return mirror, errors.New("the job input did not arrive")
+	}
 	return mirror, nil
 }
 ```
 
-The Go worker reads the input with the rules of a request body: an
-unknown field, a missing field (one that is not a pointer and has no
-`omitempty`) or a wrong type answers 400 with
-`{"error": "The job input does not fit: ...", "part": "body", "field": ""}`.
-The job then ends `failed` and is not run again. A worker that is not
-started by a route may still take `request *http.Request` or
-`request *yonRequest`. The test `job_languages.rs` runs one worker per
-language in `JobWorker::ALL` (TypeScript and Go today).
+All languages except Go and C++ also accept `POST(request, model)`. "The job
+input" in [JOBS.md](JOBS.md) has the form for each language.
+
+The server checks the input with the rules of a request body before the
+worker runs. An unknown field, a missing field or a wrong type ends the job
+as `failed` with the text `The job input does not fit: ...`. The worker does
+not run, and the job is not run again. In Go, a field may be missing when it
+is a pointer or has `omitempty`. A Go worker that is not started by a route
+may still take `request *http.Request` or `request *yonRequest`.
+
+The tests in `job_workers/` have one file for each language. Each file has a
+worker that takes its model.
 
 Example in Java (the test `job_languages.rs` has the same controller in all
 15 languages):

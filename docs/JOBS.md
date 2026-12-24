@@ -29,6 +29,164 @@ export class Handler {
 `handlers.jobs.keep` in `server/application.json` sets how many finished
 jobs are kept in the list (default 1000).
 
+## The job input
+
+The value that the start route returns is the job input. The `POST` method
+of the worker gets it as its model. The model is a type in `server/models`.
+In JavaScript and TypeScript the input is a plain object with the fields of
+the model.
+
+`POST` can take the model alone, or the request first and then the model:
+
+| Language | Only the model | The request, then the model |
+| --- | --- | --- |
+| TypeScript | `static POST(mirror: Mirror): object` | `static POST(request: Request, mirror: Mirror): object` |
+| JavaScript | `static POST(mirror)` | `static POST(request, mirror)` |
+| Python | `def POST(mirror: Mirror):` | `def POST(request, mirror: Mirror):` |
+| Ruby | `def self.POST(mirror)` | `def self.POST(request, mirror)` |
+| Lua | `function Handler.POST(mirror)` | `function Handler.POST(request, mirror)` |
+| PHP | `public static function POST(Mirror $mirror): array` | `public static function POST(mixed $request, Mirror $mirror): array` |
+| Java | `static Map<String, Object> POST(Mirror mirror)` | `static Map<String, Object> POST(HttpExchange request, Mirror mirror)` |
+| Groovy | `static Map<String, Object> POST(Mirror mirror)` | `static Map<String, Object> POST(HttpExchange request, Mirror mirror)` |
+| Kotlin | `fun POST(mirror: Mirror): Map<String, Any?>` | `fun POST(request: HttpExchange, mirror: Mirror): Map<String, Any?>` |
+| C# | `public static object POST(Mirror mirror)` | `public static object POST(HttpRequestMessage request, Mirror mirror)` |
+| F# | `static member POST(mirror: Mirror) : obj` | `static member POST(request: HttpRequestMessage, mirror: Mirror) : obj` |
+| Dart | `Object? POST(Mirror mirror)` | `Object? POST(Request request, Mirror mirror)` |
+| Rust | `fn POST(mirror: Mirror) -> Json` | `fn POST(request: &http::Request<Vec<u8>>, mirror: Mirror) -> Json` |
+| Go | `func (Handler) POST(mirror Mirror) (Mirror, error)` | not possible |
+| C++ | `Mirror POST(Mirror mirror)` | not possible |
+
+- The request parameter must have the name `request`, and it must be the
+  first parameter.
+- A worker takes at most one model.
+- Write one `POST` method in a job worker.
+
+JavaScript, Ruby and Lua have no types in the method line. There a comment
+directly above the method names the model. Without it the server does not
+start (`YC1504`):
+
+```js
+@Job({"mostseconds":60})
+export class Handler {
+  /**
+   * @param {Mirror} mirror
+   * @returns {object}
+   */
+  static POST(mirror) {
+    if (mirror.name !== 'photos') {
+      throw new Error('the job input did not arrive')
+    }
+    return { name: mirror.name }
+  }
+}
+```
+
+```ruby
+#[Job({"mostseconds":60})]
+class Handler
+  # @param mirror [Mirror]
+  # @return [Hash]
+  def self.POST(mirror)
+    raise "the job input did not arrive" if mirror.name != "photos"
+    { "name" => mirror.name }
+  end
+end
+```
+
+```lua
+-- @Job({"mostseconds":60})
+---@class Handler
+Handler = {}
+
+---@param mirror Mirror
+---@return table
+function Handler.POST(mirror)
+  if mirror.name ~= "photos" then
+    error("the job input did not arrive")
+  end
+  return { name = mirror.name }
+end
+```
+
+In Ruby and Lua the model must be in `server/models` in the language of the
+worker. If it is not there, the server does not start (`YC2015`).
+
+### A worker with a service
+
+A Ruby or Lua job worker can have both `Needs` and an input. Then `POST` is
+an instance method:
+
+```ruby
+#[Job({"mostseconds":60})]
+class Handler
+  #[Needs]
+  # @return [MirrorNamesService]
+  attr_reader :names
+
+  # @param mirror [Mirror]
+  # @return [Hash]
+  def POST(mirror)
+    raise "the job input did not arrive" if mirror.name != names.expected
+    { "name" => mirror.name }
+  end
+end
+```
+
+```lua
+-- @Job({"mostseconds":60})
+---@class Handler
+Handler = {
+  -- @Needs
+  ---@type MirrorNamesService
+  names = nil,
+}
+
+---@param mirror Mirror
+---@return table
+function Handler:POST(mirror)
+  if mirror.name ~= self.names:expected() then
+    error("the job input did not arrive")
+  end
+  return { name = mirror.name }
+end
+```
+
+`POST(request, mirror)` works here too. In the other languages, do not use
+`Needs` and an input in one job worker yet. In C# and F# such a worker does
+not compile.
+
+### The check before the run
+
+The server compares the input with the model before each run. This is the
+same in every language. When the input does not fit:
+
+- The worker does not run.
+- The job ends as `failed`. It is not run again, also with `restart: true`.
+- The `error` of the job starts with `The job input does not fit:`. It names
+  the field or the model, never the value.
+
+| The input | `error` |
+| --- | --- |
+| misses a field | `The job input does not fit: 'body.size' is required.` |
+| has a field that the model does not have | `The job input does not fit: 'body' contains a field not declared in Mirror.` |
+| has a value of another type | `The job input does not fit: 'body.size' must be a number.` |
+
+`body` is the whole input, and `body.size` is its field `size`.
+
+- `null` fits only a field that is optional. In Go, an empty (`nil`) list
+  becomes `null`. So a Go worker that starts a job must return an empty list
+  and not `nil`, or the field must have `omitempty`.
+- Field names must be equal, also in upper and lower case.
+- A number must fit the number type of the model. For example, 300 does not
+  fit a `uint8`.
+- Keep the input below 1 MiB when a route starts the job, and below 8 MiB
+  when a worker starts it.
+- A waiting job keeps its input when you deploy a new version. If the new
+  model does not fit that input, the job fails.
+- The check needs a model. When the server cannot read the input type as a
+  model, the job runs without the check. An example is a list type in Lua,
+  such as `Mirror[]`.
+
 ## Start, stop and list from routes
 
 Every marked route needs `@SignedIn`, or `@Allow` with a role. A `@Public`
@@ -60,27 +218,79 @@ exception is the title field that the application names.
 
 ## Refuse to start a job
 
-A `@StartsJob` route may refuse. Then no job starts, the caller gets no job
-id, the list does not change and no place is taken. Go returns
-`(Model, error)`; the other languages throw an error (Rust cannot refuse
-yet):
+A `@StartsJob` route may refuse. Then:
+
+- No job starts, and the caller gets no job id.
+- The server writes no job record, so the list does not change.
+- The refused start takes no place. The next start can use it.
+
+| Language | How the route refuses |
+| --- | --- |
+| Go | returns `(Copy, error)` with an error that is not `nil` |
+| Rust | returns `Result<Copy, E>` with `Err(...)` |
+| JavaScript, TypeScript | `throw new Error(...)` |
+| Python | `raise ValueError(...)` |
+| Ruby | `raise "..."` |
+| Lua | `error("...")` |
+| PHP | `throw new \RuntimeException(...)` |
+| Java, Groovy | `throw new IllegalStateException(...)` |
+| Kotlin | `throw IllegalStateException(...)` |
+| C# | `throw new System.InvalidOperationException(...)` |
+| F# | `failwith "..."` |
+| Dart | `throw StateError(...)` |
+| C++ | `throw std::runtime_error(...)` |
+
+The table shows one error type for each language. Your own error types work
+in the same way.
+
+| Does a `@HandlesError` method take this error? | The caller gets |
+| --- | --- |
+| yes | the answer of that method, for example 409 |
+| no, or the project has no such method | 500, without the text of the error |
+
+In Go:
 
 ```go
 // @PostRoute
-// @StartsJob("mirror")
-func (controller *MirrorsController) PostMirror(
+// @StartsJob("copy")
+func (controller *CheckedController) PostChecked(
 	// @FromBody
-	input Mirror,
-) (Mirror, error) {
-	if input.Name == "" {
-		return input, &NameMissing{}
+	input Copy,
+) (Copy, error) {
+	switch input.Title {
+	case "full":
+		return input, &DiskFull{}
 	}
 	return input, nil
 }
 ```
 
-- The `@HandlesError` method for that error answers, as on any route. Without
-  one, the caller gets 500 and the error text stays in the log.
+In Rust:
+
+```rust
+#[PostRoute]
+#[StartsJob("copy")]
+fn post_checked(&self, #[FromBody] input: Copy) -> Result<Copy, Box<dyn std::error::Error>> {
+    match input.title.as_str() {
+        "full" => Err(Box::new(DiskFull)),
+        _ => Ok(input),
+    }
+}
+```
+
+This error method answers 409 for `DiskFull`:
+
+```rust
+#[HandlesError]
+#[ResponseStatus(409)]
+fn full(&self, failure: &DiskFull) -> Problem {
+    Problem { code: String::from("disk-full") }
+}
+```
+
+- In Rust, `E` can be any error type, for example `std::io::Error`. Write
+  both types. A short name with one type, such as `Result<Copy>`, stops the
+  server start with `YC1504`.
 - The `@HandlesError` method must answer with a status from 400 to 599. When
   it builds its own answer with a success status, such as 201, no job starts,
   the caller gets 500, and the log has a `route.answer_mismatch` line.
@@ -196,6 +406,7 @@ A failed job has an `error` text of at most 500 characters:
 | --- | --- |
 | throws an error, or returns one in Go | the text of that error |
 | answers 400 or more with an `error` text field | that text |
+| has an input that does not fit its model | `The job input does not fit: ...` See "The check before the run". |
 | answers 400 or more without one | `The job answered with status 422.` |
 | passes `mostseconds` | `The job passed its longest time.` |
 | crashes | `The job's process ended with an error.` |
@@ -205,42 +416,92 @@ started the job reads this text, so do not put a secret in an error.
 
 ## Progress
 
-A running job can report how far it is. In Go, call the prelude:
+A running job can report how far it is. Every language has the call. It
+needs no import:
 
-```go
-func (Handler) POST(input Mirror) (Mirror, error) {
-	for done := uint64(0); done < total; done += chunk {
-		copyChunk(input, done)
-		_ = JobProgress{}.Report(done, total, "bytes", "copying photos")
-	}
-	_ = JobProgress{}.Report(total, total, "bytes", "")
-	return input, nil
-}
+| Language | The call |
+| --- | --- |
+| JavaScript, TypeScript | `JobProgress.report(3, 9, "bytes", "copying")` |
+| Python, Ruby, Lua | `JobProgress.report(3, 9, "bytes", "copying")` |
+| Java, Groovy | `JobProgress.report(3, 9, "bytes", "copying")` |
+| Kotlin, Dart | `JobProgress.report(3, 9, "bytes", "copying")` |
+| C#, F# | `JobProgress.Report(3, 9, "bytes", "copying")` |
+| PHP, Rust, C++ | `JobProgress::report(3, 9, "bytes", "copying")` |
+| Go | `JobProgress{}.Report(3, 9, "bytes", "copying")` |
+
+The four arguments are always in this order, and all four are needed:
+
+| Argument | Field in the list | Meaning |
+| --- | --- | --- |
+| 1 | `done` | A whole number, 0 or more. |
+| 2 | `total` | A whole number, 0 or more. |
+| 3 | `unit` | A short word, at most 32 characters, such as `bytes` or `files`. |
+| 4 | `text` | A note, at most 200 characters. With `""` the list has no `text`. |
+
+A Python job that reports three times:
+
+```python
+class Handler:
+    @staticmethod
+    def POST(request):
+        JobProgress.report(3, 9, "bytes", "copying")
+        JobProgress.report(4, 9, "bytes", "copying")
+        JobProgress.report(9, 9, "bytes", "")
+        return {"failed": False}
 ```
 
-A list then shows:
+A list then shows, for example:
 
 ```json
-{"done": 1048576, "total": 4194304, "unit": "bytes", "text": "copying photos"}
+{"done": 3, "total": 9, "unit": "bytes", "text": "copying"}
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `done` | A whole number, 0 or more. |
-| `total` | A whole number, 0 or more. |
-| `unit` | A short word, at most 32 characters, such as `bytes` or `files`. |
-| `text` | Optional, at most 200 characters. An empty note leaves it out. |
+How often a report is written:
 
-- The prelude writes the job's progress file (new file, then rename), at
-  most once every 250 ms; a report that reaches `total` is always written.
-- KYCKR writes nothing when a job reports. It reads the file when a list
-  is asked for, and saves the last value in the job record once, when the
-  job ends.
-- Outside a job the call does nothing. Only Go has the call so far.
+| Language | Limit |
+| --- | --- |
+| Lua | at most one time in each second of the clock |
+| all others | at most one time every 250 ms |
+
+A report between two writes is left out, without an error. A report that
+reaches `total` is always written.
+
+When the report cannot be written:
+
+| Language | What happens |
+| --- | --- |
+| Go | `Report` returns an `error`. |
+| Rust | `report` returns a `std::io::Result<()>`. Use `?`, or `let _ =` to go on without it. |
+| Java | The call throws `java.io.IOException`. The method must catch it or declare it with `throws`. |
+| all others | The call throws the normal error of the language. |
+
+- In Kotlin `done` and `total` are `Long`. Write `.toLong()` after an `Int`
+  variable.
+- In a PHP file with a namespace, write `\JobProgress::report(...)`.
+- In Dart the call needs no `await`.
+- KYCKR writes the job's progress file (new file, then rename). It reads the
+  file when a list is asked for, and saves the last value in the job record
+  once, when the job ends.
+- Outside a job the call does nothing.
 - A job that never reports has no `progress` field. A broken, missing or
   too large file (over 4096 bytes) is ignored.
 - A job that fails, stops or is interrupted keeps its last progress.
 - Progress never changes a job's state.
+
+### Your own type with the name JobProgress
+
+`JobProgress` is now a name of KYCKR in every language. Give your own type
+another name:
+
+| Language | What happens with your own `JobProgress` |
+| --- | --- |
+| Go | The server does not start (`KY1380`). |
+| Java, Kotlin | A type in the default package does not compile. |
+| C#, Dart, Rust, C++ | A type at the top level, outside a namespace or module, does not compile. |
+| PHP | A class in the global namespace stops every PHP handler, not only jobs. |
+| Ruby | A required file with `class JobProgress < SomeParent` stops with "superclass mismatch". A class in the handler file hides the KYCKR one. |
+| TypeScript | A global declaration clashes with the KYCKR types file. |
+| JavaScript, Python, F#, Lua | Your own type hides the KYCKR one, so its `report` is not there. |
 
 ## The id of the running job
 
