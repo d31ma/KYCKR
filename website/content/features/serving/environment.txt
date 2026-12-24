@@ -5,6 +5,7 @@ Serving a built bundle
   server/application-<profile>.json  server-only runtime profile overlay
   .env                         literal YON_ secrets; ignored by builds
   YON_PROFILE                  parent profile selector
+  APPLICATION_JSON             private settings for server children, no root key
   KYCKR_APPLICATION_JSON         reserved private output to server children
   /manifest.webmanifest        the published manifest, tac member included
   TAC_DIST_PATH                existing bundle location

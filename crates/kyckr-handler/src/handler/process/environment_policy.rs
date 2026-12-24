@@ -25,7 +25,8 @@ impl EnvironmentPolicy {
     ];
     #[cfg(not(windows))]
     const BASELINE_NAMES: &'static [&'static str] = &["PATH", "LANG", "LC_ALL", "TMPDIR"];
-    const PRIVATE_NAMES: [&'static str; 6] = [
+    const PRIVATE_NAMES: [&'static str; 7] = [
+        "APPLICATION_JSON",
         "KYCKR_APPLICATION_JSON",
         "KYCKR_HANDLER_PROTOCOL",
         "KYCKR_SOCKET_FRAMES",
@@ -154,7 +155,7 @@ impl EnvironmentPolicy {
                 KyckrCode::from_number(2006),
                 format!("Environment allowlist name '{name}' is one of kyckr's own variables."),
                 Some(String::from(
-                    "YON_*, the KYCKR_* handler channel and the proxy settings of the outgoing request guard stay with kyckr. Allow only the application's own variables.",
+                    "YON_*, APPLICATION_JSON, the KYCKR_* handler channel and the proxy settings of the outgoing request guard stay with kyckr. Allow only the application's own variables.",
                 )),
                 None,
             )));
@@ -195,6 +196,8 @@ mod tests {
     #[test]
     fn external_allowlists_cannot_include_private_protocol_values() {
         let reserved = [
+            "APPLICATION_JSON",
+            "application_json",
             "KYCKR_APPLICATION_JSON",
             "kyckr_application_json",
             "KYCKR_RESOURCE_TOKEN",
@@ -279,6 +282,8 @@ mod tests {
     #[test]
     fn operator_allowlists_refuse_kyckr_handler_channel_names() {
         for name in [
+            "APPLICATION_JSON",
+            "application_json",
             "KYCKR_RESOURCE_TOKEN",
             "kyckr_handler_warm",
             "KYCKR_SOCKET_FRAMES",

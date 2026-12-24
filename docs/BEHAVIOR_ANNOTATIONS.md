@@ -1305,8 +1305,9 @@ Field rules:
   total.
 
 **Setting.** Setting binds one field from the parsed application configuration.
-This is the object that `KYCKR_APPLICATION_JSON` carries (see
-[application configuration](APPLICATION_CONFIGURATION.md)).
+This is the object that `KYCKR_APPLICATION_JSON` carries, with its `yon` root.
+Code that reads a value by hand uses `APPLICATION_JSON`, which has no root key
+(see [application configuration](APPLICATION_CONFIGURATION.md)).
 
 - A path is canonical dotted `yon.*` for the server or `tac.*` for the client. Segments are
   lowercase ASCII letters and digits.
@@ -1579,7 +1580,8 @@ the server. Declare it on a managed role, usually an `HTTPClient` contract, as a
   The program reads `{"method":"summarize","arguments":[...]}` on stdin and
   writes the bare JSON result on stdout. Exit status 0 is success; any other
   status is a failure. The program gets only the baseline environment and the
-  explicit allowlist, never `KYCKR_APPLICATION_JSON` or a `KYCKR_RESOURCE_*` value.
+  explicit allowlist, never `APPLICATION_JSON`, `KYCKR_APPLICATION_JSON` or a
+  `KYCKR_RESOURCE_*` value.
   This prevents accidental inheritance; it is not a sandbox (see
   docs/THREAT_MODEL.md).
 

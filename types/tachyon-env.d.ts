@@ -63,7 +63,7 @@ declare global {
       env: ProcessEnv;
     }
   }
-  /** Yon only: the handler process. A handler reads its private `KYCKR_APPLICATION_JSON` snapshot from `process.env`. */
+  /** Yon only: the handler process. A handler reads its private settings from `process.env.APPLICATION_JSON`. The older `KYCKR_APPLICATION_JSON` holds the same settings under one root key. */
   var process: NodeJS.Process;
   /** Yon only: send the request to another program, like `relay(['ruby', 'server/delegates/ReportDelegate.rb'], request)`, and answer with its response. */
   function relay(command: readonly [string, ...string[]], request: Request): Promise<Response>;

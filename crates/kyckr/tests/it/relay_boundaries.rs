@@ -38,8 +38,9 @@ if mode == "ignore-input":
 request = json.load(sys.stdin)
 if mode == "environment":
     resources = [name for name in os.environ if name.upper().startswith("KYCKR_RESOURCE_")]
+    settings = {"APPLICATION_JSON", "KYCKR_APPLICATION_JSON"}
     reply({
-        "application": "KYCKR_APPLICATION_JSON" in os.environ,
+        "application": any(name.upper() in settings for name in os.environ),
         "resources": resources,
         "path": os.environ.get("PATH"),
         "ordinary": os.environ.get(sys.argv[2]),

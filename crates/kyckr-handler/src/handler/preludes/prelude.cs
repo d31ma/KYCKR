@@ -837,7 +837,7 @@ static class Yon
         {
             var name = (string)entry.Key;
             var upper = name.ToUpperInvariant();
-            if (upper == "KYCKR_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || upper.StartsWith("KYCKR_RESOURCE_", StringComparison.Ordinal)) continue;
+            if (upper == "APPLICATION_JSON" || upper == "KYCKR_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || upper.StartsWith("KYCKR_RESOURCE_", StringComparison.Ordinal)) continue;
             kept[name] = (string)entry.Value;
         }
         return kept;

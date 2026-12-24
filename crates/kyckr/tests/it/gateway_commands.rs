@@ -36,6 +36,7 @@ elif mode == "noisy":
     print(json.dumps({"accepted": True}))
 elif mode == "environment":
     resources = [name for name in os.environ if name.upper().startswith("YON_")]
+    resources += [name for name in os.environ if name.upper().endswith("APPLICATION_JSON")]
     print(json.dumps({"yon": sorted(resources), "ordinary": os.environ.get(call["arguments"][1])}))
 elif mode == "window":
     started = time.time()
@@ -726,6 +727,8 @@ async fn a_command_receives_only_the_baseline_and_allowlisted_environment() {
             HandlerSupervisorOptions {
                 environment: EnvironmentPolicy::from_names([
                     name,
+                    "APPLICATION_JSON",
+                    "application_json",
                     "KYCKR_APPLICATION_JSON",
                     "kyckr_application_json",
                     "KYCKR_RESOURCE_TOKEN",
@@ -759,6 +762,8 @@ fn explicit_allowlisting_never_transfers_private_environment_values() {
             "gateway_commands::a_command_receives_only_the_baseline_and_allowlisted_environment",
             "--nocapture",
         ])
+        .env("APPLICATION_JSON", "synthetic-private-configuration")
+        .env("application_json", "synthetic-private-configuration")
         .env("KYCKR_APPLICATION_JSON", "synthetic-private-configuration")
         .env("kyckr_application_json", "synthetic-private-configuration")
         .env("KYCKR_RESOURCE_TOKEN", "synthetic-private-token")

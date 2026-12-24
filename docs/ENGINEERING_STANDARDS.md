@@ -155,9 +155,9 @@ authored-source rules, not restrictions on compiler-generated composition
     change;
   - start outside programs with only the baseline environment and the
     explicit allowlist (a relay program also keeps `KYCKR_HANDLER_PROTOCOL`
-    and its handler's `NO_PROXY` values), never `KYCKR_APPLICATION_JSON` or a
-    `KYCKR_RESOURCE_*` value, and never with a descriptor above 2 that the
-    handler opened. Treat this as protection against accidental inheritance,
+    and its handler's `NO_PROXY` values), never `APPLICATION_JSON`,
+    `KYCKR_APPLICATION_JSON` or a `KYCKR_RESOURCE_*` value, and never with a
+    descriptor above 2 that the handler opened. Treat this as protection against accidental inheritance,
     not as a sandbox;
   - connect to the resource endpoint directly, never through a proxy;
   - redact child diagnostics from public responses;

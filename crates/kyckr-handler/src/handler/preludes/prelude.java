@@ -1101,7 +1101,7 @@ final class Yon {
         var kept = new java.util.HashMap<String, String>();
         for (var entry : environment.entrySet()) {
             String upper = entry.getKey().toUpperCase(java.util.Locale.ROOT);
-            if (upper.equals("KYCKR_APPLICATION_JSON") || upper.equals("KYCKR_HANDLER_WARM") || upper.startsWith("KYCKR_RESOURCE_")) continue;
+            if (upper.equals("APPLICATION_JSON") || upper.equals("KYCKR_APPLICATION_JSON") || upper.equals("KYCKR_HANDLER_WARM") || upper.startsWith("KYCKR_RESOURCE_")) continue;
             kept.put(entry.getKey(), entry.getValue());
         }
         return java.util.Collections.unmodifiableMap(kept);

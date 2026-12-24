@@ -20,6 +20,7 @@ mod handler_log_records;
 mod handler_runtime_programs;
 #[cfg(any(test, feature = "test-support"))]
 mod handler_runtime_programs_tests;
+mod handler_settings;
 mod handler_supervisor_options;
 mod job_outcome;
 mod job_process;
@@ -110,6 +111,7 @@ use call_place::CallPlace;
 use command_group::AsyncGroupChild;
 use event_reader::EventReader;
 use futures_util::future::OptionFuture;
+use handler_settings::HandlerSettings;
 use job_stop_frames::JobStopFrames;
 use planned_command::PlannedCommand;
 use process_failure::ProcessFailure;
@@ -1216,18 +1218,16 @@ impl HandlerSupervisor {
     }
 
     fn apply_application(&self, command: &mut Command) {
-        command.env_remove("KYCKR_APPLICATION_JSON");
         command.env_remove("KYCKR_RESOURCE_ENDPOINT");
         command.env_remove("KYCKR_RESOURCE_TOKEN");
-        if let Some(json) = self.options.application.handler_json() {
-            command.env("KYCKR_APPLICATION_JSON", json);
-        }
+        HandlerSettings::of(&self.options.application).apply(command);
     }
 
     fn handler_command(&self, source: &HandlerSource, adapter: &AdapterFiles) -> PlannedCommand {
         let mut planned = self.command(source, adapter);
         self.options.environment.apply(&mut planned.command);
         self.apply_application(&mut planned.command);
+        HandlerSettings::withhold_where_a_relay_would_pass_it(&mut planned.command, source);
         planned.command.envs(ServerProcess::of(planned.runtime));
         planned
     }
@@ -1641,6 +1641,7 @@ mod tests {
     fn application_transport_cannot_inherit_an_untrusted_value() {
         let mut command = Command::new("unused");
         let names = [
+            "APPLICATION_JSON",
             "KYCKR_APPLICATION_JSON",
             "KYCKR_RESOURCE_ENDPOINT",
             "KYCKR_RESOURCE_TOKEN",
