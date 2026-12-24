@@ -891,12 +891,40 @@ def result_response(request, result):
 
 
 def call_handler_method(method, request):
+    takes_request = bool(inspect.signature(method).parameters)
+    return run_handler_method(method, [request] if takes_request else [])
+
+
+def run_handler_method(method, values):
     with contextlib.redirect_stdout(sys.stderr):
-        takes_request = bool(inspect.signature(method).parameters)
-        result = method(request) if takes_request else method()
+        result = method(*values)
         if inspect.isawaitable(result):
             result = asyncio.run(result)
     return result
+
+
+class JobInput:
+    OPERATION = "worker.run"
+
+    @staticmethod
+    def is_in(request):
+        return request.get("operation") == JobInput.OPERATION and "arguments" in request
+
+    @staticmethod
+    def call(method, request):
+        names = list(inspect.signature(method).parameters)
+        kind = typing.get_type_hints(method).get(names[-1], typing.Any)
+        model = YonModels.read(kind, request["arguments"][0])
+        values = [YonHttp.request(request), model]
+        return run_handler_method(method, values[-len(names):])
+
+
+def call_entry_method(handler, method, request):
+    if getattr(handler, "__yon_frames__", False):
+        return call_handler_method(method, request)
+    if JobInput.is_in(request):
+        return JobInput.call(method, request)
+    return call_handler_method(method, YonHttp.request(request))
 
 
 def invoke_middleware(middleware, request, phase):
@@ -937,8 +965,7 @@ def invoke(handler, request):
             message = f"Handler does not define static {request['method']}()."
             RunnerState.completed.put(failure(request["request_id"], "KY2202", message, 405))
             return
-        argument = request if getattr(handler, "__yon_frames__", False) else YonHttp.request(request)
-        result = call_handler_method(descriptor.__func__, argument)
+        result = call_entry_method(handler, descriptor.__func__, request)
         if result is YonSocket.ENDED:
             RunnerState.protocol_output.flush()
             os._exit(0)
