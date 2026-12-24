@@ -41,6 +41,35 @@ final class KyckrParentWatch {
     }
 }
 
+final class JobProgress {
+    private static final String REPORT_FILE = "KYCKR_JOB_PROGRESS";
+    private static final String NEXT_ENDING = ".next";
+    private static final long FRESH_MILLISECONDS = 250;
+
+    static void report(long done, long total, String unit, String note) throws java.io.IOException {
+        String path = System.getenv(REPORT_FILE);
+        if (path == null || path.isEmpty()) return;
+        if (done < total && isFresh(path)) return;
+        write(path, Json.write(fields(done, total, unit, note)));
+    }
+
+    private static boolean isFresh(String path) {
+        return System.currentTimeMillis() - new java.io.File(path).lastModified() < FRESH_MILLISECONDS;
+    }
+
+    private static java.util.Map<String, Object> fields(long done, long total, String unit, String note) {
+        var fields = YonManagedResources.command("done", done, "total", total, "unit", unit);
+        if (note != null && !note.isEmpty()) fields.put("text", note);
+        return fields;
+    }
+
+    private static void write(String path, String report) throws java.io.IOException {
+        var next = java.nio.file.Path.of(path + NEXT_ENDING);
+        java.nio.file.Files.writeString(next, report);
+        java.nio.file.Files.move(next, java.nio.file.Path.of(path), java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+    }
+}
+
 final class DataSource {
     Object query(String sql, java.util.List<?> parameters) {
         return YonManagedResources.call(YonManagedResources.command("operation", "sql", "sql", sql, "parameters", parameters, "mode", "rows"));
