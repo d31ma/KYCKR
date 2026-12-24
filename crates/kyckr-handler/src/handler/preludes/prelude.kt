@@ -1046,7 +1046,36 @@ private object YonWarm {
     }
 }
 
+private object KyckrJobInput {
+    private const val OPERATION = "worker.run"
+    private const val MOST_PARAMETERS = 2
+
+    fun method(request: __YonFrame, name: String): java.lang.reflect.Method? =
+        if (isGiven(request)) declared(name) else null
+
+    fun arguments(method: java.lang.reflect.Method, request: __YonFrame): Array<Any?> {
+        val input = YonModels.read(method.genericParameterTypes.last(), request.arguments().first())
+        val leading = method.parameterTypes.dropLast(1).map { YonDispatch.requestAs(it, request) }
+        return (leading + input).toTypedArray()
+    }
+
+    private fun isGiven(request: __YonFrame): Boolean =
+        request.raw()["operation"] == OPERATION && request.arguments().isNotEmpty()
+
+    private fun declared(name: String): java.lang.reflect.Method? =
+        __YON_HANDLER__::class.java.methods.firstOrNull { it.name == name && takesInput(it) }
+
+    private fun takesInput(method: java.lang.reflect.Method): Boolean =
+        method.parameterCount in 1..MOST_PARAMETERS && !isRequest(method.parameterTypes.last())
+
+    private fun isRequest(type: Class<*>): Boolean =
+        type == __YonFrame::class.java || com.sun.net.httpserver.HttpExchange::class.java.isAssignableFrom(type)
+}
+
 private object YonDispatch {
+    fun requestAs(type: Class<*>, request: __YonFrame): Any =
+        if (type == __YonFrame::class.java) request else Yon.exchange(request)
+
     fun answer(request: __YonFrame, warm: Boolean) {
         val phase = when (request.raw()["operation"]?.toString()) {
             "middleware.before" -> "before"
@@ -1056,7 +1085,8 @@ private object YonDispatch {
         }
         val entryName = phase ?: request.method()
         val missingStatus = if (phase == null) 405 else if (phase == "__yonDeliver") 404 else 204
-        val method = __YON_HANDLER__::class.java.methods.firstOrNull {
+        val jobMethod = KyckrJobInput.method(request, entryName)
+        val method = jobMethod ?: __YON_HANDLER__::class.java.methods.firstOrNull {
             it.name == entryName && it.parameterCount == 1
         } ?: __YON_HANDLER__::class.java.methods.firstOrNull {
             it.name == entryName && it.parameterCount == 0
@@ -1066,9 +1096,9 @@ private object YonDispatch {
         } else {
             try {
                 when {
+                    jobMethod != null -> method.invoke(__YON_HANDLER__, *KyckrJobInput.arguments(jobMethod, request))
                     method.parameterCount == 0 -> method.invoke(__YON_HANDLER__)
-                    method.parameterTypes[0] == __YonFrame::class.java -> method.invoke(__YON_HANDLER__, request)
-                    else -> method.invoke(__YON_HANDLER__, Yon.exchange(request))
+                    else -> method.invoke(__YON_HANDLER__, requestAs(method.parameterTypes[0], request))
                 }
             } catch (failed: java.lang.reflect.InvocationTargetException) {
                 val rejection = Yon.rejection(failed.cause) ?: kotlin.system.exitProcess(1)
