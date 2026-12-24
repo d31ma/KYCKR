@@ -855,6 +855,25 @@ async function invokeMiddleware(module, request, phase) {
   await writeResult(request, result ?? new Response(null, { status: 204 }))
 }
 
+class HandlerCall {
+  static workerOperation = 'worker.run'
+
+  static values(handler, method, frame) {
+    if (handler.__yon_frames__ === true) return [frame]
+    if (HandlerCall.hasJobInput(frame)) return HandlerCall.jobValues(method, frame)
+    return [YonHttp.request(frame)]
+  }
+
+  static hasJobInput(frame) {
+    return frame.operation === HandlerCall.workerOperation && Array.isArray(frame.arguments)
+  }
+
+  static jobValues(method, frame) {
+    const [input] = frame.arguments
+    return method.length > 1 ? [YonHttp.request(frame), input] : [input]
+  }
+}
+
 async function invoke(request) {
   try {
     globalThis.relay ??= relayToComponent
@@ -883,8 +902,7 @@ async function invoke(request) {
       failure(request.request_id, 'KY2202', `Handler does not define static ${request.method}().`, 405)
       return
     }
-    const argument = Handler.__yon_frames__ === true ? request : YonHttp.request(request)
-    const result = await method.call(Handler, argument)
+    const result = await method.call(Handler, ...HandlerCall.values(Handler, method, request))
     if (result === SocketConnection.ended) {
       await writeOutput(Buffer.alloc(0))
       process.exit(0)
