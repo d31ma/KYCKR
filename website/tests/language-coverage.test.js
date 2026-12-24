@@ -28,9 +28,11 @@ class Samples {
   static oneRuleList = `
     const TAC: &'static [&'static str] = &["js", "rs"];
     const YON: &'static [&'static str] = &["js", "py", "java"];
-    const TAC_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
-    const YON_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
-    const TAC_STREAM: &'static [&'static str] = &["js", "ts"];
+    const CLIENT_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
+    const SERVER_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
+    const CLIENT_STREAM: &'static [&'static str] = &["js", "ts"];
+    const CLIENT_TIMER: &'static [&'static str] = Self::CLIENT_PAGE;
+    const CLIENT_PAGE: &'static [&'static str] = Self::CLIENT_BEHAVIOR;
     const NOWHERE: &'static [&'static str] = &[];
     const TIMER_RULES: &'static [Rule] = &[Rule::new(
         "Every",
@@ -38,7 +40,7 @@ class Samples {
         "runs the method again and again in the page",
     )
     .needs_arguments()
-    .reach(TAC, Self::NOWHERE)
+    .reach(CLIENT_TIMER, Self::NOWHERE)
     .advice(
         "@Every runs in the page, in a client service",
     )];
@@ -47,11 +49,11 @@ class Samples {
   static ruleTable = `
     const TAC: &'static [&'static str] = &["js", "rs"];
     const YON: &'static [&'static str] = &["js", "py", "java"];
-    const TAC_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
-    const YON_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
-    const YON_STREAM: &'static [&'static str] = &["js", "py"];
-    const TAC_HELPER: &'static [&'static str] = &["js"];
-    const TAC_STREAM: &'static [&'static str] = &["js", "ts"];
+    const CLIENT_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
+    const SERVER_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
+    const SERVER_STREAM: &'static [&'static str] = &["js", "py"];
+    const CLIENT_HELPER: &'static [&'static str] = &["js"];
+    const CLIENT_STREAM: &'static [&'static str] = &["js", "ts"];
     const NOWHERE: &'static [&'static str] = &[];
     pub(crate) const ALL: &'static [Rule] = &[
         Rule::new(
@@ -61,12 +63,13 @@ class Samples {
         )
         .bare(),
         Rule::new("Delegate", Self::TYPE, "marks a helper")
-        .reach(Self::TAC_HELPER, Self::YON),
+        .reach(Self::CLIENT_HELPER, Self::YON),
         Rule::new("StreamRoute", Self::METHOD, "streams")
         .route()
-        .reach(Self::NOWHERE, Self::YON_STREAM),
+        .reach(Self::NOWHERE, Self::SERVER_STREAM),
         Rule::new("StreamRequest", Self::METHOD, "receives a stream")
-        .reach(Self::TAC_STREAM, Self::NOWHERE),
+        .reach(Self::CLIENT_STREAM, Self::NOWHERE),
+        Rule::route_verb("GetRoute", "answers GET requests"),
         Rule::retired("Component", "Delegate", "write @Delegate"),
     ];
 
@@ -76,6 +79,10 @@ class Samples {
     ];
 
     impl Rule {
+        pub const fn route_verb(name: &'static str, meaning: &'static str) -> Self {
+            Self::new(name, AnnotationRules::METHOD, meaning).route()
+        }
+
         const fn route(self) -> Self {
             Self {
                 tac: AnnotationRules::NOWHERE,
@@ -137,12 +144,13 @@ describe('the annotation rule table parser', () => {
       { name: 'Delegate', tac: ['js'], yon: ['js', 'py', 'java'], code: 1308 },
       { name: 'StreamRoute', tac: [], yon: ['js', 'py'], code: 2015 },
       { name: 'StreamRequest', tac: ['js', 'ts'], yon: [], code: 1308 },
+      { name: 'GetRoute', tac: [], yon: ['js', 'py', 'java'], code: 2015 },
       { name: 'Component', tac: [], yon: [], code: 1308 },
       { name: 'Public', tac: [], yon: ['js', 'py', 'java'], code: 2015 },
     ])
   })
 
-  test('reads a list of one rule that ends in )]; and reach with a bare list name', () => {
+  test('reads a list of one rule that ends in )]; and a bare list name that stands for a later list', () => {
     const table = RuleTableParser.parse(Samples.oneRuleList)
     expect(table.rules).toEqual([{ name: 'Every', tac: ['js', 'rs'], yon: [], code: 1308 }])
   })
