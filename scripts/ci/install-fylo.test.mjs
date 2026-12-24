@@ -84,7 +84,7 @@ describe('install-fylo build pin', { skip: process.platform === 'win32' }, () =>
     const fixture = PinnedBuildFixture.create({});
     const answer = PinnedBuildFixture.run(fixture, fixture.install);
     assert.equal(answer.ok, true, answer.text);
-    assert.match(answer.text, /Verified FYLO abc1234 stand-in\/fylo: checksum and machine protocol 1/);
+    assert.match(answer.text, /Verified BYCKR abc1234 stand-in\/fylo: checksum and machine protocol 1/);
     assert.equal(existsSync(join(fixture.install, 'probe-root')), false);
   });
 
@@ -92,7 +92,7 @@ describe('install-fylo build pin', { skip: process.platform === 'win32' }, () =>
     const fixture = PinnedBuildFixture.create({ pinnedSum: '0'.repeat(64) });
     const answer = PinnedBuildFixture.run(fixture, fixture.install);
     assert.equal(answer.ok, false);
-    assert.match(answer.text, /FYLO checksum mismatch/);
+    assert.match(answer.text, /BYCKR checksum mismatch/);
     assert.equal(existsSync(fixture.install), false);
   });
 
@@ -100,7 +100,7 @@ describe('install-fylo build pin', { skip: process.platform === 'win32' }, () =>
     const fixture = PinnedBuildFixture.create({ missing: true });
     const answer = PinnedBuildFixture.run(fixture, fixture.install);
     assert.equal(answer.ok, false);
-    assert.match(answer.text, /pinned FYLO develop build is missing/);
+    assert.match(answer.text, /pinned BYCKR develop build is missing/);
   });
 
   test('refuses a build that is a link', () => {

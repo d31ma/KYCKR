@@ -10,13 +10,13 @@ function Write-TachyonStep {
     $filled = [Math]::Floor(($script:TachyonStep * 24) / $script:TachyonSteps)
     $empty = 24 - $filled
     $bar = ('#' * $filled) + ('-' * $empty)
-    Write-Host ("TACHYON [{0}] {1,3}%  {2}" -f $bar, $percent, $Message)
-    Write-Progress -Activity 'Tachyon install' -Status $Message -PercentComplete $percent
+    Write-Host ("Install [{0}] {1,3}%  {2}" -f $bar, $percent, $Message)
+    Write-Progress -Activity 'Install' -Status $Message -PercentComplete $percent
 }
 
 function Write-TachyonBanner {
-    Write-Host 'TACHYON installer'
-    Write-Host 'Bringing the ty binary online...'
+    Write-Host 'Installer'
+    Write-Host 'Downloading and checking the program...'
     Write-Host ''
 }
 
@@ -126,7 +126,7 @@ function Invoke-TachyonInstall {
         Write-TachyonStep 'Verifying release checksum'
         Assert-TachyonChecksum $base $asset $download
 
-        Write-TachyonStep 'Installing ty'
+        Write-TachyonStep 'Installing the program'
         Install-TachyonBinary $download $exe $backup
     } finally {
         Remove-Item $download -Force -ErrorAction SilentlyContinue
@@ -134,9 +134,9 @@ function Invoke-TachyonInstall {
     }
 
     Add-TachyonToUserPath $dest
-    Write-Host "Installed ty to $exe"
+    Write-Host "Installed the program to $exe"
 
-    Write-Progress -Activity 'Tachyon install' -Completed
+    Write-Progress -Activity 'Install' -Completed
     Write-Host "Run 'ty --help' to get started."
 }
 

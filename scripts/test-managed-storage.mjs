@@ -79,7 +79,7 @@ async function buildTests() {
 
 async function buildBackend() {
   if (process.env.KYCKR_BIN) return resolve(process.env.KYCKR_BIN)
-  console.log('Building the backend once for the FYLO server phase...')
+  console.log('Building the backend once for the BYCKR server phase...')
   const output = command('cargo', ['build', '-p', 'kyckr-cli', '--bin', 'kyckr', '--features', 'storage-all', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
   const executable = artifacts.findLast(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr' && item.executable)?.executable
@@ -136,7 +136,7 @@ async all() {
 }
 
 async function fylo() {
-  console.log('Qualifying the FYLO document driver...')
+  console.log('Qualifying the BYCKR document driver...')
   command('fylo', ['version'], { timeout: 10_000 })
   const fyloRoot = await realpath(await mkdtemp(join(ManagedStorageTest.scratch, 'fylo-')))
   fyloExec(fyloRoot, { op: 'createCollection', collection: 'products' })
@@ -155,15 +155,15 @@ async function fylo() {
     assert.deepEqual(
       products.map(product => product.name).sort(),
       ['anvil', 'rope'],
-      'raw dataSource.query reaches FYLO through the autowired field',
+      'raw dataSource.query reaches BYCKR through the autowired field',
     )
     assert.deepEqual(
       products.map(product => product.id).sort(),
       [...identifiers].sort(),
-      'FYLO assigns the identifiers and the id field carries the TTID',
+      'BYCKR assigns the identifiers and the id field carries the TTID',
     )
   })
-  console.log('FYLO driver qualified: canonical root, collection, documents, Yon autowired resources and raw SQL.')
+  console.log('BYCKR driver qualified: canonical root, collection, documents, autowired resources and raw SQL.')
 }
 
 async function certificates() {
@@ -298,7 +298,7 @@ async function localRedis(binary) {
 async function withoutDocker(binary) {
   await fylo()
   const redis = await localRedis(binary)
-  console.log(`PASS: SQLite, FYLO${redis ? ' and Redis' : ''} real driver contracts without Docker.`)
+  console.log(`PASS: SQLite, BYCKR${redis ? ' and Redis' : ''} real driver contracts without Docker.`)
 }
 
 function served(fixture, port) {
@@ -375,7 +375,7 @@ async function main() {
     await certificates()
     const chosen = chosenFixtures()
     for (const fixture of chosen) await runDriverTest(binary, fixture)
-    console.log(`PASS: SQLite, FYLO and ${chosen.map(fixture => fixture.driver).join(', ')} real driver contracts.`)
+    console.log(`PASS: SQLite, BYCKR and ${chosen.map(fixture => fixture.driver).join(', ')} real driver contracts.`)
   } catch (error) {
     console.error(error.message)
     process.exitCode = 1

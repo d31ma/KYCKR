@@ -156,15 +156,15 @@ jobs:
         with:
           python-version: 3.14.6
 
-      - name: Install Ruby for Ruby Yon handlers and client test units
+      - name: Install Ruby for Ruby handlers and client test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
+      - name: Install the pinned Emscripten for the client Ruby runtime
         run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the client Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -173,7 +173,7 @@ jobs:
             ~/AppData/Local/Tachyon/Cache/ruby-web
           key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the client Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -188,7 +188,7 @@ jobs:
           npm install --no-save typescript@7.0.2 && npx tsc --version
           echo "${GITHUB_WORKSPACE}/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Install Go for Go Yon handlers and Go web services
+      - name: Install Go for Go handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version: '1.27'
@@ -214,7 +214,7 @@ jobs:
           echo "JAVA_HOME=${jdk}" >> "${GITHUB_ENV}"
           echo "${jdk}/bin" >> "${GITHUB_PATH}"
 
-      - name: Install PHP and php-cgi for PHP Yon handlers
+      - name: Install PHP and php-cgi for PHP handlers
         if: runner.os != 'macOS'
         timeout-minutes: 10
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
@@ -223,7 +223,7 @@ jobs:
           coverage: none
           tools: none
 
-      - name: Install PHP 8.4 and php-cgi for PHP Yon handlers from Homebrew on macOS
+      - name: Install PHP 8.4 and php-cgi for PHP handlers from Homebrew on macOS
         if: runner.os == 'macOS'
         timeout-minutes: 20
         run: node scripts/ci/install-homebrew-php.mjs 8.4
@@ -256,7 +256,7 @@ jobs:
       - name: Run Clippy on the shipped feature set
         run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
 
-      - name: Build the Tac Ruby runtime once, outside nextest's per-test time limit
+      - name: Build the client Ruby runtime once, outside nextest's per-test time limit
         run: cargo test --workspace --features shipped --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
 
       - name: Run unit and Phase 4 real-process acceptance tests in the nextest groups
@@ -302,10 +302,10 @@ jobs:
         with:
           node-version: 24.22.2
 
-      - name: Install checksum-pinned FYLO
+      - name: Install checksum-pinned BYCKR
         run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
 
-      - name: Verify SQLite, FYLO, PostgreSQL, MySQL, MariaDB, SQL Server and Redis
+      - name: Verify SQLite, BYCKR, PostgreSQL, MySQL, MariaDB, SQL Server and Redis
         run: node scripts/test-managed-storage.mjs
 
   managed-storage-desktop:
@@ -336,7 +336,7 @@ jobs:
         with:
           node-version: 24.22.2
 
-      - name: Install checksum-pinned FYLO
+      - name: Install checksum-pinned BYCKR
         run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
 
       - name: Install Redis on macOS
@@ -355,7 +355,7 @@ jobs:
           dotnet tool install --tool-path "${{ runner.temp }}/garnet" garnet-server --version 2.2.4
           Add-Content -Path $env:GITHUB_PATH -Value "${{ runner.temp }}/garnet"
 
-      - name: Verify SQLite, FYLO and Redis without Docker
+      - name: Verify SQLite, BYCKR and Redis without Docker
         run: node scripts/test-managed-storage.mjs --without-docker
 
   supply-chain:
@@ -447,15 +447,15 @@ jobs:
           npm install --no-save typescript@7.0.2 && npx tsc --version
           echo "${GITHUB_WORKSPACE}/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Install Ruby for Ruby Yon handlers and client test units
+      - name: Install Ruby for Ruby handlers and client test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
+      - name: Install the pinned Emscripten for the client Ruby runtime
         run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the client Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -464,7 +464,7 @@ jobs:
             ~/AppData/Local/Tachyon/Cache/ruby-web
           key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the client Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -473,7 +473,7 @@ jobs:
             ~/AppData/Local/Tachyon/Cache/lua-web
           key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
-      - name: Install Go for Go Yon handlers and Go web services
+      - name: Install Go for Go handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version: '1.27'
@@ -500,7 +500,7 @@ jobs:
           echo "JAVA_HOME=${jdk}" >> "${GITHUB_ENV}"
           echo "${jdk}/bin" >> "${GITHUB_PATH}"
 
-      - name: Install PHP and php-cgi for PHP Yon handlers
+      - name: Install PHP and php-cgi for PHP handlers
         timeout-minutes: 10
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
@@ -600,15 +600,15 @@ jobs:
         with:
           bun-version: 1.4.3
 
-      - name: Install Ruby for Ruby Yon handlers and client test units
+      - name: Install Ruby for Ruby handlers and client test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
+      - name: Install the pinned Emscripten for the client Ruby runtime
         run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the client Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -617,7 +617,7 @@ jobs:
             ~/AppData/Local/Tachyon/Cache/ruby-web
           key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the client Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -660,7 +660,7 @@ jobs:
           npm install --no-save typescript@7.0.2 && npx tsc --version
           echo "${GITHUB_WORKSPACE}/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Install PHP and php-cgi for PHP Yon handlers
+      - name: Install PHP and php-cgi for PHP handlers
         timeout-minutes: 10
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:

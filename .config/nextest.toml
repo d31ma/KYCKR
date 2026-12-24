@@ -13,7 +13,7 @@ filter = 'test(/reads_the_clock_and_secure_random_from_the_page$/) | test(simult
 test-group = 'serial'
 retries = 2
 
-# Twelve FYLO patches queue for one FYLO process under the 5 second storage deadline.
+# Twelve BYCKR patches queue for one BYCKR process under the 5 second storage deadline.
 [[profile.default.overrides]]
 filter = 'test(concurrent_fylo_patches_never_lose_an_update)'
 test-group = 'serial'
@@ -56,7 +56,7 @@ test-group = 'dotnet-web'
 # Each .NET WebAssembly build takes about 95 s alone; on a loaded Windows ARM64 machine two of them passed 300 s.
 slow-timeout = { period = "60s", terminate-after = 15 }
 
-# The Python Tac browser test starts Pyodide four times in each of Chromium, Firefox and WebKit.
+# The Python client browser test starts Pyodide four times in each of Chromium, Firefox and WebKit.
 [[profile.default.overrides]]
 filter = 'test(pinned_python_tac_services_async_models_and_offline_reload_use_the_real_compiler)'
 slow-timeout = { period = "60s", terminate-after = 16 }
@@ -67,8 +67,8 @@ slow-timeout = { period = "60s", terminate-after = 16 }
 filter = 'test(three_supervised_servers_remain_healthy_for_sixty_seconds) | test(/_test_settings_profiles_fresh_start_and_inputs_run_in_every_language::(kotlin|fsharp|csharp)$/) | test(/^phase[45]_cli::/) | test(/^executed_coverage::a_method_a_case_only_names_fails_coverage_and_a_called_method_passes::/) | test(two_linked_kotlin_services_share_one_setup_configuration) | test(every_generated_combination_passes_its_tests_with_coverage_and_builds)'
 priority = 80
 
-# FL1 part 1 (71d020814) writes the 10,000-document FYLO scroll test through FYLO
-# batchPutData subprocesses and pins the slower FYLO develop build, so it exceeds the
+# FL1 part 1 (71d020814) writes the 10,000-document BYCKR scroll test through BYCKR
+# batchPutData subprocesses and pins the slower BYCKR develop build, so it exceeds the
 # default 300 s slow-timeout under the suite's parallelism; give it a longer one.
 [[profile.default.overrides]]
 filter = 'test(fylo_scroll_pages_past_ten_thousand_documents_with_a_cursor)'

@@ -29,12 +29,12 @@ tachyon_progress() {
     empty=$((24 - filled))
     bar=$(repeat_char "#" "$filled")
     gap=$(repeat_char "-" "$empty")
-    printf "TACHYON [%s%s] %3d%%  %s\n" "$bar" "$gap" "$percent" "$1"
+    printf "Install [%s%s] %3d%%  %s\n" "$bar" "$gap" "$percent" "$1"
 }
 
 print_banner() {
-    printf "TACHYON installer\n"
-    printf "Bringing the ty binary online...\n\n"
+    printf "Installer\n"
+    printf "Downloading and checking the program...\n\n"
 }
 
 detect_os_tag() {
@@ -93,7 +93,7 @@ verify_checksum() {
 install_binary() {
     chmod 0755 "$tmp"
     mv "$tmp" "$dest/ty"
-    echo "Installed ty to ${dest}/ty"
+    echo "Installed the program to ${dest}/ty"
 }
 
 print_path_hint() {
@@ -124,7 +124,7 @@ main() {
     tachyon_progress "Verifying release checksum"
     verify_checksum
 
-    tachyon_progress "Installing ty"
+    tachyon_progress "Installing the program"
     install_binary
     print_path_hint
     echo "Run 'ty --help' to get started."

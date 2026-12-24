@@ -102,7 +102,7 @@ declare global {
   }
 
   interface BehaviorEntityOptions {
-    /** The entity adapter that stores this class. In Tac, "indexeddb" keeps the rows in the browser's IndexedDB with no adapter code; any other name comes from the Setup's `entities`. */
+    /** The entity adapter that stores this class. On the client, "indexeddb" keeps the rows in the browser's IndexedDB with no adapter code; any other name comes from the Setup's `entities`. */
     adapter: 'indexeddb' | (string & {});
     /** The partition field of an "indexeddb" Entity (ADR 0125). Every Store query must compare it with Equals. A JavaScript or TypeScript service reads one partition through the field's index; a WebAssembly or Dart service loads a partition with the repository's `load` before it reads it. */
     partition?: string;
@@ -270,23 +270,23 @@ declare global {
     readonly rule: string;
   }
 
-  /** YonBuiltInError: the base of the errors Tachyon answers itself. A @HandlesError method for one of them shapes the body; Tachyon keeps the status. */
+  /** YonBuiltInError: the base of the errors KYCKR answers itself. A @HandlesError method for one of them shapes the body; KYCKR keeps the status. */
   class YonBuiltInError extends Error {
     readonly status: number;
     /** reference: the request id, the same value as the x-yckr-request-id header. */
     readonly reference: string;
   }
 
-  /** NotSignedIn: a @SignedIn or @Allow route was called without an identity. Tachyon answers 401. */
+  /** NotSignedIn: a @SignedIn or @Allow route was called without an identity. KYCKR answers 401. */
   class NotSignedIn extends YonBuiltInError {}
 
-  /** RoleMissing: the caller is signed in but has none of the route's roles. Tachyon answers 403. */
+  /** RoleMissing: the caller is signed in but has none of the route's roles. KYCKR answers 403. */
   class RoleMissing extends YonBuiltInError {}
 
-  /** IdentityCheckFailed: the @IdentityProvider failed. Tachyon answers 500. The provider's error never reaches the handler. */
+  /** IdentityCheckFailed: the @IdentityProvider failed. KYCKR answers 500. The provider's error never reaches the handler. */
   class IdentityCheckFailed extends YonBuiltInError {}
 
-  /** RequestRejected: a path, query, header, cookie or body value is missing, has the wrong type, or the body is not valid JSON. Tachyon answers 400. */
+  /** RequestRejected: a path, query, header, cookie or body value is missing, has the wrong type, or the body is not valid JSON. KYCKR answers 400. */
   class RequestRejected extends YonBuiltInError {
     /** part: "path", "query", "header", "cookie" or "body". */
     readonly part: string;
@@ -294,12 +294,12 @@ declare global {
     readonly field: string;
   }
 
-  /** BodyTooLarge: the request body is larger than the server's limit. Tachyon answers 413. */
+  /** BodyTooLarge: the request body is larger than the server's limit. KYCKR answers 413. */
   class BodyTooLarge extends YonBuiltInError {
     readonly limitBytes: number;
   }
 
-  /** CheckRejected: a @Check argument breaks @Checked rules. Tachyon answers 422. */
+  /** CheckRejected: a @Check argument breaks @Checked rules. KYCKR answers 422. */
   class CheckRejected extends YonBuiltInError {
     /** violations: the broken rules, sorted, at most 32. */
     readonly violations: BrokenRule[];
@@ -307,7 +307,7 @@ declare global {
     readonly truncated: boolean;
   }
 
-  /** UnexpectedError: the route could not answer: an error no other method takes, an error inside an error handler, or a crash. Tachyon answers 500. */
+  /** UnexpectedError: the route could not answer: an error no other method takes, an error inside an error handler, or a crash. KYCKR answers 500. */
   class UnexpectedError extends YonBuiltInError {}
 
   interface BehaviorFactory {
@@ -360,13 +360,13 @@ declare global {
     <Owner, Arguments extends unknown[], Result extends BehaviorJsonValue>(target: object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<(this: Owner, ...arguments_: Arguments) => Promise<Result>>): void;
   }
 
-  /** A request method: leave its body empty, because Tachyon writes it. An empty body returns nothing to TypeScript, so declare the answer as `Promise<Hello | void>`. */
+  /** A request method: leave its body empty, because KYCKR writes it. An empty body returns nothing to TypeScript, so declare the answer as `Promise<Hello | void>`. */
   interface BehaviorRequestMethodAnnotation {
     <Owner, Arguments extends unknown[], Result extends BehaviorJsonValue | void>(value: (this: Owner, ...arguments_: Arguments) => Promise<Result>, context: ClassMethodDecoratorContext<Owner, (this: Owner, ...arguments_: Arguments) => Promise<Result>>): void;
     <Owner, Arguments extends unknown[], Result extends BehaviorJsonValue | void>(target: object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<(this: Owner, ...arguments_: Arguments) => Promise<Result>>): void;
   }
 
-  /** A cache annotation: on a service method the answer is JSON; on an HTTPClient request method, whose body Tachyon writes, declare `Promise<Hello | void>`. */
+  /** A cache annotation: on a service method the answer is JSON; on an HTTPClient request method, whose body KYCKR writes, declare `Promise<Hello | void>`. */
   interface BehaviorCacheMethodAnnotation {
     <Owner, Arguments extends unknown[], Result extends BehaviorJsonValue | void>(value: (this: Owner, ...arguments_: Arguments) => Promise<Result>, context: ClassMethodDecoratorContext<Owner, (this: Owner, ...arguments_: Arguments) => Promise<Result>>): void;
     <Owner, Arguments extends unknown[], Result extends BehaviorJsonValue | void>(target: object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<(this: Owner, ...arguments_: Arguments) => Promise<Result>>): void;
@@ -444,7 +444,7 @@ declare global {
     condition?: string;
     /** A short name for the listener. */
     id?: string;
-    /** Removed (ADR 0055): the model type of the payload parameter is the event. Run `ty migrate fix --write`. */
+    /** Removed (ADR 0055): the model type of the payload parameter is the event. Run `yckr --kw migrate fix --write`. */
     event?: never;
     /** Removed (ADR 0055): write one OnEvent method per model. */
     events?: never;
@@ -495,11 +495,11 @@ declare global {
   interface TacMedia { supported(feature: string): boolean; devices(request: string): null; chooseSpeaker(device: string): null; captureMicrophone(track: string, device: string, processing: boolean): null; captureCamera(track: string, device: string, quality: string): null; captureScreen(track: string, withAudio: boolean): null; stopTrack(track: string): null; mute(track: string, muted: boolean): null; useFrameKey(keyId: number, key: string): null; sendFrameKey(keyId: number): null; forgetFrameKey(keyId: number): null; encryptFrames(connection: string, on: boolean): null; callActive(on: boolean, title: string): null; send(connection: string, track: string, stream: string, simulcast: boolean): null; replace(connection: string, track: string, withTrack: string): null; unsend(connection: string, track: string): null; stats(request: string, connection: string): null; speaking(on: boolean): null; resumeAudio(): null; }
   /** Recorder: record microphone, camera and screen tracks from Media into one file (ADR NNNN). Grant "files" and "microphone", "camera" or "screen" in tac.browserApis. `start` needs a click or key handler; `audioTracks` names Media tracks separated by spaces, `videoTrack` may be empty, and `format` is mp4, webm or empty for the best one this browser has. `start` answers `RecordingStarted` with the file name it saves to. `addAudio` and `removeAudio` change the mixed audio, and `showVideo` changes the shown video track while recording. `pause` answers `RecordingPaused`, `resume` answers `RecordingResumed`, and `RecordingProgress` arrives while recording. `stop` saves the file and answers `RecordingStopped`. A failure sends `RecordingFailed`. `supported` needs no grant. */
   interface TacRecorder { supported(): boolean; start(recording: string, audioTracks: string, videoTrack: string, fileName: string, format: string): null; addAudio(recording: string, track: string): null; removeAudio(recording: string, track: string): null; showVideo(recording: string, track: string): null; pause(recording: string): null; resume(recording: string): null; stop(recording: string): null; }
-  /** CodeScanner: reads one QR code with the device camera (ADR 0130). Grant "camera" in tac.browserApis; give the reason in tac.application.permissions.camera. `scan` needs a click or key handler: it shows a camera view that Tachyon draws, closes it after one QR code, and answers with `CodeScanned` or `ScanFailed`. `cancel` closes an open scan, which answers `ScanFailed` with reason cancelled. `supported` is false where no camera can open. The app never receives camera frames. */
+  /** CodeScanner: reads one QR code with the device camera (ADR 0130). Grant "camera" in tac.browserApis; give the reason in tac.application.permissions.camera. `scan` needs a click or key handler: it shows a camera view that KYCKR draws, closes it after one QR code, and answers with `CodeScanned` or `ScanFailed`. `cancel` closes an open scan, which answers `ScanFailed` with reason cancelled. `supported` is false where no camera can open. The app never receives camera frames. */
   interface TacCodeScanner { supported(): boolean; scan(): null; cancel(): null; }
   /** Crypto: sign, agree, derive and encrypt with keys that stay on the device (ADR 0132). Grant "crypto" in tac.browserApis. Keys are names the service picks (1 to 64 letters, digits, dots, dashes or underscores); no call returns a private or secret key. Bytes are base64url text without padding, at most 32768 bytes per argument (`sealed` may be 29 bytes longer). `algorithm` is "x25519" or "ed25519"; `use` is "encrypt" (AES-256-GCM) or "derive" (HKDF-SHA-256); `keep` stores the key on the device. Every call except `supported` returns a request id at once, and the answer event carries it as `request`. A later failure sends `CryptoFailed`. `supported` needs no grant. */
   interface TacCrypto { supported(): boolean; check(): string; makeKeyPair(key: string, algorithm: string, keep: boolean): string; publicKey(key: string): string; sign(key: string, data: string): string; verify(publicKey: string, data: string, signature: string): string; agree(key: string, peerPublicKey: string, salt: string, info: string, newKey: string, use: string, keep: boolean): string; deriveKey(fromKey: string, salt: string, info: string, newKey: string, use: string, keep: boolean): string; importKey(newKey: string, secret: string, use: string, keep: boolean): string; fromCode(newKey: string, code: string, salt: string, use: string, keep: boolean): string; encrypt(key: string, data: string, aad: string): string; decrypt(key: string, sealed: string, aad: string): string; hkdf(input: string, salt: string, info: string, length: number): string; hash(data: string): string; forget(key: string): string; forgetAll(): string; }
-  /** Blobs: keeps binary values, such as attachments, in the page's IndexedDB under app keys, with a quota from tac.storage.blobs (ADR 0134). Grant "blobs" in tac.browserApis. A key is 1 to 512 bytes of text with no control character and no "..". `saveHeld` keeps a file that Files holds; `download` keeps the body of a GET from the page's origin or an https host in tac.outgoing.hosts; both answer with `BlobSaved`. `list` sends one `BlobFound` per blob whose key starts with the prefix, then `BlobsListed`. `read` answers with `BlobChunkRead` (at most 32768 bytes). `remove` answers with `BlobRemoved`. `open` makes a page URL for a view and answers with `BlobOpened`; `url` returns that URL at once, or empty; `close` ends it. `upload` returns the upload id and answers with `BlobUploaded`; `cancel` stops it. A failure sends `BlobFailed`. Tachyon never removes a blob by itself. */
+  /** Blobs: keeps binary values, such as attachments, in the page's IndexedDB under app keys, with a quota from tac.storage.blobs (ADR 0134). Grant "blobs" in tac.browserApis. A key is 1 to 512 bytes of text with no control character and no "..". `saveHeld` keeps a file that Files holds; `download` keeps the body of a GET from the page's origin or an https host in tac.outgoing.hosts; both answer with `BlobSaved`. `list` sends one `BlobFound` per blob whose key starts with the prefix, then `BlobsListed`. `read` answers with `BlobChunkRead` (at most 32768 bytes). `remove` answers with `BlobRemoved`. `open` makes a page URL for a view and answers with `BlobOpened`; `url` returns that URL at once, or empty; `close` ends it. `upload` returns the upload id and answers with `BlobUploaded`; `cancel` stops it. A failure sends `BlobFailed`. KYCKR never removes a blob by itself. */
   interface TacBlobs { saveHeld(fileId: string, key: string): null; download(url: string, key: string, headers: string): null; list(prefix: string): null; read(key: string, offset: number, count: number): null; remove(key: string): null; url(key: string): string; open(key: string): null; close(key: string): null; upload(key: string, method: string, url: string, headers: string): string; cancel(upload: string): null; }
   /** Locks: named locks that only one tab of this origin holds at a time, with the browser's Web Locks (ADR 0141). Grant "locks" in tac.browserApis. `request` answers with `LockGranted` when this tab holds the lock; `release` frees it, or stops a request that still waits and sends nothing. Closing the tab frees its locks. Where the page has no Web Locks (the macOS and iOS app scheme, a plain http page), every lock is granted at once. A bad name is an error at the call. */
   interface TacLocks { request(name: string): null; release(name: string): null; }
@@ -719,7 +719,7 @@ declare global {
   type BehaviorTestProperties = Record<`tac.${string}` | `yon.${string}`, BehaviorTestPropertyValue>;
   /** Test: this class is a test unit. Pass the Setup class it uses, like `@Test(CatalogTestSetup)`, and optionally `{ partition: "tests" }`. */
   function Test(configuration: BehaviorConstructor, options?: BehaviorTestOptions): BehaviorClassAnnotation;
-  /** The members that `ty test` gives every @Test class; `ty types` adds them to each test class it finds. */
+  /** The members that `yckr --k test` gives every @Test class; `yckr --kw types` adds them to each test class it finds. */
   interface BehaviorTestUnit {
     /** The context of the running test case. */
     readonly behaviors: BehaviorContext;
@@ -732,7 +732,7 @@ declare global {
   const FreshStart: BehaviorBareMarker<BehaviorClassAnnotation>;
   const Fake: BehaviorBareMarker<BehaviorFieldAnnotation>;
   type BehaviorTestInput = null | boolean | number | string | BehaviorTestInput[] | { [key: string]: BehaviorTestInput };
-  /** ValueSource: Tachyon runs this test case once for each input, like `@ValueSource([1, 2, 3])`, and passes the input as the one argument. */
+  /** ValueSource: KYCKR runs this test case once for each input, like `@ValueSource([1, 2, 3])`, and passes the input as the one argument. */
   function ValueSource(inputs: [BehaviorTestInput, ...BehaviorTestInput[]]): BehaviorMethodAnnotation;
   /** Assert: checks inside a test case, like JUnit's Assertions. A failed check fails the case with its message. */
   class Assert {
@@ -782,7 +782,7 @@ declare global {
   function Allow(...roles: [BehaviorConstructor, ...BehaviorConstructor[]]): BehaviorAccessAnnotation;
   /** IdentityProvider: the one class that says who is signed in. Its method `identify(request)` returns `{ user, roles }`, or `null` when nobody is signed in. Put it in server/controllers/<Name>IdentityProvider. */
   const IdentityProvider: BehaviorBareMarker<BehaviorClassAnnotation>;
-  /** ErrorHandler: this class handles errors from same-language Yon controllers. Put it in server/controllers/<Name>ErrorHandler. */
+  /** ErrorHandler: this class handles errors from same-language server controllers. Put it in server/controllers/<Name>ErrorHandler. */
   const ErrorHandler: BehaviorBareMarker<BehaviorClassAnnotation>;
   /** HandlesError: handle the native error type declared on the first parameter, with an optional request parameter. This marker takes no arguments. */
   const HandlesError: BehaviorBareMarker<BehaviorErrorMethodAnnotation>;
@@ -798,7 +798,7 @@ declare global {
   const DeleteRoute: BehaviorPathAnnotation<BehaviorMethodAnnotation>;
   /** StreamRoute: this method answers GET requests at this path with a stream of server-sent events. It yields each message, and its name starts with `stream`, like `async *streamTicks()`. It replaces GetRoute with Stream. */
   const StreamRoute: BehaviorPathAnnotation<BehaviorStreamRouteAnnotation>;
-  /** SocketRoute: this class is a controller that keeps a WebSocket open at this path, like "/chat". Tachyon makes one object for each connection, as Jakarta's @ServerEndpoint does. Messages are JSON text, at most 64 KiB, from pages on the same origin. */
+  /** SocketRoute: this class is a controller that keeps a WebSocket open at this path, like "/chat". KYCKR makes one object for each connection, as Jakarta's @ServerEndpoint does. Messages are JSON text, at most 64 KiB, from pages on the same origin. */
   const SocketRoute: BehaviorPathAnnotation<BehaviorClassAnnotation>;
   /** OnOpen: runs this method when a browser opens the socket, like `onOpen(session: SocketSession)`. */
   const OnOpen: BehaviorBareMarker<BehaviorSocketSessionAnnotation>;
@@ -834,9 +834,9 @@ declare global {
   const PatchRequest: BehaviorPathAnnotation<BehaviorRequestMethodAnnotation>;
   /** DeleteRequest: calling this method sends a DELETE request to this path (added to the class path). */
   const DeleteRequest: BehaviorPathAnnotation<BehaviorRequestMethodAnnotation>;
-  /** StreamRequest: Tachyon opens a stream of server-sent events at this path (added to the class path) when the client is first used, and closes it with the component or service that uses it. Each message is checked against the model type of the method's one parameter, passed to the method, and then published as that model's event for OnEvent listeners, like `streamTicks(tick: Tick) {}`. With `{"event": "state"}` it reads only messages of that server-sent event type. */
+  /** StreamRequest: KYCKR opens a stream of server-sent events at this path (added to the class path) when the client is first used, and closes it with the component or service that uses it. Each message is checked against the model type of the method's one parameter, passed to the method, and then published as that model's event for OnEvent listeners, like `streamTicks(tick: Tick) {}`. With `{"event": "state"}` it reads only messages of that server-sent event type. */
   const StreamRequest: BehaviorStreamPathAnnotation;
-  /** SocketRequest: Tachyon opens a WebSocket at this path (added to the class path) when the client is first used, and closes it with the component or service that uses it. Each message is checked against the model type of the method's one parameter, passed to the method, and published as that model's event for OnEvent listeners, like `receive(message: ChatMessage) {}`. The client also gets `send(message)`: declare it with `declare send: SocketSend<ChatMessage>`. */
+  /** SocketRequest: KYCKR opens a WebSocket at this path (added to the class path) when the client is first used, and closes it with the component or service that uses it. Each message is checked against the model type of the method's one parameter, passed to the method, and published as that model's event for OnEvent listeners, like `receive(message: ChatMessage) {}`. The client also gets `send(message)`: declare it with `declare send: SocketSend<ChatMessage>`. */
   const SocketRequest: BehaviorSocketPathAnnotation;
   /** PathVariable: this argument fills a part of the request path, like {id}. */
   const PathVariable: BehaviorNamedParameterAnnotation;
@@ -847,7 +847,7 @@ declare global {
   /** RequestHeader: this argument is sent as the value of a request header. */
   const RequestHeader: BehaviorNamedParameterAnnotation;
   const Service: BehaviorBareMarker<BehaviorClassAnnotation>;
-  /** Delegate: marks a class that services use for part of their work. Tachyon creates it and gives it to the classes that ask for it with Needs. */
+  /** Delegate: marks a class that services use for part of their work. KYCKR creates it and gives it to the classes that ask for it with Needs. */
   const Delegate: BehaviorBareMarker<BehaviorClassAnnotation>;
   interface BehaviorScopeOptions { value: 'singleton' | 'prototype'; }
   function Lifetime(options: BehaviorScopeOptions): BehaviorClassAnnotation;
@@ -859,11 +859,11 @@ declare global {
   const Id: BehaviorBareMarker<BehaviorFieldAnnotation>;
   const Needs: BehaviorBareMarker<BehaviorFieldAnnotation> & ((...providers: [BehaviorConstructor, ...BehaviorConstructor[]]) => BehaviorClassAnnotation);
   function Named(provider: string): BehaviorFieldAnnotation;
-  /** LocalState: keep this Tac service field in the browser's localStorage. The value comes back after a reload and in later visits on this device. Values are JSON, at most 64 KiB. Never keep a secret here. */
+  /** LocalState: keep this client service field in the browser's localStorage. The value comes back after a reload and in later visits on this device. Values are JSON, at most 64 KiB. Never keep a secret here. */
   const LocalState: BehaviorBareMarker<BehaviorFieldAnnotation>;
-  /** SessionState: keep this Tac service field in the browser's sessionStorage. The value comes back after a reload in the same tab only. Values are JSON, at most 64 KiB. Never keep a secret here. */
+  /** SessionState: keep this client service field in the browser's sessionStorage. The value comes back after a reload in the same tab only. Values are JSON, at most 64 KiB. Never keep a secret here. */
   const SessionState: BehaviorBareMarker<BehaviorFieldAnnotation>;
-  /** CacheSettings: names the cache that this class's Cached methods use, and sets its limits. In Tac, a cache that the Setup does not configure is kept in the browser Cache API (in memory only where that API is missing). */
+  /** CacheSettings: names the cache that this class's Cached methods use, and sets its limits. On the client, a cache that the Setup does not configure is kept in the browser Cache API (in memory only where that API is missing). */
   function CacheSettings(options: BehaviorCacheConfigOptions): BehaviorClassAnnotation;
   /** Cached: keep this method's answer in the class cache, on a service or an HTTPClient method (ADR 0087). The cache key is the parameters marked @CacheKey, or every parameter when none is marked. */
   const Cached: BehaviorBareMarker<BehaviorCacheMethodAnnotation>;
@@ -878,7 +878,7 @@ declare global {
   /** Entity: this class is stored by the named entity adapter. Mark its identifier field with @Id. */
   function Entity(options: BehaviorEntityOptions): BehaviorClassAnnotation;
   function Table(name: string): BehaviorClassAnnotation;
-  /** Gateway: Tachyon writes this method: it calls the named class or command. Leave its body empty and declare the answer as `Promise<Report | void>`. */
+  /** Gateway: KYCKR writes this method: it calls the named class or command. Leave its body empty and declare the answer as `Promise<Report | void>`. */
   function Gateway(options: BehaviorGatewayOptions): BehaviorRequestMethodAnnotation;
   function Description(text: string): BehaviorClassAnnotation;
   function Retry(options: BehaviorRetryableOptions): BehaviorAsyncMethodAnnotation;
@@ -888,9 +888,9 @@ declare global {
   const Converter: BehaviorBareMarker<BehaviorClassAnnotation>;
   /** Convert: the compiler writes this method. It reads its one parameter and builds the result from `fields`. */
   function Convert(options: BehaviorMappingOptions): BehaviorPromiseMethodAnnotation;
-  /** Store: a contract with no implementation, like a Spring Data repository interface. It names the Entity class it keeps, like `@Store(Product, { fields: ["id"], defaultSize: 20, maxSize: 100 })`, and Tachyon writes each query. `setup` names the Setup that builds its behavior context. */
+  /** Store: a contract with no implementation, like a Spring Data repository interface. It names the Entity class it keeps, like `@Store(Product, { fields: ["id"], defaultSize: 20, maxSize: 100 })`, and KYCKR writes each query. `setup` names the Setup that builds its behavior context. */
   function Store<Entity extends BehaviorConstructor>(entity: Entity, options: BehaviorRepositoryOptions<InstanceType<Entity>>): BehaviorClassAnnotation;
-  /** Repository: the base of a Store, like Spring Data's CrudRepository. A Store that extends `Repository<Entity, Id>` gets findById, findAll, save and deleteById without declaring them, and Tachyon writes each one. */
+  /** Repository: the base of a Store, like Spring Data's CrudRepository. A Store that extends `Repository<Entity, Id>` gets findById, findAll, save and deleteById without declaring them, and KYCKR writes each one. */
   abstract class Repository<Entity extends object, Id extends string | number> {
     /** findById: the entity with this id, or null. */
     findById(id: Id): Promise<Entity | null>;

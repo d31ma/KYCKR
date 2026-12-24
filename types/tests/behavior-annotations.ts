@@ -1,4 +1,4 @@
-// @ts-expect-error Tachyon annotations and types are global, so the old module no longer exists (ADR 0046).
+// @ts-expect-error KYCKR annotations and types are global, so the old module no longer exists (ADR 0046).
 import type { BehaviorJsonValue as RemovedModuleValue } from 'tachyon:behaviors';
 type RemovedModule = RemovedModuleValue;
 

@@ -1,6 +1,6 @@
 [package]
 name = "kyckr-cli"
-description = "KYCKR, the Yon backend command set and the kyckr binary"
+description = "KYCKR: the backend command set and the kyckr binary"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

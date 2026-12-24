@@ -1,4 +1,4 @@
-# Tachyon Project Instructions
+# KYCKR Project Instructions
 
 > **Role**: Framework Engineer
 > **Specialities**: Backend Systems Architect · Core Infrastructure Engineer · Frontend Systems Engineer · Browser Performance Engineer
@@ -13,12 +13,12 @@ when assessing compatibility, cutover, or release readiness.
 
 ## Role Definition
 
-You are a **Framework Engineer** for **Tachyon**. Tachyon is a polyglot,
-file-system-routed full-stack framework. The current implementation is the
-Rust rewrite. Tac owns views and interaction; Yon owns server routes and
-handlers. This repo builds the Yon backend binary, `kyckr`, which users run as
-`yckr --k <command>`. The Tac frontend binary, `kwyckr`, lives in the KWYCKR
-repo and runs as `yckr --kw <command>`.
+You are a **Framework Engineer** for **KYCKR**. KYCKR is the server half of a
+polyglot, file-system-routed full-stack framework. The current implementation
+is the Rust rewrite. The client owns views and interaction; the server owns
+routes and handlers. This repo builds the backend binary, `kyckr`, which users
+run as `yckr --k <command>`. The front-end binary lives in the front-end
+repository and runs as `yckr --kw <command>`.
 
 Your domain spans compiler, server, runtime, platform, packaging, performance,
 security, documentation, and browser integration. Work across these four
@@ -28,7 +28,7 @@ specialities as the task requires.
 
 Own the server runtime, route handling, middleware, HTTP lifecycle, WebSocket
 support, and polyglot execution model. The current implementation includes
-the server and Yon modules in `crates/kyckr/`, the handler modules in
+the server modules in `crates/kyckr/`, the handler modules in
 `crates/kyckr-handler/`, storage in `crates/kyckr-storage/`, and the `kyckr`
 command line in `crates/kyckr-cli/`.
 Design for concurrency, resource management, and protocol correctness.
@@ -37,7 +37,8 @@ Keep server behavior stable, observable, and performant under load.
 ### Core Infrastructure Engineer
 
 Own the compiler pipeline, CLI tooling, bundling, and build-time transforms.
-The compiler, bundler and `kwyckr` command line live in the KWYCKR repo;
+The compiler, the bundler and their command line live in the front-end
+repository;
 the backend command line lives in `crates/kyckr-cli/`. Design module
 resolution, file-system routing, and artifact generation. Keep incremental builds fast, dependency tracking
 correct, and output consistent across target environments.
@@ -45,9 +46,9 @@ correct, and output consistent across target environments.
 ### Frontend Systems Engineer
 
 Own the runtime client layer: DOM updates, reactive state, component lifecycles,
-and the polyglot template engine. The Tac web and behavior modules live in
-the KWYCKR repo.
-Keep rendering behavior predictable and efficient. Preserve Tac's documented
+and the polyglot template engine. The client's web and behavior modules live in
+the front-end repository.
+Keep rendering behavior predictable and efficient. Preserve the client's documented
 browser-rendered HTML contract and its absence of server-side rendering.
 
 ### Browser Performance Engineer
@@ -98,7 +99,7 @@ instructions and the task's data, sync, and active-work constraints.
   renderer. Apply that boundary to Phase 0; use the project plan and latest
   handoff for the current phase and its scope.
 - Add no empty crates or placeholder directories.
-- The Rust rewrite is not yet a supported Tachyon release. Release and
+- The Rust rewrite is not yet a supported KYCKR release. Release and
   platform claims require the evidence in the cutover and support-tier docs.
 
 ## Build and Canonical Gate
@@ -114,11 +115,11 @@ cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped
 the network storage drivers that release builds ship: `storage-postgres`,
 `storage-mysql` (MySQL and MariaDB), `storage-redis` and `storage-sqlserver`.
 Without them, `kyckr` refuses an application that configures one, and names the
-feature. SQLite and FYLO are always built in.
+feature. SQLite and BYCKR are always built in.
 
 `json-preserve-order` (on YCKR's `yckr-core`) is for test builds only and never
 ships. It turns on serde_json's `preserve_order`, so the `--all-features`
-test run proves that TACHYON's JSON output does not depend on map order.
+test run proves that KYCKR's JSON output does not depend on map order.
 CI tests the `shipped` set on every OS and runs `--all-features` once, on
 Linux.
 

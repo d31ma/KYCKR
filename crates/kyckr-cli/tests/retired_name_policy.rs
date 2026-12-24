@@ -1,3 +1,5 @@
+#[path = "retired_name_policy/first_files.rs"]
+mod first_files;
 #[path = "retired_name_policy/guide_names.rs"]
 mod guide_names;
 #[path = "retired_name_policy/guide_paths.rs"]
@@ -11,6 +13,7 @@ mod printed_text;
 #[path = "retired_name_policy/retired_words.rs"]
 mod retired_words;
 
+use first_files::FirstFiles;
 use guide_names::GuideNames;
 use guide_paths::GuidePaths;
 use printed_names::PrintedNames;
@@ -109,6 +112,20 @@ impl RetiredNamePolicy {
                 names
                     .iter()
                     .map(|name| format!("{}: {name}", guide.display())),
+            );
+        }
+        Ok(findings)
+    }
+
+    fn first_file_findings() -> Result<Vec<String>, std::io::Error> {
+        let root = Self::repository_root();
+        let mut findings = Vec::new();
+        for path in FirstFiles::of(&root, Self::files(&root)?) {
+            let names = FirstFiles::retired_names(&path)?;
+            findings.extend(
+                names
+                    .iter()
+                    .map(|name| format!("{}: {name}", path.display())),
             );
         }
         Ok(findings)
@@ -287,5 +304,31 @@ fn the_path_check_reads_code_text_and_links() {
     assert_eq!(
         GuidePaths::missing(&root, &guide, markdown),
         ["docs/none.md", "scripts/gone.mjs", "gone.md"]
+    );
+}
+
+#[test]
+fn the_text_of_the_first_files_holds_no_retired_name() -> Result<(), std::io::Error> {
+    let findings = RetiredNamePolicy::first_file_findings()?;
+    assert!(findings.is_empty(), "retired names in text: {findings:#?}");
+    Ok(())
+}
+
+#[test]
+fn the_first_files_are_texts_and_manifests_outside_the_guides() {
+    let root = Path::new("/repository");
+    let files = [
+        "README.md",
+        "docs/adr/README.md",
+        "crates/a/Cargo.toml",
+        "a.rs",
+    ];
+    assert_eq!(
+        FirstFiles::of(root, files.iter().map(|file| root.join(file)).collect()),
+        [root.join("README.md"), root.join("crates/a/Cargo.toml")]
+    );
+    assert_eq!(
+        FirstFiles::description("{\n  \"name\": \"a\",\n  \"description\": \"b\"\n}"),
+        "  \"description\": \"b\""
     );
 }
