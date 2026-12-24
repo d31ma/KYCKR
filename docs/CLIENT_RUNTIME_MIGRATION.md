@@ -8,7 +8,7 @@ the exact binary.
 
 Application HTTP calls use `@HTTPClient` together with request method annotations.
 
-- Client is a Tachyon role marker. It is not a Spring annotation.
+- Client is a role marker of the frontend tool. It is not a Spring annotation.
 - The class name and the filename of a client end in Client.
 - Clients live in `client/remotes/`. This folder sits beside
   `client/services/`, which holds the services that use the clients. The
@@ -66,13 +66,13 @@ How a client method works:
 - A 204 response or a HEAD response returns null.
 - The compiler validates each path. A path must be an origin-relative HTTP(S)
   endpoint.
-- The client sends no credentials. Tachyon copies no server configuration and
+- The client sends no credentials. The frontend tool copies no server configuration and
   no secrets into a client.
 
 How services own their clients:
 
 - Each browser service receives its own client graph and its own context.
-- Tachyon aborts active operations when it disposes the owner or replaces the
+- The frontend tool aborts active operations when it disposes the owner or replaces the
   owner during a hot update. A prototype-scoped service is disposed together
   with its component instance. A singleton is disposed when the user leaves the
   page.
@@ -105,7 +105,7 @@ resource without the annotation.
 - After state changes in the background, call `render()` on the injected
   taskScheduler.
 - Templates and local event listeners rerender automatically.
-- Tac stays client-rendered.
+- The client stays client-rendered.
 
 ## Declarative JSON response caching
 
@@ -167,9 +167,9 @@ Warming and clearing the worker cache:
 In the example below, `draft` uses sessionStorage, so it lasts for the
 current tab. `theme` uses localStorage, so it survives browser sessions. The
 file is `client/services/PreferencesService.js`. The markers replace the old
-`$` and `$$` prefixes, which Tachyon now refuses (ADR 0059);
+`$` and `$$` prefixes, which the frontend tool now refuses (ADR 0059);
 `yckr --kw migrate fix --write` converts them. The markers work in JavaScript,
-TypeScript, Dart, Swift, Kotlin, C#, Rust and Go Tac services.
+TypeScript, Dart, Swift, Kotlin, C#, Rust and Go client services.
 
 ```javascript
 @Service
@@ -184,7 +184,7 @@ export default class PreferencesService {
 How values are read and written:
 
 - The stored value replaces the declared default before OnStart runs.
-- Tachyon writes a value when you assign it. It does not write the initial
+- The frontend tool writes a value when you assign it. It does not write the initial
   declaration.
 - Changing a nested part of an object does not run the persistence setter.
   Reassign the object after you change it.
@@ -209,7 +209,7 @@ Failures and other tabs:
 
 - If storage is denied or holds invalid JSON, the field keeps a usable
   in-memory default.
-- Tachyon does not automatically send storage changes to instances that are
+- The frontend tool does not automatically send storage changes to instances that are
   already mounted in other tabs.
 
 ## Document-local application events
@@ -284,7 +284,7 @@ See [application events](APPLICATION_EVENTS.md) for lifecycle ordering,
 asynchronous work and the limits of each language.
 
 The retired spellings `@onMount`, `@publish` and `@subscribe` fail with
-`KY1306` and a migration message. Tachyon does not pass them to a JavaScript
+`KY1306` and a migration message. The frontend tool does not pass them to a JavaScript
 runtime. It also does not silently treat them as syntax that does nothing.
 
 This does not forbid the optional polyglot behavior annotations that ADR 0022
@@ -292,7 +292,7 @@ accepts.
 
 - In JS/TS, the global behavior annotations provide adapter-backed caching,
   persistence, outbound HTTP, pagination, configuration and explicit
-  constructor generation. This works in Tac and in Yon.
+  constructor generation. This works on the client and on the server.
 - Use the injected `lifecycle` signal to own the cancellation of the browser
   context.
 - Native services instead own their signals explicitly and dispose their
@@ -351,13 +351,13 @@ same service beside it. Add one file for each language the service must reach:
   and Java service, the service runs as WebAssembly, including on the web
   (ADR 0035, ADR 0037, ADR 0045, ADR 0078, ADR 0082, ADR 0083). So every
   service language reaches every target.
-- Python is not a Tac service language. Dart is: it compiles to JavaScript
+- Python is not a client service language. Dart is: it compiles to JavaScript
   for every target (ADR 0033).
 - A native `tac.*` file beside a component view is `KY1310`.
 
 ### The native bridge
 
-- Native hosts render the same Tac document in their platform web view.
+- Native hosts render the same client document in their platform web view.
 - Native services run in the host. They reach OS APIs through the SDK of their
   language.
 - The bridge serves only the packaged local application. It does not serve
@@ -410,7 +410,7 @@ Limits and timeouts:
 - Keep native services responsive. Move long-running work off the interaction
   path of the host.
 - A hung service may need an application relaunch.
-- Tachyon does not automatically replay failed mutations.
+- The frontend tool does not automatically replay failed mutations.
 
 ### Android
 
@@ -461,40 +461,40 @@ files: markup, a `tac.css` or a `tac.js` beside a page fails with `KY1309`.
 script into `client/shared/scripts/<name>-page.js`. See
 [Upgrading a 26.36.01 app](#upgrading-a-263601-app).
 
-## Scripts in `tac.scripts` and Tac renders
+## Scripts in `tac.scripts` and client renders
 
-A script listed in `tac.scripts` runs after the Tac runtime module starts, but
-usually before Tac's first render, so the page can still be empty. Tac renders
+A script listed in `tac.scripts` runs after the client runtime module starts, but
+usually before the client's first render, so the page can still be empty. The client renders
 once per page load, once more after a component that uses a service starts its
 services, and again after each change. After each render it fires
 `tachyon:rendered` on `document`; `event.detail` is `{ count, first }`, and
 `first` is `true` only for the first render. Wait for it like this:
 
 ```js
-const ready = () => { /* the page Tac rendered is in place */ }
+const ready = () => { /* the page that the client rendered is in place */ }
 if (document.documentElement.dataset.tachyonRendered === 'client') ready()
 else document.addEventListener('tachyon:rendered', (event) => { if (event.detail.first) ready() }, { once: true })
 ```
 
-Tac keeps nodes and attributes that such a script adds to an element Tac
+The client keeps nodes and attributes that such a script adds to an element the client
 rendered. It updates, adds and removes only its own nodes, and sets only the
 attributes it writes. When a bound attribute that a custom element observes
-changes, Tac keeps the element and sets only that attribute, so a focused
+changes, the client keeps the element and sets only that attribute, so a focused
 control inside it keeps its focus, typed text and chosen option. It still
-replaces an element when other code removed or moved a child that Tac
+replaces an element when other code removed or moved a child that the client
 rendered, and it owns the whole `<body>` until its first render (ADR 0137).
 
 ## Acceptance against the installed or published binary
 
 ```sh
-KYCKR_BIN=/absolute/path/to/ty node scripts/runtime-browser-test.mjs
-KYCKR_BIN=/absolute/path/to/ty node scripts/authored-node-browser-gate.mjs
-KYCKR_BIN=/absolute/path/to/ty node scripts/dom-keep-browser-gate.mjs
-KYCKR_BIN=/absolute/path/to/ty node scripts/service-worker-browser-test.mjs
-KYCKR_BIN=/absolute/path/to/ty node scripts/storage-browser-test.mjs
-KYCKR_BIN=/absolute/path/to/ty node scripts/native/companion-test.mjs
-KYCKR_BIN=/absolute/path/to/ty node scripts/website-browser-test.mjs
-KYCKR_BIN=/absolute/path/to/ty bash scripts/compat/verify-ledger.sh
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/runtime-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/authored-node-browser-gate.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/dom-keep-browser-gate.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/service-worker-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/storage-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/native/companion-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr node scripts/website-browser-test.mjs
+KYCKR_BIN=/absolute/path/to/kyckr bash scripts/compat/verify-ledger.sh
 ```
 
 Requirements of the gates:

@@ -2,7 +2,7 @@
 
 This guide describes the KYCKR server: how you write routes, how the server
 runs them, how you configure it and what it protects. The part of KYCKR that
-reads and runs handlers is named Yon in the code and in the settings.
+reads and runs handlers is named the server in the code and in the settings.
 
 `yckr --k <command>` and `kyckr <command>` are the same command. `yckr` is the
 launcher from [YCKR](https://github.com/d31ma/YCKR).
@@ -43,7 +43,7 @@ class ProductsController {
 }
 ```
 
-Yon sends the HTML body unchanged. It performs no interpolation, component
+The server sends the HTML body unchanged. It performs no interpolation, component
 expansion, control-tag evaluation, or server-side rendering. KYCKR rejects
 `yon.html` with `YC1008`. This stops a project from gaining build-time handler
 execution by accident.
@@ -66,10 +66,10 @@ role folder. Controllers live directly in `server/controllers/`. Old
 `OPTIONS` and `/api.json` publish schemas generated from the method types:
 `OPTIONS` only to a caller that the route's access rule lets in, and
 `/api.json` only for public routes. See
-[Yon annotations](BACKEND_ANNOTATIONS.md) for the annotation names in each
+[server annotations](BACKEND_ANNOTATIONS.md) for the annotation names in each
 language, scope semantics, and composition boundaries.
 
-Every Yon language also supports optional
+Every server language also supports optional
 [behavior annotations](BEHAVIOR_ANNOTATIONS.md): `Setup`,
 `NeedsAll`, `CacheSettings`, `Cached`, `PageDefaults`, `Entity`, `Table`
 and outbound `HTTPClient` with `GetRequest` and the other request annotations.
@@ -92,15 +92,15 @@ features from the deferred transaction and container capabilities.
 stdout, stderr, and deadline are bounded, and KYCKR cleans up its process
 tree. `.yckrrc.interpreters`, shebang handlers, and executable-handler
 fallbacks are removed. `.yckrrc.workers` remains. Middleware and workers
-can use any of the 15 Yon languages.
+can use any of the 15 server languages.
 
 A `StreamRoute` method is a stream: it answers GET with server-sent events,
-and Yon sends each value it yields as one bounded event. Every Yon language
+and the server sends each value it yields as one bounded event. Every server language
 streams, each with its own form of generator: an async generator in
 JavaScript and TypeScript, a `Stream` or `Iterator` in Java and Groovy,
 `iter.Seq` in Go, `impl Iterator` in Rust, `coroutine.yield` in Lua and
 `yckr::Generator` with `co_yield` in C++
-([Yon annotations](BACKEND_ANNOTATIONS.md) lists them all). When a
+([server annotations](BACKEND_ANNOTATIONS.md) lists them all). When a
 subscriber drops or a deadline passes, KYCKR ends the whole handler process
 group.
 The properties `runtimes.javascript`, `runtimes.python` and `runtimes.ruby`
@@ -183,7 +183,7 @@ call still succeeds. The environment variable `TAC_HANDLER_STDERR=1` writes
 that output to `kyckr`'s standard error, one `handler.stderr` event for each
 call. It is off by default. Turn it on only where that output may be logged.
 
-A handler writes operational logs on every answer with `YonLog`, in every Yon
+A handler writes operational logs on every answer with `YonLog`, in every server
 language: `YonLog.info("payment provider slow", {"upstream_ms": 2310})`, with
 the levels `debug`, `info`, `warn` and `error`. `kyckr` writes each one to its
 standard error as `{"event":"handler.log","level","message","fields","truncated","request_id","route","handler"}`,

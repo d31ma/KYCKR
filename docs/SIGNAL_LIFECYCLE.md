@@ -1,6 +1,6 @@
 # CLI Signal Lifecycle
 
-Tachyon has four long-running commands: `serve` (`dev`), `start`, `preview`,
+KYCKR has four long-running commands: `serve` (`dev`), `start`, `preview`,
 and `bundle --watch`. Before they report that they are ready, they install the
 operating-system signal handlers that they support. They write lifecycle
 events to standard error as compact JSON lines. Normal readiness output stays
@@ -17,22 +17,22 @@ termination because the system ran out of memory, or host shutdown.
 ## Events
 
 Every event has `event_version: 1`, the canonical `command`, and the host
-`platform`. At startup, Tachyon reports the handlers it installed:
+`platform`. At startup, KYCKR reports the handlers it installed:
 
 ```json
 {"event":"runtime.signal_handlers_ready","event_version":1,"command":"serve","platform":"macos","installed":["SIGINT","SIGTERM"],"unavailable":[]}
 ```
 
-If registration fails, Tachyon reports a warning. To protect privacy, the
+If registration fails, KYCKR reports a warning. To protect privacy, the
 warning contains only the error kind and the numeric operating-system error.
-A registration failure does not stop the command. Tachyon never treats it as
+A registration failure does not stop the command. KYCKR never treats it as
 a received signal.
 
 ```json
 {"event":"runtime.signal_handler_unavailable","event_version":1,"command":"serve","platform":"macos","signal":"SIGTERM","error_kind":"other","raw_os_error":null}
 ```
 
-The first signal that Tachyon observes gives the reason and requests a
+The first signal that KYCKR observes gives the reason and requests a
 graceful shutdown:
 
 ```json
@@ -45,7 +45,7 @@ commands:
 - `serve` and `start` drain. They stop accepting connections at once, and
   they close hot-update streams, topic streams, handler streams and
   WebSockets (with close code 1001). Requests that are already running get a
-  grace period to finish. When the grace period ends, Tachyon cancels the
+  grace period to finish. When the grace period ends, KYCKR cancels the
   handlers that are still running, and those requests answer
   `503 Service Unavailable` with `Retry-After: 1`. The workers, the watcher
   and the handler processes then get at most 3 more seconds to stop.
@@ -60,7 +60,7 @@ forces the process to stop, for example with Kubernetes'
 `terminationGracePeriodSeconds`. To force the process to stop sooner, send a
 second supported signal.
 
-If a second signal arrives while graceful shutdown is still running, Tachyon
+If a second signal arrives while graceful shutdown is still running, KYCKR
 stops immediately. It first writes a `runtime.shutdown_forced` event. Then it
 exits with:
 
@@ -68,7 +68,7 @@ exits with:
 - `143` for SIGTERM;
 - `131` for CTRL-BREAK.
 
-The operating system may merge identical signals that arrive before Tachyon
+The operating system may merge identical signals that arrive before KYCKR
 reads the first notification.
 
 Lifecycle events never contain project paths, process or parent identifiers,

@@ -2,7 +2,7 @@
 
 New apps put outbound classes in `client/remotes/` and `server/remotes/`.
 Outbound classes are HTTP clients, socket clients and gateway adapters. The
-outer `client/` and `server/` folders still mean Tac and Yon. The `HTTPClient`,
+outer `client/` and `server/` folders still mean the client and the server. The `HTTPClient`,
 request, socket and gateway annotations keep their meaning, and so do class
 names.
 

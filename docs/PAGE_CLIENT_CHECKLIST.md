@@ -1,6 +1,6 @@
-# Checklist: add a page client for Tac services
+# Checklist: add a page client for client services
 
-A page client is a browser API that Tac services call in every language,
+A page client is a browser API that client services call in every language,
 such as `Geolocation`, `Push` or `StorageSpace` (ADR 0065, ADR 0118,
 ADR 0123). The page answers each call. A slow answer comes back later as a
 built-in event. Follow this list in one branch; the paths are relative to

@@ -1,7 +1,7 @@
-# Tachyon Rust Rewrite Threat Model
+# KYCKR Threat Model
 
-Tachyon treats toolchains and project hooks as untrusted child process trees.
-For each of them, Tachyon:
+KYCKR treats toolchains and project hooks as untrusted child process trees.
+For each of them, KYCKR:
 
 - limits the wall-clock time and the amount of output it keeps;
 - ends the whole POSIX process group or Windows Job Object on completion,
@@ -52,7 +52,7 @@ This model is updated continuously. Every vertical slice (each end-to-end
 feature) updates its concrete data flows, trust boundaries, abuse cases and
 validation evidence.
 
-### Yon annotation frontend
+### Server annotation frontend
 
 Controller and provider markers are untrusted source syntax. They never give
 authority:
@@ -80,12 +80,12 @@ provider runs.
 Generated entries for interpreted languages:
 
 - Each generated entry has a digest-based name and sits next to the authored
-  file inside the project snapshot that Tachyon owns. So captured relative
+  file inside the project snapshot that KYCKR owns. So captured relative
   imports still work.
-- Tachyon does not overwrite captured authored files.
+- KYCKR does not overwrite captured authored files.
 - When annotations are present, both process dispatch and Firecracker dispatch
   use the generated entry. Neither opens the authored project path again.
-- Discovery captures streaming metadata once. Tachyon does not parse it again
+- Discovery captures streaming metadata once. KYCKR does not parse it again
   from changeable source on each request.
 
 New parser and fuzz tests, and real dependency injection (DI) tests for all
@@ -109,8 +109,8 @@ operator-owned Firecracker driver qualify as production isolation.
 1. Untrusted project files to project discovery.
 2. HTML, styles, components, and companion source to compiler frontends.
 3. Compiler stages to staging and output directories.
-4. Network clients to Tachyon's HTTP edge.
-5. Server runtime to the selected Yon isolation backend.
+4. Network clients to KYCKR's HTTP edge.
+5. Server runtime to the selected server isolation backend.
 6. Handler processes or a trusted Firecracker control program to environment,
    filesystem, network, microVM, and host resources.
 7. View IR to web and native code generators.
@@ -301,7 +301,7 @@ separate cybersecurity review for this reconciliation.
   `KY1366`, and a `Host` that cannot be read gets `400` (ADR 0094). This
   closes DNS rebinding: a page on an attacker's name that re-points the name
   to `127.0.0.1` sends its own name as `Host`, so it cannot read pages, call
-  Yon routes, open the hot-update stream or upgrade a WebSocket. The check
+  server routes, open the hot-update stream or upgrade a WebSocket. The check
   runs before routing in the development, production (`yckr --kw --k start`), preview
   and error-page servers, and it does not depend on the browser. A server
   opened to the network with `--allow-non-loopback` checks `Host` only when
@@ -337,19 +337,19 @@ separate cybersecurity review for this reconciliation.
 ## Phase 2 Evidence
 
 - **Handler sources.** Handler sources must be regular files inside the
-  project, not symlinks, in one of the ten owned Yon languages. Tachyon
+  project, not symlinks, in one of the ten owned server languages. KYCKR
   checks UTF-8, NUL and a 1 MiB limit. Entry points must declare the fixed
   plain `Handler` type before runtime selection. Application modules carry no
   interpreted framework markers.
-- **Source snapshot.** Tachyon copies the validated bytes into an owned source
+- **Source snapshot.** KYCKR copies the validated bytes into an owned source
   snapshot with the same shape as the project. Process adapters and the
   JavaScript/Python Firecracker source contract use that fixed copy. The
-  authored absolute path stays only as diagnostic metadata. Tachyon never
+  authored absolute path stays only as diagnostic metadata. KYCKR never
   opens it again as the handler program or working directory. Standalone
   handler discovery captures the whole bounded `server/**` tree without
   following links. So relative imports and relay programs resolve only from
   the owned snapshot.
-- **Process start.** Tachyon starts runtime programs directly, with fixed
+- **Process start.** KYCKR starts runtime programs directly, with fixed
   argument boundaries and no shell. It selects embedded adapters from the
   language of the discovered source. It rejects arbitrary interpreter
   registration, shebang execution, executable-handler fallback and guessing
@@ -363,7 +363,7 @@ separate cybersecurity review for this reconciliation.
   output.
 - **Other languages.** Programs outside the owned language set run only
   through an explicit `relay(command, request)` boundary or a `@Gateway`
-  command. Tachyon reads child stdout and stderr at the same time, under fixed
+  command. KYCKR reads child stdout and stderr at the same time, under fixed
   limits. Public failures are redacted. The supervisor keeps the absolute
   deadline and the full process-group cleanup boundary. The supervisor writes
   the time left into the request just before it writes the frame, so queue and
@@ -412,13 +412,13 @@ separate cybersecurity review for this reconciliation.
   starts (relays) and every Gateway command can connect only to its server's
   guard port and resource door port on loopback. On macOS the process starts
   through `/usr/bin/sandbox-exec` with a profile that denies all network
-  access except those two `localhost` ports. On Linux `ty __yon-egress`
+  access except those two `localhost` ports. On Linux `kyckr __yon-egress`
   applies Landlock (ABI 4, Linux 6.7 or newer: TCP `connect` only to the two
   ports, no TCP `bind`) and a seccomp filter (no socket except IPv4 and IPv6
   TCP and netlink, no `io_uring`, no TCP Fast Open send) to itself and then runs the program in its
   place. Both are inherited by every child. When the platform layer cannot be
   applied (Windows, an older Linux kernel, gVisor, no working `sandbox-exec`,
-  no `ty` launcher),
+  no `kyckr` launcher),
   `yckr --kw --k start` refuses to start with `KY2113`, and `yckr --kw --k serve` and `yckr --kw preview`
   start with a `handler.egress_unenforced` warning. `egress.enforcement`
   set to `proxy` in `server/application.json` keeps only the advisory guard,
@@ -477,35 +477,35 @@ separate cybersecurity review for this reconciliation.
   sees only `invalid`, `timeout`, `capacity` or `adapter`; the supervisor logs
   only `handler.gateway_failed` with that category. Closing an invocation
   cancels its calls and waits for their processes to be reaped.
-- **Environment.** Tachyon clears the child environment. Then it rebuilds it
+- **Environment.** KYCKR clears the child environment. Then it rebuilds it
   from a small platform runtime baseline and explicitly named allowlist
   entries. Tests prove that a host value is absent by default and present only
   when allowed. The application's allowlist is `server.environment` in
   `server/application.json`: exact names and prefix patterns such as `HD_*`.
   Configuration, not code, decides what a handler sees: a handler cannot widen
-  the list, and every Yon language, Gateway command and relay program gets
+  the list, and every server language, Gateway command and relay program gets
   the same one. The list is empty by default. Validation refuses `*` and any
   entry that names or covers `kyckr`'s own variables (`YON_*`, and `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`,
   `NODE_USE_ENV_PROXY`, which the outgoing request guard sets), so a list
   cannot hand a handler the resource capability or a way around the guard. The
   guard still removes `NO_PROXY` and `no_proxy` after the list is applied. The
-  configuration holds names only; values stay in the environment of `ty`, and
+  configuration holds names only; values stay in the environment of `kyckr`, and
   a refused entry is reported by its name, never with a value. An allowed
   variable is a secret given to every handler of the application, so list
   only what the handlers need.
 - **Protocol stdout.** Protocol stdout accepts either one UTF-8 JSON response
   frame, or a declared stream. A response frame has a four-byte big-endian
   length and is at most 16 MiB. A stream has at most 100,000 events, at most
-  256 KiB per event and at most 64 MiB in total. Tachyon validates request IDs,
+  256 KiB per event and at most 64 MiB in total. KYCKR validates request IDs,
   kinds, versions, fields, bodies, headers, statuses and adapter error shapes.
-- **stderr.** Tachyon reads stderr at the same time and keeps at most 64 KiB.
+- **stderr.** KYCKR reads stderr at the same time and keeps at most 64 KiB.
   Adapter console output, exceptions and syntax or load errors produce bounded
   public messages without tracebacks or environment values.
 - **Deadline and cleanup.** One deadline covers semaphore admission, spawn,
   execution, response, pipe settlement and exit. Each call owns a POSIX process
   group or a Windows Job Object that kills its processes on close.
   Cancellation sends a typed frame, then waits a default grace period of
-  100 ms. On success, timeout and cancellation, Tachyon ends and reaps the
+  100 ms. On success, timeout and cancellation, KYCKR ends and reaps the
   whole process tree within a bound.
 - **Bounded process reuse.** By default a warm process serves many requests
   of one handler, one at a time (ADR 0111). A crash, a protocol error, stray
@@ -539,7 +539,7 @@ separate cybersecurity review for this reconciliation.
   Subscriber disconnect and deadline expiry end and reap the whole process
   group.
 - **Handler cache.** Compiled handler artifacts are published atomically into
-  a capability-confined `.tachyon/handlers` cache. Tachyon counts the size of
+  a capability-confined `.tachyon/handlers` cache. KYCKR counts the size of
   inactive entries recursively and prunes them to 256 entries and 512 MiB.
   Kotlin, Rust, Dart, Go and Groovy artifacts are also shared by digest name
   through `runtime/handlers-v1` in the user cache (ADR 0037 amendment,
@@ -547,7 +547,7 @@ separate cybersecurity review for this reconciliation.
   symbolic links, so the user
   cache must stay private to the developer account, as it already must for
   the cached web builds.
-  Before execution, Tachyon copies a cache hit into a private runtime
+  Before execution, KYCKR copies a cache hit into a private runtime
   workspace. Lock recovery checks process liveness, identity and the ownership
   token. A ten-minute lease limits the risk of PID reuse.
 
@@ -561,13 +561,13 @@ Application dependency imports and process pooling are still out of scope. No
 documentation may suggest that those controls exist.
 
 Go handlers may import third-party modules that the app vendors in
-`server/packages/vendor/` (ADR 0095 amendment, 2026-10-03). `ty` never
+`server/packages/vendor/` (ADR 0095 amendment, 2026-10-03). `kyckr` never
 downloads them: builds set `GOPROXY=off` and `GOFLAGS=-mod=vendor`, Go checks
 `vendor/modules.txt` against `go.mod`, and a missing or stale vendor folder
 fails with `KY1368`. Vendored code runs with the handler's full privileges.
-Tachyon skips it in the secret and code safety checks, because the author
+KYCKR skips it in the secret and code safety checks, because the author
 cannot edit it and SDKs carry example keys and their own service addresses.
-Tachyon also cannot prove that `vendor/` matches upstream: `go.sum` hashes
+KYCKR also cannot prove that `vendor/` matches upstream: `go.sum` hashes
 cover whole module archives and Go does not compare vendored files with them.
 The app's dependency review is the control: read every `vendor/` diff, and
 run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
@@ -577,14 +577,14 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 
 - `process` stays the default, for compatibility. `firecracker` requires a
   complete environment policy and an absolute control-program path that
-  Tachyon runs directly. An invalid mode, path, pool, CPU, memory or egress
+  KYCKR runs directly. An invalid mode, path, pool, CPU, memory or egress
   setting fails as `KY2010`.
 - The control program receives a length-prefixed Handler Protocol v2 request,
   bounded policy arguments that are not secret, a cleared environment, and the
   existing deadline and cancellation supervision.
 - Only JavaScript and Python source reach the current driver contract.
   TypeScript and the prepared direct-language paths fail with `KY2010` before
-  the driver starts. Tachyon does not treat private runtime-workspace paths as
+  the driver starts. KYCKR does not treat private runtime-workspace paths as
   artifacts that can be transferred.
 - Egress (outgoing network traffic) is deny-only. An allowlist cannot be
   requested until origin, DNS, redirect and response-limit enforcement has its
@@ -602,13 +602,13 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 - Text and attributes are escaped for their output context. Component
   templates see only evaluated properties. Slotted children keep their parent
   scope.
-- Yon handlers never run during builds and never add view context. Route
+- Server handlers never run during builds and never add view context. Route
   Manifest v1 keeps only a deprecated empty context member for wire
   compatibility. It contains no values and no executable declaration.
 - View IR, source maps, manifests, diagnostics and build state contain no
   handler response and no values that come from the server.
 - Component props are explicit public client input. Modules use same-origin
-  paths that the compiler generates. They mount against Tac DOM that the
+  paths that the compiler generates. They mount against client DOM that the
   browser creates. They mark bounded failures. They never expose a native or
   server capability bridge.
 - Incremental state can be thrown away and is not trusted. Reuse requires a
@@ -622,13 +622,13 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 
 ## Phase 4 Evidence
 
-- Native planning expands validated Tac component declarations without server
+- Native planning expands validated client component declarations without server
   rendering. It uses a fixed allowlist of adapters and assigns deterministic
   identifiers. It emits the smallest unsupported custom-element or island
   subtree as a WebSurface.
 - `client/manifest.json` must be UTF-8, a regular file and not a symlink. It
   is limited to 1 MiB, and its `tac.application` member rejects unknown keys.
-  Tachyon validates it before native publication. The manifest is published
+  KYCKR validates it before native publication. The manifest is published
   to every browser, so the application id, version and window settings in it
   are public by design; it must never hold a secret.
 - These are bounded: controller names, scalar values, state entries, action
@@ -665,8 +665,8 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
   effective port.
 - Capability Manifest v1 is emitted deny-by-default for every target, with
   `remote_content_bridge` false.
-- Tachyon runs every platform toolchain directly, never through a shell.
-- Tachyon rejects generated output that contains a symlink before publication.
+- KYCKR runs every platform toolchain directly, never through a shell.
+- KYCKR rejects generated output that contains a symlink before publication.
 
 ## Phase 7 Evidence
 
@@ -679,7 +679,7 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
     target was removed on 2026-10-18 with the static HTML parser it fuzzed.
   - `native_planner` lowers resolved HTML and checks that all five native
     targets agree on what is valid. So the choice of platform cannot widen
-    what Tachyon accepts.
+    what KYCKR accepts.
   - `template_frontend` and `native_planner` fuzz frontend code. They moved
     to KWYCKR with that code in December 2026. KYCKR's `kyckr-fuzz` package
     keeps `handler_frame`, `backend_annotations`, `application_config` and
@@ -687,7 +687,7 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 - The library test suite passes under `AddressSanitizer`. `LeakSanitizer` and
   `ThreadSanitizer` run in CI on Linux.
 - Recovery drills check that publication is atomic. An interrupted, failed or
-  concurrent build never leaves partial or broken output. Tachyon detects a
+  concurrent build never leaves partial or broken output. KYCKR detects a
   corrupted incremental cache instead of trusting it.
 - The build generates a CycloneDX bill of materials. The release binary embeds
   its dependency list through `cargo auditable`.
@@ -710,7 +710,7 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
   abort signal and a disposal callback. State transfer uses `structuredClone`
   on either the explicit `hotState()` result or, by default, the enumerable
   fields that are not functions. If the default clone fails, the transferred
-  state is an empty object. Tachyon claims no JSON or depth limit here.
+  state is an empty object. KYCKR claims no JSON or depth limit here.
 - State transfer for browser-owned DOM saves at most the first 2,048 elements
   that have an `id`. It keeps input and textarea values, the checked state of
   inputs, `<details>` disclosure, nonzero scroll offsets, and the focused
@@ -736,7 +736,7 @@ release addresses it.
   [ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md) names
   under "The guard itself", where a later release also revisits the per-run
   credential.
-- **`yckr --kw --k test` units run unconfined (NEW-2).** `yckr --kw --k test` runs Yon test units
+- **`yckr --kw --k test` units run unconfined (NEW-2).** `yckr --kw --k test` runs server test units
   without the outgoing guard, so the operating system does not confine their
   network access, as for `yckr --k handler invoke`. Both are development tools that
   run the developer's own code. Later: `yckr --kw --k test` starts the guard and the

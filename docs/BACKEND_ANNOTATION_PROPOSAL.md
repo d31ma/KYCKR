@@ -1,9 +1,9 @@
-# Proposal: Yon Behavior Annotations
+# Proposal: Server Behavior Annotations
 
-- Status: Adapter ownership accepted; polyglot Tac/Yon implementation in [the behavior contract](BEHAVIOR_ANNOTATIONS.md)
+- Status: Adapter ownership accepted; polyglot client/server implementation in [the behavior contract](BEHAVIOR_ANNOTATIONS.md)
 - Date: 2026-09-12
 - Decision: application-selected adapters across every supported source language; additional Spring-inspired annotations remain recommendations
-- Implemented authoring contract: [Yon annotations](BACKEND_ANNOTATIONS.md)
+- Implemented authoring contract: [server annotations](BACKEND_ANNOTATIONS.md)
 
 ## Intent
 
@@ -13,8 +13,8 @@ Routing stays based on conventions:
   and `HEAD` are endpoints.
 - These endpoints need no HTTP verb decorators.
 - Use annotations only for behavior that the method name cannot express.
-- Tac supports optional behavior annotations. Tac still renders on the client.
-- Yon never renders a template.
+- The client supports optional behavior annotations. It still renders in the browser.
+- The server never renders a template.
 
 The vocabulary and the open questions below are the original design record.
 `BEHAVIOR_ANNOTATIONS.md` is the normative source for the implemented API and
@@ -54,8 +54,8 @@ Discovery and builds:
 Process model:
 
 - In the default warm mode, one supervised handler process serves many
-  requests, one at a time, and Yon replaces it after a crash, a timeout, its
-  request limit or an idle period (ADR 0111). In process mode, Yon starts a
+  requests, one at a time, and the server replaces it after a crash, a timeout, its
+  request limit or an idle period (ADR 0111). In process mode, the server starts a
   new supervised process for each invocation.
 - So an in-process map is not a cache across requests. It can survive
   between the requests of one warm process, but not a replacement, another
@@ -110,14 +110,14 @@ Outbound HTTP:
 
 ## Implementation Decision Needed
 
-The current framework has caches for compiled artifacts and Tac browser caches.
+The current framework has caches for compiled artifacts and browser caches.
 Neither one is a cache for application method results. The framework has no
 entity mapper, no database adapter and no declarative outbound HTTP client that
 these markers could attach to.
 
 Recommended direction:
 
-- Yon owns annotation parsing, generated calls, validation and lifecycle
+- The server owns annotation parsing, generated calls, validation and lifecycle
   integration.
 - Adapters that the application selects own storage, queries and transport.
 
@@ -147,17 +147,17 @@ Each slice needs:
 
 - [Spring cache annotations](https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html)
   separate result reuse, updates, eviction and shared cache configuration.
-  Yon's proposed `Cache` name does not claim compatibility with the Spring API.
+  The server's proposed `Cache` name does not claim compatibility with the Spring API.
 - [Spring HTTP interfaces](https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-http-interface)
   inform the separation between outbound client declarations and inbound
   routing.
 - [Spring Data Pageable](https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Pageable.html)
-  is a pagination interface, not a `Pageable` annotation. The proposed Yon
+  is a pagination interface, not a `Pageable` annotation. The proposed server
   marker would normalize input. A separate value would carry the resulting page
   request.
 - [Jakarta Persistence Entity](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/entity)
   describes persistence identity. It is not the same as a DI provider role.
 - [Lombok constructor generation](https://projectlombok.org/features/constructor)
-  informs how required fields are assigned. Yon needs explicit rules for each
+  informs how required fields are assigned. The server needs explicit rules for each
   language. It must not assume that Java's `final`/nullability model exists in
   every supported language.

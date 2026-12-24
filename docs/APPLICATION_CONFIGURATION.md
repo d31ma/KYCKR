@@ -1,13 +1,13 @@
 # Application configuration
 
-Tachyon splits configuration in two ways: by realm (Tac on the client, Yon on
-the server) and by secrecy (public or private).
+KYCKR splits configuration in two ways: by realm (client or
+server) and by secrecy (public or private).
 
 | File | Owner | Secrecy | What it holds |
 | --- | --- | --- | --- |
-| `client/manifest.json` | Tac | Public | The web app manifest. Its `tac` member is Tac's public configuration. The whole file goes to every visitor ([ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md)). |
-| `server/application.json` | Yon only | Not secret | Application Configuration v3. The file is the `yon` namespace itself. Tachyon reads its members as `yon.*` paths. The file has no root key. |
-| `.env` in the project root | Yon only | Private | Yon secrets. |
+| `client/manifest.json` | Client | Public | The web app manifest. Its `tac` member is the client's public configuration. The whole file goes to every visitor ([ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md)). |
+| `server/application.json` | Server only | Not secret | Application Configuration v3. The file is the `yon` namespace itself. KYCKR reads its members as `yon.*` paths. The file has no root key. |
+| `.env` in the project root | Server only | Private | Server secrets. |
 
 ADR means Architecture Decision Record.
 
@@ -15,7 +15,7 @@ Both kinds of files (JSON and `.env`) use bounded parsers. They add no new
 dependency. The configuration parser itself adds no dependency for a file
 format.
 
-At startup, Yon also initializes the datasource and Redis resources that you
+At startup, the server also initializes the datasource and Redis resources that you
 configure. For connection settings and repository injection, see
 [Managed storage](MANAGED_STORAGE.md).
 
@@ -42,7 +42,7 @@ The `byckr` driver ([ADR 0032](adr/0032-fylo-datasource.md)) has special rules:
 - So `datasource.username` and `datasource.password` do not apply to it.
 - Its collections are created by the application with
   `dataSource.createCollection(name)`, not by this file. See
-  [MANAGED_STORAGE](MANAGED_STORAGE.md#fylo) for names, documents, scroll and
+  [MANAGED_STORAGE](MANAGED_STORAGE.md#byckr) for names, documents, scroll and
   the queue.
 
 ## Files and paths
@@ -60,7 +60,7 @@ this file:
 }
 ```
 
-`server/application.json` is Yon's server configuration. It holds no secrets:
+`server/application.json` is the server configuration. It holds no secrets:
 
 ```json
 {
@@ -130,12 +130,12 @@ warning (ADR 0166).
 This file is a standard web app manifest:
 
 - A browser reads its standard members to install the application.
-- Tachyon reads a few of them for native builds.
-- The `tac` member is the whole Tac configuration (ADR 0052). There is no
+- The frontend tool reads a few of them for native builds.
+- The `tac` member is the whole client configuration (ADR 0052). There is no
   `tac.config.js` and no `tachyon.json`; a build refuses both and says where
   each value moved.
 
-The whole file is public. Tachyon publishes it at `/manifest.webmanifest`.
+The whole file is public. The frontend tool publishes it at `/manifest.webmanifest`.
 Never put a secret in it, including in `tac.application`.
 
 | Member | Meaning | Read by |
@@ -144,28 +144,28 @@ Never put a secret in it, including in `tac.application`.
 | `short_name` | The label that a launcher shows. | browser, native |
 | `start_url` | The route where the application opens, and the entry route of a native build. It must be a canonical local route. | browser, native |
 | `icons` | `[{ "src", "sizes" }]`, with local bundle paths. A native build uses the largest raster icon. A manifest with only SVG icons gets no native icon. | browser, native |
-| `theme_color` | The color of the browser's interface around the page. Tachyon publishes it as written. When it is a text value that is not blank, every page head also gets `<meta name="theme-color" content="…">` with that value, HTML-escaped, so the color applies before installation. A native build writes the same tag into its pages. On Windows 11 the app also colors its title bar with it when it is written as `#rgb` or `#rrggbb`, and picks black or white title text by contrast. A Linux app does the same with a GTK header bar, which then replaces the window manager's title bar. An iOS app fills the area behind the status bar with it, and an Android app its status and navigation bars, each with dark or light bar text by contrast. A macOS app with a standard title bar colors its title bar with it and picks the dark or light window appearance by contrast; the page keeps following the system appearance. Other forms and Windows 10 do not use it, and the build prints a note. A number or another JSON value writes no tag. The manifest has one theme color: there is no light and dark pair (ADR 0052 amendment). | browser, build, native |
-| `display` | How the installed application shows: `fullscreen`, `standalone`, `minimal-ui` or `browser`. Tachyon publishes it as written; any other value stops the build (`YC1601`). A Windows app with `fullscreen` opens borderless and covers the monitor; the page can leave full screen only with the `fullscreen` window control. A Linux app with `fullscreen` starts full screen, and a macOS app starts full screen in its own space. An iOS app with `fullscreen` hides the status bar, and an Android app hides the status and navigation bars until a swipe from the edge shows them. The other values open a standard window and keep the bars. | browser, native |
-| `background_color` | The color behind the page while it loads. Tachyon publishes it as written. When it is written as `#rgb` or `#rrggbb`, an iOS app also colors its launch screen and the web view behind the page with it, and an Android app its window, its splash screen (Android 12 and later) and the web view. The macOS, Windows and Linux apps color the window and the web view behind the page with it, so the page area shows it before the first paint (on Windows, with an integrated title bar, only the web view). Other forms do not apply natively, and the build prints a note. | browser, native |
-| `orientation` | The orientations the installed application may show: `any`, `natural`, `landscape`, `landscape-primary`, `landscape-secondary`, `portrait`, `portrait-primary` or `portrait-secondary`. Tachyon publishes it as written; any other value stops the build (`YC1601`). An iOS app lists the matching interface orientations in `Info.plist` (`natural` means portrait, and a locked orientation also asks iPadOS for full screen), and an Android app sets the activity's `screenOrientation`. Without it, both turn with the device. Desktop windows have no orientation. | browser, native |
-| … | Other standard members for browser install. Tachyon publishes them as written. | browser |
-| `tac` | Tac's public configuration (ADR 0034). It binds with `TAC_` names and `tac.` paths. Keys are lowercase. Names that look like secrets are not allowed. The Tachyon members below are read by the build and are not service configuration. | Tac services |
+| `theme_color` | The color of the browser's interface around the page. The frontend tool publishes it as written. When it is a text value that is not blank, every page head also gets `<meta name="theme-color" content="…">` with that value, HTML-escaped, so the color applies before installation. A native build writes the same tag into its pages. On Windows 11 the app also colors its title bar with it when it is written as `#rgb` or `#rrggbb`, and picks black or white title text by contrast. A Linux app does the same with a GTK header bar, which then replaces the window manager's title bar. An iOS app fills the area behind the status bar with it, and an Android app its status and navigation bars, each with dark or light bar text by contrast. A macOS app with a standard title bar colors its title bar with it and picks the dark or light window appearance by contrast; the page keeps following the system appearance. Other forms and Windows 10 do not use it, and the build prints a note. A number or another JSON value writes no tag. The manifest has one theme color: there is no light and dark pair (ADR 0052 amendment). | browser, build, native |
+| `display` | How the installed application shows: `fullscreen`, `standalone`, `minimal-ui` or `browser`. The frontend tool publishes it as written; any other value stops the build (`YC1601`). A Windows app with `fullscreen` opens borderless and covers the monitor; the page can leave full screen only with the `fullscreen` window control. A Linux app with `fullscreen` starts full screen, and a macOS app starts full screen in its own space. An iOS app with `fullscreen` hides the status bar, and an Android app hides the status and navigation bars until a swipe from the edge shows them. The other values open a standard window and keep the bars. | browser, native |
+| `background_color` | The color behind the page while it loads. The frontend tool publishes it as written. When it is written as `#rgb` or `#rrggbb`, an iOS app also colors its launch screen and the web view behind the page with it, and an Android app its window, its splash screen (Android 12 and later) and the web view. The macOS, Windows and Linux apps color the window and the web view behind the page with it, so the page area shows it before the first paint (on Windows, with an integrated title bar, only the web view). Other forms do not apply natively, and the build prints a note. | browser, native |
+| `orientation` | The orientations the installed application may show: `any`, `natural`, `landscape`, `landscape-primary`, `landscape-secondary`, `portrait`, `portrait-primary` or `portrait-secondary`. The frontend tool publishes it as written; any other value stops the build (`YC1601`). An iOS app lists the matching interface orientations in `Info.plist` (`natural` means portrait, and a locked orientation also asks iPadOS for full screen), and an Android app sets the activity's `screenOrientation`. Without it, both turn with the device. Desktop windows have no orientation. | browser, native |
+| … | Other standard members for browser install. The frontend tool publishes them as written. | browser |
+| `tac` | The client's public configuration (ADR 0034). It binds with `TAC_` names and `tac.` paths. Keys are lowercase. Names that look like secrets are not allowed. The members of the frontend tool below are read by the build and are not service configuration. | Client services |
 | `tac.application.id` | Bundle identifier in reverse-DNS form, such as `com.example.catalog`. Without it, the id is derived from the project folder. | native |
 | `tac.application.version` | The version people see, such as `1.4.0` (1.0.0 unless set): up to 64 letters, digits, `.`, `-` or `+`. It is `CFBundleShortVersionString` on macOS and iOS, `versionName` on Android, the file and product version of the Windows executable and its manifest, and `X-Tachyon-Version` in the Linux desktop entry (the desktop entry format has no version key) and the AppStream release and `.deb` version of a Linux release, which needs a version that starts with a digit. macOS, iOS and Windows need one to three numbers separated by dots, such as `1.4.0`, and Windows needs each number to be at most 65535; another version stops a build for those targets (`YC1601`). | native |
 | `tac.application.build` | The build number, a whole number from 1 (1 unless set). Raise it for every build you hand out. It is `CFBundleVersion` on macOS and iOS, `versionCode` on Android (at most 2100000000), the fourth number of the Windows file version (at most 65535, so `1.4.0` with build 12 is `1.4.0.12`), and `X-Tachyon-Build` on Linux, where a release also uses it as the `.deb` revision (`1.4.0-12`). | native |
 | `tac.application.window` | `width`/`height`: 1024 by 768 unless set, each from 64 to 16384. macOS, Windows and Linux open the window's content (the page, without the title bar or header bar) at this size; Windows counts device-independent pixels, so the window keeps its size on a high-DPI screen. `minWidth`/`minHeight`: the smallest content size the user can drag the window to on macOS, Windows and Linux. `controls`: the window controls that a page may use (`close`, `fullscreen`, `maximize`, `minimize`, `resize`, `title`). A page may use none unless they are listed. On iOS only `title` applies (the scene title), for pages and linked Swift and Rust services; the other controls answer `granted` false there and the build prints a note. `titleBar`: `standard` (default) or `integrated`; on macOS an integrated title bar lets the page reach the top edge under the real window buttons, sets `--tac-titlebar-height`, `--tac-titlebar-leading-inset` and `--tac-titlebar-trailing-inset`, and moves the window from elements marked `data-tac-drag-region` (ADR 0098). On Linux the page also reaches the top edge, under GTK's own window buttons, with the same three properties and drag regions; the menu bar moves into a main menu button beside the window buttons, and `theme_color` colors no header bar. On Windows the page reaches the top edge under the system caption buttons, with the same three properties; WebView2 moves the window from drag regions, the menu bar moves into the window menu (Alt+Space), and the window resizes from its sides and bottom. On iOS and Android the page draws edge to edge, under the status bar: `--tac-titlebar-height` is the status bar's height (the top safe-area inset on iOS), and the leading and trailing properties are the side insets, such as a camera cutout in landscape. Mobile apps have no window buttons or drag regions, and the Android navigation bar still pads the page. `titleBarButtonInset`: `{ "leading", "top" }` in points (0 to 200), only with `integrated`; on Linux `leading` is measured from the window edge where each group of buttons sits; Windows ignores it and prints a note, because it cannot move the caption buttons. | native |
 | `tac.application.permissions` | The reason the app gives when it asks the user for a browser API, such as `{"geolocation": "Shows stores near you", "notifications": "Order updates", "camera": "Scans the code on your other device"}`. Only `camera`, `geolocation`, `microphone`, `notifications`, `peers` and `screen` take a reason, each must also be in `tac.browserApis`, and each reason is 1 to 200 characters of plain text. A native build for iOS, macOS or Android that grants `camera`, `geolocation` or `microphone` without a reason, an Android build that grants `notifications` without one, or an iOS build that grants `peers` without one, stops with `YC1601`. iOS and macOS show it from `Info.plist`; Android uses it for its permission rationale; the code scanner's camera view shows the `camera` reason on every target; the `peers` reason is the iOS local network prompt (`NSLocalNetworkUsageDescription`); the `screen` reason is optional and no system shows it yet (ADR 0065 amendment, ADR 0129, ADR 0130, ADR 0140). | build, native |
 | `tac.application.minimumSystem` | The oldest system each native app runs on: `ios` and `macos` as versions such as `"18.2"`, `android` as an API level such as `28`, `windows` as the WebView2 Runtime version such as `"119.0"`, and `linux` as the WebKitGTK version such as `"2.46"`. Without it, each app uses the host's own floor (iOS 17.4, macOS 13.0, API level 26, WebView2 118.0, WebKitGTK 2.40), raised to what the bundled services need: Kotlin services that run as WebAssembly with garbage collection need iOS 18.2, macOS 15.2, WebView2 119.0 or WebKitGTK 2.46; Dart services also import the JavaScript exception tag (`WebAssembly.JSTag`), so they need iOS 18.4, macOS 15.4, WebView2 119.0 or WebKitGTK 2.48 (ADR 0033 amendment of 2026-10-25); Java services also need WebAssembly exception references, so they need iOS 18.4, macOS 15.4, WebView2 137.0 or WebKitGTK 2.48 (ADR 0083 amendment); the build prints one note. A value below either floor stops the build (`YC1601`) and names the languages. Android keeps its API level, because Google Play updates the web view apart from Android, and the note names Android System WebView 119, or 137 with a Java service. The Windows and Linux apps check the installed web view at startup and show a readable message instead of a blank window (ADR 0033 amendment). Component styles compile to CSS `@scope`, so the iOS and WebView2 floors are the first versions that run it; the macOS, Android and Linux builds of an app with component styles print a note that they need Safari 17.4, Android System WebView 118 or WebKitGTK 2.44 (ADR 0108). | native |
-| `tac.application.links` | The links that open the app: `{"schemes": ["myapp"], "hosts": ["example.com"]}`. `schemes` lists up to 16 lowercase URL schemes (a letter, then letters, digits, `+`, `-` or `.`; not `http`, `https`, `mailto`, `file` or a scheme Tachyon uses). `hosts` lists up to 16 lowercase host names for verified web links. Anything else stops the build (`YC1601`). A link with a listed scheme, or an `https` link to a listed host, opens the app at the route of its path with its query; an unknown route opens `start_url`. macOS and iOS claim the schemes in `Info.plist`, Android in intent filters (the hosts with `autoVerify`), Linux in the `.desktop` file, and Windows under `HKCU\Software\Classes` when the app starts (a `--release` MSIX package declares them instead). A link that arrives while the app runs goes to the open window. With `hosts`, the web build writes `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json` and `/.well-known/windows-app-web-link` from the variables in "Links to the app" below; a signed macOS release with `TAC_MACOS_PROVISIONING_PROFILE` claims them as associated domains, and a Windows `--release` package as app URI handlers. Each native build prints a note for what its target does not do yet (ADR 0106). | build, native |
+| `tac.application.links` | The links that open the app: `{"schemes": ["myapp"], "hosts": ["example.com"]}`. `schemes` lists up to 16 lowercase URL schemes (a letter, then letters, digits, `+`, `-` or `.`; not `http`, `https`, `mailto`, `file` or a scheme the frontend tool uses). `hosts` lists up to 16 lowercase host names for verified web links. Anything else stops the build (`YC1601`). A link with a listed scheme, or an `https` link to a listed host, opens the app at the route of its path with its query; an unknown route opens `start_url`. macOS and iOS claim the schemes in `Info.plist`, Android in intent filters (the hosts with `autoVerify`), Linux in the `.desktop` file, and Windows under `HKCU\Software\Classes` when the app starts (a `--release` MSIX package declares them instead). A link that arrives while the app runs goes to the open window. With `hosts`, the web build writes `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json` and `/.well-known/windows-app-web-link` from the variables in "Links to the app" below; a signed macOS release with `TAC_MACOS_PROVISIONING_PROFILE` claims them as associated domains, and a Windows `--release` package as app URI handlers. Each native build prints a note for what its target does not do yet (ADR 0106). | build, native |
 | `tac.nativeCapabilities` | The operating system features that native services may use, such as `["filePicker"]`. Each name may appear once; `filePicker` is the only name today. Without the grant, the file picker answers `denied` before any dialog opens. The grant does not replace the user's consent or the platform's signing entitlements (ADR 0089). | build, native |
 | `tac.origin` | The site's public address, such as `https://example.com`, without a path. It turns on the built-in `sitemap.xml` and `robots.txt`, and a `canonical` or `image` that starts with `/` is joined to it. | build |
-| `tac.scripts`, `tac.styles` | Up to 8 local paths each, such as `/shared/app.js`, linked into every page. Each script is a deferred `type="module"` script after the Tac runtime, and usually runs before Tac's first render: wait for the `tachyon:rendered` event on `document` (`detail.first` is `true` for the first render), or check `document.documentElement.dataset.tachyonRendered === 'client'` first. Tac keeps the nodes and attributes such a script adds to elements Tac rendered (ADR 0137). | build |
-| `tac.blockingScripts` | Up to 8 local paths, such as `/shared/scripts/ThemeDefault.js`, linked into every page as classic `<script src>` tags before the Tac runtime (`/.tachyon/tac-client.js`). Each one runs before the first paint, for example to apply a saved theme, and the page waits for it: keep it small, with no `import` or `export` (ADR 0052 amendment). | build |
+| `tac.scripts`, `tac.styles` | Up to 8 local paths each, such as `/shared/app.js`, linked into every page. Each script is a deferred `type="module"` script after the client runtime, and usually runs before the client's first render: wait for the `tachyon:rendered` event on `document` (`detail.first` is `true` for the first render), or check `document.documentElement.dataset.tachyonRendered === 'client'` first. The client keeps the nodes and attributes such a script adds to elements the client rendered (ADR 0137). | build |
+| `tac.blockingScripts` | Up to 8 local paths, such as `/shared/scripts/ThemeDefault.js`, linked into every page as classic `<script src>` tags before the client runtime (`/.tachyon/tac-client.js`). Each one runs before the first paint, for example to apply a saved theme, and the page waits for it: keep it small, with no `import` or `export` (ADR 0052 amendment). | build |
 | `tac.scriptSources` | For each third-party script in `tac.scripts`, its `package`, `version`, `license` and pinned `sha256`. The file stays in `client/shared/` and is listed in both settings (`YC1365`); bytes that do not match the pinned SHA-256 fail with `YC1403`. | build |
 | `tac.styleSources` | The kind of each style in `tac.styles`: `{"kind": "foundation"}` for the project's own foundation styles, or `{"kind": "vendor", ...}` with the same `package`, `version`, `license` and `sha256` as a script source. | build |
 | `tac.browserApis` | The browser APIs that need the user's consent and that services may use: any of `blobs`, `camera`, `clipboard`, `crypto`, `files`, `geolocation`, `locks`, `microphone`, `notifications`, `passkeys`, `peers`, `persistentStorage`, `preferenceStrings`, `push`, `screen` and `share`, each once. Any other name stops the build (`YC1601`); the page refuses an API that is not listed (ADR 0065). | build, browser |
 | `tac.peers` | The STUN and TURN servers of peer connections (ADR 0140): `iceServers`, at most 8 entries such as `stun:turn.example.com:3478`, `turn:turn.example.com:3478?transport=udp` or `turns:turn.example.com:5349`, each host also in `tac.outgoing.hosts` (except `localhost` and loopback addresses); and `relayOnly` (default `false`), which sends all traffic through the TURN relay and needs a `turn:` or `turns:` entry. There are no default servers. It needs `peers` in `tac.browserApis`; a wrong entry stops the build (`YC1601`). TURN credentials are not set here: services pass them to `Peers.open`. | build, browser |
-| `tac.storage.blobs` | The quota of the blob store (ADR 0134): `maxBytes` for all blobs (default 536870912, 512 MiB) and `maxBlobBytes` for one blob (default 67108864, 64 MiB, or `maxBytes` when that is smaller), in bytes. `maxBlobBytes` from 1 to `maxBytes`, and `maxBytes` at most 1 PiB, or the build stops (`YC1601`). A save over a limit fails with `BlobFailed` reason `quota` or `size`; Tachyon never removes a blob by itself. | build, browser |
+| `tac.storage.blobs` | The quota of the blob store (ADR 0134): `maxBytes` for all blobs (default 536870912, 512 MiB) and `maxBlobBytes` for one blob (default 67108864, 64 MiB, or `maxBytes` when that is smaller), in bytes. `maxBlobBytes` from 1 to `maxBytes`, and `maxBytes` at most 1 PiB, or the build stops (`YC1601`). A save over a limit fails with `BlobFailed` reason `quota` or `size`; the frontend tool never removes a blob by itself. | build, browser |
 | `tac.mount` | A path prefix such as `/chat` for a page app of a bigger site. Its pages keep their full addresses (`client/pages/_id` is `/chat/_id`), and its runtime, services and shared files are written under the prefix. A mounted app writes no service worker, web app manifest, site map, robots file or site association; it cannot grant `push` or declare `tac.application.links` or `tac.sitemap` (`KW1601`), and it is not built alone for a native target (`YC1601`, ADR 0138). | build |
 | `tac.apps` | In the shell, the app at `/`: the site's page apps by prefix, with each app's project folder relative to the shell's folder, such as `{"/chat": "../chat"}`. `yckr --kw bundle` builds the shell and every app into one site with one service worker and one web app manifest; `yckr --kw bundle --shell-only` builds only the shell for separate deploys. Both write `/.tachyon/apps.json`. A bad prefix or folder, a prefix inside another, a shell page under an app prefix, an app whose `tac.mount` differs, or a native target stops the build (`KW1601`, ADR 0139). | build |
 | `tac.media` | Call settings for phone apps (ADR 0129): `background` (default `false`) keeps call audio running when the app leaves the screen (iOS `UIBackgroundModes` `audio`; an Android foreground service of type `microphone`, and `camera` when granted), and `callNotice` (1 to 100 characters) is the text of Android's ongoing call notification, required on Android when `background` is true (`YC1601`). `Media.callActive(on, title)` starts and stops the call audio. | build, native |
@@ -178,20 +178,20 @@ Never put a secret in it, including in `tac.application`.
 | `tac.go.compiler` | `"tinygo"` or `"go"`: the compiler for Go web services. Without it, a release build tries TinyGo first and falls back to Go. | build |
 | `tac.dotnet.aot` | `true` compiles C# and F# web services ahead of time in a release build: faster for heavy computing, but a larger download. | build |
 | `tac.budgets.script`, `tac.budgets.webassembly`, `tac.budgets.check` | The size budget of every route in kilobytes: 200 for scripts and 3584 for WebAssembly unless set. Unless `script` is set, a route that loads more than one web runtime gets a measured allowance for each runtime after the largest one (ADR 0100). `check: false` turns the budget check (`KW1337`) off. | build |
-| `tac.cache` | Up to 64 `{ "path", "policy" }` rules for the service worker; `policy` is `cache-first`, `network-first` or `no-store`, and `*` in `path` matches the rest of a path. The worker never sees a read on another origin, and a native app has no worker, so with `tac.yon.origin` set the pages of every build apply the same rules to Yon reads at that origin themselves and keep them in Cache Storage (`tachyon-yon-reads`), which macOS, Windows and Linux keep on disk. On iOS the kept reads last only while the app runs (not yet proven by a clean rerun), and on Android a read kept just before the system stops the app may be lost. | build |
+| `tac.cache` | Up to 64 `{ "path", "policy" }` rules for the service worker; `policy` is `cache-first`, `network-first` or `no-store`, and `*` in `path` matches the rest of a path. The worker never sees a read on another origin, and a native app has no worker, so with `tac.yon.origin` set the pages of every build apply the same rules to the server reads at that origin themselves and keep them in Cache Storage (`tachyon-yon-reads`), which macOS, Windows and Linux keep on disk. On iOS the kept reads last only while the app runs (not yet proven by a clean rerun), and on Android a read kept just before the system stops the app may be lost. | build |
 | `tac.metadata` | `defaults` and `routes`: page head values (`title`, `description`, `canonical`, `image`, `siteName`, `lang`, `noindex`). `routes` is keyed by route, such as `/docs/_topic`; each page gets its route entry over the defaults. | build |
 | `tac.sitemap` | For a page route with one path variable, the values to list: `{ "data": "/shared/data/items.json", "values": "/items", "field": "id" }`. `values` is a JSON pointer to a list; `field` picks a member of each listed object. | build |
 | `tac.outgoing.hosts` | The hosts that page code may send requests to, such as `["api.example.com", "*.cdn.example.com"]`: names without scheme or port. The build refuses a request to another host (`YC1326`), and the page's `connect-src` allows only these hosts, on the web server and in every native host (ADR 0068). A native build refuses an entry that is not a host name (`YC1601`), and an Android build asks for network access only when the list names a host. | build, browser, native |
-| `tac.yon.origin` | The origin of the Yon server that the pages call, such as `https://api.example.com`: `https://`, a lowercase host and an optional port, with no path, trailing slash or user info. `http://` is allowed only for a local Yon (`localhost`, a name under `.localhost`, or a loopback IP address, such as `http://localhost:8080`). Any other value stops the build (`YC1601`). The build writes `<meta name="tachyon-yon-origin">` into every page, and Tac Client exchanges, `TacBrowserHttp` and the event bus (streams, topic streams and sockets) send route paths such as `/api/notes` to this origin over CORS, without cookies. The page's `connect-src` also allows it and its `wss://` form, on the web server and in every native host. A native app needs it to reach Yon: without it, a native build with `client/remotes` stops (`YC1601`) and one with Yon routes prints an offline-only note. Linked services send their `HTTPClient` requests to this origin too: Swift and Rust on macOS and iOS, Kotlin and Rust on Android, Rust and C# on Windows, and Rust on Linux. On Android a local `http` origin may use cleartext to that one host only. List the app origin in `server.origins` (ADR 0103). | build, browser, native |
+| `tac.yon.origin` | The origin of the server that the pages call, such as `https://api.example.com`: `https://`, a lowercase host and an optional port, with no path, trailing slash or user info. `http://` is allowed only for a local server (`localhost`, a name under `.localhost`, or a loopback IP address, such as `http://localhost:8080`). Any other value stops the build (`YC1601`). The build writes `<meta name="tachyon-yon-origin">` into every page, and browser Client exchanges, `TacBrowserHttp` and the event bus (streams, topic streams and sockets) send route paths such as `/api/notes` to this origin over CORS, without cookies. The page's `connect-src` also allows it and its `wss://` form, on the web server and in every native host. A native app needs it to reach the server: without it, a native build with `client/remotes` stops (`YC1601`) and one with server routes prints an offline-only note. Linked services send their `HTTPClient` requests to this origin too: Swift and Rust on macOS and iOS, Kotlin and Rust on Android, Rust and C# on Windows, and Rust on Linux. On Android a local `http` origin may use cleartext to that one host only. List the app origin in `server.origins` (ADR 0103). | build, browser, native |
 | `tac.yon.origins` | Named origins of other servers that an `@HTTPClient({"origin": "<name>"})` reaches, such as `{"realtime": "https://rt.example.com"}`. At most 8 names; a name starts with a lowercase letter and has at most 32 lowercase letters, digits and dashes. Each value follows the `tac.yon.origin` rule. A named origin's host must also be in `tac.outgoing.hosts`, unless it is local. The build writes `<meta name="tachyon-yon-origins">` into every page and adds each origin, with its port, to `connect-src` as `https` and `wss` on the web server and in every native host. A native release build refuses a local named origin (`KW1601`). `tac.yon.origin` is optional when this member is set. See ADR 0123. | build, browser, native |
-| `tac.cohesion.check` | `false` turns off the cohesion check (`YC1314`, ADR 0063) for Tac services. Use it only while you migrate. | build |
-| `tac.duplication.check` | `false` turns off the duplication check (`YC1315`, ADR 0064) for Tac code. Use it only while you migrate. | build |
+| `tac.cohesion.check` | `false` turns off the cohesion check (`YC1314`, ADR 0063) for client services. Use it only while you migrate. | build |
+| `tac.duplication.check` | `false` turns off the duplication check (`YC1315`, ADR 0064) for client code. Use it only while you migrate. | build |
 | `tac.implicitmembers.suggest` | `true` turns on suggestions (`YC1362`) to drop a receiver such as `this.` that the language does not need before a class member. Off by default. Keep a receiver when a local name hides the member, inside a closure, and in a Dart constructor parameter such as `this.name`. This is a build setting, not service configuration. | build, migrate |
-| `tac.dependencies.check`, `tac.names.check`, `tac.signatures.check`, `tac.constants.check`, `tac.visibility.check`, `tac.types.check` | `false` turns off one design rule (`YC1327` to `YC1330`, ADR 0069; `YC1333`, ADR 0071; `YC1356`, ADR 0079, off until set to `true`) for Tac code: dependencies point down, plain-English names, small signatures, named values. Use them only while you migrate. | build |
-| `tac.tests.check` | `false` turns off the test-case rule (`YC1339`) for Tac code. Use it only while you migrate. | build |
+| `tac.dependencies.check`, `tac.names.check`, `tac.signatures.check`, `tac.constants.check`, `tac.visibility.check`, `tac.types.check` | `false` turns off one design rule (`YC1327` to `YC1330`, ADR 0069; `YC1333`, ADR 0071; `YC1356`, ADR 0079, off until set to `true`) for client code: dependencies point down, plain-English names, small signatures, named values. Use them only while you migrate. | build |
+| `tac.tests.check` | `false` turns off the test-case rule (`YC1339`) for client code. Use it only while you migrate. | build |
 | `tac.accessibility.check` | `false` turns off the accessible-view check (`KW1336`, ADR 0074). Use it only while you migrate. | build |
-| `tac.simplify.suggest` | `false` hides the simpler-form suggestions for Tac code. | build |
-| `tac.names.words` | Words of your domain, such as a brand or a product name, that Tac names may use (`YC1328`, ADR 0069), for example `["fylo"]`. Lowercase. | build |
+| `tac.simplify.suggest` | `false` hides the simpler-form suggestions for client code. | build |
+| `tac.names.words` | Words of your domain, such as a brand or a product name, that client names may use (`YC1328`, ADR 0069), for example `["fylo"]`. Lowercase. | build |
 
 ### Each member on each target
 
@@ -322,7 +322,7 @@ of `client/manifest.json`. `kwyckr` reads it from these environment variables:
 
 A malformed value stops the build with `KW1601`. Without them, the web build
 prints a note and writes nothing for that platform. Each host must serve the
-file at its own `https` origin. Tachyon's server sends
+file at its own `https` origin. The server of the frontend tool sends
 `apple-app-site-association` and `windows-app-web-link` as
 `application/octet-stream`; when another server or CDN serves the web build,
 send them as `application/json`.
@@ -335,21 +335,21 @@ Edge or another browser stays in the browser.
 
 ### `server/application.json`
 
-This file is Yon's configuration. The file itself is the `yon` namespace: its
-members are `yon.*` paths, with no root key. Tachyon reads `server`,
+This file is the server's configuration. The file itself is the `yon` namespace: its
+members are `yon.*` paths, with no root key. KYCKR reads `server`,
 `datasource`, `redis`, `topics`, `listeners`, `outgoing`, `handlers`, `egress`, `runtimes`, `cohesion`, `duplication`, `dependencies`, `names`, `signatures`, `constants`, `visibility`, `types`, `tests`, `simplify` and `implicitmembers`. Every other member belongs to the application. A
 profile file has the same shape. `server` is a closed set: it holds only
 `host`, `port`, `hosts`, `origins`, `proxies`, `environment`, `maxbody` and
-`workers`, and any other member stops the server with "yon.server supports
-only host, port, hosts, origins, proxies, environment, maxbody and workers."
+`workers`, and any other member stops the server with `yon.server supports
+only host, port, hosts, origins, proxies, environment, maxbody and workers.`
 
 | Path | Meaning |
 | --- | --- |
 | `server.host` | The address that `yckr --kw --k serve` and `yckr --kw --k start` bind. `127.0.0.1` unless set. `localhost` or a name under `.localhost`, such as `shop.localhost`, binds `127.0.0.1` and the ready line prints the name (ADR 0094). An address that is not loopback also needs `--allow-non-loopback`. `--host` overrides it. |
 | `server.hosts` | Extra `Host` names a loopback server answers, such as `["preview.example.com", "*.tunnel.example"]`: names without scheme, port or path. Localhost names, IP addresses and the `tac.origin` host are always answered; other names get `403` with `KW1366`. With `--allow-non-loopback`, the `Host` check runs only when this list is set (ADR 0094). |
-| `server.origins` | The app origins that may call Yon from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `YC2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. A `POST`, `PUT`, `PATCH` or `DELETE` (and a socket) whose `Origin` is neither listed nor the page's own origin gets `403` with `KY2237` before any route runs; a request without `Origin` is not checked (ADR 0153). Other origins get no CORS headers, and the `Host` check still runs first. `yckr --kw init` and `yckr --kw add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
+| `server.origins` | The app origins that may call the server from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `YC2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. A `POST`, `PUT`, `PATCH` or `DELETE` (and a socket) whose `Origin` is neither listed nor the page's own origin gets `403` with `KY2237` before any route runs; a request without `Origin` is not checked (ADR 0153). Other origins get no CORS headers, and the `Host` check still runs first. `yckr --kw init` and `yckr --kw add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
 | `server.proxies` | The reverse proxies whose forwarding headers count, as IP addresses or CIDR ranges such as `["10.0.0.0/8", "192.0.2.10"]`; a host name is refused. Empty by default. The server that accepts the client's connection applies the list. For the main listener that is the page server; for every second listener in `listeners` it is `kyckr`. That server removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from every peer that is not listed and writes the real client address. From a listed proxy it keeps them, appends its own hop and sets `X-Real-IP` to the nearest address that is not a listed proxy. The main listener of `kyckr` does not write the client address and does not read this list: it answers only a caller with the backend secret and passes that caller's `Forwarded`, `X-Forwarded-*` and `X-Real-IP` to the handler unchanged. So run the application behind the page server. If your own proxy calls `kyckr` directly with the backend secret, it must remove these headers from every client request and write `X-Real-IP` itself; without that, a client can choose its own address, or the handler gets none (ADR 0096). |
-| `server.environment` | The environment variables of `kyckr` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `kyckr`'s own variables (`YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `YC2010`. Every Yon language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
+| `server.environment` | The environment variables of `kyckr` that handler processes may see, beyond the baseline (`PATH`, `LANG`, `LC_ALL` and `TMPDIR` on Unix). Each entry is a name, such as `HOME`, or a prefix pattern that ends in `*`, such as `HD_*` or `AWS_*`. Empty by default. `*` alone is refused, and so is any entry that names or covers `kyckr`'s own variables (`YON_*`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY`), with `YC2010`. Every server language, Gateway command and relay program gets the same list. See [Environment variables for handlers](#environment-variables-for-handlers). |
 | `handlers.isolation.mode` | What runs a handler request: `warm` (the default; a warm process serves many requests, one at a time), `process` (a new process for every request) or `firecracker` (the operator's Firecracker control program; refused on Windows). Any other value is refused with `KY2010`. No environment variable sets it (ADR 0111, ADR 0014). The operator's `kyckr serve --isolation-floor` flag sets the weakest mode allowed (`warm` < `process` < `firecracker`); a weaker mode stops the server with `KY2010`. |
 | `handlers.isolation.warm.maxrequests`, `handlers.isolation.warm.idleseconds` | Warm mode only. Requests one warm process serves before it is replaced (default `1000`, 1 to 1000000) and seconds an unused warm process waits before it stops (default `60`, 1 to 3600). Set with another mode, they are refused with `KY2010`. |
 | `handlers.isolation.firecracker.driver`, `.pool`, `.vcpus`, `.memorymib`, `.egress` | Firecracker mode only. `driver` is required: an absolute path to a regular, executable file that its group and other users cannot write. `pool` defaults to `default` (1 to 64 letters, digits, `_` or `-`), `vcpus` to `1` (1 to 32), `memorymib` to `256` (128 to 32768), and `egress` accepts only `deny`. Set outside Firecracker mode, they are refused with `KY2010`. |
@@ -365,26 +365,26 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `listeners` | Named second listeners, each serving its own controllers on its own port, such as `{"objects": {"port": 9000, "controllers": ["ObjectController"], "hosts": ["objects.example.test"]}}`. Required: `port` (1 to 65535, not the server's port, not `server.port`, not another listener's), `controllers` (class names) and `hosts` (the host names it answers; local names always pass, any other `Host` gets `403` with `KY2239`). Optional: `host` (an IP address to bind; loopback unless written) and `origins` (like `server.origins`, for this listener only). A listed controller's routes answer only on its listener and get `404` on the main one; every other route gets `404` on the listener. The listener runs the app's middleware, the route access rules, `server.maxbody`, the `Origin` check of ADR 0153 and `server.proxies`; it never accepts the backend secret, and the status and operator routes stay on the main listener. A missing or unknown member stops the start with `YC2010` (ADR 0160). |
 | `server.port` | The public port that the page server of the frontend listens on, 0 to 65535. `8080` unless set. 0 picks a free port. `yckr --k serve` does not listen on it, so both can run together: it takes a free loopback port, or the port that its own `--port` names. |
 | `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
-| `datasource.url` | The database location, without credentials: `postgresql://db:5432/catalog`, `sqlite:///var/lib/catalog.db`, `sqlite::memory:`, or an absolute FYLO root. |
-| `datasource.timeout` | FYLO only: the store-time budget in milliseconds of one handler answer (only the time while its store calls run counts, not outbound HTTP or other work between them), a whole number from 1000 to 60000. Default 5000. The first page of a scroll keeps 30 seconds. Under `yckr --kw --k test`, each store call has its own deadline. |
-| `datasource.slowcall` | The time in milliseconds after which a store call of a Yon handler writes a `handler.storage_slow` line to the standard error of `kyckr`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
-| `datasource.startup` | FYLO only: the extra time in milliseconds that start-up requests may take beyond `timeout`, per handler answer in all, a whole number from 1000 to 120000. Default 20000. After each start of a FYLO process, the first request for each collection or topic is a start-up request (ADR 0128, amendment 4). Keep `timeout` plus `startup` below the request limit of the platform, such as a Lambda function's timeout. |
+| `datasource.url` | The database location, without credentials: `postgresql://db:5432/catalog`, `sqlite:///var/lib/catalog.db`, `sqlite::memory:`, or an absolute BYCKR root. |
+| `datasource.timeout` | BYCKR only: the store-time budget in milliseconds of one handler answer (only the time while its store calls run counts, not outbound HTTP or other work between them), a whole number from 1000 to 60000. Default 5000. The first page of a scroll keeps 30 seconds. Under `yckr --kw --k test`, each store call has its own deadline. |
+| `datasource.slowcall` | The time in milliseconds after which a store call of a server handler writes a `handler.storage_slow` line to the standard error of `kyckr`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
+| `datasource.startup` | BYCKR only: the extra time in milliseconds that start-up requests may take beyond `timeout`, per handler answer in all, a whole number from 1000 to 120000. Default 20000. After each start of a BYCKR process, the first request for each collection or topic is a start-up request (ADR 0128, amendment 4). Keep `timeout` plus `startup` below the request limit of the platform, such as a Lambda function's timeout. |
 | `datasource.logcalls` | `true` writes a `handler.storage_call` line for every store call that is not slow. Default `false`. For debugging only. |
-| `datasource.username` | The database user. Usually it is a placeholder such as `${DATABASE_USERNAME}`, next to `datasource.password` with `${DATABASE_PASSWORD}`. The file never holds the password itself. SQLite and FYLO take neither. |
+| `datasource.username` | The database user. Usually it is a placeholder such as `${DATABASE_USERNAME}`, next to `datasource.password` with `${DATABASE_PASSWORD}`. The file never holds the password itself. SQLite and BYCKR take neither. |
 | `datasource.tls.ca` | Absolute path of a CA (certificate authority) certificate to trust. |
 | `redis.url` | `redis://`, or `rediss://` for TLS. |
 | `redis.username` | The Redis user. Usually it is a placeholder such as `${REDIS_USERNAME}`, next to `redis.password` with `${REDIS_PASSWORD}`. The file never holds the password itself. |
 | `topics.directory` | The folder of the topic logs (ADR 0061). `data/topics` unless set. A plain path inside the project, such as `storage/events`, or an absolute path with no symbolic link in it. A path with `..`, a path inside `.tachyon`, and a folder that a symbolic link leads out of the project stop the server (`KY1303`). |
-| `outgoing.hosts` | The hosts that Yon code may send requests to (`yon.outgoing.hosts`), such as `["api.example.com"]`: names without scheme or port, or `*.example.com`. The build refuses a request to another host (`YC1326`), and at run time handler processes send their requests through a local guard that answers 403 to other hosts. With no list, every outgoing request is refused (ADR 0068). Only https is allowed; plain `http://` reaches only a local address of a localhost name, a listed IP address, a name in `outgoing.private` or a run-time entry with `"local": true`. Every address in `169.254.0.0/16` is refused, also when it is listed ([ADR 0170](adr/0170-outgoing-calls-use-https-unless-the-host-is-marked-local.md)). |
+| `outgoing.hosts` | The hosts that server code may send requests to (`yon.outgoing.hosts`), such as `["api.example.com"]`: names without scheme or port, or `*.example.com`. The build refuses a request to another host (`YC1326`), and at run time handler processes send their requests through a local guard that answers 403 to other hosts. With no list, every outgoing request is refused (ADR 0068). Only https is allowed; plain `http://` reaches only a local address of a localhost name, a listed IP address, a name in `outgoing.private` or a run-time entry with `"local": true`. Every address in `169.254.0.0/16` is refused, also when it is listed ([ADR 0170](adr/0170-outgoing-calls-use-https-unless-the-host-is-marked-local.md)). |
 | `outgoing.private` | Lets a listed name reach a service on a private network (`yon.outgoing.private`), such as a container name on a Docker network: `[{"host": "keycloak", "networks": ["172.16.0.0/12"]}]`. Each entry has only `host`, one exact name that is also in `outgoing.hosts` (no wildcard, IP address or localhost name), and `networks`, IP addresses or CIDR ranges inside `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` or `fc00::/7`. The guard then connects the name to the addresses it resolves inside those networks, and to public addresses. Loopback, link-local (`169.254.169.254` included) and the metadata addresses `100.100.100.200` and `fd00:ec2::254` stay refused for every name. A bad entry stops the server with `YC2010`. Empty by default, so every private address of a name is refused (ADR 0094, amendment of 2026-11-11). |
 | `outgoing.runtime` | Named groups of hosts that a running server may change (`yon.outgoing.runtime.<group>`), such as `{"buckets": {"ports": [443], "most": 32, "networks": [], "file": "data/outgoing/buckets.json"}}`. A group name has only lowercase letters and digits. `ports` has 1 to 16 ports (default `[443]`), `most` is 1 to 256 hosts (default 32), `networks` are private ranges as in `outgoing.private` (default none), and `file` is a relative path inside the project (default `data/outgoing/<group>.json`), and `local` (default `false`) lets the admin list loopback or LAN entries; other keys are refused. The operator must also start the server with `kyckr serve --allow-runtime-hosts <group>`, and only one group may be allowed for now; otherwise the server does not start (`KY2220`). A route method with `@ChangesOutgoingHosts("<group>")` and `@Allow` with a role replaces the list with its answer, a list of `{"host", "port", "local"}` models (`local` is optional); a refused list answers 422 with `KY2221` and changes nothing. Loopback and LAN addresses are refused unless the group sets `"local": true` and that exact entry carries `"local": true`, for example `[{"host": "127.0.0.1", "port": 9000, "local": true}]`; the mark never opens another entry. An entry without the mark needs https, also inside `networks`; a marked entry may use plain http to a local address ([ADR 0170](adr/0170-outgoing-calls-use-https-unless-the-host-is-marked-local.md)). All of `169.254.0.0/16` and the metadata addresses `100.100.100.200` and `fd00:ec2::254` are always refused. The guard checks the address it connects to after name lookup, so a name that resolves to loopback is refused unless its entry is marked. Names are compared in lower case without a trailing dot; a host written as a number, in octal or in hex is refused. A `@Schedule` worker with `"changesOutgoingHosts":"<group>"` may replace the list too ([ADR 0168](adr/0168-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)). The saved list is checked again at start. The marked method may try a host in its own request before it answers ([ADR 0149](adr/0149-a-marked-route-changes-outgoing-hosts-in-a-declared-group.md), [ADR 0157](adr/0157-a-marked-run-time-entry-may-reach-loopback-or-a-lan-address.md), [ADR 0165](adr/0165-a-marked-route-tries-a-new-outgoing-host-in-its-own-request.md)). |
-| `cohesion.check` | `false` turns off the cohesion check (`YC1314`, ADR 0063) for Yon services and controllers. Use it only while you migrate. |
-| `duplication.check` | `false` turns off the duplication check (`YC1315`, ADR 0064) for Yon code. Use it only while you migrate. |
-| `implicitmembers.suggest` | `true` turns on suggestions (`YC1362`) to drop a receiver such as `this.` that the language does not need before a class member in Yon code. Off by default. Keep a receiver when a local name hides the member or the code is in a nested scope. |
-| `dependencies.check`, `names.check`, `signatures.check`, `constants.check`, `visibility.check`, `types.check` | `false` turns off one design rule (`YC1327` to `YC1330`, ADR 0069; `YC1333`, ADR 0071; `YC1356`, ADR 0079, off until set to `true`) for Yon code. Use them only while you migrate. |
-| `tests.check` | `false` turns off the test-case rule (`YC1339`) for Yon code. Use it only while you migrate. |
-| `simplify.suggest` | `false` hides the simpler-form suggestions for Yon code. |
-| `names.words` | Words of your domain that Yon names may use (`YC1328`, ADR 0069), for example `["fylo"]`. Lowercase. |
+| `cohesion.check` | `false` turns off the cohesion check (`YC1314`, ADR 0063) for server services and controllers. Use it only while you migrate. |
+| `duplication.check` | `false` turns off the duplication check (`YC1315`, ADR 0064) for server code. Use it only while you migrate. |
+| `implicitmembers.suggest` | `true` turns on suggestions (`YC1362`) to drop a receiver such as `this.` that the language does not need before a class member in server code. Off by default. Keep a receiver when a local name hides the member or the code is in a nested scope. |
+| `dependencies.check`, `names.check`, `signatures.check`, `constants.check`, `visibility.check`, `types.check` | `false` turns off one design rule (`YC1327` to `YC1330`, ADR 0069; `YC1333`, ADR 0071; `YC1356`, ADR 0079, off until set to `true`) for server code. Use them only while you migrate. |
+| `tests.check` | `false` turns off the test-case rule (`YC1339`) for server code. Use it only while you migrate. |
+| `simplify.suggest` | `false` hides the simpler-form suggestions for server code. |
+| `names.words` | Words of your domain that server names may use (`YC1328`, ADR 0069), for example `["fylo"]`. Lowercase. |
 | anything else | The application's own settings. For example, `catalog.page.size` is `yon.catalog.page.size`. |
 
 Keys use lowercase letters and digits. A file holds at most 128 keys, 16
@@ -407,10 +407,10 @@ levels and 64 KiB.
   credentials. The recognized keys are: password, passwd, secret/secrets,
   token/tokens, credential/credentials, privatekey, signingkey, apikey,
   accesskey, clientsecret and private/signing/api/access.key.
-- Tachyon cannot recognize every unusual secret name by its spelling.
+- KYCKR cannot recognize every unusual secret name by its spelling.
   Developers must still put those values in `.env`.
 
-### How Tachyon reads `.env`
+### How KYCKR reads `.env`
 
 The dotenv reader accepts:
 
@@ -446,7 +446,7 @@ read their credentials from the environment:
 ```
 
 With this list, `AWS_ACCESS_KEY_ID` and `HD_REGION` reach handlers in every
-Yon language as ordinary environment variables (`process.env`, `os.environ`,
+server language as ordinary environment variables (`process.env`, `os.environ`,
 `os.Getenv`, `System.getenv` and so on). `OTHER_SECRET` does not. Values stay
 in the environment of `kyckr`: they are never written to the configuration, to
 logs or to diagnostics. A refused entry names the entry, never a value.
@@ -456,7 +456,7 @@ through the configuration snapshot.
 
 ### Request body limit
 
-A Yon route reads at most 1 MiB of request body. `server.maxbody` raises
+A server route reads at most 1 MiB of request body. `server.maxbody` raises
 that limit for every route, up to 12 MiB (12582912 bytes), for example for
 mail or file uploads:
 
@@ -468,7 +468,7 @@ mail or file uploads:
 }
 ```
 
-A larger body gets `413 Payload Too Large`. Tachyon reads up to 16 MiB of
+A larger body gets `413 Payload Too Large`. KYCKR reads up to 16 MiB of
 the body before it answers, so a client that is still sending sees the 413
 instead of a broken connection. The 12 MiB ceiling leaves room in the 16 MiB
 message that carries a request to its handler (ADR 0003).
@@ -503,7 +503,7 @@ that is not `true` or `false`, such as the string `"false"`, stops
 `yckr --kw --k start` with `KY2010` (ADR 0148). Make sure the outside scheduler is set
 up before you turn the workers off: nothing else runs the scheduled work.
 
-### How Tachyon validates JSON
+### How KYCKR validates JSON
 
 JSON files reject:
 
@@ -527,7 +527,7 @@ resolved snapshot.
   `server/application.test.json` when it exists.
 - No environment variable selects a profile.
 - The profile name is bounded and safe to use in a path.
-- If you explicitly select a profile file and it is missing, Yon fails.
+- If you explicitly select a profile file and it is missing, the server fails.
 - Objects merge recursively. Arrays replace each other.
 
 Endpoint precedence, from highest to lowest:
@@ -548,11 +548,11 @@ Other rules:
 - The behavior context activates WhenProfile annotations explicitly. Selecting a
   file does not automatically switch the DI (dependency injection) container.
 
-## Public Tac and private Yon snapshots
+## Public client and private server snapshots
 
-### Tac: public
+### Client: public
 
-Tac's configuration is the `tac` member of `client/manifest.json`.
+The client's configuration is the `tac` member of `client/manifest.json`.
 
 - Discovery validates it with the same key rules as `server/application.json`.
   It also rejects names that look like secrets, in the same way.
@@ -562,20 +562,20 @@ Tac's configuration is the `tac` member of `client/manifest.json`.
 - Web bundles and staged native bundles carry the same file.
 - The manifest's own members (`name`, `icons`, `start_url`) belong to the
   browser. They are not configuration. Only `tac` binds.
-- The Tachyon members of `tac` in the field reference above (`origin`,
+- The members of `tac` that the frontend tool reads in the field reference above (`origin`,
   `application`, `scripts`, `blockingScripts`, `styles`, `outgoing`, `budgets`, the `check` and
   `suggest` switches, `python`, `go`, `dotnet` and the others) are build
-  settings. Tachyon removes them before services bind, so `Settings` and
+  settings. The frontend tool removes them before services bind, so `Settings` and
   `Setting` never see them.
 - No profile overlays it.
-- Compilation never opens `.env` or a Yon profile. It never publishes the `yon`
+- Compilation never opens `.env` or a server profile. It never publishes the `yon`
   namespace.
 - A build succeeds without production credentials.
 - Native packaging is not secret storage.
 
-### Yon: private
+### Server: private
 
-`server/application.json` and its profiles configure Yon only. If one of them
+`server/application.json` and its profiles configure the server only. If one of them
 still has a `tac` section, the build stops with a message that names the
 manifest. `yckr --kw migrate` also reports it.
 
@@ -600,13 +600,13 @@ class SettingsClient {
   `Behaviors.values(PublicValues, application)`.
 - Native services keep a platform loader that they own explicitly, or a public
   snapshot that is supplied to them.
-- Tachyon adds no implicit synchronous filesystem or network access. It adds no
-  global Tac dependency container.
+- KYCKR adds no implicit synchronous filesystem or network access. It adds no
+  global client dependency container.
 
 Path and name rules:
 
-- Tac Setting paths must start with tac.
-- Yon paths must start with yon.
+- Client Setting paths must start with `tac.`
+- Server paths must start with `yon.`
 - Settings keeps its prefixed name spelling. It resolves each
   underscore into the canonical nested path.
 - Settings takes only the prefix (and optional `names` renames). The class's
@@ -619,7 +619,7 @@ Path and name rules:
 - Flat in-memory property maps that the caller supplies explicitly still work
   with adapters. They are not a way to write server/application.json.
 
-### The Yon snapshot at runtime
+### The server snapshot at runtime
 
 - Server startup reads the configuration and `.env` once, into a private
   snapshot that cannot change.
@@ -638,11 +638,11 @@ Path and name rules:
   with a `// @Settings` or `// @Setting` model). They expect the `yon` root.
   Code that reads a value by hand reads it below `yon`, for example
   `application["yon"]["catalog"]["page"]["size"]`.
-- Changes to Yon settings, profiles or `.env` need a restart.
-- A change to `client/manifest.json` reloads Tac. It does not replace the live
+- Changes to server settings, profiles or `.env` need a restart.
+- A change to `client/manifest.json` reloads the client. It does not replace the live
   private snapshot.
 
-## Read and bind in every Yon language
+## Read and bind in every server language
 
 These nine alternatives use the same `server/application.json`. Each source
 file owns one class and its imports. The empty `yon.<ext>` file marks the
@@ -1120,7 +1120,7 @@ func (controller *ConfigurationController) GetConfiguration() (any, error) {
 
 ## A complete worked example
 
-This example composes one Yon unit from four one-class TypeScript files. It
+This example composes one server unit from four one-class TypeScript files. It
 combines `Settings`, `Setting`, `Setup`, `WhenProfile` and
 `WhenSetting`. The profile name is itself a property, so the selected
 file determines which Setup is active. The handler reads no environment
@@ -1267,7 +1267,7 @@ In Firecracker mode:
   environment value.
 - The operator owns the integration. That integration must explicitly copy the
   value into the guest.
-- Tachyon does not automatically forward the host environment into a microVM
+- KYCKR does not automatically forward the host environment into a microVM
   (a small virtual machine).
 - The existing limits on languages and artifact transfer still apply.
 
@@ -1302,8 +1302,8 @@ schema](https://github.com/d31ma/YCKR/blob/develop/api/application-config/v3/sch
 
 ## Migration from v1
 
-1. Move server/datasource/redis into the yon namespace.
-2. Convert properties.TAC_*/YON_* to nested paths.
+1. Move server/datasource/redis into the `yon` namespace.
+2. Convert `properties.TAC_*` and `properties.YON_*` to nested paths.
 3. Move secrets into .env.
 4. Remove JSON placeholders.
 5. Update Setting paths.
@@ -1315,5 +1315,5 @@ schema](https://github.com/d31ma/YCKR/blob/develop/api/application-config/v2/sch
 The
 [v1
 schema](https://github.com/d31ma/YCKR/blob/develop/api/application-config/v1/schema.json)
-stays as a historical record. Tachyon does not silently accept the old way of
+stays as a historical record. KYCKR does not silently accept the old way of
 writing configuration.

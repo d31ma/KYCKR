@@ -1,12 +1,12 @@
 # Per-Language Framework and Pattern Research
 
-Tachyon uses the annotation names of Spring Boot on purpose. Spring Boot is the
+KYCKR uses the annotation names of Spring Boot on purpose. Spring Boot is the
 most used Java framework. It is based on annotations, and most back-end
 developers already know its names (see
 [SPRING_ANNOTATION_REVIEW.md](SPRING_ANNOTATION_REVIEW.md)).
 
 That decision looked at one language only. This document asks the same
-question for the other eight languages that Tachyon supports:
+question for the other eight languages that KYCKR supports:
 
 **In each language, what is the most used framework, and what is the most used
 design pattern?**
@@ -48,7 +48,7 @@ people disagree about them.
 
 | Language | Dominant framework | Evidence | Dominant pattern | Declarative surface |
 | --- | --- | --- | --- | --- |
-| Java | **Spring Boot** | 14.7% of all respondents | Dependency injection / IoC | Annotations — *Tachyon's model* |
+| Java | **Spring Boot** | 14.7% of all respondents | Dependency injection / IoC | Annotations — *KYCKR's model* |
 | C# | **ASP.NET Core** | 19.7%, plus 14.2% on legacy ASP.NET | DI (built in) + Mediator/CQRS | Attributes |
 | TypeScript | **Angular** (front) / **NestJS** (server) | 18.2% / 6.7% | DI with decorators | Decorators — closest analogue to Spring |
 | JavaScript | **Express** on **Node.js** | 48.7% / 19.9% | Middleware chain | None; plain functions |
@@ -76,20 +76,20 @@ The most useful finding: **dependency injection is the most used pattern in
 five of the nine ecosystems**: Java, C#, TypeScript, Python (through FastAPI)
 and PHP. Two more ecosystems offer it but do not usually use it: Kotlin through
 Hilt, and Swift through Factory. Only Rust rejects it completely. Rust rejects
-it for one reason, the lack of reflection, and Tachyon already handles that
+it for one reason, the lack of reflection, and KYCKR already handles that
 limit.
 
-So Tachyon's `@Autowired` / `@Qualifier` / `@Service` names are not a Java idea
+So KYCKR's `@Autowired` / `@Qualifier` / `@Service` names are not a Java idea
 forced on eight other languages. They are what most ecosystems already do,
 written with Java's names.
 
 ## Java — Spring Boot
 
-**Framework.** Spring Boot, 14.7%. Tachyon already follows it.
+**Framework.** Spring Boot, 14.7%. KYCKR already follows it.
 
 **Pattern.** Dependency injection through an IoC container. Repository, MVC and
 AOP-style (aspect-oriented programming) cross-cutting concerns are built on top
-of it. Each of these has a Tachyon counterpart today.
+of it. Each of these has a KYCKR counterpart today.
 
 ## C# — ASP.NET Core
 
@@ -110,7 +110,7 @@ C# setup is the closest to Spring's. Two conventions sit above DI:
   concerns (logging, validation, authorization) are written once as pipeline
   behaviors instead of being repeated across services.
 
-**Tachyon's position.** Tachyon covers the DI half. It does not cover the
+**KYCKR's position.** KYCKR covers the DI half. It does not cover the
 Mediator half. This is the most interesting gap in this document; see the
 recommendation.
 
@@ -134,14 +134,14 @@ Angular's design:
 
 These are `@Service`, `@Autowired` and `@Qualifier` with different names.
 
-So TypeScript is the **strongest independent confirmation of Tachyon's
+So TypeScript is the **strongest independent confirmation of KYCKR's
 design**. The most popular TypeScript server framework reached Spring's shape
 without being Java.
 
 Its most common criticism also teaches something. NestJS needs a lot of
 decorator code. Each endpoint needs a separate controller, service, DTO (data
 transfer object) and module file. New developers must learn a module graph.
-Tachyon's role-folder layout (ADR 0031) removes the module graph. Tachyon has
+KYCKR's role-folder layout (ADR 0031) removes the module graph. KYCKR has
 the same cost in file count.
 
 ## JavaScript — Express on Node.js
@@ -155,10 +155,10 @@ pattern: a mutable request object passes through functions, and each one calls
 `next()` to continue. There is no DI, no container and no declarative
 vocabulary. Code connects its parts with `require`/`import` and closures.
 
-**Tachyon's position.** Tachyon's JS/TS realms use decorators. So they look
+**KYCKR's position.** KYCKR's JS/TS realms use decorators. So they look
 like NestJS, not like Express. That is the right choice, because Express has no
 declarative surface to match. But note this clearly: a developer who knows only
-Express will find Tachyon's annotations new. A NestJS or Angular developer will
+Express will find KYCKR's annotations new. A NestJS or Angular developer will
 find them familiar.
 
 ## Python — FastAPI and Django
@@ -180,11 +180,11 @@ about 398M FastAPI downloads a month.
   model stores and loads itself. There is no repository layer and no DI
   container. Projects that want one use `dependency-injector` or `injector`.
 
-**Tachyon's position.** Tachyon's Python realm uses `@Autowired` on fields. It
+**KYCKR's position.** KYCKR's Python realm uses `@Autowired` on fields. It
 also accepts snake_case aliases (`@required_args_constructor`,
 `@http_exchange`). Compared with FastAPI, this is the same pattern, declared in
 a different place. Compared with Django, it is a different architecture:
-Tachyon's `@Repository` is Data Mapper, not Active Record.
+KYCKR's `@Repository` is Data Mapper, not Active Record.
 
 ## PHP — Laravel
 
@@ -211,12 +211,12 @@ Laravel.
   row. Business logic and storage live in one class. In Laravel, a Repository
   is clearly optional. In .NET, developers expect one.
 
-**Tachyon's position.** The container half matches. The Facade half is the
+**KYCKR's position.** The container half matches. The Facade half is the
 strongest conflict of design ideas in this document. A facade is a service
 locator for the whole process: it is mutable, and code reaches it through a
-static call. Tachyon's contexts are the opposite by design: each has an
-explicit owner, is scoped to a partition, and cannot replace another. A Tachyon
-facade would remove that property on purpose. Tachyon should decline it in
+static call. KYCKR's contexts are the opposite by design: each has an
+explicit owner, is scoped to a partition, and cannot replace another. A KYCKR
+facade would remove that property on purpose. KYCKR should decline it in
 writing.
 
 ## Kotlin — Compose, and a contested server
@@ -250,9 +250,9 @@ state move up to MVI (model–view–intent). Clean Architecture is a way to
 arrange layers under either one. Many people note that it is too much for
 small apps.
 
-**Tachyon's position.** Kotlin is a Tac companion (Android) and a Yon
-language. Tachyon's annotations use the same names as Hilt and Spring, so the
-DI half fits. MVVM does not map onto Tachyon at all, because Tachyon's Tac
+**KYCKR's position.** Kotlin is a client companion (Android) and a server
+language. KYCKR's annotations use the same names as Hilt and Spring, so the
+DI half fits. MVVM does not map onto KYCKR at all, because KYCKR's client
 realm has no ViewModel tier: a view addresses a service directly (ADR 0030).
 This is a deliberate difference, not a gap.
 
@@ -269,7 +269,7 @@ Axum is the default for new work for two reasons. The Tokio team maintains it.
 It also works with `tower`, which is where most of Rust's middleware lives.
 
 **Pattern.** Rust is the one ecosystem that does not treat DI as a framework
-task. The reason is the same one that Tachyon already respects: **Rust has no
+task. The reason is the same one that KYCKR already respects: **Rust has no
 reflection**. Four idioms do the work instead:
 
 - **Newtype.** A tuple struct with one field creates a separate type that costs
@@ -290,15 +290,15 @@ reflection**. Four idioms do the work instead:
   (`shaku`) exists. Developers use it only when there are too many
   combinations of state structs.
 
-**Tachyon's position.** Tachyon's Rust realm uses `#[Autowired()]` with
+**KYCKR's position.** KYCKR's Rust realm uses `#[Autowired()]` with
 `Arc<Provider>` fields. That is DI, which Rust's own ecosystem does not use. It
 works. The alternative, handler arguments in the style of extractors, would
-split Tachyon's handler contract for one language.
+split KYCKR's handler contract for one language.
 
-But this is the one row where Tachyon goes against its host ecosystem. The
+But this is the one row where KYCKR goes against its host ecosystem. The
 docs should record that clearly, not hide it.
 
-Note one alignment that happened by chance. Tachyon requires `test*` names for
+Note one alignment that happened by chance. KYCKR requires `test*` names for
 test cases and a list of cases produced by the compiler, *because* Rust has no
 reflection. The same limit produced Rust's own patterns.
 
@@ -322,13 +322,13 @@ The tools just changed to a new generation:
 - The leading DI library changed from Swinject to **Factory**. Factory's
   `@Injected` property wrapper is built on Swift Macros.
 
-**Tachyon's position.** Swift is Tac-only (macOS/iOS). Tachyon's `@Autowired`
+**KYCKR's position.** Swift is client-only (macOS/iOS). KYCKR's `@Autowired`
 works like Factory's `@Injected` and like Hilt's annotation. Swift's ecosystem
 arrived at the same place: injection at the property level through a
-declarative marker. The MVVM note is the same as for Kotlin: Tac has no
+declarative marker. The MVVM note is the same as for Kotlin: the client has no
 ViewModel tier, by design.
 
-## Dart — Flutter *(tenth language: Yon shipped, Tac web pending)*
+## Dart — Flutter *(tenth language: Server shipped, client web pending)*
 
 **Framework.** **Flutter**. It is the reason most developers write Dart at all.
 Stack Overflow's 2024 survey put Flutter at 9.4% of all respondents, ahead of
@@ -366,15 +366,15 @@ does anything at run time. Every annotation library in the ecosystem is a
 - `retrofit` for HTTP clients;
 - `mockito`'s `@GenerateMocks` for test doubles.
 
-That is exactly Tachyon's model: a build step reads the annotations and turns
-them into plain code. It is also the reason Tachyon's approach works for Rust.
+That is exactly KYCKR's model: a build step reads the annotations and turns
+them into plain code. It is also the reason KYCKR's approach works for Rust.
 Dart developers already expect an annotation to be an instruction at build
 time, not a hook at run time.
 
-The names map closely. Tachyon's spelling with parentheses is already normal
+The names map closely. KYCKR's spelling with parentheses is already normal
 Dart, where an annotation is a call to a const constructor:
 
-| Dart ecosystem | Tachyon |
+| Dart ecosystem | KYCKR |
 | --- | --- |
 | injectable `@injectable`, `@singleton`, `@lazySingleton` | `@Service()`, `@Scope(...)` |
 | injectable `@Named('x')` | `@Qualifier("x")` |
@@ -393,19 +393,19 @@ native host:
 - Rust links into all of them through the C ABI (application binary
   interface).
 
-Dart has no such host in Tachyon. Flutter is its own engine, not something that
+Dart has no such host in KYCKR. Flutter is its own engine, not something that
 a WebView host can embed. So Dart fits in these places:
 
-1. **Yon**, as a handler language next to Java and Python, with `dart run` or
+1. **The server**, as a handler language next to Java and Python, with `dart run` or
    `dart compile exe`. It reuses the handler supervisor. The toolchain is
    already on the ANNEX volume (Dart 3.13.1).
-2. **Tac on the web**, by compiling a browser service with `dart compile js` or
+2. **The client on the web**, by compiling a browser service with `dart compile js` or
    `dart compile wasm`. `env.sh` and `migrate.rs` show that a Dart-to-wasm
    companion existed once and was retired. So this would bring back an old
    design. Read its history first.
-3. Tac native targets do not fit well, because there is no host to link into.
+3. Client native targets do not fit well, because there is no host to link into.
 
-**Status (2026-09-23).** Option 1 shipped. Dart is a Yon language with the full
+**Status (2026-09-23).** Option 1 shipped. Dart is a server language with the full
 annotation vocabulary, including streaming. Handlers compile with
 `dart compile aot-snapshot` and run under `dartaotruntime`, not with
 `dart compile exe`. The reason: macOS checks every newly linked executable the
@@ -416,7 +416,7 @@ service compiles to a JavaScript module behind a generated bridge (ADR 0033).
 On 2026-09-28 the program moved to `dart compile wasm` (WasmGC). Each service
 keeps its JavaScript module and bridge (ADR 0033 amendment).
 
-## What this means for Tachyon
+## What this means for KYCKR
 
 **Confirmations.** Four independent ecosystems arrive at annotated or declared
 dependency injection:
@@ -427,44 +427,44 @@ dependency injection:
 - Python/FastAPI.
 
 Two more adopt it through their leading DI library: Kotlin/Hilt and
-Swift/Factory. So the names Tachyon chose are what most ecosystems use, not
+Swift/Factory. So the names KYCKR chose are what most ecosystems use, not
 something only Java does. `@Repository` as Data Mapper matches .NET and
 Spring. It differs from Django and Laravel, which both use Active Record.
 
 **The one real gap: Mediator/CQRS.** Reasons it matters:
 
 - It is the most used *architectural* pattern above DI in modern .NET.
-- It has a Spring counterpart that Tachyon's current users know
-  (`ApplicationEventPublisher`, which Tachyon already has).
+- It has a Spring counterpart that KYCKR's current users know
+  (`ApplicationEventPublisher`, which KYCKR already has).
 - Its main benefit is that cross-cutting concerns run once in a pipeline
   instead of being repeated across services. That fits a compiler that already
   writes method wrappers for `@Cacheable`, `@Retryable`, `@Transactional` and
   `@ConcurrencyLimit`.
 
-Tachyon's existing event vocabulary covers the notification half. The
+KYCKR's existing event vocabulary covers the notification half. The
 request/response half (one command, one handler, a typed result) does not
 exist. If anything on this list is worth building, it is this.
 
 **Two to decline in writing.**
 
 - **Facade** (Laravel). A service locator for the whole process, reached
-  through a static call, is the direct opposite of Tachyon's contexts. Those
+  through a static call, is the direct opposite of KYCKR's contexts. Those
   have an explicit owner and are scoped to a partition.
-- **Active Record** (Django, Laravel). Tachyon's `@Entity`/`@Repository` split
+- **Active Record** (Django, Laravel). KYCKR's `@Entity`/`@Repository` split
   is Data Mapper. A model that stores itself cannot respect the partition and
-  authorization boundary that a Tachyon query goes through.
+  authorization boundary that a KYCKR query goes through.
 
 **One to record as a known divergence.** Rust's ecosystem answers DI with
-extractors and the type system, not with injected fields. Tachyon uses injected
+extractors and the type system, not with injected fields. KYCKR uses injected
 fields in Rust so that all languages work the same way. The trade-off is
 reasonable: one handler contract across nine languages. But it is still a
 trade-off, and the docs should record the reason. It should not live only in
 someone's memory.
 
 **One non-goal.** MVVM is the most used client pattern in both mobile
-ecosystems that Tachyon targets (Kotlin/Android, Swift/Apple). Tachyon's Tac
+ecosystems that KYCKR targets (Kotlin/Android, Swift/Apple). KYCKR's client
 realm has no ViewModel tier on purpose: a view addresses a service (ADR 0030).
-This is a design decision, not something missing. Say so wherever Tac is
+This is a design decision, not something missing. Say so wherever the client is
 compared with native app architecture.
 
 ## Sources

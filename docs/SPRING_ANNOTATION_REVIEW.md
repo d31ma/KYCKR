@@ -6,12 +6,12 @@ History of this review:
   documentation and their public source repositories.
 - 2026-09-15: revised for ADR 0031 (ADR means architecture decision record).
 
-Spring guides the design. Tachyon is not a Spring-compatible container and not
+Spring guides the design. KYCKR is not a Spring-compatible container and not
 an ORM (object-relational mapper).
 
 - The [behavior guide](BEHAVIOR_ANNOTATIONS.md) records 23 implemented shared
   names.
-- Only `Controller` and `Stream` are Yon-only.
+- Only `Controller` and `Stream` are server-only.
 - These names are markers in both realms (ADR 0030, ADR 0031): `Service`,
   `Scope`, `Client`, `Component`, `Inject`, bare `Repository`, `Resource`,
   `RequiredArgsConstructor`, `PostConstruct`, `PreDestroy`, `EventListener`,
@@ -23,14 +23,14 @@ In this document, SpEL means the Spring Expression Language.
 
 ## Adopted families and deliberate differences
 
-| Annotation family | Shared Tachyon contract | Intentionally excluded |
+| Annotation family | Shared KYCKR contract | Intentionally excluded |
 | --- | --- | --- |
 | `CacheEvict`, `CachePut` | Explicit Cacheable target in the same class, mapped arguments, normalized keys, authorization before mutation, cache action after a successful bounded execution. Put always executes. | Expression evaluation, clearing across tenants, eviction before invocation, and atomic database/cache transactions. |
 | `Repository`, `Query` | Entity/Table mapping local to the source; empty query bodies; bounded find/count/exists with AND predicates, structured bindings and derived names; required query authorization. | Raw SQL, nested paths, joins, OR, classpath scanning and generated database connectors. Bare Repository is the injectable role, in both realms. |
 | `Validated`, `Valid`, `NotNull`, `NotBlank`, `Size`, `Min`, `Max` | Pure JSON schemas for direct fields, UTF-8 Size, explicit Unicode whitespace, validation at the method boundary, and redacted field/rule paths. | Nested validation, groups, reflection, running constructors or getters, and authorization claims on the client side. |
-| `ConfigurationProperties` | Explicit binding of a string map, the TAC_/YON_ prefix of the current framework, strict scalar conversion, typed defaults, rejection of unknown keys, and bounded/redacted errors. | Snapshots of the ambient environment, implicit secret access and bean creation. |
+| `ConfigurationProperties` | Explicit binding of a string map, the `TAC_` or `YON_` prefix of the current framework, strict scalar conversion, typed defaults, rejection of unknown keys, and bounded/redacted errors. | Snapshots of the ambient environment, implicit secret access and bean creation. |
 | `Profile`, `ConditionalOnProperty` | Explicit inputs taken as a snapshot, OR matching of profiles plus an exact property condition, rejection of inactive items before configure. | Global application contexts, package scanning and automatic fallback profiles. |
-| `EventListener`, `Order`, `Async`, `ApplicationEventPublisher` | The Spring shape: an injected publisher with `publishEvent(event, value)`; listeners on one or several events with a compiled `condition`, an `id` and `replay`; ordered lowest first; deferred with `Async`; returned `{event, value}` records are published again. | SpEL conditions (the condition grammar is compiled, bounded and has no evaluator), event class hierarchies, listeners bound to transactions, a process-wide or durable bus, and `Async` in Yon languages whose event methods are synchronous. |
+| `EventListener`, `Order`, `Async`, `ApplicationEventPublisher` | The Spring shape: an injected publisher with `publishEvent(event, value)`; listeners on one or several events with a compiled `condition`, an `id` and `replay`; ordered lowest first; deferred with `Async`; returned `{event, value}` records are published again. | SpEL conditions (the condition grammar is compiled, bounded and has no evaluator), event class hierarchies, listeners bound to transactions, a process-wide or durable bus, and `Async` in server languages whose event methods are synchronous. |
 | `Value` | One field bound from the resolved application snapshot: a closed set of section paths plus properties with the framework prefix, in placeholder form or typed-descriptor form, and an explicit `Behaviors.values` call that returns bound JSON. | SpEL and `#{}` expressions, arbitrary property paths, reflective field injection at construction, and selection of a bean provider. |
 
 The original families are still Configuration, RequiredArgsConstructor, Cache,
@@ -42,7 +42,7 @@ boundaries for targets and languages.
 
 In the Spring caching model, eviction after a successful execution is the
 normal case. Spring also separates two things: filling the cache, and skipping
-execution on a cache hit. Tachyon adopts these useful rules. It does not import
+execution on a cache hit. KYCKR adopts these useful rules. It does not import
 Spring expression evaluation. It does not import the self-invocation behavior
 that is specific to Spring proxies.
 [Caching reference](https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html),
@@ -52,7 +52,7 @@ that is specific to Spring proxies.
 ### Configuration
 
 Spring Boot has typed external configuration and conditional configuration.
-These are useful models. Tachyon still keeps explicit adapter factories and
+These are useful models. KYCKR still keeps explicit adapter factories and
 strict boundaries for prefixes and secrets. It does not use an ambient
 application container.
 [External configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html),
@@ -63,8 +63,8 @@ application container.
 ### Value
 
 The Spring `@Value` resolves `${...}` placeholders and SpEL against the whole
-environment at injection time. Tachyon keeps the placeholder spelling, because
-`application.json` already uses it. But Tachyon binds the value through an
+environment at injection time. KYCKR keeps the placeholder spelling, because
+`application.json` already uses it. But KYCKR binds the value through an
 explicit factory over the private snapshot:
 
 - no expression evaluation;
@@ -76,7 +76,7 @@ Adding `Value` did not reopen `Bean`. A bound value is data, not a provider.
 
 ### Queries
 
-Spring Data supports both derived queries and declared queries. Tachyon keeps
+Spring Data supports both derived queries and declared queries. KYCKR keeps
 a smaller, read-only grammar with explicit field allowlists and data bindings.
 It does not copy the store-specific query language or the proxy model of Spring
 Data.
@@ -105,7 +105,7 @@ provide them.
 
 `Scheduled` now declares the timing of a worker beside the worker. It uses the
 supervisor that already ran `.yckrrc` workers. A browser still has no
-durable scheduler, so the annotation is Yon-only.
+durable scheduler, so the annotation is server-only.
 
 `Retryable` and `ConcurrencyLimit` adopt the resilience annotations of Spring
 Framework 7. They use millisecond literals instead of `TimeUnit`. `RestClient`
@@ -147,7 +147,7 @@ of Spring Framework, but every Spring application writes a mapper with it.
 
 ## Names now follow Spring
 
-Every marker that had a Tachyon-only name now has the Spring name:
+Every marker that had a KYCKR-only name now has the Spring name:
 
 | Old name | New name |
 | --- | --- |
@@ -158,7 +158,7 @@ Every marker that had a Tachyon-only name now has the Spring name:
 
 The compiler refuses the retired spellings and names the replacement. The
 delegate folder is `delegates/`, not `components/`, because
-`client/components/` holds Tac views (ADR 0112).
+`client/components/` holds client views (ADR 0112).
 
 ## Do Not Add Merely for Familiarity
 
@@ -168,28 +168,28 @@ delegate folder is `delegates/`, not `components/`, because
 - `PostConstruct`, `PreDestroy` and `EventListener` were deferred earlier. Two
   later decisions replaced that deferral:
   - ADR 0028 added the owned lifecycle and the local-event contract.
-  - ADR 0031 removed the Tachyon-specific `EventPublisher` annotation and used
+  - ADR 0031 removed the KYCKR-specific `EventPublisher` annotation and used
     the injected `ApplicationEventPublisher` of Spring instead.
 
-  These replace the implicit Tac mount and signals. They do not add a second
+  These replace the implicit client mount and signals. They do not add a second
   lifecycle.
-- `PreAuthorize`: checks in the frontend are not a security boundary. Yon
+- `PreAuthorize`: checks in the frontend are not a security boundary. Server
   authorization should stay explicit until its policy and evaluation semantics
   are specified.
-- HTTP verb decorators: Yon already dispatches uppercase verb methods through
+- HTTP verb decorators: The server already dispatches uppercase verb methods through
   filesystem routing. A second way to declare routes would be redundant.
 
-The `Bean` facility of Spring belongs to its container model. Tachyon
+The `Bean` facility of Spring belongs to its container model. KYCKR
 deliberately does not copy that model.
 [Bean reference](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html).
 
 Event naming:
 
-- `EventListener.classes` is spelled `events` here, because Tachyon events are
+- `EventListener.classes` is spelled `events` here, because KYCKR events are
   names, not classes.
 - `condition` keeps the Spring spelling, but it is not SpEL.
 - In Spring, `ApplicationEventPublisher` is an interface that a bean injects.
-  Tachyon now publishes in exactly the same way.
+  KYCKR now publishes in exactly the same way.
 
 [Spring application events](https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html),
 [EventListener source](https://github.com/spring-projects/spring-framework/blob/main/spring-context/src/main/java/org/springframework/context/event/EventListener.java).
@@ -199,7 +199,7 @@ Accurate naming still matters:
 - `Entity`, `Table`, `Id`, `Valid` and the constraint annotations are Jakarta
   names. Spring integrates them, but they are not Spring's own.
 - `RequiredArgsConstructor` comes from Lombok. `Inject` comes from JSR-330.
-  Tachyon gave both an argument list that neither original has. Field-level
+  KYCKR gave both an argument list that neither original has. Field-level
   `Autowired` and `Qualifier` replace both.
 
 ## Polyglot Implementation Rule

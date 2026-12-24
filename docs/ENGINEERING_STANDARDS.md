@@ -1,4 +1,4 @@
-# Tachyon Rust Engineering Standards
+# KYCKR Engineering Standards
 
 ## Meaning of Enterprise-Grade
 
@@ -72,11 +72,11 @@ These things may stay at file level:
 - the code that creates the framework's decorators and annotations, for
   example the behavior runtime that the compiler emits.
 
-Framework configuration is data, not code: the Tac configuration is the `tac`
+Framework configuration is data, not code: the client configuration is the `tac`
 member of `client/manifest.json`
 ([ADR 0052](adr/0052-the-manifest-is-the-tac-configuration.md)).
 
-Application files with framework annotations and Yon handler files have a
+Application files with framework annotations and server handler files have a
 stricter boundary: one class and its imports, with same-type Rust impl blocks
 and nested types allowed. Delegate declarations move to their own role, model
 or shared files. Controllers are entries in `server/controllers/`; route markers are retired.
@@ -129,7 +129,7 @@ authored-source rules, not restrictions on compiler-generated composition
   decoders to the fuzz targets. Only the fuzz crate enables it. Never enable
   it in a released artifact.
 
-## Yon Boundaries
+## Server Boundaries
 
 - A controller entry lives in `server/controllers/` and declares one
   `RequestRoute` class. Workers retain their separate Handler protocol.
@@ -142,7 +142,7 @@ authored-source rules, not restrictions on compiler-generated composition
   or `DeleteRoute`. Their names start with the matching verb. Parameters and
   model return types define validation and the generated schema. Delegates do
   not register endpoints. Annotations do not run during discovery. See ADR 0048.
-- Routes, middleware, and workers use the framework-owned Yon languages.
+- Routes, middleware, and workers use the framework-owned server languages.
   Other programs must cross an explicit `relay(command, request)` boundary or
   a `@Gateway` command. Project files cannot register an interpreter or select
   an executable handler.
@@ -190,7 +190,7 @@ authored-source rules, not restrictions on compiler-generated composition
 Application behavior caches are separate from the compiled-artifact caches
 described later in this section.
 
-- Tac/Yon annotations that are shared across supported languages use explicit
+- Client and server annotations that are shared across supported languages use explicit
   adapters.
 - Contexts require partitioning and cancellation.
 - Cache access requires an authorization hook.
@@ -200,7 +200,7 @@ described later in this section.
 
 Rules for managed resources:
 
-- Yon may supply managed datasource and Redis adapters through its private
+- The server may supply managed datasource and Redis adapters through its private
   resource capability (ADR 0027).
 - Configuration never grants application authorization.
 - Keep invocation tokens out of client artifacts, public responses, and logs.
@@ -211,10 +211,10 @@ Rules for managed resources:
 - Never imply schema migration, transaction rollback, or automatic retry of
   mutations.
 
-Compiled and staged Yon artifacts live in the project-local
+Compiled and staged server artifacts live in the project-local
 `.tachyon/handlers` directory.
 
-- After Tachyon opens that directory, every lookup and change is relative to
+- After KYCKR opens that directory, every lookup and change is relative to
   its directory handle. The handle does not follow symbolic links.
 - The cache is content-addressed: each entry is named by a digest of its
   content.
@@ -222,15 +222,15 @@ Compiled and staged Yon artifacts live in the project-local
   includes nested entries.
 - A Kotlin, Rust, Dart, Go, Groovy or C++ artifact is also copied to
   `runtime/handlers-v1` in the cache that `KYCKR_CACHE_DIR` selects, under the
-  same digest name. When the project cache has no valid artifact, Tachyon
+  same digest name. When the project cache has no valid artifact, KYCKR
   restores a regular, non-empty shared copy instead of compiling again. It
   never follows a symbolic link there. The shared folder keeps the newest 512
   entries, and a shared-folder failure never fails a build
   ([ADR 0037 amendment](adr/0037-csharp-services-reach-the-web-as-webassembly.md)).
 
-Tachyon normally recovers abandoned build locks automatically:
+KYCKR normally recovers abandoned build locks automatically:
 
-- If the process that holds a lock is gone, Tachyon reclaims the lock
+- If the process that holds a lock is gone, KYCKR reclaims the lock
   immediately.
 - If another process reused the process identifier, a hard ten-minute lease
   limits how long the lock lasts.
@@ -242,17 +242,17 @@ transaction.
 C# handler builds turn off reuse of the persistent .NET build server. The
 supervised command must own compilation. Compilation must not depend on a
 shared compiler server that may keep running after its toolchain volume is
-gone. This setting does not turn off Tachyon's content-addressed artifact
+gone. This setting does not turn off KYCKR's content-addressed artifact
 cache, and it does not increase compiler deadlines.
 
 To inspect an incident, list `.tachyon/handlers` without following symlinks.
 Keep the directory for diagnosis. Never delete a single `*.lock` file or
-artifact while `yckr --kw --k serve`, `yckr --kw bundle`, or another Tachyon build may still be
+artifact while `yckr --kw --k serve`, `yckr --kw bundle`, or another KYCKR build may still be
 running. For manual recovery:
 
-1. Stop every Tachyon server and build process that uses the project.
+1. Stop every KYCKR server and build process that uses the project.
 2. Rename `.tachyon/handlers` to a diagnostic backup on the same filesystem.
-3. Run the original Tachyon command. It creates a new confined cache and
+3. Run the original KYCKR command. It creates a new confined cache and
    rebuilds the content-addressed artifacts.
 4. Remove the backup only after the rebuild succeeds and you have collected
    any incident evidence you need.
@@ -293,15 +293,15 @@ the project-local `.tachyon/handlers` cache.
 
 Application Configuration v2:
 
-- It uses only the tac/yon namespaces.
+- It uses only the `tac` and `yon` namespaces.
 - Configuration JSON holds no secrets. Application secrets are literal `YON_`
   entries in the `.env` file at the project root.
 - Underscores map to nested paths.
-- Client artifacts contain only the base tac projection. They never read
+- Client artifacts contain only the base `tac` projection. They never read
   `.env`.
 - Preserve the private snapshot lifetime, redacted diagnostics, source
   confinement, and separate deployment authority.
-- Ordinary Yon results are serialized once. Optional response helpers own the
+- Ordinary server results are serialized once. Optional response helpers own the
   HTTP metadata.
 - A JSON parse failure must not silently become an empty object.
 

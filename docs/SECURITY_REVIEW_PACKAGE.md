@@ -85,7 +85,7 @@ We list these here so a reviewer does not spend time finding them again.
 
 - The default process backend runs with the ambient OS capabilities of the
   developer account. The optional Firecracker backend delegates enforcement
-  to an external control program that the operator supplies. Tachyon
+  to an external control program that the operator supplies. KYCKR
   validates and supervises the transport. It does not qualify that driver's
   jailer, guest image, snapshots, credentials, or host network policy.
 - The Firecracker transport currently supports only JavaScript and Python

@@ -1,6 +1,6 @@
 # Cutover Gate Status
 
-"Cutover" means making the Rust implementation Tachyon's default. The cutover
+"Cutover" means making the Rust implementation KYCKR's default. The cutover
 gate is the list of conditions that must hold first.
 
 ## Current status: latest release, not supported (2026-11-10)
@@ -35,7 +35,7 @@ link, or the name of the local run) when the gate runs on the release commit.
 
 | Gate | Command | Result on the release commit |
 | --- | --- | --- |
-| Rust suite on macOS, Linux and Windows | `tachyon-ci --vms develop`: fmt, clippy `-D warnings` (all features, default features and `--features shipped`), the full nextest suite with `--features shipped`, the storage tests with default features, on Linux also every test with all features, and rustdoc `-D warnings` in every lane | **Passed** 2026-11-10 on `2741f2597` (local run `ci-20261109-2017`): macOS 5,607 of 5,607 tests, Linux 5,585 of 5,585 (5,586 of 5,586 with all features), Windows 5,461 of 5,461, and the storage tests 39 of 39 in each lane, with FYLO 26.45.07. No test was FLAKY. On `c6dca9483`, `cargo nextest run -p tachyon-contracts --test repository_policy --locked`: 42 of 42 |
+| Rust suite on macOS, Linux and Windows | `tachyon-ci --vms develop`: fmt, clippy `-D warnings` (all features, default features and `--features shipped`), the full nextest suite with `--features shipped`, the storage tests with default features, on Linux also every test with all features, and rustdoc `-D warnings` in every lane | **Passed** 2026-11-10 on `2741f2597` (local run `ci-20261109-2017`): macOS 5,607 of 5,607 tests, Linux 5,585 of 5,585 (5,586 of 5,586 with all features), Windows 5,461 of 5,461, and the storage tests 39 of 39 in each lane, with BYCKR 26.45.07. No test was FLAKY. On `c6dca9483`, `cargo nextest run -p tachyon-contracts --test repository_policy --locked`: 42 of 42 |
 | Website typing | `yckr --kw types website`, `bun run typecheck` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, website group), with the server realm's own `website/server/jsconfig.json` |
 | Website content, styles and language coverage | `website/scripts/build-content.mjs --check`, `build-styles.mjs --check`, `language-coverage.mjs --strict` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
 | Page size budget (KY1337) and responsive widths | `yckr --kw build website`, `yckr --kw preview --static`, `website/scripts/check-responsive.mjs` | **Passed** 2026-11-10: responsive widths on `c6dca9483` (`ci-20261109-2050`); the size budget and the migration check on `afed4bb7d`, which expects the new `YonOrigin.js` page script (local run `release-26.46.02/gate-expect-size`) |
@@ -113,7 +113,7 @@ Not passed, and not claimed by this release:
 - The Android gates ran with `ADB_MDNS=0`: adb 37.0.1 aborts in its mDNS
   code on macOS 27.2 when the emulator starts.
 - A hung native service is not stopped by the native call time limit (see
-  [`SUPPORT_TIERS.md`](SUPPORT_TIERS.md), "Native apps reach Yon through a
+  [`SUPPORT_TIERS.md`](SUPPORT_TIERS.md), "Native apps reach the server through a
   declared origin").
 
 Human security review is still optional. Automated qualification of the exact
@@ -139,7 +139,7 @@ That result does not qualify the newer native architecture:
 ## Historical cutover assessment (2026-08-01)
 
 The cutover gate in [`PROJECT_PLAN.md`](PROJECT_PLAN.md) lists six conditions
-that must all hold before the Rust implementation becomes Tachyon's default.
+that must all hold before the Rust implementation becomes KYCKR's default.
 
 **All six conditions are met.** Condition 4 was the last one. It closed when
 the tag workflow published v26.35.07 and v26.36.01; see section 4.
@@ -380,8 +380,8 @@ These items were checked against the executable implementation and its recorded
 evidence:
 
 - commands, ports, and output paths;
-- Tac client-render and component behavior;
-- Yon's REST-only boundary and the empty Route Manifest v1 compatibility field;
+- client-render and component behavior;
+- The server's REST-only boundary and the empty Route Manifest v1 compatibility field;
 - real-language Wasm companions;
 - native-first rendering and per-subtree fallback;
 - security boundaries;

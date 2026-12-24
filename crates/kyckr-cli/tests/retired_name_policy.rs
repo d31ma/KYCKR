@@ -1,3 +1,12 @@
+#[path = "retired_name_policy/guide_names.rs"]
+mod guide_names;
+#[path = "retired_name_policy/guide_text.rs"]
+mod guide_text;
+#[path = "retired_name_policy/retired_words.rs"]
+mod retired_words;
+
+use guide_names::GuideNames;
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -80,6 +89,30 @@ impl RetiredNamePolicy {
         files.retain(|path| Self::file_holds_retired_name(path, &retired));
         Ok(files)
     }
+
+    fn guide_findings(
+        find: impl Fn(&str) -> Vec<String>,
+    ) -> Result<BTreeSet<String>, std::io::Error> {
+        let mut findings = BTreeSet::new();
+        for guide in GuideNames::guides(&Self::repository_root())? {
+            let names = find(&fs::read_to_string(&guide)?);
+            findings.extend(
+                names
+                    .iter()
+                    .map(|name| format!("{}: {name}", guide.display())),
+            );
+        }
+        Ok(findings)
+    }
+
+    fn all_guides() -> Result<String, std::io::Error> {
+        let mut text = String::new();
+        for guide in GuideNames::guides(&Self::repository_root())? {
+            text.push_str(&fs::read_to_string(&guide)?);
+            text.push_str("\n\n");
+        }
+        Ok(text)
+    }
 }
 
 #[test]
@@ -101,4 +134,48 @@ fn the_check_finds_the_retired_namespace_and_accepts_the_new_one() {
         "yckr::json::JsonNode",
         &retired
     ));
+}
+
+#[test]
+fn the_text_of_the_guides_holds_no_retired_name() -> Result<(), std::io::Error> {
+    let findings = RetiredNamePolicy::guide_findings(GuideNames::in_prose)?;
+    assert!(findings.is_empty(), "retired names in text: {findings:#?}");
+    Ok(())
+}
+
+#[test]
+fn the_code_in_the_guides_holds_only_listed_retired_identifiers() -> Result<(), std::io::Error> {
+    let listed = GuideNames::listed();
+    let findings = RetiredNamePolicy::guide_findings(|text| listed.unlisted_in_code(text))?;
+    assert!(findings.is_empty(), "identifiers not listed: {findings:#?}");
+    Ok(())
+}
+
+#[test]
+fn every_listed_retired_identifier_is_still_in_a_guide() -> Result<(), std::io::Error> {
+    let unused = GuideNames::listed().unused(&RetiredNamePolicy::all_guides()?);
+    assert!(unused.is_empty(), "remove from the list: {unused:#?}");
+    Ok(())
+}
+
+#[test]
+fn the_guide_check_tells_text_from_code() {
+    let old_name = ["Tach", "yon"].concat();
+    let old_word = ["Y", "on"].concat();
+    let guide = format!(
+        "{old_name} reads {old_word}-only files, a style and a type.\n\n`{old_name}\nHost` [link](x/{old_word}.md)\n\n```\n{old_word}Log\n```\n"
+    );
+    assert_eq!(
+        GuideNames::in_prose(&guide),
+        [old_name.clone(), format!("{old_word}-only")]
+    );
+    assert_eq!(
+        GuideNames::listed().unlisted_in_code("`made.up` and `kyckr`"),
+        Vec::<String>::new()
+    );
+    let made_up = format!("made.up.{old_word}");
+    assert_eq!(
+        GuideNames::listed().unlisted_in_code(&format!("`{made_up}`")),
+        [made_up]
+    );
 }

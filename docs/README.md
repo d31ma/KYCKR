@@ -1,4 +1,4 @@
-# Tachyon Rust Rewrite Documentation
+# KYCKR Documentation
 
 To understand the current feature reconciliation, read
 [`RECONCILIATION.md`](RECONCILIATION.md) and these ADRs (architecture decision

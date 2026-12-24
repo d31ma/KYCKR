@@ -32,7 +32,7 @@ ADR means architecture decision record (see `docs/adr/`).
 
 | Area | Acceptance criterion | Disposition |
 | --- | --- | --- |
-| Yon handlers/relays/streams | Eight owned languages. Plain Handler entry points. Six languages can stream with generators. No fallback to the legacy interpreter. | Keep the process hardening. Adopt the ADR 0020 authoring conventions. |
+| Server handlers/relays/streams | Eight owned languages. Plain Handler entry points. Six languages can stream with generators. No fallback to the legacy interpreter. | Keep the process hardening. Adopt the ADR 0020 authoring conventions. |
 | Handler/source/process lifetime | Non-following owned snapshot, bounded processes, cache quota, runtime readiness, cancellation, first and second signals | Keep the released behavior. Do not replace it with older local implementations. |
 | Browser expressions | Await, assignment, `$event`, switch, arithmetic, nested lexical scope, scoped CSS, component naming | Keep the paths that already shipped. Add regression tests. |
 | Editing focus | Inputs without IDs, caret and selection, textarea, and custom-element slot ancestry stay intact through reactive updates | Keep the connected editing control. Verify native hosts and the real website. |
@@ -44,7 +44,7 @@ ADR means architecture decision record (see `docs/adr/`).
 | Application/browser metadata | Captured manifest and config, validated metadata, icons and window settings, deterministic native and browser output | Restore. Do not let overlays skip validation. |
 | Request contracts | Parameters, headers and body are validated before the handler runs. An invalid schema fails before readiness. | Done in process: the server checks each request against the model types of the controller method (ADR 0048), with no external validator. |
 | API documentation | Deterministic api.json and schema viewer show the captured contracts. Dynamic OPTIONS uses the matched route. | Restore together with the request-contract gate. |
-| CLI | preview builds and watches Tac+Yon. start runs existing output without a rebuild or hot module replacement (HMR). bundle --native stages one target. | Restore. Keep the compatible legacy commands and structured shutdown. |
+| CLI | preview builds and watches the client and the server. start runs existing output without a rebuild or hot module replacement (HMR). bundle --native stages one target. | Restore. Keep the compatible legacy commands and structured shutdown. |
 | Tests/support/release | Native execution per platform, security, compatibility, signed provenance, acceptance of the installed artifact | Update the gates to match the real architecture. Do not weaken tests into checks of source shape. |
 
 ## Explicit compatibility decisions
@@ -58,7 +58,7 @@ ADR means architecture decision record (see `docs/adr/`).
   `<loop :for>` with declared loop bindings. The fallback `else` is a bare
   flag. These controls belong inside components; pages compose components.
 - `preview --static` still lets you inspect static artifacts without running
-  Yon or rebuilding. Plain preview is the development command.
+  server or rebuilding. Plain preview is the development command.
 - Keep these released safeguards:
   - readiness checks before the server binds;
   - source snapshots;
@@ -79,7 +79,7 @@ ADR means architecture decision record (see `docs/adr/`).
 - ADR 0020 replaces the decorator authoring model of ADR 0017. It keeps the
   bounded process, relay, and streaming hardening of ADR 0017.
   - The recovered native decisions get ADR0018 and ADR0019.
-  - The old local streaming ADR is already covered by the current Yon decision.
+  - The old local streaming ADR is already covered by the current server decision.
     It is not a competing new contract.
 - Keep compatibility with full HTML documents. New templates should be
   fragments, and metadata should come from captured configuration. Do not bring
@@ -160,7 +160,7 @@ Linux/Windows checks and its local binary identity.
   - It also runs 13 syntax checks and three JSON checks.
   - Fragments that cannot run, and missing execution coverage, are listed
     separately. They are never counted as compiled tests.
-  - Java/Kotlin/C#/Rust examples keep their helper types in the same Yon source.
+  - Java/Kotlin/C#/Rust examples keep their helper types in the same server source.
     The project does not claim cross-file compilation.
   - Regression tests make sure those helpers do not become Handler endpoints and
     do not change its stream protocol.

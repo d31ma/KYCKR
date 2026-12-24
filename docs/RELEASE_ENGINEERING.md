@@ -1,4 +1,4 @@
-# Tachyon Rust Release Engineering
+# KYCKR Release Engineering
 
 ## Release Boundary
 
@@ -15,11 +15,11 @@ Engineering phases 0–7 implement:
 identity stays `0.0.0-phase4`. This way, nobody can mistake package metadata
 for the public product version.
 
-Stable Tachyon releases keep the existing product identity, which uses UTC
+Stable KYCKR releases keep the existing product identity, which uses UTC
 CalVer (calendar versioning). Internal Rust package versions are
 implementation metadata. They do not replace the product version in `VERSION`
 and in the artifact manifest. The build embeds `VERSION` at compile time in
-`ty --version` and in native artifact manifests. So when the release identity
+`kyckr --version` and in native artifact manifests. So when the release identity
 changes, the executable cannot keep reporting the internal Cargo version.
 `kyckr --version` also prints the commit of the build after the version, such
 as `26.12.03.07 (70ab225d67ce)`. A build outside a git repository prints only
@@ -199,10 +199,10 @@ previous release and roll back to it. It runs on macOS and Linux:
 2. It checks the candidate archive the same way. It also checks that a
    modified binary fails verification, and that the candidate binary is not
    the previous release's binary.
-3. It installs the previous `ty` and scaffolds a sample app with it. The app
-   has a Yon route that serves `server/data/notes.json`, a `.env` file with
+3. It installs the previous binary and scaffolds a sample app with it. The app
+   has a server route that serves `server/data/notes.json`, a `.env` file with
    one `YON_` secret, and a git commit of its source.
-4. It bundles and starts the app with the previous `ty`, checks that the app
+4. It bundles and starts the app with the previous binary, checks that the app
    serves the stored data, and stops it with SIGTERM. Then it records the
    SHA-256 of every project file outside `dist/` and `.git/`.
 5. It upgrades the binary in place, using the same staged rename as
@@ -243,7 +243,7 @@ Run it in these two places:
   arguments. Then the drill builds the candidate twice and checks that the
   two archives are identical.
 
-`yckr --kw --k start` refuses to serve Yon handlers on a host that cannot confine their
+`yckr --kw --k start` refuses to serve server handlers on a host that cannot confine their
 egress (KY2113, ADR 0113), such as Linux without Landlock. When that happens,
 the drill logs the refusal and starts the server again with only the outgoing
 request guard. That run needs two settings: `egress.enforcement` set to
@@ -271,4 +271,4 @@ curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.s
 
 Rolling back the binary does not roll back source changes. If you ran
 `yckr --kw migrate fix --write` after the upgrade, revert those source changes, for
-example with `git checkout`, before you run the older `ty`.
+example with `git checkout`, before you run the older binary.

@@ -1,8 +1,8 @@
-# Tachyon Rust Rewrite Project Plan
+# KYCKR Project Plan
 
 ## Executive Decision
 
-Rebuild Tachyon in Rust as a modular monolith: one program made of separate
+Rebuild KYCKR in Rust as a modular monolith: one program made of separate
 internal modules. Do the work on a long-lived rewrite branch in the existing
 repository.
 
@@ -22,7 +22,7 @@ decision record) 0028, as amended by ADR 0031. The slice contains:
 - shared validation;
 - Resource ownership in both realms;
 - an injected ApplicationEventPublisher instead of a publisher annotation;
-- Yon invocation events in all eight languages;
+- Server invocation events in all eight languages;
 - four native owner adapters;
 - executable negative tests;
 - migrated website examples.
@@ -41,7 +41,7 @@ The principles:
 - Treat "it builds" and "it is supported" as separate claims.
 - Prefer evidence from native execution over claims based on
   cross-compilation.
-- Do not publish an incomplete implementation under the stable Tachyon name.
+- Do not publish an incomplete implementation under the stable KYCKR name.
 
 ## Phase 0: Foundation
 
@@ -90,7 +90,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 ### Scope
 
-- Project discovery, and deterministic route graphs for Tac views and Yon REST
+- Project discovery, and deterministic route graphs for client views and server REST
   handlers.
 - Bounded, source-aware HTML tokenization and Phase 1 feature validation.
 - Stable failure messages, both for humans and in Diagnostics v1 format.
@@ -100,7 +100,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 ### Exit Gate
 
-- [x] The real `ty` binary initializes, builds, and serves one generated
+- [x] The real framework binary initializes, builds, and serves one generated
       project.
 - [x] Repeated builds are byte-identical and emit Route Manifest v1.
 - [x] Static `tac.html` routes and `yon.*` REST handlers have canonical ordering.
@@ -115,7 +115,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 - [x] These pass: formatting, check, Clippy, tests, rustdoc, coverage,
       supply-chain policy, and the released-binary compatibility suite.
 
-## Phase 2: Yon Handler Boundary
+## Phase 2: Server Handler Boundary
 
 Status: complete on 2026-07-26. The normative behavior is recorded in
 [`PHASE_2_SPEC.md`](PHASE_2_SPEC.md), and the validation record is in
@@ -143,7 +143,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 - [x] JavaScript and Python pass the same request/response corpus against real
       child processes.
 - [x] Missing layer annotations and removed interpreter registrations fail
-      closed: Tachyon rejects them instead of continuing. Relay stderr is
+      closed: KYCKR rejects them instead of continuing. Relay stderr is
       redacted. A streaming timeout or disconnect reaps inheriting
       descendants.
 - [x] The compiled `yckr --k handler invoke` path exercises both runtimes and every
@@ -164,7 +164,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
       dependency policy, action pinning, cross-platform buildability,
       Linux-container execution, and released-binary compatibility.
 
-## Phase 3: Tac View Semantics
+## Phase 3: Client View Semantics
 
 Status: complete on 2026-07-26. The normative behavior is recorded in
 [`PHASE_3_SPEC.md`](PHASE_3_SPEC.md), and the validation record is in
@@ -174,10 +174,10 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 - Safe, bounded binding expressions and contextual escaping.
 - Conditionals and iterations, in canonical and legacy-compatible forms.
-- Recursive Tac components, properties, slots, and cycle detection.
-- Yon handler discovery. The build does not execute handlers and gives them no
+- Recursive client components, properties, slots, and cycle detection.
+- Server handler discovery. The build does not execute handlers and gives them no
   view context.
-- Tac rendering owned by the browser. Component mount schedules are load,
+- Client rendering owned by the browser. Component mount schedules are load,
   idle, visible, interaction, and never. (Superseded design recorded by ADR
   0015.)
 - View IR (intermediate representation) v1, View Source Map v1, verified
@@ -186,7 +186,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 ### Exit Gate
 
 - [x] Golden tests on the compiled binary cover controls, bindings,
-      components, slots, Tac render plans, source maps, Yon non-execution, and
+      components, slots, client render plans, source maps, server non-execution, and
       incremental reuse.
 - [x] These fail closed: malformed expressions, orphan controls, component
       cycles, invalid islands, cache corruption, and failed-build rollback.
@@ -345,7 +345,7 @@ supported-target promotion.
       high finding remains; see
       [`SECURITY_REVIEW_PACKAGE.md`](SECURITY_REVIEW_PACKAGE.md).
 - [x] **Install, upgrade, rollback, and uninstall exercises are recorded for
-      the `ty` artifact.** The release lifecycle drill installs, upgrades,
+      the framework artifact.** The release lifecycle drill installs, upgrades,
       rolls back, verifies, and uninstalls a deterministic archive.
 
 Independent human review is still welcome as an extra layer of defense. It
@@ -362,7 +362,7 @@ This gate does not make a new version release-ready. Each new version must
 also pass the reconciliation gate in [`CUTOVER.md`](CUTOVER.md) and
 [`RECONCILIATION.md`](RECONCILIATION.md), on its own downloaded release assets.
 
-The Rust implementation became Tachyon's default only when all of these were
+The Rust implementation became KYCKR's default only when all of these were
 true:
 
 - every stable behavior has passing compatibility evidence or a documented
@@ -376,7 +376,7 @@ true:
 ## Post-qualification Capability: Semantic Hot Updates
 
 ADR 0026 specifies direct JSON results and Application Configuration v2.
-Application Configuration v2 has public tac configuration, private yon
+Application Configuration v2 has public `tac` configuration, private `yon`
 configuration, and separate .env secrets. docs/APPLICATION_CONFIGURATION.md
 describes the implementation. It is separate from release qualification and
 from native SDK availability.
@@ -389,7 +389,7 @@ In development, bounded operating-system file events start rebuilds. A
 rebuild publishes Hot Update Protocol v2 over a same-origin event stream.
 
 - CSS updates keep the document.
-- Tac component boundaries that the renderer owns transfer state in a
+- Client component boundaries that the renderer owns transfer state in a
   lifecycle-aware way.
 - A compiler failure keeps the last good page and shows structured
   diagnostics.
@@ -397,10 +397,10 @@ rebuild publishes Hot Update Protocol v2 over a same-origin event stream.
 
 `scripts/hot-update-browser-test.mjs` is the repeatable browser gate.
 
-## Post-qualification Capability: Yon Isolation Backends
+## Post-qualification Capability: Server Isolation Backends
 
 [ADR 0021](adr/0021-yon-annotation-frontend.md) and
-[Yon annotations](BACKEND_ANNOTATIONS.md) track the later annotation and controller
+[server annotations](BACKEND_ANNOTATIONS.md) track the later annotation and controller
 work:
 
 - The first slice implements source-local provider graphs and direct-call
@@ -421,7 +421,7 @@ limits are recorded in
 Operators select the backend only through the parent environment. The choices
 are the default process backend or a Firecracker control driver. HTTP
 handlers, middleware, workers, and explicit invocation use that policy. Builds
-never execute Yon.
+never execute the server.
 
 Both backends keep Handler Protocol v2 framing, process-group cleanup,
 deadlines, cancellation, concurrency, bounded output, and diagnostics. The
