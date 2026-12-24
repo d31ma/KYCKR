@@ -281,6 +281,50 @@ function YonLog.write(level, message, fields)
   io.stderr:flush()
 end
 
+JobProgress = {
+  FILE_VARIABLE = "KYCKR_JOB_PROGRESS",
+  written_at = nil,
+}
+
+function JobProgress.report(done, total, unit, note)
+  local path = os.getenv(JobProgress.FILE_VARIABLE)
+  if path == nil or (done < total and JobProgress.is_fresh()) then
+    return
+  end
+  JobProgress.write(path, JobProgress.encoded(done, total, unit, note))
+  JobProgress.written_at = os.time()
+end
+
+function JobProgress.is_fresh()
+  return JobProgress.written_at == os.time()
+end
+
+function JobProgress.encoded(done, total, unit, note)
+  local report = { done = math.tointeger(done) or done, total = math.tointeger(total) or total, unit = unit }
+  if note ~= "" then
+    report.text = note
+  end
+  return YonJson.encode(report)
+end
+
+function JobProgress.write(path, report)
+  local next_path = path .. ".next"
+  local file = assert(io.open(next_path, "wb"))
+  local written, failure = file:write(report)
+  local closed, close_failure = file:close()
+  assert(written, failure)
+  assert(closed, close_failure)
+  JobProgress.replace(next_path, path)
+end
+
+function JobProgress.replace(next_path, path)
+  if os.rename(next_path, path) then
+    return
+  end
+  os.remove(path)
+  assert(os.rename(next_path, path))
+end
+
 YonGatewayFrames = {}
 
 function YonGatewayFrames.call(key, arguments)
