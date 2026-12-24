@@ -460,6 +460,7 @@ final class Json {
 }
 
 final class __YonFrame {
+    private static final String JOB_OPERATION = "worker.run";
     private final java.util.Map<String, Object> raw;
 
     @SuppressWarnings("unchecked")
@@ -511,6 +512,10 @@ final class __YonFrame {
         Object arguments = raw.get("arguments");
         if (!(arguments instanceof java.util.List)) return java.util.List.of();
         return (java.util.List<Object>) arguments;
+    }
+
+    boolean hasJobInput() {
+        return JOB_OPERATION.equals(raw.get("operation")) && !arguments().isEmpty();
     }
 }
 
@@ -1021,6 +1026,9 @@ final class __YonAnswer {
 final class Yon {
     private static final int MAX_CAUSE_DEPTH = 8;
     private static final int CHECK_REJECTED_STATUS = 422;
+    private static final int MOST_PARAMETERS = 1;
+    private static final int MOST_JOB_PARAMETERS = 2;
+    private static final String UNREADABLE_JOB_INPUT = "The job input does not fit its model.";
     static final int MAX_RELAY_STDOUT_BYTES = 16 * 1024 * 1024;
     static final int MAX_RELAY_STDERR_BYTES = 64 * 1024;
     private static final long DEFAULT_DEADLINE_MILLISECONDS = 30_000;
@@ -1328,7 +1336,7 @@ final class Yon {
         int missingStatus = phase == null ? 405 : "__yonDeliver".equals(phase) ? 404 : 204;
         __YonAnswer response;
         try {
-            java.lang.reflect.Method method = entryMethod(entryName);
+            java.lang.reflect.Method method = entryMethod(entryName, request);
             method.setAccessible(true);
             Object result = method.invoke(null, entryArguments(method, request));
             if (result instanceof java.util.stream.Stream<?> || result instanceof java.util.Iterator<?>) {
@@ -1375,17 +1383,38 @@ final class Yon {
         return Json.write(envelope);
     }
 
-    private static java.lang.reflect.Method entryMethod(String name) throws NoSuchMethodException {
+    private static java.lang.reflect.Method entryMethod(String name, __YonFrame request) throws NoSuchMethodException {
+        int most = request.hasJobInput() ? MOST_JOB_PARAMETERS : MOST_PARAMETERS;
         for (java.lang.reflect.Method method : __YON_HANDLER__.class.getDeclaredMethods()) {
-            if (method.getName().equals(name) && method.getParameterCount() <= 1) return method;
+            if (method.getName().equals(name) && method.getParameterCount() <= most) return method;
         }
         throw new NoSuchMethodException(name);
     }
 
-    private static Object[] entryArguments(java.lang.reflect.Method method, __YonFrame request) {
+    private static Object[] entryArguments(java.lang.reflect.Method method, __YonFrame request) throws ReflectiveOperationException {
         if (method.getParameterCount() == 0) return new Object[0];
-        if (method.getParameterTypes()[0] == __YonFrame.class) return new Object[] {request};
-        return new Object[] {exchange(request)};
+        if (request.hasJobInput()) return jobArguments(method, request);
+        return new Object[] {requestArgument(method, request)};
+    }
+
+    private static Object requestArgument(java.lang.reflect.Method method, __YonFrame request) {
+        if (method.getParameterTypes()[0] == __YonFrame.class) return request;
+        return exchange(request);
+    }
+
+    private static Object[] jobArguments(java.lang.reflect.Method method, __YonFrame request) throws ReflectiveOperationException {
+        Object input = jobInput(method, request.arguments().get(0));
+        if (method.getParameterCount() < MOST_JOB_PARAMETERS) return new Object[] {input};
+        return new Object[] {requestArgument(method, request), input};
+    }
+
+    private static Object jobInput(java.lang.reflect.Method method, Object value) throws ReflectiveOperationException {
+        java.lang.reflect.Type[] types = method.getGenericParameterTypes();
+        try {
+            return YonModels.read(types[types.length - 1], value);
+        } catch (Exception unreadable) {
+            throw new ReflectiveOperationException(UNREADABLE_JOB_INPUT);
+        }
     }
 
     private static String read(java.io.InputStream stream) throws java.io.IOException {
