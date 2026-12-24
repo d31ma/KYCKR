@@ -516,6 +516,9 @@ String? _yonMiddlewarePhase(__YonFrame request) {
 
 Object? _yonCall(Object? Function() method) => method();
 
+Object? _kyckrJobInput(__YonFrame request, Object? Function(Object? input) call) =>
+    call(yon_convert.jsonDecode(request.body()));
+
 Object? _yonDispatch(__YON_HANDLER__ handler, __YonFrame request) {
   final phase = _yonMiddlewarePhase(request);
   final delivery = request.raw()['operation'] == 'event.deliver';
