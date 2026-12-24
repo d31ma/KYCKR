@@ -27,6 +27,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_source::application::ServerOverrides;
+use yckr_source::job_input::JobInput;
+use yckr_source::route_types::{DartValues, Shape, TypeText};
 
 mod c_compiler;
 mod compiler_error_line;
@@ -1971,6 +1973,12 @@ fn dart_protocol(contents: &str, entry: EntryClass) -> String {
                     "    case '{method}':\n      return handler.{method}(_yonShelfRequest(request));\n"
                 );
             }
+            Some(DartParameters::Input(arguments)) => {
+                let _ = write!(
+                    dispatch,
+                    "    case '{method}':\n      return _kyckrJobInput(request, (input) => handler.{method}({arguments}));\n"
+                );
+            }
             Some(DartParameters::None) => {
                 let _ = write!(
                     dispatch,
@@ -1992,6 +2000,57 @@ enum DartParameters {
     None,
     Frame,
     Native,
+    Input(String),
+}
+
+impl DartParameters {
+    const LANGUAGE: &'static str = "dart";
+    const JOB_METHOD: &'static str = "POST";
+    const JOB_FILE: &'static str = "worker.dart";
+    const REQUEST_NAME: &'static str = "request";
+    const REQUEST_ARGUMENT: &'static str = "_yonShelfRequest(request), ";
+
+    fn authored(code: &str, method: &str, list: &str) -> Self {
+        Self::input_shape(code)
+            .filter(|_| method == Self::JOB_METHOD)
+            .filter(|shape| Self::is_readable(code, shape))
+            .map_or(Self::Native, |shape| {
+                Self::Input(Self::input_arguments(list, &shape))
+            })
+    }
+
+    fn input_shape(code: &str) -> Option<Shape> {
+        JobInput::declared(Self::JOB_FILE, code)
+            .ok()
+            .flatten()
+            .and_then(|written| TypeText::shape(Self::LANGUAGE, &written).ok())
+    }
+
+    fn is_readable(code: &str, shape: &Shape) -> bool {
+        match shape {
+            Shape::Any => false,
+            Shape::List(inner) | Shape::Optional(inner) => Self::is_readable(code, inner),
+            Shape::Model(_) => code.contains(&DartValues::read(shape, "Object? value")),
+            Shape::Text | Shape::Integer | Shape::Number | Shape::Boolean => true,
+        }
+    }
+
+    fn input_arguments(list: &str, shape: &Shape) -> String {
+        let request = if Self::takes_request(list) {
+            Self::REQUEST_ARGUMENT
+        } else {
+            ""
+        };
+        format!("{request}{}", DartValues::read(shape, "input"))
+    }
+
+    fn takes_request(list: &str) -> bool {
+        list.split([',', ')'])
+            .next()
+            .unwrap_or_default()
+            .split_whitespace()
+            .any(|word| word == Self::REQUEST_NAME)
+    }
 }
 
 fn dart_declaration(code: &str, verb: &str) -> Option<DartParameters> {
@@ -2013,7 +2072,7 @@ fn dart_declaration(code: &str, verb: &str) -> Option<DartParameters> {
                 if inside.trim_start().starts_with("__YonFrame") {
                     return Some(DartParameters::Frame);
                 }
-                return Some(DartParameters::Native);
+                return Some(DartParameters::authored(code, verb, inside));
             }
         }
         line_start += line.len();
@@ -2690,6 +2749,59 @@ mod tests {
                 !body.contains(&format!("case '{absent}':")),
                 "{absent}: {body}"
             );
+        }
+    }
+
+    fn dart_job_dispatch(parameters: &str) -> String {
+        let worker = format!(
+            "class Handler {{\n  Object? POST({parameters}) => null;\n}}\nMirror __yon_read_Mirror(Object? value) => Mirror();\n"
+        );
+        dart_protocol(&worker, EntryClass::Handler)
+    }
+
+    #[test]
+    fn a_dart_job_gets_its_input_as_its_written_type() {
+        for (parameters, arguments) in [
+            ("Mirror mirror", "__yon_read_Mirror(input)"),
+            (
+                "Request request, Mirror mirror",
+                "_yonShelfRequest(request), __yon_read_Mirror(input)",
+            ),
+            (
+                "shelf.Request request,\n    Mirror mirror,\n  ",
+                "_yonShelfRequest(request), __yon_read_Mirror(input)",
+            ),
+            (
+                "Mirror? mirror",
+                "(input == null ? null : __yon_read_Mirror(input))",
+            ),
+            (
+                "List<Mirror> mirrors",
+                "(input as List).map((item) => __yon_read_Mirror(item)).toList()",
+            ),
+            ("String name", "(input as String)"),
+        ] {
+            let body = dart_job_dispatch(parameters);
+            let call =
+                format!("return _kyckrJobInput(request, (input) => handler.POST({arguments}));");
+            assert!(body.contains(&call), "{parameters}: {call}");
+        }
+    }
+
+    #[test]
+    fn a_dart_request_type_with_another_name_is_not_a_job_input() {
+        for parameters in [
+            "Request request",
+            "Request incoming",
+            "shelf.Request incoming",
+            "JobRequest incoming",
+            "final Request incoming",
+            "Object? incoming",
+            "dynamic incoming",
+        ] {
+            let body = dart_job_dispatch(parameters);
+            let call = "return handler.POST(_yonShelfRequest(request));";
+            assert!(body.contains(call), "{parameters}");
         }
     }
 
