@@ -1,3 +1,30 @@
+object JobProgress {
+    private const val REPORT_FILE = "KYCKR_JOB_PROGRESS"
+    private const val NEXT_ENDING = ".next"
+    private const val FRESH_MILLISECONDS = 250L
+
+    fun report(done: Long, total: Long, unit: String, note: String) {
+        val path = System.getenv(REPORT_FILE)
+        if (path.isNullOrEmpty()) return
+        if (done < total && isFresh(path)) return
+        write(path, Json.write(fields(done, total, unit, note)))
+    }
+
+    private fun isFresh(path: String): Boolean =
+        System.currentTimeMillis() - java.io.File(path).lastModified() < FRESH_MILLISECONDS
+
+    private fun fields(done: Long, total: Long, unit: String, note: String): Map<String, Any?> {
+        val fields = mapOf<String, Any?>("done" to done, "total" to total, "unit" to unit)
+        return if (note.isEmpty()) fields else fields + ("text" to note)
+    }
+
+    private fun write(path: String, report: String) {
+        val next = java.io.File(path + NEXT_ENDING)
+        next.writeText(report)
+        java.nio.file.Files.move(next.toPath(), java.io.File(path).toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+    }
+}
+
 class DataSource {
     fun query(sql: String, parameters: List<Any?>): Any? = YonManagedResources.call(mapOf("operation" to "sql", "sql" to sql, "parameters" to parameters, "mode" to "rows"))
     fun execute(sql: String, parameters: List<Any?>): Any? = YonManagedResources.call(mapOf("operation" to "sql", "sql" to sql, "parameters" to parameters, "mode" to "execute"))
