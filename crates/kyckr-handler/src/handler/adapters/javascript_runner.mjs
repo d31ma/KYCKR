@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
 import net from 'node:net'
 import { pathToFileURL } from 'node:url'
 
@@ -192,6 +193,39 @@ globalThis.DataSource = class DataSource {
   ack(topic, group, delivery) { return queueCommand('ack', { topic, group, id: delivery.id, receipt: delivery.receipt }) }
   nack(topic, group, delivery, delayMs = 0) {
     return queueCommand('nack', { topic, group, id: delivery.id, receipt: delivery.receipt, delayMs })
+  }
+}
+class JobProgressFile {
+  static freshMilliseconds = 250
+  static ownerOnly = 0o600
+
+  static isFresh(path) {
+    const written = fs.statSync(path, { throwIfNoEntry: false })
+    return written !== undefined && Date.now() - written.mtimeMs < JobProgressFile.freshMilliseconds
+  }
+
+  static text(done, total, unit, note) {
+    const report = { done, total, unit }
+    if (note) report.text = note
+    return JSON.stringify(report)
+  }
+
+  static replace(path, text) {
+    const next = `${path}.next`
+    fs.writeFileSync(next, text, { mode: JobProgressFile.ownerOnly })
+    fs.renameSync(next, path)
+  }
+
+  static accepts(path, done, total) {
+    return Boolean(path) && (done >= total || !JobProgressFile.isFresh(path))
+  }
+}
+
+globalThis.JobProgress = class JobProgress {
+  static report(done, total, unit, note) {
+    const path = process.env.KYCKR_JOB_PROGRESS
+    if (!JobProgressFile.accepts(path, done, total)) return
+    JobProgressFile.replace(path, JobProgressFile.text(done, total, unit, note))
   }
 }
 function documentCommand(command, fields) { return managedResource({ operation: 'document', command, ...fields }) }
