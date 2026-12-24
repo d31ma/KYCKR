@@ -790,11 +790,11 @@ relay in that request. The handler sees that time as `request.deadline_ms`:
 the milliseconds left when the supervisor wrote the request, minus the
 cancellation grace. A relay program gets the baseline environment, the
 explicit allowlist, `KYCKR_HANDLER_PROTOCOL` and its handler's `NO_PROXY`
-values, never `KYCKR_APPLICATION_JSON` or a `KYCKR_RESOURCE_*` value. The
-baseline differs by platform (see docs/THREAT_MODEL.md). Removing these
-values prevents accidental inheritance; it is not a sandbox, because a
-program that runs as the same user can still read its parent's environment
-and the project's files. Every relay failure reaches the handler as HTTP 502
+values, never `APPLICATION_JSON`, `KYCKR_APPLICATION_JSON` or a
+`KYCKR_RESOURCE_*` value. The baseline differs by platform (see
+docs/THREAT_MODEL.md). Removing these values prevents accidental inheritance;
+it is not a sandbox, because a program that runs as the same user can still
+read its parent's environment and the project's files. Every relay failure reaches the handler as HTTP 502
 with the one fixed message `Component invocation failed.`
 
 On Windows, a PHP relay writes the whole request to the program before it

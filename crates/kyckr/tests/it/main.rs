@@ -59,6 +59,7 @@ mod migrated_projects;
 mod models_yon;
 mod mounted_file_roots;
 mod needs_fsharp;
+mod neutral_settings;
 #[cfg(unix)]
 mod opened_project_execution;
 mod origin_check;

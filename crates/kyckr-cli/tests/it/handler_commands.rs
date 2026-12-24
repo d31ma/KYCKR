@@ -34,7 +34,7 @@ export class Handler {
     const ALL_METHODS: [&'static str; 7] =
         ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"];
     const INVALID_HEADERS: [&'static str; 2] = ["missing-equals", "=empty"];
-    const KYCKR_VARIABLES: [&'static str; 2] = ["YON_SECRET", "HTTPS_PROXY"];
+    const KYCKR_VARIABLES: [&'static str; 3] = ["YON_SECRET", "HTTPS_PROXY", "APPLICATION_JSON"];
     const VARIABLE_CANARY: &'static str = "kyckr-variable-canary-4417";
     const RUNTIME_CANARY: &'static str = "runtime-does-not-exist-secret-canary";
     const RUBY_RUNTIME_CANARY: &'static str = "ruby-does-not-exist-secret-canary";
@@ -190,6 +190,7 @@ one_test_per_case!(
     [
         a_yon_name => "YON_SECRET",
         a_proxy_name => "HTTPS_PROXY",
+        the_settings_name => "APPLICATION_JSON",
     ]
 );
 

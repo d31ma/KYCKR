@@ -624,7 +624,7 @@ object Yon {
         val kept = HashMap<String, String>()
         for ((name, value) in environment) {
             val upper = name.uppercase(java.util.Locale.ROOT)
-            if (upper == "KYCKR_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || upper.startsWith("KYCKR_RESOURCE_")) continue
+            if (upper == "APPLICATION_JSON" || upper == "KYCKR_APPLICATION_JSON" || upper == "KYCKR_HANDLER_WARM" || upper.startsWith("KYCKR_RESOURCE_")) continue
             kept[name] = value
         }
         return kept

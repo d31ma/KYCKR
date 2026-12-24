@@ -586,7 +586,7 @@ class YonRelayProgram
     kept = {}
     environment.each do |name, value|
       upper = name.to_s.upcase
-      next if %w[KYCKR_APPLICATION_JSON KYCKR_HANDLER_WARM].include?(upper) || upper.start_with?("KYCKR_RESOURCE_")
+      next if %w[APPLICATION_JSON KYCKR_APPLICATION_JSON KYCKR_HANDLER_WARM].include?(upper) || upper.start_with?("KYCKR_RESOURCE_")
 
       kept[name.to_s] = value.to_s
     end

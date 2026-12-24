@@ -359,7 +359,7 @@ def relay_environment(environment):
     kept = {}
     for name, value in environment.items():
         upper = name.upper()
-        if upper in ("KYCKR_APPLICATION_JSON", "KYCKR_HANDLER_WARM") or upper.startswith("KYCKR_RESOURCE_"):
+        if upper in ("APPLICATION_JSON", "KYCKR_APPLICATION_JSON", "KYCKR_HANDLER_WARM") or upper.startswith("KYCKR_RESOURCE_"):
             continue
         kept[name] = value
     return kept

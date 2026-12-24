@@ -316,7 +316,7 @@ abstract final class _YonRelayState {
     final kept = <String, String>{};
     environment.forEach((name, value) {
       final upper = name.toUpperCase();
-      if (upper == 'KYCKR_APPLICATION_JSON' || upper == 'KYCKR_HANDLER_WARM' || upper.startsWith('KYCKR_RESOURCE_')) {
+      if (upper == 'APPLICATION_JSON' || upper == 'KYCKR_APPLICATION_JSON' || upper == 'KYCKR_HANDLER_WARM' || upper.startsWith('KYCKR_RESOURCE_')) {
         return;
       }
       kept[name] = value;

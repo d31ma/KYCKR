@@ -105,8 +105,8 @@ yckr --k handler invoke <source>       run one controller or worker file, no ser
                                    like the server, without route access rules
   --timeout-ms <ms>                complete invocation deadline (30000)
   --allow-env <NAME>               one inherited environment variable; TAC_*,
-                                   TACHYON_*, YON_* and the proxy variables
-                                   stay with yckr (KY2006)
+                                   TACHYON_*, YON_*, APPLICATION_JSON and the
+                                   proxy variables stay with yckr (KY2006)
   --javascript-runtime (node), --python-runtime, --ruby-runtime
 
 yckr --kw --help lists the commands, doctor and migrate among them. handler is

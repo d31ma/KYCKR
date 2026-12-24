@@ -432,7 +432,8 @@ Configuration has two separate inputs (ADR 0026, ADR 0034):
 Neither `.env` nor server profile files take part in client builds. Server startup
 separately loads namespaced configuration and bounded literal `.env` secrets
 from the retained project capability. Only supervised invocations receive the
-resolved private `KYCKR_APPLICATION_JSON` snapshot. Setting and property binding is
+resolved private snapshot: `APPLICATION_JSON` without a root key, and
+`KYCKR_APPLICATION_JSON` with the `yon` root. Setting and property binding is
 explicit. In every server adapter, JSON result normalization stays separate
 from the optional helpers for HTTP status, headers, and raw-body responses.
 

@@ -44,6 +44,13 @@ own, independent major versions.
 
 ### Added
 
+- **Handlers read their settings from `APPLICATION_JSON`.** It holds the
+  members of `server/application.json` directly, without a root key, in every
+  server language except C++. `KYCKR_APPLICATION_JSON` keeps working, holds the
+  same settings under its root key, and prints no warning. Upgrade note:
+  `APPLICATION_JSON` is now a reserved name, so an application that passed its
+  own variable of that name with `server.environment` must rename it. See
+  "The server snapshot at runtime" in `docs/APPLICATION_CONFIGURATION.md`.
 - **An error answer without a body writes a log line.** When an error handler
   names a model for a status and a route answers that status with an empty JSON
   body, the server log has one `route.error_answer_empty` line with the

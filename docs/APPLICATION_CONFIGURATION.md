@@ -623,24 +623,47 @@ Path and name rules:
 
 - Server startup reads the configuration and `.env` once, into a private
   snapshot that cannot change.
-- Handlers, middleware and workers receive the snapshot as the reserved
-  supervisor output `KYCKR_APPLICATION_JSON`.
-- A value from the parent process cannot replace that output.
-- The snapshot has one root key, `yon`. The loader puts the whole file under
-  that namespace (ADR 0034), so a file with `"server":{"port":8080}` arrives as
-  `{"yon":{"server":{"port":8080}}}`. The selected profile and the `.env`
-  secrets are already merged in, and the server's host and port are filled in.
-  That is why every path in `@Setting("${yon.server.port}")` starts with
-  `yon.`. When the configuration is empty, the variable is not set; read it as
-  `{}`.
-- Pass the whole snapshot to `Behaviors.properties`/`Behaviors.values` (in Go,
+- Handlers, middleware and workers receive the snapshot in the variable
+  `APPLICATION_JSON`. Use this name in new code. It holds the members of
+  `server/application.json` directly, without a root key, so a file with
+  `"server":{"port":8080}` arrives as `{"server":{"port":8080}}`. Code reads a
+  value at its path in the file, for example
+  `application["catalog"]["page"]["size"]`.
+- The selected profile and the `.env` secrets are already merged in, and the
+  server's host and port are filled in.
+- The older name `KYCKR_APPLICATION_JSON` keeps working and prints no warning.
+  It holds the same settings under one root key, `yon` (ADR 0034):
+  `{"yon":{"server":{"port":8080}}}`.
+- `Behaviors.properties` and `Behaviors.values` (in Go,
   `BehaviorsProperties[T]` and `BehaviorsValues[T]`, called with the snapshot,
-  with a `// @Settings` or `// @Setting` model). They expect the `yon` root.
-  Code that reads a value by hand reads it below `yon`, for example
-  `application["yon"]["catalog"]["page"]["size"]`.
+  with a `// @Settings` or `// @Setting` model) expect the `yon` root, because
+  every path in `@Setting("${yon.server.port}")` starts with `yon.`. Pass them
+  the whole value of `KYCKR_APPLICATION_JSON`, as the examples below do.
+- When the configuration is empty, neither variable is set; read it as `{}`.
+- Both names are reserved. A value from the parent process cannot replace
+  them, `server.environment` does not pass them on, and
+  `kyckr handler invoke --allow-env` refuses them with `KY2006`. Programs that
+  a handler starts with `relay`, and `@Gateway` commands, receive neither.
+- C++ code does not get `APPLICATION_JSON` yet. It reads the settings with
+  `yckr::yon::YonApplication::snapshot()`, which has the `yon` root.
 - Changes to server settings, profiles or `.env` need a restart.
 - A change to `client/manifest.json` reloads the client. It does not replace the live
   private snapshot.
+
+Reading one value by hand, `catalog.page.size` of the example below:
+
+| Language | Code |
+| --- | --- |
+| JavaScript, TypeScript | `JSON.parse(process.env.APPLICATION_JSON).catalog.page.size` |
+| Python | `json.loads(os.environ["APPLICATION_JSON"])["catalog"]["page"]["size"]` |
+| Ruby | `JSON.parse(ENV.fetch("APPLICATION_JSON")).dig("catalog", "page", "size")` |
+| PHP | `json_decode(getenv('APPLICATION_JSON'), true)['catalog']['page']['size']` |
+| Lua | `YonJson.decode(os.getenv("APPLICATION_JSON")).catalog.page.size` |
+| Java, Groovy, Kotlin | parse `System.getenv("APPLICATION_JSON")` |
+| C#, F# | parse `Environment.GetEnvironmentVariable("APPLICATION_JSON")` |
+| Go | parse `os.Getenv("APPLICATION_JSON")` |
+| Rust | parse `std::env::var("APPLICATION_JSON")` |
+| Dart | parse `Platform.environment['APPLICATION_JSON']` |
 
 ## Read and bind in every server language
 
@@ -1294,7 +1317,8 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
 `yckr --kw migrate` reports each of these moves.
 
 These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names,
-`Setting` expressions and the `KYCKR_APPLICATION_JSON` snapshot.
+`Setting` expressions and the `KYCKR_APPLICATION_JSON` snapshot. New code
+reads `APPLICATION_JSON`, which has no root key.
 
 See [ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md) and the
 [v3
