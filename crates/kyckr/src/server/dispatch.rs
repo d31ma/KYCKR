@@ -2,7 +2,8 @@ use super::backend_call::BackendCall;
 use super::backend_guard::BackendGuard;
 use super::body_file_route::BodyFileRoute;
 use super::controller_dispatch::{
-    NoValueAnswer, RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
+    EmptyErrorAnswer, NoValueAnswer, RouteAnswer, RouteArguments, RouteRequest, RouteResult,
+    RouteVerbs,
 };
 use super::file_route::FileRoute;
 use super::header_aliases::HeaderAliases;
@@ -765,6 +766,7 @@ impl Dispatch {
         let no_value = NoValueAnswer::applies(mapping, entry.handler.relative_path(), &response);
         let response = NoValueAnswer::handler_answer(no_value, mapping, response);
         let unhandled = Self::is_unhandled(&response);
+        EmptyErrorAnswer::log(mapping, entry.handler.relative_path(), &response);
         let problem = RouteResult::problem(mapping, entry.handler.models(), &response);
         let unexpected = [unhandled, problem.is_some()].contains(&true);
         let writer = Self::answer_writer(mapping);

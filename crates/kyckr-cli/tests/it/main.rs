@@ -19,6 +19,8 @@ mod body_length_log;
 mod built_in_type_names;
 mod byckr_datasource;
 mod coverage_project;
+#[cfg(unix)]
+mod empty_error_log;
 #[cfg_attr(not(unix), allow(dead_code))]
 mod fake_launcher;
 #[cfg(unix)]
