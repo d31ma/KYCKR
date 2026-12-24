@@ -25,6 +25,8 @@ mod job_outcome;
 mod job_process;
 #[cfg(test)]
 mod job_process_tests;
+#[cfg(test)]
+mod job_progress_languages;
 mod job_stop_frames;
 mod planned_command;
 mod process_failure;
