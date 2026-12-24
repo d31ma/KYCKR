@@ -744,6 +744,56 @@ impl std::fmt::Display for YonResourceError {
 }
 impl std::error::Error for YonResourceError {}
 
+pub struct JobProgress;
+impl JobProgress {
+    const PATH_VARIABLE: &'static str = "KYCKR_JOB_PROGRESS";
+    const SHORTEST_WAIT: std::time::Duration = std::time::Duration::from_millis(250);
+    #[cfg(unix)]
+    const OWNER_ONLY: u32 = 0o600;
+
+    pub fn report(done: u64, total: u64, unit: &str, note: &str) -> std::io::Result<()> {
+        std::env::var_os(Self::PATH_VARIABLE)
+            .filter(|path| !path.is_empty())
+            .map(std::path::PathBuf::from)
+            .filter(|path| done >= total || !Self::is_fresh(path))
+            .map_or(Ok(()), |path| Self::write(&path, &Self::fields(done, total, unit, note)))
+    }
+
+    fn is_fresh(path: &std::path::Path) -> bool {
+        std::fs::metadata(path)
+            .and_then(|file| file.modified())
+            .is_ok_and(|written| written.elapsed().map_or(true, |age| age < Self::SHORTEST_WAIT))
+    }
+
+    fn fields(done: u64, total: u64, unit: &str, note: &str) -> Json {
+        let mut fields = vec![
+            (String::from("done"), Json::from(done)),
+            (String::from("total"), Json::from(total)),
+            (String::from("unit"), Json::from(unit)),
+        ];
+        if !note.is_empty() {
+            fields.push((String::from("text"), Json::from(note)));
+        }
+        Json::Map(fields)
+    }
+
+    fn write(path: &std::path::Path, fields: &Json) -> std::io::Result<()> {
+        let mut next = path.as_os_str().to_owned();
+        next.push(".next");
+        let text = fields.stringify().map_err(std::io::Error::other)?;
+        std::io::Write::write_all(&mut Self::new_file(&next)?, text.as_bytes())?;
+        std::fs::rename(&next, path)
+    }
+
+    fn new_file(path: &std::ffi::OsStr) -> std::io::Result<std::fs::File> {
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, Self::OWNER_ONLY);
+        options.open(path)
+    }
+}
+
 pub struct DataSource;
 impl DataSource {
     pub fn new() -> Self { Self }
