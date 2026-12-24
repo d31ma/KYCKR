@@ -10,6 +10,38 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
+public static class JobProgress
+{
+    private const string FileVariable = "KYCKR_JOB_PROGRESS";
+    private const string NextSuffix = ".next";
+    private static readonly TimeSpan ShortestWait = TimeSpan.FromMilliseconds(250);
+
+    public static void Report(long done, long total, string unit, string? note)
+    {
+        var path = Environment.GetEnvironmentVariable(FileVariable);
+        if (string.IsNullOrEmpty(path)) return;
+        if (done < total && IsFresh(path)) return;
+        Write(path, Describe(done, total, unit, note));
+    }
+
+    private static bool IsFresh(string path) =>
+        File.Exists(path) && DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < ShortestWait;
+
+    private static Dictionary<string, object> Describe(long done, long total, string unit, string? note)
+    {
+        var report = new Dictionary<string, object> { ["done"] = done, ["total"] = total, ["unit"] = unit };
+        if (!string.IsNullOrEmpty(note)) report["text"] = note;
+        return report;
+    }
+
+    private static void Write(string path, Dictionary<string, object> report)
+    {
+        var next = path + NextSuffix;
+        File.WriteAllBytes(next, JsonSerializer.SerializeToUtf8Bytes(report));
+        File.Move(next, path, true);
+    }
+}
+
 sealed class DataSource
 {
     public JsonElement Query(string sql, object[] parameters) => YonManagedResources.Call(new { operation = "sql", sql, parameters, mode = "rows" });
