@@ -525,6 +525,20 @@ function YonTopics.add_to(answer)
   return answer
 end
 
+YonJobInput = { OPERATION = "worker.run" }
+
+function YonJobInput.is_in(request)
+  return request.operation == YonJobInput.OPERATION and type(request.arguments) == "table"
+end
+
+function YonJobInput.call(method, request)
+  local model = YonGenerated.job_input(request.arguments[1])
+  if debug.getinfo(method, "u").nparams > 1 then
+    return method(YonRequest.of(request), model)
+  end
+  return method(model)
+end
+
 YonInvocation = {}
 
 function YonInvocation.answer(handler, request)
@@ -539,15 +553,21 @@ function YonInvocation.answer(handler, request)
   if type(method) ~= "function" then
     return YonAnswers.empty(YonLimits.MISSING_METHOD)
   end
-  local argument = request
-  if not rawget(handler, "KYCKR_FRAMES") then
-    argument = YonRequest.of(request)
-  end
-  local result = method(argument)
+  local result = YonInvocation.call(handler, method, request)
   if getmetatable(result) == YonStream then
     return result
   end
   return YonAnswers.for_result(result)
+end
+
+function YonInvocation.call(handler, method, request)
+  if rawget(handler, "KYCKR_FRAMES") then
+    return method(request)
+  end
+  if YonJobInput.is_in(request) then
+    return YonJobInput.call(method, request)
+  end
+  return method(YonRequest.of(request))
 end
 
 function YonInvocation.deliver(handler, request)
