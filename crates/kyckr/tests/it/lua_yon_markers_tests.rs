@@ -254,10 +254,23 @@ end
 ---@return string
 -- @MaxAtOnce({"limit":2,"policy":"reject"})
 function LedgerService:nested(depth)
+  local ok, result = pcall(self._ran_below, self, depth)
+  return self:_outcome(ok, result)
+end
+
+---@param depth integer
+---@return string
+function LedgerService:_ran_below(depth)
   if depth == 0 then
     return "ran"
   end
-  local ok, result = pcall(self.nested, self, depth - 1)
+  return self:nested(depth - 1)
+end
+
+---@param ok boolean
+---@param result any
+---@return string
+function LedgerService:_outcome(ok, result)
   if ok then
     return result
   end
@@ -389,7 +402,10 @@ impl LuaHttpMarkers {
             "server/controllers/AppIdentityProvider.lua",
             r#"-- @IdentityProvider
 ---@class AppIdentityProvider
-AppIdentityProvider = {}
+AppIdentityProvider = {
+  ---@type table<string, Identity>
+  _SESSIONS = { ["ada-token"] = { user = "ada", roles = { "Admin" } }, ["bob-token"] = { user = "bob", roles = {} } },
+}
 
 ---@param request table
 ---@return Identity|nil
@@ -400,13 +416,7 @@ end
 ---@param token string|nil
 ---@return Identity|nil
 function AppIdentityProvider:_find(token)
-  if token == "ada-token" then
-    return { user = "ada", roles = { "Admin" } }
-  end
-  if token == "bob-token" then
-    return { user = "bob", roles = {} }
-  end
-  return nil
+  return self._SESSIONS[token]
 end
 "#,
         ),
@@ -464,10 +474,16 @@ function ItemsController:get_item(
   -- @FromPath
   id
 )
+  self:_require_known(id)
+  return { name = "anvil", level = id }
+end
+
+---@param id integer
+---@return nil
+function ItemsController:_require_known(id)
   if id > 99 then
     error(setmetatable({ message = "item " .. id }, ItemNotFound))
   end
-  return { name = "anvil", level = id }
 end
 
 ---@param id integer

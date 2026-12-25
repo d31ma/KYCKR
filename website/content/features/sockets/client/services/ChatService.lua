@@ -13,6 +13,11 @@ ChatService = {
 -- @OnEvent
 function ChatService:add_message(message)
   self.messages[#self.messages + 1] = message
+  self:_drop_oldest()
+end
+
+---@return nil
+function ChatService:_drop_oldest()
   if #self.messages > self:_message_limit() then
     table.remove(self.messages, 1)
   end

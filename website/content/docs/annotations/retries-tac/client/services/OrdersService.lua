@@ -18,7 +18,7 @@ end
 -- @Retry({"maxRetries":3,"delayMs":10,"multiplier":2,"maxDelayMs":200,"jitterMs":5})
 function OrdersService:submit(id)
   self.attempts = self.attempts + 1
-  self:fail_first_two_attempts()
+  self:_fail_first_two_attempts()
   return self:report_of(id)
 end
 
@@ -36,7 +36,7 @@ function OrdersService:report_of(id)
 end
 
 ---@return nil
-function OrdersService:fail_first_two_attempts()
+function OrdersService:_fail_first_two_attempts()
   if self.attempts < self.first_working_attempt then
     error("the checkout API is unavailable")
   end
