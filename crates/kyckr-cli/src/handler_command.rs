@@ -7,7 +7,7 @@ use kyckr::{
     HandlerSupervisor, HandlerSupervisorOptions, RouteInvocation,
 };
 use std::io::Write as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -114,6 +114,11 @@ impl HandlerCommand {
         }
         let _newline_result = writeln!(lock);
         Ok(())
+    }
+
+    pub fn project(&self) -> &Path {
+        let Self::Invoke { project, .. } = self;
+        project
     }
 
     fn supervisor(&self, application: ApplicationConfig) -> Result<HandlerSupervisor, Failure> {

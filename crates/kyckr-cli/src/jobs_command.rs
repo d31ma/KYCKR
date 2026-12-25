@@ -48,6 +48,12 @@ impl JobsCommand {
         Box::pin(self.chosen()).await
     }
 
+    pub fn project(&self) -> &Path {
+        match self {
+            Self::List { project, .. } | Self::Stop { project, .. } => project,
+        }
+    }
+
     async fn chosen(&self) -> Result<(), Failure> {
         match self {
             Self::List { project, json } => Self::list(project, *json).await,
