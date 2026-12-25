@@ -18,6 +18,7 @@ impl LuaYonProject {
     const PRODUCT_CONTROLLER: &'static str = "server/controllers/ProductController.lua";
     const CATALOG_CONTROLLER: &'static str = "server/controllers/CatalogController.lua";
     const INVOKE: [&'static str; 2] = ["handler", "invoke"];
+    const TEST: &'static str = "test";
     const PROJECT_OPTION: &'static str = "--project";
     const ROUTE_OPTION: &'static str = "--route";
     const DIAGNOSTIC_FORMAT: [&'static str; 2] = ["--diagnostic-format", "json"];
@@ -27,6 +28,13 @@ impl LuaYonProject {
         ("product_store = nil", "missing_store = nil");
     const UNRESOLVED_PROVIDER: &'static str = "YC2015";
     const NEEDING_FIELD: &'static str = "  missing_store = nil,";
+    const NEEDING_PLACE: &'static str = "  --> server/controllers/ProductController.lua:8:1\n";
+    const PLAIN_CALL: (&'static str, &'static str) = (
+        "  return {\n    active",
+        "  if self.product_store == nil then\n    return nil\n  end\n  return {\n    active",
+    );
+    const BRANCH_REFUSED: &'static str = "error[YC1314]";
+    const BRANCH_PLACE: &'static str = "  --> server/controllers/ProductController.lua:14:3\n";
 
     fn lua_found() -> bool {
         HandlerToolchain::checked(Self::LUA, Self::LUA_VERSION)
@@ -68,6 +76,26 @@ impl LuaYonProject {
             .replace(store_field, missing_field);
         std::fs::write(&controller, &needing)?;
         Ok(needing)
+    }
+
+    fn branch_in_the_route_method(&self) -> Result<(), Box<dyn Error>> {
+        let controller = self.workspace.path().join(Self::PRODUCT_CONTROLLER);
+        let (plain, branched) = Self::PLAIN_CALL;
+        let source = std::fs::read_to_string(&controller)?.replace(plain, branched);
+        std::fs::write(&controller, source)?;
+        Ok(())
+    }
+
+    fn test_units(&self) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kyckr"));
+        command.arg(Self::TEST).arg(self.workspace.path());
+        command
+    }
+
+    fn refusal(mut command: Command) -> Result<String, Box<dyn Error>> {
+        let output = command.output()?;
+        assert!(!output.status.success());
+        Ok(HandlerProject::text(&output.stderr))
     }
 
     fn span_text(report: &serde_json::Value, source: &str) -> Result<String, Box<dyn Error>> {
@@ -126,6 +154,32 @@ fn a_missing_lua_provider_points_at_the_field_that_needs_it() -> Result<(), Box<
         LuaYonProject::NEEDING_FIELD,
         "{report}"
     );
+    Ok(())
+}
+
+#[test]
+fn a_missing_lua_provider_prints_the_line_and_the_column() -> Result<(), Box<dyn Error>> {
+    if !LuaYonProject::lua_found() {
+        return Ok(());
+    }
+    let project = LuaYonProject::from_fixture(LuaYonProject::STORE)?;
+    project.require_a_missing_store()?;
+    let command = project.invoke(LuaYonProject::PRODUCT_CONTROLLER);
+    let refusal = LuaYonProject::refusal(command)?;
+    assert!(refusal.contains(LuaYonProject::NEEDING_PLACE), "{refusal}");
+    Ok(())
+}
+
+#[test]
+fn a_branch_in_a_lua_route_method_is_refused_at_its_line() -> Result<(), Box<dyn Error>> {
+    if !LuaYonProject::lua_found() {
+        return Ok(());
+    }
+    let project = LuaYonProject::from_fixture(LuaYonProject::STORE)?;
+    project.branch_in_the_route_method()?;
+    let refusal = LuaYonProject::refusal(project.test_units())?;
+    assert!(refusal.contains(LuaYonProject::BRANCH_REFUSED), "{refusal}");
+    assert!(refusal.contains(LuaYonProject::BRANCH_PLACE), "{refusal}");
     Ok(())
 }
 
