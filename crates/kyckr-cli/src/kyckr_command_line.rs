@@ -46,7 +46,8 @@ impl KyckrCommandLine {
             std::process::exit(1);
         };
         if let Err(failure) = Self::execute(command).await {
-            cli.diagnostic_format.print_failure(&failure);
+            cli.diagnostic_format
+                .print_failure(&command.located(failure));
             std::process::exit(1);
         }
     }

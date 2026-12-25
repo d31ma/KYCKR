@@ -48,7 +48,9 @@ migrate check` lists every place as a `cohesion.method` finding with its line.
 | Dart | `if`, `switch`, `for`, `while`, `try`/`catch`/`finally`, `&&`, `\|\|`, `??`, `? :` (also collection `if`/`for`) | a name starting with `_` |
 | PHP | `if`, `elseif`, `switch`, `match`, `for`, `foreach`, `while`, `try`/`catch`/`finally`, `&&`, `\|\|`, `??`, `?:`, `? :`, `and`, `or`, `xor` | `private` |
 | Python | `if`, `elif`, `for` (comprehensions too), `while`, `match`, `try`/`except`/`finally`, `and`, `or` | a name starting with `_` (dunders stay public) |
-| Ruby | `if`, `unless`, `elsif`, `case`, `while`, `until`, `for`, `loop`, `begin`/`rescue`/`ensure`, `&&`, `\|\|`, `and`, `or`, `? :` | below `private`, `private def`, `private :name` |
+| Ruby | `if`, `unless`, `elsif`, `case`, `while`, `until`, `for`, `loop`, `begin`/`rescue`/`ensure`, `&&`, `\|\|`, `and`, `or`, `? :` | below `private`, `private def`, `private :name`, `private_class_method` |
+| Groovy | Java's list, `?:` | `private` |
+| Lua | `if`, `elseif`, `for`, `while`, `until`, `and`, `or` | `local`, or a name starting with `_` |
 | Go | `if`, `switch`, `select`, `for`, `&&`, `\|\|` | a lowercase name |
 | Rust | `if`, `match`, `for`, `while`, `loop`, `&&`, `\|\|` | no `pub`; methods of `impl Trait for Type` and of a `pub trait` are public |
 
@@ -91,8 +93,12 @@ Anything more is still a decision: a `guard` with a test (`guard !x.isEmpty`),
 two bindings, more statements in the `else` block, a returned call, an `?:`
 with a default value (`?: emptyList()`), or an `?: return` inside a call or
 outside a declaration. A `guard` or `?: return` of this shape in a private
-method is not a decision either. Lua and C++ services are not scanned by this
-check, so nothing changes there.
+method is not a decision either.
+
+Lua and Groovy files are read too (amended 2026-12-25). In Lua, a short check
+that only returns the error, `if not note then return nil, err end` or
+`if err then return nil, err end`, is not a decision. C++ files are not read
+by this check.
 
 The scanner is token based. It reuses the one-class layout token reader
 (`annotation_layout/single_class/tokens.rs`) and the lexical masks of each

@@ -423,9 +423,11 @@ class ChatController {
     }
 
     private void answer(SocketSession session, ChatMessage message) throws Exception {
-        if (message.text() == "fail") throw new IllegalStateException("secret-canary")
-        if (message.text() == ALL) return
-        session.send(new ChatMessage(message.text() + " " + count))
+        switch (message.text()) {
+            case "fail": throw new IllegalStateException("secret-canary")
+            case ALL: break
+            default: session.send(new ChatMessage(message.text() + " " + count))
+        }
     }
 
     @OnError
@@ -796,6 +798,7 @@ end
 function ChatController:on_message(session, message)
   self.count = self.count + 1
   self:_send_hello(self:_peers_for(session, message))
+  self:_refuse_fail(message)
   self:_answer(session, message)
 end
 
@@ -834,13 +837,18 @@ function ChatController:_send_hello(peers)
   end
 end
 
+---@param message ChatMessage
+---@return nil
+function ChatController:_refuse_fail(message)
+  if message.text == "fail" then
+    error("secret-canary")
+  end
+end
+
 ---@param session SocketSession
 ---@param message ChatMessage
 ---@return nil
 function ChatController:_answer(session, message)
-  if message.text == "fail" then
-    error("secret-canary")
-  end
   if message.text ~= ChatController.ALL then
     session:send(setmetatable({ text = message.text .. " " .. self.count }, ChatMessage))
   end

@@ -1,7 +1,8 @@
 use crate::handler_command::HandlerCommand;
 use crate::jobs_command::JobsCommand;
 use clap::Subcommand;
-use std::path::PathBuf;
+use kyckr::Failure;
+use std::path::{Path, PathBuf};
 use yckr_cli::control::ControlTransport;
 use yckr_cli::{CacheCommand, CommandWords};
 
@@ -109,4 +110,24 @@ pub enum KyckrCommand {
         )]
         allow_runtime_hosts: Vec<String>,
     },
+}
+
+impl KyckrCommand {
+    pub fn located(&self, failure: Failure) -> Failure {
+        match self.project() {
+            Some(root) => failure.located(root),
+            None => failure,
+        }
+    }
+
+    fn project(&self) -> Option<&Path> {
+        match self {
+            Self::Handler { command } => Some(command.project()),
+            Self::Jobs { command } => Some(command.project()),
+            Self::Cache { .. } => None,
+            Self::Doctor { project, .. }
+            | Self::Test { project, .. }
+            | Self::Serve { project, .. } => Some(project),
+        }
+    }
 }

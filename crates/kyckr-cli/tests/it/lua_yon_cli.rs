@@ -27,6 +27,7 @@ impl LuaYonProject {
         ("product_store = nil", "missing_store = nil");
     const UNRESOLVED_PROVIDER: &'static str = "YC2015";
     const NEEDING_FIELD: &'static str = "  missing_store = nil,";
+    const REFUSED_PLACE: &'static str = "  --> server/controllers/ProductController.lua:";
 
     fn lua_found() -> bool {
         HandlerToolchain::checked(Self::LUA, Self::LUA_VERSION)
@@ -80,6 +81,14 @@ impl LuaYonProject {
         Ok(text.to_owned())
     }
 
+    fn needing_place(source: &str) -> Result<String, Box<dyn Error>> {
+        let line = source
+            .lines()
+            .position(|line| line == Self::NEEDING_FIELD)
+            .ok_or("no line holds the field")?;
+        Ok(format!("{}{}:1\n", Self::REFUSED_PLACE, line + 1))
+    }
+
     fn report(output: &Output) -> Result<serde_json::Value, Box<dyn Error>> {
         assert!(!output.status.success());
         Ok(serde_json::from_slice(&output.stderr)?)
@@ -125,6 +134,22 @@ fn a_missing_lua_provider_points_at_the_field_that_needs_it() -> Result<(), Box<
         LuaYonProject::span_text(&report, &needing)?,
         LuaYonProject::NEEDING_FIELD,
         "{report}"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_refusal_names_the_line_and_the_column() -> Result<(), Box<dyn Error>> {
+    if !LuaYonProject::lua_found() {
+        return Ok(());
+    }
+    let project = LuaYonProject::from_fixture(LuaYonProject::STORE)?;
+    let needing = project.require_a_missing_store()?;
+    let output = project.invoke(LuaYonProject::PRODUCT_CONTROLLER).output()?;
+    let printed = String::from_utf8(output.stderr)?;
+    assert!(
+        printed.contains(&LuaYonProject::needing_place(&needing)?),
+        "{printed}"
     );
     Ok(())
 }

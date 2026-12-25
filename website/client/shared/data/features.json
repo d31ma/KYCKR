@@ -1663,7 +1663,7 @@
         },
         {
           "name": "client/services/StreamService.lua",
-          "code": "-- @Service\n---@class StreamService\nStreamService = {\n  -- @Needs\n  ---@type TicksClient\n  ticks_client = nil,\n  ---@type Tick[]\n  ticks = {},\n}\n\n---@param tick Tick\n---@return nil\n-- @OnEvent\nfunction StreamService:add_tick(tick)\n  self.ticks[#self.ticks + 1] = tick\n  if #self.ticks > self:_tick_limit() then\n    table.remove(self.ticks, 1)\n  end\nend\n\n---@return integer\nfunction StreamService:_tick_limit()\n  return 128\nend\n"
+          "code": "-- @Service\n---@class StreamService\nStreamService = {\n  -- @Needs\n  ---@type TicksClient\n  ticks_client = nil,\n  ---@type Tick[]\n  ticks = {},\n}\n\n---@param tick Tick\n---@return nil\n-- @OnEvent\nfunction StreamService:add_tick(tick)\n  self.ticks[#self.ticks + 1] = tick\n  self:_drop_oldest_tick()\nend\n\n---@return nil\nfunction StreamService:_drop_oldest_tick()\n  if #self.ticks > self:_tick_limit() then\n    table.remove(self.ticks, 1)\n  end\nend\n\n---@return integer\nfunction StreamService:_tick_limit()\n  return 128\nend\n"
         },
         {
           "name": "client/remotes/TicksClient.py",
@@ -1979,7 +1979,7 @@
         },
         {
           "name": "client/services/InventoryService.lua",
-          "code": "-- @Service\n---@class InventoryService\nInventoryService = {\n  ---@type InventoryRecord[]\n  records = {},\n}\n\n---@param record InventoryRecord\n---@return nil\n-- @OnEvent\nfunction InventoryService:add_record(record)\n  self.records[#self.records + 1] = record\n  if #self.records > 64 then\n    table.remove(self.records, 1)\n  end\nend\n"
+          "code": "-- @Service\n---@class InventoryService\nInventoryService = {\n  ---@type InventoryRecord[]\n  records = {},\n}\n\n---@param record InventoryRecord\n---@return nil\n-- @OnEvent\nfunction InventoryService:add_record(record)\n  self.records[#self.records + 1] = record\n  self:_drop_oldest_record()\nend\n\n---@return nil\nfunction InventoryService:_drop_oldest_record()\n  if #self.records > 64 then\n    table.remove(self.records, 1)\n  end\nend\n"
         },
         {
           "name": "client/models/InventoryRecord.py",
@@ -2271,7 +2271,7 @@
         },
         {
           "name": "client/services/ChatService.lua",
-          "code": "-- @Service\n---@class ChatService\nChatService = {\n  -- @Needs\n  ---@type ChatClient\n  chat_client = nil,\n  ---@type ChatMessage[]\n  messages = {},\n}\n\n---@param message ChatMessage\n---@return nil\n-- @OnEvent\nfunction ChatService:add_message(message)\n  self.messages[#self.messages + 1] = message\n  if #self.messages > self:_message_limit() then\n    table.remove(self.messages, 1)\n  end\nend\n\n---@return nil\nfunction ChatService:say_hello()\n  self.chat_client:send(setmetatable({ text = \"Hello from a tab\" }, ChatMessage))\nend\n\n---@return integer\nfunction ChatService:_message_limit()\n  return 50\nend\n"
+          "code": "-- @Service\n---@class ChatService\nChatService = {\n  -- @Needs\n  ---@type ChatClient\n  chat_client = nil,\n  ---@type ChatMessage[]\n  messages = {},\n}\n\n---@param message ChatMessage\n---@return nil\n-- @OnEvent\nfunction ChatService:add_message(message)\n  self.messages[#self.messages + 1] = message\n  self:_drop_oldest_message()\nend\n\n---@return nil\nfunction ChatService:say_hello()\n  self.chat_client:send(setmetatable({ text = \"Hello from a tab\" }, ChatMessage))\nend\n\n---@return nil\nfunction ChatService:_drop_oldest_message()\n  if #self.messages > self:_message_limit() then\n    table.remove(self.messages, 1)\n  end\nend\n\n---@return integer\nfunction ChatService:_message_limit()\n  return 50\nend\n"
         },
         {
           "name": "client/remotes/ChatClient.py",

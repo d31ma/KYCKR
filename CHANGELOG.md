@@ -671,6 +671,8 @@ own, independent major versions.
 
 ### Fixed
 
+- **`private_class_method` hides a Ruby method from the branch check.** The
+  hidden method counts as private and may hold one decision.
 - **A handler that still starts ends with its server.** When `kyckr serve` was
   killed while a handler process started, the handler could run on without a
   server. A handler now stops when the server process no longer exists, in
@@ -955,6 +957,17 @@ own, independent major versions.
 
 ### Changed
 
+- **The branch check reads Lua and Groovy.** `YC1314` now also refuses a
+  decision or a loop in a public Lua or Groovy method, and a second one in a
+  private method. Upgrade note: move the decision into a private function. In
+  Lua, that is a `local` function or a name that starts with `_`. A Lua check
+  that only returns the error (`if not note then return nil, err end`) is
+  allowed. `cohesion.check` set to `false` turns the check off while you
+  migrate (ADR 0063).
+- **A refusal names the line and the column.** The text of an error said
+  `ItemsController.lua:155..177`, a range of bytes. It now says
+  `ItemsController.lua:8:1`. A refusal of a whole file names only the file.
+  The JSON report (`--diagnostic-format json`) is the same as before.
 - **Messages use the current product names.** Errors, doctor rows, startup
   notes and `--help` say KYCKR and BYCKR, or no product name. Examples:
   `BYCKR operation failed (EROOTLOCKED).`,

@@ -22,8 +22,7 @@ end
 function AppIdentityProvider:_find(token)
   if token == "ada-token" then
     return { user = "ada", roles = { "Admin" } }
-  end
-  if token == "bob-token" then
+  elseif token == "bob-token" then
     return { user = "bob", roles = {} }
   end
   return nil

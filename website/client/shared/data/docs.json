@@ -3220,7 +3220,7 @@
             },
             {
               "name": "server/controllers/AppIdentityProvider.lua",
-              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  local token = request.headers[\"authorization\"]\n  self:_refuse_broken(token)\n  return self:_find(token)\nend\n\n---@param token string|nil\nfunction AppIdentityProvider:_refuse_broken(token)\n  if token == \"broken-token\" then\n    error(\"the session store is down\")\n  end\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  if token == \"ada-token\" then\n    return { user = \"ada\", roles = { \"Admin\" } }\n  end\n  if token == \"bob-token\" then\n    return { user = \"bob\", roles = {} }\n  end\n  return nil\nend\n"
+              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  ---@type table<string, Identity>\n  SESSIONS = {\n    [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } },\n    [\"bob-token\"] = { user = \"bob\", roles = {} },\n  },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  local token = request.headers[\"authorization\"]\n  self:_refuse_broken(token)\n  return self:_find(token)\nend\n\n---@param token string|nil\nfunction AppIdentityProvider:_refuse_broken(token)\n  if token == \"broken-token\" then\n    error(\"the session store is down\")\n  end\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
             },
             {
               "name": "server/controllers/OrdersController.lua",
@@ -3479,7 +3479,7 @@
             },
             {
               "name": "server/controllers/AppIdentityProvider.lua",
-              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  if token == \"ada-token\" then\n    return { user = \"ada\", roles = { \"Admin\" } }\n  end\n  if token == \"bob-token\" then\n    return { user = \"bob\", roles = {} }\n  end\n  return nil\nend\n"
+              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  ---@type table<string, Identity>\n  SESSIONS = {\n    [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } },\n    [\"bob-token\"] = { user = \"bob\", roles = {} },\n  },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
             },
             {
               "name": "server/controllers/OrdersController.lua",
@@ -3759,7 +3759,7 @@
             },
             {
               "name": "server/controllers/AppIdentityProvider.lua",
-              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  if token == \"ada-token\" then\n    return { user = \"ada\", roles = { \"Admin\" } }\n  end\n  if token == \"bob-token\" then\n    return { user = \"bob\", roles = {} }\n  end\n  return nil\nend\n"
+              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  ---@type table<string, Identity>\n  SESSIONS = {\n    [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } },\n    [\"bob-token\"] = { user = \"bob\", roles = {} },\n  },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
             },
             {
               "name": "server/controllers/MeController.lua",
@@ -5350,7 +5350,7 @@
             },
             {
               "name": "client/services/OrderService.lua",
-              "code": "-- @Service\n---@class OrderService\nOrderService = {\n  -- @Needs\n  ---@type OrderClient\n  order_client = nil,\n  ---@type integer\n  status = 0,\n  ---@type string\n  title = \"\",\n  ---@type integer\n  mistakes = 0,\n}\n\n---@return nil\nfunction OrderService:send()\n  local ok, failure = pcall(self.order_client.send, self.order_client, { name = \"\", level = 12 })\n  if ok then\n    return\n  end\n  local problem = BehaviorError.body_of(failure, Problem) or { title = \"\", errors = {} }\n  self.status = BehaviorError.status_of(failure)\n  self.title = problem.title or \"\"\n  self.mistakes = #(problem.errors or {})\nend\n"
+              "code": "-- @Service\n---@class OrderService\nOrderService = {\n  -- @Needs\n  ---@type OrderClient\n  order_client = nil,\n  ---@type integer\n  status = 0,\n  ---@type string\n  title = \"\",\n  ---@type integer\n  mistakes = 0,\n}\n\n---@return nil\nfunction OrderService:send()\n  local sent, failure = pcall(self.order_client.send, self.order_client, { name = \"\", level = 12 })\n  self:_show_failure(sent, BehaviorError.status_of(failure), self:_problem_of(failure))\nend\n\n---@param failure any\n---@return Problem\nfunction OrderService:_problem_of(failure)\n  return BehaviorError.body_of(failure, Problem) or { title = \"\", errors = {} }\nend\n\n---@param sent boolean\n---@param status integer\n---@param problem Problem\n---@return nil\nfunction OrderService:_show_failure(sent, status, problem)\n  if not sent then\n    self.status = status\n    self.title = problem.title\n    self.mistakes = #problem.errors\n  end\nend\n"
             },
             {
               "name": "client/remotes/OrderClient.lua",
@@ -6929,7 +6929,7 @@
             },
             {
               "name": "client/services/InventoryService.lua",
-              "code": "-- @Service\n---@class InventoryService\nInventoryService = {\n  ---@type InventoryRecord[]\n  records = {},\n}\n\n---@param record InventoryRecord\n---@return nil\n-- @OnEvent\nfunction InventoryService:add_record(record)\n  self.records[#self.records + 1] = record\n  if #self.records > 64 then\n    table.remove(self.records, 1)\n  end\nend\n"
+              "code": "-- @Service\n---@class InventoryService\nInventoryService = {\n  ---@type InventoryRecord[]\n  records = {},\n}\n\n---@param record InventoryRecord\n---@return nil\n-- @OnEvent\nfunction InventoryService:add_record(record)\n  self.records[#self.records + 1] = record\n  self:_drop_oldest_record()\nend\n\n---@return nil\nfunction InventoryService:_drop_oldest_record()\n  if #self.records > 64 then\n    table.remove(self.records, 1)\n  end\nend\n"
             },
             {
               "name": "client/models/InventoryRecord.py",
@@ -10046,7 +10046,7 @@
             },
             {
               "name": "server/utils/PriceUtils.rb",
-              "code": "class PriceUtils\n  def self.with_tax(cents)\n    raise ArgumentError, \"A price is never negative.\" if cents.negative?\n\n    (cents * 1.2).round\n  end\nend\n"
+              "code": "class PriceUtils\n  def self.with_tax(cents)\n    refuse_negative(cents)\n    (cents * 1.2).round\n  end\n\n  private_class_method def self.refuse_negative(cents)\n    raise ArgumentError, \"A price is never negative.\" if cents.negative?\n  end\nend\n"
             },
             {
               "name": "server/tests/PriceTestSetup.rb",
@@ -10058,7 +10058,7 @@
             },
             {
               "name": "server/utils/PriceUtils.lua",
-              "code": "---@class PriceUtils\nPriceUtils = {}\n\n---@param cents integer\n---@return integer\nfunction PriceUtils.with_tax(cents)\n  if cents < 0 then\n    error(\"A price is never negative.\", 0)\n  end\n  return math.floor(cents * 1.2 + 0.5)\nend\n"
+              "code": "---@class PriceUtils\nPriceUtils = {}\n\n---@param cents integer\n---@return integer\nfunction PriceUtils.with_tax(cents)\n  PriceUtils._refuse_negative(cents)\n  return math.floor(cents * 1.2 + 0.5)\nend\n\n---@param cents integer\n---@return nil\nfunction PriceUtils._refuse_negative(cents)\n  if cents < 0 then\n    error(\"A price is never negative.\", 0)\n  end\nend\n"
             },
             {
               "name": "server/tests/PriceTestSetup.lua",
@@ -13014,7 +13014,7 @@
             },
             {
               "name": "client/services/OrdersService.lua",
-              "code": "-- @Service\n---@class OrdersService\nOrdersService = {\n  ---@type integer\n  attempts = 0,\n  ---@type integer\n  first_working_attempt = 3,\n}\n\n---@return nil\n-- @OnStart\nfunction OrdersService:open()\n  self.behaviors = Behaviors.create(OrdersSetup, { partition = \"orders\", signal = BehaviorSignal.new() })\nend\n\n---@param id string\n---@return table\n-- @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\nfunction OrdersService:submit(id)\n  self.attempts = self.attempts + 1\n  self:fail_first_two_attempts()\n  return self:report_of(id)\nend\n\n---@param id string\n---@return table\n-- @MaxAtOnce({\"limit\":2,\"policy\":\"reject\"})\nfunction OrdersService:report(id)\n  return self:report_of(id)\nend\n\n---@param id string\n---@return table\nfunction OrdersService:report_of(id)\n  return { id = id, attempts = self.attempts }\nend\n\n---@return nil\nfunction OrdersService:fail_first_two_attempts()\n  if self.attempts < self.first_working_attempt then\n    error(\"the checkout API is unavailable\")\n  end\nend\n"
+              "code": "-- @Service\n---@class OrdersService\nOrdersService = {\n  ---@type integer\n  attempts = 0,\n  ---@type integer\n  first_working_attempt = 3,\n}\n\n---@return nil\n-- @OnStart\nfunction OrdersService:open()\n  self.behaviors = Behaviors.create(OrdersSetup, { partition = \"orders\", signal = BehaviorSignal.new() })\nend\n\n---@param id string\n---@return table\n-- @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\nfunction OrdersService:submit(id)\n  self.attempts = self.attempts + 1\n  self:_fail_first_two_attempts()\n  return self:report_of(id)\nend\n\n---@param id string\n---@return table\n-- @MaxAtOnce({\"limit\":2,\"policy\":\"reject\"})\nfunction OrdersService:report(id)\n  return self:report_of(id)\nend\n\n---@param id string\n---@return table\nfunction OrdersService:report_of(id)\n  return { id = id, attempts = self.attempts }\nend\n\n---@return nil\nfunction OrdersService:_fail_first_two_attempts()\n  if self.attempts < self.first_working_attempt then\n    error(\"the checkout API is unavailable\")\n  end\nend\n"
             },
             {
               "name": "client/services/OrdersService.hpp",
