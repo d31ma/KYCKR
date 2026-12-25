@@ -114,7 +114,11 @@ pub enum KyckrCommand {
 
 impl KyckrCommand {
     pub fn located(&self, failure: Failure) -> Failure {
-        match self.project() {
+        Self::located_in(self.project(), failure)
+    }
+
+    fn located_in(project: Option<&Path>, failure: Failure) -> Failure {
+        match project {
             Some(project) => failure.located(project),
             None => failure,
         }

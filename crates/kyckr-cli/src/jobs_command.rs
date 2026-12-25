@@ -48,7 +48,12 @@ impl JobsCommand {
         Box::pin(self.chosen()).await
     }
 
+    #[must_use]
     pub fn project(&self) -> &Path {
+        self.project_folder()
+    }
+
+    fn project_folder(&self) -> &Path {
         match self {
             Self::List { project, .. } | Self::Stop { project, .. } => project,
         }

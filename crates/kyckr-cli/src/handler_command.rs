@@ -116,6 +116,7 @@ impl HandlerCommand {
         Ok(())
     }
 
+    #[must_use]
     pub fn project(&self) -> &Path {
         let Self::Invoke { project, .. } = self;
         project
