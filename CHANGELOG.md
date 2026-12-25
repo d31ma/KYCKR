@@ -955,6 +955,17 @@ own, independent major versions.
 
 ### Changed
 
+- **The branch check reads Lua and Groovy.** A public function of a service, a
+  controller or a utility class that holds an `if`, a loop, `and` or `or` is
+  refused with `YC1314`, as in the other languages. So is a private function
+  with two decisions. Upgrade note: move the decision into a private function
+  (`function OrderService:_pick(items)` in Lua, a `private` method in Groovy),
+  or turn the check off while you migrate: `cohesion.check` in
+  `server/application.json`, `tac.cohesion.check` in `client/manifest.json`
+  (ADR 0063).
+- **A refusal names the line and the column.** An error now prints
+  `--> server/controllers/OrdersController.lua:14:3` in place of the byte
+  range `:310..312`. The JSON report keeps the bytes.
 - **Messages use the current product names.** Errors, doctor rows, startup
   notes and `--help` say KYCKR and BYCKR, or no product name. Examples:
   `BYCKR operation failed (EROOTLOCKED).`,

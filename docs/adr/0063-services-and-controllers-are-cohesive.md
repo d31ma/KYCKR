@@ -91,8 +91,11 @@ Anything more is still a decision: a `guard` with a test (`guard !x.isEmpty`),
 two bindings, more statements in the `else` block, a returned call, an `?:`
 with a default value (`?: emptyList()`), or an `?: return` inside a call or
 outside a declaration. A `guard` or `?: return` of this shape in a private
-method is not a decision either. Lua and C++ services are not scanned by this
-check, so nothing changes there.
+method is not a decision either. C++ services are not scanned by this check.
+
+Lua and Groovy are scanned since 2026-12-25. In Lua, a function is private when
+it is `local` or when its name starts with `_`. A Lua check that only returns
+the error (`if not note then return nil, err end`) is not a decision.
 
 The scanner is token based. It reuses the one-class layout token reader
 (`annotation_layout/single_class/tokens.rs`) and the lexical masks of each
