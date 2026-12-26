@@ -36,7 +36,7 @@ impl DescribedService {
             ),
             (
                 "server/services/OrdersService.java",
-                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n    Behaviors.Context behaviors;\n    private int attempts = 0;\n\n    @OnStart\n    void open() {\n        Behaviors.Options options = new Behaviors.Options(\"orders\", new Behaviors.Signal());\n        behaviors = Behaviors.create(\"OrdersSetup\", options);\n    }\n\n    @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n    Object submit(String id) {\n        attempts++;\n        if (attempts < 3) throw new IllegalStateException(\"the payment gateway is unavailable\");\n        return java.util.Map.of(\"id\", id, \"attempts\", attempts);\n    }\n}\n",
+                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n    Behaviors.Context behaviors;\n    private int attempts = 0;\n\n    @OnStart\n    void open() {\n        Behaviors.Options options = new Behaviors.Options(\"orders\", new Behaviors.Signal());\n        behaviors = Behaviors.create(\"OrdersSetup\", options);\n    }\n\n    @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n    Object submit(String id) {\n        attempts++;\n        failFirstTwoAttempts();\n        return java.util.Map.of(\"id\", id, \"attempts\", attempts);\n    }\n\n    private void failFirstTwoAttempts() {\n        if (attempts < 3) throw new IllegalStateException(\"the payment gateway is unavailable\");\n    }\n}\n",
             ),
             (
                 "server/models/OrderReport.java",
@@ -84,7 +84,7 @@ impl DescribedService {
             ),
             (
                 "server/services/OrdersService.kt",
-                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n    lateinit var behaviors: Behaviors.Context\n    private var attempts: Int = 0\n\n    @OnStart\n    fun open() {\n        val options = Behaviors.Options(\"orders\", Behaviors.Signal())\n        behaviors = Behaviors.create(\"OrdersSetup\", options)\n    }\n\n    @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n    fun submit(id: String): Any? {\n        attempts++\n        if (attempts < 3) throw IllegalStateException(\"the payment gateway is unavailable\")\n        return mapOf(\"id\" to id, \"attempts\" to attempts)\n    }\n}\n",
+                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n    lateinit var behaviors: Behaviors.Context\n    private var attempts: Int = 0\n\n    @OnStart\n    fun open() {\n        val options = Behaviors.Options(\"orders\", Behaviors.Signal())\n        behaviors = Behaviors.create(\"OrdersSetup\", options)\n    }\n\n    @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n    fun submit(id: String): Any? {\n        attempts++\n        failFirstTwoAttempts()\n        return mapOf(\"id\" to id, \"attempts\" to attempts)\n    }\n\n    private fun failFirstTwoAttempts() {\n        if (attempts < 3) throw IllegalStateException(\"the payment gateway is unavailable\")\n    }\n}\n",
             ),
             (
                 "server/models/OrderReport.kt",
@@ -108,7 +108,7 @@ impl DescribedService {
             ),
             (
                 "server/services/OrdersService.dart",
-                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n  late BehaviorContext behaviors;\n  int _attempts = 0;\n\n  @OnStart\n  void open() {\n    behaviors = Behaviors.create(OrdersSetup, partition: 'orders', signal: BehaviorSignal());\n  }\n\n  @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n  Future<Object?> submit(String id) async {\n    _attempts += 1;\n    if (_attempts < 3) throw StateError('the payment gateway is unavailable');\n    return {'id': id, 'attempts': _attempts};\n  }\n\n  String describe() {\n    return BehaviorJson.get(Behaviors._typePolicies(OrdersService), 'description') as String;\n  }\n}\n",
+                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n  late BehaviorContext behaviors;\n  int _attempts = 0;\n\n  @OnStart\n  void open() {\n    behaviors = Behaviors.create(OrdersSetup, partition: 'orders', signal: BehaviorSignal());\n  }\n\n  @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n  Future<Object?> submit(String id) async {\n    _attempts += 1;\n    _failFirstTwoAttempts();\n    return {'id': id, 'attempts': _attempts};\n  }\n\n  void _failFirstTwoAttempts() {\n    if (_attempts < 3) throw StateError('the payment gateway is unavailable');\n  }\n\n  String describe() {\n    return BehaviorJson.get(Behaviors._typePolicies(OrdersService), 'description') as String;\n  }\n}\n",
             ),
             (
                 "server/models/OrderReport.dart",
@@ -176,11 +176,11 @@ impl DescribedService {
             ),
             (
                 "server/services/OrdersService.go",
-                "// @Service\n// @Description(\"Counts the attempts of every order\")\ntype OrdersService struct {\n\tbehaviors *BehaviorContext\n\tattempts  int\n}\n\n// @OnStart\nfunc (orders *OrdersService) Open() error {\n\tcontext, err := BehaviorsCreate[OrdersSetup](NewBehaviorOptions(\"orders\", NewBehaviorSignal()))\n\torders.behaviors = context\n\treturn err\n}\n\n// @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\nfunc (orders *OrdersService) Submit(id BehaviorValue) (BehaviorValue, error) {\n\torders.attempts++\n\tif orders.attempts < 3 {\n\t\treturn nil, &BehaviorError{Code: \"adapter\", Message: \"the payment gateway is unavailable\"}\n\t}\n\treturn map[string]any{\"id\": id, \"attempts\": orders.attempts}, nil\n}\n",
+                "// @Service\n// @Description(\"Counts the attempts of every order\")\ntype OrdersService struct {\n\tbehaviors *BehaviorContext\n\tattempts  int\n}\n\n// @OnStart\nfunc (orders *OrdersService) Open() error {\n\tcontext, err := BehaviorsCreate[OrdersSetup](NewBehaviorOptions(\"orders\", NewBehaviorSignal()))\n\torders.behaviors = context\n\treturn err\n}\n\n// @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\nfunc (orders *OrdersService) Submit(id BehaviorValue) (BehaviorValue, error) {\n\torders.attempts++\n\terr := orders.failFirstTwoAttempts()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn map[string]any{\"id\": id, \"attempts\": orders.attempts}, nil\n}\n\nfunc (orders *OrdersService) failFirstTwoAttempts() error {\n\tif orders.attempts < 3 {\n\t\treturn &BehaviorError{Code: \"adapter\", Message: \"the payment gateway is unavailable\"}\n\t}\n\treturn nil\n}\n",
             ),
             (
                 "server/controllers/OrdersController.go",
-                "// @RequestRoute(\"/orders\")\n// @Public\ntype OrdersController struct {\n\t// @Needs\n\tordersService *OrdersService\n}\n\n// @GetRoute\nfunc (controller *OrdersController) GetOrders() any {\n\tsubmitted, err := controller.ordersService.Submit(\"A-1\")\n\tif err != nil {\n\t\treturn err.Error()\n\t}\n\tagain, err := controller.ordersService.Submit(\"A-2\")\n\tif err != nil {\n\t\treturn err.Error()\n\t}\n\treturn map[string]any{\"submitted\": submitted, \"again\": again}\n}\n",
+                "// @RequestRoute(\"/orders\")\n// @Public\ntype OrdersController struct {\n\t// @Needs\n\tordersService *OrdersService\n}\n\n// @GetRoute\nfunc (controller *OrdersController) GetOrders() (any, error) {\n\tsubmitted, err := controller.ordersService.Submit(\"A-1\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tagain, err := controller.ordersService.Submit(\"A-2\")\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn map[string]any{\"submitted\": submitted, \"again\": again}, nil\n}\n",
             ),
         ],
     };
@@ -221,6 +221,11 @@ impl DescribedService {
             "{}: {failure}",
             self.extension
         );
+    }
+
+    fn follows_the_branch_rule(&self) {
+        let project = self.project(Self::DESCRIPTION);
+        BranchRule::assert_followed(project.path());
     }
 
     fn keeping_behavior(extension: &str) -> Self {
@@ -323,14 +328,25 @@ async fn a_described_dart_service_carries_its_description_into_the_registration(
         .await;
 }
 
-#[test]
-fn the_described_groovy_fixture_follows_the_branch_rule() {
-    let project = DescribedService::GROOVY.project(DescribedService::DESCRIPTION);
-    BranchRule::assert_followed(project.path());
+fn follows_the_branch_rule(extension: &str) {
+    DescribedService::keeping_behavior(extension).follows_the_branch_rule();
 }
 
+one_test_per_case!(
+    a_described_service_fixture_follows_the_branch_rule,
+    follows_the_branch_rule,
+    all DescribedService::KEEPING_BEHAVIOR.map(|service| service.extension),
+    [
+        java => "java",
+        groovy => "groovy",
+        kotlin => "kt",
+        ruby => "rb",
+        rust => "rs",
+        go => "go",
+    ]
+);
+
 #[test]
-fn the_described_ruby_fixture_follows_the_branch_rule() {
-    let project = DescribedService::RUBY.project(DescribedService::DESCRIPTION);
-    BranchRule::assert_followed(project.path());
+fn a_described_dart_service_fixture_follows_the_branch_rule() {
+    DescribedService::DART.follows_the_branch_rule();
 }

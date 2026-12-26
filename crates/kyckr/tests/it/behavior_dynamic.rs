@@ -106,9 +106,23 @@ impl PrefixForm {
     }
 }
 
+fn authored_fixture_follows_the_branch_rule(extension: &str) {
+    let project = tempfile::tempdir().expect("project");
+    authored_behaviors::write(project.path(), extension, "server", extension);
+    BranchRule::assert_followed(project.path());
+}
+
 #[test]
 fn the_authored_ruby_fixture_follows_the_branch_rule() {
-    let project = tempfile::tempdir().expect("project");
-    authored_behaviors::write(project.path(), "rb", "server", "rb");
-    BranchRule::assert_followed(project.path());
+    authored_fixture_follows_the_branch_rule("rb");
+}
+
+#[test]
+fn the_authored_python_fixture_follows_the_branch_rule() {
+    authored_fixture_follows_the_branch_rule("py");
+}
+
+#[test]
+fn the_authored_php_fixture_follows_the_branch_rule() {
+    authored_fixture_follows_the_branch_rule("php");
 }

@@ -17,12 +17,15 @@ class CatalogService {
     }
     #[UpdateCache({"method":"read"})]
     public function replace($value, array $page): array {
-        if ($value === 'fail') throw new Exception('failed mutation');
+        $this->refuseAFailing($value);
         return [self::CALLS => $value, self::PAGE => $page];
     }
     #[ClearCache({"method":"read"})]
     public function remove(array $page): bool {
         return true;
+    }
+    private function refuseAFailing($value): void {
+        if ($value === 'fail') throw new Exception('failed mutation');
     }
 }
 
