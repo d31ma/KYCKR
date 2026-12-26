@@ -108,6 +108,7 @@ class Patterns {
   static sharedFile = /^server\/shared\/.+\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|dart|go|rb|lua)$/
   static middlewareFile = /^middleware\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|dart|go|rb|lua|hpp)$/
   static typeScaffoldFiles = ['package.json', 'tachyon-env.d.ts', 'tachyon-behaviors.d.ts', 'client/jsconfig.json', 'server/jsconfig.json']
+  static placeholderController = '@RequestRoute("/placeholder")\n@Public\nclass PlaceholderController {\n  @GetRoute\n  getPlaceholder() {\n    return { ready: true }\n  }\n}\n'
   static middlewareController = '@RequestRoute("/private")\n@Public\nclass PrivateController {\n  @GetRoute\n  getPrivate() {\n    return { secret: 42 }\n  }\n}\n'
 }
 
@@ -909,6 +910,15 @@ function hasTestUnitsIn(realm, files) {
 }
 
 /**
+ * @param {string} root
+ * @param {Snippet[]} files
+ */
+function addPlaceholderController(root, files) {
+  if (files.some(file => Patterns.controllerPath.test(file.name))) return
+  writeSnippetFile(root, 'server/controllers/PlaceholderController.js', Patterns.placeholderController)
+}
+
+/**
  * @param {string} label
  * @param {string} realm
  * @param {string} binary
@@ -923,9 +933,10 @@ async function runRealmTestUnits(label, realm, binary, files, earlierSteps) {
     const stepLabel = `${label} [${extension.slice(1)}]`
     if (!await canRunTestUnits(stepLabel, extension, units)) continue
     await inStagingDirectory(stepLabel, async root => {
-      for (const file of [...earlierSteps, ...files]) {
-        if (path.extname(file.name) === extension) writeSnippetFile(root, file.name, file.code)
-      }
+      const otherRealm = realm === 'server' ? 'client/' : 'server/'
+      const staged = [...earlierSteps, ...files].filter(file => path.extname(file.name) === extension && !file.name.startsWith(otherRealm))
+      for (const file of staged) writeSnippetFile(root, file.name, file.code)
+      if (realm === 'server') addPlaceholderController(root, staged)
       const testArguments = ['test', root, ...coverage]
       const cached = await unlessPassedBefore(stepLabel, root, [realm, ...testArguments], async () => {
         const output = await runCommand(binary, testArguments, { timeout: 300_000 })
