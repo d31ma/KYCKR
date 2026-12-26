@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::branch_rule::BranchRule;
 use crate::support::one_test_per_case::one_test_per_case;
 use kyckr::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
 use std::time::Duration;
@@ -59,7 +60,7 @@ impl DescribedService {
             ),
             (
                 "server/services/OrdersService.groovy",
-                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n    Behaviors.Context behaviors\n    private int attempts = 0\n\n    @OnStart\n    void open() {\n        Behaviors.Options options = new Behaviors.Options(\"orders\", new Behaviors.Signal())\n        behaviors = Behaviors.create(\"OrdersSetup\", options)\n    }\n\n    @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n    Object submit(String id) {\n        attempts++\n        if (attempts < 3) throw new IllegalStateException(\"the payment gateway is unavailable\")\n        return java.util.Map.of(\"id\", id, \"attempts\", attempts)\n    }\n}\n",
+                "@Service\n@Description(\"Counts the attempts of every order\")\nclass OrdersService {\n    Behaviors.Context behaviors\n    private int attempts = 0\n\n    @OnStart\n    void open() {\n        Behaviors.Options options = new Behaviors.Options(\"orders\", new Behaviors.Signal())\n        behaviors = Behaviors.create(\"OrdersSetup\", options)\n    }\n\n    @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n    Object submit(String id) {\n        attempts++\n        failFirstTwoAttempts()\n        return java.util.Map.of(\"id\", id, \"attempts\", attempts)\n    }\n\n    private void failFirstTwoAttempts() {\n        if (attempts < 3) throw new IllegalStateException(\"the payment gateway is unavailable\")\n    }\n}\n",
             ),
             (
                 "server/models/OrderReport.groovy",
@@ -131,7 +132,7 @@ impl DescribedService {
             ),
             (
                 "server/services/OrdersService.rb",
-                "#[Service]\n#[Description(\"Counts the attempts of every order\")]\nclass OrdersService\n  attr_accessor :behaviors\n\n  # @return [void]\n  #[OnStart]\n  def open\n    @attempts = 0\n    @behaviors = Behaviors.create(OrdersSetup, partition: \"orders\", signal: BehaviorSignal.new)\n  end\n\n  # @param id [String]\n  # @return [Hash]\n  #[Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})]\n  def submit(id)\n    @attempts += 1\n    raise \"the payment gateway is unavailable\" if @attempts < 3\n    { id: id, attempts: @attempts }\n  end\nend\n",
+                "#[Service]\n#[Description(\"Counts the attempts of every order\")]\nclass OrdersService\n  attr_accessor :behaviors\n\n  # @return [void]\n  #[OnStart]\n  def open\n    @attempts = 0\n    @behaviors = Behaviors.create(OrdersSetup, partition: \"orders\", signal: BehaviorSignal.new)\n  end\n\n  # @param id [String]\n  # @return [Hash]\n  #[Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})]\n  def submit(id)\n    @attempts += 1\n    fail_first_two_attempts\n    { id: id, attempts: @attempts }\n  end\n\n  private\n\n  # @return [void]\n  def fail_first_two_attempts\n    raise \"the payment gateway is unavailable\" if @attempts < 3\n  end\nend\n",
             ),
             (
                 "server/models/OrderReport.rb",
@@ -320,4 +321,16 @@ async fn a_described_dart_service_carries_its_description_into_the_registration(
     DescribedService::DART
         .carries_its_description_into_the_registration()
         .await;
+}
+
+#[test]
+fn the_described_groovy_fixture_follows_the_branch_rule() {
+    let project = DescribedService::GROOVY.project(DescribedService::DESCRIPTION);
+    BranchRule::assert_followed(project.path());
+}
+
+#[test]
+fn the_described_ruby_fixture_follows_the_branch_rule() {
+    let project = DescribedService::RUBY.project(DescribedService::DESCRIPTION);
+    BranchRule::assert_followed(project.path());
 }

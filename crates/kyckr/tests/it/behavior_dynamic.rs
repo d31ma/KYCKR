@@ -3,6 +3,7 @@ use kyckr::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSuperv
 use yckr_contracts::{HandlerRequest, HttpMethod};
 
 use crate::support::authored_behaviors;
+use crate::support::branch_rule::BranchRule;
 
 #[tokio::test]
 async fn python_php_and_ruby_execute_all_shared_annotations() {
@@ -103,4 +104,11 @@ impl PrefixForm {
             root.display()
         );
     }
+}
+
+#[test]
+fn the_authored_ruby_fixture_follows_the_branch_rule() {
+    let project = tempfile::tempdir().expect("project");
+    authored_behaviors::write(project.path(), "rb", "server", "rb");
+    BranchRule::assert_followed(project.path());
 }

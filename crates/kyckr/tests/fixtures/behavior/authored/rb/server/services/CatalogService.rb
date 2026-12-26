@@ -26,12 +26,18 @@ class CatalogService
 
   #[UpdateCache({"method":"read"})]
   def replace(value, page)
-    raise "failed mutation" if value == "fail"
+    refuse_a_failing(value)
     { CALLS => value, PAGE => page }
   end
 
   #[ClearCache({"method":"read"})]
   def remove(page)
     true
+  end
+
+  private
+
+  def refuse_a_failing(value)
+    raise "failed mutation" if value == "fail"
   end
 end
