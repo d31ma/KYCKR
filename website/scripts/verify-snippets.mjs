@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import { cpus, loadavg, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { withServer } from '../../scripts/release/server-probe.mjs'
 import { checkConfigurationBrowser, configurationTestFiles } from './verify-configuration-binding.mjs'
+import { ClientTool } from './client-tool.mjs'
 import { FyloStaging } from './fylo-staging.mjs'
 import { SiteContent } from './site-content.mjs'
 import { SharedModuleProbe } from './shared-module-probe.mjs'
@@ -17,6 +17,7 @@ import { SnippetCache } from './snippet-cache.mjs'
 import { SnippetRequest } from './snippet-request.mjs'
 import { SnippetScope } from './snippet-scope.mjs'
 import { KyckrFormCheck } from './kyckr-form-check.mjs'
+import { KyckrServer } from './kyckr-server.mjs'
 import { SocketProbe } from './socket-probe.mjs'
 import { TacRubyWarmUp } from './tac-ruby-warm-up.mjs'
 import { PythonWebRuntime } from './python-web-runtime.mjs'
@@ -39,6 +40,7 @@ class Limits {
 class Settings {
   static repo = fileURLToPath(new URL('../..', import.meta.url))
   static binary = findCheckedBinary(Settings.repo)
+  static clientTool = ClientTool.find(process.env)
   static bun = process.env.KYCKR_BUN ?? 'bun'
   static {
     prepareToolEnvironment(Settings.repo)
@@ -49,7 +51,7 @@ class Settings {
   static onlyFeature = readOption('--feature=')
   static shard = SnippetShard.parse(readOption('--shard='))
   static scratchRoot = prepareScratchRoot()
-  static tacRuby = new TacRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
+  static tacRuby = new TacRubyWarmUp(runCommand, Settings.clientTool ?? '', Settings.scratchRoot, reportWarmUp)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
   static requireToolchains = process.env.TAC_SNIPPETS_REQUIRE_TOOLCHAINS === '1'
@@ -57,6 +59,11 @@ class Settings {
   static recordedRuns = RecordedRuns.forSite(RecordedRuns.scratchFolder(Settings.scratchRoot))
   static identityToken = 'ada-token'
   static loadFailureLimit = Number(process.env.KYCKR_SNIPPETS_READINESS_BUDGET ?? 2)
+}
+
+class Backend {
+  static keyFolder = mkdtempSync(path.join(Settings.scratchRoot, 'backend-key-'))
+  static server = KyckrServer.create(Settings.binary, Backend.keyFolder)
 }
 
 class SiteData {
@@ -151,7 +158,7 @@ class Staging {
 /** @param {string} repo */
 function findBuiltBinary(repo) {
   const targetDirectory = path.resolve(repo, process.env.CARGO_TARGET_DIR ?? 'target')
-  const executableName = process.platform === 'win32' ? 'ty.exe' : 'ty'
+  const executableName = process.platform === 'win32' ? 'kyckr.exe' : 'kyckr'
   for (const mode of ['debug', 'release']) {
     const candidate = path.join(targetDirectory, mode, executableName)
     if (existsSync(candidate)) return candidate
@@ -162,7 +169,7 @@ function findBuiltBinary(repo) {
 /** @param {string} repo */
 function findCheckedBinary(repo) {
   const selected = process.env.KYCKR_BIN ?? findBuiltBinary(repo)
-  assert.ok(selected, 'Build this checkout first or set KYCKR_BIN to its binary; installed/PATH ty binaries are never selected')
+  assert.ok(selected, 'Build this checkout first or set KYCKR_BIN to its binary; installed/PATH kyckr binaries are never selected')
   const binary = path.resolve(selected)
   assert.ok(existsSync(binary), `KYCKR_BIN does not exist: ${binary}`)
   return binary
@@ -501,6 +508,24 @@ function runCommand(command, args, { cwd = Settings.repo, timeout = 120_000 } = 
   })
 }
 
+/**
+ * @param {string[]} args
+ * @param {{cwd?: string, timeout?: number}} [options]
+ * @returns {Promise<string>}
+ */
+function runClientTool(args, options) {
+  assert.ok(Settings.clientTool, ClientTool.missingReason)
+  return runCommand(Settings.clientTool, args, options)
+}
+
+/** @param {string} label */
+function hasClientTool(label) {
+  if (Settings.clientTool) return true
+  if (Settings.requireToolchains) fail(label, new Error(ClientTool.missingReason))
+  else skip(label, ClientTool.missingReason)
+  return false
+}
+
 /** @param {string} tool */
 function versionFlag(tool) {
   if (tool === 'javac' || tool === 'kotlinc' || tool === 'kotlinc-js') return '-version'
@@ -625,7 +650,7 @@ async function inStagingDirectory(label, operation) {
   assert.ok(!Staging.activeDirectories.has(root), `Two steps share one staging directory: ${label}`)
   Staging.activeDirectories.add(root)
   try {
-    if (TacRubyWarmUp.needs(label)) await Settings.tacRuby.ready()
+    if (Settings.clientTool && TacRubyWarmUp.needs(label)) await Settings.tacRuby.ready()
     emptyStagingDirectory(root)
     await operation(root)
   } catch (error) {
@@ -735,6 +760,7 @@ function filesForTacLanguage(clientFiles, extension) {
  * @param {string} [hostTarget]
  */
 async function bundleProject(label, files, withPlaceholders = false, webOnly = false, hostTarget = undefined) {
+  if (!hasClientTool(label)) return
   const clientFiles = files.filter(file => !file.name.startsWith('server/') && !isNativeAlternative(file))
   await bundleNativeAlternatives(label, clientFiles, files.filter(isNativeAlternative))
   for (const extension of extensionsToBundle(clientFiles)) {
@@ -750,7 +776,7 @@ async function bundleProject(label, files, withPlaceholders = false, webOnly = f
       if (withPlaceholders) addPlaceholderComponents(root, selectedFiles)
       const bundleArguments = ['bundle', root]
       if (nativeTarget) bundleArguments.push('--target', nativeTarget, '--native')
-      const cached = await unlessPassedBefore(label, root, bundleArguments, () => runCommand(Settings.binary, bundleArguments))
+      const cached = await unlessPassedBefore(label, root, bundleArguments, () => runClientTool(bundleArguments))
       const note = nativeTarget ? ' (native source staging only: no web toolchain)' : ''
       pass(`${label}${languageTag}${note}${cached}`, 'bundle')
     })
@@ -776,7 +802,7 @@ async function bundleNativeAlternatives(label, clientFiles, nativeFiles) {
     await inStagingDirectory(`${label} [${extension.slice(1)} native]`, async root => {
       for (const file of [...others, placed]) writeSnippetFile(root, file.name, file.code)
       const bundleArguments = ['bundle', root, '--target', Languages.nativeTargets[extension], '--native']
-      const cached = await unlessPassedBefore(label, root, bundleArguments, () => runCommand(Settings.binary, bundleArguments))
+      const cached = await unlessPassedBefore(label, root, bundleArguments, () => runClientTool(bundleArguments))
       pass(`${label} [${extension.slice(1)} native] (native source staging)${cached}`, 'bundle')
     })
   }
@@ -784,7 +810,7 @@ async function bundleNativeAlternatives(label, clientFiles, nativeFiles) {
 
 /** @param {string} label */
 function reportMissingPythonRuntime(label) {
-  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the Tachyon cache; ty doctor shows where it goes`
+  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the Tachyon cache; doctor shows where it goes`
   if (Settings.requireToolchains) fail(label, new Error(reason))
   else skip(label, reason)
 }
@@ -869,18 +895,40 @@ async function canRunTestUnits(label, extension, files) {
  * @param {Snippet[]} earlierSteps
  */
 async function runTestUnits(label, files, earlierSteps) {
+  if (hasTestUnitsIn('server', files)) await runRealmTestUnits(`${label} server`, 'server', Settings.binary, files, earlierSteps)
+  if (!hasTestUnitsIn('client', files) || !hasClientTool(`${label} client`)) return
+  await runRealmTestUnits(`${label} client`, 'client', Settings.clientTool ?? '', files, earlierSteps)
+}
+
+/**
+ * @param {string} realm
+ * @param {Snippet[]} files
+ */
+function hasTestUnitsIn(realm, files) {
+  return files.some(file => file.name.startsWith(`${realm}/`) && isTestUnit(file.name))
+}
+
+/**
+ * @param {string} label
+ * @param {string} realm
+ * @param {string} binary
+ * @param {Snippet[]} files
+ * @param {Snippet[]} earlierSteps
+ */
+async function runRealmTestUnits(label, realm, binary, files, earlierSteps) {
+  const units = files.filter(file => file.name.startsWith(`${realm}/`))
   const coverage = earlierSteps.length > 0 ? ['--coverage'] : []
-  for (const extension of testUnitExtensions(files)) {
+  for (const extension of testUnitExtensions(units)) {
     if (!isSelectedLanguage(`unit${extension}`)) continue
     const stepLabel = `${label} [${extension.slice(1)}]`
-    if (!await canRunTestUnits(stepLabel, extension, files)) continue
+    if (!await canRunTestUnits(stepLabel, extension, units)) continue
     await inStagingDirectory(stepLabel, async root => {
       for (const file of [...earlierSteps, ...files]) {
         if (path.extname(file.name) === extension) writeSnippetFile(root, file.name, file.code)
       }
       const testArguments = ['test', root, ...coverage]
-      const cached = await unlessPassedBefore(stepLabel, root, testArguments, async () => {
-        const output = await runCommand(Settings.binary, testArguments, { timeout: 300_000 })
+      const cached = await unlessPassedBefore(stepLabel, root, [realm, ...testArguments], async () => {
+        const output = await runCommand(binary, testArguments, { timeout: 300_000 })
         assert.match(output, /^\d+ passed, 0 failed\.$/m, output)
         assert.doesNotMatch(output, /^No test units found/m, output)
       })
@@ -1071,9 +1119,9 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
   await inStagingDirectory(label, async root => {
     for (const file of files) writeSnippetFile(root, file.name, file.code)
     FyloStaging.prepare(root)
-    await withServer(Settings.binary, ['serve', root, '--no-watch', '--port', '0'], async request => {
+    await (await Backend.server).run(root, async (request, secretHeaders) => {
       if (socket) {
-        await checkSocket(label, request, socket[1] || '/')
+        await checkSocket(label, request, secretHeaders, socket[1] || '/')
         return
       }
       const routes = controllerRoutes(handler.code)
@@ -1174,14 +1222,15 @@ async function refusedWithoutIdentity(request, requestPath, options) {
 /**
  * @param {string} label
  * @param {(path: string, options?: RequestInit) => Promise<Response>} request
+ * @param {Record<string, string>} secretHeaders
  * @param {string} routePath
  */
-async function checkSocket(label, request, routePath) {
+async function checkSocket(label, request, secretHeaders, routePath) {
   const plain = await request(routePath)
   assert.equal(plain.status, 426, `A socket path answers a plain request with 426, not ${plain.status}`)
   const url = new URL(plain.url)
   url.protocol = 'ws:'
-  const first = await SocketProbe.firstMessage(url)
+  const first = await SocketProbe.firstMessage(url, WebSocket, secretHeaders)
   checkJsonData(`${label} WebSocket message`, first)
 }
 
@@ -1210,7 +1259,7 @@ async function executeMiddleware(label, middleware) {
   await inStagingDirectory(label, async root => {
     writeSnippetFile(root, middleware.name, middleware.code)
     writeSnippetFile(root, 'server/controllers/PrivateController.js', Patterns.middlewareController)
-    await withServer(Settings.binary, ['serve', root, '--no-watch', '--port', '0'], async request => {
+    await (await Backend.server).run(root, async request => {
       const refused = await request('/private')
       const refusedBody = await readBodyWithLimit(refused)
       assert.equal(refused.status, 401, `before must refuse a request without the token: ${refusedBody}`)
@@ -1507,6 +1556,7 @@ async function verifyGuideSection(slug, section, earlierSteps) {
  * @param {Snippet[]} files
  */
 async function verifyTacConfiguration(label, files) {
+  if (!hasClientTool(label)) return
   for (const extension of extensionsToBundle(files)) {
     const stepLabel = `${label} [${extension.slice(1)}]`
     if (!await canRunTestUnits(stepLabel, extension, files)) continue
@@ -1520,9 +1570,9 @@ async function verifyTacConfiguration(label, files) {
         await verifyNativeConfiguration(stepLabel, root, files, extension)
         return
       }
-      await runCommand(Settings.binary, ['bundle', root], { timeout: 300_000 })
+      await runClientTool(['bundle', root], { timeout: 300_000 })
       pass(stepLabel, 'bundle')
-      await checkConfigurationBrowser(Settings.binary, root)
+      await checkConfigurationBrowser(Settings.clientTool ?? '', root)
       pass(`${stepLabel} (browser runtime)`, 'browser')
       if (extension === '.fs') await testConfigurationBinding(stepLabel, root, files, extension)
     })
@@ -1534,7 +1584,7 @@ async function verifyTacConfiguration(label, files) {
  * @param {string} extension
  */
 function reportMissingWebToolchain(label, extension) {
-  const reason = `the ${extension.slice(1)} web toolchain is missing and ${extension.slice(1)} has no native target to stage instead; ty doctor shows what to install`
+  const reason = `the ${extension.slice(1)} web toolchain is missing and ${extension.slice(1)} has no native target to stage instead; doctor shows what to install`
   if (Settings.requireToolchains) fail(label, new Error(reason))
   else skip(label, reason)
 }
@@ -1569,7 +1619,7 @@ async function findWebTarget(extension) {
  */
 async function verifyNativeConfiguration(label, root, files, extension) {
   const bundleArguments = ['bundle', root, '--target', Languages.nativeTargets[extension], '--native']
-  const bundled = await unlessPassedBefore(label, root, bundleArguments, () => runCommand(Settings.binary, bundleArguments))
+  const bundled = await unlessPassedBefore(label, root, bundleArguments, () => runClientTool(bundleArguments))
   pass(`${label} (native source staging)${bundled}`, 'bundle')
   await testConfigurationBinding(label, root, files, extension)
 }
@@ -1585,7 +1635,7 @@ async function testConfigurationBinding(label, root, files, extension) {
   assert.ok(service, 'The configuration example must publish its SettingsService')
   for (const file of configurationTestFiles(extension, service.code)) writeSnippetFile(root, file.name, file.code)
   const tested = await unlessPassedBefore(label, root, ['test', root], async () => {
-    const output = await runCommand(Settings.binary, ['test', root], { timeout: 300_000 })
+    const output = await runClientTool(['test', root], { timeout: 300_000 })
     assert.match(output, /^1 passed, 0 failed\.$/m, output)
   })
   pass(`${label} (native runtime)${tested}`, 'unit')
@@ -1791,7 +1841,7 @@ async function scaffoldTypeFiles(extension) {
   const files = []
   await inStagingDirectory(`tsc scaffold [${language}]`, async root => {
     const project = path.join(root, 'app')
-    await runCommand(Settings.binary, ['init', project, '--tac', language, '--yon', language, '--skip-tools'], { timeout: 60_000 })
+    await runClientTool(['init', project, '--tac', language, '--yon', language, '--skip-tools'], { timeout: 60_000 })
     for (const name of Patterns.typeScaffoldFiles) files.push({ name, code: readFileSync(path.join(project, name), 'utf8') })
   })
   return files
@@ -1806,7 +1856,7 @@ async function typeCheckProject(project, scaffoldFiles) {
     for (const file of [...scaffoldFiles, ...project.files]) writeSnippetFile(root, file.name, file.code)
     const work = ['types', root, 'tsc', ...project.realms]
     const cached = await unlessPassedBefore(project.label, root, work, async () => {
-      await runCommand(Settings.binary, ['types', root], { timeout: 60_000 })
+      await runClientTool(['types', root], { timeout: 60_000 })
       for (const realm of project.realms) {
         await runCommand('bun', ['check', '-p', path.join(root, realm, 'jsconfig.json')], { cwd: root, timeout: 60_000 })
       }
@@ -1818,6 +1868,7 @@ async function typeCheckProject(project, scaffoldFiles) {
 async function verifyTypeChecks() {
   console.log('== bun check over every JavaScript and TypeScript example project')
   const label = 'JavaScript and TypeScript example projects'
+  if (!hasClientTool(label)) return
   if (!await isToolAvailable('bun')) {
     const missing = new Error('bun is not installed; install Bun 1.4.3 or later for bun check')
     if (Settings.requireToolchains) fail(label, missing)
@@ -1858,15 +1909,22 @@ function runsSingleCheck(scope, suite) {
   return Settings.shard.ownsSingleChecks() && ['all', suite].includes(scope)
 }
 
+async function readFingerprint() {
+  const fingerprint = await ToolchainFingerprint.read(Settings.repo, Settings.binary)
+  if (!Settings.clientTool) return fingerprint
+  return `${fingerprint}\nclient tool ${await ToolchainFingerprint.fileDigest(Settings.clientTool)}`
+}
+
 async function main() {
   const scope = Settings.scope
   console.log(`Selected CLI: ${Settings.binary}`)
+  console.log(`Client tool: ${Settings.clientTool ?? 'none; client examples are not checked'}`)
   console.log(`Staging: ${Settings.scratchRoot} (compiled handlers are cached here between runs)`)
   if (Settings.recordRuns) console.log(`Recording runs to ${Settings.recordedRuns.recordingFolder} (publish them with: bun run content --runs <that folder>)`)
   console.log(`Concurrency: ${Settings.concurrency} of ${cpus().length} cores, load ${loadavg()[0].toFixed(1)}`)
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
   console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
-  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Settings.binary)
+  Settings.cache.fingerprint = await readFingerprint()
   Settings.cache.removeOldEntries()
   console.log(`Cache: ${Settings.cache.reads ? Settings.cache.folder : 'off (--no-cache); passes are still written'}`)
   if (runsSingleCheck(scope, 'gofmt')) await verifyGoFormatting()
@@ -1877,6 +1935,7 @@ async function main() {
   if (scope === 'all' || scope === 'features') await verifyFeatureSnippets()
   if (scope === 'all' || scope === 'languages') await verifyLanguageSnippets()
   if (['all', 'guides', 'configuration', 'layout', 'annotations'].includes(scope)) await verifyGuideSnippets()
+  rmSync(Backend.keyFolder, { recursive: true, force: true })
   printTimingSummary()
   printResult()
 }

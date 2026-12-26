@@ -20,6 +20,7 @@ export class ToolchainFingerprint {
     'website/package.json',
     'website/bun.lock',
     'scripts/release/server-probe.mjs',
+    'scripts/release/backend-key-file.mjs',
   ]
   static verifierFolder = 'website/scripts'
 
@@ -61,7 +62,7 @@ export class ToolchainFingerprint {
   static async read(repo, binary) {
     const versions = await Promise.all(ToolchainFingerprint.versionCommands().map(ToolchainFingerprint.version))
     const parts = [
-      `ty ${await ToolchainFingerprint.fileDigest(binary)}`,
+      `kyckr ${await ToolchainFingerprint.fileDigest(binary)}`,
       ...ToolchainFingerprint.inputDigests(repo),
       ...ToolchainFingerprint.settings(process.env),
       ...versions,

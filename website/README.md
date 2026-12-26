@@ -63,9 +63,17 @@ relative dependency imports. Empty controller-owned server markers contain no im
 `verify:snippets` runs before the site is published. An example that does not
 build is worse than no example.
 
+`verify:snippets` starts the server examples with `kyckr`. Set `KYCKR_BIN` to
+the built `kyckr`; without it, the script takes the one in `CARGO_TARGET_DIR`
+or `target/`. `kyckr` does not build client files, so the client examples and
+the type checks run only when `KYCKR_SNIPPETS_CLIENT_TOOL` names a built client
+tool. Without that setting they are listed as not executed, and they fail when
+`TAC_SNIPPETS_REQUIRE_TOOLCHAINS=1` is set. The recorded runs need no client
+tool.
+
 `verify:snippets` remembers each build, test-unit and type-check step that
 passed. The next run skips a step when all of its inputs are the same: the
-example's files, the `yckr` binary, the lock files, the verifier scripts, the
+example's files, the `kyckr` binary, the client tool, the lock files, the verifier scripts, the
 `TAC_*` settings and the version of every toolchain (`rustc`, `dotnet`,
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
@@ -143,7 +151,7 @@ The recordings are refreshed and committed at each release. They live in
    `tachyon-snippets` in the system temporary folder), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
    run used. The release gates run this on the release commit, with every
-   server toolchain, Redis and a `yckr` built with all storage features.
+   server toolchain, Redis and a `kyckr` built with all storage features.
 2. Before the release branch is cut, the recordings replace the contents of
    `runs/` in a commit to `develop`
    (`rsync -a --delete <staging folder>/.runs/ runs/`).
@@ -161,8 +169,9 @@ fresh ones from a local `verify:snippets`.
 ### Recorded output only
 
 The site does not start any example server. Pressing Run shows the recorded
-output above and nothing else. `scripts/verify-snippets.mjs` still starts `yckr --kw --k serve` when it
-records the examples, as a build step only.
+output above and nothing else. `scripts/verify-snippets.mjs` starts
+`kyckr serve <project> --key-file <file>` when it records the examples, as a
+build step only.
 
 ## Styles
 

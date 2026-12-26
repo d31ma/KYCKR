@@ -5,11 +5,13 @@ export class SocketProbe {
   /**
    * @param {string | URL} url
    * @param {typeof WebSocket} [Socket]
+   * @param {Record<string, string>} [headers]
    * @returns {Promise<string>}
    */
-  static firstMessage(url, Socket = WebSocket) {
+  static firstMessage(url, Socket = WebSocket, headers = {}) {
     return new Promise((resolve, reject) => {
-      const socket = new Socket(url)
+      const options = /** @type {any} */ ({ headers })
+      const socket = new Socket(url, options)
       const state = { opened: false }
       const timer = setTimeout(() => {
         reject(new Error(SocketProbe.silentProblem(state.opened)))
