@@ -15,7 +15,7 @@
       "response": {
         "status": 200,
         "contentType": "text/event-stream; charset=utf-8",
-        "body": "data: {\"sku\":\"ANVIL-1\",\"level\":3}\n\ndata: {\"sku\":\"ANVIL-2\",\"level\":3}\n\nevent: end\ndata: {}\n\n"
+        "body": "retry: 1000\n\nid: 1\ndata: {\"sku\":\"ANVIL-1\",\"level\":3}\n\nid: 2\ndata: {\"sku\":\"ANVIL-2\",\"level\":3}\n\nevent: end\ndata: {}\n\n"
       }
     }
   ]
