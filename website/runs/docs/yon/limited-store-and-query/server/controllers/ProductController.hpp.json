@@ -2,11 +2,11 @@
   "schema": 1,
   "handler": "docs/yon/limited-store-and-query/server/controllers/ProductController.hpp",
   "inputs": {
-    "docs/yon/limited-store-and-query/server/controllers/ProductController.hpp": "203ef963cc6cb1cd3724fdb14702d40cb442204bf1e96b8023d156428cafe6d2",
+    "docs/yon/limited-store-and-query/server/controllers/ProductController.hpp": "a42b18e356af30f054cec6c060df2baf7c5204e10ee0c4e051290f7b57035b1e",
     "docs/yon/limited-store-and-query/server/models/ProductEntity.hpp": "9a86f536aae707c400845a9832f7a7d0ecb8670660d80c6e2997d6e72bb3c490",
     "docs/yon/limited-store-and-query/server/models/ProductReport.hpp": "640c68521f636cdc089de7fd4b098bd10383b8585c072fc1d21b4488a53227da",
-    "docs/yon/limited-store-and-query/server/setups/CatalogSetup.hpp": "8882cffe5ee26ec46c488ec28478e93bffe81b2805cb3cf359c8dbbadec6d41f",
-    "docs/yon/limited-store-and-query/server/stores/ProductStore.hpp": "9db88ff4e2740512b64d565ff0f038f8d49dc01fa2c8ab1fa19a12bdd5570601"
+    "docs/yon/limited-store-and-query/server/setups/CatalogSetup.hpp": "9f291b9e0701b34071d727595636402d7f76941629498d0185d37da90192a5fc",
+    "docs/yon/limited-store-and-query/server/stores/ProductStore.hpp": "760de9c44bafd2c6900720373b52f6b3682c9c244c5e9fd80e7de4fda3b05c5b"
   },
   "exchanges": [
     {

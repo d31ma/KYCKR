@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/yon/streaming/server/controllers/TicksController.hpp",
   "inputs": {
-    "docs/yon/streaming/server/controllers/TicksController.hpp": "18f882ca1fe301f2fed7a0113c7e253d2571c8b0da4808cf15b11c6a9d44bd21",
+    "docs/yon/streaming/server/controllers/TicksController.hpp": "d6d1f4439963f38329dc8782bc0d02d34f97a41717f3151c4f7f7bbe9414231a",
     "docs/yon/streaming/server/models/Tick.hpp": "7e9ce7b62baefaff00fff200e9667b932dbea28dd5378ef4cd7152b44eeaecde"
   },
   "exchanges": [
@@ -15,7 +15,7 @@
       "response": {
         "status": 200,
         "contentType": "text/event-stream; charset=utf-8",
-        "body": "data: {\"sku\":\"ANVIL-1\",\"level\":1}\n\ndata: {\"sku\":\"ANVIL-1\",\"level\":2}\n\ndata: {\"sku\":\"ANVIL-1\",\"level\":3}\n\nevent: end\ndata: {}\n\n"
+        "body": "retry: 1000\n\nid: 1\ndata: {\"sku\":\"ANVIL-1\",\"level\":1}\n\nid: 2\ndata: {\"sku\":\"ANVIL-1\",\"level\":2}\n\nid: 3\ndata: {\"sku\":\"ANVIL-1\",\"level\":3}\n\nevent: end\ndata: {}\n\n"
       }
     }
   ]

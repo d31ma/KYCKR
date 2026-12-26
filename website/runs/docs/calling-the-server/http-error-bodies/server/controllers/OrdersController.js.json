@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "handler": "docs/calling-the-server/http-error-bodies/server/controllers/OrdersController.js",
+  "inputs": {
+    "docs/calling-the-server/http-error-bodies/server/controllers/OrdersController.js": "1a6daa3ac2a496fe19d7e0afd664593ca1741c7db3aa1ad983e87e2404af7849",
+    "docs/calling-the-server/http-error-bodies/server/models/OrderInput.js": "71f550c73985a0823a86b8cd86a63cfcf7764aa9c45c77096f457d8c1f1ed5f3",
+    "docs/calling-the-server/http-error-bodies/server/services/OrderService.js": "de8c021f2b78f9bbfb363e7d1ec4942e2d8e1093d72c382f008b49d24eac1c6e"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "headers": {},
+        "body": "{\"name\":\"snippet\",\"sku\":\"anvil\",\"level\":4}"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"level\":4,\"name\":\"snippet\",\"sku\":\"anvil\"}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "handler": "docs/yon/identity-in-every-yon-language/server/controllers/MeController.dart",
+  "inputs": {
+    "docs/yon/identity-in-every-yon-language/server/controllers/AppIdentityProvider.dart": "94432a114f5f41b905e4098f3484c2e66a8cf386cc2fb3903604af90ee155717",
+    "docs/yon/identity-in-every-yon-language/server/controllers/MeController.dart": "34bd6001f9303daee887e2037d037d5c480525ef2ce5fdffd6e7237d78e57d00",
+    "docs/yon/identity-in-every-yon-language/server/models/Identity.dart": "9fb4fe3fd9866779b48e9fd5f9cae9f8a8b1afcbae32e925d2d1e054658b2caf",
+    "docs/yon/identity-in-every-yon-language/server/roles/Admin.dart": "a28960956801a3576c132d98e6428205ed1fb7139dcfc59645a0eab2acfb5929"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/me",
+        "headers": {
+          "authorization": "ada-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "\"ada\""
+      }
+    }
+  ]
+}

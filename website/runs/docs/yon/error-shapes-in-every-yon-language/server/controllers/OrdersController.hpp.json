@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "handler": "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.hpp",
+  "inputs": {
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/AppIdentityProvider.hpp": "dfef072fac49e314fe1f407c18630cb40f77d5fe14a902872bc322af73425c65",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.hpp": "3624d48b4fb0015e2a8ce0e0caabeebe22bb2c4a7b6e2282195ee034350c7e55",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersErrorHandler.hpp": "6ac6f48da9ece36bb8a12eda2dad51fda1ff5e76ae91c3d70846b6f08c02adde",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Identity.hpp": "56fa984d86acf7e61920ff25fddcc030502ab4eb562a5b2543e847f9f95c8725",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/OrderInput.hpp": "b8787d5bd874282fa8e1edfdde0eb908a49e188272a841cef04b983bcf7b4f6e",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Problem.hpp": "104f1c6fa9391c4494e3ef350d2325af46dbc183816128c638c5fe3fe0849360",
+    "docs/yon/error-shapes-in-every-yon-language/server/roles/Admin.hpp": "12adbe6f229a028178653fc59f67ed9153aca37cda80f84388be24dcc3abf49c",
+    "docs/yon/error-shapes-in-every-yon-language/server/services/OrderService.hpp": "28c2e852ef23e7bfad674a159a8eea8832d16483f4d01618044f8a532a8f1c7f"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        }
+      },
+      "response": {
+        "status": 500,
+        "contentType": "application/json",
+        "body": "{\"code\":\"unexpected\",\"message\":\"[MS0000]: Something went wrong.\"}"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        },
+        "body": "{\"level\":4,\"name\":\"snippet\"}"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"name\":\"snippet\",\"level\":4}"
+      }
+    }
+  ]
+}

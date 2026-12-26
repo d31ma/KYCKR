@@ -2,11 +2,11 @@
   "schema": 1,
   "handler": "docs/annotations/data-access-yon/server/controllers/ProductController.hpp",
   "inputs": {
-    "docs/annotations/data-access-yon/server/controllers/ProductController.hpp": "d6907ceb90b350d2bd8a49a92642effbab41e1a1744596757c785870fed8ff54",
+    "docs/annotations/data-access-yon/server/controllers/ProductController.hpp": "fb256f735faea0c7202610dcf819caa42cd3e74b77b075ba440b4e7281ce8dfa",
     "docs/annotations/data-access-yon/server/models/ProductEntity.hpp": "9a86f536aae707c400845a9832f7a7d0ecb8670660d80c6e2997d6e72bb3c490",
     "docs/annotations/data-access-yon/server/models/ProductReport.hpp": "f0237da55bc2397340097041b9f80849598d6f101fef23e14fbff0b7e74b5b49",
-    "docs/annotations/data-access-yon/server/setups/CatalogSetup.hpp": "8882cffe5ee26ec46c488ec28478e93bffe81b2805cb3cf359c8dbbadec6d41f",
-    "docs/annotations/data-access-yon/server/stores/ProductStore.hpp": "195b73341b4bf7ecafaacefcd765b805ed8179771c024920c5698dd121132ceb"
+    "docs/annotations/data-access-yon/server/setups/CatalogSetup.hpp": "9f291b9e0701b34071d727595636402d7f76941629498d0185d37da90192a5fc",
+    "docs/annotations/data-access-yon/server/stores/ProductStore.hpp": "3a1c461d4f625206749f30b221637c524be2fbaff6033fe5e765bcb62a9bdc81"
   },
   "exchanges": [
     {

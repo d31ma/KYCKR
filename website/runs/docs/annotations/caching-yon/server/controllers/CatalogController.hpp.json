@@ -3,8 +3,8 @@
   "handler": "docs/annotations/caching-yon/server/controllers/CatalogController.hpp",
   "inputs": {
     "docs/annotations/caching-yon/server/controllers/CatalogController.hpp": "c05faca8339cbcdc4110ad0c5c0ec04c9c502165fea72595e368330524011607",
-    "docs/annotations/caching-yon/server/models/CacheReport.hpp": "6b7cdef581c3d2d7bcf8fc0eeaa1dfbc1108f0519793d32b22e6c945553f6810",
-    "docs/annotations/caching-yon/server/services/CatalogService.hpp": "eea3a8241b6c6cb060398fa9376de00b813e6acc16202845ca8932fa16564f48",
+    "docs/annotations/caching-yon/server/models/CacheReport.hpp": "19e11de2f03d7db6f9b4485264fe4820c1edf99d65c0c8990b9fc8706061b7a7",
+    "docs/annotations/caching-yon/server/services/CatalogService.hpp": "bb7f729cba0629da04c1d0dac87f029bb3cd7495652ebddf33c2ac7323f54ab2",
     "docs/annotations/caching-yon/server/setups/CatalogSetup.hpp": "ffc3ac9ea001c51369059f9a700cfe462f970c51ab5bf5ffa3567b1c2d7bd10c"
   },
   "exchanges": [

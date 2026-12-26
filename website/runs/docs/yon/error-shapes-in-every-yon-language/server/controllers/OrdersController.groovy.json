@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "handler": "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.groovy",
+  "inputs": {
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/AppIdentityProvider.groovy": "593e5127bcca0e707200728604cd0540192236617f5fbb6b2093fac950507702",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.groovy": "9036c0fd3af7d41922d8a5fe2ee43da3d31098905154ec6f2278c6e64313ff41",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersErrorHandler.groovy": "2ff6252268cb48cbc85597adde3ae8b4e8713452da11bd584b9b631d962135d8",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Identity.groovy": "a112376141cc6f3077c5b2313a08a66f0105eb073b242189b35b1b4336cbf95f",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/OrderInput.groovy": "8e2cb3ba7c08fb4ac6b54fc503e449d1a2b34c63066777fcd957c4c77b056624",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Problem.groovy": "c7ef4396458b80d42d667342a58ca463d845aadb73b22fbac4621c565b6da3fe",
+    "docs/yon/error-shapes-in-every-yon-language/server/roles/Admin.groovy": "a28960956801a3576c132d98e6428205ed1fb7139dcfc59645a0eab2acfb5929",
+    "docs/yon/error-shapes-in-every-yon-language/server/services/OrderService.groovy": "d06de222551f863213ed3f7f6d58e4e51bde5ff2ffd0961c24d692ce1ea7f728"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        }
+      },
+      "response": {
+        "status": 500,
+        "contentType": "application/json",
+        "body": "{\"code\":\"unexpected\",\"message\":\"[MS0000]: Something went wrong.\"}"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        },
+        "body": "{\"name\":\"snippet\",\"sku\":\"anvil\",\"level\":4}"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"level\":4,\"name\":\"snippet\",\"sku\":\"anvil\"}"
+      }
+    }
+  ]
+}

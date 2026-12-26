@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "handler": "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.fs",
+  "inputs": {
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/AppIdentityProvider.fs": "1013cba33e1e69113598ee362b9963380ae9801b3a662f5b1143612016459def",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.fs": "b2709de03937db8a853d0a5ac8073c5fd2d7c35fcc42d94908c77f924eb22631",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersErrorHandler.fs": "f02cf57129e723db72f2b7e2aa8b110a91b0f197741d6ec6f22742b9002d45ca",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Identity.fs": "03c66de6bb541bafc1c03ec5d16bb76c8329f4c6174eff906b2256fd5f433dc6",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/OrderInput.fs": "255da4ea2d5f459e0f8b5a2788a98cb4e2998c3212f2c5ece53509f95d47a7df",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Problem.fs": "c9b2c501118d561a0ecb5f3070312ce13484c3c69b42452bf4dd83c6bdbfc573",
+    "docs/yon/error-shapes-in-every-yon-language/server/roles/Admin.fs": "cb1847cced1a4f29f15efa137af88218b4d3c1c1ab94943dbf8f8cbd02170075",
+    "docs/yon/error-shapes-in-every-yon-language/server/services/OrderService.fs": "4c7c8bb3e3c06963d492048b9eefdacfeda6ca2a9b548f4a13c46d89e266a9b3"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        }
+      },
+      "response": {
+        "status": 500,
+        "contentType": "application/json",
+        "body": "{\"code\":\"unexpected\",\"message\":\"[MS0000]: Something went wrong.\"}"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        },
+        "body": "{\"name\":\"snippet\",\"sku\":\"anvil\",\"level\":4}"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"level\":4,\"name\":\"snippet\",\"sku\":\"anvil\"}"
+      }
+    }
+  ]
+}

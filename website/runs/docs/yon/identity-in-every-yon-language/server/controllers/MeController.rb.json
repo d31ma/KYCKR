@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "handler": "docs/yon/identity-in-every-yon-language/server/controllers/MeController.rb",
+  "inputs": {
+    "docs/yon/identity-in-every-yon-language/server/controllers/AppIdentityProvider.rb": "0b90f4166ba6d508ee23e781ea6cdcb82a3606897456b8fa710d26b1a8ff1bdf",
+    "docs/yon/identity-in-every-yon-language/server/controllers/MeController.rb": "82d76fb620c842c9ab5f94ce71e6a0eacd665c6f976cc7876a0848b6a92e95b6",
+    "docs/yon/identity-in-every-yon-language/server/models/Identity.rb": "9542720658f0d267d7d3d5e40c992f6e18fc3675b7bd553935756aa90576782f",
+    "docs/yon/identity-in-every-yon-language/server/roles/Admin.rb": "2e51a945898bb2290592788c859f2ba20e02de3c6b7e2d4b06d4a7a2652fb01e"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/me",
+        "headers": {
+          "authorization": "ada-token"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "\"ada\""
+      }
+    }
+  ]
+}

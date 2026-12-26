@@ -6,7 +6,7 @@
     "docs/annotations/transactions-yon/server/entities/EntryEntity.hpp": "93d7b6ba10c6e4289e0e62b651a870c532b19dddb9c46791cc319a7fe381d6df",
     "docs/annotations/transactions-yon/server/models/LedgerReport.hpp": "706daeb4c9fb070da09c332c5074cde7dcdc1c4b987e79443999682facd5cafd",
     "docs/annotations/transactions-yon/server/services/LedgerService.hpp": "1c096b0207812cc56f5d9ae213803025c40f8838b62cf74788d30edac7f072e3",
-    "docs/annotations/transactions-yon/server/setups/LedgerSetup.hpp": "79d9b6c68e4dbd66af45c60cce8b9ca3f2b9da887cbbba639f91f4e0b97cb058",
+    "docs/annotations/transactions-yon/server/setups/LedgerSetup.hpp": "2b14c82f2a92db964f4d07e86aee4d6ce023c3addd4886311de009cb20c9eddd",
     "docs/annotations/transactions-yon/server/stores/EntryStore.hpp": "f00533049a7667b85a4effa460e84a0ba88aa658665ca28c5a664b7ff3d312f5"
   },
   "exchanges": [

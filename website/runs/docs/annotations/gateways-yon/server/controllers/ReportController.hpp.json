@@ -4,8 +4,8 @@
   "inputs": {
     "docs/annotations/gateways-yon/server/controllers/ReportController.hpp": "583974e97146c92028ad8e226291930e6ec6cc834d33f650cdbc717fa341860c",
     "docs/annotations/gateways-yon/server/helpers/forecast.py": "89498b67665c74b190c68829c6e6245c3f3666efe623643c8bcc6d2c5c5311cc",
-    "docs/annotations/gateways-yon/server/models/Report.hpp": "da54e3a57556a76504605cd6d06f369a54bbb37d28dc71fc9ecfa41711d36167",
-    "docs/annotations/gateways-yon/server/remotes/ReportClient.hpp": "2a354f88ac4819c4b6a76841c17f27ca32596b1affad1d6976d775bc65719146",
+    "docs/annotations/gateways-yon/server/models/Report.hpp": "0cd0f07c8ebd798a3195d23bb3b12ae38bc4ed4994dc7752f8bee4748da05727",
+    "docs/annotations/gateways-yon/server/remotes/ReportClient.hpp": "97e960ef1de1b08a6753497eb93a6c2cefc67b741e2ffab8273e18091b8ee92d",
     "docs/annotations/gateways-yon/server/services/ReportService.py": "a6e85ea14e83023f58823a3976b51f2ca58aae74f9cf6f3e979d9fa501ae0bda"
   },
   "exchanges": [

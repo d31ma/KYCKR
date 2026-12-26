@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "handler": "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.js",
+  "inputs": {
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/AppIdentityProvider.js": "656009cdd4366add553565b20895024bae42032bbf33ea753a7d6b1cd36c30a6",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersController.js": "6ee82027054d5858e9f95d7be548bd10412db4be89a12c536e88b9ae15fc3286",
+    "docs/yon/error-shapes-in-every-yon-language/server/controllers/OrdersErrorHandler.js": "4a974f347e44c7a69a3957d4c23661bea8c884a4163f6d7e5a3b9cd5cbaa5b5f",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/OrderInput.js": "71f550c73985a0823a86b8cd86a63cfcf7764aa9c45c77096f457d8c1f1ed5f3",
+    "docs/yon/error-shapes-in-every-yon-language/server/models/Problem.ts": "05a18aa3151eb0b994a17acaf3d38c447f08d94ff6140d9be6790298c92300d0",
+    "docs/yon/error-shapes-in-every-yon-language/server/roles/Admin.js": "0eff73e6a67afda958ad4f5f6dc40b453b1aa26d17625b03e25d1da4ddbf97ea",
+    "docs/yon/error-shapes-in-every-yon-language/server/services/OrderService.js": "de8c021f2b78f9bbfb363e7d1ec4942e2d8e1093d72c382f008b49d24eac1c6e"
+  },
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        }
+      },
+      "response": {
+        "status": 500,
+        "contentType": "application/json",
+        "body": "{\"code\":\"unexpected\",\"message\":\"[MS0000]: Something went wrong.\"}"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/orders",
+        "headers": {
+          "authorization": "ada-token"
+        },
+        "body": "{\"name\":\"snippet\",\"sku\":\"anvil\",\"level\":4}"
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"level\":4,\"name\":\"snippet\",\"sku\":\"anvil\"}"
+      }
+    }
+  ]
+}
