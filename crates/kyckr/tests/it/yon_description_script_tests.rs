@@ -4,6 +4,7 @@ use kyckr::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSuperv
 use std::process::{Command, Stdio};
 use yckr_contracts::{HandlerRequest, HttpMethod};
 
+use crate::support::branch_rule::BranchRule;
 use crate::support::toolchain::Toolchain;
 
 struct DescribedScript {
@@ -25,7 +26,7 @@ impl DescribedScript {
             ),
             (
                 "server/services/OrdersService.js",
-                "@Service\n@Description(\"Counts the attempts of every order\")\nexport default class OrdersService {\n  /** @type {BehaviorContext} */\n  behaviors;\n  _attempts = 0;\n\n  @OnStart\n  async open() {\n    const signal = new AbortController().signal;\n    this.behaviors = await Behaviors.create(OrdersSetup, { partition: 'orders', signal });\n  }\n\n  /**\n   * @param {string} id\n   * @returns {Promise<{ id: string, attempts: number }>}\n   */\n  @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n  async submit(id) {\n    this._attempts += 1;\n    if (this._attempts < 3) throw new Error('the payment gateway is unavailable');\n    return { id, attempts: this._attempts };\n  }\n}\n",
+                "@Service\n@Description(\"Counts the attempts of every order\")\nexport default class OrdersService {\n  /** @type {BehaviorContext} */\n  behaviors;\n  _attempts = 0;\n\n  @OnStart\n  async open() {\n    const signal = new AbortController().signal;\n    this.behaviors = await Behaviors.create(OrdersSetup, { partition: 'orders', signal });\n  }\n\n  /**\n   * @param {string} id\n   * @returns {Promise<{ id: string, attempts: number }>}\n   */\n  @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n  async submit(id) {\n    this._attempts += 1;\n    this.#failFirstTwoAttempts();\n    return { id, attempts: this._attempts };\n  }\n\n  /** @returns {void} */\n  #failFirstTwoAttempts() {\n    if (this._attempts < 3) throw new Error('the payment gateway is unavailable');\n  }\n}\n",
             ),
             (
                 "server/models/OrderReport.ts",
@@ -48,7 +49,7 @@ impl DescribedScript {
             ),
             (
                 "server/services/OrdersService.ts",
-                "@Service\n@Description(\"Counts the attempts of every order\")\nexport default class OrdersService {\n  behaviors!: BehaviorContext;\n  private attempts = 0;\n\n  @OnStart\n  async open() {\n    const signal = new AbortController().signal;\n    this.behaviors = await Behaviors.create(OrdersSetup, { partition: 'orders', signal });\n  }\n\n  @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n  async submit(id: string) {\n    this.attempts += 1;\n    if (this.attempts < 3) throw new Error('the payment gateway is unavailable');\n    return { id, attempts: this.attempts };\n  }\n}\n",
+                "@Service\n@Description(\"Counts the attempts of every order\")\nexport default class OrdersService {\n  behaviors!: BehaviorContext;\n  private attempts = 0;\n\n  @OnStart\n  async open() {\n    const signal = new AbortController().signal;\n    this.behaviors = await Behaviors.create(OrdersSetup, { partition: 'orders', signal });\n  }\n\n  @Retry({\"maxRetries\":3,\"delayMs\":10,\"multiplier\":2,\"maxDelayMs\":200,\"jitterMs\":5})\n  async submit(id: string) {\n    this.attempts += 1;\n    this.failFirstTwoAttempts();\n    return { id, attempts: this.attempts };\n  }\n\n  private failFirstTwoAttempts(): void {\n    if (this.attempts < 3) throw new Error('the payment gateway is unavailable');\n  }\n}\n",
             ),
             (
                 "server/models/OrderReport.ts",
@@ -102,6 +103,11 @@ impl DescribedScript {
         );
     }
 
+    fn follows_the_branch_rule(&self) {
+        let project = self.project(Self::DESCRIPTION);
+        BranchRule::assert_followed(project.path());
+    }
+
     async fn verify(&self) {
         if !self.available() {
             return;
@@ -152,4 +158,14 @@ async fn a_described_javascript_service_keeps_its_behavior_and_refuses_a_malform
 #[tokio::test]
 async fn a_described_typescript_service_keeps_its_behavior_and_refuses_a_malformed_description() {
     DescribedScript::TYPESCRIPT.verify().await;
+}
+
+#[test]
+fn a_described_javascript_service_fixture_follows_the_branch_rule() {
+    DescribedScript::JAVASCRIPT.follows_the_branch_rule();
+}
+
+#[test]
+fn a_described_typescript_service_fixture_follows_the_branch_rule() {
+    DescribedScript::TYPESCRIPT.follows_the_branch_rule();
 }

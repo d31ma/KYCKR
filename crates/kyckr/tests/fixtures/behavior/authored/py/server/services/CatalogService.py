@@ -16,10 +16,13 @@ class CatalogService:
         return Backend.prices
     @update_cache({"method":"read"})
     async def replace(self, value, page):
-        if value == 'fail':
-            raise ValueError('failed mutation')
+        self._refuse_a_failing(value)
         return {self.CALLS: value, self.PAGE: page}
     @clear_cache({"method":"read"})
     async def remove(self, page):
         return True
+
+    def _refuse_a_failing(self, value):
+        if value == 'fail':
+            raise ValueError('failed mutation')
 
