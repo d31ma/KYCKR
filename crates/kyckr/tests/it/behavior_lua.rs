@@ -3,6 +3,8 @@
 use kyckr::{HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
 use yckr_contracts::{HandlerRequest, HttpMethod};
 
+use crate::support::branch_rule::BranchRule;
+
 struct LuaBehaviors;
 
 impl LuaBehaviors {
@@ -21,7 +23,7 @@ impl LuaBehaviors {
         ),
         (
             "server/services/CatalogService.lua",
-            "-- @Service\n-- @CacheSettings({\"name\":\"catalog\",\"ttlMs\":30000,\"maxBytes\":65536,\"maxEntries\":256})\n---@class CatalogService\nCatalogService = {\n  ---@type integer\n  reads = 0,\n  ---@type integer\n  attempts = 0,\n  ---@type integer\n  prices = 0,\n}\n\n---@return nil\n-- @OnStart\nfunction CatalogService:open()\n  self.behaviors = Behaviors.create(CatalogSetup, { partition = \"public-catalog\", signal = BehaviorSignal.new() })\nend\n\n---@param sku string\n---@return table\n-- @Cached\nfunction CatalogService:find(sku)\n  self.reads = self.reads + 1\n  return { sku = sku, reads = self.reads }\nend\n\n---@param sku string\n---@param note string\n---@return integer\n-- @Cached\nfunction CatalogService:price(\n  -- @CacheKey\n  sku,\n  note\n)\n  self.prices = self.prices + 1\n  return self.prices\nend\n\n---@param sku string\n---@param reads integer\n---@return table\n-- @UpdateCache({\"method\":\"find\"})\nfunction CatalogService:write(sku, reads)\n  return { sku = sku, reads = reads }\nend\n\n---@param sku string\n---@return table\n-- @ClearCache({\"method\":\"find\"})\nfunction CatalogService:invalidate(sku)\n  return { sku = sku, reads = self.reads }\nend\n\n---@return integer\n-- @Retry({\"maxRetries\":3,\"delayMs\":1,\"multiplier\":2,\"maxDelayMs\":5,\"jitterMs\":0})\nfunction CatalogService:steady()\n  self.attempts = self.attempts + 1\n  if self.attempts < 3 then\n    error(\"not yet\")\n  end\n  return self.attempts\nend\n",
+            "-- @Service\n-- @CacheSettings({\"name\":\"catalog\",\"ttlMs\":30000,\"maxBytes\":65536,\"maxEntries\":256})\n---@class CatalogService\nCatalogService = {\n  ---@type integer\n  reads = 0,\n  ---@type integer\n  attempts = 0,\n  ---@type integer\n  prices = 0,\n}\n\n---@return nil\n-- @OnStart\nfunction CatalogService:open()\n  self.behaviors = Behaviors.create(CatalogSetup, { partition = \"public-catalog\", signal = BehaviorSignal.new() })\nend\n\n---@param sku string\n---@return table\n-- @Cached\nfunction CatalogService:find(sku)\n  self.reads = self.reads + 1\n  return { sku = sku, reads = self.reads }\nend\n\n---@param sku string\n---@param note string\n---@return integer\n-- @Cached\nfunction CatalogService:price(\n  -- @CacheKey\n  sku,\n  note\n)\n  self.prices = self.prices + 1\n  return self.prices\nend\n\n---@param sku string\n---@param reads integer\n---@return table\n-- @UpdateCache({\"method\":\"find\"})\nfunction CatalogService:write(sku, reads)\n  return { sku = sku, reads = reads }\nend\n\n---@param sku string\n---@return table\n-- @ClearCache({\"method\":\"find\"})\nfunction CatalogService:invalidate(sku)\n  return { sku = sku, reads = self.reads }\nend\n\n---@return integer\n-- @Retry({\"maxRetries\":3,\"delayMs\":1,\"multiplier\":2,\"maxDelayMs\":5,\"jitterMs\":0})\nfunction CatalogService:steady()\n  self.attempts = self.attempts + 1\n  self:_fail_first_two_attempts()\n  return self.attempts\nend\n\n---@return nil\nfunction CatalogService:_fail_first_two_attempts()\n  if self.attempts < 3 then\n    error(\"not yet\")\n  end\nend\n",
         ),
         (
             "server/controllers/CatalogController.lua",
@@ -266,4 +268,9 @@ async fn a_lua_test_unit_constructs_an_http_client_with_its_setup() {
     let cases = report["cases"].as_array().expect("cases");
     assert_eq!(cases.len(), 1, "{report}");
     assert_eq!(cases[0]["passed"], true, "{report}");
+}
+
+#[test]
+fn the_lua_caching_fixture_follows_the_branch_rule() {
+    BranchRule::assert_followed(project().path());
 }

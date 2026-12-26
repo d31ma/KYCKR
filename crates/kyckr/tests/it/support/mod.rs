@@ -4,6 +4,7 @@ pub mod address_project;
 pub mod authored_behaviors;
 pub mod backend_server;
 pub mod behavior_layout;
+pub mod branch_rule;
 pub mod fixture_folder;
 pub mod json_http;
 pub mod one_test_per_case;
