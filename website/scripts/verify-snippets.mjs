@@ -109,6 +109,7 @@ class Patterns {
   static middlewareFile = /^middleware\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|dart|go|rb|lua|hpp)$/
   static typeScaffoldFiles = ['package.json', 'tachyon-env.d.ts', 'tachyon-behaviors.d.ts', 'client/jsconfig.json', 'server/jsconfig.json']
   static placeholderController = '@RequestRoute("/placeholder")\n@Public\nclass PlaceholderController {\n  @GetRoute\n  getPlaceholder() {\n    return { ready: true }\n  }\n}\n'
+  static excerptSettings = JSON.stringify({ visibility: { check: false } })
   static middlewareController = '@RequestRoute("/private")\n@Public\nclass PrivateController {\n  @GetRoute\n  getPrivate() {\n    return { secret: 42 }\n  }\n}\n'
 }
 
@@ -910,12 +911,23 @@ function hasTestUnitsIn(realm, files) {
 }
 
 /**
+ * @param {string} realm
+ * @param {string} extension
+ * @param {Snippet[]} files
+ */
+function filesForTestUnits(realm, extension, files) {
+  if (realm === 'server') return filesForHandlerLanguage(files, { name: `unit${extension}`, code: '' })
+  return filesForTacLanguage(files.filter(file => !file.name.startsWith('server/')), extension)
+}
+
+/**
  * @param {string} root
  * @param {Snippet[]} files
  */
 function addPlaceholderController(root, files) {
   if (files.some(file => Patterns.controllerPath.test(file.name))) return
   writeSnippetFile(root, 'server/controllers/PlaceholderController.js', Patterns.placeholderController)
+  writeSnippetFile(root, 'server/application.json', Patterns.excerptSettings)
 }
 
 /**
@@ -933,8 +945,7 @@ async function runRealmTestUnits(label, realm, binary, files, earlierSteps) {
     const stepLabel = `${label} [${extension.slice(1)}]`
     if (!await canRunTestUnits(stepLabel, extension, units)) continue
     await inStagingDirectory(stepLabel, async root => {
-      const otherRealm = realm === 'server' ? 'client/' : 'server/'
-      const staged = [...earlierSteps, ...files].filter(file => path.extname(file.name) === extension && !file.name.startsWith(otherRealm))
+      const staged = filesForTestUnits(realm, extension, [...earlierSteps, ...files])
       for (const file of staged) writeSnippetFile(root, file.name, file.code)
       if (realm === 'server') addPlaceholderController(root, staged)
       const testArguments = ['test', root, ...coverage]
