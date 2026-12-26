@@ -3,8 +3,8 @@
   "handler": "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.hpp",
   "inputs": {
     "docs/application-configuration/access-from-every-yon-language/server/application.json": "9595f0144805a443ce2bbefc311ac77a753577f831f0910e22ca026f569ad2a4",
-    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.hpp": "b23a07d36af6186b85742bb7a150e3656982adf115d86ee9e282ce699acaea11",
-    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.hpp": "d83e3d7cbb8e62c47fbfdcbffe07f7441d0848576b7185194405bad972e3d217",
+    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.hpp": "dc1d02a4c6ece4099df9f2e9cf10779f587408e607b9a44588cfbd7a57cc43c6",
+    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.hpp": "42ee411f69420bfee74e78b6afae8032f3dd858d00be8578e846785b8523c591",
     "docs/application-configuration/access-from-every-yon-language/server/models/Configuration.hpp": "84b39a5cef39ef17fa98aa7d16ee57961d06782b5ba2781b7c7220c5f6fca6ba",
     "docs/application-configuration/access-from-every-yon-language/server/models/Endpoint.hpp": "2604b37abc532e6be507e0d81bb98d787c54aff40797664aab64aa26134160c5"
   },

@@ -4,10 +4,10 @@
   "inputs": {
     "docs/annotations/configuration-binding-yon/example.env": "62c6f1eb70172a42e9259e4a1bb5ec889521a33cfdd8d413e7ff422f7aa287cd",
     "docs/annotations/configuration-binding-yon/server/application.json": "2b324937d95c941f566872695032ea424611952de9f6fe849b571fcabfac70b8",
-    "docs/annotations/configuration-binding-yon/server/controllers/SettingsController.rb": "74f7dc4db36bb818affdbf860fa093ae3200f6a7c8b9238b66d674326be34738",
+    "docs/annotations/configuration-binding-yon/server/controllers/SettingsController.rb": "ea3f1be62f618819904cbe7ce3a7f679b67b07ff0cc48dd17603d225e609836f",
     "docs/annotations/configuration-binding-yon/server/models/Endpoint.rb": "36eb0f60852eefba3e928648aee64976733480dc8c269aca8a6b12b2a9d9ec8a",
     "docs/annotations/configuration-binding-yon/server/models/Settings.rb": "66b167934876e968b744a091ea81a97ec011c5d8042d1443d67702733cc77726",
-    "docs/annotations/configuration-binding-yon/server/setups/CatalogSetup.rb": "14190c73d87a4792e1c397debd553c19d134bf2adba01aa21eb5b97e4aa0096c"
+    "docs/annotations/configuration-binding-yon/server/setups/CatalogSetup.rb": "a8cd07d9e26fd4d3948abfbceb4fdb9287a971f782d476dc0eb1d6cc8258c592"
   },
   "exchanges": [
     {

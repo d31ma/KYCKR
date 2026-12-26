@@ -4,10 +4,10 @@
   "inputs": {
     "docs/yon/reading-settings-and-choosing-configuration/example.env": "62c6f1eb70172a42e9259e4a1bb5ec889521a33cfdd8d413e7ff422f7aa287cd",
     "docs/yon/reading-settings-and-choosing-configuration/server/application.json": "2b324937d95c941f566872695032ea424611952de9f6fe849b571fcabfac70b8",
-    "docs/yon/reading-settings-and-choosing-configuration/server/controllers/SettingsController.fs": "b5f59c9dbe07e884b59a755ca6d869f87a8b08dba9f4f98dfe9c6a3731d0ab82",
+    "docs/yon/reading-settings-and-choosing-configuration/server/controllers/SettingsController.fs": "9a7610c37364650878a51e8a1264ad5114afe4d137ecabefe891137ef5d49953",
     "docs/yon/reading-settings-and-choosing-configuration/server/models/Endpoint.fs": "a38615c0a4efe8bc4fbf860382c2ce16a7aba5d090ec3800e733924a88164ec1",
     "docs/yon/reading-settings-and-choosing-configuration/server/models/Settings.fs": "040bad49e8fd1418b429a4f3dccc274518d9e2442113c11d041a38ebb98db837",
-    "docs/yon/reading-settings-and-choosing-configuration/server/setups/CatalogSetup.fs": "0fa932917ab31d5089416aa25dd7f16715e7081d998e5cf5679835421307daf1"
+    "docs/yon/reading-settings-and-choosing-configuration/server/setups/CatalogSetup.fs": "ae74c107502dfb11364f6f1b004ca1852714c2a489362f84003b5aafb1535639"
   },
   "exchanges": [
     {

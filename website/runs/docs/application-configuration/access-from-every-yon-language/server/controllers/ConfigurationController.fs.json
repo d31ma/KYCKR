@@ -3,8 +3,8 @@
   "handler": "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.fs",
   "inputs": {
     "docs/application-configuration/access-from-every-yon-language/server/application.json": "9595f0144805a443ce2bbefc311ac77a753577f831f0910e22ca026f569ad2a4",
-    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.fs": "34c42fa744a23af44fff318de626253f7018d0b5ae20cbe4c2732d9f170f640e",
-    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.fs": "550da647f92b5e01f85ab7e68d977f75fa919fae1f0f0ebff6b0b77f2fa2aed8",
+    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.fs": "34ae77384392a3b91695d41b2d1550435f5cd417fcb9503964d3d9e5392c0a65",
+    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.fs": "cfc4646ad5ee57b042ab4303fcf72fbe3cd287e2bb5ba1a3d615b6491bb7dbe5",
     "docs/application-configuration/access-from-every-yon-language/server/models/Configuration.fs": "4037654de5e0abb6938a6958b535141a397a828b5edab23df874742af76ffae3",
     "docs/application-configuration/access-from-every-yon-language/server/models/Endpoint.fs": "288ff8be14be6b3c05b33238a349e89e62781c4e72a46fb1a2a1366f16d58d99"
   },

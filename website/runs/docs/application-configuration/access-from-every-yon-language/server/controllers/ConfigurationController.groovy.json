@@ -3,8 +3,8 @@
   "handler": "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.groovy",
   "inputs": {
     "docs/application-configuration/access-from-every-yon-language/server/application.json": "9595f0144805a443ce2bbefc311ac77a753577f831f0910e22ca026f569ad2a4",
-    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.groovy": "ae345fde79321ad505bdbe472b65673582d23421f9179b7b790350bf43fac55a",
-    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.groovy": "20d4d7891f46d25f2114147691534e6bc479b1a9b45e4bc140283b25a1d718fe",
+    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.groovy": "eb71d61e77620ebc7186a099344e3e5917de82d7b0c270d82003f77b17adc55a",
+    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.groovy": "91090ad72120450732e954606d583bf1698f446a47034a0d74e65b7f7d8a7efc",
     "docs/application-configuration/access-from-every-yon-language/server/models/Configuration.groovy": "bb22c1fa51db13cf25b95a296671cd49c5c96a73237e64764c51315b4b1a1f72",
     "docs/application-configuration/access-from-every-yon-language/server/models/Endpoint.groovy": "b6cf2b493e8208dbe36468bd6d3d46cab38bee0ccd5970477129a047b7dd16fc"
   },

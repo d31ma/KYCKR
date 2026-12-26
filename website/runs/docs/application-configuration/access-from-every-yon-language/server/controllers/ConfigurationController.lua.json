@@ -3,8 +3,8 @@
   "handler": "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.lua",
   "inputs": {
     "docs/application-configuration/access-from-every-yon-language/server/application.json": "9595f0144805a443ce2bbefc311ac77a753577f831f0910e22ca026f569ad2a4",
-    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.lua": "fd4755b9479082d3920d44cef29d285463357edce0b0e97998ae81c18d6b3d81",
-    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.lua": "6ef1da7796ca8967fedcca9863a6f09881e867cf259a21ca88338d8b925d8b27",
+    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.lua": "fc63007c6b102863a073bc971a6178e3fd6c73144bfac94f20cc5f3b8d495843",
+    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.lua": "0f9c0ad4539a7306f92913aa1406a024119b5a12c21cd1fd88bec9da66a7955d",
     "docs/application-configuration/access-from-every-yon-language/server/models/Configuration.lua": "bcd09f641b8a5bde6e366bb09db3d3b292c305c431dd7f0635a38717be3d0ff7",
     "docs/application-configuration/access-from-every-yon-language/server/models/Endpoint.lua": "40861faf435fdb316342b593a6a8a4854d3c28be4599f86987f6ffe25b5d0e68"
   },

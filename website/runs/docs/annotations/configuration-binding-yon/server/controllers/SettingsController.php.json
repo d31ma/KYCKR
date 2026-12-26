@@ -4,10 +4,10 @@
   "inputs": {
     "docs/annotations/configuration-binding-yon/example.env": "62c6f1eb70172a42e9259e4a1bb5ec889521a33cfdd8d413e7ff422f7aa287cd",
     "docs/annotations/configuration-binding-yon/server/application.json": "2b324937d95c941f566872695032ea424611952de9f6fe849b571fcabfac70b8",
-    "docs/annotations/configuration-binding-yon/server/controllers/SettingsController.php": "7d1fd7aacf07a4f51f9ded49d8c4cd6ddc75742f995f7f82c6eec78f7a5bdc0b",
+    "docs/annotations/configuration-binding-yon/server/controllers/SettingsController.php": "2fafdff5c21d1ee2656cfc8cc864dd19982a5a23738b5f2d5a356f5252785efe",
     "docs/annotations/configuration-binding-yon/server/models/Endpoint.php": "2c88c6cce60c63bf069104f5e974ba72a1712698f80edc2c01da6398530a44ab",
     "docs/annotations/configuration-binding-yon/server/models/Settings.php": "dbd919b691f5bdbe5eccd0460a56024b651de2f14bedc4cd2699024d001c4d21",
-    "docs/annotations/configuration-binding-yon/server/setups/CatalogSetup.php": "5b5dee5241ce9d0db496fd956d3076bb3a71333bc19364114f2e8c7a2c1aacd8"
+    "docs/annotations/configuration-binding-yon/server/setups/CatalogSetup.php": "b124c9e516c43ba34e1e6cc2f52f243c87d76ea8a902b465aa6c1e810843a1de"
   },
   "exchanges": [
     {

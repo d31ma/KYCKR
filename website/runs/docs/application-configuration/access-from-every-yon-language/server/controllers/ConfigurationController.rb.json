@@ -3,8 +3,8 @@
   "handler": "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.rb",
   "inputs": {
     "docs/application-configuration/access-from-every-yon-language/server/application.json": "9595f0144805a443ce2bbefc311ac77a753577f831f0910e22ca026f569ad2a4",
-    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.rb": "c870d9b0ab19c68b3bb380c03ccbecb2ada5e377c5696f9fc377f17fd474a7d3",
-    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.rb": "0a7a5b97fa90920f0ef2aa8de95c8975b29663b0523e4e1c9dde89cd9094ad6c",
+    "docs/application-configuration/access-from-every-yon-language/server/controllers/ConfigurationController.rb": "ec125cebd23d461a057a6d58e516f0ce61b1e521e27f5383fc48c0c5f7d34ddd",
+    "docs/application-configuration/access-from-every-yon-language/server/models/CatalogSettings.rb": "5a8e598b68cf45ce64fbd9971389b70723fc400daa372c709a3917c289185107",
     "docs/application-configuration/access-from-every-yon-language/server/models/Configuration.rb": "39fc77d20fa59ef68a52cc98a722439356a6776c3dedd241ac495b870c06a30d",
     "docs/application-configuration/access-from-every-yon-language/server/models/Endpoint.rb": "a687c82109b42f51616574e06a94587cad9ff6e92669f49e0d1cf559510b494d"
   },

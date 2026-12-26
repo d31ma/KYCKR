@@ -4,10 +4,10 @@
   "inputs": {
     "docs/yon/reading-settings-and-choosing-configuration/example.env": "62c6f1eb70172a42e9259e4a1bb5ec889521a33cfdd8d413e7ff422f7aa287cd",
     "docs/yon/reading-settings-and-choosing-configuration/server/application.json": "2b324937d95c941f566872695032ea424611952de9f6fe849b571fcabfac70b8",
-    "docs/yon/reading-settings-and-choosing-configuration/server/controllers/SettingsController.java": "49fbdb69cf4786777d2273ee2de0f9c8a3a7b2f38a567b4d4466193a54413a04",
+    "docs/yon/reading-settings-and-choosing-configuration/server/controllers/SettingsController.java": "c502cf157debd7c3ab75b358c61b4df3852abee0ff406a9a225407399b031fc5",
     "docs/yon/reading-settings-and-choosing-configuration/server/models/Endpoint.java": "cbee3063a7901972ca635648204e94a3e42859e612c01907027cda2c9c26a750",
     "docs/yon/reading-settings-and-choosing-configuration/server/models/Settings.java": "42432fb1e237aa6d3e631313a2d42e340c41587d079434af0debc93081813fb8",
-    "docs/yon/reading-settings-and-choosing-configuration/server/setups/CatalogSetup.java": "07110a5999f646372a9ab506125f8939ca5a721b230203ff65da51f6029b99dc"
+    "docs/yon/reading-settings-and-choosing-configuration/server/setups/CatalogSetup.java": "06e1a393bf51038111653795974cb8e0d17b09bd412a3448ed56af86c9ea07fb"
   },
   "exchanges": [
     {
