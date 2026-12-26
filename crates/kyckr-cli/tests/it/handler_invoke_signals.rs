@@ -19,15 +19,15 @@ struct Ended {
 impl SlowHandler {
     const JAVASCRIPT: Self = Self {
         controller: "server/controllers/SlowController.js",
-        source: "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 30000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n",
+        source: "import { writeFileSync } from 'node:fs'\n\n@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 30000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    writeFileSync('HANDLER_REACHED_FILE', '')\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n",
     };
     const PYTHON: Self = Self {
         controller: "server/controllers/SlowController.py",
-        source: "import time\n\n\n@request_route(\"/slow\")\n@public\nclass SlowController:\n    @get_route\n    def get_slow(self):\n        time.sleep(30)\n        return ['late']\n",
+        source: "import time\n\n\n@request_route(\"/slow\")\n@public\nclass SlowController:\n    @get_route\n    def get_slow(self):\n        open(\"HANDLER_REACHED_FILE\", \"w\").close()\n        time.sleep(30)\n        return ['late']\n",
     };
     const PYTHON_LOADING: Self = Self {
         controller: "server/controllers/SlowController.py",
-        source: "import time\n\n\n@request_route(\"/slow\")\n@public\nclass SlowController:\n    _LOADED = time.sleep(30)\n\n    @get_route\n    def get_slow(self):\n        return ['late']\n",
+        source: "import time\n\n\n@request_route(\"/slow\")\n@public\nclass SlowController:\n    _REACHED = open(\"HANDLER_REACHED_FILE\", \"w\").close()\n    _LOADED = time.sleep(30)\n\n    @get_route\n    def get_slow(self):\n        return ['late']\n",
     };
     const PYTHON_SELF_INTERRUPT: Self = Self {
         controller: "server/controllers/SlowController.py",
@@ -43,13 +43,15 @@ impl SlowHandler {
     };
     const RUBY: Self = Self {
         controller: "server/controllers/SlowController.rb",
-        source: "#[RequestRoute(\"/slow\")]\n#[Public]\nclass SlowController\n  #[GetRoute]\n  def get_slow\n    sleep 30\n    [\"late\"]\n  end\nend\n",
+        source: "#[RequestRoute(\"/slow\")]\n#[Public]\nclass SlowController\n  #[GetRoute]\n  def get_slow\n    File.write(\"HANDLER_REACHED_FILE\", \"\")\n    sleep 30\n    [\"late\"]\n  end\nend\n",
     };
     const RUBY_LOADING: Self = Self {
         controller: "server/controllers/SlowController.rb",
-        source: "#[RequestRoute(\"/slow\")]\n#[Public]\nclass SlowController\n  LOADED = sleep(30)\n\n  #[GetRoute]\n  def get_slow\n    [\"late\"]\n  end\nend\n",
+        source: "#[RequestRoute(\"/slow\")]\n#[Public]\nclass SlowController\n  REACHED = File.write(\"HANDLER_REACHED_FILE\", \"\")\n  LOADED = sleep(30)\n\n  #[GetRoute]\n  def get_slow\n    [\"late\"]\n  end\nend\n",
     };
-    const SETTLE: Duration = Duration::from_secs(2);
+    const REACHED_MARK: &'static str = "HANDLER_REACHED_FILE";
+    const REACHED_FILE: &'static str = "handler-reached";
+    const POLL: Duration = Duration::from_millis(20);
     const BOUND: Duration = Duration::from_mins(1);
     const CANCELLED: &'static str = "KY2111";
     const TERMINATED: &'static str = "KY2115";
@@ -60,7 +62,11 @@ impl SlowHandler {
         let root = tempfile::tempdir()?;
         let path = root.path().join(self.controller);
         fs::create_dir_all(path.parent().ok_or("controller folder")?)?;
-        fs::write(path, self.source)?;
+        let reached = root.path().join(Self::REACHED_FILE);
+        let source = self
+            .source
+            .replace(Self::REACHED_MARK, &reached.to_string_lossy());
+        fs::write(path, source)?;
         Ok(root)
     }
 
@@ -78,25 +84,42 @@ impl SlowHandler {
     fn signalled(&self, signal: &str) -> Result<Ended, Box<dyn Error>> {
         let project = self.project()?;
         let mut child = self.invoked(project.path())?;
-        std::thread::sleep(Self::SETTLE);
-        let handlers = Self::children_of(child.id())?;
+        let handler = Self::reached_handler(&mut child, project.path())?;
         Self::send(signal, child.id())?;
-        Self::ended(&mut child, project, handlers)
+        Self::ended(&mut child, project, vec![handler])
     }
 
     fn child_signalled(&self, signal: &str) -> Result<Ended, Box<dyn Error>> {
         let project = self.project()?;
         let mut child = self.invoked(project.path())?;
-        std::thread::sleep(Self::SETTLE);
+        let handler = Self::reached_handler(&mut child, project.path())?;
+        Self::send(signal, handler)?;
+        Self::ended(&mut child, project, vec![handler])
+    }
+
+    fn reached_handler(child: &mut Child, project: &Path) -> Result<u32, Box<dyn Error>> {
+        Self::wait_for_the_handler(child, &project.join(Self::REACHED_FILE))?;
         let handlers = Self::children_of(child.id())?;
         assert_eq!(
             handlers.len(),
             1,
             "one handler process expected: {handlers:?}"
         );
-        let handler = handlers.first().copied().ok_or("no handler process")?;
-        Self::send(signal, handler)?;
-        Self::ended(&mut child, project, handlers)
+        Ok(handlers.first().copied().ok_or("no handler process")?)
+    }
+
+    fn wait_for_the_handler(child: &mut Child, reached: &Path) -> Result<(), Box<dyn Error>> {
+        let deadline = Instant::now() + Self::BOUND;
+        while !reached.exists() && child.try_wait()?.is_none() && Instant::now() < deadline {
+            std::thread::sleep(Self::POLL);
+        }
+        if reached.exists() {
+            return Ok(());
+        }
+        child.kill()?;
+        child.wait()?;
+        let stderr = Self::stderr_of(child)?;
+        Err(format!("the handler was not reached: {stderr}").into())
     }
 
     fn unsignalled(&self) -> Result<Ended, Box<dyn Error>> {
@@ -120,16 +143,21 @@ impl SlowHandler {
         handlers: Vec<u32>,
     ) -> Result<Ended, Box<dyn Error>> {
         let status = Self::exited(child)?;
-        let mut stderr = String::new();
-        if let Some(mut pipe) = child.stderr.take() {
-            std::io::Read::read_to_string(&mut pipe, &mut stderr)?;
-        }
+        let stderr = Self::stderr_of(child)?;
         Ok(Ended {
             status,
             stderr,
             _project: project,
             handlers,
         })
+    }
+
+    fn stderr_of(child: &mut Child) -> Result<String, Box<dyn Error>> {
+        let mut stderr = String::new();
+        if let Some(mut pipe) = child.stderr.take() {
+            std::io::Read::read_to_string(&mut pipe, &mut stderr)?;
+        }
+        Ok(stderr)
     }
 
     fn exited(child: &mut Child) -> Result<ExitStatus, Box<dyn Error>> {
