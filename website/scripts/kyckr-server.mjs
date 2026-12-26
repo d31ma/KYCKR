@@ -5,7 +5,9 @@ import { withServer } from '../../scripts/release/server-probe.mjs'
 /** @typedef {(request: ProbeRequest, secretHeaders: Record<string, string>) => Promise<void>} BackendProbe */
 
 export class KyckrServer {
-  static readinessMilliseconds = 120_000
+  static readinessSetting = 'KYCKR_SNIPPETS_READINESS_SECONDS'
+  static readinessSeconds = 120
+  static millisecondsPerSecond = 1000
 
   /**
    * @param {string} binary
@@ -27,12 +29,20 @@ export class KyckrServer {
   }
 
   /**
+   * @param {NodeJS.ProcessEnv} environment
+   * @returns {number}
+   */
+  static readinessMilliseconds(environment) {
+    return Number(environment[KyckrServer.readinessSetting] ?? KyckrServer.readinessSeconds) * KyckrServer.millisecondsPerSecond
+  }
+
+  /**
    * @param {string} project
    * @param {BackendProbe} probe
    * @returns {Promise<void>}
    */
   run(project, probe) {
-    const options = { readinessTimeoutMilliseconds: KyckrServer.readinessMilliseconds }
+    const options = { readinessTimeoutMilliseconds: KyckrServer.readinessMilliseconds(process.env) }
     return withServer(this.binary, this.serveArguments(project), request => probe(this.withSecret(request), this.secretHeaders), options)
   }
 

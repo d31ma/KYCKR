@@ -19,6 +19,10 @@ describe('verify-snippets starts the backend tool on its own', () => {
     expect(server.serveArguments('/project')).toEqual(['serve', '/project', '--key-file', '/keys/backend.key'])
   })
 
+  test('a server may start for two minutes, or for the seconds the setting gives', () => {
+    expect([KyckrServer.readinessMilliseconds({}), KyckrServer.readinessMilliseconds({ KYCKR_SNIPPETS_READINESS_SECONDS: '900' })]).toEqual([120_000, 900_000])
+  })
+
   test('every request carries the backend secret and keeps its own headers', async () => {
     const requests = new SentRequests()
     await server.withSecret(requests.request)('/orders', { method: 'POST', headers: { accept: 'application/json' } })

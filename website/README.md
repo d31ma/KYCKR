@@ -69,7 +69,8 @@ or `target/`. `kyckr` does not build client files, so the client examples and
 the type checks run only when `KYCKR_SNIPPETS_CLIENT_TOOL` names a built client
 tool. Without that setting they are listed as not executed, and they fail when
 `TAC_SNIPPETS_REQUIRE_TOOLCHAINS=1` is set. The recorded runs need no client
-tool.
+tool. A server example may take 120 seconds to start; on a slow disk, set
+`KYCKR_SNIPPETS_READINESS_SECONDS` to allow longer.
 
 `verify:snippets` remembers each build, test-unit and type-check step that
 passed. The next run skips a step when all of its inputs are the same: the
