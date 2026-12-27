@@ -125,7 +125,7 @@ export class SiteContent {
    * @returns {string | undefined}
    */
   static reasonFor(files) {
-    if (FyloStaging.tools(files).length > 0) return SiteContent.NEEDS_FYLO
+    if (FyloStaging.isNeeded(files)) return SiteContent.NEEDS_FYLO
     if (files.some(file => SiteContent.TEST_UNIT_PATH.test(file.name))) return SiteContent.CHECKED_BY_TESTS
     return undefined
   }
