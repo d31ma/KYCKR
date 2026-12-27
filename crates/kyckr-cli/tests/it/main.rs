@@ -42,6 +42,7 @@ mod handler_project;
 #[cfg(unix)]
 mod handler_served_log_lines;
 mod handler_toolchain;
+mod handler_wait;
 mod help_names;
 mod html_responses;
 #[cfg(unix)]

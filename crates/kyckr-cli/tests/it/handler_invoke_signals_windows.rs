@@ -1,7 +1,7 @@
+use crate::handler_wait::HandlerWait;
 use std::error::Error;
-use std::io::{Read as _, Write as _};
+use std::io::Write as _;
 use std::os::windows::process::CommandExt as _;
-use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
@@ -15,8 +15,7 @@ impl ConsoleCancel {
     const SCRIPT: &'static str = "Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class ConsoleEvents { [DllImport(\"kernel32.dll\", SetLastError = true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId); }'; if (-not [ConsoleEvents]::GenerateConsoleCtrlEvent(1, [uint32]$env:KYCKR_TEST_GROUP)) { exit 1 }\n";
     const REACHED_MARK: &'static str = "HANDLER_REACHED_FILE";
     const REACHED_FILE: &'static str = "handler-reached";
-    const POLL: Duration = Duration::from_millis(20);
-    const WAIT: Duration = Duration::from_mins(1);
+    const EXIT_LIMIT: Duration = Duration::from_mins(1);
 
     fn invoked() -> Result<(Child, tempfile::TempDir), Box<dyn Error>> {
         let root = tempfile::tempdir()?;
@@ -37,21 +36,6 @@ impl ConsoleCancel {
         Ok((child, root))
     }
 
-    fn wait_for_the_handler(child: &mut Child, project: &Path) -> Result<(), Box<dyn Error>> {
-        let reached = project.join(Self::REACHED_FILE);
-        let deadline = Instant::now() + Self::WAIT;
-        while !reached.exists() && child.try_wait()?.is_none() && Instant::now() < deadline {
-            std::thread::sleep(Self::POLL);
-        }
-        if reached.exists() {
-            return Ok(());
-        }
-        child.kill()?;
-        child.wait()?;
-        let stderr = Self::stderr_of(child)?;
-        Err(format!("the handler was not reached: {stderr}").into())
-    }
-
     fn send_ctrl_break(group: u32) -> Result<(), Box<dyn Error>> {
         let mut shell = Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", "-"])
@@ -69,30 +53,22 @@ impl ConsoleCancel {
     }
 
     fn ended(child: &mut Child) -> Result<(ExitStatus, String), Box<dyn Error>> {
-        let deadline = Instant::now() + Self::WAIT;
+        let deadline = Instant::now() + Self::EXIT_LIMIT;
         let mut status = child.try_wait()?;
         while status.is_none() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(50));
             status = child.try_wait()?;
         }
         let status = status.ok_or("kyckr handler invoke did not exit")?;
-        let text = Self::stderr_of(child)?;
+        let text = HandlerWait::stderr_of(child)?;
         Ok((status, text))
-    }
-
-    fn stderr_of(child: &mut Child) -> Result<String, Box<dyn Error>> {
-        let mut stderr = String::new();
-        if let Some(mut pipe) = child.stderr.take() {
-            pipe.read_to_string(&mut stderr)?;
-        }
-        Ok(stderr)
     }
 }
 
 #[test]
 fn ctrl_break_during_a_handler_call_reads_as_cancelled() -> Result<(), Box<dyn Error>> {
     let (mut child, root) = ConsoleCancel::invoked()?;
-    ConsoleCancel::wait_for_the_handler(&mut child, root.path())?;
+    HandlerWait::until_reached(&mut child, &root.path().join(ConsoleCancel::REACHED_FILE))?;
     ConsoleCancel::send_ctrl_break(child.id())?;
     let (status, text) = ConsoleCancel::ended(&mut child)?;
     assert_ne!(status.code(), Some(ConsoleCancel::CONTROL_C_EXIT), "{text}");
