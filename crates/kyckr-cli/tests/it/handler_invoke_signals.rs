@@ -1,3 +1,4 @@
+use crate::handler_wait::HandlerWait;
 use std::error::Error;
 use std::fs;
 use std::path::Path;
@@ -51,8 +52,7 @@ impl SlowHandler {
     };
     const REACHED_MARK: &'static str = "HANDLER_REACHED_FILE";
     const REACHED_FILE: &'static str = "handler-reached";
-    const POLL: Duration = Duration::from_millis(20);
-    const BOUND: Duration = Duration::from_mins(1);
+    const EXIT_LIMIT: Duration = Duration::from_mins(1);
     const CANCELLED: &'static str = "KY2111";
     const TERMINATED: &'static str = "KY2115";
     const CRASHED: &'static str = "KY2104";
@@ -98,7 +98,7 @@ impl SlowHandler {
     }
 
     fn reached_handler(child: &mut Child, project: &Path) -> Result<u32, Box<dyn Error>> {
-        Self::wait_for_the_handler(child, &project.join(Self::REACHED_FILE))?;
+        HandlerWait::until_reached(child, &project.join(Self::REACHED_FILE))?;
         let handlers = Self::children_of(child.id())?;
         assert_eq!(
             handlers.len(),
@@ -106,20 +106,6 @@ impl SlowHandler {
             "one handler process expected: {handlers:?}"
         );
         Ok(handlers.first().copied().ok_or("no handler process")?)
-    }
-
-    fn wait_for_the_handler(child: &mut Child, reached: &Path) -> Result<(), Box<dyn Error>> {
-        let deadline = Instant::now() + Self::BOUND;
-        while !reached.exists() && child.try_wait()?.is_none() && Instant::now() < deadline {
-            std::thread::sleep(Self::POLL);
-        }
-        if reached.exists() {
-            return Ok(());
-        }
-        child.kill()?;
-        child.wait()?;
-        let stderr = Self::stderr_of(child)?;
-        Err(format!("the handler was not reached: {stderr}").into())
     }
 
     fn unsignalled(&self) -> Result<Ended, Box<dyn Error>> {
@@ -143,7 +129,7 @@ impl SlowHandler {
         handlers: Vec<u32>,
     ) -> Result<Ended, Box<dyn Error>> {
         let status = Self::exited(child)?;
-        let stderr = Self::stderr_of(child)?;
+        let stderr = HandlerWait::stderr_of(child)?;
         Ok(Ended {
             status,
             stderr,
@@ -152,16 +138,8 @@ impl SlowHandler {
         })
     }
 
-    fn stderr_of(child: &mut Child) -> Result<String, Box<dyn Error>> {
-        let mut stderr = String::new();
-        if let Some(mut pipe) = child.stderr.take() {
-            std::io::Read::read_to_string(&mut pipe, &mut stderr)?;
-        }
-        Ok(stderr)
-    }
-
     fn exited(child: &mut Child) -> Result<ExitStatus, Box<dyn Error>> {
-        let deadline = Instant::now() + Self::BOUND;
+        let deadline = Instant::now() + Self::EXIT_LIMIT;
         let mut status = child.try_wait()?;
         while status.is_none() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(50));
@@ -192,7 +170,7 @@ impl SlowHandler {
     }
 
     fn children_while_running(child: &mut Child) -> Result<Vec<u32>, Box<dyn Error>> {
-        let deadline = Instant::now() + Self::BOUND;
+        let deadline = Instant::now() + HandlerWait::START_LIMIT;
         let mut seen = Vec::new();
         while child.try_wait()?.is_none() && Instant::now() < deadline {
             for pid in Self::children_of(child.id())? {
