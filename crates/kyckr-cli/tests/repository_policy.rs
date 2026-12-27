@@ -6,6 +6,8 @@ mod dispatch_paths;
 mod documented_codes;
 #[path = "repository_policy/helper_file_names.rs"]
 mod helper_file_names;
+#[path = "repository_policy/repository_files.rs"]
+mod repository_files;
 #[path = "repository_policy/server_method.rs"]
 mod server_method;
 
@@ -601,15 +603,17 @@ fn every_job_testing_the_engine_installs_typescript_first() -> Result<(), std::i
 
 #[test]
 fn every_ky_code_in_the_guides_is_raised_by_this_engine() {
-    let unknown = DocumentedCodes::never_raised(&RepositoryPolicy::repository_root());
+    let root = RepositoryPolicy::repository_root();
+    let unknown = DocumentedCodes::never_raised(&root, &DocumentedCodes::guides());
     assert_eq!(unknown, Vec::<String>::new());
 }
 
 #[test]
 fn every_ky_code_in_the_site_content_is_raised_by_this_engine() {
     let root = RepositoryPolicy::repository_root();
-    assert!(!DocumentedCodes::site_files(&root).is_empty());
-    let unknown = DocumentedCodes::never_raised_in_the_site(&root);
+    let site_files = DocumentedCodes::site_files(&root);
+    assert!(!site_files.is_empty());
+    let unknown = DocumentedCodes::never_raised(&root, &site_files);
     assert_eq!(unknown, Vec::<String>::new());
 }
 
