@@ -3,15 +3,36 @@ import path from 'node:path'
 
 export class FyloStaging {
   static settingsFile = 'server/application.json'
+  static programNames = ['byckr', 'fylo']
 
   /**
    * @param {{name: string, code: string}[]} files
-   * @returns {string[]}
+   * @param {(name: string) => Promise<boolean>} isAvailable
+   * @returns {Promise<string[]>}
    */
-  static tools(files) {
+  static async tools(files, isAvailable) {
+    if (!FyloStaging.isNeeded(files)) return []
+    return [await FyloStaging.firstAvailable(isAvailable)]
+  }
+
+  /**
+   * @param {{name: string, code: string}[]} files
+   * @returns {boolean}
+   */
+  static isNeeded(files) {
     const settings = files.find(file => file.name === FyloStaging.settingsFile)
-    if (!settings || !FyloStaging.isFylo(JSON.parse(settings.code))) return []
-    return ['fylo']
+    return settings !== undefined && FyloStaging.isFylo(JSON.parse(settings.code))
+  }
+
+  /**
+   * @param {(name: string) => Promise<boolean>} isAvailable
+   * @returns {Promise<string>}
+   */
+  static async firstAvailable(isAvailable) {
+    for (const name of FyloStaging.programNames) {
+      if (await isAvailable(name)) return name
+    }
+    return FyloStaging.programNames[0]
   }
 
   /** @param {string} root */

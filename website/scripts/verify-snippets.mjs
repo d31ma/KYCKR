@@ -531,7 +531,7 @@ function hasClientTool(label) {
 /** @param {string} tool */
 function versionFlag(tool) {
   if (tool === 'javac' || tool === 'kotlinc' || tool === 'kotlinc-js') return '-version'
-  if (tool === 'go') return 'version'
+  if (tool === 'go' || FyloStaging.programNames.includes(tool)) return 'version'
   if (tool === 'lua' || tool === 'luac') return '-v'
   return '--version'
 }
@@ -1134,7 +1134,7 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
   const handlerExtension = path.extname(handler.name)
   const sameLanguageFiles = files.filter(file => path.extname(file.name) === handlerExtension)
   const source = sameLanguageFiles.map(file => file.code).join('\n')
-  const extraTools = [...(usesRelay(source) ? ['ruby'] : []), ...gatewayTools(sameLanguageFiles), ...FyloStaging.tools(files)]
+  const extraTools = [...(usesRelay(source) ? ['ruby'] : []), ...gatewayTools(sameLanguageFiles), ...await FyloStaging.tools(files, isToolAvailable)]
   if (!await canRun(label, handler.name, extraTools)) return
   const streaming = isStreamingHandler(handler.code)
   const socket = handler.code.match(Patterns.socketRoute)
