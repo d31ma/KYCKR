@@ -671,6 +671,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **`kyckr test` and `kyckr serve` work with a temporary folder on an NFS disk.**
+  On macOS they stopped with "Cannot create owned compiler file: No such file
+  or directory". The name of a generated handler file started with `._`, and
+  macOS does not create such a name on NFS after the folder was listed. The
+  name now starts with `.generated_`.
 - **A handler that still starts ends with its server.** When `kyckr serve` was
   killed while a handler process started, the handler could run on without a
   server. A handler now stops when the server process no longer exists, in

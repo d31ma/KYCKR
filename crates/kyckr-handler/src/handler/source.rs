@@ -35,6 +35,8 @@ mod compiler_error_line;
 mod compiler_identities;
 mod fsharp_handler;
 mod fsharp_program;
+#[cfg(test)]
+mod generated_source_tests;
 mod go;
 mod go_cgo;
 mod go_native_module;
@@ -655,7 +657,7 @@ fn stage_annotated_source(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let relative = source.with_file_name(format!(".__yon_{digest}.{extension}"));
+    let relative = source.with_file_name(format!(".generated_{digest}.{extension}"));
     let destination = root.path().join(&relative);
     match fs::symlink_metadata(&destination) {
         Ok(metadata) if metadata.is_file() && !metadata.file_type().is_symlink() => {
