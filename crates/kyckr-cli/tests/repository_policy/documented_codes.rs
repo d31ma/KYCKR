@@ -1,3 +1,4 @@
+use crate::repository_files::RepositoryFiles;
 use std::path::{Path, PathBuf};
 
 pub struct DocumentedCodes;
@@ -20,20 +21,8 @@ impl DocumentedCodes {
         "docs/SERVER_GUIDE.md",
     ];
 
-    pub fn never_raised(root: &Path) -> Vec<String> {
-        let sources = Self::source_text(root);
-        Self::GUIDES
-            .into_iter()
-            .flat_map(|guide| Self::unknown_in(root, guide, &sources))
-            .collect()
-    }
-
-    pub fn never_raised_in_the_site(root: &Path) -> Vec<String> {
-        let sources = Self::source_text(root);
-        Self::site_files(root)
-            .iter()
-            .flat_map(|file| Self::unknown_in(root, file, &sources))
-            .collect()
+    pub fn guides() -> Vec<String> {
+        Self::GUIDES.map(String::from).to_vec()
     }
 
     pub fn site_files(root: &Path) -> Vec<String> {
@@ -44,18 +33,22 @@ impl DocumentedCodes {
             .collect()
     }
 
-    fn files_under(path: &Path) -> Vec<PathBuf> {
-        if !path.is_dir() {
-            return vec![path.to_path_buf()];
-        }
-        Self::entries(path)
+    pub fn never_raised(root: &Path, documents: &[String]) -> Vec<String> {
+        let sources = Self::source_text(root);
+        let paths: Vec<PathBuf> = documents.iter().map(|name| root.join(name)).collect();
+        let texts = RepositoryFiles::read_each(&paths, Self::read);
+        documents
             .iter()
-            .flat_map(|entry| Self::files_under(entry))
+            .zip(&texts)
+            .flat_map(|(document, text)| Self::unknown_in(document, text, &sources))
             .collect()
     }
 
-    fn unknown_in(root: &Path, guide: &str, sources: &str) -> Vec<String> {
-        let text = Self::read(&root.join(guide));
+    fn files_under(folder: &Path) -> Vec<PathBuf> {
+        RepositoryFiles::under(folder, |_| true).unwrap_or_default()
+    }
+
+    fn unknown_in(guide: &str, text: &str, sources: &str) -> Vec<String> {
         text.split(Self::PREFIX)
             .skip(1)
             .filter_map(Self::number)
@@ -70,24 +63,11 @@ impl DocumentedCodes {
     }
 
     fn source_text(root: &Path) -> String {
-        Self::entries(&root.join(Self::CRATES))
+        let files: Vec<PathBuf> = Self::entries(&root.join(Self::CRATES))
             .iter()
-            .map(|package| Self::folder_text(&package.join(Self::SOURCES)))
-            .collect()
-    }
-
-    fn folder_text(folder: &Path) -> String {
-        Self::entries(folder)
-            .iter()
-            .map(|path| Self::path_text(path))
-            .collect()
-    }
-
-    fn path_text(path: &Path) -> String {
-        if path.is_dir() {
-            return Self::folder_text(path);
-        }
-        Self::read(path)
+            .flat_map(|package| Self::files_under(&package.join(Self::SOURCES)))
+            .collect();
+        RepositoryFiles::read_each(&files, Self::read).concat()
     }
 
     fn entries(folder: &Path) -> Vec<PathBuf> {

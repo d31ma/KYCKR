@@ -10,6 +10,8 @@ mod guide_text;
 mod printed_names;
 #[path = "retired_name_policy/printed_text.rs"]
 mod printed_text;
+#[path = "repository_policy/repository_files.rs"]
+mod repository_files;
 #[path = "retired_name_policy/retired_words.rs"]
 mod retired_words;
 
@@ -18,6 +20,7 @@ use guide_names::GuideNames;
 use guide_paths::GuidePaths;
 use printed_names::PrintedNames;
 use printed_text::PrintedText;
+use repository_files::RepositoryFiles;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -68,26 +71,7 @@ impl RetiredNamePolicy {
     }
 
     fn files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
-        let mut found = Vec::new();
-        let mut pending = vec![root.to_path_buf()];
-        while let Some(path) = pending.pop() {
-            if path.is_dir() {
-                pending.extend(Self::entries(&path)?);
-            } else {
-                found.push(path);
-            }
-        }
-        found.sort();
-        Ok(found)
-    }
-
-    fn entries(folder: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
-        let mut entries = Vec::new();
-        for entry in fs::read_dir(folder)? {
-            entries.push(entry?.path());
-        }
-        entries.retain(|path| !Self::is_skipped(path));
-        Ok(entries)
+        RepositoryFiles::under(root, |path| !Self::is_skipped(path))
     }
 
     fn file_holds_retired_name(path: &Path, retired: &[String]) -> bool {
@@ -97,9 +81,15 @@ impl RetiredNamePolicy {
 
     fn offending_files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
         let retired = Self::retired_names();
-        let mut files = Self::files(root)?;
-        files.retain(|path| Self::file_holds_retired_name(path, &retired));
-        Ok(files)
+        let files = Self::files(root)?;
+        let holds = RepositoryFiles::read_each(&files, |path| {
+            Self::file_holds_retired_name(path, &retired)
+        });
+        Ok(files
+            .into_iter()
+            .zip(holds)
+            .filter_map(|(path, holds)| holds.then_some(path))
+            .collect())
     }
 
     fn guide_findings(
