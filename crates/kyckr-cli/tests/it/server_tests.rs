@@ -44,10 +44,20 @@ impl ServerTestProject {
     const FIRST_COPY: &'static str = "@Service()\nclass FirstPriceService {\n  total(first, second) {\n    const sum = first.amount + second.amount;\n    const tax = sum * first.rate + second.rate;\n    const fee = tax + first.fee + second.fee;\n    const shipping = fee + first.weight * second.weight;\n    const discount = shipping - first.coupon - second.coupon;\n    const rounded = Math.round(discount * first.scale) / second.scale;\n    const limited = Math.min(rounded, first.limit, second.limit);\n    const floored = Math.max(limited, first.floor, second.floor);\n    const label = String(floored) + first.unit + second.unit;\n    const result = { label, floored, limited, rounded };\n    return result;\n  }\n}\n";
     const SECOND_COPY: &'static str = "@Service()\nclass SecondPriceService {\n  total(first, second) {\n    const sum = first.amount + second.amount;\n    const tax = sum * first.rate + second.rate;\n    const fee = tax + first.fee + second.fee;\n    const shipping = fee + first.weight * second.weight;\n    const discount = shipping - first.coupon - second.coupon;\n    const rounded = Math.round(discount * first.scale) / second.scale;\n    const limited = Math.min(rounded, first.limit, second.limit);\n    const floored = Math.max(limited, first.floor, second.floor);\n    const label = String(floored) + first.unit + second.unit;\n    const result = { label, floored, limited, rounded };\n    return result;\n  }\n}\n";
 
-    fn new() -> Result<Self, Box<dyn Error>> {
-        let project = Self {
+    fn empty() -> Result<Self, Box<dyn Error>> {
+        Ok(Self {
             workspace: tempfile::tempdir()?,
-        };
+        })
+    }
+
+    fn with_only_a_test_unit(unit: &str) -> Result<Self, Box<dyn Error>> {
+        let project = Self::empty()?;
+        project.write_server_unit(unit)?;
+        Ok(project)
+    }
+
+    fn new() -> Result<Self, Box<dyn Error>> {
+        let project = Self::empty()?;
         project.write(Self::STATUS_CONTROLLER_PATH, Self::STATUS_CONTROLLER)?;
         project.write(Self::CLIENT_SETUP_PATH, Self::CLIENT_SETUP)?;
         Ok(project)
@@ -55,9 +65,13 @@ impl ServerTestProject {
 
     fn with_server_unit(unit: &str) -> Result<Self, Box<dyn Error>> {
         let project = Self::new()?;
-        project.write("server/tests/CounterTestSetup.js", Self::SETUP)?;
-        project.write("server/tests/CounterTest.js", unit)?;
+        project.write_server_unit(unit)?;
         Ok(project)
+    }
+
+    fn write_server_unit(&self, unit: &str) -> TestResult {
+        self.write("server/tests/CounterTestSetup.js", Self::SETUP)?;
+        self.write("server/tests/CounterTest.js", unit)
     }
 
     fn write(&self, relative: &str, contents: &str) -> TestResult {
@@ -176,16 +190,81 @@ fn kyckr_test_without_server_units_says_where_to_put_them() -> TestResult {
 }
 
 #[test]
-fn kyckr_test_help_says_it_writes_no_composed_types() -> TestResult {
+fn kyckr_test_help_describes_only_the_server_tests() -> TestResult {
     let output = Command::new(env!("CARGO_BIN_EXE_kyckr"))
         .args(["test", "--help"])
         .output()?;
     let stdout = ServerTestProject::text(&output.stdout);
     assert!(output.status.success(), "{stdout}");
     assert!(
-        stdout.contains("It does not write composed types, a page artifact"),
+        stdout.contains("Run the server `Test` units under server/tests"),
         "{stdout}"
     );
+    for client_word in ["composed types", "page artifact", "client"] {
+        assert!(!stdout.contains(client_word), "{client_word}: {stdout}");
+    }
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_runs_the_units_of_a_project_without_a_controller() -> TestResult {
+    if !ServerTestProject::node_available() {
+        return Ok(());
+    }
+    let project = ServerTestProject::with_only_a_test_unit(ServerTestProject::PASSING)?;
+    let output = project.kyckr_test()?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert!(output.status.success(), "{stdout}\n{stderr}");
+    assert!(stdout.contains("1 passed, 0 failed."), "{stdout}");
+    assert!(!stderr.contains("YC1002"), "{stderr}");
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_fails_for_a_failed_case_of_a_project_without_a_controller() -> TestResult {
+    if !ServerTestProject::node_available() {
+        return Ok(());
+    }
+    let project = ServerTestProject::with_only_a_test_unit(ServerTestProject::FAILING)?;
+    let output = project.kyckr_test()?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("0 passed, 1 failed."), "{stdout}");
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_still_checks_the_rules_of_a_project_without_a_controller() -> TestResult {
+    let project = ServerTestProject::with_only_a_test_unit(ServerTestProject::PASSING)?;
+    project.write(
+        ServerTestProject::FIRST_COPY_PATH,
+        ServerTestProject::FIRST_COPY,
+    )?;
+    project.write(
+        ServerTestProject::SECOND_COPY_PATH,
+        ServerTestProject::SECOND_COPY,
+    )?;
+    let output = project.kyckr_test()?;
+    let stdout = ServerTestProject::text(&output.stdout);
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{stdout}\n{stderr}");
+    assert!(stderr.contains("1315"), "{stderr}");
+    assert!(!stdout.contains("passed"), "{stdout}");
+    Ok(())
+}
+
+#[test]
+fn kyckr_test_in_an_empty_project_names_only_server_files() -> TestResult {
+    let project = ServerTestProject::empty()?;
+    let output = project.kyckr_test()?;
+    let stderr = ServerTestProject::text(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("YC1002"), "{stderr}");
+    assert!(stderr.contains("server/tests"), "{stderr}");
+    assert!(stderr.contains("server/controllers"), "{stderr}");
+    assert!(!stderr.contains("client"), "{stderr}");
+    assert!(!stderr.contains("view"), "{stderr}");
     Ok(())
 }
 

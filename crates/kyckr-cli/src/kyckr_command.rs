@@ -39,9 +39,7 @@ pub enum KyckrCommand {
         )]
         json: bool,
     },
-    #[command(
-        about = "Run the server `Test` units under server/tests. It does not write composed types, a page artifact"
-    )]
+    #[command(about = "Run the server `Test` units under server/tests")]
     Test {
         #[arg(help = "Project root holding server/tests", default_value = ".")]
         project: PathBuf,
