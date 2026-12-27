@@ -269,7 +269,15 @@ These settings choose the runtime programs:
 
 `kyckr` reads one machine setting from `~/.yckr/config.json`
 (`%USERPROFILE%\.yckr\config.json` on Windows): `handlers.compileSeconds`, how
-long one handler compile may run. Default 60, at most 900.
+long one handler compile may run. Default 60, at most 900. The file must also
+hold `"format": 1`. Without it, `kyckr` stops with `YC1504`:
+
+```json
+{
+  "format": 1,
+  "handlers": { "compileSeconds": 240 }
+}
+```
 
 ## Security boundary
 
