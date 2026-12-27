@@ -27,6 +27,8 @@ mod fake_launcher;
 mod fake_programs;
 mod fake_service_coverage;
 mod handler_commands;
+#[cfg(unix)]
+mod handler_compile_limit;
 mod handler_environment;
 mod handler_invoke_arguments;
 #[cfg(unix)]
