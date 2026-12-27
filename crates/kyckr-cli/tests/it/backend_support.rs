@@ -17,6 +17,7 @@ impl BackendProject {
     pub(crate) const CONTROLLER_PATH: &'static str = "server/controllers/ItemsController.js";
     pub(crate) const CONTROLLER: &'static str = "@RequestRoute('/items')\n@Public\nexport class ItemsController {\n  /** @returns {string[]} */\n  @GetRoute\n  getItems() {\n    return ['ok']\n  }\n}\n";
     pub(crate) const RECORD_FILE: &'static str = "backend.json";
+    const USER_CONFIG_FILE: &'static str = ".yckr/config.json";
     pub(crate) const KEY_FILE: &'static str = "backend.key";
     pub(crate) const VALID_KEY: &'static str = "fixture_token_not_a_secret_0000000000000000";
     pub(crate) const PROBE: &'static str = "KYCKR_NEVER_RULE_PROBE";
@@ -71,6 +72,13 @@ impl BackendProject {
         let path = self.home.path().join(Self::KEY_FILE);
         std::fs::write(&path, contents)?;
         Ok(path)
+    }
+
+    pub(crate) fn write_user_config(&self, contents: &str) -> TestResult {
+        let path = self.home.path().join(Self::USER_CONFIG_FILE);
+        std::fs::create_dir_all(path.parent().ok_or("the file has no folder")?)?;
+        std::fs::write(path, contents)?;
+        Ok(())
     }
 
     pub(crate) fn command(&self, arguments: &[&str]) -> Command {
