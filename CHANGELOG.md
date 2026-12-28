@@ -671,6 +671,9 @@ own, independent major versions.
 
 ### Fixed
 
+- **A settings error is no longer hidden from a handler compile.** When
+  `~/.yckr/config.json` could not be read, `kyckr` used the default compile limit
+  of 60 seconds and said nothing. The compile now stops and shows `YC1504`.
 - **`kyckr test` and `kyckr serve` work with a temporary folder on an NFS disk.**
   On macOS they stopped with "Cannot create owned compiler file: No such file
   or directory". The name of a generated handler file started with `._`, and

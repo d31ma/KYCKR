@@ -335,7 +335,7 @@ impl GoHandler {
         command.env("CGO_ENABLED", "0");
         let result = bounded_command_output(
             command,
-            CompilerOutput::deadline(),
+            CompilerOutput::deadline()?,
             CompilerOutput::MAX_BYTES,
         );
         match result {
@@ -390,7 +390,7 @@ impl GoHandler {
         files.native.cgo().apply(&mut command, portable)?;
         let result = bounded_command_output(
             command,
-            CompilerOutput::deadline(),
+            CompilerOutput::deadline()?,
             CompilerOutput::MAX_BYTES,
         );
         result.as_ref().map_or(Ok(()), |finished| {
