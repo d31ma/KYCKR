@@ -10,6 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { withServer } from './release/server-probe.mjs'
 import { BackendKeyFile } from './release/backend-key-file.mjs'
+import { FyloStaging } from '../website/scripts/fylo-staging.mjs'
 
 class ManagedStorageTest {
   static root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -87,9 +88,13 @@ async function buildBackend() {
   return executable
 }
 
-function fyloExec(fyloRoot, request) {
-  const answer = JSON.parse(command('fylo', ['exec', '--request', JSON.stringify(request), '--root', fyloRoot], { timeout: 30_000 }))
-  if (answer.protocolVersion !== 1 || answer.ok !== true) throw new Error(`fylo ${request.op} failed: ${JSON.stringify(answer.error ?? answer)}`)
+async function storageProgram() {
+  return await FyloStaging.firstAvailable(async name => spawnSync(name, ['version'], { timeout: 10_000 }).status === 0)
+}
+
+function storageExec(program, storageRoot, request) {
+  const answer = JSON.parse(command(program, ['exec', '--request', JSON.stringify(request), '--root', storageRoot], { timeout: 30_000 }))
+  if (answer.protocolVersion !== 1 || answer.ok !== true) throw new Error(`${program} ${request.op} failed: ${JSON.stringify(answer.error ?? answer)}`)
   return answer.result
 }
 
@@ -137,12 +142,13 @@ async all() {
 
 async function fylo() {
   console.log('Qualifying the BYCKR document driver...')
-  command('fylo', ['version'], { timeout: 10_000 })
+  const program = await storageProgram()
+  command(program, ['version'], { timeout: 10_000 })
   const fyloRoot = await realpath(await mkdtemp(join(ManagedStorageTest.scratch, 'fylo-')))
-  fyloExec(fyloRoot, { op: 'createCollection', collection: 'products' })
+  storageExec(program, fyloRoot, { op: 'createCollection', collection: 'products' })
   const identifiers = [
-    fyloExec(fyloRoot, { op: 'putData', collection: 'products', data: { name: 'anvil', qty: 2 } }),
-    fyloExec(fyloRoot, { op: 'putData', collection: 'products', data: { name: 'rope', qty: 7 } }),
+    storageExec(program, fyloRoot, { op: 'putData', collection: 'products', data: { name: 'anvil', qty: 2 } }),
+    storageExec(program, fyloRoot, { op: 'putData', collection: 'products', data: { name: 'rope', qty: 7 } }),
   ]
   const project = join(ManagedStorageTest.scratch, 'fylo-app')
   await writeFyloProject(project, fyloRoot)
