@@ -31,6 +31,7 @@ use yckr_source::job_input::JobInput;
 use yckr_source::route_types::{DartValues, Shape, TypeText};
 
 mod c_compiler;
+mod captured_sources;
 mod compiler_error_line;
 mod compiler_identities;
 mod fsharp_handler;
@@ -50,7 +51,10 @@ mod shared_handler_artifacts;
 mod test_unit_asserts;
 mod test_unit_built_in_errors;
 mod test_unit_parameter_marks;
+#[cfg(test)]
+mod test_unit_snapshot_tests;
 use c_compiler::CCompiler;
+use captured_sources::CapturedSources;
 use compiler_error_line::CompilerErrorLine;
 use compiler_identities::CompilerIdentities;
 use fsharp_handler::FsharpHandler;
@@ -360,19 +364,57 @@ impl HandlerSource {
     ) -> Result<Self, Failure> {
         let project_root = canonical_root(project_root.as_ref())?;
         let relative_source = validate_relative_source(relative_source.as_ref())?;
-        let project =
-            Dir::open_ambient_dir(&project_root, ambient_authority()).map_err(|error| {
-                Failure::one(diagnostic(
-                    KyckrCode::from_number(2001),
-                    format!(
-                        "Cannot open handler project root '{}': {error}",
-                        project_root.display()
-                    ),
-                    None,
-                    None,
-                ))
-            })?;
+        let project = Self::open_project(&project_root)?;
         Self::discover_opened(project_root, &project, relative_source)
+    }
+
+    pub fn discover_test_units(
+        project_root: impl AsRef<Path>,
+        units: &[PathBuf],
+    ) -> Result<Vec<Self>, Failure> {
+        let project_root = canonical_root(project_root.as_ref())?;
+        let project = Self::open_project(&project_root)?;
+        units.first().map_or(Ok(Vec::new()), |first| {
+            Self::discover_sharing_one_copy(&project_root, &project, first, units)
+        })
+    }
+
+    fn discover_sharing_one_copy(
+        project_root: &Path,
+        project: &Dir,
+        first: &Path,
+        units: &[PathBuf],
+    ) -> Result<Vec<Self>, Failure> {
+        let captured = CapturedSources::capture(project, validate_relative_source(first)?)?;
+        let source_root = captured.stage(&portable(first))?;
+        units
+            .iter()
+            .map(|unit| {
+                let bytes = captured.text_of(unit)?;
+                let source_root = Arc::clone(&source_root);
+                Self::discover_snapshot(
+                    project_root.to_path_buf(),
+                    project,
+                    unit,
+                    bytes,
+                    source_root,
+                )
+            })
+            .collect()
+    }
+
+    fn open_project(project_root: &Path) -> Result<Dir, Failure> {
+        Dir::open_ambient_dir(project_root, ambient_authority()).map_err(|error| {
+            Failure::one(diagnostic(
+                KyckrCode::from_number(2001),
+                format!(
+                    "Cannot open handler project root '{}': {error}",
+                    project_root.display()
+                ),
+                None,
+                None,
+            ))
+        })
     }
 
     pub(crate) fn discover_opened(
@@ -381,36 +423,9 @@ impl HandlerSource {
         relative_source: &Path,
     ) -> Result<Self, Failure> {
         let relative_source = validate_relative_source(relative_source)?;
-        let portable = portable(relative_source);
-        let sources = capture_runtime_sources(project, relative_source, &portable)?;
-        let bytes = sources.get(relative_source).cloned().ok_or_else(|| {
-            Failure::one(diagnostic(
-                KyckrCode::from_number(2001),
-                format!("Cannot inspect handler source '{portable}': source does not exist"),
-                None,
-                source_span(&portable, 0, portable.len()),
-            ))
-        })?;
-        validated_source_text(&bytes, &portable)?;
-        let source_root = OwnedSourceRoot::new_project(&portable)?;
-        let forwards = crate::delegate_forwards::DelegateForwards::new(
-            sources
-                .iter()
-                .map(|(relative, captured)| (relative.as_path(), captured.as_slice())),
-        );
-        for (relative, captured) in &sources {
-            crate::annotation_layout::reject_reserved_folder(relative)?;
-            if crate::convention::is_yon_language(relative)
-                && let Ok(source) = std::str::from_utf8(captured)
-            {
-                crate::annotation_layout::validate(relative, source)?;
-            }
-            let written = forwards.staged(relative, captured)?;
-            let staged = written
-                .as_deref()
-                .map_or(captured.as_slice(), str::as_bytes);
-            source_root.stage(relative, staged, &portable)?;
-        }
+        let captured = CapturedSources::capture(project, relative_source)?;
+        let bytes = captured.text_of(relative_source)?;
+        let source_root = captured.stage(&portable(relative_source))?;
         Self::discover_snapshot(project_root, project, relative_source, bytes, source_root)
     }
 
