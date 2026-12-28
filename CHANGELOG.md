@@ -671,6 +671,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **`kyckr test` is faster when the temporary folder is on a slow disk.** Each
+  test unit made its own copy of all server files in the temporary folder. The
+  test units of one run now share one copy, as the handlers of `kyckr serve`
+  do. A file that a test unit writes in its working folder is there for the
+  next test units of the same run.
 - **`kyckr test` and `kyckr serve` work with a temporary folder on an NFS disk.**
   On macOS they stopped with "Cannot create owned compiler file: No such file
   or directory". The name of a generated handler file started with `._`, and
