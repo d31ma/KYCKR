@@ -85,6 +85,8 @@ A KYCKR release ships only these files:
   `kyckr-macos-arm64`, `kyckr-windows-x64.exe`, `kyckr-windows-arm64.exe`),
   built with `cargo auditable build --release --locked -p kyckr-cli --bin kyckr
   --features shipped`;
+- one `<executable>.sha256` for each executable, with the one line that
+  `sha256sum` writes and checks: the SHA-256, two spaces and the file name;
 - `kyckr-<version>-sbom.cdx.tar.gz`;
 - `SHA256SUMS`, one `<file>.sigstore.json` for each file, `LICENSE` and
   `NOTICE`.
@@ -110,7 +112,10 @@ it, and it never creates its own tag. It:
    features;
 4. runs `kyckr --version` on each runner and checks its first word against
    `VERSION`;
-5. generates checksums and an SBOM;
+5. generates an SBOM, and checksums from the files it is about to upload:
+   `scripts/release/program-checksums.mjs` writes the `.sha256` file of each
+   executable and stops when one of the six is missing, and `SHA256SUMS`
+   covers every file;
 6. creates an attestation for every published file;
 7. prepares a draft titled `KYCKR <version>` that is not public, from the
    tag that already exists;

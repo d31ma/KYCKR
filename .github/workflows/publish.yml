@@ -288,6 +288,9 @@ jobs:
       - name: Add the license files
         run: cp LICENSE NOTICE release/
 
+      - name: Write a checksum file beside each program
+        run: node scripts/release/program-checksums.mjs release
+
       - name: Write the release checksums
         working-directory: release
         run: |
@@ -401,6 +404,7 @@ jobs:
         run: |
           set -euo pipefail
           cp LICENSE NOTICE release/
+          node scripts/release/program-checksums.mjs release
           cd release
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum -- * | sed 's/ \*/  /' | LC_ALL=C sort -k2 > "${RUNNER_TEMP}/SHA256SUMS"
@@ -436,12 +440,14 @@ jobs:
       - name: Verify release checksums
         shell: bash
         working-directory: release
+        env:
+          ASSET: ${{ matrix.asset }}
         run: |
           set -euo pipefail
           if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum --check --strict SHA256SUMS
+            sha256sum --check --strict SHA256SUMS "${ASSET}.sha256"
           else
-            shasum -a 256 --check --strict SHA256SUMS
+            shasum -a 256 --check --strict SHA256SUMS "${ASSET}.sha256"
           fi
 
       - name: Verify release attestations
