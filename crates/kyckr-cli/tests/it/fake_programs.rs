@@ -13,6 +13,8 @@ pub(crate) struct FakePrograms {
 impl FakePrograms {
     pub(crate) const NODE: &'static str = "node";
     pub(crate) const GO: &'static str = "go";
+    pub(crate) const DOTNET: &'static str = "dotnet";
+    pub(crate) const FAILING_DOTNET_BUILD: &'static str = "#!/bin/sh\ncase \"$1\" in --list-runtimes) echo 'Microsoft.NETCore.App 10.0.0 [/fake]'; exit 0;; --version) echo '10.0.100'; exit 0;; esac\nexit 1\n";
     pub(crate) const HANGING_NODE: &'static str = "#!/bin/sh\nexec sleep 60\n";
     pub(crate) const HANGING_PROBE: &'static str = "sleep 60";
     pub(crate) const FAILING: &'static str = "#!/bin/sh\nexit 1\n";

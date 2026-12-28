@@ -81,13 +81,13 @@ impl CompilerOutput {
     const DEFAULT_DEADLINE_SECONDS: u64 = 60;
     const LONGEST_DEADLINE_SECONDS: u64 = 900;
 
-    fn deadline() -> Duration {
-        Self::deadline_from(Self::configured_seconds())
+    fn deadline() -> Result<Duration, Failure> {
+        Ok(Self::deadline_from(Self::configured_seconds()?))
     }
 
-    fn configured_seconds() -> Option<u64> {
-        let machine = yckr_core::machine_config::MachineConfig::load().ok()?;
-        machine.handler_compile_seconds()
+    fn configured_seconds() -> Result<Option<u64>, Failure> {
+        let machine = yckr_core::machine_config::MachineConfig::load()?;
+        Ok(machine.handler_compile_seconds())
     }
 
     fn deadline_from(configured: Option<u64>) -> Duration {
@@ -162,11 +162,12 @@ fn bounded_compiler_output(
     arguments: &[String],
     current_dir: Option<&Path>,
 ) -> Result<CompilerOutput, String> {
+    let deadline = CompilerOutput::deadline().map_err(|failure| failure.to_string())?;
     bounded_compiler_output_with_limits(
         program,
         arguments,
         current_dir,
-        CompilerOutput::deadline(),
+        deadline,
         CompilerOutput::MAX_BYTES,
     )
 }
@@ -1290,14 +1291,14 @@ impl RustPackages {
         let offline = Self::cargo(workspace, &target, true);
         let built = bounded_command_output(
             offline,
-            CompilerOutput::deadline(),
+            CompilerOutput::deadline()?,
             CompilerOutput::MAX_BYTES,
         );
         if !built.as_ref().is_ok_and(|result| result.status.success()) {
             let online = Self::cargo(workspace, &target, false);
             let fetched = bounded_command_output(
                 online,
-                CompilerOutput::deadline(),
+                CompilerOutput::deadline()?,
                 CompilerOutput::MAX_BYTES,
             );
             let source = Self::failed_file(fetched.as_ref().ok(), workspace, source_name);
@@ -1455,7 +1456,7 @@ fn compiler_arguments(compiler: &Compiler, output: &Path, staged: &Path) -> Vec<
 
 fn acquire_prune_lock(cache: &CacheDirectory, portable: &str) -> Result<CacheLock, Failure> {
     cache
-        .acquire_lock(Path::new(".prune.lock"), CompilerOutput::deadline())
+        .acquire_lock(Path::new(".prune.lock"), CompilerOutput::deadline()?)
         .map_err(|error| cache_failure(portable, "Cannot coordinate cache pruning", error))
 }
 
@@ -1468,7 +1469,7 @@ fn acquire_named_lock(
     cache
         .acquire_lock(
             Path::new(&format!("{lock_prefix}.lock")),
-            CompilerOutput::deadline(),
+            CompilerOutput::deadline()?,
         )
         .map_err(|error| cache_failure(portable, context, error))
 }
