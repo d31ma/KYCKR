@@ -351,6 +351,7 @@ jobs:
 
       - name: Install Garnet on Windows (Redis ships no Windows build)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
           dotnet tool install --tool-path "${{ runner.temp }}/garnet" garnet-server --version 2.2.4
           Add-Content -Path $env:GITHUB_PATH -Value "${{ runner.temp }}/garnet"
@@ -418,7 +419,6 @@ jobs:
     name: Phase 7 sanitizers
     runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 90
-    env:
 
     steps:
       - name: Check out source
