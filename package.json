@@ -21,7 +21,8 @@
     "test:install-fylo": "node --test scripts/ci/install-fylo.test.mjs",
     "test:workflow-files": "bun test scripts/ci/workflow-files.test.mjs",
     "test:server-probe": "node scripts/release/server-probe-test.mjs",
-    "test:release-version": "node --test scripts/release/release-version.test.mjs"
+    "test:release-version": "node --test scripts/release/release-version.test.mjs",
+    "test:program-checksums": "bun test --timeout 60000 scripts/release/program-checksums.test.mjs"
   },
   "keywords": [
     "kyckr",

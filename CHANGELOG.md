@@ -44,6 +44,10 @@ own, independent major versions.
 
 ### Added
 
+- **Each released executable has its own checksum file.** A release holds
+  `<executable>.sha256` beside each of the six executables, in the form that
+  `sha256sum --check` reads, so a download address can be pinned with a
+  checksum that the release itself states.
 - **A job gets its input as its model in every language.** Before, only Go did
   this. `POST` takes the model alone, or the request and then the model (not
   in Go and C++). In JavaScript and TypeScript the input is a plain object. In
