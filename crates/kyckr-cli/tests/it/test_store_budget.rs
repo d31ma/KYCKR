@@ -1,4 +1,5 @@
-use crate::test_requirements::TestRequirements;
+use crate::handler_toolchain::HandlerToolchain;
+use crate::slow_engine::SlowEngine;
 use std::error::Error;
 use std::path::PathBuf;
 use std::process::Command;
@@ -38,56 +39,42 @@ func (EventsTestSetup) Configure(execution *BehaviorExecution) (*BehaviorConfigu
 }
 ";
 
-    const GO_UNIT: &'static str = "import \"time\"
-
-// @Test(EventsTestSetup, {\"partition\":\"tests\"})
+    const GO_UNIT: &'static str = "// @Test(EventsTestSetup, {\"partition\":\"tests\"})
 type EventsServiceTest struct {
 	behaviors *BehaviorContext
 }
 
-func (test *EventsServiceTest) writesForOneSecond() bool {
-	if (DataSource{}).CreateCollection(\"hd-events\") != nil {
-		return false
-	}
-	started := time.Now()
-	for number := 0; time.Since(started) < time.Second; number++ {
-		if (&EventsService{}).Write(number) != nil {
-			return false
-		}
-	}
-	return true
+func (test *EventsServiceTest) saves(number int) bool {
+	created := (DataSource{}).CreateCollection(\"hd-events\")
+	return created == nil && (&EventsService{}).Write(number) == nil
 }
 
-func (test *EventsServiceTest) TestTheFirstSecondOfWrites() {
-	Assert.IsTrue(test.writesForOneSecond(), \"every write saved\")
+func (test *EventsServiceTest) TestTheFirstWrite() {
+	Assert.IsTrue(test.saves(1), \"the write is saved\")
 }
 
-func (test *EventsServiceTest) TestTheSecondSecondOfWrites() {
-	Assert.IsTrue(test.writesForOneSecond(), \"every write saved\")
+func (test *EventsServiceTest) TestTheSecondWrite() {
+	Assert.IsTrue(test.saves(2), \"the write is saved\")
 }
 
-func (test *EventsServiceTest) TestTheThirdSecondOfWrites() {
-	Assert.IsTrue(test.writesForOneSecond(), \"every write saved\")
+func (test *EventsServiceTest) TestTheThirdWrite() {
+	Assert.IsTrue(test.saves(3), \"the write is saved\")
 }
 
-func (test *EventsServiceTest) TestTheFourthSecondOfWrites() {
-	Assert.IsTrue(test.writesForOneSecond(), \"every write saved\")
-}
-
-func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
-	Assert.IsTrue(test.writesForOneSecond(), \"every write saved\")
+func (test *EventsServiceTest) TestTheFourthWrite() {
+	Assert.IsTrue(test.saves(4), \"the write is saved\")
 }
 ";
     const ENGINE_ROOT: &'static str = "engine-root";
     const PROJECT: &'static str = "project";
     const GO: &'static str = "go";
     const GO_VERSION: &'static str = "version";
-    const ENGINE_VERSION: &'static str = "--version";
-    const STORE_TIMEOUT_MS: u64 = 3000;
+    const STORE_TIMEOUT_MS: u64 = 5000;
     const PROFILE: &'static str = "YON_PROFILE";
     const SPENT: &'static str = "store-time budget is spent";
     const PASSED_CASE: &'static str = "ok  EventsServiceTest.";
-    const CASES: usize = 5;
+    const CASES: usize = 4;
+    const WRITE: &'static str = "document.insert";
 
     fn new() -> Result<Self, Box<dyn Error>> {
         let workspace = tempfile::tempdir()?;
@@ -97,6 +84,7 @@ func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
             "driver": "byckr",
             "url": project.root_url()?,
             "timeout": Self::STORE_TIMEOUT_MS,
+            "logcalls": true,
         });
         let application = serde_json::json!({ "datasource": datasource });
         project.write("server/application.json", &application.to_string())?;
@@ -127,29 +115,12 @@ func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
         Ok(url.strip_prefix("//?/").unwrap_or(&url).to_owned())
     }
 
-    fn tools_present() -> bool {
-        let engine = Self::runs(kyckr::StorageProgram::name(), Self::ENGINE_VERSION);
-        let go = Self::runs(Self::GO, Self::GO_VERSION);
-        assert!(
-            (engine && go) || !TestRequirements::storage(),
-            "{} and go are required on this runner",
-            kyckr::StorageProgram::name()
-        );
-        engine && go
-    }
-
-    fn runs(program: &str, argument: &str) -> bool {
-        Command::new(program)
-            .arg(argument)
-            .output()
-            .is_ok_and(|output| output.status.success())
-    }
-
-    fn test(&self) -> Result<(bool, String), Box<dyn Error>> {
+    fn test(&self, engine: &SlowEngine) -> Result<(bool, String), Box<dyn Error>> {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kyckr"));
         command
             .arg("test")
             .arg(self.project())
+            .env("PATH", engine.search_path()?)
             .env_remove(Self::PROFILE);
         let output = command.output()?;
         let report = format!(
@@ -159,20 +130,34 @@ func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
         );
         Ok((output.status.success(), report))
     }
+
+    fn write_time_ms(report: &str) -> u64 {
+        report
+            .lines()
+            .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+            .filter(|event| event["operation"] == Self::WRITE)
+            .filter_map(|event| event["call_ms"].as_u64())
+            .sum()
+    }
 }
 
 #[test]
 fn kyckr_test_gives_each_store_call_of_a_test_unit_its_own_budget() -> Result<(), Box<dyn Error>> {
-    if !StoreBudgetProject::tools_present() {
+    if !HandlerToolchain::checked(StoreBudgetProject::GO, StoreBudgetProject::GO_VERSION) {
         return Ok(());
     }
-    let (passed, report) = StoreBudgetProject::new()?.test()?;
+    let engine = SlowEngine::build()?;
+    let (passed, report) = StoreBudgetProject::new()?.test(&engine)?;
     assert!(passed, "{report}");
     assert!(!report.contains(StoreBudgetProject::SPENT), "{report}");
     assert_eq!(
         report.matches(StoreBudgetProject::PASSED_CASE).count(),
         StoreBudgetProject::CASES,
         "{report}"
+    );
+    assert!(
+        StoreBudgetProject::write_time_ms(&report) > StoreBudgetProject::STORE_TIMEOUT_MS,
+        "all writes together must take longer than the budget of one call: {report}"
     );
     Ok(())
 }
