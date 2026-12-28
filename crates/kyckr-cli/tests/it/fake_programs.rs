@@ -19,7 +19,8 @@ impl FakePrograms {
     pub(crate) const HANGING_PROBE: &'static str = "sleep 60";
     pub(crate) const FAILING: &'static str = "#!/bin/sh\nexit 1\n";
     pub(crate) const SLOW_GO: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.99.0 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
-    pub(crate) const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 30\n";
+    pub(crate) const STOPPING_CHECK: &'static str =
+        "#!/bin/sh\necho $$ > \"$0.pid\"\nkill -INT $PPID\nexec sleep 30\n";
     pub(crate) const SLOW_COMMAND: &'static str = "sleep 30";
     pub(crate) const FIND_WAIT: Duration = Duration::from_mins(1);
     pub(crate) const GONE_WAIT: Duration = Duration::from_secs(1);
@@ -29,6 +30,7 @@ impl FakePrograms {
     const REAL: &'static str = "REAL";
     const SCRIPT_MODE: u32 = 0o755;
     const PATH: &'static str = "PATH";
+    const PID_EXTENSION: &'static str = "pid";
 
     pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
         Ok(Self {
@@ -80,6 +82,18 @@ impl FakePrograms {
             .ok_or_else(|| format!("no child of {parent} runs {text:?}"))?)
     }
 
+    pub(crate) fn noted_pid(&self, name: &str) -> Result<u32, Box<dyn Error>> {
+        let path = self.folder.path().join(name);
+        let note = path.with_extension(Self::PID_EXTENSION);
+        let started = Instant::now();
+        let mut pid = Self::read_pid(&note);
+        while pid.is_none() && started.elapsed() < Self::FIND_WAIT {
+            std::thread::sleep(Self::POLL);
+            pid = Self::read_pid(&note);
+        }
+        Ok(pid.ok_or_else(|| format!("{name} did not note its process id"))?)
+    }
+
     pub(crate) fn running_with(text: &str) -> Result<Vec<String>, Box<dyn Error>> {
         let listing = Self::listing()?;
         Ok(listing
@@ -94,6 +108,11 @@ impl FakePrograms {
         std::thread::sleep(Self::RECHECK_AFTER);
         let later = ProcessTree::running(pids)?;
         Ok((now, later))
+    }
+
+    fn read_pid(note: &Path) -> Option<u32> {
+        let text = std::fs::read_to_string(note).ok()?;
+        text.trim().parse().ok()
     }
 
     fn children_running(parent: u32, text: &str) -> Result<Vec<u32>, Box<dyn Error>> {
