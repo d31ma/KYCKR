@@ -211,6 +211,14 @@ impl RunningBackend {
         Self::exited_within(&mut self.child, Duration::from_secs(Self::STOP_SECONDS))
     }
 
+    pub(crate) fn is_running(&mut self) -> Result<bool, Box<dyn Error>> {
+        Ok(self.child.try_wait()?.is_none())
+    }
+
+    pub(crate) fn wait_until_exit(&mut self) -> Result<ExitStatus, Box<dyn Error>> {
+        Ok(self.child.wait()?)
+    }
+
     pub(crate) fn exit_within(
         &mut self,
         limit: Duration,

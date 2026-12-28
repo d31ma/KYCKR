@@ -1,10 +1,10 @@
-use crate::backend_support::TestResult;
+use crate::backend_support::{RunningBackend, TestResult};
 use crate::process_tree::ProcessTree;
 use std::error::Error;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub(crate) struct FakePrograms {
     folder: tempfile::TempDir,
@@ -19,10 +19,8 @@ impl FakePrograms {
     pub(crate) const HANGING_PROBE: &'static str = "sleep 60";
     pub(crate) const FAILING: &'static str = "#!/bin/sh\nexit 1\n";
     pub(crate) const SLOW_GO: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.99.0 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
-    pub(crate) const STOPPING_CHECK: &'static str =
-        "#!/bin/sh\necho $$ > \"$0.pid\"\nkill -INT $PPID\nexec sleep 30\n";
+    pub(crate) const STOPPING_CHECK: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo $$ > \"$0.pid\"; kill -INT $PPID;; esac\nexec sleep 30\n";
     pub(crate) const SLOW_COMMAND: &'static str = "sleep 30";
-    pub(crate) const FIND_WAIT: Duration = Duration::from_mins(1);
     pub(crate) const GONE_WAIT: Duration = Duration::from_secs(1);
     const RECHECK_AFTER: Duration = Duration::from_secs(5);
     const POLL: Duration = Duration::from_millis(50);
@@ -69,29 +67,33 @@ impl FakePrograms {
             .find(|path| path.is_file())
     }
 
-    pub(crate) fn child_running(parent: u32, text: &str) -> Result<u32, Box<dyn Error>> {
-        let started = Instant::now();
+    pub(crate) fn child_running(
+        backend: &mut RunningBackend,
+        text: &str,
+    ) -> Result<u32, Box<dyn Error>> {
+        let parent = backend.pid();
         let mut found = Self::children_running(parent, text)?;
-        while found.is_empty() && started.elapsed() < Self::FIND_WAIT {
+        while found.is_empty() && backend.is_running()? {
             std::thread::sleep(Self::POLL);
             found = Self::children_running(parent, text)?;
         }
-        Ok(found
+        found
             .first()
             .copied()
-            .ok_or_else(|| format!("no child of {parent} runs {text:?}"))?)
+            .ok_or_else(|| Self::ended_before(backend, text))
     }
 
-    pub(crate) fn noted_pid(&self, name: &str) -> Result<u32, Box<dyn Error>> {
+    pub(crate) fn noted_pid(
+        &self,
+        backend: &mut RunningBackend,
+        name: &str,
+    ) -> Result<u32, Box<dyn Error>> {
         let path = self.folder.path().join(name);
         let note = path.with_extension(Self::PID_EXTENSION);
-        let started = Instant::now();
-        let mut pid = Self::read_pid(&note);
-        while pid.is_none() && started.elapsed() < Self::FIND_WAIT {
+        while Self::read_pid(&note).is_none() && backend.is_running()? {
             std::thread::sleep(Self::POLL);
-            pid = Self::read_pid(&note);
         }
-        Ok(pid.ok_or_else(|| format!("{name} did not note its process id"))?)
+        Self::read_pid(&note).ok_or_else(|| Self::ended_before(backend, name))
     }
 
     pub(crate) fn running_with(text: &str) -> Result<Vec<String>, Box<dyn Error>> {
@@ -108,6 +110,11 @@ impl FakePrograms {
         std::thread::sleep(Self::RECHECK_AFTER);
         let later = ProcessTree::running(pids)?;
         Ok((now, later))
+    }
+
+    fn ended_before(backend: &mut RunningBackend, program: &str) -> Box<dyn Error> {
+        let lines = backend.all_lines();
+        format!("kyckr ended before {program:?} was seen: {lines:?}").into()
     }
 
     fn read_pid(note: &Path) -> Option<u32> {
