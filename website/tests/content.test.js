@@ -2,6 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { SiteContent } from '../scripts/site-content.mjs'
+import { TestTimeLimit } from './helpers/TestTimeLimit.js'
+
+TestTimeLimit.followTestProfile()
 
 class ContentFiles {
   /** @returns {string[]} */

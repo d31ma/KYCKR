@@ -57,10 +57,10 @@ impl StartStop {
         Ok(case)
     }
 
-    fn with_slow_storage_check() -> Result<Self, Box<dyn Error>> {
+    fn with_stopping_storage_check() -> Result<Self, Box<dyn Error>> {
         let case = Self::new()?;
         let program = kyckr::StorageProgram::NAMES[0];
-        case.programs.write(program, FakePrograms::SLOW_CHECK)?;
+        case.programs.write(program, FakePrograms::STOPPING_CHECK)?;
         let store = case.programs.folder().join(Self::STORE);
         std::fs::create_dir_all(&store)?;
         let settings = serde_json::json!({
@@ -229,10 +229,9 @@ fn a_stop_during_a_slow_handler_compile_ends_the_backend_at_the_cut() -> TestRes
 
 #[test]
 fn a_stop_while_the_storage_program_check_hangs_ends_the_backend_at_the_cut() -> TestResult {
-    let case = StartStop::with_slow_storage_check()?;
+    let case = StartStop::with_stopping_storage_check()?;
     let mut linked = case.linked()?;
-    let check = FakePrograms::child_running(linked.backend.pid(), FakePrograms::SLOW_COMMAND)?;
-    RunningBackend::send_signal(linked.backend.pid(), StartStop::INTERRUPT)?;
+    let check = case.programs.noted_pid(kyckr::StorageProgram::NAMES[0])?;
     let (code, _took) = StartStop::ended(&mut linked, StartStop::CUT_BOUND)?;
     let states = linked.states_until_closed();
     let (now, later) = FakePrograms::left_now_and_later(&[check])?;

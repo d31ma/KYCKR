@@ -3,6 +3,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SiteArtifacts } from '../../scripts/site-artifacts.mjs'
+import { TestTimeLimit } from './helpers/TestTimeLimit.js'
+
+TestTimeLimit.followTestProfile()
 
 class RetiredLayerNames {
   static website = fileURLToPath(new URL('..', import.meta.url))
