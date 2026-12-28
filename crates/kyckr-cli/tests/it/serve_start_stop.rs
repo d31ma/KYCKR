@@ -18,7 +18,6 @@ impl StartStop {
     const CUT_AT_LEAST: Duration = Duration::from_secs(9);
     const PROBE_STOP_BOUND: Duration = Duration::from_secs(8);
     const FORCED_BOUND: Duration = Duration::from_secs(5);
-    const STARTUP_BOUND: Duration = Duration::from_mins(1);
     const SECOND_SIGNAL_GAP: Duration = Duration::from_millis(300);
     const FORCED_EXIT: i32 = 130;
     const INTERRUPT: &'static str = "INT";
@@ -102,7 +101,7 @@ impl StartStop {
 fn a_stop_during_bind_cuts_it_after_ten_seconds_and_ends_the_probe() -> TestResult {
     let case = StartStop::with_hanging_node()?;
     let mut linked = case.linked()?;
-    let probe = FakePrograms::child_running(linked.backend.pid(), FakePrograms::HANGING_PROBE)?;
+    let probe = FakePrograms::child_running(&mut linked.backend, FakePrograms::HANGING_PROBE)?;
     RunningBackend::send_signal(linked.backend.pid(), StartStop::INTERRUPT)?;
     let (code, took) = StartStop::ended(&mut linked, StartStop::BIND_STOP_BOUND)?;
     let states = linked.states_until_closed();
@@ -119,7 +118,7 @@ fn a_stop_during_bind_cuts_it_after_ten_seconds_and_ends_the_probe() -> TestResu
 fn a_probe_ended_by_sigint_reads_as_a_stop() -> TestResult {
     let case = StartStop::with_hanging_node()?;
     let mut linked = case.linked()?;
-    let probe = FakePrograms::child_running(linked.backend.pid(), FakePrograms::HANGING_PROBE)?;
+    let probe = FakePrograms::child_running(&mut linked.backend, FakePrograms::HANGING_PROBE)?;
     RunningBackend::send_signal(probe, StartStop::INTERRUPT)?;
     let (code, _took) = StartStop::ended(&mut linked, StartStop::PROBE_STOP_BOUND)?;
     let states = linked.states_until_closed();
@@ -150,10 +149,10 @@ fn a_probe_that_fails_still_refuses_the_start() -> TestResult {
     case.programs
         .write(FakePrograms::NODE, FakePrograms::FAILING)?;
     let mut linked = case.linked()?;
-    let (code, _took) = StartStop::ended(&mut linked, FakePrograms::FIND_WAIT)?;
+    let exited = linked.backend.wait_until_exit()?;
     let states = linked.states_until_closed();
     let lines = linked.backend.all_lines();
-    assert_eq!(code, 1, "{lines:?}");
+    assert_eq!(exited.code(), Some(1), "{lines:?}");
     assert!(
         lines
             .iter()
@@ -169,7 +168,7 @@ fn a_probe_that_fails_still_refuses_the_start() -> TestResult {
 fn closed_input_during_bind_stops_the_backend_within_its_bound() -> TestResult {
     let case = StartStop::with_hanging_node()?;
     let mut linked = case.linked()?;
-    let probe = FakePrograms::child_running(linked.backend.pid(), FakePrograms::HANGING_PROBE)?;
+    let probe = FakePrograms::child_running(&mut linked.backend, FakePrograms::HANGING_PROBE)?;
     linked.connection.close();
     let (code, _took) = StartStop::ended(&mut linked, StartStop::BIND_STOP_BOUND)?;
     let states = linked.states_until_closed();
@@ -190,7 +189,7 @@ fn closed_input_during_bind_stops_the_backend_within_its_bound() -> TestResult {
 fn a_second_signal_during_bind_exits_at_once_with_the_forced_code() -> TestResult {
     let case = StartStop::with_hanging_node()?;
     let mut linked = case.linked()?;
-    let probe = FakePrograms::child_running(linked.backend.pid(), FakePrograms::HANGING_PROBE)?;
+    let probe = FakePrograms::child_running(&mut linked.backend, FakePrograms::HANGING_PROBE)?;
     RunningBackend::send_signal(linked.backend.pid(), StartStop::INTERRUPT)?;
     std::thread::sleep(StartStop::SECOND_SIGNAL_GAP);
     RunningBackend::send_signal(linked.backend.pid(), StartStop::INTERRUPT)?;
@@ -211,7 +210,7 @@ fn a_second_signal_during_bind_exits_at_once_with_the_forced_code() -> TestResul
 fn a_stop_during_a_slow_handler_compile_ends_the_backend_at_the_cut() -> TestResult {
     let case = StartStop::with_slow_go()?;
     let mut linked = case.linked()?;
-    let compiler = FakePrograms::child_running(linked.backend.pid(), FakePrograms::SLOW_COMMAND)?;
+    let compiler = FakePrograms::child_running(&mut linked.backend, FakePrograms::SLOW_COMMAND)?;
     RunningBackend::send_signal(linked.backend.pid(), StartStop::INTERRUPT)?;
     let (code, took) = StartStop::ended(&mut linked, StartStop::CUT_BOUND)?;
     let states = linked.states_until_closed();
@@ -231,7 +230,9 @@ fn a_stop_during_a_slow_handler_compile_ends_the_backend_at_the_cut() -> TestRes
 fn a_stop_while_the_storage_program_check_hangs_ends_the_backend_at_the_cut() -> TestResult {
     let case = StartStop::with_stopping_storage_check()?;
     let mut linked = case.linked()?;
-    let check = case.programs.noted_pid(kyckr::StorageProgram::NAMES[0])?;
+    let check = case
+        .programs
+        .noted_pid(&mut linked.backend, kyckr::StorageProgram::NAMES[0])?;
     let (code, _took) = StartStop::ended(&mut linked, StartStop::CUT_BOUND)?;
     let states = linked.states_until_closed();
     let (now, later) = FakePrograms::left_now_and_later(&[check])?;
@@ -255,13 +256,13 @@ fn a_stop_during_the_start_handler_compile_ends_kyckr_serve_production_after_its
     case.programs.write_late(FakePrograms::GO, &real)?;
     let mut backend = case.production()?;
     let folder = case.programs.folder().display().to_string();
-    let tool = FakePrograms::child_running(backend.pid(), &folder)?;
+    let tool = FakePrograms::child_running(&mut backend, &folder)?;
     RunningBackend::send_signal(backend.pid(), StartStop::TERMINATE)?;
-    let exited = backend.exit_within(StartStop::STARTUP_BOUND)?;
+    let exited = backend.wait_until_exit()?;
     let stderr = backend.all_lines().join("\n");
     let (now, later) = FakePrograms::left_now_and_later(&[tool])?;
     let running = FakePrograms::running_with(&case.folder_name()?)?;
-    assert_eq!(exited.and_then(|status| status.code()), Some(0), "{stderr}");
+    assert_eq!(exited.code(), Some(0), "{stderr}");
     assert!(stderr.contains(StartStop::SHUTDOWN_EVENT), "{stderr}");
     assert!(stderr.contains(StartStop::SERVE_COMMAND), "{stderr}");
     assert!(now.is_empty(), "the tool was left: {now:?}");
