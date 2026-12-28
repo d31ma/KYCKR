@@ -88,6 +88,7 @@ mod served_project;
 mod server_tests;
 #[cfg(unix)]
 mod shutdown_project;
+mod slow_engine;
 #[cfg(unix)]
 mod started_jobs;
 #[cfg(unix)]
