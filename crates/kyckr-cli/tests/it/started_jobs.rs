@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 mod go;
+mod java;
 mod javascript;
 mod lua;
 mod php;
@@ -23,8 +24,9 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 7] = [
+    const EVERY: [StartedJobLanguage; 8] = [
         go::Go::LANGUAGE,
+        java::Java::LANGUAGE,
         javascript::Javascript::LANGUAGE,
         lua::Lua::LANGUAGE,
         php::Php::LANGUAGE,
@@ -32,7 +34,7 @@ impl StartedJobs {
         ruby::Ruby::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 7] = ["go", "js", "lua", "php", "py", "rb", "ts"];
+    const LANGUAGES: [&'static str; 8] = ["go", "java", "js", "lua", "php", "py", "rb", "ts"];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
     const LIMIT: Duration = Duration::from_mins(2);
@@ -227,6 +229,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_go => "go",
+        in_java => "java",
         in_javascript => "js",
         in_lua => "lua",
         in_php => "php",
@@ -259,6 +262,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_go => "go",
+        in_java => "java",
         in_javascript => "js",
         in_lua => "lua",
         in_php => "php",
@@ -320,6 +324,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_go => "go",
+        in_java => "java",
         in_javascript => "js",
         in_lua => "lua",
         in_php => "php",
