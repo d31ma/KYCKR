@@ -1,6 +1,9 @@
-import { describe, expect, test } from 'bun:test'
+import { beforeAll, describe, expect, test } from 'bun:test'
 import { TypeCheckProjects } from '../scripts/type-check-projects.mjs'
 import { SiteContent } from '../scripts/site-content.mjs'
+import { TestTimeLimit } from './helpers/TestTimeLimit.js'
+
+beforeAll(SiteContent.preload, TestTimeLimit.READING_MILLISECONDS)
 
 describe('tsc checks every JavaScript and TypeScript example project', () => {
   test('each language keeps its own sources and shares the models it lacks', () => {
