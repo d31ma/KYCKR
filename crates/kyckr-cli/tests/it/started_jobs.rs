@@ -9,6 +9,7 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+mod cpp;
 mod csharp;
 mod dart;
 mod fsharp;
@@ -30,7 +31,8 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 14] = [
+    const EVERY: [StartedJobLanguage; 15] = [
+        cpp::Cpp::LANGUAGE,
         csharp::Csharp::LANGUAGE,
         dart::Dart::LANGUAGE,
         fsharp::Fsharp::LANGUAGE,
@@ -46,9 +48,9 @@ impl StartedJobs {
         rust::Rust::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 14] = [
-        "cs", "dart", "fs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "rs",
-        "ts",
+    const LANGUAGES: [&'static str; 15] = [
+        "hpp", "cs", "dart", "fs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb",
+        "rs", "ts",
     ];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
@@ -243,6 +245,7 @@ one_test_per_case!(
     a_worker_starts_a_long_job,
     all StartedJobs::LANGUAGES,
     [
+        in_cpp => "hpp",
         in_csharp => "cs",
         in_dart => "dart",
         in_fsharp => "fs",
@@ -282,6 +285,7 @@ one_test_per_case!(
     an_empty_value_starts_nothing,
     all StartedJobs::LANGUAGES,
     [
+        in_cpp => "hpp",
         in_csharp => "cs",
         in_dart => "dart",
         in_fsharp => "fs",
@@ -350,6 +354,7 @@ one_test_per_case!(
     a_failed_job_restarts,
     all StartedJobs::LANGUAGES,
     [
+        in_cpp => "hpp",
         in_csharp => "cs",
         in_dart => "dart",
         in_fsharp => "fs",
