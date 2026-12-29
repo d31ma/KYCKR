@@ -27,6 +27,10 @@ impl FakePrograms {
     const LATE: &'static str = "#!/bin/sh\nsleep 2\nexec 'REAL' \"$@\"\n";
     const REAL: &'static str = "REAL";
     const SCRIPT_MODE: u32 = 0o755;
+    const SHELL_LINE: &'static str = "#!/bin/sh\n";
+    const FIRST_START_LINES: &'static str =
+        "#!/bin/sh\ncase \"$1\" in first-start) exit 0;; esac\n";
+    const FIRST_START: &'static str = "first-start";
     const PATH: &'static str = "PATH";
     const PID_EXTENSION: &'static str = "pid";
 
@@ -38,9 +42,10 @@ impl FakePrograms {
 
     pub(crate) fn write(&self, name: &str, body: &str) -> TestResult {
         let path = self.folder.path().join(name);
-        std::fs::write(&path, body)?;
+        let script = body.replacen(Self::SHELL_LINE, Self::FIRST_START_LINES, 1);
+        std::fs::write(&path, script)?;
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(Self::SCRIPT_MODE))?;
-        Ok(())
+        Self::finish_first_start(&path)
     }
 
     pub(crate) fn write_late(&self, name: &str, real: &Path) -> TestResult {
@@ -110,6 +115,14 @@ impl FakePrograms {
         std::thread::sleep(Self::RECHECK_AFTER);
         let later = ProcessTree::running(pids)?;
         Ok((now, later))
+    }
+
+    fn finish_first_start(program: &Path) -> TestResult {
+        let status = Command::new(program).arg(Self::FIRST_START).status()?;
+        status
+            .success()
+            .then_some(())
+            .ok_or_else(|| format!("{} did not start: {status}", program.display()).into())
     }
 
     fn ended_before(backend: &mut RunningBackend, program: &str) -> Box<dyn Error> {
