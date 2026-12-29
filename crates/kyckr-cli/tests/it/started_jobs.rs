@@ -9,6 +9,7 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+mod csharp;
 mod go;
 mod groovy;
 mod java;
@@ -26,7 +27,8 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 10] = [
+    const EVERY: [StartedJobLanguage; 11] = [
+        csharp::Csharp::LANGUAGE,
         go::Go::LANGUAGE,
         groovy::Groovy::LANGUAGE,
         java::Java::LANGUAGE,
@@ -38,8 +40,8 @@ impl StartedJobs {
         ruby::Ruby::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 10] = [
-        "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "ts",
+    const LANGUAGES: [&'static str; 11] = [
+        "cs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "ts",
     ];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
@@ -234,6 +236,7 @@ one_test_per_case!(
     a_worker_starts_a_long_job,
     all StartedJobs::LANGUAGES,
     [
+        in_csharp => "cs",
         in_go => "go",
         in_groovy => "groovy",
         in_java => "java",
@@ -269,6 +272,7 @@ one_test_per_case!(
     an_empty_value_starts_nothing,
     all StartedJobs::LANGUAGES,
     [
+        in_csharp => "cs",
         in_go => "go",
         in_groovy => "groovy",
         in_java => "java",
@@ -333,6 +337,7 @@ one_test_per_case!(
     a_failed_job_restarts,
     all StartedJobs::LANGUAGES,
     [
+        in_csharp => "cs",
         in_go => "go",
         in_groovy => "groovy",
         in_java => "java",
