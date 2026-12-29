@@ -121,4 +121,5 @@ class BuildContent {
   }
 }
 
+await SiteContent.preload()
 BuildContent.run()

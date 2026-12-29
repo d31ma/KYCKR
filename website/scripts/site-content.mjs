@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FyloStaging } from './fylo-staging.mjs'
 import { RecordedRuns } from './recorded-runs.mjs'
+import { SourceTexts } from './source-texts.mjs'
 
 /** @typedef {{ source: string, output: string, escapeNonAscii: boolean, omit?: string[] }} GeneratedFile */
 
@@ -13,10 +14,16 @@ export class SiteContent {
   static TEST_UNIT_PATH = /^(server|client)\/tests\/[A-Z]\w*Test\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|swift|dart|go|rb|lua|hpp)$/
   static NEEDS_FYLO = 'fylo'
   static CHECKED_BY_TESTS = 'tests'
+  /** @type {Map<string, string>} */
+  static sources = new Map()
+
+  static async preload() {
+    SiteContent.sources = await SourceTexts.inFolder(SiteContent.contentFolder)
+  }
 
   /** @returns {GeneratedFile[]} */
   static generatedFiles() {
-    return JSON.parse(readFileSync(SiteContent.listFile, 'utf8'))
+    return JSON.parse(SiteContent.readText(SiteContent.listFile))
   }
 
   /**
@@ -77,7 +84,7 @@ export class SiteContent {
    * @returns {any}
    */
   static load(jsonFile, readFile = SiteContent.readText, withSources = false) {
-    const value = JSON.parse(readFileSync(jsonFile, 'utf8'))
+    const value = JSON.parse(SiteContent.readText(jsonFile))
     return SiteContent.resolve(value, path.dirname(jsonFile), readFile, withSources)
   }
 
@@ -194,7 +201,7 @@ export class SiteContent {
    * @returns {string}
    */
   static readText(file) {
-    return readFileSync(file, 'utf8')
+    return SiteContent.sources.get(file) ?? readFileSync(file, 'utf8')
   }
 
   /**
@@ -203,7 +210,7 @@ export class SiteContent {
    */
   static referencedFiles(jsonFile) {
     const files = [jsonFile]
-    SiteContent.collectReferences(JSON.parse(readFileSync(jsonFile, 'utf8')), path.dirname(jsonFile), files)
+    SiteContent.collectReferences(JSON.parse(SiteContent.readText(jsonFile)), path.dirname(jsonFile), files)
     return files
   }
 

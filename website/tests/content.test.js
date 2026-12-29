@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'bun:test'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { beforeAll, describe, expect, test } from 'bun:test'
 import path from 'node:path'
 import { SiteContent } from '../scripts/site-content.mjs'
+import { SourceTexts } from '../scripts/source-texts.mjs'
 import { TestTimeLimit } from './helpers/TestTimeLimit.js'
 
 TestTimeLimit.followTestProfile()
@@ -9,9 +9,7 @@ TestTimeLimit.followTestProfile()
 class ContentFiles {
   /** @returns {string[]} */
   static onDisk() {
-    const entries = readdirSync(SiteContent.contentFolder, { recursive: true, withFileTypes: true })
-    const files = entries.filter(entry => entry.isFile() && !entry.name.startsWith('.'))
-    return files.map(entry => path.join(entry.parentPath, entry.name))
+    return [...SiteContent.sources.keys()].filter(file => !path.basename(file).startsWith('.'))
   }
 
   /** @returns {Set<string>} */
@@ -22,29 +20,28 @@ class ContentFiles {
     }
     return files
   }
-
-  /**
-   * @param {string} file
-   * @returns {string}
-   */
-  static readOrEmpty(file) {
-    try {
-      return readFileSync(file, 'utf8')
-    } catch {
-      return ''
-    }
-  }
 }
 
 class PageData {
+  static READ_FILES = /\.(html|json)$/
+  /** @type {Set<string>} */
+  static files = new Set()
+  /** @type {Map<string, string>} */
+  static texts = new Map()
+
   static serviceInitLimit = 1_048_576
   static client = path.join(SiteContent.website, 'client')
 
+  static async preload() {
+    const files = await SourceTexts.filesIn(PageData.client)
+    PageData.files = new Set(files)
+    PageData.texts = await SourceTexts.ofFiles(files.filter(file => PageData.READ_FILES.test(file)))
+  }
+
   /** @returns {string[]} */
   static namesInTemplates() {
-    const entries = readdirSync(PageData.client, { recursive: true, withFileTypes: true })
-    const templates = entries.filter(entry => entry.isFile() && entry.name.endsWith('.html'))
-    const texts = templates.map(entry => readFileSync(path.join(entry.parentPath, entry.name), 'utf8'))
+    const templates = [...PageData.texts].filter(([file]) => file.endsWith('.html'))
+    const texts = templates.map(([, text]) => text)
     const passed = texts.map(text => text.replace(/(\w+)\.\w+\([^)]*\)/g, (call, owner) => PageData.isScriptService(owner) ? '' : call))
     return [...new Set(passed.flatMap(text => [...text.matchAll(/\bdata\.(\w+)/g)].map(match => match[1])))]
   }
@@ -55,7 +52,7 @@ class PageData {
    */
   static isScriptService(instance) {
     const name = `${instance[0].toUpperCase()}${instance.slice(1)}Service`
-    return ['js', 'ts'].some(extension => existsSync(path.join(PageData.client, 'services', `${name}.${extension}`)))
+    return ['js', 'ts'].some(extension => PageData.files.has(path.join(PageData.client, 'services', `${name}.${extension}`)))
   }
 
   /**
@@ -63,14 +60,19 @@ class PageData {
    * @returns {number}
    */
   static bytes(name) {
-    return readFileSync(path.join(PageData.client, 'shared', 'data', `${name}.json`)).byteLength
+    const text = PageData.texts.get(path.join(PageData.client, 'shared', 'data', `${name}.json`))
+    if (text === undefined) throw new Error(`client/shared/data/${name}.json does not exist`)
+    return Buffer.byteLength(text)
   }
 }
+
+beforeAll(SiteContent.preload, TestTimeLimit.READING_MILLISECONDS)
+beforeAll(PageData.preload, TestTimeLimit.READING_MILLISECONDS)
 
 describe('site data is generated from website/content', () => {
   test('every generated file matches website/content; edit website/content, then run bun run content', () => {
     const staleFiles = SiteContent.generatedFiles()
-      .filter(file => ContentFiles.readOrEmpty(SiteContent.outputPath(file)) !== SiteContent.render(file))
+      .filter(file => PageData.texts.get(SiteContent.outputPath(file)) !== SiteContent.render(file))
       .map(file => file.output)
     expect(staleFiles).toEqual([])
   })
@@ -151,6 +153,12 @@ describe('the docs guide reads in order', () => {
 
 class RetiredName {
   static guides = ['README.md', 'docs/APPLICATION_EVENTS.md'].map(file => path.join(SiteContent.website, '..', file))
+  /** @type {Map<string, string>} */
+  static guideTexts = new Map()
+
+  static async preload() {
+    RetiredName.guideTexts = await SourceTexts.ofFiles(RetiredName.guides)
+  }
 
   /**
    * @param {RegExp} name
@@ -158,7 +166,7 @@ class RetiredName {
    * @returns {string[]}
    */
   static sentencesThatStillTeach(name, explanation) {
-    const texts = [...ContentFiles.onDisk(), ...RetiredName.guides].map(file => readFileSync(file, 'utf8'))
+    const texts = [...ContentFiles.onDisk().map(file => SiteContent.readText(file)), ...RetiredName.guideTexts.values()]
     const sentences = texts.flatMap(text => text.split(/\.\s/))
     return sentences.filter(sentence => name.test(sentence) && !explanation.test(sentence))
   }
@@ -172,6 +180,8 @@ describe('the data a page passes to a service fits in one WebAssembly init reque
 })
 
 describe('the docs do not teach retired names', () => {
+  beforeAll(RetiredName.preload, TestTimeLimit.READING_MILLISECONDS)
+
   test('a sentence that names cacheManager says that it was removed (ADR 0087)', () => {
     expect(RetiredName.sentencesThatStillTeach(/cacheManager/, /\b(removed|refused)\b/)).toEqual([])
   })
