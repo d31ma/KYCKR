@@ -541,7 +541,7 @@ no manual edits:
   name, for example `DATABASE_URL` becomes `YON_DATABASE_URL`. Values never
   change.
 - `.env` is never written. `yckr --kw migrate check` lists each name in it that
-  `yckr --kw --k start` refuses (`environment.env_name`, `KY2010`), with its replacement.
+  `yckr --k serve` refuses (`environment.env_name`, `KY2010`), with its replacement.
   Rename those yourself and keep the values.
 
 `yckr --kw migrate check` also reports page markup that `yckr --kw bundle` refuses
