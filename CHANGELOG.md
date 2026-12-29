@@ -678,6 +678,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **`kyckr test` is faster when the temporary folder is on a slow disk.** Each
+  test unit made its own copy of all server files in the temporary folder. The
+  test units of one run now share one copy, as the handlers of `kyckr serve`
+  do. A file that a test unit writes in its working folder is there for the
+  next test units of the same run.
 - **The installers install `kyckr`.** `install.sh` and `install.ps1` download
   the KYCKR executable of the version in `VERSION` and install it as `kyckr`
   or `kyckr.exe`. Upgrade note: their settings are now `KYCKR_BASE_URL` and

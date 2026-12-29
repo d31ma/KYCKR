@@ -36,10 +36,7 @@ impl ServerTestRunner {
         supervisor
             .preflight_languages(extensions.iter().map(String::as_str))
             .await?;
-        let mut sources = Vec::new();
-        for relative in units {
-            sources.push(HandlerSource::discover(project, relative)?);
-        }
+        let sources = HandlerSource::discover_test_units(project, units)?;
         supervisor.preflight_gateways(&sources).await?;
         for (relative, source) in units.iter().zip(&sources) {
             Self::run_unit(relative, source, &supervisor, results).await;
