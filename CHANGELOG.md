@@ -44,6 +44,11 @@ own, independent major versions.
 
 ### Added
 
+- **A release builds its website zip, and a person deploys it by hand.**
+  `publish.yml` adds `kyckr-site-<version>.zip` and its `.sha256` to the
+  release. The new workflow `site-deploy.yml` starts only by hand, with the
+  inputs `action` (`deploy` or `rollback`) and `version`. It stops when the
+  release tag does not exist, and until `.github/site-deploy.json` names a host.
 - **GitHub checks the release files and installers of a release pull request.**
   The new job `release-checks` in `rust-ci.yml` runs every light test of the
   release scripts, the workflow files and the installers.
@@ -1148,7 +1153,7 @@ own, independent major versions.
   `kyckr-<version>-sbom.cdx.tar.gz` SBOM, `SHA256SUMS`, the Sigstore
   signatures, `LICENSE` and `NOTICE`. The old executables, the target
   archives, `install.sh`, `install.ps1`, the lifecycle drill in the release
-  workflow and the website zip are gone, and the draft is titled
+  workflow and the old website zip are gone, and the draft is titled
   `KYCKR <version>`. Before the release goes public, each downloaded
   executable must pass `scripts/release/kyckr-smoke.mjs`: `--version`, then
   one JavaScript controller served with `--key-file`, 200 with the backend

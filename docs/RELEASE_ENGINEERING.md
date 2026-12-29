@@ -88,12 +88,14 @@ A KYCKR release ships only these files:
 - one `<executable>.sha256` for each executable, with the one line that
   `sha256sum` writes and checks: the SHA-256, two spaces and the file name;
 - `kyckr-<version>-sbom.cdx.tar.gz`;
+- `kyckr-site-<version>.zip`, the website of this version, and its
+  `kyckr-site-<version>.zip.sha256`;
 - `SHA256SUMS`, one `<file>.sigstore.json` for each file, `LICENSE` and
   `NOTICE`.
 
-The release itself holds no installer script, no target archive and no website
-zip. The installers are two files in this repository, and people download them
-from the tag of the release:
+The release itself holds no installer script and no target archive. The
+installers are two files in this repository, and people download them from the
+tag of the release:
 
 - macOS and Linux:
   `https://raw.githubusercontent.com/d31ma/KYCKR/v<version>/install.sh`
@@ -128,7 +130,8 @@ it, and it never creates its own tag. It:
 5. generates an SBOM, and checksums from the files it is about to upload:
    `scripts/release/program-checksums.mjs` writes the `.sha256` file of each
    executable and stops when one of the six is missing, and `SHA256SUMS`
-   covers every file;
+   covers every file. The `site` job builds the website zip and its `.sha256`
+   file (see [Website](#website));
 6. creates an attestation for every published file;
 7. prepares a draft titled `KYCKR <version>` that is not public, from the
    tag that already exists;
@@ -148,15 +151,41 @@ investigate.
 
 ### Website
 
-KYCKR does not build or deploy a website. `publish.yml` attaches no website
-zip, and a KYCKR release ships only `kyckr` files. The site at
-`tachyon.del.ma` belongs to d31ma/KWYCKR, which builds
-`kwyckr-site-<version>.zip`, and d31ma/PaaS deploys it. KYCKR has no
-`site-deploy.yml` and no `.github/site-deploy.json`, and the repository policy
-test keeps it that way.
+The site of KYCKR is `https://k.yckr.dev`. A release builds the website zip but
+never publishes it. A maintainer starts the deployment by hand.
 
-If KYCKR needs its own site later, PaaS first needs a new site entry with its
-own app, domain and role. It never reuses the KWYCKR site.
+**The zip.** The `site` job of `publish.yml` builds the site from the release
+commit. `scripts/ci/install-site-tools.mjs` first builds the two site tools
+from their pinned commits: the launcher commit in `Cargo.lock` and the commit
+in the pin file in `website/`. The zip has its own name,
+`kyckr-site-<version>.zip`, and holds `site-version.json` with the version and
+the commit. The release cannot finish without it.
+
+**The deployment.** `site-deploy.yml` starts only by hand, after the release is
+public. It has two inputs:
+
+- `action`: `deploy` or `rollback`;
+- `version`: the released version in the form `YY.MM.WW.DD`, without the `v`.
+
+```sh
+gh workflow run site-deploy.yml -f action=deploy -f version=<version>
+gh workflow run site-deploy.yml -f action=rollback -f version=<earlier version>
+```
+
+It stops before it changes anything when the version has another form, when
+the release tag does not exist, or when the zip does not match its `.sha256`
+file. A `deploy` then waits up to 20 minutes until the commit status
+`site-staging/k3s` says that the same zip passed staging. A `rollback` puts the
+zip of an earlier release back at once, without that wait. After each
+deployment the workflow probes the site. When a probe fails, it puts the
+version back that production served before.
+
+**The host.** `.github/site-deploy.json` names the host: `appId` and `role`.
+Both are empty today, because PaaS has no entry for this site yet, so every
+deployment stops with `k.yckr.dev has no host yet`. PaaS must first add the
+site with its own app, domain and role. It never reuses the app of another
+site. The GitHub environment `site-production` must exist and accept only
+`main`.
 
 ### Dry Run
 
@@ -168,7 +197,8 @@ runners with the toolchains the workflow installs:
 gh workflow run publish.yml --ref <branch> -f dry_run=true
 ```
 
-A dry run takes no tag. It builds all six `kyckr` executables. It then runs
+A dry run takes no tag. It builds all six `kyckr` executables and the website
+zip. It then runs
 every check of the staged-release verification on those executables, with
 checksums made from them.
 It skips the full qualification suite, the SBOM, every attestation and Sigstore
