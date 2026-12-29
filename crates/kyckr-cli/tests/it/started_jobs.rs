@@ -13,6 +13,7 @@ mod go;
 mod groovy;
 mod java;
 mod javascript;
+mod kotlin;
 mod lua;
 mod php;
 mod python;
@@ -25,19 +26,21 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 9] = [
+    const EVERY: [StartedJobLanguage; 10] = [
         go::Go::LANGUAGE,
         groovy::Groovy::LANGUAGE,
         java::Java::LANGUAGE,
         javascript::Javascript::LANGUAGE,
+        kotlin::Kotlin::LANGUAGE,
         lua::Lua::LANGUAGE,
         php::Php::LANGUAGE,
         python::Python::LANGUAGE,
         ruby::Ruby::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 9] =
-        ["go", "groovy", "java", "js", "lua", "php", "py", "rb", "ts"];
+    const LANGUAGES: [&'static str; 10] = [
+        "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "ts",
+    ];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
     const LIMIT: Duration = Duration::from_mins(2);
@@ -235,6 +238,7 @@ one_test_per_case!(
         in_groovy => "groovy",
         in_java => "java",
         in_javascript => "js",
+        in_kotlin => "kt",
         in_lua => "lua",
         in_php => "php",
         in_python => "py",
@@ -269,6 +273,7 @@ one_test_per_case!(
         in_groovy => "groovy",
         in_java => "java",
         in_javascript => "js",
+        in_kotlin => "kt",
         in_lua => "lua",
         in_php => "php",
         in_python => "py",
@@ -332,6 +337,7 @@ one_test_per_case!(
         in_groovy => "groovy",
         in_java => "java",
         in_javascript => "js",
+        in_kotlin => "kt",
         in_lua => "lua",
         in_php => "php",
         in_python => "py",
