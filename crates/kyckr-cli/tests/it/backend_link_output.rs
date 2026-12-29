@@ -36,6 +36,10 @@ impl LinkedBackend {
     const PYTHON_LOG: &'static str = "python handler log line";
     const RECORD_FILE: &'static str = "backend.json";
     const SECRET_HEADER: &'static str = "x-yckr-backend-secret";
+    #[cfg(unix)]
+    const MISSING_PROGRAM: &'static str = "missing-python";
+    #[cfg(unix)]
+    const MISSING_PROGRAM_CODE: &'static str = "KY2112";
     const MESSAGE_LIMIT: usize = 20;
     const GRACE_MS: u32 = 2_000;
     const EXIT_SECONDS: u64 = 20;
@@ -103,7 +107,21 @@ impl LinkedBackend {
         command
     }
 
-    fn start(&mut self, mut command: Command) -> Result<String, Box<dyn Error>> {
+    fn start(&mut self, command: Command) -> Result<String, Box<dyn Error>> {
+        self.reach_ready(command)
+            .map_err(|error| self.failed_start(error.as_ref()))
+    }
+
+    fn failed_start(&mut self, error: &dyn Error) -> Box<dyn Error> {
+        let limit = Duration::from_secs(Self::EXIT_SECONDS);
+        let ended = self
+            .exit_within(limit)
+            .map_or_else(|failure| failure.to_string(), |status| status.to_string());
+        let stderr = self.drained_stderr().join("\n");
+        format!("{error}; {ended}; {stderr}").into()
+    }
+
+    fn reach_ready(&mut self, mut command: Command) -> Result<String, Box<dyn Error>> {
         let mut child = command.spawn()?;
         let stdin = child.stdin.take().ok_or("kyckr has no stdin")?;
         let stdout = child.stdout.take().ok_or("kyckr has no stdout")?;
@@ -369,6 +387,30 @@ fn handler_calls_under_the_link_write_only_protocol_lines_to_stdout() -> TestRes
         let left = LinkedBackend::left_running(&children)?;
         assert!(left.is_empty(), "children left running: {left:?}");
     }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn a_start_that_fails_shows_the_exit_code_and_the_message_of_kyckr() -> TestResult {
+    let mut backend =
+        LinkedBackend::new(&[(LinkedBackend::PYTHON_PATH, LinkedBackend::PYTHON_CONTROLLER)])?;
+    let missing = backend.home.path().join(LinkedBackend::MISSING_PROGRAM);
+    ApplicationSettings::set_runtime(
+        backend.workspace.path(),
+        ApplicationSettings::PYTHON,
+        &missing,
+    )?;
+    let failure = backend
+        .start(backend.command())
+        .err()
+        .ok_or("kyckr started without its Python runtime")?
+        .to_string();
+    assert!(
+        failure.contains(LinkedBackend::MISSING_PROGRAM_CODE),
+        "{failure}"
+    );
+    assert!(failure.contains("exit status: 1"), "{failure}");
     Ok(())
 }
 
