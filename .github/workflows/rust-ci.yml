@@ -90,6 +90,15 @@ jobs:
       - name: Test the installer of the storage program
         run: bun run test:install-byckr
 
+      - name: Test the installer of the site tools
+        run: bun run test:install-site-tools
+
+      - name: Test the website deploy script
+        run: bun run test:site-deploy
+
+      - name: Test the website zip and the start of its deployment
+        run: bun run test:site-workflows
+
   kyckr:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',kyckr,'))
     name: kyckr build and smoke (${{ matrix.os }})

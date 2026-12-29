@@ -1,0 +1,14 @@
+{
+  "appId": "",
+  "region": "ca-central-1",
+  "domain": "k.yckr.dev",
+  "role": "",
+  "requiredHeaders": {},
+  "probes": [
+    { "path": "/", "contains": "KYCKR", "contentTypes": ["text/html"] },
+    { "path": "/docs", "contains": "KYCKR", "contentTypes": ["text/html"] },
+    { "path": "/docs/features", "contains": "KYCKR", "contentTypes": ["text/html"] },
+    { "path": "/robots.txt", "contains": "https://k.yckr.dev/sitemap.xml", "contentTypes": ["text/plain"] },
+    { "path": "/sitemap.xml", "contains": "https://k.yckr.dev/docs", "contentTypes": ["application/xml", "text/xml"] }
+  ]
+}

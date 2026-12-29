@@ -14,6 +14,7 @@
     "typecheck:types": "bun check -p types/tsconfig.json && bun check -p types/tsconfig.json --experimentalDecorators && bun check -p types/tsconfig.routes.json",
     "test:release-build": "cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped",
     "test:website": "bun --cwd website test",
+    "bundle:website": "bun --cwd website run bundle",
     "test:cached-client-browser": "node scripts/cached-client-browser-test.mjs",
     "test:page-program-browser": "node scripts/page-program-browser-gate.mjs",
     "test:window-controls-browser": "node scripts/window-controls-browser-test.mjs",
@@ -22,6 +23,9 @@
     "test:workflow-files": "bun test scripts/ci/workflow-files.test.mjs",
     "test:release-checks": "bun test scripts/ci/release-checks.test.mjs",
     "test:install-script": "bun test --timeout 60000 scripts/release/install-script.test.mjs",
+    "test:install-site-tools": "bun test --timeout 60000 scripts/ci/install-site-tools.test.mjs",
+    "test:site-deploy": "bun test --timeout 60000 scripts/release/site-deploy.test.mjs",
+    "test:site-workflows": "bun test --timeout 60000 scripts/release/site-workflows.test.mjs",
     "test:server-probe": "node scripts/release/server-probe-test.mjs",
     "test:release-version": "node --test scripts/release/release-version.test.mjs",
     "test:program-checksums": "bun test --timeout 60000 scripts/release/program-checksums.test.mjs"
