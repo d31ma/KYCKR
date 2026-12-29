@@ -98,7 +98,7 @@ We list these here so a reviewer does not spend time finding them again.
   handlers with the ambient filesystem access of the developer account.
   Since 2026-10-31 the operating system confines their network access to the
   outgoing request guard and the resource endpoint on macOS and Linux
-  ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). `yckr --kw --k start` refuses to start where it cannot apply
+  ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)). `yckr --k serve --production` refuses to start where it cannot apply
   that layer (`KY2113`), unless the project sets `egress.enforcement` to
   `proxy` in `server/application.json` and the operator starts the server
   with `kyckr serve --egress-floor proxy`. Both are needed.

@@ -233,7 +233,7 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers.`
 
 | Path | Meaning |
 | --- | --- |
-| `server.host` | The address that `yckr --kw --k serve` and `yckr --kw --k start` bind. `127.0.0.1` unless set. `localhost` or a name under `.localhost`, such as `shop.localhost`, binds `127.0.0.1` and the ready line prints the name (ADR 0094). An address that is not loopback also needs `--allow-non-loopback`. `--host` overrides it. |
+| `server.host` | The address that the page server of the frontend binds (`yckr --kw serve` and `yckr --kw start`). `127.0.0.1` unless set. `localhost` or a name under `.localhost`, such as `shop.localhost`, binds `127.0.0.1` and the ready line prints the name (ADR 0094). An address that is not loopback also needs `--allow-non-loopback`. `--host` overrides it. |
 | `server.hosts` | Extra `Host` names a loopback server answers, such as `["preview.example.com", "*.tunnel.example"]`: names without scheme, port or path. Localhost names, IP addresses and the `tac.origin` host are always answered; other names get `403` with `KW1366`. With `--allow-non-loopback`, the `Host` check runs only when this list is set (ADR 0094). |
 | `server.origins` | The app origins that may call the server from another origin, such as `["tachyon-app://bundle", "https://appassets.tachyon.local", "https://app.example.com"]`: each written exactly as `scheme://host[:port]`, with no path. `*`, `null`, a path, a trailing slash, user info and an uppercase host are refused with `YC2010`. A request whose `Origin` is listed gets CORS answers: a preflight gets `204` before any route, and every response gets `Access-Control-Allow-Origin` with that origin, never `Access-Control-Allow-Credentials`. When the list is set, every response carries `Vary: Origin`. A listed origin may also open a socket. A `POST`, `PUT`, `PATCH` or `DELETE` (and a socket) whose `Origin` is neither listed nor the page's own origin gets `403` with `KY2237` before any route runs; a request without `Origin` is not checked (ADR 0153). Other origins get no CORS headers, and the `Host` check still runs first. `yckr --kw init` and `yckr --kw add target` write the fixed origins of native targets: macOS and iOS `tachyon-app://bundle`, Android `https://appassets.tachyon.local`, Windows `https://tachyon.local` and Linux `tachyon://app` (ADR 0103). |
 | `server.proxies` | The reverse proxies whose forwarding headers count, as IP addresses or CIDR ranges such as `["10.0.0.0/8", "192.0.2.10"]`; a host name is refused. Empty by default. The server that accepts the client's connection applies the list. For the main listener that is the page server; for every second listener in `listeners` it is `kyckr`. That server removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from every peer that is not listed and writes the real client address. From a listed proxy it keeps them, appends its own hop and sets `X-Real-IP` to the nearest address that is not a listed proxy. The main listener of `kyckr` does not write the client address and does not read this list: it answers only a caller with the backend secret and passes that caller's `Forwarded`, `X-Forwarded-*` and `X-Real-IP` to the handler unchanged. So run the application behind the page server. If your own proxy calls `kyckr` directly with the backend secret, it must remove these headers from every client request and write `X-Real-IP` itself; without that, a client can choose its own address, or the handler gets none (ADR 0096). |
@@ -247,9 +247,9 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers.`
 | `handlers.files.*` | Folders for `@FileAnswer("name")`, one entry per name (lowercase letters and digits). `folder`: an absolute path of a local folder, not a link. `inline`: `true` or `false` (default `false`). `mountlater`: `true` lets `folder` be missing at start, for a drive that is mounted later (default `false`). A wrong value stops the server with `KY2211`. See `docs/RAW_AND_FILE_ANSWERS.md` and ADR 0152. |
 | `handlers.jobs.*` | Jobs (`docs/JOBS.md`). `folder`: a path inside the project for the job records (default `data/jobs`). `keep`: how many finished jobs stay in the list, `1` to `100000` (default `1000`). `adminrole`: the role that sees and stops all jobs on `@SignedIn` routes (no default: nobody). `titlefield`: the job input field shown as the job's title (no default: no title). `mostrestarts`: how many times in a row a failed `startwithserver` job starts again, `1` to `100000` (default `5`). A wrong value stops the start with `KY2230` (ADR 0164, ADR 0167). |
 | `handlers.loglevel` | The lowest `YonLog` level that `kyckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. An unknown value means `info`. It replaces `TAC_HANDLER_LOG_LEVEL`, which is no longer read and has no alias (ADR 0127). |
-| `egress.enforcement` | How handler network access is confined: `os` (the default; the operating system confines it, and `yckr --kw --k start` refuses with `KY2113` where it cannot) or `proxy` (only the outgoing request guard, for a platform that limits egress itself). Any other value fails with `KY2113`, and the message names `egress.enforcement`. `proxy` also needs the operator's `kyckr serve --egress-floor proxy`: the default floor is `os`, `proxy` is weaker than `os`, and a project weaker than the floor does not start (`KY2113` names both values). Windows cannot confine handlers, so production on Windows needs both. It replaces `YON_EGRESS_ENFORCEMENT`, which is no longer read and has no alias (ADR 0113). |
+| `egress.enforcement` | How handler network access is confined: `os` (the default; the operating system confines it, and `yckr --k serve --production` refuses with `KY2113` where it cannot) or `proxy` (only the outgoing request guard, for a platform that limits egress itself). Any other value fails with `KY2113`, and the message names `egress.enforcement`. `proxy` also needs the operator's `kyckr serve --egress-floor proxy`: the default floor is `os`, `proxy` is weaker than `os`, and a project weaker than the floor does not start (`KY2113` names both values). Windows cannot confine handlers, so production on Windows needs both. It replaces `YON_EGRESS_ENFORCEMENT`, which is no longer read and has no alias (ADR 0113). |
 | `runtimes.javascript`, `runtimes.python`, `runtimes.ruby` | The runtime program for each language, as a program name or a path. Defaults: `node`, or `bun` when only Bun is on `PATH`; `python3` (`python` on Windows); `ruby` (3.3 or newer). `kyckr handler invoke --javascript-runtime`, `--python-runtime` and `--ruby-runtime` override them for one call. They replace `YON_JAVASCRIPT_RUNTIME`, `YON_PYTHON_RUNTIME` and `YON_RUBY_RUNTIME`, which are no longer read and have no alias. |
-| `server.workers` | `true` or `false`. `true` unless set. `false` stops `yckr --kw --k start` from running the scheduled workers under `server/workers` (`@Schedule` and `.yckrrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
+| `server.workers` | `true` or `false`. `true` unless set. `false` stops `yckr --k serve` from running the scheduled workers under `server/workers` (`@Schedule` and `.yckrrc.workers`), for a host such as AWS Lambda where an outside scheduler calls the routes instead. See [Scheduled workers](#scheduled-workers) (ADR 0148). |
 | `listeners` | Named second listeners, each serving its own controllers on its own port, such as `{"objects": {"port": 9000, "controllers": ["ObjectController"], "hosts": ["objects.example.test"]}}`. Required: `port` (1 to 65535, not the server's port, not `server.port`, not another listener's), `controllers` (class names) and `hosts` (the host names it answers; local names always pass, any other `Host` gets `403` with `KY2239`). Optional: `host` (an IP address to bind; loopback unless written) and `origins` (like `server.origins`, for this listener only). A listed controller's routes answer only on its listener and get `404` on the main one; every other route gets `404` on the listener. The listener runs the app's middleware, the route access rules, `server.maxbody`, the `Origin` check of ADR 0153 and `server.proxies`; it never accepts the backend secret, and the status and operator routes stay on the main listener. A missing or unknown member stops the start with `YC2010` (ADR 0160). |
 | `server.port` | The public port that the page server of the frontend listens on, 0 to 65535. `8080` unless set. 0 picks a free port. `yckr --k serve` does not listen on it, so both can run together: it takes a free loopback port, or the port that its own `--port` names. |
 | `datasource.driver` | `postgresql`, `mysql`, `mariadb`, `sqlserver`, `sqlite` or `byckr`. |
@@ -284,7 +284,7 @@ levels and 64 KiB.
 
 - A name in `.env` starts with an uppercase ASCII letter and has only uppercase
   letters, digits and underscores, at most 128 bytes.
-- `yckr --kw --k start` stops with `KY2010` on a name in `.env` that has
+- `yckr --k serve` stops with `KY2010` on a name in `.env` that has
   another form, or on a name that KYCKR gives to its handler processes or once
   used for its own server, runtime or isolation, such as `YON_PORT`,
   `YON_HOST` or `YON_SKIP_BUNDLE`. `yckr --kw migrate check` lists each one
@@ -363,7 +363,7 @@ message that carries a request to its handler (ADR 0003).
 
 ### Scheduled workers
 
-`yckr --kw --k start` runs every worker under `server/workers` on its schedule. On a
+`yckr --k serve` runs every worker under `server/workers` on its schedule. On a
 host that has its own scheduler, such as AWS Lambda with EventBridge, the
 outside scheduler already calls the routes that do this work, so the workers
 inside the function would run the same work a second time. Turn them off in
@@ -380,7 +380,7 @@ the profile of that host only:
 Save it as, for example, `server/application.lambda.json` and select it with
 `--profile lambda`. Then:
 
-- `yckr --kw --k start` starts no scheduled worker. It prints
+- `yckr --k serve` starts no scheduled worker. It prints
   `Scheduled workers are off (server.workers is false): <n> @Schedule
   worker(s) will not run.` on standard error.
 - The build still checks every worker file.
@@ -388,7 +388,7 @@ Save it as, for example, `server/application.lambda.json` and select it with
 
 Without the setting, or with `true`, every worker runs as before. A value
 that is not `true` or `false`, such as the string `"false"`, stops
-`yckr --kw --k start` with `KY2010` (ADR 0148). Make sure the outside scheduler is set
+`yckr --k serve` with `KY2010` (ADR 0148). Make sure the outside scheduler is set
 up before you turn the workers off: nothing else runs the scheduled work.
 
 ### How KYCKR validates JSON
