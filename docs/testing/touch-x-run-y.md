@@ -32,6 +32,8 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | `package.json`, `bun.lock`, `.github/workflows/rust-ci.yml` | `test:release-checks` |
 | any file in `.github/workflows/` | `test:workflow-files`, and `actionlint` when it is installed |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
+| `scripts/ci/install-site-tools.mjs`, `Cargo.lock`, the pin file in `website/` | `test:install-site-tools` |
+| `scripts/release/site-package.mjs`, `.github/workflows/publish.yml` | `test:site-package` |
 | `scripts/release/release-version.mjs`, `.github/workflows/publish.yml` | `test:release-version` |
 | `scripts/release/program-checksums.mjs`, `.github/workflows/publish.yml` | `test:program-checksums` |
 | `<YCKR>/crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
