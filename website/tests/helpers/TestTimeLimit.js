@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 export class TestTimeLimit {
   static BASE_MILLISECONDS = 5_000
   static DEFAULT_SCALE = 1
+  static READING_MILLISECONDS = 600_000
   static PROFILES = ['application.test.json', 'application.test.local.json']
   static repository = fileURLToPath(new URL('../../..', import.meta.url))
 
