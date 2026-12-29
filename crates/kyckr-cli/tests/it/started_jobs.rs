@@ -21,6 +21,7 @@ mod lua;
 mod php;
 mod python;
 mod ruby;
+mod rust;
 mod started_job_language;
 mod typescript;
 
@@ -29,7 +30,7 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 13] = [
+    const EVERY: [StartedJobLanguage; 14] = [
         csharp::Csharp::LANGUAGE,
         dart::Dart::LANGUAGE,
         fsharp::Fsharp::LANGUAGE,
@@ -42,10 +43,12 @@ impl StartedJobs {
         php::Php::LANGUAGE,
         python::Python::LANGUAGE,
         ruby::Ruby::LANGUAGE,
+        rust::Rust::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 13] = [
-        "cs", "dart", "fs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "ts",
+    const LANGUAGES: [&'static str; 14] = [
+        "cs", "dart", "fs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "rs",
+        "ts",
     ];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
@@ -252,6 +255,7 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
+        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
@@ -290,6 +294,7 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
+        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
@@ -357,6 +362,7 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
+        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
