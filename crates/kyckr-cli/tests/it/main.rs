@@ -98,6 +98,7 @@ mod test_coverage;
 mod test_database_warning;
 mod test_preflight;
 mod test_requirements;
+#[cfg(unix)]
 mod test_store_budget;
 mod unsigned_numbers;
 mod version;
