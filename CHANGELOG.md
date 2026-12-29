@@ -976,6 +976,9 @@ own, independent major versions.
 
 ### Changed
 
+- **A method of a private Kotlin class or object counts as private (`YC1314`).**
+  It may hold one decision or one loop, also when it says `public`. The check
+  for a public member that nothing uses no longer reports it.
 - **The repository variable for self-hosted runners is `KYCKR_SELF_HOSTED`.**
   Upgrade note: a repository that uses its own runners sets this variable to
   `true`. The package is now `@d31ma/kyckr`.
