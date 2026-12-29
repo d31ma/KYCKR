@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 mod go;
+mod javascript;
 mod started_job_language;
 mod typescript;
 
@@ -18,11 +19,12 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 2] = [
+    const EVERY: [StartedJobLanguage; 3] = [
         go::Go::LANGUAGE,
+        javascript::Javascript::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 2] = ["go", "ts"];
+    const LANGUAGES: [&'static str; 3] = ["go", "js", "ts"];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
     const LIMIT: Duration = Duration::from_mins(2);
@@ -217,6 +219,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_go => "go",
+        in_javascript => "js",
         in_typescript => "ts",
     ]
 );
@@ -244,6 +247,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_go => "go",
+        in_javascript => "js",
         in_typescript => "ts",
     ]
 );
@@ -300,6 +304,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_go => "go",
+        in_javascript => "js",
         in_typescript => "ts",
     ]
 );
