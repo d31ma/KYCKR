@@ -4,15 +4,24 @@ use crate::one_test_per_case::one_test_per_case;
 use crate::process_tree::ProcessTree;
 use crate::served_project::ProbeProject;
 use serde_json::{Value, json};
+use started_job_language::StartedJobLanguage;
 use std::error::Error;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
+
+mod go;
+mod started_job_language;
+mod typescript;
 
 struct StartedJobs {
     project: ProbeProject,
 }
 
 impl StartedJobs {
+    const EVERY: [StartedJobLanguage; 2] = [
+        go::Go::LANGUAGE,
+        typescript::Typescript::LANGUAGE,
+    ];
     const LANGUAGES: [&'static str; 2] = ["go", "ts"];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
@@ -27,7 +36,8 @@ impl StartedJobs {
     const BY_SERVER: &'static str = "server:start";
     const NOT_AGAIN: &'static str = "is not started again";
     const WORKER_FAILED: &'static str = "\"diagnostic_codes\":[\"KY2104\"]";
-    const SHARED: [(&'static str, &'static str); 5] = [
+    const FAILURE: &'static str = "the source is away";
+    const SHARED: [(&'static str, &'static str); 3] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),
         (
             "server/controllers/AppIdentityProvider.js",
@@ -37,32 +47,22 @@ impl StartedJobs {
             "server/controllers/CopyListController.js",
             "@RequestRoute(\"/copies\")\n@SignedIn\nexport class CopyListController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getCopies(@FromJobs(\"copy\") copies) {\n    return copies\n  }\n}\n",
         ),
-        (
-            "server/models/Copy.ts",
-            "export interface Copy {\n  title: string;\n}\n",
-        ),
-        (
-            "server/models/Copy.go",
-            "type Copy struct {\n\tTitle string `json:\"title\"`\n}\n",
-        ),
     ];
-    const GO_WORKER: &'static str = "import \"os\"\n\n// @Schedule({\"fixedDelaySeconds\":1,\"initialDelaySeconds\":0})\ntype Handler struct{}\n\n// @StartsJob(\"copy\")\nfunc (handler Handler) POST() (*Copy, error) {\n\tif failure := handler.count(); failure != nil {\n\t\treturn nil, failure\n\t}\n\treturn __ANSWER__\n}\n\nfunc (Handler) count() error {\n\tfile, failure := os.OpenFile(\"__RUNS__\", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)\n\tif failure != nil {\n\t\treturn failure\n\t}\n\tdefer file.Close()\n\t_, failure = file.WriteString(\"run\\n\")\n\treturn failure\n}\n";
-    const TS_WORKER: &'static str = "import { appendFileSync } from 'node:fs'\n\n@Schedule({\"fixedDelaySeconds\":1,\"initialDelaySeconds\":0})\nexport class Handler {\n  @StartsJob(\"copy\")\n  static POST(): Copy | null {\n    appendFileSync('__RUNS__', 'run\\n')\n    return __ANSWER__\n  }\n}\n";
     const GO_REFUSES: &'static str = "&Copy{Title: \"night copy\"}, os.ErrClosed";
-    const GO_JOB: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":60,\"mostatonce\":1,\"mostwaiting\":1})\ntype Handler struct{}\n\nfunc (Handler) POST(copied Copy) (Copy, error) {\n\ttime.Sleep(__SECONDS__ * time.Second)\n\treturn copied, nil\n}\n";
-    const TS_JOB: &'static str = "@Job({\"mostseconds\":60,\"mostatonce\":1,\"mostwaiting\":1})\nexport class Handler {\n  static async POST(copied: Copy) {\n    await new Promise((done) => setTimeout(done, __SECONDS__000))\n    return copied\n  }\n}\n";
-    const GO_FAILS: &'static str = "import \"errors\"\n\n// @Job({\"mostseconds\":60,\"startwithserver\":true,\"restartafterseconds\":1})\ntype Handler struct{}\n\nfunc (Handler) POST() error {\n\treturn errors.New(\"the source is away\")\n}\n";
-    const TS_FAILS: &'static str = "@Job({\"mostseconds\":60,\"startwithserver\":true,\"restartafterseconds\":1})\nexport class Handler {\n  static POST() {\n    throw new Error('the source is away')\n  }\n}\n";
     const TS_ENDS: &'static str = "@Job({\"mostseconds\":60,\"startwithserver\":true,\"restartafterseconds\":1})\nexport class Handler {\n  static POST() {\n    return { ok: true }\n  }\n}\n";
     const GO_RUNS_LONG: &'static str = "import \"time\"\n\n// @Job({\"mostseconds\":600,\"startwithserver\":true,\"restartafterseconds\":1})\ntype Handler struct{}\n\nfunc (Handler) POST() (string, error) {\n\ttime.Sleep(300 * time.Second)\n\treturn \"\", nil\n}\n";
     const TS_WAITS_LONG: &'static str = "@Job({\"mostseconds\":60,\"startwithserver\":true,\"restartafterseconds\":3600})\nexport class Handler {\n  static POST() {\n    throw new Error('the source is away')\n  }\n}\n";
 
-    fn usable(language: &str) -> bool {
-        let program = match language {
-            "go" => ("go", "version"),
-            _ => ("node", "--version"),
-        };
-        HandlerToolchain::checked(program.0, program.1)
+    fn language(extension: &str) -> Result<&'static StartedJobLanguage, Box<dyn Error>> {
+        Self::EVERY
+            .iter()
+            .find(|language| language.extension == extension)
+            .ok_or_else(|| format!("no started job texts for {extension}").into())
+    }
+
+    fn usable(extension: &str) -> Result<bool, Box<dyn Error>> {
+        let (program, version) = Self::language(extension)?.program;
+        Ok(HandlerToolchain::checked(program, version))
     }
 
     fn with_job(language: &str, job: &str) -> Result<Self, Box<dyn Error>> {
@@ -77,6 +77,7 @@ impl StartedJobs {
         .to_string();
         let path = format!("server/workers/copy.{language}");
         let mut files = Self::SHARED.to_vec();
+        files.push(Self::language(language)?.model);
         files.push(("server/application.json", &application));
         files.push((&path, job));
         Ok(Self {
@@ -85,33 +86,19 @@ impl StartedJobs {
     }
 
     fn with_worker(language: &str, answer: &str) -> Result<Self, Box<dyn Error>> {
-        let (worker, job) = match language {
-            "go" => (Self::GO_WORKER, Self::GO_JOB),
-            _ => (Self::TS_WORKER, Self::TS_JOB),
-        };
-        let job = job.replace("__SECONDS__", &Self::JOB_SECONDS.to_string());
+        let texts = Self::language(language)?;
+        let job = texts
+            .job
+            .replace("__SECONDS__", &Self::JOB_SECONDS.to_string());
         let started = Self::with_job(language, &job)?;
         let runs = started.runs_file()?.to_string_lossy().into_owned();
-        let worker = worker
+        let worker = texts
+            .worker
             .replace(Self::RUNS_MARK, &runs)
             .replace("__ANSWER__", answer);
         let path = format!("server/workers/beat.{language}");
         std::fs::write(started.project.root()?.join(path), worker)?;
         Ok(started)
-    }
-
-    fn copy(language: &str) -> &'static str {
-        match language {
-            "go" => "&Copy{Title: \"night copy\"}, nil",
-            _ => "{ title: 'night copy' }",
-        }
-    }
-
-    fn nothing(language: &str) -> &'static str {
-        match language {
-            "go" => "nil, nil",
-            _ => "null",
-        }
     }
 
     fn runs_file(&self) -> Result<PathBuf, Box<dyn Error>> {
@@ -205,10 +192,10 @@ fn a_worker_starts_a_long_job(language: &str) {
 }
 
 fn started_long_job(language: &str) -> TestResult {
-    if !StartedJobs::usable(language) {
+    if !StartedJobs::usable(language)? {
         return Ok(());
     }
-    let jobs = StartedJobs::with_worker(language, StartedJobs::copy(language))?;
+    let jobs = StartedJobs::with_worker(language, StartedJobs::language(language)?.copy)?;
     let (backend, port) = jobs.project.ready(&[])?;
     let done = jobs.wait_for("done", 1)?.remove(0);
     let ran = StartedJobs::seconds(&done, "ended") - StartedJobs::seconds(&done, "started");
@@ -240,10 +227,10 @@ fn an_empty_value_starts_nothing(language: &str) {
 }
 
 fn started_nothing(language: &str) -> TestResult {
-    if !StartedJobs::usable(language) {
+    if !StartedJobs::usable(language)? {
         return Ok(());
     }
-    let jobs = StartedJobs::with_worker(language, StartedJobs::nothing(language))?;
+    let jobs = StartedJobs::with_worker(language, StartedJobs::language(language)?.nothing)?;
     let (backend, _port) = jobs.project.ready(&[])?;
     jobs.wait_for_worker_runs(3)?;
     let lines = StartedJobs::stopped(backend)?;
@@ -263,7 +250,7 @@ one_test_per_case!(
 
 #[test]
 fn a_go_worker_that_returns_a_model_and_an_error_starts_no_job() -> TestResult {
-    if !StartedJobs::usable("go") {
+    if !StartedJobs::usable("go")? {
         return Ok(());
     }
     let jobs = StartedJobs::with_worker("go", StartedJobs::GO_REFUSES)?;
@@ -281,14 +268,11 @@ fn a_failed_job_restarts(language: &str) {
 }
 
 fn restarted_to_the_limit(language: &str) -> TestResult {
-    if !StartedJobs::usable(language) {
+    if !StartedJobs::usable(language)? {
         return Ok(());
     }
-    let job = match language {
-        "go" => StartedJobs::GO_FAILS,
-        _ => StartedJobs::TS_FAILS,
-    };
-    let jobs = StartedJobs::with_job(language, job)?;
+    let texts = StartedJobs::language(language)?;
+    let jobs = StartedJobs::with_job(language, texts.fails)?;
     let (mut backend, port) = jobs.project.ready(&[])?;
     backend.wait_for(StartedJobs::NOT_AGAIN, StartedJobs::LIMIT)?;
     std::thread::sleep(StartedJobs::QUIET);
@@ -297,7 +281,10 @@ fn restarted_to_the_limit(language: &str) -> TestResult {
     assert_eq!(jobs.records()?.len(), 3);
     for record in &failed {
         assert_eq!(record["owner"], StartedJobs::BY_SERVER, "{record}");
-        assert_eq!(record["error"], "the source is away", "{record}");
+        assert!(
+            !texts.saves_error_text || record["error"] == StartedJobs::FAILURE,
+            "{record}"
+        );
     }
     assert!(jobs.listed(port, "ada")?.is_empty());
     assert_eq!(jobs.listed(port, "boss")?.len(), 3);
@@ -329,7 +316,7 @@ fn a_job_that_ended_well_is_not_started_again() -> TestResult {
 
 #[test]
 fn a_job_that_an_operator_stopped_is_not_started_again() -> TestResult {
-    if !StartedJobs::usable("go") {
+    if !StartedJobs::usable("go")? {
         return Ok(());
     }
     let jobs = StartedJobs::with_job("go", StartedJobs::GO_RUNS_LONG)?;
@@ -345,7 +332,7 @@ fn a_job_that_an_operator_stopped_is_not_started_again() -> TestResult {
 
 #[test]
 fn a_server_stop_ends_its_job_and_the_next_start_runs_it_again() -> TestResult {
-    if !StartedJobs::usable("go") {
+    if !StartedJobs::usable("go")? {
         return Ok(());
     }
     let jobs = StartedJobs::with_job("go", StartedJobs::GO_RUNS_LONG)?;
