@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 mod csharp;
+mod dart;
 mod fsharp;
 mod go;
 mod groovy;
@@ -28,8 +29,9 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 12] = [
+    const EVERY: [StartedJobLanguage; 13] = [
         csharp::Csharp::LANGUAGE,
+        dart::Dart::LANGUAGE,
         fsharp::Fsharp::LANGUAGE,
         go::Go::LANGUAGE,
         groovy::Groovy::LANGUAGE,
@@ -42,8 +44,8 @@ impl StartedJobs {
         ruby::Ruby::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 12] = [
-        "cs", "fs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "ts",
+    const LANGUAGES: [&'static str; 13] = [
+        "cs", "dart", "fs", "go", "groovy", "java", "js", "kt", "lua", "php", "py", "rb", "ts",
     ];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
@@ -239,6 +241,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_csharp => "cs",
+        in_dart => "dart",
         in_fsharp => "fs",
         in_go => "go",
         in_groovy => "groovy",
@@ -276,6 +279,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_csharp => "cs",
+        in_dart => "dart",
         in_fsharp => "fs",
         in_go => "go",
         in_groovy => "groovy",
@@ -342,6 +346,7 @@ one_test_per_case!(
     all StartedJobs::LANGUAGES,
     [
         in_csharp => "cs",
+        in_dart => "dart",
         in_fsharp => "fs",
         in_go => "go",
         in_groovy => "groovy",
