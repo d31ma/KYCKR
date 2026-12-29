@@ -530,7 +530,7 @@ must have a test, and the development server enforces this:
   its public methods are the application's contract.
 - `yckr --kw preview` refuses to start while a `test*` case has not called any of
   those methods (`YC2023`). It prints the missing ones.
-- `yckr --kw --k start` does not check this, because production is not the place to learn
+- `yckr --kw start` does not check this, because production is not the place to learn
   it.
 - `TAC_ALLOW_UNTESTED=1` allows a run that really cannot wait.
 - `yckr --kw --k test` prints the same report. With `--coverage`, it fails on it.

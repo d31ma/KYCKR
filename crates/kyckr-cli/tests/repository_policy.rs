@@ -44,6 +44,18 @@ impl RepositoryPolicy {
         "install.ps1",
         "lifecycle-drill",
     ];
+    const RELEASE_GUIDE: &'static str = "docs/RELEASE_ENGINEERING.md";
+    const DRILL_SCRIPT: &'static str = "lifecycle-drill";
+    const LOCAL_START: &'static str = "yckr --kw --k start";
+    const GUIDES_THAT_NAME_THE_SERVER: [&'static str; 7] = [
+        "docs/APPLICATION_CONFIGURATION.md",
+        "docs/BEHAVIOR_ANNOTATIONS.md",
+        "docs/CLIENT_RUNTIME_MIGRATION.md",
+        "docs/RELEASE_ENGINEERING.md",
+        "docs/SECURITY_REVIEW_PACKAGE.md",
+        "docs/SERVER_GUIDE.md",
+        "docs/THREAT_MODEL.md",
+    ];
     const CHECKED_FOLDERS: [&'static str; 3] = [".github/workflows", "scripts", "docs"];
     const PACKAGE_FILE: &'static str = "package.json";
     const WORKFLOW_FOLDER: &'static str = ".github/workflows";
@@ -334,6 +346,33 @@ fn no_workflow_script_or_doc_names_the_old_site_zip() -> Result<(), std::io::Err
             None,
             "{} still names the old site zip",
             path.display()
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_release_guide_describes_no_drill_that_this_repository_does_not_have()
+-> Result<(), std::io::Error> {
+    let guide = RepositoryPolicy::repository_root().join(RepositoryPolicy::RELEASE_GUIDE);
+    let text = fs::read_to_string(guide)?;
+    assert!(
+        !text.contains(RepositoryPolicy::DRILL_SCRIPT),
+        "{} names {}, but this repository has no such script",
+        RepositoryPolicy::RELEASE_GUIDE,
+        RepositoryPolicy::DRILL_SCRIPT
+    );
+    Ok(())
+}
+
+#[test]
+fn no_guide_names_the_local_start_command_as_the_server() -> Result<(), std::io::Error> {
+    for guide in RepositoryPolicy::GUIDES_THAT_NAME_THE_SERVER {
+        let text = fs::read_to_string(RepositoryPolicy::repository_root().join(guide))?;
+        assert!(
+            !text.contains(RepositoryPolicy::LOCAL_START),
+            "{guide} names {}; it is for local runs only, so name yckr --k serve or yckr --kw start",
+            RepositoryPolicy::LOCAL_START
         );
     }
     Ok(())

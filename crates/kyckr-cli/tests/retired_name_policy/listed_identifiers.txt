@@ -17,7 +17,6 @@ rolled back to ty 26.33.01
 /adr/0032-fylo-datasource.md
 /adr/0048-yon-routes-come-from-annotations.md
 /tac.html
-/tachyon-
 /tachyon-runner
 /tachyon-runner/
 /tachyon-runner/actions-runner

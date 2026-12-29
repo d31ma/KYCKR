@@ -222,75 +222,9 @@ Before a release can be supported:
 - the previous supported binary can be reinstalled from kept artifacts;
 - users can see the rollback limitations before an upgrade begins.
 
-## Lifecycle Drill
-
-`<front-end>/scripts/release/lifecycle-drill.sh` proves that users can upgrade from the
-previous release and roll back to it. It runs on macOS and Linux:
-
-1. It downloads the previous release's archive for this machine. It checks the
-   archive against the release `SHA256SUMS`, then checks every file inside it.
-2. It checks the candidate archive the same way. It also checks that a
-   modified binary fails verification, and that the candidate binary is not
-   the previous release's binary.
-3. It installs the previous binary and scaffolds a sample app with it. The app
-   has a server route that serves `server/data/notes.json`, a `.env` file with
-   one `YON_` secret, and a git commit of its source.
-4. It bundles and starts the app with the previous binary, checks that the app
-   serves the stored data, and stops it with SIGTERM. Then it records the
-   SHA-256 of every project file outside `dist/` and `.git/`.
-5. It upgrades the binary in place, using the same staged rename as
-   `install.sh`, and checks that the upgrade changed no project file.
-6. It migrates the app the way a user would: `yckr --kw migrate check`, then
-   `yckr --kw migrate fix --write`, with no manual edits. The fix must move the
-   route to `server/controllers/` and the page's `tac.css` and `tac.js` out of
-   `client/pages/`. Then it bundles and serves the app with the cache and
-   `dist/` that the previous release left.
-7. It rolls back by downloading the previous archive again and installing its
-   binary. It reverts the migration's source changes with `git checkout` and
-   `git clean`. Then it bundles and serves the app with the cache and `dist/`
-   that the candidate left.
-8. It uninstalls and checks that nothing is left behind.
-
-Every installed binary must match its archive byte for byte. The data and
-config files (`server/data/notes.json`, `.env` and `package.json`) must be
-unchanged after the migration and after each run. After the rollback, every
-project file must match what the previous release had.
-
-The drill marks each step with `=== <step> <UTC time>` and
-`=== <step> rc=<code>`. It writes `lifecycle-drill.log`, one `start-*.log`
-for each server run, `project.sums` and `kept.sums` to `--log-dir`. By
-default that is `$LOG_ROOT/<front-end>/lifecycle-drill-<UTC time>`. Without
-`$LOG_ROOT`, it uses the runner's or the system's temp folder.
-
-Run it in these two places:
-
-- **Before the release PR:** the release session runs it on the release tip.
-  First it builds the candidate with `<front-end>/scripts/release/build-artifact.sh`.
-
-  ```sh
-  CARGO_TARGET_DIR=<build folder> <front-end>/scripts/release/build-artifact.sh <out>
-  <front-end>/scripts/release/lifecycle-drill.sh --from 26.46.02 --candidate <out>/tachyon-<version>-<arch>-<os>.tar.gz
-  ```
-
-- **In `rust-ci.yml`:** the `release-lifecycle` job runs it with no
-  arguments. Then the drill builds the candidate twice and checks that the
-  two archives are identical.
-
-`yckr --kw --k start` refuses to serve server handlers on a host that cannot confine their
-egress (KY2113, ADR 0113), such as Linux without Landlock. When that happens,
-the drill logs the refusal and starts the server again with only the outgoing
-request guard. That run needs two settings: `egress.enforcement` set to
-`proxy` in the sample project's `server/application.json`, and
-`kyckr serve --egress-floor proxy`. The variable `YON_EGRESS_ENFORCEMENT` is
-no longer read. Each run logs which enforcement it used.
-
-`--from` defaults to the latest published release. The drill needs `node` 24.5 or later on `PATH` for the sample app's
-route, and `bun`, because `yckr --kw --k start` runs the sample app's JavaScript with Bun
-(KY2112 when it is missing). Every job that runs the drill installs both at the
-pinned versions. The drill also needs `git` to revert the migration.
-
-The drill does not cover Windows. `publish.yml` does not run the drill: a
-KYCKR release ships no installer or archive.
+KYCKR has no script that tests an upgrade and a rollback of a release. The
+front-end repository tests them for its own release. `install.sh` and
+`install.ps1` have their own test, `scripts/release/install-script.test.mjs`.
 
 ### Rolling Back an Install
 
