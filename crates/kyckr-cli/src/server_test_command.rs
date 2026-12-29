@@ -2,6 +2,7 @@ use crate::old_setting_names::OldSettingNames;
 use crate::server_test_results::ServerTestResults;
 use crate::server_test_rules::ServerTestRules;
 use crate::server_test_runner::ServerTestRunner;
+use crate::test_database::TestDatabase;
 use crate::test_profiles::TestProfiles;
 use kyckr::{Failure, SimplerForms};
 use std::path::{Path, PathBuf};
@@ -40,6 +41,7 @@ impl ServerTestCommand {
             println!("{}", Self::NO_UNITS);
             return Ok(());
         }
+        TestDatabase::warn(project, overrides);
         let mut results = ServerTestResults::new(TestOutput::Terminal);
         ServerTestRunner::run(project, units, overrides, &mut results).await?;
         results.finish(project, coverage)

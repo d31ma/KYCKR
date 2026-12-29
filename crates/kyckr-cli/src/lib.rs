@@ -23,6 +23,7 @@ mod server_test_rules;
 mod server_test_runner;
 mod start_up_cut;
 mod stop_watch;
+mod test_database;
 mod test_profiles;
 
 pub use backend_doctor_command::BackendDoctorCommand;

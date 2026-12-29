@@ -240,6 +240,10 @@ secret. The whole file is the `yon` namespace, so it has no root key.
   over the base file. `--profile a,b` reads both; later ones win. `kyckr test`
   takes the same option, and without it reads `server/application.test.json`
   when that file exists.
+- `kyckr test` uses the database of the settings it reads, and the rows that
+  the test units write stay there. Set another `datasource.url` in
+  `server/application.test.json`. Without it, `kyckr test` prints the warning
+  `KY2243`, except for `sqlite::memory:`, which keeps no rows.
 - `--port` takes precedence over the file.
 - Secrets are `NAME=value` lines in the ignored `.env` file at the project
   root. A property reads one through a `${NAME}` placeholder. No name in

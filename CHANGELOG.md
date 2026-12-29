@@ -976,6 +976,10 @@ own, independent major versions.
 
 ### Changed
 
+- **`kyckr test` warns when the test units use the database of the server
+  (`KY2243`).** The rows that the units write stay in that database. Set
+  another `datasource.url` in `server/application.test.json`. The warning is
+  not printed for `sqlite::memory:`.
 - **A method of a private Kotlin class or object counts as private (`YC1314`).**
   It may hold one decision or one loop, also when it says `public`. The check
   for a public member that nothing uses no longer reports it.

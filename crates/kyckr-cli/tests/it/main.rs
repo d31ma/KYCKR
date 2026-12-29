@@ -95,6 +95,7 @@ mod starting_handler;
 mod store_timing;
 mod test_built_in_errors;
 mod test_coverage;
+mod test_database_warning;
 mod test_preflight;
 mod test_requirements;
 mod test_store_budget;
