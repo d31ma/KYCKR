@@ -29,7 +29,7 @@ a self-hosted runner only when **all** of these are true:
    access starts by hand; Samuel chose this on 2026-10-19 so manual runs use
    the local machines too);
 2. the ref is a branch (`refs/heads/...`);
-3. the repository variable `TACHYON_SELF_HOSTED` is exactly `true`.
+3. the repository variable `KYCKR_SELF_HOSTED` is exactly `true`.
 
 In every other case the job uses the same GitHub-hosted runner as before:
 
@@ -40,14 +40,14 @@ In every other case the job uses the same GitHub-hosted runner as before:
   runners).
 
 The Android emulator job also needs a second variable,
-`TACHYON_SELF_HOSTED_ANDROID`, set to `true`. Without it, that job stays on
+`KYCKR_SELF_HOSTED_ANDROID`, set to `true`. Without it, that job stays on
 `ubuntu-24.04` even when the main switch is on, because the emulator needs
 hardware virtualization (`/dev/kvm`) inside WSL.
 
 The expression in a job looks like this:
 
 ```yaml
-runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
 ```
 
 The two matrix jobs keep `matrix.os` as the hosted label. Each matrix entry
@@ -64,6 +64,7 @@ has no such test yet, so check a change to `rust-ci.yml` by hand.
 | Job | Hosted runner | Self-hosted labels | Machine |
 | --- | --- | --- | --- |
 | `rewrite-policy` | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL |
+| `release-checks` | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL |
 | `native` (Linux entry) | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL |
 | `native` (macOS entry) | `macos-15` | `self-hosted, tachyon, macos` | Mac |
 | `native` (Windows entry) | `windows-2025` | `self-hosted, tachyon, windows` | Windows |
@@ -74,7 +75,7 @@ has no such test yet, so check a change to `rust-ci.yml` by hand.
 | `macos-native` (one entry for the gates and one for each third of the published snippets) | `macos-15` | `self-hosted, tachyon, macos` | Mac |
 | `linux-native` | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL (Docker) |
 | `windows-native` | `windows-2025` | `self-hosted, tachyon, windows` | Windows (interactive desktop) |
-| `android-native` | `ubuntu-24.04` | `self-hosted, tachyon, linux` only with `TACHYON_SELF_HOSTED_ANDROID` | WSL (`/dev/kvm`) |
+| `android-native` | `ubuntu-24.04` | `self-hosted, tachyon, linux` only with `KYCKR_SELF_HOSTED_ANDROID` | WSL (`/dev/kvm`) |
 | `compatibility` | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL |
 | `fuzz` | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL |
 | `sanitizers` | `ubuntu-24.04` | `self-hosted, tachyon, linux` | WSL |
@@ -205,7 +206,7 @@ run" lists what the machine must already have.
 | .NET | `10.0.302` with workloads `wasm-tools` and `wasm-tools-net9` | `actions/setup-dotnet`, then `dotnet workload install` | `DOTNET_INSTALL_DIR` set to a folder the runner account owns |
 | TypeScript | `7.0.2` | `npm install --no-save`, then `node_modules/.bin` on `PATH` for the tests' own projects | nothing |
 | Emscripten | the `emsdk` and `emscripten` lines in `runtimes/ruby-web/sources.txt` | `scripts/ci/install-emscripten.mjs` | Python on `PATH` |
-| BYCKR | checksum pins in `scripts/ci/` | `scripts/ci/install-fylo.mjs` | nothing |
+| BYCKR | checksum pins in `scripts/ci/` | `scripts/ci/install-byckr.mjs` | nothing |
 | JDK | 21 | preinstalled, read from `JAVA_HOME_21_arm64` (macOS) or `JAVA_HOME_21_X64` (Linux, Windows) | a JDK 21 and the matching variable in `.env` |
 | Kotlin, Kotlin/Wasm stdlib | `2.1.10` | checksum-pinned download (`macos-native`), `scripts/ci/install-toolchains.mjs` with `kotlin kotlin-wasm`, which sets `KYCKR_KOTLIN_WASM_STDLIB` (`native`, `coverage`, `sanitizers`, `browser-languages`) | `curl`, `unzip`, `shasum` |
 | Groovy | `5.1.3` | `scripts/ci/install-toolchains.mjs` (`native`, `coverage`, `sanitizers`) | `curl`, `unzip` |
@@ -562,7 +563,7 @@ own development distribution.
    `nestedVirtualization=true` in `.wslconfig`.
 2. Add `runner` to the `kvm` group: `sudo usermod -aG kvm runner`.
 3. Only after one Android job passed on this runner, set the repository
-   variable `TACHYON_SELF_HOSTED_ANDROID` to `true`. If `/dev/kvm` is missing,
+   variable `KYCKR_SELF_HOSTED_ANDROID` to `true`. If `/dev/kvm` is missing,
    leave the variable unset; the Android job then stays on `ubuntu-24.04`.
 
 ### Register and Start the Runners
@@ -596,17 +597,17 @@ Use Settings → Secrets and variables → Actions → **Variables** →
 "Repository variables", or the GitHub CLI:
 
 ```sh
-gh variable set TACHYON_SELF_HOSTED --body true --repo d31ma/KYCKR
-gh variable set TACHYON_SELF_HOSTED_ANDROID --body true --repo d31ma/KYCKR
+gh variable set KYCKR_SELF_HOSTED --body true --repo d31ma/KYCKR
+gh variable set KYCKR_SELF_HOSTED_ANDROID --body true --repo d31ma/KYCKR
 ```
 
 To return every job to GitHub-hosted runners:
 
 ```sh
-gh variable set TACHYON_SELF_HOSTED --body false --repo d31ma/KYCKR
+gh variable set KYCKR_SELF_HOSTED --body false --repo d31ma/KYCKR
 ```
 
-or delete the variable (`gh variable delete TACHYON_SELF_HOSTED --repo
+or delete the variable (`gh variable delete KYCKR_SELF_HOSTED --repo
 d31ma/KYCKR`). Any value other than exactly `true` means hosted runners.
 The variable is read when a run starts. Runs that already wait for a
 self-hosted runner keep waiting; cancel them and run them again after you
@@ -659,4 +660,4 @@ Windows).
 | `JAVA_HOME_21_arm64` or `JAVA_HOME_21_X64` is empty | Add it to `.env` and restart the runner. |
 | `macOS Accessibility permission is not enabled for this process` | Grant the permissions in [Grant Privacy Permissions](#grant-privacy-permissions). |
 | `windows-native` cannot find the window | The runner runs as a service, or the `runner` desktop is locked or in the background. |
-| The Android emulator does not boot | `/dev/kvm` is missing or not writable. Leave `TACHYON_SELF_HOSTED_ANDROID` unset until it works. |
+| The Android emulator does not boot | `/dev/kvm` is missing or not writable. Leave `KYCKR_SELF_HOSTED_ANDROID` unset until it works. |

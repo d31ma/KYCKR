@@ -11,11 +11,14 @@
     "skipLibCheck": true
   },
   "files": [
-    "scripts/release/server-probe.mjs",
-    "scripts/release/backend-key-file.mjs",
-    "scripts/release/kyckr-smoke.mjs",
     "website/scripts/build-content.mjs",
     "website/scripts/site-content.mjs",
     "website/scripts/verify-snippets.mjs"
+  ],
+  "include": ["scripts/release/*.mjs"],
+  "exclude": [
+    "scripts/release/*.test.mjs",
+    "scripts/release/*-test.mjs",
+    "scripts/release/release-version.mjs"
   ]
 }

@@ -44,6 +44,9 @@ own, independent major versions.
 
 ### Added
 
+- **GitHub checks the release files and installers of a release pull request.**
+  The new job `release-checks` in `rust-ci.yml` runs every light test of the
+  release scripts, the workflow files and the installers.
 - **Each released executable has its own checksum file.** A release holds
   `<executable>.sha256` beside each of the six executables, in the form that
   `sha256sum --check` reads, so a download address can be pinned with a
@@ -675,6 +678,12 @@ own, independent major versions.
 
 ### Fixed
 
+- **The installers install `kyckr`.** `install.sh` and `install.ps1` download
+  the KYCKR executable of the version in `VERSION` and install it as `kyckr`
+  or `kyckr.exe`. Upgrade note: their settings are now `KYCKR_BASE_URL` and
+  `KYCKR_INSTALL_DIR`.
+- **The type check reads every release script.** `bun run typecheck` now covers
+  all scripts in `scripts/release/`, not only three of them.
 - **A settings error is no longer hidden from a handler compile.** When
   `~/.yckr/config.json` could not be read, `kyckr` used the default compile limit
   of 60 seconds and said nothing. The compile now stops and shows `YC1504`.
@@ -967,6 +976,9 @@ own, independent major versions.
 
 ### Changed
 
+- **The repository variable for self-hosted runners is `KYCKR_SELF_HOSTED`.**
+  Upgrade note: a repository that uses its own runners sets this variable to
+  `true`. The package is now `@d31ma/kyckr`.
 - **The branch check reads Lua and Groovy.** A public function of a service, a
   controller or a utility class that holds an `if`, a loop, `and` or `or` is
   refused with `YC1314`, as in the other languages. So is a private function

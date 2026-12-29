@@ -1,5 +1,5 @@
 {
-  "name": "@d31ma/tachyon",
+  "name": "@d31ma/kyckr",
   "version": "26.46.02",
   "description": "Tooling and qualification dependencies for the KYCKR Rust framework",
   "author": "The KYCKR Contributors",
@@ -10,7 +10,7 @@
     "bun": ">=1.4.3"
   },
   "scripts": {
-    "typecheck": "bun check -p jsconfig.json && bun check -p website/server/jsconfig.json && bun check -p jsconfig.release.json && bun run typecheck:types",
+    "typecheck": "bun check -p jsconfig.json && bun check -p website/server/jsconfig.json && bun check -p jsconfig.release.json && bun check -p jsconfig.release-version.json && bun run typecheck:types",
     "typecheck:types": "bun check -p types/tsconfig.json && bun check -p types/tsconfig.json --experimentalDecorators && bun check -p types/tsconfig.routes.json",
     "test:release-build": "cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped",
     "test:website": "bun --cwd website test",
@@ -18,8 +18,10 @@
     "test:page-program-browser": "node scripts/page-program-browser-gate.mjs",
     "test:window-controls-browser": "node scripts/window-controls-browser-test.mjs",
     "test:storage-browser": "node scripts/storage-browser-test.mjs",
-    "test:install-fylo": "node --test scripts/ci/install-fylo.test.mjs",
+    "test:install-byckr": "node --test scripts/ci/install-byckr.test.mjs",
     "test:workflow-files": "bun test scripts/ci/workflow-files.test.mjs",
+    "test:release-checks": "bun test scripts/ci/release-checks.test.mjs",
+    "test:install-script": "bun test --timeout 60000 scripts/release/install-script.test.mjs",
     "test:server-probe": "node scripts/release/server-probe-test.mjs",
     "test:release-version": "node --test scripts/release/release-version.test.mjs",
     "test:program-checksums": "bun test --timeout 60000 scripts/release/program-checksums.test.mjs"
@@ -38,7 +40,7 @@
     "type": "git",
     "url": "git+https://github.com/d31ma/KYCKR.git"
   },
-  "homepage": "https://tachyon.del.ma",
+  "homepage": "https://k.yckr.dev",
   "bugs": {
     "url": "https://github.com/d31ma/KYCKR/issues"
   },

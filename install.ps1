@@ -1,42 +1,42 @@
 $ErrorActionPreference = 'Stop'
 
-$script:TachyonSteps = 5
-$script:TachyonStep = 0
+$script:KyckrSteps = 5
+$script:KyckrStep = 0
 
-function Write-TachyonStep {
+function Write-KyckrStep {
     param([string]$Message)
-    $script:TachyonStep += 1
-    $percent = [Math]::Floor(($script:TachyonStep * 100) / $script:TachyonSteps)
-    $filled = [Math]::Floor(($script:TachyonStep * 24) / $script:TachyonSteps)
+    $script:KyckrStep += 1
+    $percent = [Math]::Floor(($script:KyckrStep * 100) / $script:KyckrSteps)
+    $filled = [Math]::Floor(($script:KyckrStep * 24) / $script:KyckrSteps)
     $empty = 24 - $filled
     $bar = ('#' * $filled) + ('-' * $empty)
     Write-Host ("Install [{0}] {1,3}%  {2}" -f $bar, $percent, $Message)
     Write-Progress -Activity 'Install' -Status $Message -PercentComplete $percent
 }
 
-function Write-TachyonBanner {
-    Write-Host 'Installer'
+function Write-KyckrBanner {
+    Write-Host 'KYCKR installer'
     Write-Host 'Downloading and checking the program...'
     Write-Host ''
 }
 
-function Get-TachyonBaseUrl {
-    if ($env:TAC_BASE_URL) {
-        return $env:TAC_BASE_URL
+function Get-KyckrBaseUrl {
+    if ($env:KYCKR_BASE_URL) {
+        return $env:KYCKR_BASE_URL
     }
-    $repo = 'd31ma/KWYCKR'
+    $repo = 'd31ma/KYCKR'
     return "https://github.com/$repo/releases/download/v26.46.02"
 }
 
-function Get-TachyonInstallDirectory {
-    if ($env:TAC_INSTALL_DIR) {
-        return $env:TAC_INSTALL_DIR
+function Get-KyckrInstallDirectory {
+    if ($env:KYCKR_INSTALL_DIR) {
+        return $env:KYCKR_INSTALL_DIR
     }
-    $directory = Join-Path $env:LOCALAPPDATA 'Tachyon'
+    $directory = Join-Path $env:LOCALAPPDATA 'Kyckr'
     return $directory
 }
 
-function Get-TachyonArchitecture {
+function Get-KyckrArchitecture {
     $architecture = ''
     try {
         $architecture = [string][System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
@@ -55,12 +55,12 @@ function Get-TachyonArchitecture {
     return 'x64'
 }
 
-function Get-TachyonAsset {
+function Get-KyckrAsset {
     param([string]$Architecture)
-    return "ty-windows-$Architecture.exe"
+    return "kyckr-windows-$Architecture.exe"
 }
 
-function Get-TachyonChecksums {
+function Get-KyckrChecksums {
     param([string]$BaseUrl)
     $sumsContent = (Invoke-WebRequest -Uri "$BaseUrl/SHA256SUMS" -UseBasicParsing).Content
     if ($sumsContent -is [byte[]]) {
@@ -69,9 +69,9 @@ function Get-TachyonChecksums {
     return [string]$sumsContent
 }
 
-function Assert-TachyonChecksum {
+function Assert-KyckrChecksum {
     param([string]$BaseUrl, [string]$asset, [string]$download)
-    $sums = Get-TachyonChecksums $BaseUrl
+    $sums = Get-KyckrChecksums $BaseUrl
     $pattern = "^[0-9a-fA-F]{64}\s+$([regex]::Escape($asset))$"
     $line = $sums -split "`n" | Where-Object { $_.Trim() -match $pattern } | Select-Object -First 1
     if (-not $line) {
@@ -84,7 +84,7 @@ function Assert-TachyonChecksum {
     }
 }
 
-function Install-TachyonBinary {
+function Install-KyckrBinary {
     param([string]$download, [string]$exe, [string]$backup)
     if (Test-Path $exe) {
         [IO.File]::Replace($download, $exe, $backup)
@@ -94,7 +94,7 @@ function Install-TachyonBinary {
     Move-Item -Path $download -Destination $exe
 }
 
-function Add-TachyonToUserPath {
+function Add-KyckrToUserPath {
     param([string]$dest)
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     if ($userPath -like "*$dest*") {
@@ -104,40 +104,40 @@ function Add-TachyonToUserPath {
     Write-Host "Added $dest to your user PATH (restart your terminal to pick it up)."
 }
 
-function Invoke-TachyonInstall {
-    $base = Get-TachyonBaseUrl
-    $architecture = Get-TachyonArchitecture
-    $asset = Get-TachyonAsset $architecture
+function Invoke-KyckrInstall {
+    $base = Get-KyckrBaseUrl
+    $architecture = Get-KyckrArchitecture
+    $asset = Get-KyckrAsset $architecture
 
-    Write-TachyonBanner
-    Write-TachyonStep "Detected windows/$architecture"
+    Write-KyckrBanner
+    Write-KyckrStep "Detected windows/$architecture"
 
-    $dest = Get-TachyonInstallDirectory
+    $dest = Get-KyckrInstallDirectory
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
-    $exe = Join-Path $dest 'ty.exe'
-    $download = Join-Path $dest ("ty-{0}.download" -f [Guid]::NewGuid().ToString('N'))
-    $backup = Join-Path $dest ("ty-{0}.backup" -f [Guid]::NewGuid().ToString('N'))
-    Write-TachyonStep "Selected install directory: $dest"
+    $exe = Join-Path $dest 'kyckr.exe'
+    $download = Join-Path $dest ("kyckr-{0}.download" -f [Guid]::NewGuid().ToString('N'))
+    $backup = Join-Path $dest ("kyckr-{0}.backup" -f [Guid]::NewGuid().ToString('N'))
+    Write-KyckrStep "Selected install directory: $dest"
 
     try {
-        Write-TachyonStep "Downloading $asset"
+        Write-KyckrStep "Downloading $asset"
         Invoke-WebRequest -Uri "$base/$asset" -OutFile $download
 
-        Write-TachyonStep 'Verifying release checksum'
-        Assert-TachyonChecksum $base $asset $download
+        Write-KyckrStep 'Verifying release checksum'
+        Assert-KyckrChecksum $base $asset $download
 
-        Write-TachyonStep 'Installing the program'
-        Install-TachyonBinary $download $exe $backup
+        Write-KyckrStep 'Installing kyckr'
+        Install-KyckrBinary $download $exe $backup
     } finally {
         Remove-Item $download -Force -ErrorAction SilentlyContinue
         Remove-Item $backup -Force -ErrorAction SilentlyContinue
     }
 
-    Add-TachyonToUserPath $dest
-    Write-Host "Installed the program to $exe"
+    Add-KyckrToUserPath $dest
+    Write-Host "Installed kyckr to $exe"
 
     Write-Progress -Activity 'Install' -Completed
-    Write-Host "Run 'ty --help' to get started."
+    Write-Host "Run 'kyckr --help' to get started."
 }
 
-Invoke-TachyonInstall
+Invoke-KyckrInstall

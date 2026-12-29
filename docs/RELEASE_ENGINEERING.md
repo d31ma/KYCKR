@@ -91,7 +91,20 @@ A KYCKR release ships only these files:
 - `SHA256SUMS`, one `<file>.sigstore.json` for each file, `LICENSE` and
   `NOTICE`.
 
-The release has no installer script, no target archive and no website zip.
+The release itself holds no installer script, no target archive and no website
+zip. The installers are two files in this repository, and people download them
+from the tag of the release:
+
+- macOS and Linux:
+  `https://raw.githubusercontent.com/d31ma/KYCKR/v<version>/install.sh`
+- Windows:
+  `https://raw.githubusercontent.com/d31ma/KYCKR/v<version>/install.ps1`
+
+Each installer downloads the executable for the machine from the release of
+one fixed version. It checks the file against `SHA256SUMS` and installs it as
+`kyckr` (`kyckr.exe` on Windows). The version commit changes the version in
+both installers together with `VERSION`. `bun run test:install-script` fails
+when they differ.
 
 The release contains:
 
@@ -166,7 +179,7 @@ promotion.
 
 Release qualification always runs on GitHub-hosted runners. `rust-ci.yml`
 chooses a self-hosted runner only for pushes to branches when
-`TACHYON_SELF_HOSTED` is `true`, and a release tag is not a branch.
+`KYCKR_SELF_HOSTED` is `true`, and a release tag is not a branch.
 [SELF_HOSTED_RUNNERS.md](SELF_HOSTED_RUNNERS.md) describes the self-hosted
 runners that maintainers can use for branch CI.
 
@@ -269,13 +282,16 @@ KYCKR release ships no installer or archive.
 
 ### Rolling Back an Install
 
-To put back a previous release, run the installer with that release's download
-folder:
+To put back a previous KYCKR release, run the installer from the tag of that
+release. It installs that version over the current one:
 
 ```sh
-curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
+curl -fsSL https://raw.githubusercontent.com/d31ma/KYCKR/v<version>/install.sh | sh
 ```
+
+Two settings change what the installers do. `KYCKR_BASE_URL` is the address of
+the folder that holds the release files. `KYCKR_INSTALL_DIR` is the folder that
+gets the program.
 
 Rolling back the binary does not roll back source changes. If you ran
 `yckr --kw migrate fix --write` after the upgrade, revert those source changes, for

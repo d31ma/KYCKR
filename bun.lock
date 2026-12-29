@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@d31ma/tachyon",
+      "name": "@d31ma/kyckr",
       "devDependencies": {
         "@types/bun": "^1.4.3",
         "@types/node": "^26.6.1",

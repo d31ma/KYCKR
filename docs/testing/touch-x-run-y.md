@@ -27,7 +27,9 @@ Use a release `kwyckr` (`KWYCKR_BIN=<path>`) and a release `kyckr` built with
 | `template/tac-client.js` | `test:native-task-answers`, `test:native-bridge-bounds` (and tier 3 below) |
 | `<YCKR>/crates/yckr-source/src/behavior/runtime.js` | `test:behavior-runtime` |
 | `<front-end>/scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
-| `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
+| `scripts/ci/install-byckr.mjs` | `test:install-byckr` |
+| `install.sh`, `install.ps1`, `VERSION` | `test:install-script`, and `shellcheck install.sh` when it is installed |
+| `package.json`, `bun.lock`, `.github/workflows/rust-ci.yml` | `test:release-checks` |
 | any file in `.github/workflows/` | `test:workflow-files`, and `actionlint` when it is installed |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
 | `scripts/release/release-version.mjs`, `.github/workflows/publish.yml` | `test:release-version` |

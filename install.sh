@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 
-REPO="d31ma/KWYCKR"
-BASE="${TAC_BASE_URL:-https://github.com/${REPO}/releases/download/v26.46.02}"
-TACHYON_STEPS=5
-tachyon_step=0
+REPO="d31ma/KYCKR"
+BASE="${KYCKR_BASE_URL:-https://github.com/${REPO}/releases/download/v26.46.02}"
+INSTALL_STEPS=5
+install_step=0
 
 fail() {
     echo "$1" >&2
@@ -22,10 +22,10 @@ repeat_char() {
     printf "%s" "$out"
 }
 
-tachyon_progress() {
-    tachyon_step=$((tachyon_step + 1))
-    percent=$((tachyon_step * 100 / TACHYON_STEPS))
-    filled=$((tachyon_step * 24 / TACHYON_STEPS))
+install_progress() {
+    install_step=$((install_step + 1))
+    percent=$((install_step * 100 / INSTALL_STEPS))
+    filled=$((install_step * 24 / INSTALL_STEPS))
     empty=$((24 - filled))
     bar=$(repeat_char "#" "$filled")
     gap=$(repeat_char "-" "$empty")
@@ -33,7 +33,7 @@ tachyon_progress() {
 }
 
 print_banner() {
-    printf "Installer\n"
+    printf "KYCKR installer\n"
     printf "Downloading and checking the program...\n\n"
 }
 
@@ -56,8 +56,8 @@ detect_arch_tag() {
 }
 
 choose_install_dir() {
-    if [ -n "${TAC_INSTALL_DIR:-}" ]; then
-        dest="${TAC_INSTALL_DIR}"
+    if [ -n "${KYCKR_INSTALL_DIR:-}" ]; then
+        dest="${KYCKR_INSTALL_DIR}"
         mkdir -p "$dest"
         return
     fi
@@ -92,8 +92,8 @@ verify_checksum() {
 
 install_binary() {
     chmod 0755 "$tmp"
-    mv "$tmp" "$dest/ty"
-    echo "Installed the program to ${dest}/ty"
+    mv "$tmp" "$dest/kyckr"
+    echo "Installed kyckr to ${dest}/kyckr"
 }
 
 print_path_hint() {
@@ -108,26 +108,26 @@ main() {
     print_banner
     detect_os_tag
     detect_arch_tag
-    tachyon_progress "Detected ${os_tag}/${arch_tag}"
-    asset="ty-${os_tag}-${arch_tag}"
+    install_progress "Detected ${os_tag}/${arch_tag}"
+    asset="kyckr-${os_tag}-${arch_tag}"
 
     choose_install_dir
-    tachyon_progress "Selected install directory: ${dest}"
+    install_progress "Selected install directory: ${dest}"
 
-    tmp=$(mktemp "${dest}/.ty.download.XXXXXX")
+    tmp=$(mktemp "${dest}/.kyckr.download.XXXXXX")
     checksums=$(mktemp)
     trap 'rm -f "$tmp" "$checksums"' EXIT
 
-    tachyon_progress "Downloading ${asset}"
+    install_progress "Downloading ${asset}"
     curl -fsSL "${BASE}/${asset}" -o "$tmp"
 
-    tachyon_progress "Verifying release checksum"
+    install_progress "Verifying release checksum"
     verify_checksum
 
-    tachyon_progress "Installing the program"
+    install_progress "Installing kyckr"
     install_binary
     print_path_hint
-    echo "Run 'ty --help' to get started."
+    echo "Run 'kyckr --help' to get started."
 }
 
 main "$@"

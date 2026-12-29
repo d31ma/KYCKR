@@ -21,14 +21,14 @@ class PinnedBuildFixture {
    * @returns {{ script: string, builds: string, install: string }}
    */
   static create(options) {
-    const work = mkdtempSync(join(tmpdir(), 'install-fylo-test-'));
+    const work = mkdtempSync(join(tmpdir(), 'install-byckr-test-'));
     const builds = join(work, 'builds');
     const folder = join(builds, PinnedBuildFixture.commit, PinnedBuildFixture.folder);
     mkdirSync(folder, { recursive: true });
     const text = PinnedBuildFixture.standInFylo(options.protocol ?? 1);
     const sum = createHash('sha256').update(text).digest('hex');
     PinnedBuildFixture.writeExecutable(folder, text, options);
-    const script = join(work, 'install-fylo.mjs');
+    const script = join(work, 'install-byckr.mjs');
     writeFileSync(script, PinnedBuildFixture.pinnedScript(options.pinnedSum ?? sum));
     return { script, builds, install: join(work, 'installed') };
   }
@@ -45,7 +45,7 @@ class PinnedBuildFixture {
   /** @param {string} sum */
   static pinnedScript(sum) {
     const here = dirname(fileURLToPath(import.meta.url));
-    const original = readFileSync(join(here, 'install-fylo.mjs'), 'utf8');
+    const original = readFileSync(join(here, 'install-byckr.mjs'), 'utf8');
     const platform = `${process.platform}-${process.arch}`;
     const build = `static build = {
     commit: '${PinnedBuildFixture.commit}',
@@ -72,7 +72,7 @@ class PinnedBuildFixture {
   }
 }
 
-describe('install-fylo build pin', { skip: process.platform === 'win32' }, () => {
+describe('install-byckr build pin', { skip: process.platform === 'win32' }, () => {
   test('describes the pinned build without touching anything', () => {
     const fixture = PinnedBuildFixture.create({});
     const answer = PinnedBuildFixture.run(fixture, '--describe');

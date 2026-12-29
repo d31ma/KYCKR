@@ -32,7 +32,7 @@ jobs:
   rewrite-policy:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',rewrite-policy,'))
     name: Rewrite-only repository policy
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 40
 
     steps:
@@ -52,10 +52,48 @@ jobs:
       - name: Run the repository policy tests
         run: cargo test --locked -p kyckr-cli --test repository_policy
 
+  release-checks:
+    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',release-checks,'))
+    name: Release files, scripts and installers
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Node.js for the release scripts
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.22.2
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.3
+
+      - name: Check the workflow files
+        run: bun run test:workflow-files
+
+      - name: Check that this job runs every light test
+        run: bun run test:release-checks
+
+      - name: Test the release version rule
+        run: bun run test:release-version
+
+      - name: Test the checksum files of a release
+        run: bun run test:program-checksums
+
+      - name: Test the installers
+        run: bun run test:install-script
+
+      - name: Test the installer of the storage program
+        run: bun run test:install-byckr
+
   kyckr:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',kyckr,'))
     name: kyckr build and smoke (${{ matrix.os }})
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -111,7 +149,7 @@ jobs:
   native:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',native,'))
     name: Native Rust gate (${{ matrix.os }})
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
     timeout-minutes: 150
     strategy:
       fail-fast: false
@@ -281,7 +319,7 @@ jobs:
   managed-storage:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',managed-storage,'))
     name: Real managed SQL, document and Redis contracts
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 40
     steps:
       - name: Check out source
@@ -303,7 +341,7 @@ jobs:
           node-version: 24.22.2
 
       - name: Install checksum-pinned BYCKR
-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
+        run: node scripts/ci/install-byckr.mjs "${{ runner.temp }}/byckr"
 
       - name: Verify SQLite, BYCKR, PostgreSQL, MySQL, MariaDB, SQL Server and Redis
         run: node scripts/test-managed-storage.mjs
@@ -311,7 +349,7 @@ jobs:
   managed-storage-desktop:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',managed-storage-desktop,'))
     name: Real managed document and Redis contracts (${{ matrix.os }})
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -337,7 +375,7 @@ jobs:
           node-version: 24.22.2
 
       - name: Install checksum-pinned BYCKR
-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
+        run: node scripts/ci/install-byckr.mjs "${{ runner.temp }}/byckr"
 
       - name: Install Redis on macOS
         if: runner.os == 'macOS'
@@ -362,7 +400,7 @@ jobs:
   supply-chain:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',supply-chain,'))
     name: Dependency, license, and source policy
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 25
 
     steps:
@@ -383,7 +421,7 @@ jobs:
   fuzz:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',fuzz,'))
     name: Phase 7 fuzzing
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 50
 
     steps:
@@ -417,7 +455,7 @@ jobs:
   sanitizers:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',sanitizers,'))
     name: Phase 7 sanitizers
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 90
 
     steps:
@@ -543,7 +581,7 @@ jobs:
   provenance:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',provenance,'))
     name: Phase 7 supply-chain evidence
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
 
     steps:
@@ -575,7 +613,7 @@ jobs:
   coverage:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',coverage,'))
     name: Rust coverage ratchet
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.KYCKR_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 120
 
     steps:

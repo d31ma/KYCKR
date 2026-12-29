@@ -1,0 +1,8 @@
+{
+  "extends": "./jsconfig.release.json",
+  "compilerOptions": {
+    "noImplicitAny": false
+  },
+  "files": ["scripts/release/release-version.mjs"],
+  "include": []
+}
