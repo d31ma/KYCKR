@@ -176,7 +176,7 @@ describe('the staged release', () => {
   test('has checksum files only for the programs', () => {
     const uploaded = StagedRelease.uploaded()
     const records = readdirSync(uploaded).filter((name) => name.endsWith(StagedRelease.ENDING))
-    assert.deepEqual(records, StagedRelease.programs('build').map((name) => `${name}${StagedRelease.ENDING}`).sort())
+    assert.deepEqual(records.sort(), StagedRelease.programs('build').map((name) => `${name}${StagedRelease.ENDING}`).sort())
   })
 
   test('is found faulty when a step changes a program after its checksum', () => {
