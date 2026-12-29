@@ -35,8 +35,6 @@ rolled back to ty 26.33.01
 /yon.js
 /yon.py
 TACHYON_
-TACHYON_SELF_HOSTED
-TACHYON_SELF_HOSTED_ANDROID
 TAC_
 TAC_ALLOW_UNTESTED
 TAC_ANDROID_CHAIN_SETTLE
@@ -44,7 +42,6 @@ TAC_ANDROID_LISTENER_LANGUAGE
 TAC_ANDROID_SERVICE_LANGUAGES
 TAC_APPLE_NOTARY_PROFILE
 TAC_APPLE_TEAM_ID
-TAC_BASE_URL
 TAC_BRANDED_SIMULATOR_UDID
 TAC_CATALOG_MODE
 TAC_DIST_PATH
@@ -151,12 +148,10 @@ document.documentElement.dataset.tachyonRendered
 fylo
 fylo_datasource
 globalThis.tachyonWindow
-install-fylo
 org.tachyon.linux_host_check
 properties.TAC_
 properties.YON_
 python-tac-public-assets
-scripts/ci/install-fylo.mjs
 server/routes/yon.js
 src/tac_cpp/
 src/tac_dart/
@@ -326,7 +321,6 @@ tests/fixtures/tac-page-apps/
 tests/fixtures/tac-svg-namespace/
 this.tac
 types/tachyon-behaviors.d.ts
-vars.TACHYON_SELF_HOSTED
 x-tachyon-expires-at
 yon
 yon-origin
