@@ -13,7 +13,7 @@ impl Ruby {
 Copy = Data.define(:title)
 ",
         ),
-        worker: r##"#[Schedule({"fixedDelaySeconds":1,"initialDelaySeconds":0})]
+        worker: r#"#[Schedule({"fixedDelaySeconds":1,"initialDelaySeconds":0})]
 class Handler
   # @return [Copy, nil]
   #[StartsJob("copy")]
@@ -22,10 +22,10 @@ class Handler
     __ANSWER__
   end
 end
-"##,
+"#,
         copy: "Copy.new(title: \"night copy\")",
         nothing: "nil",
-        job: r##"#[Job({"mostseconds":60,"mostatonce":1,"mostwaiting":1})]
+        job: r#"#[Job({"mostseconds":60,"mostatonce":1,"mostwaiting":1})]
 class Handler
   # @param copied [Copy]
   # @return [Hash]
@@ -34,14 +34,14 @@ class Handler
     { "title" => copied.title }
   end
 end
-"##,
-        fails: r##"#[Job({"mostseconds":60,"startwithserver":true,"restartafterseconds":1})]
+"#,
+        fails: r#"#[Job({"mostseconds":60,"startwithserver":true,"restartafterseconds":1})]
 class Handler
   def self.POST
     raise "the source is away"
   end
 end
-"##,
+"#,
         saves_error_text: false,
     };
 }
