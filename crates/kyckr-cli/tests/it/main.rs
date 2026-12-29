@@ -89,6 +89,8 @@ mod server_tests;
 #[cfg(unix)]
 mod shutdown_project;
 #[cfg(unix)]
+mod slow_exit;
+#[cfg(unix)]
 mod started_jobs;
 #[cfg(unix)]
 mod starting_handler;

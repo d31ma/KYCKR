@@ -142,7 +142,7 @@ pub(crate) struct RunningBackend {
 
 impl RunningBackend {
     pub(crate) const READY_SECONDS: u64 = 120;
-    pub(crate) const STOP_SECONDS: u64 = 10;
+    pub(crate) const STOP_SECONDS: u64 = 120;
     pub(crate) const REFUSAL_SECONDS: u64 = 60;
     pub(crate) const READY: &'static str = "ready at ";
     const READER_SECONDS: u64 = 2;
