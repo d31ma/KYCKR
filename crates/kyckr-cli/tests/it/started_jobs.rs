@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 mod go;
 mod javascript;
+mod php;
 mod python;
 mod ruby;
 mod started_job_language;
@@ -21,14 +22,15 @@ struct StartedJobs {
 }
 
 impl StartedJobs {
-    const EVERY: [StartedJobLanguage; 5] = [
+    const EVERY: [StartedJobLanguage; 6] = [
         go::Go::LANGUAGE,
         javascript::Javascript::LANGUAGE,
+        php::Php::LANGUAGE,
         python::Python::LANGUAGE,
         ruby::Ruby::LANGUAGE,
         typescript::Typescript::LANGUAGE,
     ];
-    const LANGUAGES: [&'static str; 5] = ["go", "js", "py", "rb", "ts"];
+    const LANGUAGES: [&'static str; 6] = ["go", "js", "php", "py", "rb", "ts"];
     const DEADLINE_SECONDS: u64 = 4;
     const JOB_SECONDS: u64 = 9;
     const LIMIT: Duration = Duration::from_mins(2);
@@ -224,6 +226,7 @@ one_test_per_case!(
     [
         in_go => "go",
         in_javascript => "js",
+        in_php => "php",
         in_python => "py",
         in_ruby => "rb",
         in_typescript => "ts",
@@ -254,6 +257,7 @@ one_test_per_case!(
     [
         in_go => "go",
         in_javascript => "js",
+        in_php => "php",
         in_python => "py",
         in_ruby => "rb",
         in_typescript => "ts",
@@ -313,6 +317,7 @@ one_test_per_case!(
     [
         in_go => "go",
         in_javascript => "js",
+        in_php => "php",
         in_python => "py",
         in_ruby => "rb",
         in_typescript => "ts",
