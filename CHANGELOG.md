@@ -967,6 +967,9 @@ own, independent major versions.
 
 ### Changed
 
+- **A method of a private Kotlin class or object counts as private (`YC1314`).**
+  It may hold one decision or one loop, also when it says `public`. The check
+  for a public member that nothing uses no longer reports it.
 - **The branch check reads Lua and Groovy.** A public function of a service, a
   controller or a utility class that holds an `if`, a loop, `and` or `or` is
   refused with `YC1314`, as in the other languages. So is a private function
