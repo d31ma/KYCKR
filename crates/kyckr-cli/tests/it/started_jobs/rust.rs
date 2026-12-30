@@ -13,14 +13,13 @@ impl Rust {
 }
 ",
         ),
-        worker: r#"use crate::models::Copy;
-use std::io::Write;
+        worker: r#"use std::io::Write;
 
 #[Schedule({"fixedDelaySeconds":1,"initialDelaySeconds":0})]
 struct Handler {}
 impl Handler {
     #[StartsJob("copy")]
-    fn POST() -> Option<Copy> {
+    fn POST() -> Option<Json> {
         let mut runs = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
@@ -31,7 +30,7 @@ impl Handler {
     }
 }
 "#,
-        copy: "Some(Copy { title: String::from(\"night copy\") })",
+        copy: "Some(Json::map([(\"title\", \"night copy\")]))",
         nothing: "None",
         job: r#"use crate::models::Copy;
 
@@ -53,5 +52,27 @@ impl Handler {
 }
 "#,
         saves_error_text: false,
+    };
+    pub(super) const RETURNS_PLAIN_MODEL: StartedJobLanguage = StartedJobLanguage {
+        worker: r#"use crate::models::Copy;
+use std::io::Write;
+
+#[Schedule({"fixedDelaySeconds":1,"initialDelaySeconds":0})]
+struct Handler {}
+impl Handler {
+    #[StartsJob("copy")]
+    fn POST() -> Option<Copy> {
+        let mut runs = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("__RUNS__")
+            .expect("the runs file");
+        runs.write_all(b"run\n").expect("one more run");
+        __ANSWER__
+    }
+}
+"#,
+        copy: "Some(Copy { title: String::from(\"night copy\") })",
+        ..Self::LANGUAGE
     };
 }
