@@ -325,7 +325,7 @@ impl Section {
         let response = supervisor
             .invoke(
                 &source,
-                &HandlerRequest::route("ty-test", "/", HttpMethod::Post),
+                &HandlerRequest::route("server-test", "/", HttpMethod::Post),
                 &HandlerCancellation::default(),
             )
             .await
