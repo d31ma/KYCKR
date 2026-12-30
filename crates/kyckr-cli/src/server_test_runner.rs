@@ -12,6 +12,7 @@ pub struct ServerTestRunner;
 
 impl ServerTestRunner {
     const REALM: &'static str = "server";
+    const REQUEST_ID: &'static str = "server-test";
 
     #[must_use]
     pub fn units(project: &Path) -> Vec<PathBuf> {
@@ -54,7 +55,7 @@ impl ServerTestRunner {
         let response = supervisor
             .invoke(
                 source,
-                &HandlerRequest::route("ty-test", "/", HttpMethod::Post),
+                &HandlerRequest::route(Self::REQUEST_ID, "/", HttpMethod::Post),
                 &HandlerCancellation::default(),
             )
             .await
@@ -94,7 +95,7 @@ impl ServerTestRunner {
     fn unit_did_not_answer(failure: &Failure) -> HandlerResponse {
         let diagnostic = &failure.diagnostics()[0];
         HandlerResponse::error(
-            "ty-test",
+            Self::REQUEST_ID,
             500,
             HandlerProtocolError::new(
                 diagnostic.code.to_string(),
@@ -103,3 +104,7 @@ impl ServerTestRunner {
         )
     }
 }
+
+#[cfg(test)]
+#[path = "server_test_runner_tests.rs"]
+mod server_test_runner_tests;
