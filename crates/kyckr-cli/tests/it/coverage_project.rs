@@ -89,6 +89,7 @@ impl CoverageProject {
 
     fn test_with_coverage(&self) -> Result<Output, Box<dyn Error>> {
         ApplicationSettings::set_runtime(self.path(), ApplicationSettings::JAVASCRIPT, Self::BUN)?;
+        ApplicationSettings::allow_a_slow_disk(self.path())?;
         Ok(Command::new(env!("CARGO_BIN_EXE_kyckr"))
             .args(["test", "--coverage"])
             .arg(self.path())
