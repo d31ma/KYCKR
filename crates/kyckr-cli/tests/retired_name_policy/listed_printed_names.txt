@@ -11,6 +11,7 @@ YON_TEST_DATASOURCE_URL
 YON_TEST_REDIS_URL
 Yon.Run
 YonDeliver
+YonFailure
 YonGateway
 YonGatewayClient
 YonHttp
