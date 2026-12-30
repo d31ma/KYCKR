@@ -1,3 +1,4 @@
+use crate::application_settings::ApplicationSettings;
 use crate::coverage_project::CoverageProject;
 use std::error::Error;
 use std::process::Command;
@@ -123,6 +124,7 @@ impl TestBuiltInErrors {
         for (relative, contents) in self.files {
             project.write(relative, contents)?;
         }
+        ApplicationSettings::allow_a_slow_disk(project.path())?;
         let output = Command::new(env!("CARGO_BIN_EXE_kyckr"))
             .arg("test")
             .arg(project.path())

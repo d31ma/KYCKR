@@ -92,47 +92,45 @@ impl RetiredNamePolicy {
             .collect())
     }
 
-    fn guide_findings(
-        find: impl Fn(&str) -> Vec<String>,
+    fn findings(
+        paths: &[PathBuf],
+        find: impl Fn(&Path) -> Result<Vec<String>, std::io::Error> + Sync,
     ) -> Result<BTreeSet<String>, std::io::Error> {
-        let mut findings = BTreeSet::new();
-        for guide in GuideNames::guides(&Self::repository_root())? {
-            let names = find(&fs::read_to_string(&guide)?);
-            findings.extend(
-                names
-                    .iter()
-                    .map(|name| format!("{}: {name}", guide.display())),
-            );
-        }
-        Ok(findings)
+        let found = RepositoryFiles::read_each(paths, |path| {
+            let names = find(path)?;
+            Ok(names
+                .iter()
+                .map(|name| format!("{}: {name}", path.display()))
+                .collect::<Vec<String>>())
+        });
+        let found = found
+            .into_iter()
+            .collect::<Result<Vec<_>, std::io::Error>>()?;
+        Ok(found.into_iter().flatten().collect())
     }
 
-    fn first_file_findings() -> Result<Vec<String>, std::io::Error> {
+    fn guide_findings(
+        find: impl Fn(&str) -> Vec<String> + Sync,
+    ) -> Result<BTreeSet<String>, std::io::Error> {
+        let guides = GuideNames::guides(&Self::repository_root())?;
+        Self::findings(&guides, |guide| Ok(find(&fs::read_to_string(guide)?)))
+    }
+
+    fn first_file_findings() -> Result<BTreeSet<String>, std::io::Error> {
         let root = Self::repository_root();
-        let mut findings = Vec::new();
-        for path in FirstFiles::of(&root, Self::files(&root)?) {
-            let names = FirstFiles::retired_names(&path)?;
-            findings.extend(
-                names
-                    .iter()
-                    .map(|name| format!("{}: {name}", path.display())),
-            );
-        }
-        Ok(findings)
+        let paths = FirstFiles::of(&root, Self::files(&root)?);
+        Self::findings(&paths, FirstFiles::retired_names)
     }
 
     fn missing_paths() -> Result<BTreeSet<String>, std::io::Error> {
         let root = Self::repository_root();
-        let mut missing = BTreeSet::new();
-        for guide in GuideNames::guides(&root)? {
-            let paths = GuidePaths::missing(&root, &guide, &fs::read_to_string(&guide)?);
-            missing.extend(
-                paths
-                    .iter()
-                    .map(|path| format!("{}: {path}", guide.display())),
-            );
-        }
-        Ok(missing)
+        Self::findings(&GuideNames::guides(&root)?, |guide| {
+            Ok(GuidePaths::missing(
+                &root,
+                guide,
+                &fs::read_to_string(guide)?,
+            ))
+        })
     }
 
     fn program_sources() -> Result<Vec<PathBuf>, std::io::Error> {
@@ -141,31 +139,30 @@ impl RetiredNamePolicy {
         Ok(sources)
     }
 
-    fn printed_findings(listed: &PrintedNames) -> Result<Vec<String>, std::io::Error> {
-        let mut findings = Vec::new();
-        for path in Self::program_sources()? {
-            let messages = PrintedNames::messages_of(&path)?;
-            let names = messages.iter().flat_map(|message| listed.unlisted(message));
-            findings.extend(names.map(|name| format!("{}: {name}", path.display())));
-        }
-        Ok(findings)
+    fn printed_findings(listed: &PrintedNames) -> Result<BTreeSet<String>, std::io::Error> {
+        Self::findings(&Self::program_sources()?, |path| {
+            let messages = PrintedNames::messages_of(path)?;
+            Ok(messages
+                .iter()
+                .flat_map(|message| listed.unlisted(message))
+                .collect())
+        })
     }
 
     fn all_messages() -> Result<Vec<String>, std::io::Error> {
-        let mut messages = Vec::new();
-        for path in Self::program_sources()? {
-            messages.extend(PrintedNames::messages_of(&path)?);
-        }
-        Ok(messages)
+        let messages =
+            RepositoryFiles::read_each(&Self::program_sources()?, PrintedNames::messages_of)
+                .into_iter()
+                .collect::<Result<Vec<_>, std::io::Error>>()?;
+        Ok(messages.concat())
     }
 
     fn all_guides() -> Result<String, std::io::Error> {
-        let mut text = String::new();
-        for guide in GuideNames::guides(&Self::repository_root())? {
-            text.push_str(&fs::read_to_string(&guide)?);
-            text.push_str("\n\n");
-        }
-        Ok(text)
+        let guides = GuideNames::guides(&Self::repository_root())?;
+        let texts = RepositoryFiles::read_each(&guides, |guide| fs::read_to_string(guide))
+            .into_iter()
+            .collect::<Result<Vec<String>, std::io::Error>>()?;
+        Ok(texts.join("\n\n"))
     }
 }
 
