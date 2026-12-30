@@ -8,8 +8,10 @@ impl Csharp {
         program: ("dotnet", "--version"),
         model: (
             "server/models/Copy.cs",
-            r"public record Copy(string Title);
-",
+            r#"using System.Text.Json.Serialization;
+
+public record Copy([property: JsonPropertyName("title")] string Title);
+"#,
         ),
         worker: r#"using Models;
 
@@ -48,5 +50,13 @@ public static class Handler
 }
 "#,
         saves_error_text: false,
+    };
+    pub(super) const RETURNS_PLAIN_MODEL: StartedJobLanguage = StartedJobLanguage {
+        model: (
+            "server/models/Copy.cs",
+            r"public record Copy(string Title);
+",
+        ),
+        ..Self::LANGUAGE
     };
 }
