@@ -2,6 +2,8 @@
 mod annotation_rule_copy;
 #[path = "repository_policy/cache_names.rs"]
 mod cache_names;
+#[path = "repository_policy/ci_scripts.rs"]
+mod ci_scripts;
 #[path = "repository_policy/dispatch_paths.rs"]
 mod dispatch_paths;
 #[path = "repository_policy/documented_codes.rs"]
@@ -15,6 +17,7 @@ mod server_method;
 
 use annotation_rule_copy::AnnotationRuleCopy;
 use cache_names::CacheNames;
+use ci_scripts::CiScripts;
 use dispatch_paths::DispatchPaths;
 use documented_codes::DocumentedCodes;
 use helper_file_names::HelperFileNames;
@@ -62,6 +65,8 @@ impl RepositoryPolicy {
     const CHECKED_FOLDERS: [&'static str; 3] = [".github/workflows", "scripts", "docs"];
     const PACKAGE_FILE: &'static str = "package.json";
     const WORKFLOW_FOLDER: &'static str = ".github/workflows";
+    const SCRIPT_FOLDER: &'static str = "scripts";
+    const CI_SCRIPT_FOLDER: &'static str = "scripts/ci";
     const SCRIPT_FOLDERS: [&'static str; 2] = ["scripts/", "website/scripts/"];
     const SCRIPT_ENDINGS: [&'static str; 5] = [".mjs", ".js", ".sh", ".ps1", ".py"];
     const TOKEN_EDGES: [char; 7] = ['"', '\'', '`', ';', '(', ')', ','];
@@ -344,6 +349,20 @@ fn the_publish_workflow_names_nothing_that_the_release_no_longer_ships()
 fn the_rust_workflow_has_no_cache_with_an_old_name() -> Result<(), std::io::Error> {
     let text = RepositoryPolicy::workflow_text(RepositoryPolicy::CI_WORKFLOW)?;
     assert_eq!(CacheNames::old_in(&text), Vec::<&str>::new());
+    Ok(())
+}
+
+#[test]
+fn every_ci_script_has_a_user() -> Result<(), std::io::Error> {
+    let root = RepositoryPolicy::repository_root();
+    let mut files = RepositoryPolicy::workflow_files()?;
+    RepositoryPolicy::text_files(&root.join(RepositoryPolicy::SCRIPT_FOLDER), &mut files)?;
+    files.push(root.join(RepositoryPolicy::PACKAGE_FILE));
+    let scripts = CiScripts::read(&files)?;
+    assert_eq!(
+        scripts.without_a_user(&root.join(RepositoryPolicy::CI_SCRIPT_FOLDER)),
+        Vec::<&Path>::new()
+    );
     Ok(())
 }
 
