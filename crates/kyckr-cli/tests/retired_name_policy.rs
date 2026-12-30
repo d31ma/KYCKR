@@ -302,11 +302,12 @@ fn the_text_of_the_first_files_holds_no_retired_name() -> Result<(), std::io::Er
 }
 
 #[test]
-fn the_first_files_are_texts_and_manifests_outside_the_guides() {
+fn the_first_files_are_texts_and_manifests_outside_the_guides_and_vendored_parts() {
     let root = Path::new("/repository");
     let files = [
         "README.md",
         "docs/adr/README.md",
+        "website/vendor/part/AGENTS.md",
         "crates/a/Cargo.toml",
         "a.rs",
     ];

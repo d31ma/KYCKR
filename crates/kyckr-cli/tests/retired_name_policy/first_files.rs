@@ -6,16 +6,16 @@ use std::path::{Path, PathBuf};
 pub struct FirstFiles;
 
 impl FirstFiles {
-    const GUIDES: &'static str = "docs";
+    const OTHER_FOLDERS: [&'static str; 2] = ["docs", "website/vendor"];
     const TEXT_ENDING: &'static str = "md";
     const MANIFESTS: [&'static str; 2] = ["Cargo.toml", "package.json"];
     const DESCRIPTION: &'static str = "description";
 
     pub fn of(root: &Path, files: Vec<PathBuf>) -> Vec<PathBuf> {
-        let guides = root.join(Self::GUIDES);
+        let other_folders = Self::OTHER_FOLDERS.map(|folder| root.join(folder));
         files
             .into_iter()
-            .filter(|path| !path.starts_with(&guides))
+            .filter(|path| !other_folders.iter().any(|folder| path.starts_with(folder)))
             .filter(|path| Self::is_text(path) || Self::is_manifest(path))
             .collect()
     }

@@ -46,6 +46,8 @@
     "website/dist-debug",
     "website/node_modules*",
     "website/client/shared/assets/duvay/**/*.js",
+    "website/vendor",
+    "website/ui",
     "website/server"
   ]
 }
