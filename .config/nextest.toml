@@ -82,3 +82,8 @@ filter = 'binary(repository_policy) & test(=the_shipped_binary_builds_in_release
 priority = 100
 threads-required = "num-test-threads"
 slow-timeout = { period = "60s", terminate-after = 30 }
+
+# These tests read up to all files of the repository and measure no time. A slow network disk needs over 300 s for that.
+[[profile.default.overrides]]
+filter = 'binary(retired_name_policy) | binary(repository_policy)'
+slow-timeout = { period = "60s", terminate-after = 15 }
