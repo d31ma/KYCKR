@@ -1,28 +1,30 @@
 use super::StartedJobs;
 use super::csharp::Csharp;
-use super::dart::Dart;
 use super::fsharp::Fsharp;
-use super::rust::Rust;
 use super::started_job_language::StartedJobLanguage;
 use crate::backend_support::TestResult;
 use crate::one_test_per_case::one_test_per_case;
 use crate::served_project::ProbeProject;
 use std::error::Error;
 
-struct KnownFaults;
+pub(super) struct KnownFaults;
 
 impl KnownFaults {
-    const DOTNET: [&'static str; 2] = ["cs", "fs"];
-    const PLAIN: [StartedJobLanguage; 4] = [
-        Csharp::RETURNS_PLAIN_MODEL,
-        Dart::RETURNS_PLAIN_MODEL,
-        Fsharp::RETURNS_PLAIN_MODEL,
-        Rust::RETURNS_PLAIN_MODEL,
-    ];
+    pub(super) const NO_MODEL: [&'static str; 2] = ["dart", "rs"];
+    pub(super) const NO_EMPTY_VALUE: [&'static str; 1] = ["rs"];
+    const REFUSED: [&'static str; 2] = ["cs", "fs"];
+    const PLAIN: [StartedJobLanguage; 2] =
+        [Csharp::RETURNS_PLAIN_MODEL, Fsharp::RETURNS_PLAIN_MODEL];
     const REFUSED_INPUT: &'static str =
         "The job input does not fit: 'body' contains a field not declared in Copy.";
     const NOT_COMPILED: &'static str = "error[YC2004]: Handler failed to compile";
     const NO_ANSWER: &'static str = "fn() -> Option<model_0::Copy>";
+
+    pub(super) fn languages_without(faulty: &[&str]) -> Vec<&'static str> {
+        let mut languages = StartedJobs::LANGUAGES.to_vec();
+        languages.retain(|language| !faulty.contains(language));
+        languages
+    }
 
     fn jobs(language: &str) -> Result<StartedJobs, Box<dyn Error>> {
         let texts = Self::PLAIN
@@ -55,7 +57,7 @@ fn refused_plain_model(language: &str) -> TestResult {
 one_test_per_case!(
     known_fault_the_job_refuses_the_plain_model_of_its_worker,
     a_plain_model_is_refused,
-    all KnownFaults::DOTNET,
+    all KnownFaults::REFUSED,
     [in_csharp => "cs", in_fsharp => "fs"]
 );
 
@@ -64,7 +66,7 @@ fn known_fault_a_dart_worker_that_returns_a_plain_model_fails() -> TestResult {
     if !StartedJobs::usable("dart")? {
         return Ok(());
     }
-    let jobs = KnownFaults::jobs("dart")?;
+    let jobs = StartedJobs::with_worker("dart", StartedJobs::language("dart")?.copy)?;
     let (backend, _port) = jobs.project.ready(&[])?;
     jobs.wait_for_worker_runs(3)?;
     let lines = StartedJobs::stopped(backend)?;
@@ -78,7 +80,7 @@ fn known_fault_a_rust_worker_that_returns_a_plain_model_does_not_compile() -> Te
     if !StartedJobs::usable("rs")? {
         return Ok(());
     }
-    let jobs = KnownFaults::jobs("rs")?;
+    let jobs = StartedJobs::with_worker("rs", StartedJobs::language("rs")?.copy)?;
     let refusal = ProbeProject::refusal(jobs.project.command(&[]))?;
     assert!(refusal.contains(KnownFaults::NOT_COMPILED), "{refusal}");
     assert!(refusal.contains(KnownFaults::NO_ANSWER), "{refusal}");
