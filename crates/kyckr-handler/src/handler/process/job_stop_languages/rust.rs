@@ -29,19 +29,17 @@ impl Handler {
     }
 }
 "#,
-        fails: r#"struct DiskIsFull;
-impl YonFailure for DiskIsFull {
+        fails: r#"struct Handler;
+impl YonFailure for Handler {
     const MESSAGE: &'static str = "the disk is full";
 
     fn check_violations(&self) -> Vec<(&'static str, &'static str)> {
         Vec::new()
     }
 }
-
-struct Handler;
 impl Handler {
-    fn POST() -> Result<Json, DiskIsFull> {
-        Err(DiskIsFull)
+    fn POST() -> Result<Json, Handler> {
+        Err(Handler)
     }
 }
 "#,
