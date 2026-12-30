@@ -16,6 +16,7 @@ impl JobFolder {
     const RECORDS: &'static str = "records";
     const PROGRESS: &'static str = "progress";
     const PROGRESS_EXTENSION: &'static str = "json";
+    const STOP_EXTENSION: &'static str = "json.stop";
 
     pub fn open(project: &Path, settings: &JobSettings) -> Result<Self, Failure> {
         let folder = project.join(&settings.folder);
@@ -50,7 +51,9 @@ impl JobFolder {
 
     pub fn keep_progress(&self, record: &mut JobRecord) {
         record.progress = self.reported(record);
-        let _gone = fs::remove_file(self.progress_path(&record.id));
+        let progress = self.progress_path(&record.id);
+        let _stop_gone = fs::remove_file(progress.with_extension(Self::STOP_EXTENSION));
+        let _gone = fs::remove_file(progress);
     }
 
     pub fn records(&self) -> Result<Vec<JobRecord>, Failure> {
@@ -242,6 +245,17 @@ mod tests {
         saved_in(&folder, "b", false, &[]);
         assert!(!folder.has_room("mirror", &limits).expect("room"));
         assert!(folder.has_room("other", &limits).expect("room"));
+    }
+
+    #[test]
+    fn the_stop_file_of_a_job_is_removed_at_start() {
+        let project = tempfile::tempdir().expect("project");
+        let folder = open(&project);
+        saved_in(&folder, "a1", true, &[JobState::Running]);
+        let stop = project.path().join("data/jobs/progress/a1.json.stop");
+        std::fs::write(&stop, "").expect("stop file");
+        folder.recover(50).expect("recover");
+        assert!(!stop.exists());
     }
 
     #[test]

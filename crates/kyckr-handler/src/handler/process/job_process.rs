@@ -1,4 +1,5 @@
 use super::super::{HandlerCancellation, HandlerSource};
+use super::job_stop_file::JobStopFile;
 use super::{HandlerSupervisor, JobOutcome};
 use crate::Failure;
 use std::path::PathBuf;
@@ -39,8 +40,9 @@ impl JobProcess {
     ) -> JobOutcome {
         let job_supervisor = self.job_supervisor(supervisor);
         let deadline = Instant::now() + self.longest;
-        let result = self
-            .run_checked(&job_supervisor, source, request, deadline)
+        let run = self.run_checked(&job_supervisor, source, request, deadline);
+        let result = JobStopFile::beside(self.progress.as_deref())
+            .tells_during(run, &self.stop)
             .await;
         JobOutcome::of(result, self.stop.is_cancelled(), Instant::now() >= deadline)
     }
