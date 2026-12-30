@@ -197,13 +197,21 @@ DuVay version, its MIT license and where each file came from.
 
 `duvay-wc-site.min.js` holds only the DuVay components that the views use
 (`w-app-bar`, `w-btn`, `w-container`, `w-divider`, `w-expansion-panel` and
-`w-expansion-panels`). The full component bundle is about 134 KiB as sent and
+`w-expansion-panels`), the list components, and `vy-family-strip` from `ui/`.
+The full component bundle is about 134 KiB as sent and
 put every route over the script budget. `PROVENANCE.json` names the DuVay
 commit, the source files and their hashes, and the bundler. When a view starts
 to use another DuVay component, add its module to `build.modules` and
-`build.inputs`, then run `DUVAY_SOURCE=<DuVay checkout> bun run duvay`. It checks the source
-hashes, rebuilds the file and stops with the new hash when the output changed;
-put that hash in `PROVENANCE.json` and `tac.scriptSources`.
+run `bun run duvay --pin`. It builds from `vendor/duvay` and writes the new
+hashes in `PROVENANCE.json` and `manifest.json`. Without `--pin` it stops when
+a source file or an output differs from the recorded hash.
+
+The parts in `shared-parts.json` are shared with the other tool sites. A test
+fails when one of them changes. After a wanted change, run
+`bun scripts/shared-parts.mjs --record`. To compare with another site, run
+`bun scripts/shared-parts.mjs --check <other website folder>`. That command
+names `layout/tac.css`, because this site keeps only the color blocks of the
+tools that it names.
 
 Each component keeps its layout and text styles in `tac.css`, next to its HTML.
 `bun run styles` reads each template on its own with the pinned Tailwind
