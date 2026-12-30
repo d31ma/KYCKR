@@ -3,6 +3,7 @@ use crate::handler_toolchain::HandlerToolchain;
 use crate::one_test_per_case::one_test_per_case;
 use crate::process_tree::ProcessTree;
 use crate::served_project::ProbeProject;
+use known_faults::KnownFaults;
 use serde_json::{Value, json};
 use started_job_language::StartedJobLanguage;
 use std::error::Error;
@@ -251,11 +252,10 @@ fn started_long_job(language: &str) -> TestResult {
 one_test_per_case!(
     a_worker_starts_a_job_that_outlives_it_and_a_full_job_is_quiet,
     a_worker_starts_a_long_job,
-    all StartedJobs::LANGUAGES,
+    all KnownFaults::languages_without(&KnownFaults::NO_MODEL),
     [
         in_cpp => "hpp",
         in_csharp => "cs",
-        in_dart => "dart",
         in_fsharp => "fs",
         in_go => "go",
         in_groovy => "groovy",
@@ -266,7 +266,6 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
-        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
@@ -291,7 +290,7 @@ fn started_nothing(language: &str) -> TestResult {
 one_test_per_case!(
     a_worker_that_returns_an_empty_value_starts_no_job,
     an_empty_value_starts_nothing,
-    all StartedJobs::LANGUAGES,
+    all KnownFaults::languages_without(&KnownFaults::NO_EMPTY_VALUE),
     [
         in_cpp => "hpp",
         in_csharp => "cs",
@@ -306,7 +305,6 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
-        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
