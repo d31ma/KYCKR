@@ -15,6 +15,7 @@ use annotation_rule_copy::AnnotationRuleCopy;
 use dispatch_paths::DispatchPaths;
 use documented_codes::DocumentedCodes;
 use helper_file_names::HelperFileNames;
+use repository_files::RepositoryFiles;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -117,17 +118,7 @@ impl RepositoryPolicy {
     }
 
     fn text_files(folder: &Path, files: &mut Vec<PathBuf>) -> Result<(), std::io::Error> {
-        for entry in fs::read_dir(folder)? {
-            Self::add_text_file(entry?.path(), files)?;
-        }
-        Ok(())
-    }
-
-    fn add_text_file(path: PathBuf, files: &mut Vec<PathBuf>) -> Result<(), std::io::Error> {
-        if path.is_dir() {
-            return Self::text_files(&path, files);
-        }
-        files.push(path);
+        files.extend(RepositoryFiles::under(folder, |_| true)?);
         Ok(())
     }
 
@@ -215,10 +206,9 @@ impl RepositoryPolicy {
             &Self::repository_root().join(Self::SERVER_CRATE),
             &mut files,
         )?;
-        let sources = files
-            .iter()
-            .filter(|path| Self::is_production_rust(path))
-            .map(fs::read_to_string)
+        files.retain(|path| Self::is_production_rust(path));
+        let sources = RepositoryFiles::read_each(&files, |path| fs::read_to_string(path))
+            .into_iter()
             .collect::<Result<Vec<String>, std::io::Error>>()?;
         Ok(DispatchPaths::in_sources(&sources))
     }
@@ -327,8 +317,9 @@ fn the_publish_workflow_ships_no_site_zip_installer_or_old_executable() -> Resul
 
 #[test]
 fn no_workflow_script_or_doc_names_the_old_site_zip() -> Result<(), std::io::Error> {
-    for path in RepositoryPolicy::checked_files()? {
-        let found = RepositoryPolicy::old_zip_name_in(&path);
+    let files = RepositoryPolicy::checked_files()?;
+    let names = RepositoryFiles::read_each(&files, RepositoryPolicy::old_zip_name_in);
+    for (path, found) in files.iter().zip(names) {
         assert_eq!(
             found,
             None,
