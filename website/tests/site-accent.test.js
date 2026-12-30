@@ -21,7 +21,7 @@ class AccentContrast {
 
   /** @param {string} name @param {number} side @returns {string} */
   static kyckr(name, side) {
-    return AccentContrast.block('[data-site="amber"]').match(new RegExp(`${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`))[side]
+    return AccentContrast.block('[data-site="kyckr"]').match(new RegExp(`${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`))[side]
   }
 
   /** @param {string} hex @returns {number} */
