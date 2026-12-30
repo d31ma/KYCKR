@@ -62,7 +62,8 @@
       "/shared/scripts/DocsDataPreload.js"
     ],
     "styles": [
-      "/shared/styles/site.css"
+      "/shared/styles/site.css",
+      "/shared/assets/duvay/vy-components.css"
     ],
     "metadata": {
       "defaults": {
@@ -115,7 +116,7 @@
         "package": "duvay",
         "version": "26.46.03",
         "license": "MIT",
-        "sha256": "0140e44446a844e8a772057169fa21c3db9a2ffa842e5a171deba009b7919674"
+        "sha256": "a50f939ddb0f2fe4bf4b38a8afa5fdde7531c700982919e5ed246b26035b410c"
       },
       "/shared/assets/duvay/duvay.min.js": {
         "package": "duvay",
@@ -134,6 +135,13 @@
         "version": "26.46.03",
         "license": "MIT",
         "sha256": "2d43cbdc11d6e47b6eb7e0f3800558fe5afc0b00c65459675867f683c6dcfc7d"
+      },
+      "/shared/assets/duvay/vy-components.css": {
+        "kind": "vendor",
+        "package": "site-ui",
+        "version": "26.46.03",
+        "license": "MIT",
+        "sha256": "74bc5345c75b44eb70220368022cd5845f160f5554dc848a8242670d8445fd57"
       }
     }
   }
