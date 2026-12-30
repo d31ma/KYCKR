@@ -1,5 +1,7 @@
 #[path = "repository_policy/annotation_rule_copy.rs"]
 mod annotation_rule_copy;
+#[path = "repository_policy/cache_names.rs"]
+mod cache_names;
 #[path = "repository_policy/dispatch_paths.rs"]
 mod dispatch_paths;
 #[path = "repository_policy/documented_codes.rs"]
@@ -12,6 +14,7 @@ mod repository_files;
 mod server_method;
 
 use annotation_rule_copy::AnnotationRuleCopy;
+use cache_names::CacheNames;
 use dispatch_paths::DispatchPaths;
 use documented_codes::DocumentedCodes;
 use helper_file_names::HelperFileNames;
@@ -324,8 +327,8 @@ fn the_publish_workflow_builds_kyckr_with_the_shipped_features() -> Result<(), s
 }
 
 #[test]
-fn the_publish_workflow_ships_no_site_zip_installer_or_old_executable() -> Result<(), std::io::Error>
-{
+fn the_publish_workflow_names_nothing_that_the_release_no_longer_ships()
+-> Result<(), std::io::Error> {
     let text = RepositoryPolicy::workflow_text(RepositoryPolicy::PUBLISH_WORKFLOW)?;
     for name in RepositoryPolicy::NAMES_THE_RELEASE_NO_LONGER_SHIPS {
         assert!(
@@ -334,6 +337,13 @@ fn the_publish_workflow_ships_no_site_zip_installer_or_old_executable() -> Resul
             RepositoryPolicy::PUBLISH_WORKFLOW
         );
     }
+    Ok(())
+}
+
+#[test]
+fn the_rust_workflow_has_no_cache_with_an_old_name() -> Result<(), std::io::Error> {
+    let text = RepositoryPolicy::workflow_text(RepositoryPolicy::CI_WORKFLOW)?;
+    assert_eq!(CacheNames::old_in(&text), Vec::<&str>::new());
     Ok(())
 }
 
