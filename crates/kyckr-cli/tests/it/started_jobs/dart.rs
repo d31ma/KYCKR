@@ -16,18 +16,17 @@ impl Dart {
 ",
         ),
         worker: r#"import 'dart:io';
-import 'models/Copy.dart';
 
 @Schedule({"fixedDelaySeconds":1,"initialDelaySeconds":0})
 class Handler {
   @StartsJob("copy")
-  Copy? POST() {
+  Map<String, Object?>? POST() {
     File('__RUNS__').writeAsStringSync('run\n', mode: FileMode.append, flush: true);
     return __ANSWER__;
   }
 }
 "#,
-        copy: "const Copy('night copy')",
+        copy: "{'title': 'night copy'}",
         nothing: "null",
         job: r#"import 'models/Copy.dart';
 
@@ -47,5 +46,21 @@ class Handler {
 }
 "#,
         saves_error_text: false,
+    };
+    pub(super) const RETURNS_PLAIN_MODEL: StartedJobLanguage = StartedJobLanguage {
+        worker: r#"import 'dart:io';
+import 'models/Copy.dart';
+
+@Schedule({"fixedDelaySeconds":1,"initialDelaySeconds":0})
+class Handler {
+  @StartsJob("copy")
+  Copy? POST() {
+    File('__RUNS__').writeAsStringSync('run\n', mode: FileMode.append, flush: true);
+    return __ANSWER__;
+  }
+}
+"#,
+        copy: "const Copy('night copy')",
+        ..Self::LANGUAGE
     };
 }

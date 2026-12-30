@@ -8,8 +8,10 @@ impl Fsharp {
         program: ("dotnet", "--version"),
         model: (
             "server/models/Copy.fs",
-            r"type Copy = { Title: string }
-",
+            r#"open System.Text.Json.Serialization
+
+type Copy = { [<JsonPropertyName("title")>] Title: string }
+"#,
         ),
         worker: r#"open Models
 
@@ -36,5 +38,13 @@ type Handler() =
         failwith "the source is away"
 "#,
         saves_error_text: false,
+    };
+    pub(super) const RETURNS_PLAIN_MODEL: StartedJobLanguage = StartedJobLanguage {
+        model: (
+            "server/models/Copy.fs",
+            r"type Copy = { Title: string }
+",
+        ),
+        ..Self::LANGUAGE
     };
 }

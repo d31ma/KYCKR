@@ -17,6 +17,7 @@ mod go;
 mod groovy;
 mod java;
 mod javascript;
+mod known_faults;
 mod kotlin;
 mod lua;
 mod php;
@@ -95,6 +96,10 @@ impl StartedJobs {
     }
 
     fn with_job(language: &str, job: &str) -> Result<Self, Box<dyn Error>> {
+        Self::with_job_of(Self::language(language)?, job)
+    }
+
+    fn with_job_of(texts: &StartedJobLanguage, job: &str) -> Result<Self, Box<dyn Error>> {
         let application = json!({
             "datasource": { "driver": "sqlite", "url": "sqlite::memory:" },
             "cohesion": { "check": false },
@@ -104,9 +109,9 @@ impl StartedJobs {
             }
         })
         .to_string();
-        let path = format!("server/workers/copy.{language}");
+        let path = format!("server/workers/copy.{}", texts.extension);
         let mut files = Self::SHARED.to_vec();
-        files.push(Self::language(language)?.model);
+        files.push(texts.model);
         files.push(("server/application.json", &application));
         files.push((&path, job));
         Ok(Self {
@@ -115,17 +120,20 @@ impl StartedJobs {
     }
 
     fn with_worker(language: &str, answer: &str) -> Result<Self, Box<dyn Error>> {
-        let texts = Self::language(language)?;
+        Self::with_worker_of(Self::language(language)?, answer)
+    }
+
+    fn with_worker_of(texts: &StartedJobLanguage, answer: &str) -> Result<Self, Box<dyn Error>> {
         let job = texts
             .job
             .replace("__SECONDS__", &Self::JOB_SECONDS.to_string());
-        let started = Self::with_job(language, &job)?;
+        let started = Self::with_job_of(texts, &job)?;
         let runs = started.runs_file()?.to_string_lossy().into_owned();
         let worker = texts
             .worker
             .replace(Self::RUNS_MARK, &runs)
             .replace("__ANSWER__", answer);
-        let path = format!("server/workers/beat.{language}");
+        let path = format!("server/workers/beat.{}", texts.extension);
         std::fs::write(started.project.root()?.join(path), worker)?;
         Ok(started)
     }
@@ -231,7 +239,7 @@ fn started_long_job(language: &str) -> TestResult {
     assert!(ran > StartedJobs::DEADLINE_SECONDS, "{done}");
     assert_eq!(done["owner"], StartedJobs::BY_WORKER, "{done}");
     assert_eq!(done["title"], "night copy", "{done}");
-    assert!(jobs.worker_runs() > 3, "{} runs", jobs.worker_runs());
+    jobs.wait_for_worker_runs(4)?;
     assert!(jobs.records()?.len() <= 3, "{:?}", jobs.records()?);
     assert!(jobs.listed(port, "ada")?.is_empty());
     assert!(!jobs.listed(port, "boss")?.is_empty());
