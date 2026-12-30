@@ -21,6 +21,7 @@ mod server_test_command;
 mod server_test_results;
 mod server_test_rules;
 mod server_test_runner;
+mod server_test_units;
 mod start_up_cut;
 mod stop_watch;
 mod test_database;

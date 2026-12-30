@@ -1,34 +1,29 @@
 use crate::server_test_results::ServerTestResults;
-use kyckr::method_coverage::test_units;
+use crate::server_test_units::ServerTestUnits;
 use kyckr::{
     ApplicationConfig, Failure, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use yckr_contracts::{HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod};
 use yckr_source::application::ServerOverrides;
 
 pub struct ServerTestRunner;
 
 impl ServerTestRunner {
-    const REALM: &'static str = "server";
-
-    #[must_use]
-    pub fn units(project: &Path) -> Vec<PathBuf> {
-        test_units::units(project, Self::REALM)
-    }
+    const REQUEST_ID: &'static str = "server-test";
 
     pub async fn run(
-        project: &Path,
-        units: &[PathBuf],
+        units: &ServerTestUnits<'_>,
         overrides: &ServerOverrides,
         results: &mut ServerTestResults,
     ) -> Result<(), Failure> {
-        let application = ApplicationConfig::load_for_server(project, overrides)?;
+        let application = ApplicationConfig::load_for_server(units.project(), overrides)?;
         let supervisor =
             HandlerSupervisor::new(HandlerSupervisorOptions::from_application(application)?)?
                 .timing_each_store_call();
         let extensions = units
+            .paths()
             .iter()
             .filter_map(|relative| relative.extension().and_then(|value| value.to_str()))
             .map(str::to_owned)
@@ -36,9 +31,9 @@ impl ServerTestRunner {
         supervisor
             .preflight_languages(extensions.iter().map(String::as_str))
             .await?;
-        let sources = HandlerSource::discover_test_units(project, units)?;
+        let sources = units.sources()?;
         supervisor.preflight_gateways(&sources).await?;
-        for (relative, source) in units.iter().zip(&sources) {
+        for (relative, source) in units.paths().iter().zip(&sources) {
             Self::run_unit(relative, source, &supervisor, results).await;
         }
         Ok(())
@@ -54,7 +49,7 @@ impl ServerTestRunner {
         let response = supervisor
             .invoke(
                 source,
-                &HandlerRequest::route("ty-test", "/", HttpMethod::Post),
+                &HandlerRequest::route(Self::REQUEST_ID, "/", HttpMethod::Post),
                 &HandlerCancellation::default(),
             )
             .await
@@ -63,7 +58,7 @@ impl ServerTestRunner {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or_default();
-        results.add_unit(Self::REALM, language, response.error.is_none());
+        results.add_unit(ServerTestUnits::REALM, language, response.error.is_none());
         if let Some(error) = response.error {
             results.unit_failed(&portable, &error.message);
             return;
@@ -87,14 +82,14 @@ impl ServerTestRunner {
                 .flatten()
                 .filter_map(|key| key.as_str().map(str::to_owned))
                 .collect();
-            results.add_calls(Self::REALM, &format!("{unit}.{name}"), &called);
+            results.add_calls(ServerTestUnits::REALM, &format!("{unit}.{name}"), &called);
         }
     }
 
     fn unit_did_not_answer(failure: &Failure) -> HandlerResponse {
         let diagnostic = &failure.diagnostics()[0];
         HandlerResponse::error(
-            "ty-test",
+            Self::REQUEST_ID,
             500,
             HandlerProtocolError::new(
                 diagnostic.code.to_string(),

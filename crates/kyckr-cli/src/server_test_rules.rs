@@ -1,5 +1,5 @@
 use crate::project_rule_pass::ProjectRulePass;
-use kyckr::Failure;
+use kyckr::{Failure, Project};
 use std::path::{Path, PathBuf};
 use yckr_cli::CliFailure;
 
@@ -11,10 +11,10 @@ impl ServerTestRules {
     const NO_SOURCE_HINT: &'static str =
         "Add a controller in server/controllers/, or <Name>Test.<ext> under server/tests/.";
 
-    pub fn check(project: &Path, units: &[PathBuf]) -> Result<(), Failure> {
+    pub fn check(project: &Path, units: &[PathBuf]) -> Result<Option<Project>, Failure> {
         ProjectRulePass::check(project)
-            .map(drop)
-            .or_else(|failure| Self::without_a_controller(failure, units))
+            .map(Some)
+            .or_else(|failure| Self::without_a_controller(failure, units).map(|()| None))
     }
 
     fn without_a_controller(failure: Failure, units: &[PathBuf]) -> Result<(), Failure> {

@@ -1,6 +1,7 @@
 use super::cache::{CacheDirectory, CacheLock};
 use crate::Failure;
 use crate::KyckrCode;
+use crate::Project;
 use crate::handler::CompilerGroups;
 use crate::handler::readiness::RuntimeRequirement;
 pub(crate) use crate::handler_declaration::{
@@ -377,6 +378,41 @@ impl HandlerSource {
         units.first().map_or(Ok(Vec::new()), |first| {
             Self::discover_sharing_one_copy(&project_root, &project, first, units)
         })
+    }
+
+    pub fn discover_checked_test_units(
+        checked: &Project,
+        units: &[PathBuf],
+    ) -> Result<Vec<Self>, Failure> {
+        checked.invocation_sources().next().map_or_else(
+            || Self::discover_test_units(checked.root(), units),
+            |declared| Self::discover_in_checked_copy(checked, declared.source_root(), units),
+        )
+    }
+
+    fn discover_in_checked_copy(
+        checked: &Project,
+        source_root: &Arc<OwnedSourceRoot>,
+        units: &[PathBuf],
+    ) -> Result<Vec<Self>, Failure> {
+        let project = checked.capability();
+        units
+            .iter()
+            .map(|unit| {
+                let bytes = Self::test_unit_text(&project, unit)?;
+                let source_root = Arc::clone(source_root);
+                let project_root = checked.root().to_path_buf();
+                Self::discover_snapshot(project_root, &project, unit, bytes, source_root)
+            })
+            .collect()
+    }
+
+    fn test_unit_text(project: &Dir, unit: &Path) -> Result<Vec<u8>, Failure> {
+        let unit = validate_relative_source(unit)?;
+        let portable = portable(unit);
+        let metadata = source_io(project.symlink_metadata(unit), &portable)?;
+        check_server_file_metadata(&metadata, &portable)?;
+        read_captured_file(project, unit, &portable)
     }
 
     fn discover_sharing_one_copy(
