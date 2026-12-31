@@ -44,7 +44,21 @@ final class KyckrParentWatch {
 final class JobProgress {
     private static final String REPORT_FILE = "KYCKR_JOB_PROGRESS";
     private static final String NEXT_ENDING = ".next";
+    private static final String STOP_ENDING = ".stop";
     private static final long FRESH_MILLISECONDS = 250;
+
+    static String jobId() {
+        return inJob() ? Yon.requestId() : "";
+    }
+
+    static boolean stopped() {
+        return inJob() && new java.io.File(System.getenv(REPORT_FILE) + STOP_ENDING).exists();
+    }
+
+    static boolean inJob() {
+        String path = System.getenv(REPORT_FILE);
+        return path != null && !path.isEmpty();
+    }
 
     static void report(long done, long total, String unit, String note) throws java.io.IOException {
         String path = System.getenv(REPORT_FILE);
@@ -1026,6 +1040,7 @@ final class __YonAnswer {
 final class Yon {
     private static final int MAX_CAUSE_DEPTH = 8;
     private static final int CHECK_REJECTED_STATUS = 422;
+    private static final int JOB_FAILED_STATUS = 500;
     private static final int MOST_PARAMETERS = 1;
     private static final int MOST_JOB_PARAMETERS = 2;
     private static final String UNREADABLE_JOB_INPUT = "The job input does not fit its model.";
@@ -1039,6 +1054,10 @@ final class Yon {
     private static Long deadlineNanos;
     private static String requestId = "unknown";
     private static YonExchange exchange;
+
+    static String requestId() {
+        return requestId;
+    }
 
     static YonExchange exchange(__YonFrame frame) {
         if (exchange == null) exchange = new YonExchange(frame);
@@ -1352,7 +1371,7 @@ final class Yon {
         } catch (java.lang.reflect.InvocationTargetException failed) {
             java.util.Map<?, ?> rejection = rejection(failed.getCause());
             if (rejection == null) {
-                System.exit(1);
+                endFailed(failed.getCause());
                 return null;
             }
             return rejectionEnvelope(rejection);
@@ -1361,6 +1380,18 @@ final class Yon {
             return null;
         }
         return response.envelope();
+    }
+
+    private static void endFailed(Throwable failure) {
+        if (!JobProgress.inJob()) System.exit(1);
+        System.out.print(failedJob(failure).envelope());
+        System.out.flush();
+        System.exit(0);
+    }
+
+    private static __YonAnswer failedJob(Throwable failure) {
+        String text = java.util.Objects.requireNonNullElseGet(failure.getMessage(), failure::toString);
+        return __YonAnswer.json(Json.write(java.util.Map.of("error", text))).status(JOB_FAILED_STATUS);
     }
 
     static boolean isCheckRejection(Throwable failure) {
@@ -1393,8 +1424,12 @@ final class Yon {
 
     private static Object[] entryArguments(java.lang.reflect.Method method, __YonFrame request) throws ReflectiveOperationException {
         if (method.getParameterCount() == 0) return new Object[0];
-        if (request.hasJobInput()) return jobArguments(method, request);
+        if (request.hasJobInput() && !takesOnlyRequest(method)) return jobArguments(method, request);
         return new Object[] {requestArgument(method, request)};
+    }
+
+    private static boolean takesOnlyRequest(java.lang.reflect.Method method) {
+        return method.getParameterCount() == 1 && method.getParameterTypes()[0] == __YonFrame.class;
     }
 
     private static Object requestArgument(java.lang.reflect.Method method, __YonFrame request) {
