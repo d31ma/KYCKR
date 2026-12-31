@@ -36,19 +36,16 @@ export class Handler {
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-200: a TypeScript job cannot read its id yet"]
 async fn a_job_knows_its_id() {
     Typescript::LANGUAGE.a_job_knows_its_id().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-200: a TypeScript job cannot read its id yet"]
 async fn there_is_no_id_outside_a_job() {
     Typescript::LANGUAGE.there_is_no_id_outside_a_job().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-200: a TypeScript job does not see its stop yet"]
 async fn a_stopped_job_cleans_up() {
     Typescript::LANGUAGE.a_stopped_job_cleans_up().await;
 }

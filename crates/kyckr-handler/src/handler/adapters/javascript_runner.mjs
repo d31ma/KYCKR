@@ -221,11 +221,26 @@ class JobProgressFile {
   }
 }
 
+class CurrentJob {
+  static progressPath = process.env.KYCKR_JOB_PROGRESS
+  static isRunning = Boolean(CurrentJob.progressPath)
+  static stopPath = `${CurrentJob.progressPath}.stop`
+  static noId = ''
+}
+
 globalThis.JobProgress = class JobProgress {
   static report(done, total, unit, note) {
     const path = process.env.KYCKR_JOB_PROGRESS
     if (!JobProgressFile.accepts(path, done, total)) return
     JobProgressFile.replace(path, JobProgressFile.text(done, total, unit, note))
+  }
+
+  static jobId() {
+    return CurrentJob.isRunning ? RunnerState.activeRequest.request_id : CurrentJob.noId
+  }
+
+  static stopped() {
+    return CurrentJob.isRunning && fs.existsSync(CurrentJob.stopPath)
   }
 }
 function documentCommand(command, fields) { return managedResource({ operation: 'document', command, ...fields }) }
@@ -926,6 +941,7 @@ async function invoke(request) {
 function accept(envelope) {
   if (!envelope || envelope.protocol_version !== 2) process.exit(70)
   if (envelope.kind === 'cancel') {
+    if (CurrentJob.isRunning) return
     if (RunnerState.activeRequest && envelope.request_id === RunnerState.activeRequest.request_id) {
       RunnerState.cancelled = true
       failure(envelope.request_id, 'KY2111', 'Handler invocation was cancelled.', 499)
