@@ -38,28 +38,44 @@ impl Csharp {
 }
 "#,
     };
+
+    const FAILS_AFTER_A_WAIT: JobStopLanguages = JobStopLanguages {
+        fails: r#"static class Handler
+{
+    public static async System.Threading.Tasks.Task<object> POST()
+    {
+        await System.Threading.Tasks.Task.Delay(20);
+        throw new System.InvalidOperationException("the disk is full");
+    }
+}
+"#,
+        ..Self::LANGUAGE
+    };
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a C# job cannot read its id yet"]
 async fn a_job_knows_its_id() {
     Csharp::LANGUAGE.a_job_knows_its_id().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a C# job cannot read its id yet"]
 async fn there_is_no_id_outside_a_job() {
     Csharp::LANGUAGE.there_is_no_id_outside_a_job().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a C# job does not see its stop yet"]
 async fn a_stopped_job_cleans_up() {
     Csharp::LANGUAGE.a_stopped_job_cleans_up().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a C# job does not show its error text yet"]
 async fn a_failed_job_shows_its_error_text() {
     Csharp::LANGUAGE.a_failed_job_shows_its_error_text().await;
+}
+
+#[tokio::test]
+async fn a_job_that_fails_after_a_wait_shows_its_error_text() {
+    Csharp::FAILS_AFTER_A_WAIT
+        .a_failed_job_shows_its_error_text()
+        .await;
 }
