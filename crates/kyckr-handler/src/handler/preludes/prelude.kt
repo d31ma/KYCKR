@@ -1,7 +1,14 @@
 object JobProgress {
     private const val REPORT_FILE = "KYCKR_JOB_PROGRESS"
     private const val NEXT_ENDING = ".next"
+    private const val STOP_ENDING = ".stop"
     private const val FRESH_MILLISECONDS = 250L
+
+    fun jobId(): String = if (inJob()) Yon.requestId() else ""
+
+    fun stopped(): Boolean = inJob() && java.io.File(System.getenv(REPORT_FILE) + STOP_ENDING).exists()
+
+    internal fun inJob(): Boolean = !System.getenv(REPORT_FILE).isNullOrEmpty()
 
     fun report(done: Long, total: Long, unit: String, note: String) {
         val path = System.getenv(REPORT_FILE)
@@ -649,6 +656,8 @@ object Yon {
         resourceToken = null
     }
 
+    internal fun requestId(): String = requestId
+
     internal fun resourceEndpoint(): String? = resourceEndpoint
 
     internal fun resourceToken(): String? = resourceToken
@@ -1073,6 +1082,8 @@ private object KyckrJobInput {
 }
 
 private object YonDispatch {
+    private const val JOB_FAILED_STATUS = 500
+
     fun requestAs(type: Class<*>, request: __YonFrame): Any =
         if (type == __YonFrame::class.java) request else Yon.exchange(request)
 
@@ -1101,7 +1112,7 @@ private object YonDispatch {
                     else -> method.invoke(__YON_HANDLER__, requestAs(method.parameterTypes[0], request))
                 }
             } catch (failed: java.lang.reflect.InvocationTargetException) {
-                val rejection = Yon.rejection(failed.cause) ?: kotlin.system.exitProcess(1)
+                val rejection = Yon.rejection(failed.targetException) ?: endFailed(failed.targetException)
                 write(Yon.rejectionEnvelope(rejection), warm)
                 return
             }
@@ -1117,6 +1128,18 @@ private object YonDispatch {
             else -> __YonAnswer.json(Json.stringify(result))
         }
         write(response.envelope(), warm)
+    }
+
+    private fun endFailed(failure: Throwable): Nothing {
+        if (!JobProgress.inJob()) kotlin.system.exitProcess(1)
+        print(failedJob(failure).envelope())
+        System.out.flush()
+        kotlin.system.exitProcess(0)
+    }
+
+    private fun failedJob(failure: Throwable): __YonAnswer {
+        val text = failure.message ?: failure.toString()
+        return __YonAnswer.json(Json.write(mapOf("error" to text))).status(JOB_FAILED_STATUS)
     }
 
     private fun stream(id: String, result: Sequence<*>, warm: Boolean) {
