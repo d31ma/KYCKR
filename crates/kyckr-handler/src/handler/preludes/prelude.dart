@@ -8,14 +8,23 @@ import 'package:shelf/shelf.dart' as yon_shelf;
 abstract final class JobProgress {
   static const String _fileVariable = 'KYCKR_JOB_PROGRESS';
   static const String _nextSuffix = '.next';
+  static const String _stopSuffix = '.stop';
   static const Duration _shortestWait = Duration(milliseconds: 250);
 
   static void report(int done, int total, String unit, String note) {
-    final path = yon_io.Platform.environment[_fileVariable] ?? '';
+    final path = _path();
     if (path.isEmpty) return;
     if (done < total && _isFresh(path)) return;
     _write(path, _describe(done, total, unit, note));
   }
+
+  static String jobId() => _inJob() ? _YonRelayState.requestId : '';
+
+  static bool stopped() => _inJob() && yon_io.File('${_path()}$_stopSuffix').existsSync();
+
+  static bool _inJob() => _path().isNotEmpty;
+
+  static String _path() => yon_io.Platform.environment[_fileVariable] ?? '';
 
   static bool _isFresh(String path) {
     final written = yon_io.FileStat.statSync(path);
@@ -238,6 +247,7 @@ yon_shelf.Response _yonShelfResponse(__YonAnswer answer) =>
 final class __YonAnswer {
   __YonAnswer._(this._status, this._body);
   static const int _checkRejectedStatus = 422;
+  static const int _jobFailedStatus = 500;
   int _status;
   final String _body;
   final Map<String, List<String>> _headers = {};
@@ -247,6 +257,9 @@ final class __YonAnswer {
       __YonAnswer._(200, body).._headers['content-type'] = ['application/json'];
 
   static __YonAnswer empty(int status) => __YonAnswer._(status, '');
+
+  static __YonAnswer jobFailed(Object failure) =>
+      json(yon_convert.jsonEncode({'error': '$failure'})).status(_jobFailedStatus);
 
   static __YonAnswer rejected(List<Object?> violations) =>
       __YonAnswer._(_checkRejectedStatus, '').._violations = violations;
@@ -608,8 +621,9 @@ yon_async.Future<__YonAnswer?> _yonAnswer(__YonFrame request) async {
     return __YonAnswer.json(yon_convert.jsonEncode(result));
   } catch (failure) {
     final violations = _yonViolations(failure);
-    if (violations == null) rethrow;
-    return __YonAnswer.rejected(violations);
+    if (violations != null) return __YonAnswer.rejected(violations);
+    if (JobProgress._inJob()) return __YonAnswer.jobFailed(failure);
+    rethrow;
   }
 }
 

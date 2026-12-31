@@ -14,6 +14,7 @@ public static class JobProgress
 {
     private const string FileVariable = "KYCKR_JOB_PROGRESS";
     private const string NextSuffix = ".next";
+    private const string StopSuffix = ".stop";
     private static readonly TimeSpan ShortestWait = TimeSpan.FromMilliseconds(250);
 
     public static void Report(long done, long total, string unit, string? note)
@@ -23,6 +24,12 @@ public static class JobProgress
         if (done < total && IsFresh(path)) return;
         Write(path, Describe(done, total, unit, note));
     }
+
+    public static string JobId() => InJob() ? Yon.RequestId() : "";
+
+    public static bool Stopped() => InJob() && File.Exists(Environment.GetEnvironmentVariable(FileVariable) + StopSuffix);
+
+    internal static bool InJob() => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(FileVariable));
 
     private static bool IsFresh(string path) =>
         File.Exists(path) && DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < ShortestWait;
@@ -776,6 +783,8 @@ static class Yon
     static double? deadlineMilliseconds;
     static string requestId = "unknown";
 
+    internal static string RequestId() => requestId;
+
     sealed class RelayOutput
     {
         public byte[] Bytes { get; init; } = Array.Empty<byte>();
@@ -1065,7 +1074,25 @@ static class Yon
     {
         private const string Operation = "worker.run";
         private const int InputIndex = 0;
+        private const int FailedStatus = 500;
         private const BindingFlags EntryFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+
+        internal static async Task<object> Finished(object result)
+        {
+            if (!JobProgress.InJob() || result is not Task running) return result;
+            try
+            {
+                await running;
+            }
+            catch (Exception failure)
+            {
+                throw new TargetInvocationException(failure);
+            }
+            return result;
+        }
+
+        internal static __YonAnswer Failed(Exception failure) =>
+            __YonAnswer.Json(JsonSerializer.Serialize(new { error = failure.Message })).Status(FailedStatus);
 
         internal static bool HasInput(__YonFrame request) =>
             request.Raw()["operation"]?.ToString() == Operation && request.Raw()["arguments"] is JsonArray;
@@ -1163,11 +1190,16 @@ static class Yon
                 if (parameters.Length == 1 && parameters[0].ParameterType == typeof(__YonFrame)) arguments = new object[] { request };
                 if (parameters.Length == 1 && parameters[0].ParameterType == typeof(HttpRequestMessage)) arguments = new object[] { YonHttp.Request(request) };
                 if (hasJobInput) arguments = JobCall.Values(method, request);
-                result = method.Invoke(null, arguments);
+                result = await JobCall.Finished(method.Invoke(null, arguments));
             }
             catch (TargetInvocationException failed)
             {
                 var violations = Violations(failed.InnerException);
+                if (violations is null && JobProgress.InJob())
+                {
+                    WriteResponse(JobCall.Failed(failed.InnerException).Envelope());
+                    return true;
+                }
                 if (violations is null)
                 {
                     Environment.ExitCode = 1;
