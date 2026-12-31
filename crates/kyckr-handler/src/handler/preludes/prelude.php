@@ -5,8 +5,21 @@ final class JobProgress
     private const FILE_VARIABLE = 'KYCKR_JOB_PROGRESS';
     private const WRITE_GAP_NANOSECONDS = 250_000_000;
     private const FAILED = 'The job progress could not be written.';
+    private const STOP_ENDING = '.stop';
     private static ?int $writtenAt = null;
 
+    public static function jobId(): string
+    {
+        return self::isInJob() ? YonRelayContext::requestId() : '';
+    }
+    public static function stopped(): bool
+    {
+        return self::isInJob() && file_exists(getenv(self::FILE_VARIABLE) . self::STOP_ENDING);
+    }
+    public static function isInJob(): bool
+    {
+        return (string) getenv(self::FILE_VARIABLE) !== '';
+    }
     public static function report(int $done, int $total, string $unit, string $note): void
     {
         $path = (string) getenv(self::FILE_VARIABLE);
@@ -1406,6 +1419,7 @@ final class YonMain
 {
     private const MAX_CAUSE_DEPTH = 8;
     private const CHECK_REJECTED_STATUS = 422;
+    private const JOB_FAILED_STATUS = 500;
     private const WORKER_OPERATION = 'worker.run';
     private const REQUEST_PARAMETER = 'request';
 
@@ -1445,10 +1459,13 @@ final class YonMain
             $response = self::invoke($request);
         } catch (Throwable $failure) {
             $violations = self::violations($failure);
-            if ($violations === null) {
+            if ($violations === null && !JobProgress::isInJob()) {
                 throw $failure;
             }
             ob_end_clean();
+            if ($violations === null) {
+                return self::jobFailure($failure);
+            }
             return json_encode(['status' => self::CHECK_REJECTED_STATUS, 'violations' => $violations], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
         if ($response instanceof Generator) {
@@ -1462,6 +1479,15 @@ final class YonMain
             ));
         }
         return $response->envelope();
+    }
+
+    private static function jobFailure(Throwable $failure): string
+    {
+        $text = json_encode(
+            ['error' => $failure->getMessage()],
+            JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+        return __YonAnswer::json($text)->status(self::JOB_FAILED_STATUS)->envelope();
     }
 
     public static function isCheckRejection(Throwable $failure): bool

@@ -283,8 +283,30 @@ end
 
 JobProgress = {
   FILE_VARIABLE = "KYCKR_JOB_PROGRESS",
+  STOP_ENDING = ".stop",
+  id = "",
   written_at = nil,
 }
+
+function JobProgress.jobId()
+  return JobProgress.is_in_job() and JobProgress.id or ""
+end
+
+function JobProgress.stopped()
+  if not JobProgress.is_in_job() then
+    return false
+  end
+  local file = io.open(os.getenv(JobProgress.FILE_VARIABLE) .. JobProgress.STOP_ENDING, "rb")
+  if file == nil then
+    return false
+  end
+  file:close()
+  return true
+end
+
+function JobProgress.is_in_job()
+  return (os.getenv(JobProgress.FILE_VARIABLE) or "") ~= ""
+end
 
 function JobProgress.report(done, total, unit, note)
   local path = os.getenv(JobProgress.FILE_VARIABLE)
@@ -675,6 +697,26 @@ function KyckrParentWatch.start()
   os.execute(KyckrParentWatch.SCRIPT)
 end
 
+KyckrJobFailure = {
+  STATUS = 500,
+  PLACE = "^[^\n]-%-handler%.lua:%d+: ",
+}
+
+function KyckrJobFailure.answer(failure)
+  YonTopics.sent = {}
+  local body = YonJson.encode({ error = KyckrJobFailure.text(failure) })
+  return YonAnswers.envelope(KyckrJobFailure.STATUS, { ["content-type"] = { YonLimits.JSON_CONTENT_TYPE } }, body)
+end
+
+function KyckrJobFailure.text(failure)
+  local text = YonFailures.message(failure):gsub(KyckrJobFailure.PLACE, "", 1)
+  return text
+end
+
+function KyckrJobFailure.keep(failure)
+  return failure
+end
+
 YonRunner = { loaded = false }
 
 function YonRunner.main(program)
@@ -693,6 +735,7 @@ function YonRunner.main(program)
 end
 
 function YonRunner.answer(program, request)
+  JobProgress.id = request.request_id
   local answer = YonTopics.add_to(YonRunner.run(program, request))
   if getmetatable(answer) == YonStream then
     return answer:send(YonFrames.output, request.request_id)
@@ -737,7 +780,8 @@ function YonRunner.run(program, request)
   if type(handler) ~= "table" then
     YonFailures.stop("Module must define a table named " .. name .. ".")
   end
-  local ok, answer = xpcall(YonInvocation.answer, debug.traceback, handler, request)
+  local describe = JobProgress.is_in_job() and KyckrJobFailure.keep or debug.traceback
+  local ok, answer = xpcall(YonInvocation.answer, describe, handler, request)
   if not ok then
     return YonRunner.rejected(answer)
   end
@@ -746,6 +790,9 @@ end
 
 function YonRunner.rejected(failure)
   local violations = type(failure) == "table" and failure.behavior_code == "validation" and failure.violations
+  if type(violations) ~= "table" and JobProgress.is_in_job() then
+    return KyckrJobFailure.answer(failure)
+  end
   if type(violations) ~= "table" then
     YonFailures.stop(failure)
   end
