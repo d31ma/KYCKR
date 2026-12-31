@@ -1,7 +1,5 @@
 #[path = "repository_policy/annotation_rule_copy.rs"]
 mod annotation_rule_copy;
-#[path = "repository_policy/cache_names.rs"]
-mod cache_names;
 #[path = "repository_policy/ci_scripts.rs"]
 mod ci_scripts;
 #[path = "repository_policy/dispatch_paths.rs"]
@@ -14,9 +12,10 @@ mod helper_file_names;
 mod repository_files;
 #[path = "repository_policy/server_method.rs"]
 mod server_method;
+#[path = "repository_policy/workflow_names.rs"]
+mod workflow_names;
 
 use annotation_rule_copy::AnnotationRuleCopy;
-use cache_names::CacheNames;
 use ci_scripts::CiScripts;
 use dispatch_paths::DispatchPaths;
 use documented_codes::DocumentedCodes;
@@ -26,6 +25,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use workflow_names::WorkflowNames;
 
 struct RepositoryPolicy;
 
@@ -336,9 +336,9 @@ fn the_publish_workflow_names_nothing_that_the_release_no_longer_ships()
 }
 
 #[test]
-fn the_rust_workflow_has_no_cache_with_an_old_name() -> Result<(), std::io::Error> {
+fn only_the_runner_labels_of_the_rust_workflow_keep_an_old_name() -> Result<(), std::io::Error> {
     let text = RepositoryPolicy::workflow_text(RepositoryPolicy::CI_WORKFLOW)?;
-    assert_eq!(CacheNames::old_in(&text), Vec::<&str>::new());
+    assert_eq!(WorkflowNames::old_in(&text), Vec::<&str>::new());
     Ok(())
 }
 

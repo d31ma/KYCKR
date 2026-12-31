@@ -206,7 +206,7 @@ jobs:
           ruby-version: "4.0.6"
 
       - name: Install the pinned Emscripten for the client Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kyckr-emscripten"
 
       - name: Restore the client Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -226,7 +226,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/lua-web
           key: kyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
-      - name: Install the pinned TypeScript compiler for tac.ts emission
+      - name: Install the pinned TypeScript compiler
         shell: bash
         run: |
           npm install --no-save typescript@7.0.2 && npx tsc --version
@@ -274,7 +274,7 @@ jobs:
 
       - name: Install checksum-pinned Groovy, Kotlin, the Kotlin/Wasm stdlib, Dart, Lua, Pyodide, TeaVM and cargo-nextest
         shell: bash
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kyckr-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
 
       - name: Show tool versions
         shell: bash
@@ -299,9 +299,6 @@ jobs:
 
       - name: Run Clippy on the shipped feature set
         run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
-
-      - name: Build the client Ruby runtime once, outside nextest's per-test time limit
-        run: cargo test --workspace --features shipped --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
 
       - name: Run unit and Phase 4 real-process acceptance tests in the nextest groups
         run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
@@ -485,7 +482,7 @@ jobs:
           bun-version: 1.4.3
 
       # The library suite includes the TypeScript facade tests, which fail instead of skipping under CI.
-      - name: Install the pinned TypeScript compiler for tac.ts emission
+      - name: Install the pinned TypeScript compiler
         shell: bash
         run: |
           npm install --no-save typescript@7.0.2 && npx tsc --version
@@ -497,7 +494,7 @@ jobs:
           ruby-version: "4.0.6"
 
       - name: Install the pinned Emscripten for the client Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kyckr-emscripten"
 
       - name: Restore the client Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -561,7 +558,7 @@ jobs:
         run: dotnet workload install wasm-tools wasm-tools-net9
 
       - name: Install checksum-pinned Groovy, Kotlin, the Kotlin/Wasm stdlib, Lua, Pyodide and TeaVM
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy kotlin kotlin-wasm lua pyodide teavm
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kyckr-toolchains" groovy kotlin kotlin-wasm lua pyodide teavm
 
       - name: Run the library suite under AddressSanitizer
         run: >-
@@ -650,7 +647,7 @@ jobs:
           ruby-version: "4.0.6"
 
       - name: Install the pinned Emscripten for the client Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kyckr-emscripten"
 
       - name: Restore the client Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -698,7 +695,7 @@ jobs:
       - name: Install the C# WebAssembly workload
         run: dotnet workload install wasm-tools wasm-tools-net9
 
-      - name: Install the pinned TypeScript compiler for tac.ts emission
+      - name: Install the pinned TypeScript compiler
         shell: bash
         run: |
           npm install --no-save typescript@7.0.2 && npx tsc --version
@@ -713,7 +710,7 @@ jobs:
           tools: none
 
       - name: Install checksum-pinned Groovy, Kotlin, the Kotlin/Wasm stdlib, Dart, Lua, Pyodide, TeaVM and cargo-nextest
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kyckr-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
 
       - name: Install pinned coverage tool
         run: cargo install cargo-llvm-cov --version 0.8.6 --locked
