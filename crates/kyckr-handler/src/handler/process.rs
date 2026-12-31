@@ -75,6 +75,8 @@ mod warm_stop;
 mod warm_stream;
 mod warm_stream_end;
 mod warm_stream_request;
+#[cfg(test)]
+mod worker_answer_tests;
 
 pub use body_use::BodyUse;
 pub(in crate::handler) use drained::Drained;
