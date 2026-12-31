@@ -1,4 +1,4 @@
-use super::JobStopLanguages;
+use super::{JobProgressLanguages, JobStopLanguages};
 
 struct Java;
 
@@ -35,28 +35,80 @@ class Handler {
 }
 "#,
     };
+    const KEEPS_A_THREAD: JobStopLanguages = JobStopLanguages {
+        fails: r#"class Handler {
+    static Object POST() {
+        new Thread(Handler::rest).start();
+        throw new IllegalStateException("the disk is full");
+    }
+
+    static void rest() {
+        try {
+            Thread.sleep(600000);
+        } catch (InterruptedException woken) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
+"#,
+        ..Java::LANGUAGE
+    };
+    const OPERATION: &'static str = "worker.run";
+    const TAKES_THE_REQUEST: &'static str = r"class Handler {
+    static Object POST(__YonFrame request) {
+        return request.arguments().get(0);
+    }
+}
+";
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-203: a Java job cannot read its id yet"]
 async fn a_job_knows_its_id() {
     Java::LANGUAGE.a_job_knows_its_id().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-203: a Java job cannot read its id yet"]
 async fn there_is_no_id_outside_a_job() {
     Java::LANGUAGE.there_is_no_id_outside_a_job().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-203: a Java job does not see its stop yet"]
 async fn a_stopped_job_cleans_up() {
     Java::LANGUAGE.a_stopped_job_cleans_up().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-203: a Java job does not show its error text yet"]
 async fn a_failed_job_shows_its_error_text() {
     Java::LANGUAGE.a_failed_job_shows_its_error_text().await;
+}
+
+#[tokio::test]
+async fn a_failed_job_ends_while_its_own_thread_still_runs() {
+    Java::KEEPS_A_THREAD
+        .a_failed_job_shows_its_error_text()
+        .await;
+}
+
+#[tokio::test]
+async fn a_job_that_takes_only_the_request_gets_its_input() {
+    if !Java::LANGUAGE.available() {
+        Java::LANGUAGE.say_skipped();
+        return;
+    }
+    let input = serde_json::json!({"title": "night copy"});
+    let root = tempfile::tempdir().expect("project");
+    let source =
+        JobProgressLanguages::source(&root, Java::LANGUAGE.extension, Java::TAKES_THE_REQUEST);
+    let mut request = JobProgressLanguages::request("");
+    request.operation = String::from(Java::OPERATION);
+    request.arguments = Some(vec![input.clone()]);
+    let supervisor = JobProgressLanguages::supervisor(JobStopLanguages::PLACES);
+    let outcome = JobStopLanguages::job()
+        .run(&supervisor, &source, &request)
+        .await;
+    assert_eq!(
+        JobProgressLanguages::finished_body(&outcome),
+        input,
+        "{outcome:?}"
+    );
 }
