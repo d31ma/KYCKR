@@ -22,6 +22,7 @@ mod known_faults;
 mod kotlin;
 mod lua;
 mod php;
+mod plain_models;
 mod python;
 mod ruby;
 mod rust;

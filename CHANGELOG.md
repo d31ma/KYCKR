@@ -681,6 +681,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A C# or F# worker starts a job with its model.** The worker wrote the names
+  of its fields, such as `Title`, and the server refused the job, which reads
+  `title`. The answer of a worker now uses the names of the model and writes an
+  enum value as its name. Web answers do not change.
 - **`kyckr test` is faster when the temporary folder is on a slow disk.** Each
   test unit made its own copy of all server files in the temporary folder. The
   test units of one run now share one copy, as the handlers of `kyckr serve`

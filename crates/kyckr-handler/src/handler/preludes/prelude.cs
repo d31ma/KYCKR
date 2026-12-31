@@ -1095,7 +1095,12 @@ static class Yon
             __YonAnswer.Json(JsonSerializer.Serialize(new { error = failure.Message })).Status(FailedStatus);
 
         internal static bool HasInput(__YonFrame request) =>
-            request.Raw()["operation"]?.ToString() == Operation && request.Raw()["arguments"] is JsonArray;
+            IsWorker(request) && request.Raw()["arguments"] is JsonArray;
+
+        internal static string Written(object result, __YonFrame request) =>
+            JsonSerializer.Serialize(result, IsWorker(request) ? YonModels.Options : JsonSerializerOptions.Default);
+
+        private static bool IsWorker(__YonFrame request) => request.Raw()["operation"]?.ToString() == Operation;
 
         internal static MethodInfo FirstMethod(string name)
         {
@@ -1250,7 +1255,7 @@ static class Yon
             __YonAnswer explicitResponse => explicitResponse,
             HttpResponseMessage message => YonHttp.Answer(message),
             null when phase is not null => __YonAnswer.Empty(204),
-            _ => __YonAnswer.Json(JsonSerializer.Serialize(result)),
+            _ => __YonAnswer.Json(JobCall.Written(result, request)),
         };
         WriteResponse(response.Envelope());
         return true;
