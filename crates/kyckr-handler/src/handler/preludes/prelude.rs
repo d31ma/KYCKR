@@ -808,6 +808,7 @@ impl std::error::Error for YonResourceError {}
 pub struct JobProgress;
 impl JobProgress {
     const PATH_VARIABLE: &'static str = "KYCKR_JOB_PROGRESS";
+    const STOP_ENDING: &'static str = ".stop";
     const SHORTEST_WAIT: std::time::Duration = std::time::Duration::from_millis(250);
     #[cfg(unix)]
     const OWNER_ONLY: u32 = 0o600;
@@ -817,11 +818,36 @@ impl JobProgress {
             .map_or(Ok(()), |path| Self::write(&path, &Self::fields(done, total, unit, note)))
     }
 
-    fn file_to_write(finished: bool) -> Option<std::path::PathBuf> {
+    #[must_use]
+    pub fn job_id() -> String {
+        Self::file()
+            .and_then(|_| YonRelayInvocation::current())
+            .map_or_else(String::new, |invocation| invocation.request_id.clone())
+    }
+
+    #[must_use]
+    pub fn stopped() -> bool {
+        Self::file().is_some_and(|path| Self::stop_file(path).exists())
+    }
+
+    fn in_job() -> bool {
+        Self::file().is_some()
+    }
+
+    fn file() -> Option<std::path::PathBuf> {
         std::env::var_os(Self::PATH_VARIABLE)
             .filter(|path| !path.is_empty())
             .map(std::path::PathBuf::from)
-            .filter(|path| Self::is_due(path, finished))
+    }
+
+    fn stop_file(progress: std::path::PathBuf) -> std::path::PathBuf {
+        let mut name = progress.into_os_string();
+        name.push(Self::STOP_ENDING);
+        std::path::PathBuf::from(name)
+    }
+
+    fn file_to_write(finished: bool) -> Option<std::path::PathBuf> {
+        Self::file().filter(|path| Self::is_due(path, finished))
     }
 
     fn is_due(path: &std::path::Path, finished: bool) -> bool {
@@ -1307,7 +1333,14 @@ impl __YonAnswer {
         let rejected = !violations.is_empty();
         rejected
             .then(|| Self::rejected(violations))
-            .unwrap_or_else(|| Self::json(Json::map([("error", F::MESSAGE)]).write()).status(500).unhandled())
+            .unwrap_or_else(|| Self::json(Json::map([("error", F::MESSAGE)]).write()).status(500).unhandled_outside_a_job())
+    }
+
+    fn unhandled_outside_a_job(self) -> Self {
+        if JobProgress::in_job() {
+            return self;
+        }
+        self.unhandled()
     }
 
     fn unhandled(mut self) -> Self {
