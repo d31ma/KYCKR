@@ -47,25 +47,21 @@ impl Handler {
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-205: a Rust job cannot read its id yet"]
 async fn a_job_knows_its_id() {
     Rust::LANGUAGE.a_job_knows_its_id().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-205: a Rust job cannot read its id yet"]
 async fn there_is_no_id_outside_a_job() {
     Rust::LANGUAGE.there_is_no_id_outside_a_job().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-205: a Rust job does not see its stop yet"]
 async fn a_stopped_job_cleans_up() {
     Rust::LANGUAGE.a_stopped_job_cleans_up().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-205: a Rust job does not show its error text yet"]
 async fn a_failed_job_shows_its_error_text() {
     Rust::LANGUAGE.a_failed_job_shows_its_error_text().await;
 }
