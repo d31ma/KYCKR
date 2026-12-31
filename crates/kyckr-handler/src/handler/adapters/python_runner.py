@@ -741,12 +741,40 @@ class JobProgressFile:
         return bool(path) and (done >= total or not JobProgressFile.is_fresh(path))
 
 
+class CurrentJob:
+    PROGRESS_FILE = "KYCKR_JOB_PROGRESS"
+    STOP_ENDING = ".stop"
+    NO_ID = ""
+
+    @staticmethod
+    def progress_path():
+        return os.environ.get(CurrentJob.PROGRESS_FILE, "")
+
+    @staticmethod
+    def is_running():
+        return bool(CurrentJob.progress_path())
+
+    @staticmethod
+    def has_stop_file():
+        return os.path.exists(CurrentJob.progress_path() + CurrentJob.STOP_ENDING)
+
+
 class JobProgress:
     @staticmethod
     def report(done, total, unit, note):
-        path = os.environ.get("KYCKR_JOB_PROGRESS")
+        path = CurrentJob.progress_path()
         if JobProgressFile.accepts(path, done, total):
             JobProgressFile.replace(path, JobProgressFile.text(done, total, unit, note))
+
+    @staticmethod
+    def job_id():
+        if not CurrentJob.is_running():
+            return CurrentJob.NO_ID
+        return RunnerState.relay_program.request_id
+
+    @staticmethod
+    def stopped():
+        return CurrentJob.is_running() and CurrentJob.has_stop_file()
 
 
 def install_builtins(relay_program):
@@ -1048,7 +1076,7 @@ def wait_for_result(request_id):
         if response is not None:
             finish(response)
             return
-        if cancel_requested(request_id):
+        if cancel_requested(request_id) and not CurrentJob.is_running():
             write_frame(failure(request_id, "KY2111", "Handler invocation was cancelled.", 499))
             os._exit(0)
 

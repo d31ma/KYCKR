@@ -359,11 +359,41 @@ class JobProgress
     freeze
   end
 
+  class CurrentJob
+    PROGRESS_FILE = "KYCKR_JOB_PROGRESS"
+    STOP_ENDING = ".stop"
+    NO_ID = ""
+
+    def self.progress_path
+      ENV.fetch(PROGRESS_FILE, "")
+    end
+
+    def self.running?
+      !progress_path.empty?
+    end
+
+    def self.stop_file?
+      File.exist?("#{progress_path}#{STOP_ENDING}")
+    end
+
+    freeze
+  end
+
   def self.report(done, total, unit, note)
-    path = ENV["KYCKR_JOB_PROGRESS"]
+    path = CurrentJob.progress_path
     return unless ReportFile.accepts?(path, done, total)
 
     ReportFile.replace(path, ReportFile.text(done, total, unit, note))
+  end
+
+  def self.job_id
+    return CurrentJob::NO_ID unless CurrentJob.running?
+
+    YonRunnerLoader.relay_program.request_id
+  end
+
+  def self.stopped
+    CurrentJob.running? && CurrentJob.stop_file?
   end
 end
 
@@ -1390,7 +1420,7 @@ class YonRunner
         finish(response)
         return
       end
-      next unless cancel_requested?(request_id)
+      next if !cancel_requested?(request_id) || JobProgress::CurrentJob.running?
       YonRunnerFrames.write(YonRunnerFailures.build(request_id, "KY2111", "Handler invocation was cancelled.", 499))
       exit!(0)
     end
