@@ -36,25 +36,21 @@ class Handler {
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a Dart job cannot read its id yet"]
 async fn a_job_knows_its_id() {
     Dart::LANGUAGE.a_job_knows_its_id().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a Dart job cannot read its id yet"]
 async fn there_is_no_id_outside_a_job() {
     Dart::LANGUAGE.there_is_no_id_outside_a_job().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a Dart job does not see its stop yet"]
 async fn a_stopped_job_cleans_up() {
     Dart::LANGUAGE.a_stopped_job_cleans_up().await;
 }
 
 #[tokio::test]
-#[ignore = "KYCKR-204: a Dart job does not show its error text yet"]
 async fn a_failed_job_shows_its_error_text() {
     Dart::LANGUAGE.a_failed_job_shows_its_error_text().await;
 }
