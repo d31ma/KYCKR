@@ -2011,7 +2011,16 @@ fn dart_protocol(contents: &str, entry: EntryClass) -> String {
             .push_str("    case '__yonDeliver':\n      return handler.__yonDeliver(request);\n");
     }
     body.replace("__YON_HANDLER__", entry.name())
+        .replace("__YON_WRITTEN__", dart_written(contents))
         .replace("//__YON_DISPATCH__\n", &dispatch)
+}
+
+fn dart_written(contents: &str) -> &'static str {
+    if contents.contains("Object? __yon_json(Object? value)") {
+        "__yon_json(result)"
+    } else {
+        "result"
+    }
 }
 
 enum DartParameters {
@@ -2809,6 +2818,23 @@ mod tests {
             let call =
                 format!("return _kyckrJobInput(request, (input) => handler.POST({arguments}));");
             assert!(body.contains(&call), "{parameters}: {call}");
+        }
+    }
+
+    #[test]
+    fn a_dart_answer_uses_the_model_converter_that_the_program_holds() {
+        let plain = "class Handler {\n  Object? POST() => null;\n}\n";
+        let converter = "Object? __yon_json(Object? value) {\n  return value;\n}\n";
+        for (program, written) in [
+            (plain.to_owned(), "yon_convert.jsonEncode(result)"),
+            (
+                format!("{plain}{converter}"),
+                "yon_convert.jsonEncode(__yon_json(result))",
+            ),
+        ] {
+            let body = dart_protocol(&program, EntryClass::Handler);
+            let answer = format!("return __YonAnswer.json({written});");
+            assert!(body.contains(&answer), "{answer}");
         }
     }
 

@@ -618,7 +618,7 @@ yon_async.Future<__YonAnswer?> _yonAnswer(__YonFrame request) async {
     if (result is yon_shelf.Response) return await _yonShelfAnswer(result);
     if (result is __YonAnswer) return result;
     if (result == null && _yonMiddlewarePhase(request) != null) return __YonAnswer.empty(204);
-    return __YonAnswer.json(yon_convert.jsonEncode(result));
+    return __YonAnswer.json(yon_convert.jsonEncode(__YON_WRITTEN__));
   } catch (failure) {
     final violations = _yonViolations(failure);
     if (violations != null) return __YonAnswer.rejected(violations);
