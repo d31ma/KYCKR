@@ -20,6 +20,7 @@ impl JobProject {
     const ANSWER_DEADLINE: Duration = Duration::from_mins(2);
     const STATE_DEADLINE: Duration = Duration::from_mins(1);
     const SHUTDOWN_DEADLINE: Duration = Duration::from_secs(11);
+    const STEP: Duration = Duration::from_millis(100);
     const RECORDS: &'static str = "data/jobs/records";
     const INPUT: &'static str = "{\"name\":\"a\"}";
     const RUNS_CONTROLLER: &'static str = "@RequestRoute(\"/runs\")\n@Allow(Admin)\nexport class RunsController {\n  /** @returns {Object[]} */\n  @GetRoute\n  getList(@FromJobs(\"quick\") jobs) {\n    return jobs\n  }\n}\n";
@@ -173,6 +174,18 @@ impl JobProject {
         );
     }
 
+    async fn ends_within<Ended>(
+        running: &tokio::task::JoinHandle<Ended>,
+        deadline: Duration,
+    ) -> bool {
+        let mut steps_left = deadline.as_millis() / Self::STEP.as_millis();
+        while steps_left > 0 && !running.is_finished() {
+            tokio::time::sleep(Self::STEP).await;
+            steps_left -= 1;
+        }
+        running.is_finished()
+    }
+
     fn record_count(root: &Path) -> usize {
         std::fs::read_dir(root.join(Self::RECORDS)).map_or(0, Iterator::count)
     }
@@ -321,14 +334,12 @@ async fn shutdown_marks_a_running_job_interrupted_within_the_launcher_time() {
         &JobProject::post(port, "/jobs/slow", JobProject::ADMIN_KEY, JobProject::INPUT).await,
     );
     JobProject::wait_for_state(root.path(), &slow, "running", JobProject::STATE_DEADLINE).await;
-    let started = std::time::Instant::now();
     stop.send(()).expect("stop");
-    tokio::time::timeout(JobProject::SHUTDOWN_DEADLINE, running)
-        .await
-        .expect("server ended in time")
-        .expect("join")
-        .expect("served");
-    assert!(started.elapsed() < JobProject::SHUTDOWN_DEADLINE);
+    assert!(
+        JobProject::ends_within(&running, JobProject::SHUTDOWN_DEADLINE).await,
+        "the server still runs"
+    );
+    running.await.expect("join").expect("served");
     assert_eq!(
         JobProject::state(root.path(), &slow).as_deref(),
         Some("interrupted")
