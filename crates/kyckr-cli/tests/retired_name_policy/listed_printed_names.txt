@@ -27,6 +27,7 @@ YonSocket.run
 __YonFrame
 __YonProgram
 __yonDeliver
+__yon_json
 __yon_read_Mirror
 _yonCall
 _yonShelfRequest
