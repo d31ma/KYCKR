@@ -1,6 +1,8 @@
 mod annotation_layout;
 mod application_config;
+mod async_error_methods;
 mod async_routes;
+mod async_workers;
 mod backend_mode;
 mod behavior_annotations;
 mod behavior_csharp;

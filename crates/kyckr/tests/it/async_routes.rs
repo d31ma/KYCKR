@@ -5,7 +5,7 @@ use crate::support::program_probe::ProgramProbe;
 use crate::support::toolchain::Toolchain;
 use std::path::Path;
 
-struct AsyncRoutes {
+pub(crate) struct AsyncRoutes {
     files: [(&'static str, &'static str); 2],
 }
 
@@ -107,7 +107,7 @@ type ObjectsController() =
             return;
         }
         let root = tempfile::tempdir().expect("project");
-        self.place(root.path());
+        Self::place(&self.files, root.path());
         let paths = [
             Self::ITEM_PATH,
             Self::NOTHING_PATH,
@@ -123,20 +123,20 @@ type ObjectsController() =
         }
     }
 
-    fn available() -> bool {
+    pub(crate) fn available() -> bool {
         let answers = ProgramProbe::answers(Self::PROGRAM, Self::VERSION_FLAG);
         Toolchain::checked(Self::PROGRAM, answers)
     }
 
-    fn place(&self, root: &Path) {
-        for (relative, source) in self.files {
+    pub(crate) fn place(files: &[(&str, &str)], root: &Path) {
+        for (relative, source) in files {
             let file = root.join(relative);
             std::fs::create_dir_all(file.parent().expect("folder")).expect("folder");
             std::fs::write(file, source).expect("source");
         }
     }
 
-    fn assert_answer(answer: &str, status_line: &str, expected: &str) {
+    pub(crate) fn assert_answer(answer: &str, status_line: &str, expected: &str) {
         let (head, body) = answer.split_once("\r\n\r\n").expect("HTTP answer");
         assert!(head.starts_with(status_line), "{answer}");
         assert_eq!(body, expected, "{answer}");

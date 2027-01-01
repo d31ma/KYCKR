@@ -721,9 +721,9 @@ answer as it is and does not check its body as JSON. Rust handlers build with Ca
 handlers fetch `shelf`. An explicit Content-Type: text/html passes through
 without interpolation or rendering. The client stays client-rendered.
 
-A C# or F# route may be asynchronous. KYCKR waits for its `Task`, `Task<T>`,
-`ValueTask` or `ValueTask<T>` and then answers with the value. An error inside
-the task takes the usual error path. Support for ordinary asynchronous methods
+A C# or F# route or `@HandlesError` method may be asynchronous. KYCKR waits for
+its `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>` and then answers with the
+value. An error inside the task of a route takes the usual error path. Support for ordinary asynchronous methods
 in the other compiled languages is separate from generator streams.
 
 Use standard JSON codecs where they exist:

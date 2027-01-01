@@ -69,13 +69,13 @@ impl NeedingWorker {
         flag: "-version",
     };
 
-    const CSHARP: Self = Self {
+    pub(crate) const CSHARP: Self = Self {
         extension: "cs",
         program: "dotnet",
         flag: "--version",
     };
 
-    const FSHARP: Self = Self {
+    pub(crate) const FSHARP: Self = Self {
         extension: "fs",
         program: "dotnet",
         flag: "--version",

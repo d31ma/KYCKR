@@ -705,6 +705,13 @@ own, independent major versions.
   `Task` or `Task<T>` answered `500`. A route that returned `ValueTask` or
   `ValueTask<T>` answered the state of the task. KYCKR now waits for the task,
   and an error inside it reaches the `@HandlesError` method.
+- **An asynchronous C# or F# `@HandlesError` method answers its value.** The
+  caller got `500` with no model when the method returned `Task` or `Task<T>`,
+  and the state of the task when it returned `ValueTask<T>`. KYCKR now waits for
+  the task.
+- **A C# or F# worker that waits sends all its events.** Events that it
+  published after its first wait were lost. Upgrade note: when such a worker
+  fails, none of its events are sent, as for a worker that does not wait.
 - **A failed C++ job keeps the text of its error.** The record of the job did
   not hold it.
 - **A Python model can have date fields.** A `datetime`, `date` or `time` field
