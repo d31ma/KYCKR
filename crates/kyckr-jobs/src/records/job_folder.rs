@@ -150,7 +150,22 @@ mod tests {
     use crate::settings::JobSettings;
     use serde_json::json;
     use std::path::{Path, PathBuf};
+    use std::process::Command;
     use tempfile::TempDir;
+
+    const SECOND_SERVER: &str =
+        "records::job_folder::tests::a_second_server_opens_the_folder_it_is_given";
+    const SECOND_SERVER_PROJECT: &str = "SECOND_SERVER_PROJECT";
+    const OPENED: &str = "the second server opened the folder";
+
+    fn second_server(project: &Path) -> String {
+        let output = Command::new(std::env::current_exe().expect("test program"))
+            .args(["--exact", SECOND_SERVER, "--nocapture"])
+            .env(SECOND_SERVER_PROJECT, project)
+            .output()
+            .expect("second server");
+        String::from_utf8_lossy(&output.stdout).into_owned()
+    }
 
     fn settings(keep: u64) -> JobSettings {
         JobSettings {
@@ -296,12 +311,21 @@ mod tests {
     #[test]
     fn a_second_server_gets_ky2231() {
         let project = tempfile::tempdir().expect("project");
-        let _first = open(&project);
-        let text = JobFolder::open(project.path(), &settings(1000))
-            .err()
-            .expect("taken")
-            .to_string();
-        assert!(text.contains("KY2231"), "{text}");
+        let first = open(&project);
+        let refused = second_server(project.path());
+        drop(first);
+        let free = second_server(project.path());
+        assert!(refused.contains("KY2231"), "{refused}");
+        assert!(free.contains(OPENED), "{free}");
+    }
+
+    #[test]
+    fn a_second_server_opens_the_folder_it_is_given() {
+        if let Some(project) = std::env::var_os(SECOND_SERVER_PROJECT) {
+            let opened = JobFolder::open(Path::new(&project), &settings(1000));
+            let text = opened.map_or_else(|failure| failure.to_string(), |_| OPENED.to_owned());
+            println!("{text}");
+        }
     }
 
     #[test]
