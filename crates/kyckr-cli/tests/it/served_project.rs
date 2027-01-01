@@ -111,13 +111,32 @@ impl ProbeProject {
         path: &str,
         headers: &[(&str, &str)],
     ) -> Result<String, Box<dyn Error>> {
+        self.exchange("GET", port, path, headers)
+    }
+
+    pub(crate) fn post(
+        &self,
+        port: u16,
+        path: &str,
+        headers: &[(&str, &str)],
+    ) -> Result<String, Box<dyn Error>> {
+        self.exchange("POST", port, path, headers)
+    }
+
+    fn exchange(
+        &self,
+        method: &str,
+        port: u16,
+        path: &str,
+        headers: &[(&str, &str)],
+    ) -> Result<String, Box<dyn Error>> {
         let secret = self.secret()?;
         let extra = headers
             .iter()
             .map(|(name, value)| [*name, Self::HEADER_SEPARATOR, *value, Self::LINE_END].concat())
             .collect::<String>();
         let request = format!(
-            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAccept: application/json\r\n{}: {secret}\r\n{extra}Connection: close\r\n\r\n",
+            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAccept: application/json\r\n{}: {secret}\r\n{extra}Connection: close\r\n\r\n",
             Self::SECRET_HEADER
         );
         let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port))?;

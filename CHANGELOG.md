@@ -716,6 +716,10 @@ own, independent major versions.
   worker answered the state of the task, and a job that failed inside its
   `ValueTask` was saved as `done`. KYCKR now waits for the task, and the job is
   saved as `failed`.
+- **An asynchronous C# or F# method may start a job.** A route or a scheduled
+  worker with `StartsJob` that returned `Task<Model>` or `ValueTask<Model>` was
+  refused when the server started (`YC1504`, `YC1505`). KYCKR now waits for the
+  task and starts the job with its value. When the task fails, no job starts.
 - **A failed C++ job keeps the text of its error.** The record of the job did
   not hold it.
 - **A Python model can have date fields.** A `datetime`, `date` or `time` field
