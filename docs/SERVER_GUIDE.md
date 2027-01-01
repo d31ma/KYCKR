@@ -382,9 +382,11 @@ a qualified Firecracker control program:
 The operator can set the weakest mode it allows with
 `kyckr serve --isolation-floor <warm|process|firecracker>` (default `warm`).
 A project whose mode is weaker than the floor does not start (`KY2010`).
-The server reads no environment variable for isolation. Warm values with
-another mode, and Firecracker values outside Firecracker mode, are refused
-with `KY2010`. Firecracker mode uses the same framed Handler Protocol,
+Isolation has no environment variable of its own. A variable fills an
+isolation setting only where the file asks with a `${NAME}` placeholder.
+Warm values with another mode, and Firecracker values outside Firecracker
+mode, are refused with `KY2010`.
+Firecracker mode uses the same framed Handler Protocol,
 deadlines, cancellation, bounded diagnostics, and response validation. It
 currently rejects TypeScript with `KY2010` before it starts the driver. It
 also rejects the prepared Java, PHP, Kotlin, C#, and Rust paths with

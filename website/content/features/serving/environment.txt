@@ -2,9 +2,9 @@ Serving a built bundle
 
   client/manifest.json         web app manifest; its tac member is public client configuration
   server/application.json      non-secret yon namespace
-  server/application-<profile>.json  server-only runtime profile overlay
+  server/application.<profile>.json  server-only runtime profile overlay
   .env                         literal YON_ secrets; ignored by builds
-  YON_PROFILE                  parent profile selector
+  --profile <name>             option of yckr --k serve that selects a profile
   APPLICATION_JSON             private settings for server children, no root key
   KYCKR_APPLICATION_JSON         reserved private output to server children
   /manifest.webmanifest        the published manifest, tac member included

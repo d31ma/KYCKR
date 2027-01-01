@@ -123,3 +123,14 @@ only `properties.TAC_*`, so a client can never declare a datasource secret.
 The placeholder spelling stays because the file uses it. A placeholder stays
 one path and one literal default. See
 [behavior annotations](../BEHAVIOR_ANNOTATIONS.md).
+
+## Note (2027-01-01): isolation settings and profiles
+
+Two statements of this record no longer hold. Isolation selection is not
+outside application files any more: `handlers.isolation` in
+`server/application.json` or a selected profile file sets it
+([ADR 0014](0014-environment-selected-yon-isolation.md), note of 2026-12-13).
+The operator sets the weakest mode allowed with `kyckr serve
+--isolation-floor`. `YON_PROFILE` has no effect: `kyckr serve --profile <name>`
+selects `server/application.<name>.json`. The text above is kept as it was
+decided.

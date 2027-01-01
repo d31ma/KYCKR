@@ -33,7 +33,7 @@ Set in server/application.json, under
 
 Names are lowercase. Numbers may be JSON numbers. Isolation is
 part of the application configuration, so a profile file such
-as server/application-production.json can pick another mode for
+as server/application.production.json can pick another mode for
 one deployment. The same build runs either way.
 
 An invalid or half-declared policy fails as KY2010 before a

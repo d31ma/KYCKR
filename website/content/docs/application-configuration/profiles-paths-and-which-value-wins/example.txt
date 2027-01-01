@@ -1,6 +1,6 @@
-YON_PROFILE=production yckr --kw --k serve --port 9001
+yckr --k serve --profile production
 
-# server/application-production.json
+# server/application.production.json
 {
   "server": { "port": 9000 },
   "catalog": { "page": { "size": 50 } }
