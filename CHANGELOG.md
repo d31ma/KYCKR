@@ -1032,6 +1032,12 @@ own, independent major versions.
 
 ### Changed
 
+- **The Firecracker driver gets the right protocol version.** The driver now
+  gets `--protocol handler-v2`, and every handler process gets
+  `KYCKR_HANDLER_PROTOCOL=2`. Both said version 1, but the request and the
+  answer have used version 2 since 2026-12-03. The frames do not change.
+  Upgrade note: a driver that requires `handler-v1`, or a program that compares
+  the variable with `1`, must accept the new value.
 - **`kyckr test` warns when the test units use the database of the server
   (`KY2243`).** The rows that the units write stay in that database. Set
   another `datasource.url` in `server/application.test.json`. The warning is

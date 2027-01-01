@@ -9,7 +9,7 @@ pub struct StartingHandler;
 impl StartingHandler {
     const START_LIMIT: Duration = Duration::from_mins(1);
     const START_POLL: Duration = Duration::from_millis(20);
-    const HANDLER_MARK: &'static str = "KYCKR_HANDLER_PROTOCOL=1";
+    const HANDLER_MARK: &'static str = "KYCKR_HANDLER_PROTOCOL=2";
 
     pub fn first_seen(server: &RunningServer) -> Vec<u32> {
         let started = Instant::now();

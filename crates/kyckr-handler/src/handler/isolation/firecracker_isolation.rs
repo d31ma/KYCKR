@@ -5,6 +5,7 @@ use crate::KyckrCode;
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_contracts::HandlerRequest;
 use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -64,7 +65,7 @@ impl FirecrackerIsolation {
         command
             .arg("invoke")
             .arg("--protocol")
-            .arg("handler-v1")
+            .arg(Self::protocol())
             .arg("--pool")
             .arg(&self.pool)
             .arg("--vcpus")
@@ -73,6 +74,10 @@ impl FirecrackerIsolation {
             .arg(self.memory_mib.to_string())
             .arg("--egress")
             .arg("deny");
+    }
+
+    fn protocol() -> String {
+        format!("handler-v{}", HandlerRequest::PROTOCOL_VERSION)
     }
 
     fn check_host() -> Result<(), Failure> {

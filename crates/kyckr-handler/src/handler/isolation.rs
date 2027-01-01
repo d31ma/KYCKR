@@ -712,10 +712,11 @@ mod tests {
         format!(
             "#!/bin/sh\n\
              case \"$*\" in\n\
-               *\"--protocol handler-v1\"*\"--pool tenant_a\"*\"--vcpus 2\"*\"--memory-mib 512\"*\"--egress deny\"*\"--source server/workers/example.py\"*\"--adapter python.v1\"*) ;;\n\
+               *\"--protocol handler-v2\"*\"--pool tenant_a\"*\"--vcpus 2\"*\"--memory-mib 512\"*\"--egress deny\"*\"--source server/workers/example.py\"*\"--adapter python.v1\"*) ;;\n\
                *) echo 'invalid driver arguments' >&2; exit 9 ;;\n\
              esac\n\
              [ \"$KYCKR_ISOLATION\" = firecracker ] || exit 10\n\
+             [ \"$KYCKR_HANDLER_PROTOCOL\" = 2 ] || exit 11\n\
              dd bs=1 count={} of=/dev/null 2>/dev/null\n\
              printf '{prefix}'\n\
              printf '%s' '{}'\n",

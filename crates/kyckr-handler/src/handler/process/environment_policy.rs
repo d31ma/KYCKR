@@ -3,6 +3,7 @@ use crate::KyckrCode;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use tokio::process::Command;
+use yckr_contracts::HandlerRequest;
 use yckr_core::failure::diagnostic;
 use yckr_core::safety::EnvironmentAllowlist;
 
@@ -81,7 +82,10 @@ impl EnvironmentPolicy {
 
     pub(crate) fn apply_std(&self, command: &mut std::process::Command) {
         self.apply_external(command);
-        command.env("KYCKR_HANDLER_PROTOCOL", "1");
+        command.env(
+            "KYCKR_HANDLER_PROTOCOL",
+            HandlerRequest::PROTOCOL_VERSION.to_string(),
+        );
     }
 
     pub(crate) fn apply_external(&self, command: &mut std::process::Command) {
