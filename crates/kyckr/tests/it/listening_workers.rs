@@ -143,7 +143,39 @@ end
 "#,
     };
 
+    const KOTLIN: Self = Self {
+        language: NeedingWorker::KOTLIN,
+        model: r"data class Mirror(val name: String)
+",
+        service: r"import models.Mirror
+
+@Service
+class MirrorNamesService {
+    fun total(): Int = 42
+
+    @OnEvent
+    fun keep(mirror: Mirror) {
+    }
+}
+",
+        worker: r#"@Job({"mostseconds":60})
+class Handler {
+    @Needs
+    val names: MirrorNamesService
+
+    fun POST() {
+        check(names.total() == 42)
+    }
+}
+"#,
+    };
+    const NO_VALUE: &'static str = "null";
+
     async fn takes_the_native_request(&self) {
+        self.answers(NeedingWorker::ANSWER).await;
+    }
+
+    async fn answers(&self, expected: &str) {
         if self.language.skipped() {
             return;
         }
@@ -159,7 +191,7 @@ end
         }
         let worker = self.relative("workers/mirror");
         let answer = self.language.invoke(root.path(), &worker).await;
-        assert_eq!(answer.trim(), NeedingWorker::ANSWER, "{worker}");
+        assert_eq!(answer.trim(), expected, "{worker}");
     }
 
     fn relative(&self, name: &str) -> String {
@@ -185,4 +217,10 @@ async fn a_python_worker_beside_a_listener_takes_the_native_request() {
 #[tokio::test]
 async fn a_ruby_worker_beside_a_listener_takes_the_native_request() {
     ListeningWorker::RUBY.takes_the_native_request().await;
+}
+
+#[tokio::test]
+async fn a_kotlin_worker_beside_a_listener_that_returns_nothing_answers_null() {
+    let worker = ListeningWorker::KOTLIN;
+    worker.answers(ListeningWorker::NO_VALUE).await;
 }

@@ -60,8 +60,9 @@ own, independent major versions.
   also works in a worker with `Needs`, in every language. Upgrade note: a
   parameter of the request type with a name other than `request` now stops the
   server start with `YC1504`, because it would count as the job input; rename
-  it. PHP, Ruby and Lua have no such check. See "The job input" in
-  `docs/JOBS.md`.
+  it. The same holds for a type with its module name, such as
+  `urllib.request.Request`, also in a worker without `@Job`. PHP, Ruby and Lua
+  have no such check. See "The job input" in `docs/JOBS.md`.
 - **The server checks a job input before the run.** An input that misses a
   field, has an unknown field or has a value of another type ends the job as
   `failed`, and the worker does not run. The error text starts with
@@ -697,6 +698,8 @@ own, independent major versions.
   `request["method"]` in Python, must use the request of its language.
 - **A worker with `Needs` may return nothing in Java, Groovy, C# and F#.** A
   `void` (`unit` in F#) `POST` did not compile.
+- **A Kotlin worker with `Needs` that returns nothing answers `null`.** It
+  answered `{}`, unlike the same worker without `Needs`.
 - **A failed C++ job keeps the text of its error.** The record of the job did
   not hold it.
 - **A Python model can have date fields.** A `datetime`, `date` or `time` field

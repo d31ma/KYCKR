@@ -63,7 +63,7 @@ impl NeedingWorker {
         flag: "--version",
     };
 
-    const KOTLIN: Self = Self {
+    pub(crate) const KOTLIN: Self = Self {
         extension: "kt",
         program: "kotlinc",
         flag: "-version",
