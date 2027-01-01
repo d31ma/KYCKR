@@ -9,6 +9,7 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+mod async_starts;
 mod cpp;
 mod csharp;
 mod dart;
