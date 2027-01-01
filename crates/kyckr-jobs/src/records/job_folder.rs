@@ -167,6 +167,11 @@ mod tests {
         String::from_utf8_lossy(&output.stdout).into_owned()
     }
 
+    fn opened_here(project: &Path) -> String {
+        JobFolder::open(project, &settings(1000))
+            .map_or_else(|failure| failure.to_string(), |_| OPENED.to_owned())
+    }
+
     fn settings(keep: u64) -> JobSettings {
         JobSettings {
             folder: PathBuf::from("data/jobs"),
@@ -319,12 +324,27 @@ mod tests {
         assert!(free.contains(OPENED), "{free}");
     }
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_lock_that_the_system_cannot_give_shows_the_system_error() {
+        use std::os::fd::AsRawFd as _;
+
+        let project = tempfile::tempdir().expect("project");
+        let folder = project.path().join("data/jobs");
+        std::fs::create_dir_all(&folder).expect("job folder");
+        let (_reader, writer) = std::io::pipe().expect("pipe");
+        let unlockable = format!("/dev/fd/{}", writer.as_raw_fd());
+        std::os::unix::fs::symlink(unlockable, folder.join("server.lock")).expect("lock file");
+        let refused = opened_here(project.path());
+        assert!(refused.contains("KY2232"), "{refused}");
+        assert!(refused.contains("cannot be locked"), "{refused}");
+        assert!(refused.contains("Operation not supported"), "{refused}");
+    }
+
     #[test]
     fn a_second_server_opens_the_folder_it_is_given() {
         if let Some(project) = std::env::var_os(SECOND_SERVER_PROJECT) {
-            let opened = JobFolder::open(Path::new(&project), &settings(1000));
-            let text = opened.map_or_else(|failure| failure.to_string(), |_| OPENED.to_owned());
-            println!("{text}");
+            println!("{}", opened_here(Path::new(&project)));
         }
     }
 

@@ -686,6 +686,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A job folder that cannot be locked shows the real error.** On a disk
+  without file locks the server said that another server used the folder
+  (`KY2231`). It now stops with `KY2232` and the error of the system. `KY2231`
+  appears only when another server holds the lock.
 - **A Rust worker starts a job with its model.** A scheduled worker that
   returned a plain model or `None` did not compile. Upgrade note: a worker that
   starts a job and has its own `impl From<Model> for Json` or

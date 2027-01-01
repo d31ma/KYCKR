@@ -36,6 +36,18 @@ impl JobFailure {
     }
 
     #[must_use]
+    pub fn not_locked(folder: &Path, error: &io::Error) -> Failure {
+        Self::build(
+            Self::FOLDER,
+            format!(
+                "The job folder {} cannot be locked: {error}.",
+                folder.display()
+            ),
+            "Put the project on a disk that supports file locks.",
+        )
+    }
+
+    #[must_use]
     pub fn change(id: &str, from: &str, to: &str) -> Failure {
         Self::build(
             Self::CHANGE,
