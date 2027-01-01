@@ -1075,11 +1075,12 @@ static class Yon
         private const string Operation = "worker.run";
         private const int InputIndex = 0;
         private const int FailedStatus = 500;
+        private const string NoValueType = "VoidTaskResult";
         private const BindingFlags EntryFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
 
         internal static async Task<object> Finished(object result)
         {
-            if (!JobProgress.InJob() || result is not Task running) return result;
+            if (result is not Task running) return result;
             try
             {
                 await running;
@@ -1088,7 +1089,13 @@ static class Yon
             {
                 throw new TargetInvocationException(failure);
             }
-            return result;
+            return ValueOf(running);
+        }
+
+        private static object ValueOf(Task finished)
+        {
+            var value = finished.GetType().GetProperty(nameof(Task<object>.Result))?.GetValue(finished);
+            return value?.GetType().Name == NoValueType ? null : value;
         }
 
         internal static __YonAnswer Failed(Exception failure) =>
