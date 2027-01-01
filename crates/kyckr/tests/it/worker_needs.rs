@@ -8,14 +8,14 @@ use std::path::Path;
 use std::time::Duration;
 use yckr_contracts::{HandlerRequest, HttpMethod};
 
-struct NeedingWorker {
-    extension: &'static str,
+pub(crate) struct NeedingWorker {
+    pub(crate) extension: &'static str,
     program: &'static str,
     flag: &'static str,
 }
 
 impl NeedingWorker {
-    const ANSWER: &'static str = "42";
+    pub(crate) const ANSWER: &'static str = "42";
     const SECTION: &'static str = "docs/annotations/scheduling-yon";
     const WORKER: &'static str = "server/workers/settle";
     const SERVICE: &'static str = "server/services/LedgerService";
@@ -27,19 +27,19 @@ impl NeedingWorker {
         flag: "--version",
     };
 
-    const JAVASCRIPT: Self = Self {
+    pub(crate) const JAVASCRIPT: Self = Self {
         extension: "js",
         program: "node",
         flag: "--version",
     };
 
-    const TYPESCRIPT: Self = Self {
+    pub(crate) const TYPESCRIPT: Self = Self {
         extension: "ts",
         program: "bun",
         flag: "--version",
     };
 
-    const PYTHON: Self = Self {
+    pub(crate) const PYTHON: Self = Self {
         extension: "py",
         program: "python3",
         flag: "--version",
@@ -99,7 +99,7 @@ impl NeedingWorker {
         flag: "version",
     };
 
-    const RUBY: Self = Self {
+    pub(crate) const RUBY: Self = Self {
         extension: "rb",
         program: "ruby",
         flag: "--version",
@@ -127,7 +127,7 @@ impl NeedingWorker {
         assert_eq!(body.trim(), Self::ANSWER, "{}: {body}", self.extension);
     }
 
-    fn skipped(&self) -> bool {
+    pub(crate) fn skipped(&self) -> bool {
         if ProgramProbe::answers(self.program, self.flag) {
             return false;
         }
@@ -156,7 +156,7 @@ impl NeedingWorker {
         std::fs::copy(published, path).expect("published example");
     }
 
-    async fn invoke(&self, root: &Path, worker: &str) -> String {
+    pub(crate) async fn invoke(&self, root: &Path, worker: &str) -> String {
         let source = HandlerSource::discover(root, worker)
             .unwrap_or_else(|failure| panic!("{}: {failure}", self.extension));
         let mut options = HandlerSupervisorOptions {

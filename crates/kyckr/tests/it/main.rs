@@ -50,6 +50,7 @@ mod job_workers;
 mod jobs;
 mod jobs_of_a_person;
 mod listener_groups;
+mod listening_workers;
 mod local_events;
 mod long_body_calls;
 mod lua_schema_models;
