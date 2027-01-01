@@ -267,6 +267,7 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
+        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
@@ -291,7 +292,7 @@ fn started_nothing(language: &str) -> TestResult {
 one_test_per_case!(
     a_worker_that_returns_an_empty_value_starts_no_job,
     an_empty_value_starts_nothing,
-    all KnownFaults::languages_without(&KnownFaults::NO_EMPTY_VALUE),
+    all StartedJobs::LANGUAGES,
     [
         in_cpp => "hpp",
         in_csharp => "cs",
@@ -306,6 +307,7 @@ one_test_per_case!(
         in_php => "php",
         in_python => "py",
         in_ruby => "rb",
+        in_rust => "rs",
         in_typescript => "ts",
     ]
 );
