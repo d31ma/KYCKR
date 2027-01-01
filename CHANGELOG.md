@@ -681,6 +681,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A Rust worker starts a job with its model.** A scheduled worker that
+  returned a plain model or `None` did not compile. Upgrade note: a worker that
+  starts a job and has its own `impl From<Model> for Json` or
+  `impl YonRead for Model` no longer compiles. Remove that `impl`.
 - **A C# or F# worker starts a job with its model.** The worker wrote the names
   of its fields, such as `Title`, and the server refused the job, which reads
   `title`. The answer of a worker now uses the names of the model and writes an

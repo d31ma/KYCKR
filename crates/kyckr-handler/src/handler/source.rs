@@ -2049,7 +2049,13 @@ impl DartParameters {
             Shape::Any => false,
             Shape::List(inner) | Shape::Optional(inner) => Self::is_readable(code, inner),
             Shape::Model(_) => code.contains(&DartValues::read(shape, "Object? value")),
-            Shape::Text | Shape::Integer | Shape::Number | Shape::Boolean => true,
+            Shape::Text
+            | Shape::DateTime
+            | Shape::Date
+            | Shape::Time
+            | Shape::Integer
+            | Shape::Number
+            | Shape::Boolean => true,
         }
     }
 
