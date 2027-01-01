@@ -619,11 +619,26 @@ and 2.5 seconds, then they are marked `interrupted`. No job process lives
 longer than its server. With `server.workers: false` jobs are off: a start
 or stop answers 503 (`KY2236`) and the list is empty.
 
+## One server for each job folder
+
+A server that has jobs locks its job folder (`handlers.jobs.folder`) while it
+runs.
+
+- A second server on the same computer does not start: it stops with
+  `KY2231`. This also holds on an NFS disk on macOS.
+- Two computers must not use the same job folder. This is not supported, and
+  KYCKR may not notice it. Give each server its own folder.
+- When the disk cannot give a lock, the server stops with `KY2232` and shows
+  the error of the system.
+
 ## Codes
 
 | Code | Meaning |
 | --- | --- |
 | `KY2230` | A marked route is `@Public`, names a job that is not declared, or a `handlers.jobs` setting is wrong. |
+| `KY2231` | Another server uses this job folder. |
+| `KY2232` | The job folder, or a file in it, cannot be used or locked. The text shows the error of the system. |
+| `KY2233` | A job cannot change from its state to the asked state. |
 | `KY2234` | Too many waiting jobs. |
 | `KY2235` | No job has this id. |
 | `KY2236` | Jobs are off (`server.workers: false`). |
