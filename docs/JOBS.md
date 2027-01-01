@@ -57,7 +57,9 @@ the model.
 | C++ | `Mirror POST(Mirror mirror)` | not possible |
 
 - The request parameter must have the name `request`, and it must be the
-  first parameter.
+  first parameter. In a language with types, a request with another name stops
+  the server start (`YC1504`), because it would count as the job input. A
+  model of your own may have the type name `Request`.
 - A worker takes at most one model.
 - Write one `POST` method in a job worker.
 
@@ -113,8 +115,25 @@ worker. If it is not there, the server does not start (`YC2015`).
 
 ### A worker with a service
 
-A Ruby or Lua job worker can have both `Needs` and an input. Then `POST` is
-an instance method:
+In every language a job worker can have both `Needs` and an input. Then
+`POST` is an instance method:
+
+```ts
+import type { Mirror } from '/models/Mirror.ts';
+
+@Job({"mostseconds":60})
+export class Handler {
+  @Needs
+  names!: MirrorNamesService;
+
+  POST(mirror: Mirror): object {
+    if (mirror.name !== this.names.expected()) {
+      throw new Error('the job input did not arrive')
+    }
+    return { name: mirror.name }
+  }
+}
+```
 
 ```ruby
 #[Job({"mostseconds":60})]
@@ -151,9 +170,12 @@ function Handler:POST(mirror)
 end
 ```
 
-`POST(request, mirror)` works here too. In the other languages, do not use
-`Needs` and an input in one job worker yet. In C# and F# such a worker does
-not compile.
+The request and then the model work here too, in the languages where the
+table above has that form. In Go, a worker with `Needs` takes the model or the
+request, never both (`YC2015`).
+
+`request` is the same native request in every worker of a language. It does
+not change when the service has an `OnEvent` method.
 
 ### The check before the run
 

@@ -26,18 +26,55 @@ func (Handler) POST(mirror Mirror) (Mirror, error) {
 }
 "#,
     );
+    const SERVICE: (&'static str, &'static str) = (
+        "server/services/MirrorNamesService.go",
+        r#"// @Service
+type MirrorNamesService struct{}
 
-    async fn proves(worker: (&'static str, &'static str)) {
+func (service *MirrorNamesService) Expected() string {
+	return "photos"
+}
+"#,
+    );
+    const TAKES_MODEL_AND_NEEDS_A_SERVICE: (&'static str, &'static str) = (
+        "server/workers/mirror.go",
+        r#"import "errors"
+
+// @Job({"mostseconds":60})
+type Handler struct {
+	// @Needs
+	names *MirrorNamesService
+}
+
+func (worker *Handler) POST(mirror Mirror) (Mirror, error) {
+	if mirror.Name != worker.names.Expected() {
+		return mirror, errors.New("the job input did not arrive")
+	}
+	return mirror, nil
+}
+"#,
+    );
+
+    fn with(worker: (&'static str, &'static str)) -> JobWorker {
         JobWorker {
             extension: Self::EXTENSION,
             files: [Self::MODEL, worker],
         }
-        .runs_its_job()
-        .await;
+    }
+
+    async fn proves(worker: (&'static str, &'static str)) {
+        Self::with(worker).runs_its_job().await;
     }
 }
 
 #[tokio::test]
 async fn a_worker_takes_its_model_from_the_route_that_starts_it() {
     GoWorker::proves(GoWorker::TAKES_MODEL).await;
+}
+
+#[tokio::test]
+async fn a_worker_that_needs_a_service_takes_its_model() {
+    GoWorker::with(GoWorker::TAKES_MODEL_AND_NEEDS_A_SERVICE)
+        .runs_its_job_with(GoWorker::SERVICE)
+        .await;
 }

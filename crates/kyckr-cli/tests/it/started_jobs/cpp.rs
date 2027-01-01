@@ -55,6 +55,6 @@ public:
     }
 };
 "#,
-        saves_error_text: false,
+        saves_error_text: true,
     };
 }
