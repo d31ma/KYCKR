@@ -45,6 +45,40 @@ impl Handler {
 }
 "#,
     );
+    const SERVICE: (&'static str, &'static str) = (
+        "server/services/MirrorNamesService.rs",
+        r#"#[Service]
+struct MirrorNamesService {}
+impl MirrorNamesService {
+    fn new() -> Self {
+        Self {}
+    }
+
+    fn expected(&self) -> String {
+        String::from("photos")
+    }
+}
+"#,
+    );
+    const TAKES_MODEL_AND_NEEDS_A_SERVICE: (&'static str, &'static str) = (
+        "server/workers/mirror.rs",
+        r#"use crate::models::Mirror;
+
+#[Job({"mostseconds":60})]
+struct Handler {
+    #[Needs]
+    names: std::sync::Arc<MirrorNamesService>,
+}
+impl Handler {
+    fn POST(&self, mirror: Mirror) -> Json {
+        if mirror.name != self.names.expected() {
+            panic!("the job input did not arrive");
+        }
+        Json::map([("name", mirror.name)])
+    }
+}
+"#,
+    );
 
     const MODEL_WITH_SIZE: (&'static str, &'static str) = (
         "server/models/Mirror.rs",
@@ -61,12 +95,14 @@ impl Handler {
     }
 
     async fn runs(files: [(&'static str, &'static str); 2]) {
+        Self::with(files).runs_its_job().await;
+    }
+
+    fn with(files: [(&'static str, &'static str); 2]) -> JobWorker {
         JobWorker {
             extension: Self::EXTENSION,
             files,
         }
-        .runs_its_job()
-        .await;
     }
 
     fn available() -> bool {
@@ -104,4 +140,14 @@ async fn a_job_whose_input_does_not_fit_the_model_fails_with_a_clear_text() {
     let files = [RustWorker::MODEL_WITH_SIZE, RustWorker::TAKES_MODEL];
     let record = RustWorker::failed_record(files).await;
     assert!(record.contains(RustWorker::REFUSED_INPUT), "{record}");
+}
+
+#[tokio::test]
+async fn a_worker_that_needs_a_service_takes_its_model() {
+    RustWorker::with([
+        RustWorker::MODEL,
+        RustWorker::TAKES_MODEL_AND_NEEDS_A_SERVICE,
+    ])
+    .runs_its_job_with(RustWorker::SERVICE)
+    .await;
 }

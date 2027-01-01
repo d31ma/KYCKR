@@ -56,8 +56,11 @@ own, independent major versions.
   checksum that the release itself states.
 - **A job gets its input as its model in every language.** Before, only Go did
   this. `POST` takes the model alone, or the request and then the model (not
-  in Go and C++). In JavaScript and TypeScript the input is a plain object. In
-  Ruby and Lua it also works in a worker with `Needs`. See "The job input" in
+  in Go and C++). In JavaScript and TypeScript the input is a plain object. It
+  also works in a worker with `Needs`, in every language. Upgrade note: a
+  parameter of the request type with a name other than `request` now stops the
+  server start with `YC1504`, because it would count as the job input; rename
+  it. PHP, Ruby and Lua have no such check. See "The job input" in
   `docs/JOBS.md`.
 - **The server checks a job input before the run.** An input that misses a
   field, has an unknown field or has a value of another type ends the job as
@@ -687,6 +690,18 @@ own, independent major versions.
   `impl YonRead for Model` no longer compiles. Remove that `impl`.
 - **A Dart worker starts a job with its model.** A scheduled worker that
   returned a plain model failed with `KY2104`, and no job started.
+- **A worker whose service listens to events gets the native request.** A
+  JavaScript, TypeScript, Python or Ruby worker with `Needs` got the raw
+  message of KYCKR instead when it took only `request` and its service had an
+  `OnEvent` method. Upgrade note: a worker that reads the raw message, such as
+  `request["method"]` in Python, must use the request of its language.
+- **A worker with `Needs` may return nothing in Java, Groovy, C# and F#.** A
+  `void` (`unit` in F#) `POST` did not compile.
+- **A failed C++ job keeps the text of its error.** The record of the job did
+  not hold it.
+- **A Python model can have date fields.** A `datetime`, `date` or `time` field
+  stopped every controller with `YC2015`. The field is now ISO 8601 text in a
+  request and in an answer.
 - **A C# or F# worker starts a job with its model.** The worker wrote the names
   of its fields, such as `Title`, and the server refused the job, which reads
   `title`. The answer of a worker now uses the names of the model and writes an

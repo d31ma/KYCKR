@@ -1,5 +1,4 @@
 use super::JobWorker;
-use crate::job_languages::{JobLanguage, JobLanguageProject, starts_lists_and_changes_hosts};
 
 pub(super) struct RubyWorker;
 
@@ -78,18 +77,6 @@ end
     async fn proves(worker: (&'static str, &'static str)) {
         Self::with(worker).runs_its_job().await;
     }
-
-    async fn proves_with_service(worker: (&'static str, &'static str)) {
-        let controller = JobLanguage::named(JobWorker::CONTROLLER);
-        if !JobLanguage::named(Self::EXTENSION).available() || !controller.available() {
-            return;
-        }
-        let project = JobLanguageProject::create(controller);
-        Self::with(worker).place(&project);
-        let (relative, source) = Self::SERVICE;
-        project.write(relative, source);
-        starts_lists_and_changes_hosts(&project, Self::EXTENSION).await;
-    }
 }
 
 #[tokio::test]
@@ -104,5 +91,7 @@ async fn a_worker_takes_the_request_and_then_its_model() {
 
 #[tokio::test]
 async fn a_worker_that_needs_a_service_takes_its_model() {
-    RubyWorker::proves_with_service(RubyWorker::TAKES_MODEL_AND_NEEDS_A_SERVICE).await;
+    RubyWorker::with(RubyWorker::TAKES_MODEL_AND_NEEDS_A_SERVICE)
+        .runs_its_job_with(RubyWorker::SERVICE)
+        .await;
 }

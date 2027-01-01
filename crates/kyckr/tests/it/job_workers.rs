@@ -60,14 +60,29 @@ impl JobWorker {
     ];
 
     async fn runs_its_job(&self) {
-        let language = JobLanguage::named(self.extension);
-        let controller = JobLanguage::named(Self::CONTROLLER);
-        if !language.available() || !controller.available() {
-            return;
+        if let Some(project) = self.project() {
+            starts_lists_and_changes_hosts(&project, self.extension).await;
         }
+    }
+
+    async fn runs_its_job_with(&self, service: (&'static str, &'static str)) {
+        if let Some(project) = self.project() {
+            let (relative, source) = service;
+            project.write(relative, source);
+            starts_lists_and_changes_hosts(&project, self.extension).await;
+        }
+    }
+
+    fn project(&self) -> Option<JobLanguageProject> {
+        let controller = JobLanguage::named(Self::CONTROLLER);
+        let available = JobLanguage::named(self.extension).available() && controller.available();
+        available.then(|| self.placed_beside(controller))
+    }
+
+    fn placed_beside(&self, controller: &JobLanguage) -> JobLanguageProject {
         let project = JobLanguageProject::create(controller);
         self.place(&project);
-        starts_lists_and_changes_hosts(&project, self.extension).await;
+        project
     }
 
     fn place(&self, project: &JobLanguageProject) {
