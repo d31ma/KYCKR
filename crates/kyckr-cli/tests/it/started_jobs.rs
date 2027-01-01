@@ -3,7 +3,6 @@ use crate::handler_toolchain::HandlerToolchain;
 use crate::one_test_per_case::one_test_per_case;
 use crate::process_tree::ProcessTree;
 use crate::served_project::ProbeProject;
-use known_faults::KnownFaults;
 use serde_json::{Value, json};
 use started_job_language::StartedJobLanguage;
 use std::error::Error;
@@ -18,7 +17,6 @@ mod go;
 mod groovy;
 mod java;
 mod javascript;
-mod known_faults;
 mod kotlin;
 mod lua;
 mod php;
@@ -253,10 +251,11 @@ fn started_long_job(language: &str) -> TestResult {
 one_test_per_case!(
     a_worker_starts_a_job_that_outlives_it_and_a_full_job_is_quiet,
     a_worker_starts_a_long_job,
-    all KnownFaults::languages_without(&KnownFaults::NO_MODEL),
+    all StartedJobs::LANGUAGES,
     [
         in_cpp => "hpp",
         in_csharp => "cs",
+        in_dart => "dart",
         in_fsharp => "fs",
         in_go => "go",
         in_groovy => "groovy",
