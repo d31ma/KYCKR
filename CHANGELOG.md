@@ -712,6 +712,10 @@ own, independent major versions.
 - **A C# or F# worker that waits sends all its events.** Events that it
   published after its first wait were lost. Upgrade note: when such a worker
   fails, none of its events are sent, as for a worker that does not wait.
+- **A C# or F# worker may return `ValueTask`.** KYCKR did not wait for it. The
+  worker answered the state of the task, and a job that failed inside its
+  `ValueTask` was saved as `done`. KYCKR now waits for the task, and the job is
+  saved as `failed`.
 - **A failed C++ job keeps the text of its error.** The record of the job did
   not hold it.
 - **A Python model can have date fields.** A `datetime`, `date` or `time` field

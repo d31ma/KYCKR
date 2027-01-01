@@ -1080,7 +1080,7 @@ static class Yon
 
         internal static async Task<object> Finished(object result)
         {
-            if (result is not Task running) return result;
+            if (Running(result) is not Task running) return result;
             try
             {
                 await running;
@@ -1091,6 +1091,18 @@ static class Yon
             }
             return ValueOf(running);
         }
+
+        private static Task Running(object result) => result switch
+        {
+            Task running => running,
+            ValueTask running => running.AsTask(),
+            _ when IsValueTask(result?.GetType()) =>
+                (Task)result.GetType().GetMethod(nameof(ValueTask<object>.AsTask)).Invoke(result, null),
+            _ => null,
+        };
+
+        private static bool IsValueTask(Type type) =>
+            type is { IsGenericType: true } && type.GetGenericTypeDefinition() == typeof(ValueTask<>);
 
         private static object ValueOf(Task finished)
         {

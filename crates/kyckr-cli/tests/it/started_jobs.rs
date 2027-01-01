@@ -26,6 +26,7 @@ mod ruby;
 mod rust;
 mod started_job_language;
 mod typescript;
+mod value_task_jobs;
 
 struct StartedJobs {
     project: ProbeProject,

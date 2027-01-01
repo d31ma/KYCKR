@@ -65,6 +65,45 @@ public static class Handler
 ",
         ..Self::CSHARP
     };
+    const VALUE_TASK_CSHARP: Self = Self {
+        worker: r#"using Models;
+
+public static class Handler
+{
+    public static async System.Threading.Tasks.ValueTask<Copy?> POST()
+    {
+        await System.Threading.Tasks.Task.Delay(20);
+        return new Copy("night copy", 3);
+    }
+}
+"#,
+        ..Self::CSHARP
+    };
+    const VALUE_TASK_CSHARP_WITHOUT_VALUE: Self = Self {
+        worker: r"public static class Handler
+{
+    public static async System.Threading.Tasks.ValueTask POST()
+    {
+        await System.Threading.Tasks.Task.Delay(20);
+    }
+}
+",
+        ..Self::CSHARP
+    };
+    const VALUE_TASK_FSHARP: Self = Self {
+        worker: r#"open Models
+
+type Handler() =
+    static member POST() : System.Threading.Tasks.ValueTask<Copy option> =
+        System.Threading.Tasks.ValueTask<Copy option>(
+            task {
+                do! System.Threading.Tasks.Task.Delay(20)
+                return Some { Title = "night copy"; FileCount = 3 }
+            }
+        )
+"#,
+        ..Self::FSHARP
+    };
     const WAITING_FSHARP: Self = Self {
         worker: r#"open Models
 
@@ -169,6 +208,40 @@ async fn a_csharp_worker_that_waits_without_a_value_answers_nothing() {
 #[tokio::test]
 async fn a_csharp_web_answer_that_waits_is_the_value_of_its_task() {
     WorkerAnswerTests::WAITING_CSHARP
+        .answers(None, WorkerAnswerTests::as_web_answer())
+        .await;
+}
+
+#[tokio::test]
+async fn a_csharp_worker_that_returns_a_value_task_answers_its_value() {
+    WorkerAnswerTests::VALUE_TASK_CSHARP
+        .answers(
+            Some(WorkerAnswerTests::OPERATION),
+            WorkerAnswerTests::as_job_input(),
+        )
+        .await;
+}
+
+#[tokio::test]
+async fn an_fsharp_worker_that_returns_a_value_task_answers_its_value() {
+    WorkerAnswerTests::VALUE_TASK_FSHARP
+        .answers(
+            Some(WorkerAnswerTests::OPERATION),
+            WorkerAnswerTests::as_job_input(),
+        )
+        .await;
+}
+
+#[tokio::test]
+async fn a_csharp_worker_that_returns_a_value_task_without_a_value_answers_nothing() {
+    WorkerAnswerTests::VALUE_TASK_CSHARP_WITHOUT_VALUE
+        .answers(Some(WorkerAnswerTests::OPERATION), Value::Null)
+        .await;
+}
+
+#[tokio::test]
+async fn a_csharp_web_answer_from_a_value_task_is_its_value() {
+    WorkerAnswerTests::VALUE_TASK_CSHARP
         .answers(None, WorkerAnswerTests::as_web_answer())
         .await;
 }
