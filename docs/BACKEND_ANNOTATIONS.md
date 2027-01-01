@@ -709,7 +709,7 @@ return `yckr::http::HttpResponseMessage`, which sets its own status,
 headers and content, and `[[ResponseStatus(201)]]` sets another success
 status for a plain value (ADR 0099). A route method that declares no value answers 204 with no body and no
 Content-Type when it succeeds, in every language: `void`, `Unit`, `unit`,
-`None`, `()`, `nil`, `Task`, `Promise<void>`, a JSDoc or YARD
+`None`, `()`, `nil`, `Task`, `ValueTask`, `Promise<void>`, a JSDoc or YARD
 `@returns {void}`, or in Go only `error` or no result. A status that you
 write with `@ResponseStatus` replaces the 204; the body stays empty. In Go, Rust and
 Kotlin a controller method with no written result type declares no value
@@ -719,9 +719,12 @@ or `any` method, still answers 200 with the JSON body `null`. A Go route may
 return `*http.Response` or `(*http.Response, error)`; KYCKR sends the native
 answer as it is and does not check its body as JSON. Rust handlers build with Cargo and the `http` crate; Dart
 handlers fetch `shelf`. An explicit Content-Type: text/html passes through
-without interpolation or rendering. The client stays client-rendered. Support for
-ordinary asynchronous methods in compiled languages is separate from
-generator streams.
+without interpolation or rendering. The client stays client-rendered.
+
+A C# or F# route may be asynchronous. KYCKR waits for its `Task`, `Task<T>`,
+`ValueTask` or `ValueTask<T>` and then answers with the value. An error inside
+the task takes the usual error path. Support for ordinary asynchronous methods
+in the other compiled languages is separate from generator streams.
 
 Use standard JSON codecs where they exist:
 

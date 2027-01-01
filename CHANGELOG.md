@@ -700,6 +700,10 @@ own, independent major versions.
   `void` (`unit` in F#) `POST` did not compile.
 - **A Kotlin worker with `Needs` that returns nothing answers `null`.** It
   answered `{}`, unlike the same worker without `Needs`.
+- **An asynchronous C# or F# route answers its value.** A route that returned
+  `Task` or `Task<T>` answered `500`. A route that returned `ValueTask` or
+  `ValueTask<T>` answered the state of the task. KYCKR now waits for the task,
+  and an error inside it reaches the `@HandlesError` method.
 - **A failed C++ job keeps the text of its error.** The record of the job did
   not hold it.
 - **A Python model can have date fields.** A `datetime`, `date` or `time` field
