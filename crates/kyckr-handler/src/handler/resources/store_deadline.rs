@@ -110,12 +110,18 @@ mod tests {
 
     #[test]
     fn startup_time_is_given_back_to_the_budget() {
+        let (pause, startup) = (Duration::from_millis(300), Duration::from_secs(30));
+        let budget = Duration::from_secs(1) + startup;
         let deadline = StoreDeadline::new();
+        let started = Instant::now();
         deadline.begin_call(Duration::from_secs(1));
-        std::thread::sleep(Duration::from_millis(300));
-        deadline.end_call(Duration::from_millis(300));
-        let left = left_after(deadline.begin_call(Duration::from_secs(1)));
-        assert!(left > Duration::from_millis(850), "{left:?}");
+        std::thread::sleep(pause);
+        deadline.end_call(startup);
+        let next = deadline.begin_call(Duration::from_secs(1));
+        let earliest = started + budget;
+        let latest = Instant::now() + budget - pause;
+        assert!(next >= Some(earliest), "{next:?} before {earliest:?}");
+        assert!(next <= Some(latest), "{next:?} after {latest:?}");
     }
 
     #[test]
