@@ -421,12 +421,14 @@ Status: transport boundary complete on 2026-08-09. The decision and security
 limits are recorded in
 [`adr/0014-environment-selected-yon-isolation.md`](adr/0014-environment-selected-yon-isolation.md).
 
-Operators select the backend only through the parent environment. The choices
-are the default process backend or a Firecracker control driver. HTTP
-handlers, middleware, workers, and explicit invocation use that policy. Builds
-never execute the server.
+A project selects the mode with `handlers.isolation.mode` in
+`server/application.json`. The mode has no environment variable of its own.
+The choices are `warm` (the default), `process` or `firecracker`, a Firecracker
+control driver. The operator sets the weakest mode allowed with
+`kyckr serve --isolation-floor`. HTTP handlers, middleware, workers, and
+explicit invocation use that mode. Builds never execute the server.
 
-Both backends keep Handler Protocol v2 framing, process-group cleanup,
+All three modes keep Handler Protocol v2 framing, process-group cleanup,
 deadlines, cancellation, concurrency, bounded output, and diagnostics. The
 Firecracker path also passes a policy to the driver: bounded pool, CPU, and
 memory values, and denied egress (no outgoing network traffic).

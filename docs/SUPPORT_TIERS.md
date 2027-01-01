@@ -3601,7 +3601,7 @@ routes. The differential corpus still decides browser semantic parity.
 | Eight-language server handler boundary | implemented milestone | plain `Handler` convention; explicit `relay(...)`; native generator streaming in JavaScript, TypeScript, Python, PHP, Kotlin, and C#; Java and Rust return one response |
 | Browser client rendering, components, mount schedules, and incremental builds | implemented milestone | evidence recorded in `docs/PHASE_3_EVIDENCE.md`; the server remains a separate REST boundary |
 | HTTP handler dispatch | implemented milestone | exact and dynamic routes, methods, parameters, bodies, middleware, and bounded topic streams execute through the supervised handler boundary |
-| Environment-selected server isolation transport | implemented milestone | tested: warm handler processes, the default (ADR 0111; macOS, Windows ARM64 and Linux aarch64 runs under "Warm server handlers"), process mode, and a fail-closed Firecracker control-driver transport for JavaScript and Python. TypeScript and prepared direct-language artifacts are rejected before the driver starts, until an artifact-transfer contract exists. The driver and the Linux/KVM host are not qualified yet, so this is not a claim of hardware-isolation support. On Windows the Firecracker mode is refused at startup with `KY2010` (SW4, 2026-10-27) |
+| Server isolation transport, selected in `server/application.json` | implemented milestone | tested: warm handler processes, the default (ADR 0111; macOS, Windows ARM64 and Linux aarch64 runs under "Warm server handlers"), process mode, and a fail-closed Firecracker control-driver transport for JavaScript and Python. TypeScript and prepared direct-language artifacts are rejected before the driver starts, until an artifact-transfer contract exists. The driver and the Linux/KVM host are not qualified yet, so this is not a claim of hardware-isolation support. On Windows the Firecracker mode is refused at startup with `KY2010` (SW4, 2026-10-27) |
 | macOS SwiftUI native vertical slice | native-tested development milestone | evidence recorded in `docs/PHASE_4_EVIDENCE.md`; ad-hoc development signing only |
 | Android, iOS, Windows, and Linux native renderers | implemented | see the Phase 5 table above |
 
@@ -3619,7 +3619,7 @@ No Phase 4 artifact is a KYCKR preview or supported release.
   host have native qualification evidence.
 - The Firecracker driver transport also does not carry prepared TypeScript,
   Java, PHP, Kotlin, C#, or Rust artifact sets. For now, those languages need
-  process mode.
+  warm or process mode.
 
 ## Promotion Evidence
 

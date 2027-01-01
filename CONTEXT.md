@@ -139,10 +139,11 @@ The rewrite never imports private code from the legacy implementation.
 5. Web code generation reads View IR and produces web artifacts.
 6. Native planning reads View IR. For each subtree, it chooses a native
    adapter or a WebSurface boundary.
-7. The server calls the handlers through a versioned protocol. The environment
-   selects a supervised isolation backend for them; by default a warm handler
-   process serves many requests, one at a time (ADR 0111). The server
-   validates their HTTP responses and passes them on without changes.
+7. The server calls the handlers through a versioned protocol.
+   `handlers.isolation.mode` in `server/application.json` selects a supervised
+   isolation backend for them; by default a warm handler process serves many
+   requests, one at a time (ADR 0111). The server validates their HTTP
+   responses and passes them on without changes.
 8. Packaging records the inputs, toolchains, contract versions, outputs and
    digests in an artifact manifest.
 
@@ -364,8 +365,8 @@ These are not hidden gaps in a finished compatibility claim. Each one is a
 named decision about the product or about whether something is viable:
 
 - a first-party Firecracker control program and host profile that are ready
-  for production. The transport boundary that the environment selects is
-  implemented, but it does not prove isolation at the operating-system level
+  for production. The transport boundary that `handlers.isolation.mode` selects
+  is implemented, but it does not prove isolation at the operating-system level
   by itself;
 - a stable plugin ABI (application binary interface) for third-party
   compilers or native adapters;

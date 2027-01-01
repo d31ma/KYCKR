@@ -54,7 +54,7 @@ only for the behavioral compatibility differential.
 | Project source discovery and reuse | `project.rs`, `handler/source.rs`, `compiler.rs`, `native/compiler.rs` | One retained capability root; deterministic, bounded traversal that does not follow symlinks; captured bytes for pages, components, shared, config, and server; owned working roots for the compiler and for execution; regression tests for ambient whole-root swaps |
 | Untrusted child-process output | `handler/frame.rs` | Length-prefixed protocol; fuzzed for 4.4M (million) executions |
 | Handler process lifetime and environment | `handler/process.rs` | Spawned as a process group, never through a shell; environment denied by default; deadlines; cancellation; bounded drain settlement; descendant reaping |
-| Environment-selected Firecracker control plane | `handler/isolation.rs` | Complete policy parsing that fails closed; a fixed driver invocation contract for JavaScript/Python; prepared language artifacts rejected before spawn; bounded CPU, memory, and pool values; egress (outgoing traffic) always denied |
+| Firecracker control plane, selected in `server/application.json` | `handler/isolation.rs` | Complete policy parsing that fails closed; a fixed driver invocation contract for JavaScript/Python; prepared language artifacts rejected before spawn; bounded CPU, memory, and pool values; egress (outgoing traffic) always denied |
 | Generated output path handling | `compiler.rs`, `native/host.rs` | Output contained in the project; symlinks rejected; atomic publication |
 | Web content inside a native host | `native/{macos,ios,linux,windows,android}.rs` | Per-application web data store kept on disk for the signed-in user (ADR 0059 amendment of 2026-10-18; browser storage is not a secret store); navigation policy; no bridge of any kind |
 | Native capability surface | `CapabilityManifest` | Denied by default; `remote_content_bridge` is false |
@@ -86,9 +86,9 @@ only for the behavioral compatibility differential.
 
 We list these here so a reviewer does not spend time finding them again.
 
-- The default process backend runs with the ambient OS capabilities of the
-  developer account. The optional Firecracker backend delegates enforcement
-  to an external control program that the operator supplies. KYCKR
+- The default warm mode and process mode run with the ambient OS capabilities
+  of the developer account. The optional Firecracker backend delegates
+  enforcement to an external control program that the operator supplies. KYCKR
   validates and supervises the transport. It does not qualify that driver's
   jailer, guest image, snapshots, credentials, or host network policy.
 - The Firecracker transport currently supports only JavaScript and Python

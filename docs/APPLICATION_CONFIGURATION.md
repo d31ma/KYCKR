@@ -429,8 +429,9 @@ Other rules:
 
 - Variables in the environment of `kyckr` and in `.env` do not override file
   settings. They only fill the `${NAME}` placeholders of those files.
-- The operator's environment policy for runtime and isolation is separate. It
-  does not change.
+- The operator's limits for handler isolation and egress are separate. They are
+  the `kyckr serve` flags `--isolation-floor` and `--egress-floor`, not
+  variables.
 - Exposure on an address that is not loopback still requires
   --allow-non-loopback.
 - The behavior context activates WhenProfile annotations explicitly. Selecting a

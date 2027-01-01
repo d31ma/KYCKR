@@ -230,8 +230,9 @@ does not replace live schedules.
 
 ### Isolation backends
 
-The supervisor chooses its isolation backend only from the environment of the
-parent process:
+The supervisor reads its isolation mode only from `handlers.isolation.mode` in
+`server/application.json` or a selected profile file. The mode has no
+environment variable of its own. The modes are:
 
 - Warm mode, the default, keeps a language child process for each handler and
   sends it one request at a time. The supervisor replaces the process after a
@@ -246,8 +247,9 @@ parent process:
 
 The supervisor rejects TypeScript and the prepared Java, PHP, Kotlin, C#, and
 Rust paths before it starts the driver. The current contract cannot transfer
-their artifact sets. Project files and handler requests cannot weaken the
-choice of backend. See ADR 0014.
+their artifact sets. Handler requests cannot change the mode. The operator sets
+the weakest mode allowed with `kyckr serve --isolation-floor` (default `warm`),
+and a project with a weaker mode does not start. See ADR 0014.
 
 ### Process supervision
 

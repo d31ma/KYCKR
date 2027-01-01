@@ -134,7 +134,7 @@ operator-owned Firecracker driver qualify as production isolation.
 | Shell or argument injection | direct process spawning, fixed argv boundaries, no shell interpolation |
 | Handler denial of service | bounded frames, deadlines, cancellation, concurrency limits, process memory/CPU policy, forced termination |
 | Handler protocol desynchronization | four-byte length framing, maximum frame, strict schema, request IDs, stderr separation |
-| Isolation downgrade by application source | parent-environment-only selection; no project or request override; invalid and partial policy fails closed |
+| Isolation downgrade by application source | `kyckr` reads the mode only from `handlers.isolation.mode` in `server/application.json` or a selected profile file; no environment variable of its own sets it (a variable fills it only where the file asks with a `${NAME}` placeholder), and no request can change it; the operator sets the weakest mode allowed with `kyckr serve --isolation-floor`, and a project below it does not start (`KY2010`); the default floor is `warm`, which allows every mode, so an operator who needs a stronger mode must set the flag; invalid and partial policy fails closed |
 | False Firecracker assurance | control-program path must be absolute, a regular file, not a symlink, and not writable by group or others; bounded policy arguments; hardware-isolation claims require separate driver and host evidence |
 | Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*`, `kyckr`'s own `YON_*`, `APPLICATION_JSON` and `KYCKR_*` handler channel names, and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `APPLICATION_JSON`, `KYCKR_APPLICATION_JSON` or `KYCKR_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
 | Cross-language call confusion (`@Gateway`) | build-declared keys only, per-invocation bearer capability on a loopback endpoint, bounded JSON (1 MiB, depth 32, 10,000 values, 32 arguments), 64 calls and 4 concurrent calls per invocation, separate process pool, one hop, fixed error kinds with no target messages, refusal under Firecracker |
@@ -573,12 +573,12 @@ The app's dependency review is the control: read every `vendor/` diff, and
 run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 `govulncheck` in CI where a module cache exists.
 
-## Environment-Selected Isolation Evidence
+## Isolation Mode Evidence
 
-- `process` stays the default, for compatibility. `firecracker` requires a
-  complete environment policy and an absolute control-program path that
-  KYCKR runs directly. An invalid mode, path, pool, CPU, memory or egress
-  setting fails as `KY2010`.
+- `handlers.isolation` in `server/application.json` sets the mode. `warm` is
+  the default. `firecracker` requires `handlers.isolation.firecracker.driver`,
+  an absolute control-program path that KYCKR runs directly. An invalid mode,
+  path, pool, CPU, memory or egress setting fails as `KY2010`.
 - The control program receives a length-prefixed Handler Protocol v2 request,
   bounded policy arguments that are not secret, a cleared environment, and the
   existing deadline and cancellation supervision.
