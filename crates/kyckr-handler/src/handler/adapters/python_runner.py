@@ -4,6 +4,7 @@ import builtins
 import collections.abc
 import contextlib
 import dataclasses
+import datetime
 import enum
 import http
 import http.client
@@ -525,6 +526,22 @@ class RelayProgram:
         return (status, envelope.get("headers", {}), envelope.get("body", ""))
 
 
+class YonDates:
+    KINDS = (datetime.datetime, datetime.date, datetime.time)
+    OLDEST_PYTHON = (3, 11)
+    OLD_PYTHON = "A datetime, date or time field needs Python 3.11 or later. This handler runs on Python {}.{}."
+
+    @staticmethod
+    def is_text_of(kind, value):
+        return kind in YonDates.KINDS and isinstance(value, str)
+
+    @staticmethod
+    def read(kind, text):
+        if sys.version_info < YonDates.OLDEST_PYTHON:
+            raise RuntimeError(YonDates.OLD_PYTHON.format(*sys.version_info[:2]))
+        return kind.fromisoformat(text)
+
+
 class YonModels:
     LIST_TYPES = (list, tuple, set, collections.abc.Sequence, collections.abc.Iterable)
 
@@ -532,6 +549,8 @@ class YonModels:
     def read(kind, value):
         if value is None:
             return None
+        if YonDates.is_text_of(kind, value):
+            return YonDates.read(kind, value)
         origin = typing.get_origin(kind)
         arguments = typing.get_args(kind)
         if origin in YonModels.LIST_TYPES:
@@ -566,6 +585,8 @@ class YonModels:
     def plain(value):
         if isinstance(value, enum.Enum):
             return value.value
+        if isinstance(value, YonDates.KINDS):
+            return value.isoformat()
         if dataclasses.is_dataclass(value) and not isinstance(value, type):
             fields = dataclasses.fields(value)
             return {field.name: YonModels.plain(getattr(value, field.name)) for field in fields}

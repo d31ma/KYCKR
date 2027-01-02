@@ -23,6 +23,7 @@ mod controller_languages;
 mod controller_models;
 mod controller_routes;
 mod coverage_fsharp;
+mod date_models;
 mod dispatch;
 mod early_answer;
 mod error_answer_types;
