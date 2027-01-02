@@ -728,7 +728,9 @@ own, independent major versions.
   not hold it.
 - **A Python model can have date fields.** A `datetime`, `date` or `time` field
   stopped every controller with `YC2015`. The field is now ISO 8601 text in a
-  request and in an answer.
+  request and in an answer. The code gets and returns the real Python value,
+  also in a stream, a socket message and the input of a job. Date fields need
+  Python 3.11 or later, and Python keeps 6 digits of a fraction of a second.
 - **A C# or F# worker starts a job with its model.** The worker wrote the names
   of its fields, such as `Title`, and the server refused the job, which reads
   `title`. The answer of a worker now uses the names of the model and writes an
