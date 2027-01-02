@@ -7,8 +7,6 @@ use crate::handler::resources::{InvocationShares, ResourceAccess};
 use serde_json::{Value, json};
 use std::os::unix::net::{UnixDatagram, UnixListener};
 use std::path::PathBuf;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt as _, AsyncReadExt as _, AsyncWriteExt as _, BufReader};
 use tokio::net::TcpStream;
@@ -25,7 +23,7 @@ impl LocalService {
     const LONGEST_ANSWER: usize = 1024 * 1024;
     const ANSWER_FRAME: usize = r#"{"line":""}"#.len();
     const TIME: Duration = Duration::from_secs(20);
-    const SHORT_TIME: Duration = Duration::from_millis(200);
+    const SHORT_TIME: Duration = Duration::from_secs(1);
 
     fn absent() -> Self {
         let folder = tempfile::tempdir().expect("folder");
@@ -55,21 +53,20 @@ impl LocalService {
         (service, received)
     }
 
-    fn silent() -> (Self, Arc<AtomicUsize>) {
+    fn silent() -> (Self, UnboundedReceiver<()>) {
         let service = Self::absent();
         let listener = UnixListener::bind(&service.path).expect("socket");
         listener.set_nonblocking(true).expect("nonblocking");
         let listener = tokio::net::UnixListener::from_std(listener).expect("listener");
-        let calls = Arc::new(AtomicUsize::new(0));
-        let counted = Arc::clone(&calls);
+        let (calls, received) = unbounded_channel();
         tokio::spawn(async move {
             let mut open = Vec::new();
             while let Ok((stream, _)) = listener.accept().await {
-                counted.fetch_add(1, Ordering::SeqCst);
+                calls.send(()).expect("received");
                 open.push(stream);
             }
         });
-        (service, calls)
+        (service, received)
     }
 
     fn calls_within(&self, time: Duration) -> LocalSocketCalls {
@@ -190,7 +187,7 @@ async fn a_reply_line_over_the_limit_is_too_long() {
 
 #[tokio::test]
 async fn a_service_that_never_answers_ends_at_the_time_limit() {
-    let (service, calls) = LocalService::silent();
+    let (service, mut received) = LocalService::silent();
     let started = Instant::now();
     let answer = service
         .calls_within(LocalService::SHORT_TIME)
@@ -199,7 +196,9 @@ async fn a_service_that_never_answers_ends_at_the_time_limit() {
     assert_eq!(answer, Some(json!({"refused": "timedOut"})));
     assert!(started.elapsed() >= LocalService::SHORT_TIME);
     assert!(started.elapsed() < LocalService::TIME);
-    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    let reached = tokio::time::timeout(LocalService::TIME, received.recv()).await;
+    assert_eq!(reached, Ok(Some(())));
+    assert!(received.try_recv().is_err(), "sent once");
 }
 
 #[tokio::test]
