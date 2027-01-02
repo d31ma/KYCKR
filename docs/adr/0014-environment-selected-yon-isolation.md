@@ -51,17 +51,20 @@ range, Yon fails with `TY2010` before any handler runs.
 `process` keeps the existing backend, which spawns the handler directly.
 
 `firecracker` spawns the configured control program directly, without a
-shell. Yon sends it the same length-prefixed Handler Protocol v1 request that
-the built-in adapters use. The control program receives these values as
-separate arguments:
+shell. Yon sends it the same length-prefixed Handler Protocol v2 request that
+the built-in adapters use. The first argument is `invoke`. The control program
+receives these values as separate arguments:
 
+- the protocol version, as `--protocol handler-v2`;
 - canonical project and source metadata;
 - the adapter identity;
 - the pool;
 - the CPU count and memory size;
 - the deny-egress policy.
 
-The control program must return one bounded Handler Protocol v1 response. It
+The environment variable `KYCKR_HANDLER_PROTOCOL` holds the same version, `2`.
+
+The control program must return one bounded Handler Protocol v2 response. It
 must accept the existing cancellation frame. Yon still supervises the control
 program for deadline, stderr, output, cancellation, forced termination, and
 concurrency.
@@ -113,7 +116,7 @@ Yon never executes handlers during compilation.
 ## Consequences
 
 - Application code cannot downgrade production isolation.
-- Handler Protocol v1 stays independent of virtualization and of language.
+- Handler Protocol v2 stays independent of virtualization and of language.
 - A thin control client may connect to a local pool daemon. Then Yon does not
   need to create a new microVM for each HTTP request.
 - Process mode keeps its current behavior unless an operator chooses another
@@ -146,7 +149,7 @@ Yon never executes handlers during compilation.
 
 - Environment parsing tests prove defaults, bounds, missing values, unsafe
   paths, invalid identifiers, and deny-only egress.
-- A real executable control-driver fixture receives framed Handler Protocol v1
+- A real executable control-driver fixture receives framed Handler Protocol v2
   and the bounded policy, and returns a validated response.
 - Prepared TypeScript and direct-language sources are rejected before the
   control driver starts. JavaScript and Python keep their stable adapter

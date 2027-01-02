@@ -387,7 +387,10 @@ isolation setting only where the file asks with a `${NAME}` placeholder.
 Warm values with another mode, and Firecracker values outside Firecracker
 mode, are refused with `KY2010`.
 Firecracker mode uses the same framed Handler Protocol,
-deadlines, cancellation, bounded diagnostics, and response validation. It
+deadlines, cancellation, bounded diagnostics, and response validation. The
+server starts the driver with the arguments `invoke --protocol handler-v2`,
+then the pool, CPU, memory and egress values, and sets
+`KYCKR_HANDLER_PROTOCOL` to `2`. Firecracker mode
 currently rejects TypeScript with `KY2010` before it starts the driver. It
 also rejects the prepared Java, PHP, Kotlin, C#, and Rust paths with
 `KY2010`. The reason is that the driver contract has no boundary for
