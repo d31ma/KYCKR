@@ -76,6 +76,36 @@ class VisitsController:
         yield Stop("hall", day + self._DAY)
 "#,
     );
+    const DAYS: (&'static str, &'static str) = (
+        "server/controllers/DaysController.py",
+        r#"from datetime import date, datetime, time, timedelta
+from typing import Annotated
+
+
+@request_route("/days")
+@public
+class DaysController:
+    _DAY = timedelta(days=1)
+
+    @get_route("/{day}")
+    def get_day(self, day: Annotated[date, from_path]) -> date:
+        return day + self._DAY
+
+    @get_route("/opening/{day}")
+    def get_opening(
+        self,
+        day: Annotated[date, from_path],
+        opens: Annotated[time, from_query],
+        ends: Annotated[datetime | None, from_query],
+    ) -> list[datetime]:
+        begins = datetime.combine(day, opens)
+        return [begins, begins + self._DAY if ends is None else ends + self._DAY]
+
+    @get_route("/list/all")
+    def get_days(self, days: Annotated[list[date], from_query]) -> list[date]:
+        return [day + self._DAY for day in days]
+"#,
+    );
     const SOCKET: (&'static str, &'static str) = (
         "server/controllers/StopsController.py",
         r#"from datetime import timedelta
@@ -108,6 +138,10 @@ class Handler:
     const HTTP: DateProject = DateProject {
         program: Self::PROGRAM,
         files: &[Self::STOP, Self::VISIT, Self::VISITS],
+    };
+    const REQUEST: DateProject = DateProject {
+        program: Self::PROGRAM,
+        files: &[Self::DAYS],
     };
     const MESSAGES: DateProject = DateProject {
         program: Self::PROGRAM,
@@ -194,5 +228,40 @@ async fn a_python_job_takes_and_answers_dates() {
             json!({"name": "gate", "day": "2026-12-31"}),
             json!({"name": "gate", "day": "2027-01-01"}),
         )
+        .await;
+}
+
+#[tokio::test]
+async fn a_python_route_reads_real_dates_from_the_path_and_the_query() {
+    PythonDates::REQUEST
+        .assert_gets(&[
+            ("/days/2024-02-28", r#""2024-02-29""#),
+            (
+                "/days/opening/2026-12-31?opens=08:30",
+                r#"["2026-12-31T08:30:00","2027-01-01T08:30:00"]"#,
+            ),
+            (
+                "/days/opening/2026-12-31?opens=08:30&ends=2026-12-31T19:00:00%2B01:00",
+                r#"["2026-12-31T08:30:00","2027-01-01T19:00:00+01:00"]"#,
+            ),
+            (
+                "/days/list/all?days=2026-12-25&days=2027-02-28",
+                r#"["2026-12-26","2027-03-01"]"#,
+            ),
+        ])
+        .await;
+}
+
+#[tokio::test]
+async fn wrong_date_text_in_a_path_or_a_query_answers_400() {
+    PythonDates::REQUEST
+        .assert_gets(&[
+            ("/days/2026-02-30", "HTTP/1.1 400"),
+            ("/days/opening/2026-12-31?opens=25:00", "HTTP/1.1 400"),
+            (
+                "/days/list/all?days=2026-12-25&days=tomorrow",
+                "HTTP/1.1 400",
+            ),
+        ])
         .await;
 }

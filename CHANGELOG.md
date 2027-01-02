@@ -727,6 +727,17 @@ own, independent major versions.
   worker answered the state of the task, and a job that failed inside its
   `ValueTask` was saved as `done`. KYCKR now waits for the task, and the job is
   saved as `failed`.
+- **An asynchronous C# or F# method may stop a job.** A route with `StopsJob`
+  that returned `Task<string>` or `ValueTask<string>` was refused when the
+  server started (`YC2015`). KYCKR now waits for the task and stops the job
+  with that id.
+- **A Python route can read dates from the request.** A `date`, `datetime` or
+  `time` from the path, the query, a header or a cookie stopped every
+  controller with `YC2015`. The code now gets the real Python value. A query
+  may also read a list of them, and wrong text answers 400.
+- **The guides name the codes of native apps as `NATIVE_`.** The codes
+  `NATIVE_SERVICE`, `NATIVE_REQUIRED`, `NATIVE_OWNER` and `NATIVE_ROUTE` had a
+  longer name before.
 - **An asynchronous C# or F# method may start a job.** A route or a scheduled
   worker with `StartsJob` that returned `Task<Model>` or `ValueTask<Model>` was
   refused when the server started (`YC1504`, `YC1505`). KYCKR now waits for the
