@@ -469,6 +469,14 @@ values remain open. The same rule applies to requests and responses. Fields
 of a parent model (`extends`, a Python base class, a Go embedded struct) are
 part of the record. When a parent is not in `server/models/`, or a field type
 cannot be read, the record accepts extra fields instead of refusing them.
+In Python, a field of a server model may be a `datetime`, `date` or `time`,
+also optional or in a list. It is ISO 8601 text in JSON, such as
+`2026-12-29T18:22:30Z`, `2026-12-29` or `18:22:30`; other text is refused.
+The code gets the Python value and returns one, in routes, streams, sockets
+and jobs. Date fields need Python 3.11 or later; on an older version the
+handler fails with a message that says so. Up to 9 digits after the second
+are accepted; Python keeps 6 and cuts the rest. A value without a time zone
+stays without one, and UTC is written as `+00:00`, not `Z`.
 JavaScript uses JSDoc types. Input mismatches return 400; response mismatches
 return 500. `OPTIONS` publishes the generated schema of the routes on the
 path that the caller may call, after the access rule (see Who may call a
