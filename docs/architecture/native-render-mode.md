@@ -50,7 +50,7 @@ declared capabilities. Navigation checks and per-message checks of origin and
 frame are separate requirements. A canonical route in a request must belong to
 the registry that the compiler generated, and it must match the active
 application page. A request names a service by its instance name. An unknown
-service answers `TY_NATIVE_SERVICE`.
+service answers `NATIVE_SERVICE`.
 
 Native services are trusted application code. They have the operating-system
 privileges of the host. They are not sandboxed plugins. These never get the

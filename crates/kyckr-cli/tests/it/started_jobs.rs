@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 mod async_starts;
+mod async_stops;
 mod cpp;
 mod csharp;
 mod dart;
