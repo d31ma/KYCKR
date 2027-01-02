@@ -195,3 +195,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [168. A Scheduled Worker Changes the Outgoing Hosts of a Group](0168-a-scheduled-worker-changes-the-outgoing-hosts-of-a-group.md)
 - [169. A Go Job Sees Its Stop and Gets Time to Clean Up](0169-a-go-job-sees-its-stop-and-gets-time-to-clean-up.md)
 - [170. Outgoing Calls Use https Unless the Host Is Marked Local](0170-outgoing-calls-use-https-unless-the-host-is-marked-local.md)
+- [171. A Handler May Use One Declared Local Socket](0171-a-handler-may-use-one-declared-local-socket.md)
