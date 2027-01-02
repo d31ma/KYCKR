@@ -738,8 +738,11 @@ release addresses it.
   credential.
 - **A declared local socket is open to programs of the same user (ADR 0171).**
   `outgoing.sockets` accepts only a socket that belongs to the user of the
-  server. Another program of the same user can still replace it. Handlers
-  cannot open it themselves, and this version does not forward to it yet.
+  server, and the server checks the file again at each call and the user of the
+  other side before it writes. Another program of the same user can still
+  replace the socket. Handlers cannot open it themselves: they give one line to
+  the server and get one line back. Every handler of the application can do
+  this, and the service cannot tell handlers apart.
 - **`yckr --kw --k test` units run unconfined (NEW-2).** `yckr --kw --k test` runs server test units
   without the outgoing guard, so the operating system does not confine their
   network access, as for `yckr --k handler invoke`. Both are development tools that

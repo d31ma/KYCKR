@@ -1,6 +1,7 @@
 use super::{LocalSocketFailure, LocalSocketFile, LocalSocketPath};
 use crate::Failure;
 use serde_json::{Map, Value};
+use std::path::Path;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LocalSocket {
@@ -29,6 +30,12 @@ impl LocalSocket {
     #[must_use]
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    pub(in crate::handler) fn checked_path(&self) -> Result<&Path, Failure> {
+        let path = self.path.as_path();
+        LocalSocketFile::check(path)?;
+        Ok(path)
     }
 
     fn check_name(name: &str) -> Result<(), Failure> {

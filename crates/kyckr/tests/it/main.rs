@@ -56,6 +56,8 @@ mod jobs_of_a_person;
 mod listener_groups;
 mod listening_workers;
 mod local_events;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+mod local_socket;
 mod long_body_calls;
 mod lua_schema_models;
 mod lua_yon_markers_tests;

@@ -47,8 +47,10 @@ own, independent major versions.
 - **One local service can be declared by name.** `outgoing.sockets` in
   `server/application.json` names one Unix socket of the same user, on macOS
   and Linux. A wrong declaration stops the start with `KY2244`. Handlers see
-  the name and not the path. This version only reads and checks the
-  declaration; handlers cannot call the service yet (ADR 0171).
+  the name and not the path. A handler gives one line to the server with the
+  resource command `localSocket`, and the server sends it to the service and
+  gives back one line; a handler still cannot open a socket itself
+  (`docs/LOCAL_SERVICE.md`, ADR 0171).
 - **A release holds its own website zip.** `publish.yml` builds the website
   and adds `kyckr-site-<version>.zip` and its `.sha256` to the release. The
   release does not publish the website.
