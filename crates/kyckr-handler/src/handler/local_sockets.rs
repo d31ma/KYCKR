@@ -49,6 +49,10 @@ impl LocalSockets {
             .ok_or_else(|| LocalSocketFailure::undeclared(name))
     }
 
+    pub(in crate::handler) fn has_socket(&self) -> bool {
+        self.declared.is_some()
+    }
+
     pub(crate) fn without_paths(json: &str) -> Cow<'_, str> {
         Self::names_only(json).map_or(Cow::Borrowed(json), Cow::Owned)
     }

@@ -104,7 +104,8 @@ use super::frame::{FrameLimits, FramePrefix, HandlerFrame};
 use super::gateway::{GatewayCallSetup, GatewayCalls, GatewayTable};
 use super::readiness::{RuntimeProbe, RuntimeProbeResult, RuntimeRequirement, RuntimeRequirements};
 use super::resources::{
-    InvocationShares, InvocationStorage, NamedLocks, PipedResources, ResourceAccess,
+    InvocationShares, InvocationStorage, LocalSocketCalls, NamedLocks, PipedResources,
+    ResourceAccess,
 };
 use super::topic_bus::{TopicBus, TopicOutbox};
 use super::{FirecrackerIsolation, HandlerLanguage, HandlerSource};
@@ -538,6 +539,7 @@ impl HandlerSupervisor {
         let shares = InvocationShares {
             locks: self.named_locks_for(source),
             trial: self.host_trial(request),
+            sockets: Some(self.local_socket_calls(request, deadline)),
         };
         if storage.is_none() && gateways.is_none() && topics.is_none() && shares.is_empty() {
             return Ok(None);
@@ -554,6 +556,18 @@ impl HandlerSupervisor {
         let runtime = self.runtime_hosts.get()?;
         let guard = self.egress.get()?.guard_address();
         HostTrial::begin(runtime, group, guard, &request.request_id)
+    }
+
+    fn local_socket_calls(&self, request: &HandlerRequest, deadline: Instant) -> LocalSocketCalls {
+        let sockets = self.options.local_sockets.clone();
+        let deadline = self.before_grace(deadline);
+        LocalSocketCalls::new(sockets, request.request_id.clone(), deadline)
+    }
+
+    fn before_grace(&self, deadline: Instant) -> Instant {
+        deadline
+            .checked_sub(self.options.cancellation_grace)
+            .unwrap_or(deadline)
     }
 
     fn named_locks_for(&self, source: &HandlerSource) -> Option<Arc<NamedLocks>> {
@@ -589,9 +603,7 @@ impl HandlerSupervisor {
             table: Arc::clone(table),
             request_id: request.request_id.clone(),
             working_directory: source.execution_working_directory().to_path_buf(),
-            deadline: deadline
-                .checked_sub(self.options.cancellation_grace)
-                .unwrap_or(deadline),
+            deadline: self.before_grace(deadline),
             cancellation: cancellation.child(),
         };
         Ok(GatewayCalls::new(setup))

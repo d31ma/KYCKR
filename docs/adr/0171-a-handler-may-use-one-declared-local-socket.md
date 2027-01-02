@@ -1,7 +1,6 @@
 # ADR 0171: A Handler May Use One Declared Local Socket
 
-- Status: Accepted. The declaration is built; the forwarding (points 6 to 9)
-  is not built yet.
+- Status: Accepted. The declaration and the forwarding are built.
 - Date: 2027-01-01
 - Amends: [ADR 0113](0113-the-operating-system-confines-handler-egress.md)
   (local services reached through Unix sockets)
@@ -68,7 +67,7 @@ local service opens it to every user of the computer.
      `KY2244`. Windows is a later decision, because its socket files have
      other ownership rules.
 
-### How a request is forwarded (the next step)
+### How a request is forwarded
 
 6. **The server opens the socket, not the handler.** The handler calls the
    resource endpoint that it already has, with its invocation token, and
@@ -78,11 +77,15 @@ local service opens it to every user of the computer.
    - The request is UTF-8 text with no line break. The server adds the line
      feed, writes the line, and reads up to the first line feed.
    - Each line has at most 1 MiB with its line feed, the limit of the resource
-     endpoint.
+     endpoint. The JSON command and the JSON answer have the same limit, so a
+     line with many quotes must be shorter. The endpoint refuses a longer
+     command as it refuses every other long command.
    - The server then closes the connection. It ignores bytes after the first
      line feed. It never sends a request twice, because it cannot know
      whether the service already did the work.
-   - The time limit is what is left of the handler call.
+   - The time limit is what is left of the handler call, less the grace time
+     that the server keeps to end the handler. So the handler still gets the
+     answer that the time is over.
 8. **The server checks again at each call.** It repeats the file check of
    point 3. After it connects and before it writes, it asks the operating
    system for the user of the other side, and closes the connection when
@@ -93,6 +96,11 @@ local service opens it to every user of the computer.
    handler learns one of: the name is not declared, the service does not
    answer, the line is too long, or the time is over. The log has the name
    and the reason, never the path or the line.
+10. **The command is `localSocket`.** It has the members `name` and `line`. The
+   answer is `{"line": "..."}` or `{"refused": "..."}` with `undeclared`,
+   `unanswered`, `tooLong` or `timedOut`. Handlers send it with the `command`
+   method of `DataSource`, which every server language with managed storage
+   has, so no prelude gets a new name.
 
 ## Consequences
 

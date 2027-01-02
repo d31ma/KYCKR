@@ -3,6 +3,10 @@ mod door_route;
 mod held_locks;
 mod invocation_shares;
 mod invocation_storage;
+mod local_socket_calls;
+#[cfg(unix)]
+mod local_socket_exchange;
+mod local_socket_refusal;
 mod named_locks;
 mod piped_resources;
 mod resource_door;
@@ -15,6 +19,7 @@ use crate::KyckrCode;
 use door_route::DoorRoute;
 pub(super) use invocation_shares::InvocationShares;
 pub(super) use invocation_storage::InvocationStorage;
+pub(super) use local_socket_calls::LocalSocketCalls;
 pub(crate) use named_locks::NamedLocks;
 pub(super) use piped_resources::PipedResources;
 pub(super) use resource_door::ResourceDoor;
@@ -88,6 +93,7 @@ impl ResourceAccess {
             topics: topics.clone(),
             locks: shares.locks.map(HeldLocks::new),
             trial: shares.trial.map(Arc::new),
+            sockets: shares.sockets,
             token: token.clone(),
             host: address.to_string(),
             deadline,
