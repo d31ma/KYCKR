@@ -309,6 +309,12 @@ ports and Unix sockets are refused. macOS uses Seatbelt (`sandbox-exec`), and
 Linux uses Landlock (Linux 6.7 or newer) with a seccomp filter. Windows has
 no layer that an unprivileged process can apply.
 
+`outgoing.sockets` in `server/application.json` declares one local service by
+name ([ADR 0171](adr/0171-a-handler-may-use-one-declared-local-socket.md)). It
+does not change the confinement: a handler still cannot open a Unix socket,
+also not the declared one. The server will open it for the handler in a later
+version; this version only checks the declaration.
+
 When the server cannot apply the layer:
 
 - `kyckr serve --production` does not start, and reports `KY2113` with the reason.
