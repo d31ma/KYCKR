@@ -10,6 +10,9 @@
 - See also: the 2026-11-11 amendment of ADR 0094 (`yon.outgoing.private`):
   the guard may connect a named host to its declared private networks. The
   confinement rules of this ADR do not change.
+- See also: [ADR 0171](0171-a-handler-may-use-one-declared-local-socket.md):
+  the server may open one declared Unix socket for a handler. A handler still
+  cannot open one itself.
 
 ## Context
 
