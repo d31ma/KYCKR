@@ -2,7 +2,7 @@ use super::handler_deadline::HandlerDeadline;
 use super::{EnvironmentPolicy, HandlerLogLevel, HandlerRuntimePrograms};
 use crate::Failure;
 use crate::KyckrCode;
-use crate::handler::{EgressEnforcement, YonIsolationPolicy};
+use crate::handler::{EgressEnforcement, LocalSockets, YonIsolationPolicy};
 use std::time::Duration;
 use yckr_core::failure::diagnostic;
 
@@ -17,6 +17,7 @@ pub struct HandlerSupervisorOptions {
     pub environment: EnvironmentPolicy,
     pub isolation: YonIsolationPolicy,
     pub egress: EgressEnforcement,
+    pub local_sockets: LocalSockets,
     pub log_level: HandlerLogLevel,
     pub shows_error_text: bool,
 }
@@ -33,6 +34,7 @@ impl Default for HandlerSupervisorOptions {
             environment: EnvironmentPolicy::default(),
             isolation: YonIsolationPolicy::default(),
             egress: EgressEnforcement::default(),
+            local_sockets: LocalSockets::default(),
             log_level: HandlerLogLevel::default(),
             shows_error_text: false,
         }
@@ -47,8 +49,10 @@ impl HandlerSupervisorOptions {
 
     pub fn from_application(application: crate::ApplicationConfig) -> Result<Self, Failure> {
         let document = YonIsolationPolicy::document_of(&application)?;
+        let isolation = YonIsolationPolicy::from_document(&document)?;
         Ok(Self {
-            isolation: YonIsolationPolicy::from_document(&document)?,
+            local_sockets: LocalSockets::from_document(&document)?.allowed_in(&isolation)?,
+            isolation,
             egress: EgressEnforcement::from_document(&document)?,
             default_timeout: HandlerDeadline::from_document(&document)?,
             log_level: HandlerLogLevel::from_document(&document),

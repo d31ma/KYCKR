@@ -4,6 +4,7 @@ mod egress;
 pub(crate) mod frame;
 mod gateway;
 mod isolation;
+mod local_sockets;
 #[cfg(test)]
 mod lua_socket_tests;
 mod process;
@@ -28,6 +29,7 @@ pub use egress::{
 };
 pub(crate) use egress::{EgressPump, EgressSetup, HostTrial, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
+pub use local_sockets::{LocalSocket, LocalSockets};
 #[cfg(any(test, feature = "test-support"))]
 pub use process::InstalledPrograms;
 pub use process::{BodyUse, SocketChannels, SocketInput, SocketOutput, StreamedBodies};

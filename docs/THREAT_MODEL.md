@@ -736,6 +736,10 @@ release addresses it.
   [ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md) names
   under "The guard itself", where a later release also revisits the per-run
   credential.
+- **A declared local socket is open to programs of the same user (ADR 0171).**
+  `outgoing.sockets` accepts only a socket that belongs to the user of the
+  server. Another program of the same user can still replace it. Handlers
+  cannot open it themselves, and this version does not forward to it yet.
 - **`yckr --kw --k test` units run unconfined (NEW-2).** `yckr --kw --k test` runs server test units
   without the outgoing guard, so the operating system does not confine their
   network access, as for `yckr --k handler invoke`. Both are development tools that

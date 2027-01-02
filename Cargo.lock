@@ -1142,6 +1142,7 @@ dependencies = [
  "kyckr-storage",
  "landlock",
  "libc",
+ "rustix",
  "seccompiler",
  "serde",
  "serde_json",
