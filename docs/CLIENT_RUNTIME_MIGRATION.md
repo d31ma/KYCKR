@@ -372,8 +372,8 @@ same service beside it. Add one file for each language the service must reach:
 - The browser activates a native service once for each browser-side service
   instance. For a singleton, that is once per page. For a prototype-scoped
   service, that is once per component instance.
-- An unknown service answers `TY_NATIVE_SERVICE`. Calls and events from a stale
-  owner answer `TY_NATIVE_OWNER`.
+- An unknown service answers `NATIVE_SERVICE`. Calls and events from a stale
+  owner answer `NATIVE_OWNER`.
 
 The former fixed JavaScript host verbs are not compatibility APIs of this
 architecture. These verbs are `host.on`, `shortcuts.register`, and

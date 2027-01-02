@@ -50,6 +50,17 @@ impl DateProject {
         }
     }
 
+    async fn assert_gets(&self, cases: &[(&str, &str)]) {
+        let Some(root) = self.create() else {
+            return;
+        };
+        let paths: Vec<&str> = cases.iter().map(|(path, _)| *path).collect();
+        let answers = JsonHttp::get_all(root.path(), &paths).await;
+        for (answer, (path, expected)) in answers.iter().zip(cases) {
+            assert!(answer.contains(expected), "{path}: {answer}");
+        }
+    }
+
     async fn assert_stream(&self, path: &str, expected: &[&str]) {
         let Some(root) = self.create() else {
             return;

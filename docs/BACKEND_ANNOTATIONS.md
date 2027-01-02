@@ -477,6 +477,9 @@ and jobs. Date fields need Python 3.11 or later; on an older version the
 handler fails with a message that says so. Up to 9 digits after the second
 are accepted; Python keeps 6 and cuts the rest. A value without a time zone
 stays without one, and UTC is written as `+00:00`, not `Z`.
+A Python route may also read these types from the path, the query, a header or
+a cookie, and a query may read a list of them; wrong text answers 400. In a
+query, write the `+` of a time zone as `%2B`.
 JavaScript uses JSDoc types. Input mismatches return 400; response mismatches
 return 500. `OPTIONS` publishes the generated schema of the routes on the
 path that the caller may call, after the access rule (see Who may call a
@@ -733,7 +736,8 @@ A C# or F# route or `@HandlesError` method may be asynchronous. KYCKR waits for
 its `Task`, `Task<T>`, `ValueTask` or `ValueTask<T>` and then answers with the
 value. An error inside the task of a route takes the usual error path. A route or
 a scheduled worker with `@StartsJob` may return a task of its model too. The job
-starts with the value of the task, and a task that fails starts no job. Support for ordinary asynchronous methods
+starts with the value of the task, and a task that fails starts no job. A route
+with `@StopsJob` may return a task of its job id. Support for ordinary asynchronous methods
 in the other compiled languages is separate from generator streams.
 
 Use standard JSON codecs where they exist:
